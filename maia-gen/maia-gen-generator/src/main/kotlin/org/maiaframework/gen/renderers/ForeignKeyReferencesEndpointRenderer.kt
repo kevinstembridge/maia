@@ -24,7 +24,7 @@ class ForeignKeyReferencesEndpointRenderer(
         addImportFor(Fqcns.SLF4J_LOGGER_FACTORY)
 
         blankLine()
-        appendLine("    private val logger = LoggerFactory.getLogger(${this.classDef.uqcn}::class.java)")
+        appendLine("    private val logger = LoggerFactory.getLogger(javaClass)")
 
     }
 

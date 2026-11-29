@@ -31,7 +31,7 @@ class TypeaheadIndexServiceRenderer(
         append("""
             |
             |
-            |    private val logger = LoggerFactory.getLogger(${this.typeaheadDef.indexServiceClassDef.uqcn}::class.java)
+            |    private val logger = LoggerFactory.getLogger(javaClass)
             |
             |
             |    private val indexResolvedName = indexNameFactory.indexNameFrom(${this.typeaheadDef.esDocDef.esDocMetaClassDef.uqcn}.indexBaseNameAndVersion)

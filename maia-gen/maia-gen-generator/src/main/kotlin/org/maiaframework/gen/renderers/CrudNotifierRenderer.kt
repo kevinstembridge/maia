@@ -64,7 +64,7 @@ class CrudNotifierRenderer(
         append("""
             |
             |
-            |    private val logger = LoggerFactory.getLogger(${this.classDef.uqcn}::class.java)
+            |    private val logger = LoggerFactory.getLogger(javaClass)
             |""".trimMargin())
 
         renderFieldForCrudListeners(entityDef)

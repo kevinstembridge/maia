@@ -3,7 +3,7 @@
 
 package org.maiaframework.toggles
 
-import org.maiaframework.common.logging.getLogger
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
 import java.util.UUID
 
@@ -12,7 +12,7 @@ import java.util.UUID
 class FeatureToggleHistoryRepo(private val dao: FeatureToggleHistoryDao) {
 
 
-    private val logger = getLogger<FeatureToggleHistoryRepo>()
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     fun findByPrimaryKeyOrNull(primaryKey: FeatureToggleHistoryEntityPk): FeatureToggleHistoryEntity? {

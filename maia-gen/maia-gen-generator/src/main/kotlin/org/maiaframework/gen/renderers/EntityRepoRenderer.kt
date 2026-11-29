@@ -51,11 +51,11 @@ class EntityRepoRenderer(
 
     override fun renderPreClassFields() {
 
-        addImportRaw("org.maiaframework.common.logging.getLogger")
+        addImportFor(Fqcns.SLF4J_LOGGER_FACTORY)
 
         blankLine()
         blankLine()
-        appendLine("    private val logger = getLogger<${classDef.uqcn}>()")
+        appendLine("    private val logger = LoggerFactory.getLogger(javaClass)")
 
         if (cacheable) {
 

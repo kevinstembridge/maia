@@ -27,7 +27,7 @@ class ForeignKeyReferenceServiceRenderer(
 
         blankLine()
         blankLine()
-        appendLine("    private val logger = LoggerFactory.getLogger(${this.classDef.uqcn}::class.java)")
+        appendLine("    private val logger = LoggerFactory.getLogger(javaClass)")
 
     }
 

@@ -20,7 +20,7 @@ class FeatureToggleCrudService(
 ) {
 
 
-    private val logger = LoggerFactory.getLogger(FeatureToggleCrudService::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     @Transactional

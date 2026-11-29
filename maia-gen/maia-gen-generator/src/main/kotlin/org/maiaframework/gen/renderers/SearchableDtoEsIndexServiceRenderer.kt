@@ -56,7 +56,7 @@ class SearchableDtoEsIndexServiceRenderer(
         append("""
             |
             |
-            |    private val logger = LoggerFactory.getLogger(${this.esDocDef.indexServiceClassDef.uqcn}::class.java)
+            |    private val logger = LoggerFactory.getLogger(javaClass)
             |
             |
             |    private val indexResolvedName = indexNameFactory.indexNameFrom(${this.esDocDef.esDocMetaClassDef.uqcn}.indexBaseNameAndVersion)

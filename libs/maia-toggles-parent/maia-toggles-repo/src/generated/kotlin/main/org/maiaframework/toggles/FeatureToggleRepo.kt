@@ -5,7 +5,7 @@ package org.maiaframework.toggles
 
 import com.hazelcast.core.HazelcastInstance
 import com.hazelcast.map.IMap
-import org.maiaframework.common.logging.getLogger
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
 import java.util.UUID
 
@@ -17,7 +17,7 @@ class FeatureToggleRepo(
 ) {
 
 
-    private val logger = getLogger<FeatureToggleRepo>()
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     private val cache: IMap<UUID, FeatureToggleEntity> = this.hazelcastInstance.getMap("feature_toggle_entity")

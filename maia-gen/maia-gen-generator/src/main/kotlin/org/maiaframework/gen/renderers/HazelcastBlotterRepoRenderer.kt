@@ -43,14 +43,14 @@ class HazelcastBlotterRepoRenderer(
     override fun renderPreClassFields() {
 
         addImportFor(Fqcns.JAVA_UTIL_UUID)
-        addImportRaw("org.maiaframework.common.logging.getLogger")
+        addImportFor(Fqcns.SLF4J_LOGGER_FACTORY)
         addImportFor(Fqcns.MAIA_HAZELCAST_CLUSTER_POPULATOR)
         addImportFor(Fqcns.SPRING_TRANSACTION_TEMPLATE)
 
         append("""
             |
             |
-            |    private val logger = getLogger<${classDef.uqcn}>()
+            |    private val logger = LoggerFactory.getLogger(javaClass)
             |
             |
             |    private val readOnlyTransaction = TransactionTemplate(transactionManager).apply { isReadOnly = true }
