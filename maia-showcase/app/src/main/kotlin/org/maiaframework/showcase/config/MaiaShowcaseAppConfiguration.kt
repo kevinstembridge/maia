@@ -18,8 +18,7 @@ import tools.jackson.databind.module.SimpleModule
     "org.maiaframework.json",
     "org.maiaframework.webapp",
     "org.maiaframework.props",
-    "org.maiaframework.toggles",
-    "org.maiaframework.hazelcast"
+    "org.maiaframework.toggles"
 ])
 class MaiaShowcaseAppConfiguration {
 
