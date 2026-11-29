@@ -3,14 +3,15 @@
 
 package org.maiaframework.showcase.indexed
 
-import org.maiaframework.domain.DomainId
+import org.maiaframework.domain.UUIDFactory
 import org.maiaframework.showcase.types.SomeStringType
 import java.time.Instant
+import java.util.UUID
 
 
 class WithOptionalIndexFieldEntity(
     val createdTimestamp: Instant,
-    val id: DomainId,
+    val id: UUID,
     val someOptionalString1: SomeStringType?,
     val someOptionalString2: SomeStringType?,
     val someString: SomeStringType
@@ -33,8 +34,8 @@ class WithOptionalIndexFieldEntity(
     companion object {
 
 
-        fun newId(): DomainId {
-            return DomainId.newId()
+        fun newId(): UUID {
+            return UUIDFactory.newId()
         }
 
 

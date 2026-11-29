@@ -4,13 +4,13 @@
 package org.maiaframework.showcase.user
 
 import org.maiaframework.common.BlankStringException
-import org.maiaframework.domain.DomainId
 import org.maiaframework.jdbc.SqlParams
 import org.maiaframework.jdbc.sql.conditions.AndOr
 import org.maiaframework.jdbc.sql.conditions.SqlConditionOperator
 import java.sql.Timestamp
 import java.sql.Types
 import java.time.Instant
+import java.util.UUID
 import java.util.concurrent.atomic.AtomicInteger
 
 
@@ -84,26 +84,26 @@ class UserGroupMembershipEntityFilters {
         }
 
 
-    val id: FieldFilter<DomainId> 
+    val id: FieldFilter<UUID> 
         get() {
 
-            return FieldFilter("id", Types.OTHER, this.sqlParamCounter) { value -> value?.value }
+            return FieldFilter("id", Types.OTHER, this.sqlParamCounter) { value -> value?.toString() }
 
         }
 
 
-    val user: FieldFilter<DomainId> 
+    val user: FieldFilter<UUID> 
         get() {
 
-            return FieldFilter("user_id", Types.OTHER, this.sqlParamCounter) { value -> value?.value }
+            return FieldFilter("user_id", Types.OTHER, this.sqlParamCounter) { value -> value?.toString() }
 
         }
 
 
-    val userGroup: FieldFilter<DomainId> 
+    val userGroup: FieldFilter<UUID> 
         get() {
 
-            return FieldFilter("user_group_id", Types.OTHER, this.sqlParamCounter) { value -> value?.value }
+            return FieldFilter("user_group_id", Types.OTHER, this.sqlParamCounter) { value -> value?.toString() }
 
         }
 

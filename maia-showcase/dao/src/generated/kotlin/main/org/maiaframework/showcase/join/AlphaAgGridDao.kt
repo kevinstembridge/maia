@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.join
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.jdbc.EntityNotFoundException
 import org.maiaframework.jdbc.JdbcOps
@@ -12,6 +11,7 @@ import org.maiaframework.jdbc.SqlParams
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
 import java.sql.Types
+import java.util.UUID
 
 
 @Repository
@@ -24,7 +24,7 @@ class AlphaAgGridDao(
     private val entityRowMapper = AlphaAgGridEntityRowMapper()
 
 
-    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readDomainId("id") }
+    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
     fun insert(entity: AlphaAgGridEntity) {
@@ -112,7 +112,7 @@ class AlphaAgGridDao(
 
 
     @Throws(EntityNotFoundException::class)
-    fun findByPrimaryKey(id: DomainId): AlphaAgGridEntity {
+    fun findByPrimaryKey(id: UUID): AlphaAgGridEntity {
 
         return findByPrimaryKeyOrNull(id)
             ?: throw EntityNotFoundException(
@@ -128,7 +128,7 @@ class AlphaAgGridDao(
     }
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): AlphaAgGridEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): AlphaAgGridEntity? {
 
         return jdbcOps.queryForList(
             "select * from maia.alpha_ag_grid where id = :id",
@@ -141,7 +141,7 @@ class AlphaAgGridDao(
     }
 
 
-    fun findAllByPrimaryKeys(ids: List<DomainId>): List<AlphaAgGridEntity> {
+    fun findAllByPrimaryKeys(ids: List<UUID>): List<AlphaAgGridEntity> {
 
         if (ids.isEmpty()) {
             return emptyList()
@@ -150,7 +150,7 @@ class AlphaAgGridDao(
         return jdbcOps.queryForList(
             "select * from maia.alpha_ag_grid where id in (:ids)",
             SqlParams().apply {
-                addValue("ids", ids.map { it.value }, Types.OTHER)
+                addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
         )
@@ -158,7 +158,7 @@ class AlphaAgGridDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from maia.alpha_ag_grid where id = :id",
@@ -187,7 +187,7 @@ class AlphaAgGridDao(
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: AlphaAgGridEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: AlphaAgGridEntityFilter): Sequence<UUID> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
         val sqlParams = SqlParams()
@@ -197,18 +197,18 @@ class AlphaAgGridDao(
         return this.jdbcOps.queryForSequence(
             "select id from maia.alpha_ag_grid where $whereClause",
             sqlParams,
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
             "select id from maia.alpha_ag_grid;",
             SqlParams(),
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
@@ -267,7 +267,7 @@ class AlphaAgGridDao(
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId): Boolean {
+    fun deleteByPrimaryKey(id: UUID): Boolean {
 
         val existingEntity = findByPrimaryKeyOrNull(id) ?: return false
 
@@ -283,7 +283,7 @@ class AlphaAgGridDao(
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): AlphaAgGridEntity? {
+    fun removeByPrimaryKey(id: UUID): AlphaAgGridEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
 

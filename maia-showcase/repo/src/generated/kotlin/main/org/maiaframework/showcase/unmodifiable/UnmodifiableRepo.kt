@@ -4,8 +4,8 @@
 package org.maiaframework.showcase.unmodifiable
 
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -15,21 +15,21 @@ class UnmodifiableRepo(private val dao: UnmodifiableDao) {
     private val logger = getLogger<UnmodifiableRepo>()
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): UnmodifiableEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): UnmodifiableEntity? {
 
         return dao.findByPrimaryKeyOrNull(id)
 
     }
 
 
-    fun findByPrimaryKey(id: DomainId): UnmodifiableEntity {
+    fun findByPrimaryKey(id: UUID): UnmodifiableEntity {
 
         return dao.findByPrimaryKey(id)
 
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -43,14 +43,14 @@ class UnmodifiableRepo(private val dao: UnmodifiableDao) {
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: UnmodifiableEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: UnmodifiableEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 
@@ -101,7 +101,7 @@ class UnmodifiableRepo(private val dao: UnmodifiableDao) {
     }
 
 
-    fun upsertBySomeUniqueInt(upsertEntity: UnmodifiableEntity): DomainId {
+    fun upsertBySomeUniqueInt(upsertEntity: UnmodifiableEntity): UUID {
 
         logger.debug("upsert {}", upsertEntity)
 

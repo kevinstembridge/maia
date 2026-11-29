@@ -3,15 +3,15 @@
 
 package org.maiaframework.showcase.join
 
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Service
+import java.util.UUID
 
 
 @Service
 class BravoEntityDetailViewDtoService(private val repo: BravoEntityDetailViewDtoRepo) {
 
 
-    fun fetch(id: DomainId): BravoEntityDetailViewDto? {
+    fun fetch(id: UUID): BravoEntityDetailViewDto? {
 
         return repo.fetch(id)
 

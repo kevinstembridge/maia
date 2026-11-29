@@ -12,7 +12,7 @@ class OrgUserGroupHistoryEntityPkRowMapper : MaiaRowMapper<OrgUserGroupHistoryEn
 
     override fun mapRow(rsa: ResultSetAdapter): OrgUserGroupHistoryEntityPk {
 
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val version = rsa.readLong("version")
 
         return OrgUserGroupHistoryEntityPk(

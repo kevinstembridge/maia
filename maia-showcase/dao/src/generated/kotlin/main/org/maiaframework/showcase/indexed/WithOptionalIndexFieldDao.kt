@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.indexed
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.jdbc.EntityNotFoundException
 import org.maiaframework.jdbc.JdbcOps
@@ -13,6 +12,7 @@ import org.maiaframework.showcase.types.SomeStringType
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
 import java.sql.Types
+import java.util.UUID
 
 
 @Repository
@@ -25,7 +25,7 @@ class WithOptionalIndexFieldDao(
     private val entityRowMapper = WithOptionalIndexFieldEntityRowMapper()
 
 
-    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readDomainId("id") }
+    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
     fun insert(entity: WithOptionalIndexFieldEntity) {
@@ -119,7 +119,7 @@ class WithOptionalIndexFieldDao(
 
 
     @Throws(EntityNotFoundException::class)
-    fun findByPrimaryKey(id: DomainId): WithOptionalIndexFieldEntity {
+    fun findByPrimaryKey(id: UUID): WithOptionalIndexFieldEntity {
 
         return findByPrimaryKeyOrNull(id)
             ?: throw EntityNotFoundException(
@@ -135,7 +135,7 @@ class WithOptionalIndexFieldDao(
     }
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): WithOptionalIndexFieldEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): WithOptionalIndexFieldEntity? {
 
         return jdbcOps.queryForList(
             "select * from maia.with_optional_index_field where id = :id",
@@ -148,7 +148,7 @@ class WithOptionalIndexFieldDao(
     }
 
 
-    fun findAllByPrimaryKeys(ids: List<DomainId>): List<WithOptionalIndexFieldEntity> {
+    fun findAllByPrimaryKeys(ids: List<UUID>): List<WithOptionalIndexFieldEntity> {
 
         if (ids.isEmpty()) {
             return emptyList()
@@ -157,7 +157,7 @@ class WithOptionalIndexFieldDao(
         return jdbcOps.queryForList(
             "select * from maia.with_optional_index_field where id in (:ids)",
             SqlParams().apply {
-                addValue("ids", ids.map { it.value }, Types.OTHER)
+                addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
         )
@@ -165,7 +165,7 @@ class WithOptionalIndexFieldDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from maia.with_optional_index_field where id = :id",
@@ -231,7 +231,7 @@ class WithOptionalIndexFieldDao(
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: WithOptionalIndexFieldEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: WithOptionalIndexFieldEntityFilter): Sequence<UUID> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
         val sqlParams = SqlParams()
@@ -241,18 +241,18 @@ class WithOptionalIndexFieldDao(
         return this.jdbcOps.queryForSequence(
             "select id from maia.with_optional_index_field where $whereClause",
             sqlParams,
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
             "select id from maia.with_optional_index_field;",
             SqlParams(),
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }

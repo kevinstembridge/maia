@@ -4,7 +4,6 @@
 package org.maiaframework.showcase.join
 
 import jakarta.validation.Valid
-import org.maiaframework.domain.DomainId
 import org.maiaframework.webapp.domain.EntityCreatedResponseDto
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
@@ -16,6 +15,7 @@ import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
+import java.util.UUID
 
 
 @RestController
@@ -27,7 +27,7 @@ class CharlieCrudEndpoint(val crudService: CharlieCrudService) {
     fun create(@RequestBody @Valid createDto: CharlieCreateRequestDto): EntityCreatedResponseDto {
 
         val entity = this.crudService.create(createDto)
-        val id = entity.id.value
+        val id = entity.id.toString()
 
         return EntityCreatedResponseDto(id)
 
@@ -35,7 +35,7 @@ class CharlieCrudEndpoint(val crudService: CharlieCrudService) {
 
 
     @GetMapping("/api/charlie/fetch-for-edit/{id}", produces = [MediaType.APPLICATION_JSON_VALUE])
-    fun fetchForEdit(@PathVariable id: DomainId): CharlieFetchForEditDto {
+    fun fetchForEdit(@PathVariable id: UUID): CharlieFetchForEditDto {
 
         return this.crudService.fetchForEdit(id)
 
@@ -59,7 +59,7 @@ class CharlieCrudEndpoint(val crudService: CharlieCrudService) {
 
 
     @DeleteMapping("/api/charlie/{id}")
-    fun deleteById(@PathVariable("id") id: DomainId) {
+    fun deleteById(@PathVariable("id") id: UUID) {
 
         this.crudService.delete(id)
 

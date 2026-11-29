@@ -39,7 +39,7 @@ class EsDocFieldNameMapperRendererTest {
 
         val manualEsDoc = esDoc("com.example", "Manual", indexDescription = "manual") {
             autoRefresh(false)
-            field("id", FieldTypes.domainId) { isIdField() }
+            field("id", FieldTypes.uuid) { isIdField() }
             field("code", FieldTypes.string) { mappingType(EsDocMappingTypes.keyword) }
             field("description", FieldTypes.string) { mappingType(EsDocMappingTypes.text) }
             field("label", FieldTypes.string) { mappingType(EsDocMappingTypes.textAndKeyword) }

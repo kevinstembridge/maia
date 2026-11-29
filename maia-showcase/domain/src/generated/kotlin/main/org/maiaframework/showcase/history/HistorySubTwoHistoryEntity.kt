@@ -4,17 +4,17 @@
 package org.maiaframework.showcase.history
 
 import org.maiaframework.domain.ChangeType
-import org.maiaframework.domain.DomainId
 import java.time.Instant
+import java.util.UUID
 
 
 class HistorySubTwoHistoryEntity(
     changeType: ChangeType,
-    createdBy: DomainId,
+    createdBy: UUID,
     createdByVersion: Long,
     createdTimestamp: Instant,
-    id: DomainId,
-    lastModifiedBy: DomainId,
+    id: UUID,
+    lastModifiedBy: UUID,
     lastModifiedByVersion: Long,
     lastModifiedTimestamp: Instant,
     val someInt: Int,

@@ -1,10 +1,11 @@
 package org.maiaframework.showcase.many_to_many
 
+import org.maiaframework.domain.UUIDFactory
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 import org.maiaframework.showcase.AbstractBlackBoxTest
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.dao.DataIntegrityViolationException
@@ -28,7 +29,7 @@ class LeftManyTransactionBlackBoxTest : AbstractBlackBoxTest() {
     fun `nothing is persisted when a join insert fails`() {
         assertThat(leftManyDao.count()).isZero()
 
-        val nonExistentRightId = DomainId.newId()
+        val nonExistentRightId = UUIDFactory.newId()
 
         val createDto = LeftManyCreateRequestDto(
             rightEntities_raw = emptyList(),

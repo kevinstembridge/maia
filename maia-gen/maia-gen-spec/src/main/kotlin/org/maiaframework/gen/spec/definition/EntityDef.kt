@@ -1092,7 +1092,7 @@ class EntityDef(
                 packageName,
                 aClassField(
                     ClassFieldName.id,
-                    fieldType = FieldTypes.domainId
+                    fieldType = FieldTypes.uuid
                 ) {
                     displayName("ID")
                     notCreatableByUser()

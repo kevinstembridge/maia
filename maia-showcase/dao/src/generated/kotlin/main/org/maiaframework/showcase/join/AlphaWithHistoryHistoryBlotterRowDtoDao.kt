@@ -3,13 +3,13 @@
 
 package org.maiaframework.showcase.join
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.search.AgGridSearchModel
 import org.maiaframework.domain.search.SearchResultPage
 import org.maiaframework.jdbc.JdbcOps
 import org.maiaframework.jdbc.SqlParams
 import org.maiaframework.jdbc.search.AgGridSearchModelConverter
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -25,7 +25,7 @@ class AlphaWithHistoryHistoryBlotterRowDtoDao(private val jdbcOps: JdbcOps) {
     )
 
 
-    fun search(entityId: DomainId, searchModel: AgGridSearchModel): SearchResultPage<AlphaWithHistoryHistoryBlotterRowDto> {
+    fun search(entityId: UUID, searchModel: AgGridSearchModel): SearchResultPage<AlphaWithHistoryHistoryBlotterRowDto> {
 
         val sqlParams = SqlParams()
         sqlParams.addValue("entityId", entityId)
@@ -67,7 +67,7 @@ class AlphaWithHistoryHistoryBlotterRowDtoDao(private val jdbcOps: JdbcOps) {
     }
 
 
-    fun count(entityId: DomainId, searchModel: AgGridSearchModel): Long {
+    fun count(entityId: UUID, searchModel: AgGridSearchModel): Long {
 
         val sqlParams = SqlParams()
         sqlParams.addValue("entityId", entityId)

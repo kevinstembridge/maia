@@ -3,15 +3,15 @@
 
 package org.maiaframework.showcase.user
 
-import org.maiaframework.domain.DomainId
 import java.time.Instant
+import java.util.UUID
 
 
 data class UserGroupMembershipFetchForEditDto(
     val createdTimestamp: Instant,
     val effectiveFrom: Instant?,
     val effectiveTo: Instant?,
-    val id: DomainId,
+    val id: UUID,
     val user: UserRefDto,
     val userGroup: UserGroupRefDto
 ) {

@@ -8,7 +8,7 @@ import org.maiaframework.gen.spec.definition.lang.BooleanFieldType
 import org.maiaframework.gen.spec.definition.lang.BooleanTypeFieldType
 import org.maiaframework.gen.spec.definition.lang.BooleanValueClassFieldType
 import org.maiaframework.gen.spec.definition.lang.DataClassFieldType
-import org.maiaframework.gen.spec.definition.lang.DomainIdFieldType
+import org.maiaframework.gen.spec.definition.lang.UuidFieldType
 import org.maiaframework.gen.spec.definition.lang.DoubleFieldType
 import org.maiaframework.gen.spec.definition.lang.EnumFieldType
 import org.maiaframework.gen.spec.definition.lang.EsDocFieldType
@@ -117,15 +117,14 @@ class EntityHistoryBlotterRowMapperRenderer(
                 appendLine("        val $fieldName = rsa.readBoolean$orNull(\"$columnName\") { ${fieldType.uqcn}(it) }")
             }
             is DataClassFieldType -> TODO()
-            is DomainIdFieldType -> appendLine("        val $fieldName = rsa.readDomainId$orNull(\"$columnName\")")
             is DoubleFieldType -> appendLine("        val $fieldName = rsa.readDouble(\"$columnName\")")
             is EsDocFieldType -> TODO()
             is ForeignKeyFieldType -> when (val pkType = fieldType.pkFieldType) {
-                is DomainIdFieldType -> appendLine("        val $fieldName = rsa.readDomainId$orNull(\"$columnName\")")
                 is StringTypeFieldType -> {
                     addImportFor(pkType.fqcn)
                     appendLine("        val $fieldName = rsa.readString$orNull(\"$columnName\") { ${pkType.uqcn}(it) }")
                 }
+                is UuidFieldType -> appendLine("        val $fieldName = rsa.readUuid$orNull(\"$columnName\")")
                 else -> TODO("FK to non-UUID, non-String PK not yet supported")
             }
             is FqcnFieldType -> TODO()
@@ -197,6 +196,7 @@ class EntityHistoryBlotterRowMapperRenderer(
                 appendLine("        val $fieldName = rsa.readString$orNull(\"$columnName\") { ${fieldType.uqcn}(it) }")
             }
             is UrlFieldType -> appendLine("        val $fieldName = rsa.readUrl$orNull(\"$columnName\")")
+            is UuidFieldType -> appendLine("        val $fieldName = rsa.readUuid$orNull(\"$columnName\")")
         }
 
     }

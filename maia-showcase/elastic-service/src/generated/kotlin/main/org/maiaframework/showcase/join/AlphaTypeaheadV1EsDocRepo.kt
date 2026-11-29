@@ -3,15 +3,15 @@
 
 package org.maiaframework.showcase.join
 
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Component
+import java.util.UUID
 
 
 @Component
 class AlphaTypeaheadV1EsDocRepo(private val entityRepo: AlphaRepo) {
 
 
-    fun findByPrimaryKey(id: DomainId): AlphaTypeaheadV1EsDoc {
+    fun findByPrimaryKey(id: UUID): AlphaTypeaheadV1EsDoc {
 
         val entity = this.entityRepo.findByPrimaryKey(id)
         return buildEsDoc(entity)

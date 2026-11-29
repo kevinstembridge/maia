@@ -1,6 +1,6 @@
 package org.maiaframework.domain.refresh
 
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 import org.maiaframework.domain.tx.PostCommitScope
 import org.slf4j.LoggerFactory
 import org.springframework.transaction.support.TransactionSynchronization
@@ -37,8 +37,8 @@ open class RefreshCollector(
 
 
     private class Pending(
-        val work: MutableMap<RefreshTarget, MutableSet<DomainId>> = linkedMapOf(),
-        val resolvers: MutableMap<RefreshTarget, MutableList<() -> Collection<DomainId>>> = linkedMapOf()
+        val work: MutableMap<RefreshTarget, MutableSet<UUID>> = linkedMapOf(),
+        val resolvers: MutableMap<RefreshTarget, MutableList<() -> Collection<UUID>>> = linkedMapOf()
     ) {
 
         lateinit var synchronization: TransactionSynchronization
@@ -50,7 +50,7 @@ open class RefreshCollector(
 
     fun enlistRefresh(
         target: RefreshTarget,
-        ids: Collection<DomainId>
+        ids: Collection<UUID>
     ) {
 
         if (ids.isEmpty()) return
@@ -77,7 +77,7 @@ open class RefreshCollector(
      */
     fun enlistRefreshResolved(
         target: RefreshTarget,
-        resolver: () -> Collection<DomainId>
+        resolver: () -> Collection<UUID>
     ) {
 
         if (!TransactionSynchronizationManager.isSynchronizationActive()) {
@@ -105,7 +105,7 @@ open class RefreshCollector(
      */
     fun enlistRefreshNow(
         target: RefreshTarget,
-        resolver: () -> Collection<DomainId>
+        resolver: () -> Collection<UUID>
     ) {
 
         enlistRefresh(
@@ -168,9 +168,9 @@ open class RefreshCollector(
     }
 
 
-    private fun resolvedWork(pending: Pending): Map<RefreshTarget, Set<DomainId>> {
+    private fun resolvedWork(pending: Pending): Map<RefreshTarget, Set<UUID>> {
 
-        val work = linkedMapOf<RefreshTarget, MutableSet<DomainId>>()
+        val work = linkedMapOf<RefreshTarget, MutableSet<UUID>>()
         pending.work.forEach { (target, ids) -> work[target] = LinkedHashSet(ids) }
 
         pending.resolvers.forEach { (target, resolvers) ->
@@ -186,8 +186,8 @@ open class RefreshCollector(
 
     private fun resolve(
         target: RefreshTarget,
-        resolver: () -> Collection<DomainId>
-    ): Collection<DomainId> {
+        resolver: () -> Collection<UUID>
+    ): Collection<UUID> {
 
         return try {
             resolver()
@@ -199,7 +199,7 @@ open class RefreshCollector(
     }
 
 
-    private fun flush(work: Map<RefreshTarget, Set<DomainId>>) {
+    private fun flush(work: Map<RefreshTarget, Set<UUID>>) {
 
         val chunkSize = this.chunkSize()
 

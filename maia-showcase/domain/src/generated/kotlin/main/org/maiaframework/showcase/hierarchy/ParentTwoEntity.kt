@@ -3,15 +3,16 @@
 
 package org.maiaframework.showcase.hierarchy
 
-import org.maiaframework.domain.DomainId
+import org.maiaframework.domain.UUIDFactory
 import java.time.Instant
+import java.util.UUID
 
 
 class ParentTwoEntity(
-    createdBy: DomainId,
+    createdBy: UUID,
     createdTimestamp: Instant,
-    id: DomainId,
-    lastModifiedBy: DomainId,
+    id: UUID,
+    lastModifiedBy: UUID,
     lastModifiedTimestamp: Instant,
     val someInt: Int,
     val someUniqueString: String
@@ -42,14 +43,14 @@ class ParentTwoEntity(
     companion object {
 
 
-        fun newId(): DomainId {
-            return DomainId.newId()
+        fun newId(): UUID {
+            return UUIDFactory.newId()
         }
 
 
         @JvmStatic
         fun newInstance(
-            createdBy: DomainId,
+            createdBy: UUID,
             someInt: Int,
             someUniqueString: String
         ): ParentTwoEntity {

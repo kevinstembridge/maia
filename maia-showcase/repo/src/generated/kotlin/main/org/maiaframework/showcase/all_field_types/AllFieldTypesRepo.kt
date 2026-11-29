@@ -4,11 +4,11 @@
 package org.maiaframework.showcase.all_field_types
 
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.maiaframework.showcase.types.SomeIntType
 import org.maiaframework.showcase.types.SomeLongType
 import org.maiaframework.showcase.types.SomeStringType
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -18,21 +18,21 @@ class AllFieldTypesRepo(private val dao: AllFieldTypesDao) {
     private val logger = getLogger<AllFieldTypesRepo>()
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): AllFieldTypesEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): AllFieldTypesEntity? {
 
         return dao.findByPrimaryKeyOrNull(id)
 
     }
 
 
-    fun findByPrimaryKey(id: DomainId): AllFieldTypesEntity {
+    fun findByPrimaryKey(id: UUID): AllFieldTypesEntity {
 
         return dao.findByPrimaryKey(id)
 
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -46,14 +46,14 @@ class AllFieldTypesRepo(private val dao: AllFieldTypesDao) {
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: AllFieldTypesEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: AllFieldTypesEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 
@@ -189,21 +189,21 @@ class AllFieldTypesRepo(private val dao: AllFieldTypesDao) {
     }
 
 
-    fun existsByCreatedBy(createdBy: DomainId): Boolean {
+    fun existsByCreatedBy(createdBy: UUID): Boolean {
 
         return dao.existsByCreatedBy(createdBy)
 
     }
 
 
-    fun existsByLastModifiedBy(lastModifiedBy: DomainId): Boolean {
+    fun existsByLastModifiedBy(lastModifiedBy: UUID): Boolean {
 
         return dao.existsByLastModifiedBy(lastModifiedBy)
 
     }
 
 
-    fun fetchForEdit(id: DomainId): AllFieldTypesFetchForEditDto {
+    fun fetchForEdit(id: UUID): AllFieldTypesFetchForEditDto {
 
         return this.dao.fetchForEdit(id)
 
@@ -298,7 +298,7 @@ class AllFieldTypesRepo(private val dao: AllFieldTypesDao) {
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId) {
+    fun deleteByPrimaryKey(id: UUID) {
 
         this.dao.deleteByPrimaryKey(id)
 
@@ -347,7 +347,7 @@ class AllFieldTypesRepo(private val dao: AllFieldTypesDao) {
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): AllFieldTypesEntity? {
+    fun removeByPrimaryKey(id: UUID): AllFieldTypesEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
        

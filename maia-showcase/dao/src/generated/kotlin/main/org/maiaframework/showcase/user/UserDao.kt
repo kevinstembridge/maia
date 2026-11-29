@@ -4,7 +4,6 @@
 package org.maiaframework.showcase.user
 
 import org.maiaframework.domain.ChangeType
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.domain.LifecycleState
 import org.maiaframework.domain.auth.Authority
@@ -21,6 +20,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
 import java.sql.Types
 import java.time.Instant
+import java.util.UUID
 
 
 @Repository
@@ -34,7 +34,7 @@ class UserDao(
     private val entityRowMapper = UserEntityRowMapper()
 
 
-    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readDomainId("id") }
+    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
     private val fetchForEditDtoRowMapper = UserFetchForEditDtoRowMapper(this.jdbcOps)
@@ -235,7 +235,7 @@ class UserDao(
 
 
     @Throws(EntityNotFoundException::class)
-    fun findByPrimaryKey(id: DomainId): UserEntity {
+    fun findByPrimaryKey(id: UUID): UserEntity {
 
         return findByPrimaryKeyOrNull(id)
             ?: throw EntityNotFoundException(
@@ -251,7 +251,7 @@ class UserDao(
     }
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): UserEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): UserEntity? {
 
         return jdbcOps.queryForList(
             "select * from maia.v_party where id = :id",
@@ -264,7 +264,7 @@ class UserDao(
     }
 
 
-    fun findAllByPrimaryKeys(ids: List<DomainId>): List<UserEntity> {
+    fun findAllByPrimaryKeys(ids: List<UUID>): List<UserEntity> {
 
         if (ids.isEmpty()) {
             return emptyList()
@@ -273,7 +273,7 @@ class UserDao(
         return jdbcOps.queryForList(
             "select * from maia.v_party where id in (:ids)",
             SqlParams().apply {
-                addValue("ids", ids.map { it.value }, Types.OTHER)
+                addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
         )
@@ -281,7 +281,7 @@ class UserDao(
     }
 
 
-    fun findVersionByPrimaryKey(id: DomainId): Long {
+    fun findVersionByPrimaryKey(id: UUID): Long {
 
         return jdbcOps.queryForLong(
             "select version from maia.v_party where id = :id",
@@ -293,7 +293,7 @@ class UserDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from maia.v_party where id = :id",
@@ -322,7 +322,7 @@ class UserDao(
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: UserEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: UserEntityFilter): Sequence<UUID> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
         val sqlParams = SqlParams()
@@ -332,18 +332,18 @@ class UserDao(
         return this.jdbcOps.queryForSequence(
             "select id from maia.v_party where $whereClause",
             sqlParams,
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
             "select id from maia.v_party;",
             SqlParams(),
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
@@ -402,7 +402,7 @@ class UserDao(
     }
 
 
-    fun fetchForEdit(id: DomainId): UserFetchForEditDto {
+    fun fetchForEdit(id: UUID): UserFetchForEditDto {
 
         return this.jdbcOps.queryForList(
             """
@@ -486,10 +486,10 @@ class UserDao(
 
         when (field.classFieldName) {
             "authorities" -> sqlParams.addListOfStrings("authorities", field.value as List<Authority>) { it.value }
-            "createdBy" -> sqlParams.addValue("createdBy", field.value as DomainId?)
+            "createdBy" -> sqlParams.addValue("createdBy", field.value as UUID?)
             "encryptedPassword" -> sqlParams.addValue("encryptedPassword", field.value as String)
             "firstName" -> sqlParams.addValue("firstName", field.value as FirstName?)
-            "lastModifiedBy" -> sqlParams.addValue("lastModifiedBy", field.value as DomainId?)
+            "lastModifiedBy" -> sqlParams.addValue("lastModifiedBy", field.value as UUID?)
             "lastModifiedTimestamp" -> sqlParams.addValue("lastModifiedTimestamp", field.value as Instant)
             "lastName" -> sqlParams.addValue("lastName", field.value as LastName)
             "lifecycleState" -> sqlParams.addValue("lifecycleState", field.value as LifecycleState)
@@ -502,7 +502,7 @@ class UserDao(
 
         val groups = updaters.groupBy { updater -> updater.fields.map { it.classFieldName }.toSet() }
         val failedUpdaters = mutableListOf<UserEntityUpdater>()
-        val updatedIds = mutableListOf<DomainId>()
+        val updatedIds = mutableListOf<UUID>()
 
         groups.values.forEach { group ->
 

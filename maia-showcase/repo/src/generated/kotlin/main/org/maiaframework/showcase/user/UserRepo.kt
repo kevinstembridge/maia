@@ -4,8 +4,8 @@
 package org.maiaframework.showcase.user
 
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -15,21 +15,21 @@ class UserRepo(private val dao: UserDao) {
     private val logger = getLogger<UserRepo>()
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): UserEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): UserEntity? {
 
         return dao.findByPrimaryKeyOrNull(id)
 
     }
 
 
-    fun findByPrimaryKey(id: DomainId): UserEntity {
+    fun findByPrimaryKey(id: UUID): UserEntity {
 
         return dao.findByPrimaryKey(id)
 
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -43,14 +43,14 @@ class UserRepo(private val dao: UserDao) {
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: UserEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: UserEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 
@@ -64,7 +64,7 @@ class UserRepo(private val dao: UserDao) {
     }
 
 
-    fun fetchForEdit(id: DomainId): UserFetchForEditDto {
+    fun fetchForEdit(id: UUID): UserFetchForEditDto {
 
         return this.dao.fetchForEdit(id)
 
@@ -114,7 +114,7 @@ class UserRepo(private val dao: UserDao) {
     }
 
 
-    fun entityRefFor(id: DomainId): UserRefDto {
+    fun entityRefFor(id: UUID): UserRefDto {
 
         val entity = findByPrimaryKey(id)
         return UserRefDto(

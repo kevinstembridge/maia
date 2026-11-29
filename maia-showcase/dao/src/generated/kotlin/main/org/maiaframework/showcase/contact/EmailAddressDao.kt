@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.contact
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.domain.contact.EmailAddress
 import org.maiaframework.jdbc.EntityNotFoundException
@@ -15,6 +14,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
 import java.sql.PreparedStatement
 import java.sql.Types
+import java.util.UUID
 
 
 @Repository
@@ -264,7 +264,7 @@ class EmailAddressDao(
     }
 
 
-    fun existsByCreatedBy(createdBy: DomainId): Boolean {
+    fun existsByCreatedBy(createdBy: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             """

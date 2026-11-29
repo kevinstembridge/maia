@@ -3,15 +3,15 @@
 
 package org.maiaframework.showcase.many_to_many
 
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Component
+import java.util.UUID
 
 
 @Component
 class LeftManyEsV1EsDocRepo(private val dtoRepo: LeftManyEsDtoRepo) {
 
 
-    fun findByIds(ids: Collection<DomainId>): List<LeftManyEsV1EsDoc> {
+    fun findByIds(ids: Collection<UUID>): List<LeftManyEsV1EsDoc> {
 
         return this.dtoRepo.findByIds(ids).map { buildEsDoc(it) }
 

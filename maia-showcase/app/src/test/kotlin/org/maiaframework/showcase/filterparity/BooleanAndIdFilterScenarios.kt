@@ -8,7 +8,7 @@ object BooleanAndIdFilterScenarios {
 
         FilterScenario(
             name = "id filter without a type still matches",
-            filterModelJson = """{"id": {"filterType": "id", "filter": "${AgGridFilterSeed.idOf("beta").value}"}}""",
+            filterModelJson = """{"id": {"filterType": "id", "filter": "${AgGridFilterSeed.idOf("beta").toString()}"}}""",
             expectedKeys = setOf("beta"),
         ),
 
@@ -40,7 +40,7 @@ object BooleanAndIdFilterScenarios {
 
         FilterScenario(
             name = "id matches the exact id only",
-            filterModelJson = idEquals("id", AgGridFilterSeed.idOf("beta").value),
+            filterModelJson = idEquals("id", AgGridFilterSeed.idOf("beta").toString()),
             expectedKeys = setOf("beta"),
         ),
 

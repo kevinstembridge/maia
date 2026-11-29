@@ -3,14 +3,14 @@
 
 package org.maiaframework.showcase.history
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.persist.FieldUpdate
 import java.time.Instant
+import java.util.UUID
 
 
 data class HistorySampleEntityUpdater(
     val fields: List<FieldUpdate>,
-    val id: DomainId,
+    val id: UUID,
     val version: Long
 ) {
 
@@ -21,7 +21,7 @@ data class HistorySampleEntityUpdater(
 
 
     class Builder(
-        val id: DomainId,
+        val id: UUID,
         val version: Long
     ) {
 
@@ -61,7 +61,7 @@ data class HistorySampleEntityUpdater(
         }
 
 
-        fun lastModifiedBy(lastModifiedBy: DomainId) {
+        fun lastModifiedBy(lastModifiedBy: UUID) {
 
             this.fields.add(FieldUpdate("lastModifiedBy", "last_modified_by_id", lastModifiedBy))
 
@@ -75,7 +75,7 @@ data class HistorySampleEntityUpdater(
 
 
         fun forPrimaryKey(
-            id: DomainId,
+            id: UUID,
             version: Long,
             init: Builder.() -> Unit
         ): HistorySampleEntityUpdater {

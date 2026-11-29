@@ -4,8 +4,8 @@
 package org.maiaframework.showcase.join
 
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -15,21 +15,21 @@ class BravoRepo(private val dao: BravoDao) {
     private val logger = getLogger<BravoRepo>()
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): BravoEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): BravoEntity? {
 
         return dao.findByPrimaryKeyOrNull(id)
 
     }
 
 
-    fun findByPrimaryKey(id: DomainId): BravoEntity {
+    fun findByPrimaryKey(id: UUID): BravoEntity {
 
         return dao.findByPrimaryKey(id)
 
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -43,14 +43,14 @@ class BravoRepo(private val dao: BravoDao) {
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: BravoEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: BravoEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 
@@ -64,14 +64,14 @@ class BravoRepo(private val dao: BravoDao) {
     }
 
 
-    fun existsByAlpha(alpha: DomainId): Boolean {
+    fun existsByAlpha(alpha: UUID): Boolean {
 
         return dao.existsByAlpha(alpha)
 
     }
 
 
-    fun fetchForEdit(id: DomainId): BravoFetchForEditDto {
+    fun fetchForEdit(id: UUID): BravoFetchForEditDto {
 
         return this.dao.fetchForEdit(id)
 
@@ -121,7 +121,7 @@ class BravoRepo(private val dao: BravoDao) {
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId) {
+    fun deleteByPrimaryKey(id: UUID) {
 
         this.dao.deleteByPrimaryKey(id)
 
@@ -135,7 +135,7 @@ class BravoRepo(private val dao: BravoDao) {
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): BravoEntity? {
+    fun removeByPrimaryKey(id: UUID): BravoEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
        
@@ -148,7 +148,7 @@ class BravoRepo(private val dao: BravoDao) {
     }
 
 
-    fun entityRefFor(id: DomainId): BravoRefDto {
+    fun entityRefFor(id: UUID): BravoRefDto {
 
         val entity = findByPrimaryKey(id)
         return BravoRefDto(

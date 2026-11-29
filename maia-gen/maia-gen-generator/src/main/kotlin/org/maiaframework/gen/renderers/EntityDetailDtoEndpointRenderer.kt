@@ -51,13 +51,13 @@ class EntityDetailDtoEndpointRenderer(
 
     private fun `render fetch for surrogate primary key`() {
 
-        addImportFor(Fqcns.MAIA_DOMAIN_ID)
+        addImportFor(Fqcns.JAVA_UTIL_UUID)
 
         append("""
             |
             |
             |    @GetMapping("${entityDetailViewDef.fetchApiUrlForKotlin}", produces = [MediaType.APPLICATION_JSON_VALUE])
-            |    fun fetch(@PathVariable id: DomainId): ${entityDetailViewDef.dtoDef.uqcn}? {
+            |    fun fetch(@PathVariable id: UUID): ${entityDetailViewDef.dtoDef.uqcn}? {
             |
             |        return this.service.fetch(id)
             |

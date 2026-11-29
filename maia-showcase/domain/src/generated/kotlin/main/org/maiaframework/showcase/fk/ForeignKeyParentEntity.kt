@@ -3,13 +3,14 @@
 
 package org.maiaframework.showcase.fk
 
-import org.maiaframework.domain.DomainId
+import org.maiaframework.domain.UUIDFactory
 import java.time.Instant
+import java.util.UUID
 
 
 class ForeignKeyParentEntity(
     val createdTimestamp: Instant,
-    val id: DomainId,
+    val id: UUID,
     val someInt: Int,
     val someString: String
 ) {
@@ -30,8 +31,8 @@ class ForeignKeyParentEntity(
     companion object {
 
 
-        fun newId(): DomainId {
-            return DomainId.newId()
+        fun newId(): UUID {
+            return UUIDFactory.newId()
         }
 
 

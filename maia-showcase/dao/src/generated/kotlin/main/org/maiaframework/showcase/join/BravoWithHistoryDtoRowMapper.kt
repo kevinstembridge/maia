@@ -17,7 +17,7 @@ class BravoWithHistoryDtoRowMapper : MaiaRowMapper<BravoWithHistoryDto> {
         val dtoIntFromBravo = rsa.readInt("dtoIntFromBravo")
         val dtoStringFromAlpha = rsa.readString("dtoStringFromAlpha")
         val dtoStringFromBravo = rsa.readString("dtoStringFromBravo")
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
 
         return BravoWithHistoryDto(
             createdTimestamp,

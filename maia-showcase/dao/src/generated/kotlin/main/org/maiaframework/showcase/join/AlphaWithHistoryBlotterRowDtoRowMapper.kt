@@ -13,7 +13,7 @@ class AlphaWithHistoryBlotterRowDtoRowMapper : MaiaRowMapper<AlphaWithHistoryBlo
     override fun mapRow(rsa: ResultSetAdapter): AlphaWithHistoryBlotterRowDto {
 
         val createdTimestamp = rsa.readInstant("createdTimestamp")
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val someInt = rsa.readInt("someInt")
         val someString = rsa.readString("someString")
 

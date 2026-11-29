@@ -13,7 +13,7 @@ class ParentTwoDtoRowMapper : MaiaRowMapper<ParentTwoDto> {
     override fun mapRow(rsa: ResultSetAdapter): ParentTwoDto {
 
         val createdTimestamp = rsa.readInstant("createdTimestamp")
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val someInt = rsa.readInt("someInt")
         val someUniqueString = rsa.readString("someUniqueString")
 

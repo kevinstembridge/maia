@@ -4,7 +4,6 @@
 package org.maiaframework.showcase.contact
 
 import org.maiaframework.common.BlankStringException
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.contact.EmailAddress
 import org.maiaframework.jdbc.SqlParams
 import org.maiaframework.jdbc.sql.conditions.AndOr
@@ -12,6 +11,7 @@ import org.maiaframework.jdbc.sql.conditions.SqlConditionOperator
 import java.sql.Timestamp
 import java.sql.Types
 import java.time.Instant
+import java.util.UUID
 import java.util.concurrent.atomic.AtomicInteger
 
 
@@ -42,10 +42,10 @@ class EmailAddressEntityFilters {
     }
 
 
-    val createdBy: FieldFilter<DomainId> 
+    val createdBy: FieldFilter<UUID> 
         get() {
 
-            return FieldFilter("created_by_id", Types.OTHER, this.sqlParamCounter) { value -> value?.value }
+            return FieldFilter("created_by_id", Types.OTHER, this.sqlParamCounter) { value -> value?.toString() }
 
         }
 

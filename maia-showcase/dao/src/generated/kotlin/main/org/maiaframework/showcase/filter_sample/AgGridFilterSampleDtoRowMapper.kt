@@ -20,7 +20,7 @@ class AgGridFilterSampleDtoRowMapper : MaiaRowMapper<AgGridFilterSampleDto> {
         val decimalRequired = rsa.readDouble("decimalRequired")
         val flagNullable = rsa.readBooleanOrNull("flagNullable")
         val flagRequired = rsa.readBoolean("flagRequired")
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val instantNullable = rsa.readInstantOrNull("instantNullable")
         val instantRequired = rsa.readInstant("instantRequired")
         val intNullable = rsa.readIntOrNull("intNullable")

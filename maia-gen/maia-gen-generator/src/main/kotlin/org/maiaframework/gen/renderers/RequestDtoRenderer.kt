@@ -9,7 +9,7 @@ import org.maiaframework.gen.spec.definition.lang.BooleanValueClassFieldType
 import org.maiaframework.gen.spec.definition.lang.ClassFieldDef
 import org.maiaframework.gen.spec.definition.lang.ConstructorArg
 import org.maiaframework.gen.spec.definition.lang.DataClassFieldType
-import org.maiaframework.gen.spec.definition.lang.DomainIdFieldType
+import org.maiaframework.gen.spec.definition.lang.UuidFieldType
 import org.maiaframework.gen.spec.definition.lang.DoubleFieldType
 import org.maiaframework.gen.spec.definition.lang.EnumFieldType
 import org.maiaframework.gen.spec.definition.lang.EsDocFieldType
@@ -162,7 +162,6 @@ class RequestDtoRenderer(
                 is BooleanTypeFieldType -> renderGetterForValueWrapper(field)
                 is BooleanValueClassFieldType -> renderGetterForValueWrapper(field)
                 is DataClassFieldType -> TODO()
-                is DomainIdFieldType -> renderGetterIfNonNullableField(field)
                 is DoubleFieldType -> renderGetterIfNonNullableField(field)
                 is EnumFieldType -> renderGetterForEnum(field)
                 is EsDocFieldType -> renderGetterIfNonNullableField(field)
@@ -189,6 +188,7 @@ class RequestDtoRenderer(
                 is StringTypeFieldType -> renderGetterForValueWrapper(field)
                 is StringValueClassFieldType -> renderGetterForValueWrapper(field)
                 is UrlFieldType -> renderGetterForUrl(field)
+                is UuidFieldType -> renderGetterIfNonNullableField(field)
             }
 
         }

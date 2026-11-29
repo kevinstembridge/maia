@@ -3,16 +3,16 @@
 
 package org.maiaframework.showcase.user
 
-import org.maiaframework.domain.DomainId
 import java.time.Instant
+import java.util.UUID
 
 
 data class UserJoinFetchDto(
     val displayName: String,
     val effectiveFrom: Instant?,
     val effectiveTo: Instant?,
-    val entityId: DomainId,
-    val id: DomainId
+    val entityId: UUID,
+    val id: UUID
 ) {
 
 

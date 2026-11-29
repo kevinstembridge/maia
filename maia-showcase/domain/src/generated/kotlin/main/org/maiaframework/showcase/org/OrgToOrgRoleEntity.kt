@@ -3,17 +3,18 @@
 
 package org.maiaframework.showcase.org
 
-import org.maiaframework.domain.DomainId
+import org.maiaframework.domain.UUIDFactory
 import java.time.Instant
+import java.util.UUID
 
 
 class OrgToOrgRoleEntity(
     val createdTimestamp: Instant,
     val effectiveFrom: Instant?,
     val effectiveTo: Instant?,
-    val id: DomainId,
-    val org: DomainId,
-    val role: DomainId
+    val id: UUID,
+    val org: UUID,
+    val role: UUID
 ) {
 
 
@@ -34,8 +35,8 @@ class OrgToOrgRoleEntity(
     companion object {
 
 
-        fun newId(): DomainId {
-            return DomainId.newId()
+        fun newId(): UUID {
+            return UUIDFactory.newId()
         }
 
 
@@ -43,8 +44,8 @@ class OrgToOrgRoleEntity(
         fun newInstance(
             effectiveFrom: Instant?,
             effectiveTo: Instant?,
-            org: DomainId,
-            role: DomainId
+            org: UUID,
+            role: UUID
         ): OrgToOrgRoleEntity {
 
             val createdTimestamp = Instant.now()

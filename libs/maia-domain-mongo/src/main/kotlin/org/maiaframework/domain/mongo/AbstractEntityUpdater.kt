@@ -1,6 +1,5 @@
 package org.maiaframework.domain.mongo
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityFieldConverter
 import org.maiaframework.domain.persist.FieldUpdate
 import org.bson.Document
@@ -9,7 +8,7 @@ import java.util.*
 
 
 abstract class AbstractEntityUpdater protected constructor(
-    val id: DomainId,
+    val id: String,
     val version: Long? = null,
     val fields: List<FieldUpdate>
 ) {

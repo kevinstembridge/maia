@@ -3,7 +3,7 @@
 
 package org.maiaframework.showcase.all_field_types
 
-import org.maiaframework.domain.DomainId
+import org.maiaframework.domain.UUIDFactory
 import org.maiaframework.problem.MaiaProblems
 import org.maiaframework.showcase.enums.SomeEnum
 import org.maiaframework.showcase.types.SomeBooleanType
@@ -24,6 +24,7 @@ import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
 import java.time.Period
+import java.util.UUID
 
 
 @Component
@@ -96,7 +97,7 @@ class AllFieldTypesCrudService(
         val someStringTypeNullable: SomeStringType? = createDto.someStringTypeNullable
         val createdBy = currentUser.userId
         val createdByUsername = currentUser.username
-        val id = DomainId.newId()
+        val id = UUIDFactory.newId()
         val createdTimestamp = Instant.now()
         val lastModifiedBy = currentUser.userId
         val lastModifiedByUsername = currentUser.username
@@ -203,7 +204,7 @@ class AllFieldTypesCrudService(
 
 
     @Transactional(readOnly = true)
-    fun fetchForEdit(id: DomainId): AllFieldTypesFetchForEditDto {
+    fun fetchForEdit(id: UUID): AllFieldTypesFetchForEditDto {
 
         return this.entityRepo.fetchForEdit(id)
 
@@ -458,7 +459,7 @@ class AllFieldTypesCrudService(
 
     @Transactional
     @PreAuthorize("hasAuthority('WRITE')")
-    fun delete(id: DomainId) {
+    fun delete(id: UUID) {
 
         val entityToDelete = this.entityRepo.findByPrimaryKeyOrNull(id)
                 ?: return

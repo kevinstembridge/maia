@@ -2,7 +2,7 @@ package org.maiaframework.gen.spec.definition.builders
 
 import org.maiaframework.gen.spec.definition.*
 import org.maiaframework.gen.spec.definition.lang.ClassFieldName
-import org.maiaframework.gen.spec.definition.lang.DomainIdFieldType
+import org.maiaframework.gen.spec.definition.lang.UuidFieldType
 import org.maiaframework.gen.spec.definition.lang.FieldType
 import org.maiaframework.gen.spec.definition.lang.ForeignKeyFieldType
 import org.maiaframework.gen.spec.definition.lang.FieldTypes
@@ -288,8 +288,8 @@ class EsDocDefBuilder(
             "EsDoc $esDocDescription: auto-refresh requires entity ${entityDef.entityBaseName} to have a CrudListener (declare a crud {} block on it)."
         }
 
-        require(entityDef.primaryKeyFields.singleOrNull()?.classFieldDef?.fieldType is DomainIdFieldType) {
-            "EsDoc $esDocDescription: entity ${entityDef.entityBaseName} requires a single DomainId primary key."
+        require(entityDef.primaryKeyFields.singleOrNull()?.classFieldDef?.fieldType is UuidFieldType) {
+            "EsDoc $esDocDescription: entity ${entityDef.entityBaseName} requires a single UUID primary key."
         }
 
         return RefreshDependencyDef(

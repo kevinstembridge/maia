@@ -3,17 +3,17 @@
 
 package org.maiaframework.showcase.join
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.search.AgGridSearchModel
 import org.maiaframework.domain.search.SearchResultPage
 import org.springframework.stereotype.Service
+import java.util.UUID
 
 
 @Service
 class BravoHzDtoSearchService(private val dtoRepo: BravoHzDtoRepo) {
 
 
-    fun findById(id: DomainId): BravoHzDto? {
+    fun findById(id: UUID): BravoHzDto? {
 
         return this.dtoRepo.findById(id)
 

@@ -21,7 +21,7 @@ class TimelineBlotterRowDtoRepoRenderer(
 
     override fun renderFunctions() {
 
-        addImportFor(Fqcns.MAIA_DOMAIN_ID)
+        addImportFor(Fqcns.JAVA_UTIL_UUID)
         addImportFor(Fqcns.MAIA_AG_GRID_SEARCH_MODEL)
         addImportFor(Fqcns.MAIA_SEARCH_RESULT_PAGE)
         addImportFor(Fqcns.MAIA_AG_GRID_SEARCHABLE_EXCEPTION)
@@ -29,7 +29,7 @@ class TimelineBlotterRowDtoRepoRenderer(
         append("""
             |
             |
-            |    fun getRows(entityId: DomainId, searchModel: AgGridSearchModel): SearchResultPage<${def.rowDtoUqcn}> {
+            |    fun getRows(entityId: UUID, searchModel: AgGridSearchModel): SearchResultPage<${def.rowDtoUqcn}> {
             |
             |        try {
             |            return this.dao.search(entityId, searchModel)
@@ -40,7 +40,7 @@ class TimelineBlotterRowDtoRepoRenderer(
             |    }
             |
             |
-            |    fun countRows(entityId: DomainId, searchModel: AgGridSearchModel): Long {
+            |    fun countRows(entityId: UUID, searchModel: AgGridSearchModel): Long {
             |
             |        try {
             |            return this.dao.count(entityId, searchModel)

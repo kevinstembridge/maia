@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.all_field_types
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityFieldConverter
 import org.maiaframework.showcase.enums.SomeEnum
 import org.maiaframework.showcase.types.SomeBooleanType
@@ -19,6 +18,7 @@ import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
 import java.time.Period
+import java.util.UUID
 
 
 @Component
@@ -30,15 +30,15 @@ class AllFieldTypesEntityFieldConverter : EntityFieldConverter {
         when (tableColumnName) {
 
             "created_by_id" -> // createdBy
-                return (inputValue as DomainId).value
+                return (inputValue as UUID).toString()
             "created_by_name" -> // createdByUsername
                 return inputValue
             "created_timestamp" -> // createdTimestamp
                 return inputValue
             "id" -> // id
-                return (inputValue as DomainId).value
+                return (inputValue as UUID).toString()
             "last_modified_by_id" -> // lastModifiedBy
-                return (inputValue as DomainId).value
+                return (inputValue as UUID).toString()
             "last_modified_by_name" -> // lastModifiedByUsername
                 return inputValue
             "last_modified_timestamp" -> // lastModifiedTimestamp

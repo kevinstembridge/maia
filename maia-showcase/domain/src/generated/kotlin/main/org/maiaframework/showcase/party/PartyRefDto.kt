@@ -3,12 +3,12 @@
 
 package org.maiaframework.showcase.party
 
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 
 
 data class PartyRefDto(
     val displayName: String,
-    val id: DomainId
+    val id: UUID
 ) {
 
 

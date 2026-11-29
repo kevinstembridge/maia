@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.filter_sample
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.jdbc.EntityNotFoundException
 import org.maiaframework.jdbc.JdbcOps
@@ -12,6 +11,7 @@ import org.maiaframework.jdbc.SqlParams
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
 import java.sql.Types
+import java.util.UUID
 
 
 @Repository
@@ -24,7 +24,7 @@ class AgGridFilterSampleDao(
     private val entityRowMapper = AgGridFilterSampleEntityRowMapper()
 
 
-    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readDomainId("id") }
+    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
     fun insert(entity: AgGridFilterSampleEntity) {
@@ -190,7 +190,7 @@ class AgGridFilterSampleDao(
 
 
     @Throws(EntityNotFoundException::class)
-    fun findByPrimaryKey(id: DomainId): AgGridFilterSampleEntity {
+    fun findByPrimaryKey(id: UUID): AgGridFilterSampleEntity {
 
         return findByPrimaryKeyOrNull(id)
             ?: throw EntityNotFoundException(
@@ -206,7 +206,7 @@ class AgGridFilterSampleDao(
     }
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): AgGridFilterSampleEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): AgGridFilterSampleEntity? {
 
         return jdbcOps.queryForList(
             "select * from maia.ag_grid_filter_sample where id = :id",
@@ -219,7 +219,7 @@ class AgGridFilterSampleDao(
     }
 
 
-    fun findAllByPrimaryKeys(ids: List<DomainId>): List<AgGridFilterSampleEntity> {
+    fun findAllByPrimaryKeys(ids: List<UUID>): List<AgGridFilterSampleEntity> {
 
         if (ids.isEmpty()) {
             return emptyList()
@@ -228,7 +228,7 @@ class AgGridFilterSampleDao(
         return jdbcOps.queryForList(
             "select * from maia.ag_grid_filter_sample where id in (:ids)",
             SqlParams().apply {
-                addValue("ids", ids.map { it.value }, Types.OTHER)
+                addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
         )
@@ -236,7 +236,7 @@ class AgGridFilterSampleDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from maia.ag_grid_filter_sample where id = :id",
@@ -265,7 +265,7 @@ class AgGridFilterSampleDao(
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: AgGridFilterSampleEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: AgGridFilterSampleEntityFilter): Sequence<UUID> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
         val sqlParams = SqlParams()
@@ -275,18 +275,18 @@ class AgGridFilterSampleDao(
         return this.jdbcOps.queryForSequence(
             "select id from maia.ag_grid_filter_sample where $whereClause",
             sqlParams,
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
             "select id from maia.ag_grid_filter_sample;",
             SqlParams(),
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
@@ -345,7 +345,7 @@ class AgGridFilterSampleDao(
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId): Boolean {
+    fun deleteByPrimaryKey(id: UUID): Boolean {
 
         val existingEntity = findByPrimaryKeyOrNull(id) ?: return false
 
@@ -361,7 +361,7 @@ class AgGridFilterSampleDao(
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): AgGridFilterSampleEntity? {
+    fun removeByPrimaryKey(id: UUID): AgGridFilterSampleEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
 

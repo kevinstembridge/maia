@@ -1,6 +1,6 @@
 package org.maiaframework.webapp.domain.auth
 
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 import org.maiaframework.domain.contact.EmailAddress
 import org.maiaframework.webapp.domain.user.UserSummaryDto
 import org.springframework.security.core.context.SecurityContextHolder
@@ -10,12 +10,12 @@ import java.util.SortedSet
 object CurrentUserHolder {
 
 
-    val userId: DomainId
+    val userId: UUID
         get() = userIdOrNull
             ?: throw IllegalStateException("userId not stored in current security context")
 
 
-    val userIdOrNull: DomainId?
+    val userIdOrNull: UUID?
         get() = currentUserOrNull?.userId
 
 

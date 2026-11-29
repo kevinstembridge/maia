@@ -23,7 +23,7 @@ import org.maiaframework.gen.spec.definition.lang.ClassFieldDef.Companion.aClass
 import org.maiaframework.gen.spec.definition.lang.ClassFieldName
 import org.maiaframework.gen.spec.definition.lang.ConstructorArg
 import org.maiaframework.gen.spec.definition.lang.DataClassFieldType
-import org.maiaframework.gen.spec.definition.lang.DomainIdFieldType
+import org.maiaframework.gen.spec.definition.lang.UuidFieldType
 import org.maiaframework.gen.spec.definition.lang.DoubleFieldType
 import org.maiaframework.gen.spec.definition.lang.EnumFieldType
 import org.maiaframework.gen.spec.definition.lang.EsDocFieldType
@@ -240,7 +240,7 @@ class JdbcDaoRenderer(
             append("""
                 |
                 |
-                |    private val idRowMapper = MaiaRowMapper { rs -> rs.readDomainId("id") }
+                |    private val idRowMapper = MaiaRowMapper { rs -> rs.readUuid("id") }
                 |""".trimMargin())
 
         }
@@ -531,7 +531,8 @@ class JdbcDaoRenderer(
         appendLine("            csvPersistableRecords.map { csvPersistableRecord ->")
         blankLine()
         appendLine("                val sqlParams = SqlParams()")
-        appendLine("                sqlParams.addValue(\"id\", DomainId.newId())")
+        addImportFor(Fqcns.MAIA_UUID_FACTORY)
+        appendLine("                sqlParams.addValue(\"id\", UUIDFactory.newId())")
         appendLine("                sqlParams.addValue(\"created_timestamp\", Instant.now())")
         appendLine("                sqlParams.addValue(\"file_storage_id\", csvPersistableRecord.fileStorageId)")
         appendLine("                sqlParams.addValue(\"line_number\", csvPersistableRecord.lineNumber)")
@@ -956,11 +957,10 @@ class JdbcDaoRenderer(
             is BooleanTypeFieldType -> "it.value"
             is BooleanValueClassFieldType -> "it.value"
             is DataClassFieldType -> TODO("YAGNI?")
-            is DomainIdFieldType -> "it.value"
             is DoubleFieldType -> "it"
             is EnumFieldType -> "it.name"
             is EsDocFieldType -> TODO("YAGNI?")
-            is ForeignKeyFieldType -> "it.value"
+            is ForeignKeyFieldType -> if (fieldType.pkFieldType is UuidFieldType) "it.toString()" else "it.value"
             is FqcnFieldType -> TODO("YAGNI?")
             is JoinFetchDtoFieldType -> TODO("YAGNI?")
             is EntityRefFieldType -> TODO("YAGNI?")
@@ -983,6 +983,7 @@ class JdbcDaoRenderer(
             is StringTypeFieldType -> "it.value"
             is StringValueClassFieldType -> "it.value"
             is UrlFieldType -> "it"
+            is UuidFieldType -> "it"
         }
 
     }
@@ -994,12 +995,12 @@ class JdbcDaoRenderer(
             return
         }
 
-        addImportFor(Fqcns.MAIA_DOMAIN_ID)
+        addImportFor(Fqcns.JAVA_UTIL_UUID)
 
         append("""
             |
             |
-            |    fun findVersionByPrimaryKey(id: DomainId): Long {
+            |    fun findVersionByPrimaryKey(id: UUID): Long {
             |
             |        return jdbcOps.queryForLong(
             |            "select version from ${entityDef.schemaAndTableName} where id = :id",
@@ -1206,7 +1207,7 @@ class JdbcDaoRenderer(
         appendLine("            sqlParams,")
 
         if (entityDef.hasSurrogatePrimaryKey) {
-            appendLine("            { rsa -> rsa.readDomainId(\"id\") }")
+            appendLine("            { rsa -> rsa.readUuid(\"id\") }")
         } else {
             appendLine("            this.primaryKeyRowMapper")
         }
@@ -1322,7 +1323,7 @@ class JdbcDaoRenderer(
         appendLine("            SqlParams(),")
 
         if (entityDef.hasSurrogatePrimaryKey) {
-            appendLine("            { rsa -> rsa.readDomainId(\"id\") }")
+            appendLine("            { rsa -> rsa.readUuid(\"id\") }")
         } else {
             appendLine("            this.primaryKeyRowMapper")
         }
@@ -2479,10 +2480,10 @@ class JdbcDaoRenderer(
 
             } else {
 
-                // NOTE: do not hardcode DomainId here. This expresses the non-composite primary
+                // NOTE: do not hardcode UUID here. This expresses the non-composite primary
                 // key's actual Kotlin type, the exact same way `render the findAllByPrimaryKeys
                 // function`() does for its `ids: List<X>` parameter, so the two stay consistent
-                // for entities whose single PK field isn't DomainId-typed (e.g. EmailAddress,
+                // for entities whose single PK field isn't UUID-typed (e.g. EmailAddress,
                 // or a String value-class PK).
                 val pkFieldType = pkField!!.fieldType
                 addImportFor(pkFieldType)
@@ -2660,13 +2661,12 @@ class JdbcDaoRenderer(
             is BooleanTypeFieldType -> fieldValueAsClauseForValueWrapper(classFieldDef)
             is BooleanValueClassFieldType -> fieldValueAsClauseForValueWrapper(classFieldDef)
             is DataClassFieldType -> TODO()
-            is DomainIdFieldType -> "field.value as DomainId${q}"
             is DoubleFieldType -> TODO()
             is EnumFieldType -> "field.value as ${fieldType.unqualifiedToString}"
             is EsDocFieldType -> TODO()
             is ForeignKeyFieldType -> when (fieldType.pkFieldType) {
-                is DomainIdFieldType -> "field.value as DomainId${q}"
                 is StringTypeFieldType -> fieldValueAsClauseForValueWrapper(classFieldDef)
+                is UuidFieldType -> "field.value as UUID${q}"
                 else -> TODO("FK to non-UUID, non-String PK not yet supported")
             }
             is FqcnFieldType -> TODO()
@@ -2691,6 +2691,7 @@ class JdbcDaoRenderer(
             is StringTypeFieldType -> "field.value as ${fieldType.unqualifiedToString}${q}"
             is StringValueClassFieldType -> fieldValueAsClauseForValueWrapper(classFieldDef)
             is UrlFieldType -> TODO()
+            is UuidFieldType -> "field.value as UUID${q}"
         }
 
     }
@@ -2720,7 +2721,6 @@ class JdbcDaoRenderer(
             is BooleanTypeFieldType -> TODO()
             is BooleanValueClassFieldType -> TODO()
             is DataClassFieldType -> "this.jsonMapper.writeValueAsString(field.value as List<${parameterFieldType.uqcn}>${q})"
-            is DomainIdFieldType -> TODO()
             is DoubleFieldType -> TODO()
             is EnumFieldType -> "field.value as List<${parameterFieldType.unqualifiedToString}>"
             is EsDocFieldType -> TODO()
@@ -2747,6 +2747,7 @@ class JdbcDaoRenderer(
             is StringTypeFieldType -> TODO()
             is StringValueClassFieldType -> "field.value as List<${parameterFieldType.unqualifiedToString}>"
             is UrlFieldType -> TODO()
+            is UuidFieldType -> TODO()
         }
 
     }
@@ -2775,11 +2776,11 @@ class JdbcDaoRenderer(
         if (entityDef.effectiveRangeDef?.managedBy != EffectiveRangeManagedBy.SYSTEM) return
         if (entityDef.effectiveRangeDef?.dateType != EffectiveRangeDateType.TIMESTAMP) return
 
-        addImportFor(Fqcns.MAIA_DOMAIN_ID)
+        addImportFor(Fqcns.JAVA_UTIL_UUID)
 
         blankLine()
         blankLine()
-        appendLine("    fun closeEffectiveRange(id: DomainId): Boolean {")
+        appendLine("    fun closeEffectiveRange(id: UUID): Boolean {")
         blankLine()
         appendLine("        val updatedCount = this.jdbcOps.update(")
         appendLine("            \"\"\"")

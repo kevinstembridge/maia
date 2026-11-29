@@ -3,21 +3,22 @@
 
 package org.maiaframework.showcase.party.contact
 
-import org.maiaframework.domain.DomainId
+import org.maiaframework.domain.UUIDFactory
 import org.maiaframework.domain.contact.EmailAddress
 import org.maiaframework.domain.net.IpAddress
 import java.time.Instant
+import java.util.UUID
 
 
 class EmailAddressVerificationEntity(
-    val createdBy: DomainId?,
+    val createdBy: UUID?,
     val createdTimestamp: Instant,
     val effectiveFrom: Instant?,
     val effectiveTo: Instant?,
     val emailAddress: EmailAddress,
-    val id: DomainId,
+    val id: UUID,
     val ipAddress: IpAddress?,
-    val lastModifiedBy: DomainId?,
+    val lastModifiedBy: UUID?,
     val lastModifiedTimestamp: Instant,
     val version: Long
 ) {
@@ -44,14 +45,14 @@ class EmailAddressVerificationEntity(
     companion object {
 
 
-        fun newId(): DomainId {
-            return DomainId.newId()
+        fun newId(): UUID {
+            return UUIDFactory.newId()
         }
 
 
         @JvmStatic
         fun newInstance(
-            createdBy: DomainId?,
+            createdBy: UUID?,
             effectiveFrom: Instant?,
             effectiveTo: Instant?,
             emailAddress: EmailAddress,

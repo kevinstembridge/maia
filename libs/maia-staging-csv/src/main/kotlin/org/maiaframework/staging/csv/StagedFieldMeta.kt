@@ -1,10 +1,10 @@
 package org.maiaframework.staging.csv
 
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 import org.maiaframework.jdbc.SchemaAndTableName
 
 data class StagedFieldMeta(
-    val id: DomainId,
+    val id: UUID,
     val value: String?,
     val schemaAndTableName: SchemaAndTableName,
     val tableColumnName: String,
@@ -12,5 +12,5 @@ data class StagedFieldMeta(
     val classFieldName: String,
     val fieldClass: Class<*>,
     val lineNumber: Long,
-    val fileStorageId: DomainId
+    val fileStorageId: UUID
 )

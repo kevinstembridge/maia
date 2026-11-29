@@ -83,7 +83,7 @@ class UserGroupMembershipCrudPlaywrightTest : AbstractPlaywrightTest() {
             clickCancelButton()
         }
 
-        // Edit (success path): type in fixture DomainIds, backend accepts
+        // Edit (success path): type in fixture UUIDs, backend accepts
         userGroupMembershipBlotterPage.clickEditButtonForFirstRow()
 
         userGroupMembershipEditPage.apply {

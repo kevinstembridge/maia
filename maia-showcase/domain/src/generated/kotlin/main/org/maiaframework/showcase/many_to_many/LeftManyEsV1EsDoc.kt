@@ -3,11 +3,11 @@
 
 package org.maiaframework.showcase.many_to_many
 
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 
 
 data class LeftManyEsV1EsDoc(
-    val id: DomainId,
+    val id: UUID,
     val rightEntities: List<RightManyRefDto>,
     val someIntFromLeft: Int,
     val someStringFromLeft: String

@@ -12,9 +12,9 @@ class BravoWithHistoryEntityRowMapper : MaiaRowMapper<BravoWithHistoryEntity> {
 
     override fun mapRow(rsa: ResultSetAdapter): BravoWithHistoryEntity {
 
-        val alpha = rsa.readDomainId("alpha_id")
+        val alpha = rsa.readUuid("alpha_id")
         val createdTimestamp = rsa.readInstant("created_timestamp")
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val someInt = rsa.readInt("some_int")
         val someString = rsa.readString("some_string")
         val version = rsa.readLong("version")

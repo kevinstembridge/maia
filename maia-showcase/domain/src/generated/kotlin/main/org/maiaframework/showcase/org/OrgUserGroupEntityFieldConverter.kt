@@ -3,11 +3,11 @@
 
 package org.maiaframework.showcase.org
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityFieldConverter
 import org.maiaframework.domain.auth.Authority
 import org.springframework.stereotype.Component
 import java.time.Instant
+import java.util.UUID
 
 
 @Component
@@ -25,11 +25,11 @@ class OrgUserGroupEntityFieldConverter : EntityFieldConverter {
             "description" -> // description
                 return inputValue
             "id" -> // id
-                return (inputValue as DomainId).value
+                return (inputValue as UUID).toString()
             "name" -> // name
                 return inputValue
             "org_id" -> // org
-                return (inputValue as DomainId).value
+                return (inputValue as UUID).toString()
             "system_managed" -> // systemManaged
                 return inputValue
             "version" -> // version

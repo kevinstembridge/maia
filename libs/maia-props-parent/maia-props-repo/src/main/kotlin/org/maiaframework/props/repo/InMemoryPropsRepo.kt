@@ -1,6 +1,6 @@
 package org.maiaframework.props.repo
 
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 import org.maiaframework.props.PropsEntity
 import org.maiaframework.props.PropsHistoryEntity
 import java.time.Instant

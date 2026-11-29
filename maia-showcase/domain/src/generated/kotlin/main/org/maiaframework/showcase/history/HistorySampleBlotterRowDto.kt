@@ -3,13 +3,13 @@
 
 package org.maiaframework.showcase.history
 
-import org.maiaframework.domain.DomainId
 import java.time.Instant
+import java.util.UUID
 
 
 data class HistorySampleBlotterRowDto(
     val createdTimestamp: Instant,
-    val id: DomainId,
+    val id: UUID,
     val someInt: Int,
     val someString: String
 ) {

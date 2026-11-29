@@ -3,11 +3,11 @@
 
 package org.maiaframework.showcase.simple
 
-import org.maiaframework.domain.DomainId
 import org.springframework.http.MediaType
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RestController
+import java.util.UUID
 
 
 @RestController
@@ -15,7 +15,7 @@ class SimpleEntityDetailViewDtoEndpoint(private val service: SimpleEntityDetailV
 
 
     @GetMapping("/api/simple-entity-detail-view-dto/{id}", produces = [MediaType.APPLICATION_JSON_VALUE])
-    fun fetch(@PathVariable id: DomainId): SimpleEntityDetailViewDto? {
+    fun fetch(@PathVariable id: UUID): SimpleEntityDetailViewDto? {
 
         return this.service.fetch(id)
 

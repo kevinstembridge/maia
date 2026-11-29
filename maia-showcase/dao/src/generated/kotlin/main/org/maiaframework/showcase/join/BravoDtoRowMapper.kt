@@ -12,13 +12,13 @@ class BravoDtoRowMapper : MaiaRowMapper<BravoDto> {
 
     override fun mapRow(rsa: ResultSetAdapter): BravoDto {
 
-        val alpha = rsa.readDomainId("alpha")
+        val alpha = rsa.readUuid("alpha")
         val createdTimestamp = rsa.readInstant("createdTimestamp")
         val dtoIntFromAlpha = rsa.readInt("dtoIntFromAlpha")
         val dtoIntFromBravo = rsa.readInt("dtoIntFromBravo")
         val dtoStringFromAlpha = rsa.readString("dtoStringFromAlpha")
         val dtoStringFromBravo = rsa.readString("dtoStringFromBravo")
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
 
         return BravoDto(
             alpha,

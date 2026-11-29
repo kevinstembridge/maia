@@ -3,13 +3,14 @@
 
 package org.maiaframework.showcase.simple
 
-import org.maiaframework.domain.DomainId
+import org.maiaframework.domain.UUIDFactory
 import java.time.Instant
+import java.util.UUID
 
 
 class SimpleEntity(
     val createdTimestamp: Instant,
-    val id: DomainId,
+    val id: UUID,
     val someString: String
 ) {
 
@@ -28,8 +29,8 @@ class SimpleEntity(
     companion object {
 
 
-        fun newId(): DomainId {
-            return DomainId.newId()
+        fun newId(): UUID {
+            return UUIDFactory.newId()
         }
 
 

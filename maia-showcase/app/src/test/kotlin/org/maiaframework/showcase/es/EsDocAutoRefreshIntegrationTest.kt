@@ -1,5 +1,6 @@
 package org.maiaframework.showcase.es
 
+import org.maiaframework.domain.UUIDFactory
 import co.elastic.clients.elasticsearch.ElasticsearchClient
 import co.elastic.clients.elasticsearch.core.GetRequest
 import co.elastic.clients.elasticsearch.core.GetResponse
@@ -7,7 +8,7 @@ import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 import org.maiaframework.domain.search.AgGridSearchModel
 import org.maiaframework.domain.search.AgGridSortModelItem
 import org.maiaframework.elasticsearch.EsDocHolder
@@ -267,7 +268,7 @@ class EsDocAutoRefreshIntegrationTest : AbstractBlackBoxTest() {
 
         val bulkUpserts = bulkUpsertCallsFor(bravoIndex)
         assertThat(bulkUpserts).hasSize(1)
-        assertThat(bulkUpserts.single().map { it.id }).containsExactlyInAnyOrderElementsOf(bravos.map { it.id.value })
+        assertThat(bulkUpserts.single().map { it.id }).containsExactlyInAnyOrderElementsOf(bravos.map { it.id.toString() })
         assertThat(writeCallsFor(bravoIndex)).isEqualTo(1)
 
     }
@@ -345,17 +346,17 @@ class EsDocAutoRefreshIntegrationTest : AbstractBlackBoxTest() {
         val alpha = createAlpha("alpha-one")
         val kept = createBravo(alpha, someString = "kept")
         val lost = createBravo(alpha, someString = "lost")
-        val bogusId = DomainId.newId()
+        val bogusId = UUIDFactory.newId()
 
-        elasticsearchClient.delete { r -> r.index(bravoIndex.value).id(lost.id.value) }
+        elasticsearchClient.delete { r -> r.index(bravoIndex.value).id(lost.id.toString()) }
         elasticsearchClient.index { r ->
-            r.index(bravoIndex.value).id(bogusId.value).document(
+            r.index(bravoIndex.value).id(bogusId.toString()).document(
                 mapOf(
                     "createdTimestamp" to Instant.now().toString(),
                     "dtoIntFromBravo" to 1,
                     "dtoStringFromAlpha" to "bogus",
                     "dtoStringFromBravo" to "bogus",
-                    "id" to bogusId.value
+                    "id" to bogusId.toString()
                 )
             )
         }
@@ -391,8 +392,8 @@ class EsDocAutoRefreshIntegrationTest : AbstractBlackBoxTest() {
         val left = createLeftMany("left", right1, right2)
 
         assertThat(rightEntitiesOf(left.id)).containsExactlyInAnyOrder(
-            right1.id.value to "right-1",
-            right2.id.value to "right-2"
+            right1.id.toString() to "right-1",
+            right2.id.toString() to "right-2"
         )
         assertThat(getDoc(leftManyIndex, left.id).source()!!["someStringFromLeft"]).isEqualTo("left")
 
@@ -417,8 +418,8 @@ class EsDocAutoRefreshIntegrationTest : AbstractBlackBoxTest() {
         )
 
         assertThat(rightEntitiesOf(left.id)).containsExactlyInAnyOrder(
-            right1.id.value to "right-1-renamed",
-            right2.id.value to "right-2"
+            right1.id.toString() to "right-1-renamed",
+            right2.id.toString() to "right-2"
         )
         assertThat(getDoc(leftManyIndex, unrelatedLeft.id).version()).isEqualTo(unrelatedVersion)
 
@@ -457,7 +458,7 @@ class EsDocAutoRefreshIntegrationTest : AbstractBlackBoxTest() {
             )
         )
 
-        assertThat(rightEntitiesOf(left.id)).containsExactly(right2.id.value to "right-2")
+        assertThat(rightEntitiesOf(left.id)).containsExactly(right2.id.toString() to "right-2")
 
     }
 
@@ -469,7 +470,7 @@ class EsDocAutoRefreshIntegrationTest : AbstractBlackBoxTest() {
         val losingLeft = createLeftMany("losing-left", right)
         val gainingLeft = createLeftMany("gaining-left")
 
-        assertThat(rightEntitiesOf(losingLeft.id)).containsExactly(right.id.value to "right")
+        assertThat(rightEntitiesOf(losingLeft.id)).containsExactly(right.id.toString() to "right")
         assertThat(rightEntitiesOf(gainingLeft.id)).isEmpty()
 
         val rightEntity = rightManyDao.findByPrimaryKey(right.id)
@@ -497,7 +498,7 @@ class EsDocAutoRefreshIntegrationTest : AbstractBlackBoxTest() {
         )
 
         assertThat(rightEntitiesOf(losingLeft.id)).isEmpty()
-        assertThat(rightEntitiesOf(gainingLeft.id)).containsExactly(right.id.value to "right")
+        assertThat(rightEntitiesOf(gainingLeft.id)).containsExactly(right.id.toString() to "right")
 
     }
 
@@ -537,7 +538,7 @@ class EsDocAutoRefreshIntegrationTest : AbstractBlackBoxTest() {
 
         leftManyEsIndexService.refreshIndex(JobMetrics("test-refreshLeftManyEsV1Index"))
 
-        assertThat(rightEntitiesOf(left.id)).containsExactly(right.id.value to "right")
+        assertThat(rightEntitiesOf(left.id)).containsExactly(right.id.toString() to "right")
 
     }
 
@@ -616,7 +617,7 @@ class EsDocAutoRefreshIntegrationTest : AbstractBlackBoxTest() {
 
         val right = createRightMany("right")
         val left = createLeftMany("left", right)
-        assertThat(rightEntitiesOf(left.id, leftManyIndex)).containsExactly(right.id.value to "right")
+        assertThat(rightEntitiesOf(left.id, leftManyIndex)).containsExactly(right.id.toString() to "right")
 
         val rightEntity = rightManyDao.findByPrimaryKey(right.id)
         Mockito.clearInvocations(esIndexOps)
@@ -629,7 +630,7 @@ class EsDocAutoRefreshIntegrationTest : AbstractBlackBoxTest() {
             )
         )
 
-        assertThat(rightEntitiesOf(left.id, leftManyIndex)).containsExactly(right.id.value to "right-renamed")
+        assertThat(rightEntitiesOf(left.id, leftManyIndex)).containsExactly(right.id.toString() to "right-renamed")
         assertThat(bulkUpsertCallsFor(leftManyIndex)).hasSize(1)
 
     }
@@ -694,7 +695,7 @@ class EsDocAutoRefreshIntegrationTest : AbstractBlackBoxTest() {
     }
 
 
-    private fun rightEntitiesOf(leftId: DomainId, index: IndexResolvedName = leftManyIndex): List<Pair<Any?, Any?>> {
+    private fun rightEntitiesOf(leftId: UUID, index: IndexResolvedName = leftManyIndex): List<Pair<Any?, Any?>> {
 
         val doc = getDoc(index, leftId)
         assertThat(doc.found()).describedAs("LeftManyEs doc $leftId exists in ${index.value}").isTrue()
@@ -707,10 +708,10 @@ class EsDocAutoRefreshIntegrationTest : AbstractBlackBoxTest() {
 
 
     @Suppress("UNCHECKED_CAST")
-    private fun getDoc(index: IndexResolvedName, id: DomainId): GetResponse<Map<String, Any?>> {
+    private fun getDoc(index: IndexResolvedName, id: UUID): GetResponse<Map<String, Any?>> {
 
         return elasticsearchClient.get(
-            { r: GetRequest.Builder -> r.index(index.value).id(id.value) },
+            { r: GetRequest.Builder -> r.index(index.value).id(id.toString()) },
             Map::class.java
         ) as GetResponse<Map<String, Any?>>
 

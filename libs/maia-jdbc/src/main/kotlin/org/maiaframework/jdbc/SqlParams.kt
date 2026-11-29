@@ -1,6 +1,6 @@
 package org.maiaframework.jdbc
 
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 import org.maiaframework.domain.contact.EmailAddress
 import org.maiaframework.types.BooleanType
 import org.maiaframework.types.DoubleType
@@ -178,10 +178,10 @@ class SqlParams {
 
     fun addValue(
         columnName: String,
-        value: DomainId?
+        value: UUID?
     ): SqlParams {
 
-        return addValue(columnName, value?.value, Types.OTHER)
+        return addValue(columnName, value, Types.OTHER)
 
     }
 

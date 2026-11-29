@@ -12,7 +12,7 @@ class HistorySubTwoHistoryEntityPkRowMapper : MaiaRowMapper<HistorySubTwoHistory
 
     override fun mapRow(rsa: ResultSetAdapter): HistorySubTwoHistoryEntityPk {
 
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val version = rsa.readLong("version")
 
         return HistorySubTwoHistoryEntityPk(

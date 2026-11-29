@@ -1358,7 +1358,7 @@ class AgGridDataSourceTest : AbstractBlackBoxTest() {
         val alphaEntity = pair.second
 
         return mapOf(
-            "id" to bravoEntity.id.value,
+            "id" to bravoEntity.id.toString(),
             "dtoStringFromAlpha" to alphaEntity.someString,
             "dtoStringFromBravo" to bravoEntity.someString,
             "dtoIntFromAlpha" to alphaEntity.someInt,
@@ -1374,7 +1374,7 @@ class AgGridDataSourceTest : AbstractBlackBoxTest() {
     ): Map<String, Any?> {
 
         return mapOf(
-            "id" to entity.id.value,
+            "id" to entity.id.toString(),
             "someString" to entity.someString,
             "someInt" to entity.someInt
         )

@@ -12,7 +12,7 @@ class LeftManyHistoryEntityPkRowMapper : MaiaRowMapper<LeftManyHistoryEntityPk> 
 
     override fun mapRow(rsa: ResultSetAdapter): LeftManyHistoryEntityPk {
 
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val version = rsa.readLong("version")
 
         return LeftManyHistoryEntityPk(

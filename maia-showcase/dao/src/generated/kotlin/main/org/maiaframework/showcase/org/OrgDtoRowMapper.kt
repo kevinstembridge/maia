@@ -14,7 +14,7 @@ class OrgDtoRowMapper : MaiaRowMapper<OrgDto> {
 
         val createdTimestamp = rsa.readInstant("createdTimestamp")
         val displayName = rsa.readString("displayName")
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val orgName = rsa.readString("orgName")
 
         return OrgDto(

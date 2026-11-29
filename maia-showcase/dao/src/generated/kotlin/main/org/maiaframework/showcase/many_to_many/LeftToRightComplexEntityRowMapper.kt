@@ -15,10 +15,10 @@ class LeftToRightComplexEntityRowMapper : MaiaRowMapper<LeftToRightComplexEntity
         val createdTimestamp = rsa.readInstant("created_timestamp")
         val effectiveFrom = rsa.readInstantOrNull("effective_from")
         val effectiveTo = rsa.readInstantOrNull("effective_to")
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val lastModifiedTimestamp = rsa.readInstant("last_modified_timestamp")
-        val left = rsa.readDomainId("left_id")
-        val right = rsa.readDomainId("right_id")
+        val left = rsa.readUuid("left_id")
+        val right = rsa.readUuid("right_id")
         val someIntOnComplex = rsa.readInt("some_int_on_complex")
 
         return LeftToRightComplexEntity(

@@ -3,13 +3,13 @@
 
 package org.maiaframework.showcase.simple
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.persist.FieldUpdate
+import java.util.UUID
 
 
 data class SimpleEntityUpdater(
     val fields: List<FieldUpdate>,
-    val id: DomainId
+    val id: UUID
 ) {
 
 
@@ -19,7 +19,7 @@ data class SimpleEntityUpdater(
 
 
     class Builder(
-        val id: DomainId,
+        val id: UUID,
     ) {
 
 
@@ -47,7 +47,7 @@ data class SimpleEntityUpdater(
 
 
         fun forPrimaryKey(
-            id: DomainId,
+            id: UUID,
             init: Builder.() -> Unit
         ): SimpleEntityUpdater {
 

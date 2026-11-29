@@ -4,7 +4,6 @@
 package org.maiaframework.showcase.versioned
 
 import jakarta.validation.Valid
-import org.maiaframework.domain.DomainId
 import org.maiaframework.webapp.domain.EntityCreatedResponseDto
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
@@ -17,6 +16,7 @@ import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
+import java.util.UUID
 
 
 @RestController
@@ -29,7 +29,7 @@ class SomeVersionedCrudEndpoint(val crudService: SomeVersionedCrudService) {
     fun create(@RequestBody @Valid createDto: SomeVersionedCreateRequestDto): EntityCreatedResponseDto {
 
         val entity = this.crudService.create(createDto)
-        val id = entity.id.value
+        val id = entity.id.toString()
 
         return EntityCreatedResponseDto(id)
 
@@ -37,7 +37,7 @@ class SomeVersionedCrudEndpoint(val crudService: SomeVersionedCrudService) {
 
 
     @GetMapping("/api/some-versioned/fetch-for-edit/{id}", produces = [MediaType.APPLICATION_JSON_VALUE])
-    fun fetchForEdit(@PathVariable id: DomainId): SomeVersionedFetchForEditDto {
+    fun fetchForEdit(@PathVariable id: UUID): SomeVersionedFetchForEditDto {
 
         return this.crudService.fetchForEdit(id)
 
@@ -73,7 +73,7 @@ class SomeVersionedCrudEndpoint(val crudService: SomeVersionedCrudService) {
 
     @DeleteMapping("/api/some-versioned/{id}")
     @PreAuthorize("hasAuthority('WRITE')")
-    fun deleteById(@PathVariable("id") id: DomainId) {
+    fun deleteById(@PathVariable("id") id: UUID) {
 
         this.crudService.delete(id)
 

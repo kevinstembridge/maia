@@ -3,18 +3,18 @@
 
 package org.maiaframework.showcase.many_to_many
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.search.AgGridSearchModel
 import org.maiaframework.domain.search.AgGridSearchableException
 import org.maiaframework.domain.search.SearchResultPage
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
 class LeftManyHistoryBlotterRowDtoRepo(private val dao: LeftManyHistoryBlotterRowDtoDao) {
 
 
-    fun getRows(entityId: DomainId, searchModel: AgGridSearchModel): SearchResultPage<LeftManyHistoryBlotterRowDto> {
+    fun getRows(entityId: UUID, searchModel: AgGridSearchModel): SearchResultPage<LeftManyHistoryBlotterRowDto> {
 
         try {
             return this.dao.search(entityId, searchModel)
@@ -25,7 +25,7 @@ class LeftManyHistoryBlotterRowDtoRepo(private val dao: LeftManyHistoryBlotterRo
     }
 
 
-    fun countRows(entityId: DomainId, searchModel: AgGridSearchModel): Long {
+    fun countRows(entityId: UUID, searchModel: AgGridSearchModel): Long {
 
         try {
             return this.dao.count(entityId, searchModel)

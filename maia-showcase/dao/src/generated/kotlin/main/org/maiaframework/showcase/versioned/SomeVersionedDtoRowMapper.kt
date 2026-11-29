@@ -13,7 +13,7 @@ class SomeVersionedDtoRowMapper : MaiaRowMapper<SomeVersionedDto> {
     override fun mapRow(rsa: ResultSetAdapter): SomeVersionedDto {
 
         val createdTimestamp = rsa.readInstant("createdTimestamp")
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val someInt = rsa.readInt("someInt")
         val someString = rsa.readString("someString")
         val version = rsa.readLong("version")

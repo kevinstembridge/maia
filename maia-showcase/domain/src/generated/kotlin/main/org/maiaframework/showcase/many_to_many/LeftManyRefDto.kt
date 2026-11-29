@@ -3,12 +3,12 @@
 
 package org.maiaframework.showcase.many_to_many
 
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 
 
 data class LeftManyRefDto(
     val displayName: String,
-    val id: DomainId
+    val id: UUID
 ) {
 
 

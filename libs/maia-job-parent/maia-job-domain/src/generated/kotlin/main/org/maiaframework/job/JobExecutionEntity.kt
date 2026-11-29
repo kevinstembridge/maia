@@ -3,15 +3,16 @@
 
 package org.maiaframework.job
 
-import org.maiaframework.domain.DomainId
+import org.maiaframework.domain.UUIDFactory
 import java.time.Instant
+import java.util.UUID
 
 
 class JobExecutionEntity(
     val createdTimestamp: Instant,
     val endTimestamp: Instant?,
     val errorMessage: String?,
-    val id: DomainId,
+    val id: UUID,
     val invokedBy: String,
     val jobName: JobName,
     val lastModifiedTimestamp: Instant,
@@ -44,8 +45,8 @@ class JobExecutionEntity(
     companion object {
 
 
-        fun newId(): DomainId {
-            return DomainId.newId()
+        fun newId(): UUID {
+            return UUIDFactory.newId()
         }
 
 

@@ -3,17 +3,17 @@
 
 package org.maiaframework.showcase.contact
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.contact.EmailAddressPurpose
 import java.time.Instant
+import java.util.UUID
 
 
 data class PartyJoinFetchDto(
     val displayName: String,
     val effectiveFrom: Instant?,
     val effectiveTo: Instant?,
-    val entityId: DomainId,
-    val id: DomainId,
+    val entityId: UUID,
+    val id: UUID,
     val isPrimaryContact: Boolean,
     val purposes: List<EmailAddressPurpose>
 ) {

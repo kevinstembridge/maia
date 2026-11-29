@@ -3,8 +3,8 @@
 
 package org.maiaframework.showcase.user
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.LifecycleState
+import org.maiaframework.domain.UUIDFactory
 import org.maiaframework.domain.auth.Authority
 import org.maiaframework.domain.party.FirstName
 import org.maiaframework.domain.party.LastName
@@ -16,6 +16,7 @@ import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import java.time.Instant
+import java.util.UUID
 
 
 @Component
@@ -60,7 +61,7 @@ class UserCrudService(
         val firstName: FirstName? = createDto.firstName
         val lastName: LastName = createDto.lastName
         val createdBy = currentUser.userId
-        val id = DomainId.newId()
+        val id = UUIDFactory.newId()
         val createdTimestamp = Instant.now()
         val lastModifiedBy = currentUser.userId
         val lastModifiedTimestamp = createdTimestamp
@@ -115,7 +116,7 @@ class UserCrudService(
 
 
     @Transactional(readOnly = true)
-    fun fetchForEdit(id: DomainId): UserFetchForEditDto {
+    fun fetchForEdit(id: UUID): UserFetchForEditDto {
 
         return this.entityRepo.fetchForEdit(id)
 

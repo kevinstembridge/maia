@@ -3,12 +3,12 @@
 
 package org.maiaframework.showcase.org
 
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 
 
 data class OrganizationRefDto(
     val displayName: String,
-    val id: DomainId
+    val id: UUID
 ) {
 
 

@@ -3,15 +3,15 @@
 
 package org.maiaframework.showcase.many_to_many
 
-import org.maiaframework.domain.DomainId
 import java.time.Instant
+import java.util.UUID
 
 
 data class LeftToRightComplexEntityDetailViewDto(
     val createdTimestamp: Instant,
     val effectiveFrom: Instant?,
     val effectiveTo: Instant?,
-    val id: DomainId,
+    val id: UUID,
     val lastModifiedTimestamp: Instant,
     val left: LeftManyRefDto,
     val right: RightManyRefDto,

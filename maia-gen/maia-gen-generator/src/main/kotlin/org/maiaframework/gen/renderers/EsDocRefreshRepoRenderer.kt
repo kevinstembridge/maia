@@ -69,12 +69,12 @@ class EsDocRefreshRepoRenderer(
 
         reverseJoins.forEach { reverseJoin ->
 
-            addImportFor(Fqcns.MAIA_DOMAIN_ID)
+            addImportFor(Fqcns.JAVA_UTIL_UUID)
             addImportFor(Fqcns.MAIA_SQL_PARAMS)
 
             blankLine()
             blankLine()
-            appendLine("    fun ${reverseJoin.functionName}(id: DomainId): List<DomainId> {")
+            appendLine("    fun ${reverseJoin.functionName}(id: UUID): List<UUID> {")
             blankLine()
             appendLine("        val sqlParams = SqlParams().addValue(\"id\", id)")
             blankLine()
@@ -92,7 +92,7 @@ class EsDocRefreshRepoRenderer(
 
             appendLine("            \"\"\".trimIndent()")
             blankLine()
-            appendLine("        return this.jdbcOps.queryForList(sql, sqlParams) { rsa -> rsa.readDomainId(\"id\") }")
+            appendLine("        return this.jdbcOps.queryForList(sql, sqlParams) { rsa -> rsa.readUuid(\"id\") }")
             blankLine()
             appendLine("    }")
 

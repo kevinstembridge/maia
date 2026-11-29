@@ -3,10 +3,10 @@
 
 package org.maiaframework.showcase.unmodifiable
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityFieldConverter
 import org.springframework.stereotype.Component
 import java.time.Instant
+import java.util.UUID
 
 
 @Component
@@ -20,7 +20,7 @@ class UnmodifiableEntityFieldConverter : EntityFieldConverter {
             "created_timestamp" -> // createdTimestamp
                 return inputValue
             "id" -> // id
-                return (inputValue as DomainId).value
+                return (inputValue as UUID).toString()
             "some_unique_int" -> // someUniqueInt
                 return inputValue
              else -> throw RuntimeException("Unknown tableColumnName [$tableColumnName]")

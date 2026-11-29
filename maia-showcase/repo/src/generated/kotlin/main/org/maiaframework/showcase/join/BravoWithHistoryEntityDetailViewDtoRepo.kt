@@ -3,8 +3,8 @@
 
 package org.maiaframework.showcase.join
 
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -14,7 +14,7 @@ class BravoWithHistoryEntityDetailViewDtoRepo(
 ) {
 
 
-    fun fetch(id: DomainId): BravoWithHistoryEntityDetailViewDto {
+    fun fetch(id: UUID): BravoWithHistoryEntityDetailViewDto {
 
         val entity = this.entityRepo.findByPrimaryKey(id)
 
@@ -30,7 +30,7 @@ class BravoWithHistoryEntityDetailViewDtoRepo(
     }
 
 
-    private fun alphaWithHistoryRefDtoFor(id: DomainId): AlphaWithHistoryRefDto {
+    private fun alphaWithHistoryRefDtoFor(id: UUID): AlphaWithHistoryRefDto {
 
         return this.alphaWithHistoryRepo.entityRefFor(id)
 

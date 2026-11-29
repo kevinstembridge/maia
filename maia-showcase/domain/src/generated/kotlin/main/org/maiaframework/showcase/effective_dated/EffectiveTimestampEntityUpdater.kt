@@ -3,14 +3,14 @@
 
 package org.maiaframework.showcase.effective_dated
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.persist.FieldUpdate
 import java.time.Instant
+import java.util.UUID
 
 
 data class EffectiveTimestampEntityUpdater(
     val fields: List<FieldUpdate>,
-    val id: DomainId
+    val id: UUID
 ) {
 
 
@@ -20,7 +20,7 @@ data class EffectiveTimestampEntityUpdater(
 
 
     class Builder(
-        val id: DomainId,
+        val id: UUID,
     ) {
 
 
@@ -62,7 +62,7 @@ data class EffectiveTimestampEntityUpdater(
 
 
         fun forPrimaryKey(
-            id: DomainId,
+            id: UUID,
             init: Builder.() -> Unit
         ): EffectiveTimestampEntityUpdater {
 

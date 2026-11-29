@@ -3,14 +3,14 @@
 
 package org.maiaframework.showcase.org
 
-import org.maiaframework.domain.DomainId
 import java.time.Instant
+import java.util.UUID
 
 
 data class OrgDto(
     val createdTimestamp: Instant,
     val displayName: String,
-    val id: DomainId,
+    val id: UUID,
     val orgName: String
 ) {
 

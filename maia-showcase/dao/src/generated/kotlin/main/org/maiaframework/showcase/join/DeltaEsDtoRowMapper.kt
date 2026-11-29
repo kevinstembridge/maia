@@ -12,12 +12,12 @@ class DeltaEsDtoRowMapper : MaiaRowMapper<DeltaEsDto> {
 
     override fun mapRow(rsa: ResultSetAdapter): DeltaEsDto {
 
-        val alpha = if (rsa.readDomainIdOrNull("alphaId") == null) null else AlphaRefDto(
-            id = rsa.readDomainId("alphaId"),
+        val alpha = if (rsa.readUuidOrNull("alphaId") == null) null else AlphaRefDto(
+            id = rsa.readUuid("alphaId"),
             displayName = rsa.readString("alphaName"),
         )
-        val charlie = rsa.readDomainId("charlie")
-        val id = rsa.readDomainId("id")
+        val charlie = rsa.readUuid("charlie")
+        val id = rsa.readUuid("id")
         val someString = rsa.readString("someString")
 
         return DeltaEsDto(

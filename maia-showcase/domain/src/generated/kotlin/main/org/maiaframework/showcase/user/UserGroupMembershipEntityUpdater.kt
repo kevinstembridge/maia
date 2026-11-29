@@ -3,14 +3,14 @@
 
 package org.maiaframework.showcase.user
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.persist.FieldUpdate
 import java.time.Instant
+import java.util.UUID
 
 
 data class UserGroupMembershipEntityUpdater(
     val fields: List<FieldUpdate>,
-    val id: DomainId
+    val id: UUID
 ) {
 
 
@@ -20,7 +20,7 @@ data class UserGroupMembershipEntityUpdater(
 
 
     class Builder(
-        val id: DomainId,
+        val id: UUID,
     ) {
 
 
@@ -48,14 +48,14 @@ data class UserGroupMembershipEntityUpdater(
         }
 
 
-        fun userGroup(userGroup: DomainId) {
+        fun userGroup(userGroup: UUID) {
 
             this.fields.add(FieldUpdate("userGroup", "user_group_id", userGroup))
 
         }
 
 
-        fun user(user: DomainId) {
+        fun user(user: UUID) {
 
             this.fields.add(FieldUpdate("user", "user_id", user))
 
@@ -69,7 +69,7 @@ data class UserGroupMembershipEntityUpdater(
 
 
         fun forPrimaryKey(
-            id: DomainId,
+            id: UUID,
             init: Builder.() -> Unit
         ): UserGroupMembershipEntityUpdater {
 

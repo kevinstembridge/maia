@@ -4,10 +4,10 @@
 package org.maiaframework.showcase.org
 
 import org.maiaframework.domain.ChangeType
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.auth.Authority
 import org.maiaframework.showcase.user.UserGroupHistoryEntity
 import java.time.Instant
+import java.util.UUID
 
 
 class OrgUserGroupHistoryEntity(
@@ -15,9 +15,9 @@ class OrgUserGroupHistoryEntity(
     changeType: ChangeType,
     createdTimestamp: Instant,
     description: String,
-    id: DomainId,
+    id: UUID,
     name: String,
-    val org: DomainId,
+    val org: UUID,
     val orgVersion: Long,
     systemManaged: Boolean,
     version: Long

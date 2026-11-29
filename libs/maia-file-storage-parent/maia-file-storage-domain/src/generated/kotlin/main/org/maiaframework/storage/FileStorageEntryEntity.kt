@@ -3,11 +3,12 @@
 
 package org.maiaframework.storage
 
-import org.maiaframework.domain.DomainId
+import org.maiaframework.domain.UUIDFactory
 import org.maiaframework.domain.types.ContentType
 import org.maiaframework.domain.types.FileName
 import org.maiaframework.domain.types.Md5Checksum
 import java.time.Instant
+import java.util.UUID
 
 
 class FileStorageEntryEntity(
@@ -16,7 +17,7 @@ class FileStorageEntryEntity(
     val description: String?,
     val fileName: FileName,
     val fileTimestamp: Instant,
-    val id: DomainId,
+    val id: UUID,
     val lengthInBytes: Long,
     val md5: Md5Checksum
 ) {
@@ -41,8 +42,8 @@ class FileStorageEntryEntity(
     companion object {
 
 
-        fun newId(): DomainId {
-            return DomainId.newId()
+        fun newId(): UUID {
+            return UUIDFactory.newId()
         }
 
 

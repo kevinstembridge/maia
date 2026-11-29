@@ -3,13 +3,13 @@
 
 package org.maiaframework.storage
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityFieldConverter
 import org.maiaframework.domain.types.ContentType
 import org.maiaframework.domain.types.FileName
 import org.maiaframework.domain.types.Md5Checksum
 import org.springframework.stereotype.Component
 import java.time.Instant
+import java.util.UUID
 
 
 @Component
@@ -31,7 +31,7 @@ class FileStorageEntryEntityFieldConverter : EntityFieldConverter {
             "file_timestamp" -> // fileTimestamp
                 return inputValue
             "id" -> // id
-                return (inputValue as DomainId).value
+                return (inputValue as UUID).toString()
             "length_in_bytes" -> // lengthInBytes
                 return inputValue
             "md5" -> // md5

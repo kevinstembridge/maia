@@ -266,17 +266,17 @@ class SearchableDtoEsDocTest {
 
         assertThatThrownBy { spec.composite() }
             .isInstanceOf(IllegalArgumentException::class.java)
-            .hasMessageContaining("single DomainId primary key")
+            .hasMessageContaining("single UUID primary key")
 
     }
 
 
     @Test
-    fun `non DomainId primary key root entity is rejected`() {
+    fun `non UUID primary key root entity is rejected`() {
 
         assertThatThrownBy { spec.stringKey() }
             .isInstanceOf(IllegalArgumentException::class.java)
-            .hasMessageContaining("single DomainId primary key named 'id'")
+            .hasMessageContaining("single UUID primary key named 'id'")
             .hasMessageContaining("StringKey")
 
     }

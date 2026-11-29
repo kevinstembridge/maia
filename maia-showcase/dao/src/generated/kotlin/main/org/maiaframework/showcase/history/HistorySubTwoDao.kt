@@ -4,7 +4,6 @@
 package org.maiaframework.showcase.history
 
 import org.maiaframework.domain.ChangeType
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.domain.persist.FieldUpdate
 import org.maiaframework.jdbc.BulkOptimisticLockingException
@@ -18,6 +17,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
 import java.sql.Types
 import java.time.Instant
+import java.util.UUID
 
 
 @Repository
@@ -32,7 +32,7 @@ class HistorySubTwoDao(
     private val entityRowMapper = HistorySubTwoEntityRowMapper()
 
 
-    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readDomainId("id") }
+    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
     fun insert(entity: HistorySubTwoEntity) {
@@ -201,7 +201,7 @@ class HistorySubTwoDao(
 
 
     @Throws(EntityNotFoundException::class)
-    fun findByPrimaryKey(id: DomainId): HistorySubTwoEntity {
+    fun findByPrimaryKey(id: UUID): HistorySubTwoEntity {
 
         return findByPrimaryKeyOrNull(id)
             ?: throw EntityNotFoundException(
@@ -217,7 +217,7 @@ class HistorySubTwoDao(
     }
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): HistorySubTwoEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): HistorySubTwoEntity? {
 
         return jdbcOps.queryForList(
             "select * from maia.history_super where id = :id",
@@ -230,7 +230,7 @@ class HistorySubTwoDao(
     }
 
 
-    fun findAllByPrimaryKeys(ids: List<DomainId>): List<HistorySubTwoEntity> {
+    fun findAllByPrimaryKeys(ids: List<UUID>): List<HistorySubTwoEntity> {
 
         if (ids.isEmpty()) {
             return emptyList()
@@ -239,7 +239,7 @@ class HistorySubTwoDao(
         return jdbcOps.queryForList(
             "select * from maia.history_super where id in (:ids)",
             SqlParams().apply {
-                addValue("ids", ids.map { it.value }, Types.OTHER)
+                addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
         )
@@ -247,7 +247,7 @@ class HistorySubTwoDao(
     }
 
 
-    fun findVersionByPrimaryKey(id: DomainId): Long {
+    fun findVersionByPrimaryKey(id: UUID): Long {
 
         return jdbcOps.queryForLong(
             "select version from maia.history_super where id = :id",
@@ -259,7 +259,7 @@ class HistorySubTwoDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from maia.history_super where id = :id",
@@ -288,7 +288,7 @@ class HistorySubTwoDao(
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: HistorySubTwoEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: HistorySubTwoEntityFilter): Sequence<UUID> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
         val sqlParams = SqlParams()
@@ -298,18 +298,18 @@ class HistorySubTwoDao(
         return this.jdbcOps.queryForSequence(
             "select id from maia.history_super where $whereClause",
             sqlParams,
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
             "select id from maia.history_super;",
             SqlParams(),
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
@@ -368,7 +368,7 @@ class HistorySubTwoDao(
     }
 
 
-    fun existsByCreatedBy(createdBy: DomainId): Boolean {
+    fun existsByCreatedBy(createdBy: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             """
@@ -386,7 +386,7 @@ class HistorySubTwoDao(
     }
 
 
-    fun existsByLastModifiedBy(lastModifiedBy: DomainId): Boolean {
+    fun existsByLastModifiedBy(lastModifiedBy: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             """
@@ -457,7 +457,7 @@ class HistorySubTwoDao(
     private fun addField(field: FieldUpdate, sqlParams: SqlParams) {
 
         when (field.classFieldName) {
-            "lastModifiedBy" -> sqlParams.addValue("lastModifiedBy", field.value as DomainId)
+            "lastModifiedBy" -> sqlParams.addValue("lastModifiedBy", field.value as UUID)
             "lastModifiedTimestamp" -> sqlParams.addValue("lastModifiedTimestamp", field.value as Instant)
             "someInt" -> sqlParams.addValue("someInt", field.value as Int)
         }
@@ -469,7 +469,7 @@ class HistorySubTwoDao(
 
         val groups = updaters.groupBy { updater -> updater.fields.map { it.classFieldName }.toSet() }
         val failedUpdaters = mutableListOf<HistorySubTwoEntityUpdater>()
-        val updatedIds = mutableListOf<DomainId>()
+        val updatedIds = mutableListOf<UUID>()
 
         groups.values.forEach { group ->
 
@@ -517,7 +517,7 @@ class HistorySubTwoDao(
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId): Boolean {
+    fun deleteByPrimaryKey(id: UUID): Boolean {
 
         val existingEntity = findByPrimaryKeyOrNull(id) ?: return false
 
@@ -538,7 +538,7 @@ class HistorySubTwoDao(
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): HistorySubTwoEntity? {
+    fun removeByPrimaryKey(id: UUID): HistorySubTwoEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
 

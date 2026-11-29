@@ -11,7 +11,7 @@ import org.maiaframework.gen.spec.definition.lang.ClassDef
 import org.maiaframework.gen.spec.definition.lang.ClassFieldDef
 import org.maiaframework.gen.spec.definition.lang.ClassFieldName
 import org.maiaframework.gen.spec.definition.lang.DataClassFieldType
-import org.maiaframework.gen.spec.definition.lang.DomainIdFieldType
+import org.maiaframework.gen.spec.definition.lang.UuidFieldType
 import org.maiaframework.gen.spec.definition.lang.DoubleFieldType
 import org.maiaframework.gen.spec.definition.lang.EnumFieldType
 import org.maiaframework.gen.spec.definition.lang.EsDocFieldType
@@ -131,11 +131,10 @@ class HazelcastSerializerRenderer(
             is BooleanTypeFieldType -> TODO()
             is BooleanValueClassFieldType -> TODO()
             is DataClassFieldType -> TODO()
-            is DomainIdFieldType -> `render read for domainId`(field)
             is DoubleFieldType -> TODO()
             is EnumFieldType -> `render read for Enum`(field, fieldType)
             is EsDocFieldType -> TODO()
-            is ForeignKeyFieldType -> `render read for domainId`(field)
+            is ForeignKeyFieldType -> `render read for UUID`(field)
             is FqcnFieldType -> TODO()
             is JoinFetchDtoFieldType -> TODO("YAGNI?")
             is EntityRefFieldType -> `render read for Entity ref`(field, fieldType)
@@ -158,6 +157,7 @@ class HazelcastSerializerRenderer(
             is StringTypeFieldType -> `render read for StringType`(field, fieldType)
             is StringValueClassFieldType -> `render read for String Value class`(field, fieldType)
             is UrlFieldType -> `render read for URL`(field)
+            is UuidFieldType -> `render read for UUID`(field)
         }
 
     }
@@ -268,7 +268,6 @@ class HazelcastSerializerRenderer(
             is BooleanTypeFieldType -> TODO()
             is BooleanValueClassFieldType -> TODO()
             is DataClassFieldType -> TODO()
-            is DomainIdFieldType -> `render read for Set of DomainIds`(keyFieldName, setElementFieldType)
             is DoubleFieldType -> TODO()
             is EnumFieldType -> `render read for set of enums`(keyFieldName, setElementFieldType)
             is EsDocFieldType -> TODO()
@@ -295,6 +294,7 @@ class HazelcastSerializerRenderer(
             is StringTypeFieldType -> TODO()
             is StringValueClassFieldType -> `render read for Set of StringTypes`(keyFieldName, setElementFieldType)
             is UrlFieldType -> TODO()
+            is UuidFieldType -> `render read for Set of UUIDs`(keyFieldName, setElementFieldType)
         }
 
     }
@@ -311,7 +311,6 @@ class HazelcastSerializerRenderer(
                 addImportFor(fieldType.parameterFieldType.fqcn)
                 appendLine("        val ${field.classFieldName} = reader.readListOfCompact(\"${field.classFieldName}\", ${fieldType.parameterFieldType.unqualifiedToString}::class.java)")
             }
-            is DomainIdFieldType -> TODO()
             is DoubleFieldType -> TODO()
             is EnumFieldType -> TODO()
             is EsDocFieldType -> TODO()
@@ -338,6 +337,7 @@ class HazelcastSerializerRenderer(
             is StringTypeFieldType -> TODO()
             is StringValueClassFieldType -> TODO()
             is UrlFieldType -> TODO()
+            is UuidFieldType -> TODO()
         }
 
     }
@@ -442,7 +442,6 @@ class HazelcastSerializerRenderer(
             is BooleanTypeFieldType -> TODO()
             is BooleanValueClassFieldType -> TODO()
             is DataClassFieldType -> TODO()
-            is DomainIdFieldType -> `render read for List of DomainIds`(keyFieldName, keyFieldType)
             is DoubleFieldType -> TODO()
             is EnumFieldType -> `render read for Set of Enums`(keyFieldName, keyFieldType)
             is EsDocFieldType -> TODO()
@@ -469,6 +468,7 @@ class HazelcastSerializerRenderer(
             is StringTypeFieldType -> TODO()
             is StringValueClassFieldType -> TODO()
             is UrlFieldType -> TODO()
+            is UuidFieldType -> `render read for List of UUIDs`(keyFieldName, keyFieldType)
         }
 
         when (valueFieldType) {
@@ -476,7 +476,6 @@ class HazelcastSerializerRenderer(
             is BooleanTypeFieldType -> TODO()
             is BooleanValueClassFieldType -> TODO()
             is DataClassFieldType -> TODO()
-            is DomainIdFieldType -> TODO()
             is DoubleFieldType -> TODO()
             is EnumFieldType -> {
                 appendLine("            val values = reader.readListOfStrings(key.toString()) { ${valueFieldType.unqualifiedToString}.valueOf(it) }")
@@ -508,7 +507,6 @@ class HazelcastSerializerRenderer(
                     is BooleanTypeFieldType -> TODO()
                     is BooleanValueClassFieldType -> TODO()
                     is DataClassFieldType -> TODO()
-                    is DomainIdFieldType -> TODO()
                     is DoubleFieldType -> TODO()
                     is EnumFieldType -> {
                         addImportFor(Fqcns.MAIA_COMPACT_READER_EXTENSION_READ_LIST_OF_SETS_FROM_CSV_STRINGS)
@@ -541,6 +539,7 @@ class HazelcastSerializerRenderer(
                         appendLine("        val ${field.classFieldName}Values = reader.readListOfSetsFromCsvStrings(\"${field.classFieldName}Values\") { ${setElementFieldType.unqualifiedToString}(it) }")
                     }
                     is UrlFieldType -> TODO()
+                    is UuidFieldType -> TODO()
                 }
 
             }
@@ -552,6 +551,7 @@ class HazelcastSerializerRenderer(
             is StringTypeFieldType -> TODO()
             is StringValueClassFieldType -> TODO()
             is UrlFieldType -> TODO()
+            is UuidFieldType -> TODO()
         }
 
         appendLine("        val ${field.classFieldName} = ${field.classFieldName}Keys.zip(${field.classFieldName}Values).toMap()")
@@ -577,41 +577,41 @@ class HazelcastSerializerRenderer(
         addImportFor(Fqcns.MAIA_COMPACT_READER_EXTENSION_READ_SET_FROM_STRINGS)
         addImportFor(Fqcns.OBJECT_ID)
 
-        appendLine("        val $keyFieldName = reader.readSetFromStrings(\"$keyFieldName\") { ${keyFieldType.unqualifiedToString}(it) }")
+        appendLine("        val $keyFieldName = reader.readSetFromStrings(\"$keyFieldName\") { UUID.fromString(it) }")
 
     }
 
 
-    private fun `render read for Set of DomainIds`(keyFieldName: String, keyFieldType: FieldType) {
+    private fun `render read for Set of UUIDs`(keyFieldName: String, keyFieldType: FieldType) {
 
         addImportFor(Fqcns.MAIA_COMPACT_READER_EXTENSION_READ_SET_FROM_STRINGS)
-        addImportFor(Fqcns.MAIA_DOMAIN_ID)
+        addImportFor(Fqcns.JAVA_UTIL_UUID)
 
-        appendLine("        val $keyFieldName = reader.readSetFromStrings(\"$keyFieldName\") { ${keyFieldType.unqualifiedToString}(it) }")
+        appendLine("        val $keyFieldName = reader.readSetFromStrings(\"$keyFieldName\") { UUID.fromString(it) }")
 
     }
 
 
-    private fun `render read for List of DomainIds`(keyFieldName: String, keyFieldType: FieldType) {
+    private fun `render read for List of UUIDs`(keyFieldName: String, keyFieldType: FieldType) {
 
         addImportFor(Fqcns.MAIA_COMPACT_READER_EXTENSION_READ_LIST_OF_STRINGS)
-        addImportFor(Fqcns.MAIA_DOMAIN_ID)
+        addImportFor(Fqcns.JAVA_UTIL_UUID)
 
-        appendLine("        val $keyFieldName = reader.readListOfStrings(\"$keyFieldName\") { ${keyFieldType.unqualifiedToString}(it) }")
+        appendLine("        val $keyFieldName = reader.readListOfStrings(\"$keyFieldName\") { UUID.fromString(it) }")
 
     }
 
 
-    private fun `render read for domainId`(field: ClassFieldDef) {
+    private fun `render read for UUID`(field: ClassFieldDef) {
 
         addImportFor(field.fieldType)
 
         if (field.nullable) {
             addImportFor(Fqcns.MAIA_COMPACT_READER_EXTENSION_READ_NULLABLE_STRING)
-            appendLine("        val ${field.classFieldName} = reader.readNullableString(\"${field.classFieldName}\")?.let { ${field.fieldType.unqualifiedToString}(it) }")
+            appendLine("        val ${field.classFieldName} = reader.readNullableString(\"${field.classFieldName}\")?.let { UUID.fromString(it) }")
         } else {
             addImportFor(Fqcns.MAIA_COMPACT_READER_EXTENSION_READ_STRING_NON_NULL)
-            appendLine("        val ${field.classFieldName} = ${field.unqualifiedToString}(reader.readStringNonNull(\"${field.classFieldName}\"))")
+            appendLine("        val ${field.classFieldName} = UUID.fromString(reader.readStringNonNull(\"${field.classFieldName}\"))")
         }
     }
 
@@ -642,7 +642,7 @@ class HazelcastSerializerRenderer(
             appendLine("        val ${field.classFieldName} = reader.readNullableString(\"${field.classFieldName}\")?.let { ${field.unqualifiedToString}(it) })")
         } else {
             addImportFor(Fqcns.MAIA_COMPACT_READER_EXTENSION_READ_STRING_NON_NULL)
-            appendLine("        val ${field.classFieldName} = ${field.unqualifiedToString}(reader.readStringNonNull(\"${field.classFieldName}\"))")
+            appendLine("        val ${field.classFieldName} = UUID.fromString(reader.readStringNonNull(\"${field.classFieldName}\"))")
         }
 
     }
@@ -735,11 +735,10 @@ class HazelcastSerializerRenderer(
             is BooleanTypeFieldType -> `render write for BooleanType`(field)
             is BooleanValueClassFieldType -> `render write for Boolean Value class`(field)
             is DataClassFieldType -> TODO()
-            is DomainIdFieldType -> `render write for DomainId`(field)
             is DoubleFieldType -> TODO()
             is EnumFieldType -> `render write for Enum`(field)
             is EsDocFieldType -> TODO()
-            is ForeignKeyFieldType -> `render write for DomainId`(field)
+            is ForeignKeyFieldType -> `render write for UUID`(field)
             is FqcnFieldType -> TODO()
             is JoinFetchDtoFieldType -> TODO("YAGNI?")
             is EntityRefFieldType -> `render write for Entity ref`(field, fieldType)
@@ -762,6 +761,7 @@ class HazelcastSerializerRenderer(
             is StringTypeFieldType -> `render write for StringType`(field)
             is StringValueClassFieldType -> `render write for String Value class`(field)
             is UrlFieldType -> `render write for`(field)
+            is UuidFieldType -> `render write for UUID`(field)
         }
 
     }
@@ -777,8 +777,9 @@ class HazelcastSerializerRenderer(
             val subFieldType = subField.fieldType
             val nullable = field.nullable || subField.nullable
             val valueSuffix = when (subFieldType) {
-                is DomainIdFieldType, is StringTypeFieldType, is StringValueClassFieldType -> if (nullable) "?.value" else ".value"
+                is StringTypeFieldType, is StringValueClassFieldType -> if (nullable) "?.value" else ".value"
                 is StringFieldType -> ""
+                is UuidFieldType -> if (nullable) "?.toString()" else ".toString()"
                 else -> TODO("Entity ref sub-field of type ${subFieldType::class.simpleName}")
             }
             val writerFunction = getCompactWriterFunctionFor(subFieldType, nullable)
@@ -832,9 +833,9 @@ class HazelcastSerializerRenderer(
     }
 
 
-    private fun `render write for DomainId`(field: ClassFieldDef) {
+    private fun `render write for UUID`(field: ClassFieldDef) {
 
-        `render write for`(field, ".value")
+        `render write for`(field, ".toString()")
 
     }
 
@@ -889,7 +890,6 @@ class HazelcastSerializerRenderer(
             is BooleanTypeFieldType -> TODO()
             is BooleanValueClassFieldType -> TODO()
             is DataClassFieldType -> appendLine("            writeArrayOfCompact(\"${field.classFieldName}\", dto.${field.classFieldName}.toTypedArray())")
-            is DomainIdFieldType -> TODO()
             is DoubleFieldType -> TODO()
             is EnumFieldType -> TODO()
             is EsDocFieldType -> TODO()
@@ -916,6 +916,7 @@ class HazelcastSerializerRenderer(
             is StringTypeFieldType -> TODO()
             is StringValueClassFieldType -> TODO()
             is UrlFieldType -> TODO()
+            is UuidFieldType -> TODO()
         }
 
     }
@@ -966,7 +967,6 @@ class HazelcastSerializerRenderer(
             is BooleanTypeFieldType -> TODO()
             is BooleanValueClassFieldType -> TODO()
             is DataClassFieldType -> TODO()
-            is DomainIdFieldType -> appendLine("                $keyFieldName.add(key.value)")
             is DoubleFieldType -> TODO()
             is EnumFieldType -> TODO()
             is EsDocFieldType -> TODO()
@@ -993,6 +993,7 @@ class HazelcastSerializerRenderer(
             is StringTypeFieldType -> TODO()
             is StringValueClassFieldType -> TODO()
             is UrlFieldType -> TODO()
+            is UuidFieldType -> appendLine("                $keyFieldName.add(key.toString())")
         }
 
     }
@@ -1008,7 +1009,6 @@ class HazelcastSerializerRenderer(
             is BooleanTypeFieldType -> TODO()
             is BooleanValueClassFieldType -> TODO()
             is DataClassFieldType -> TODO()
-            is DomainIdFieldType -> `render temp holder for Map keys of type DomainId`(keyFieldName)
             is DoubleFieldType -> TODO()
             is EnumFieldType -> TODO("YAGNI?")
             is EsDocFieldType -> TODO()
@@ -1038,6 +1038,7 @@ class HazelcastSerializerRenderer(
             is StringTypeFieldType -> TODO()
             is StringValueClassFieldType -> TODO()
             is UrlFieldType -> TODO()
+            is UuidFieldType -> `render temp holder for Map keys of type UUID`(keyFieldName)
         }
 
     }
@@ -1054,7 +1055,6 @@ class HazelcastSerializerRenderer(
             is BooleanTypeFieldType -> TODO()
             is BooleanValueClassFieldType -> TODO()
             is DataClassFieldType -> TODO()
-            is DomainIdFieldType -> TODO()
             is DoubleFieldType -> TODO()
             is EnumFieldType -> TODO()
             is EsDocFieldType -> TODO()
@@ -1084,6 +1084,7 @@ class HazelcastSerializerRenderer(
             is StringTypeFieldType -> TODO()
             is StringValueClassFieldType -> TODO()
             is UrlFieldType -> TODO()
+            is UuidFieldType -> TODO()
         }
     }
 
@@ -1098,7 +1099,6 @@ class HazelcastSerializerRenderer(
             is BooleanTypeFieldType -> TODO()
             is BooleanValueClassFieldType -> TODO()
             is DataClassFieldType -> TODO()
-            is DomainIdFieldType -> TODO()
             is DoubleFieldType -> TODO()
             is EnumFieldType -> TODO()
             is EsDocFieldType -> TODO()
@@ -1125,6 +1125,7 @@ class HazelcastSerializerRenderer(
             is StringTypeFieldType -> TODO()
             is StringValueClassFieldType -> TODO()
             is UrlFieldType -> TODO()
+            is UuidFieldType -> TODO()
         }
 
     }
@@ -1142,7 +1143,6 @@ class HazelcastSerializerRenderer(
             is BooleanTypeFieldType -> TODO()
             is BooleanValueClassFieldType -> TODO()
             is DataClassFieldType -> TODO()
-            is DomainIdFieldType -> TODO()
             is DoubleFieldType -> TODO()
             is EnumFieldType -> appendLine("                $valueFieldName.add(value.map { it.name }.toList())")
             is EsDocFieldType -> TODO()
@@ -1169,6 +1169,7 @@ class HazelcastSerializerRenderer(
             is StringTypeFieldType -> TODO()
             is StringValueClassFieldType -> appendLine("                $valueFieldName.add(value.map { it.value }.toList())")
             is UrlFieldType -> TODO()
+            is UuidFieldType -> TODO()
         }
 
     }
@@ -1193,7 +1194,6 @@ class HazelcastSerializerRenderer(
             is BooleanTypeFieldType -> TODO("YAGNI?")
             is BooleanValueClassFieldType -> TODO("YAGNI?")
             is DataClassFieldType -> TODO("YAGNI?")
-            is DomainIdFieldType -> TODO("YAGNI?")
             is DoubleFieldType -> TODO("YAGNI?")
             is EnumFieldType -> TODO("YAGNI?")
             is EsDocFieldType -> TODO("YAGNI?")
@@ -1225,6 +1225,7 @@ class HazelcastSerializerRenderer(
             is StringTypeFieldType -> TODO("YAGNI?")
             is StringValueClassFieldType -> TODO("YAGNI?")
             is UrlFieldType -> TODO("YAGNI?")
+            is UuidFieldType -> TODO("YAGNI?")
         }
 
     }
@@ -1247,7 +1248,6 @@ class HazelcastSerializerRenderer(
             is BooleanTypeFieldType -> TODO()
             is BooleanValueClassFieldType -> TODO()
             is DataClassFieldType -> TODO()
-            is DomainIdFieldType -> TODO()
             is DoubleFieldType -> TODO()
             is EnumFieldType -> TODO()
             is EsDocFieldType -> TODO()
@@ -1274,7 +1274,6 @@ class HazelcastSerializerRenderer(
                     is BooleanTypeFieldType -> TODO()
                     is BooleanValueClassFieldType -> TODO()
                     is DataClassFieldType -> TODO()
-                    is DomainIdFieldType -> TODO()
                     is DoubleFieldType -> TODO()
                     is EnumFieldType -> {
                         addImportFor(Fqcns.MAIA_COMPACT_WRITER_EXTENSION_WRITE_SET_OF_STRINGS_AS_CSV)
@@ -1304,6 +1303,7 @@ class HazelcastSerializerRenderer(
                     is StringTypeFieldType -> TODO()
                     is StringValueClassFieldType -> TODO()
                     is UrlFieldType -> TODO()
+                    is UuidFieldType -> TODO()
                 }
             }
             is SimpleResponseDtoFieldType -> TODO("YAGNI?")
@@ -1311,21 +1311,22 @@ class HazelcastSerializerRenderer(
             is StringTypeFieldType -> TODO()
             is StringValueClassFieldType -> TODO()
             is UrlFieldType -> TODO()
+            is UuidFieldType -> TODO()
         }
 
     }
 
 
-    private fun `render write for Set of DomainIds`(keyFieldName: String, fieldName: ClassFieldName) {
+    private fun `render write for Set of UUIDs`(keyFieldName: String, fieldName: ClassFieldName) {
 
         addImportFor(Fqcns.MAIA_COMPACT_WRITER_EXTENSION_WRITE_SET_OF_STRINGS)
 
-        appendLine("            writeSetOfStrings(\"$keyFieldName\", dto.${fieldName}.keys.map { it.value }.toSet())")
+        appendLine("            writeSetOfStrings(\"$keyFieldName\", dto.${fieldName}.keys.map { it.toString() }.toSet())")
 
     }
 
 
-    private fun `render temp holder for Map keys of type DomainId`(keyFieldName: String) {
+    private fun `render temp holder for Map keys of type UUID`(keyFieldName: String) {
 
         addImportFor(Fqcns.MAIA_COMPACT_WRITER_EXTENSION_WRITE_SET_OF_STRINGS)
 
@@ -1334,12 +1335,12 @@ class HazelcastSerializerRenderer(
     }
 
 
-    private fun `huh render temp holder for Map keys of type DomainId`(keyFieldName: String, fieldName: ClassFieldName) {
+    private fun `huh render temp holder for Map keys of type UUID`(keyFieldName: String, fieldName: ClassFieldName) {
 
         addImportFor(Fqcns.MAIA_COMPACT_WRITER_EXTENSION_WRITE_SET_OF_STRINGS)
 
         appendLine("            val $keyFieldName = mutableListOf<String>()")
-        appendLine("            writeSetOfStrings(\"$keyFieldName\", dto.${fieldName}.keys.map { it.value }.toSet())")
+        appendLine("            writeSetOfStrings(\"$keyFieldName\", dto.${fieldName}.keys.map { it.toString() }.toSet())")
     }
 
 
@@ -1361,7 +1362,6 @@ class HazelcastSerializerRenderer(
             is BooleanTypeFieldType -> TODO()
             is BooleanValueClassFieldType -> TODO()
             is DataClassFieldType -> TODO()
-            is DomainIdFieldType -> TODO()
             is DoubleFieldType -> TODO()
             is EnumFieldType -> `render write for Set of Enums`(field.classFieldName.value)
             is EsDocFieldType -> TODO()
@@ -1388,6 +1388,7 @@ class HazelcastSerializerRenderer(
             is StringTypeFieldType -> TODO()
             is StringValueClassFieldType -> `render write for Set of StringValueClasses`(field.classFieldName.value)
             is UrlFieldType -> TODO()
+            is UuidFieldType -> TODO()
         }
 
     }

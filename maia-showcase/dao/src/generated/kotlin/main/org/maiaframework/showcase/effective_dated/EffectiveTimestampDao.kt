@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.effective_dated
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.domain.persist.FieldUpdate
 import org.maiaframework.jdbc.EntityNotFoundException
@@ -14,6 +13,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
 import java.sql.Types
 import java.time.Instant
+import java.util.UUID
 
 
 @Repository
@@ -26,7 +26,7 @@ class EffectiveTimestampDao(
     private val entityRowMapper = EffectiveTimestampEntityRowMapper()
 
 
-    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readDomainId("id") }
+    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
     fun insert(entity: EffectiveTimestampEntity) {
@@ -116,7 +116,7 @@ class EffectiveTimestampDao(
 
 
     @Throws(EntityNotFoundException::class)
-    fun findByPrimaryKey(id: DomainId): EffectiveTimestampEntity {
+    fun findByPrimaryKey(id: UUID): EffectiveTimestampEntity {
 
         return findByPrimaryKeyOrNull(id)
             ?: throw EntityNotFoundException(
@@ -132,7 +132,7 @@ class EffectiveTimestampDao(
     }
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): EffectiveTimestampEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): EffectiveTimestampEntity? {
 
         return jdbcOps.queryForList(
             "select *, lower(effective_range) as effective_from, upper(effective_range) as effective_to from maia.effective_timestamp where id = :id",
@@ -145,7 +145,7 @@ class EffectiveTimestampDao(
     }
 
 
-    fun findAllByPrimaryKeys(ids: List<DomainId>): List<EffectiveTimestampEntity> {
+    fun findAllByPrimaryKeys(ids: List<UUID>): List<EffectiveTimestampEntity> {
 
         if (ids.isEmpty()) {
             return emptyList()
@@ -154,7 +154,7 @@ class EffectiveTimestampDao(
         return jdbcOps.queryForList(
             "select *, lower(effective_range) as effective_from, upper(effective_range) as effective_to from maia.effective_timestamp where id in (:ids)",
             SqlParams().apply {
-                addValue("ids", ids.map { it.value }, Types.OTHER)
+                addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
         )
@@ -162,7 +162,7 @@ class EffectiveTimestampDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from maia.effective_timestamp where id = :id",
@@ -242,7 +242,7 @@ class EffectiveTimestampDao(
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: EffectiveTimestampEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: EffectiveTimestampEntityFilter): Sequence<UUID> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
         val sqlParams = SqlParams()
@@ -252,18 +252,18 @@ class EffectiveTimestampDao(
         return this.jdbcOps.queryForSequence(
             "select id from maia.effective_timestamp where $whereClause",
             sqlParams,
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
             "select id from maia.effective_timestamp;",
             SqlParams(),
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
@@ -450,7 +450,7 @@ class EffectiveTimestampDao(
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId): Boolean {
+    fun deleteByPrimaryKey(id: UUID): Boolean {
 
         val existingEntity = findByPrimaryKeyOrNull(id) ?: return false
 
@@ -466,7 +466,7 @@ class EffectiveTimestampDao(
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): EffectiveTimestampEntity? {
+    fun removeByPrimaryKey(id: UUID): EffectiveTimestampEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
 

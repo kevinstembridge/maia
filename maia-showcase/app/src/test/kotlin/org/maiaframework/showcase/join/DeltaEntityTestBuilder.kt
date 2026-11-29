@@ -1,16 +1,17 @@
 package org.maiaframework.showcase.join
 
-import org.maiaframework.domain.DomainId
+import org.maiaframework.domain.UUIDFactory
+import java.util.UUID
 import org.maiaframework.testing.domain.Anys.anyInstant
 import org.maiaframework.testing.domain.Anys.anyString
 import java.time.Instant
 
 
 data class DeltaEntityTestBuilder(
-    val alphaId: DomainId? = null,
-    val charlieId: DomainId = DomainId.newId(),
+    val alphaId: UUID? = null,
+    val charlieId: UUID = UUIDFactory.newId(),
     val createdTimestamp: Instant = anyInstant(),
-    val id: DomainId = DomainId.newId(),
+    val id: UUID = UUIDFactory.newId(),
     val someString: String = anyString()
 ) {
 

@@ -1,7 +1,8 @@
 package org.maiaframework.storage
 
+import org.maiaframework.domain.UUIDFactory
 import jakarta.xml.bind.DatatypeConverter
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 import org.maiaframework.domain.types.ContentType
 import org.maiaframework.domain.types.FileName
 import org.maiaframework.domain.types.Md5Checksum
@@ -36,8 +37,8 @@ class LocalFileStorage(
         val digestInputStream = DigestInputStream(inputStream, messageDigest)
         val countingInputStream = BoundedInputStream.builder().setInputStream(digestInputStream).get()
 
-        val storageEntryId = DomainId.newId()
-        val outputFile = File(baseDir, storageEntryId.value)
+        val storageEntryId = UUIDFactory.newId()
+        val outputFile = File(baseDir, storageEntryId.toString())
 
         FileUtils.copyToFile(countingInputStream, outputFile)
 
@@ -64,11 +65,11 @@ class LocalFileStorage(
     }
 
 
-    override fun fetch(storageEntryId: DomainId): Pair<FileStorageEntryEntity, InputStream> {
+    override fun fetch(storageEntryId: UUID): Pair<FileStorageEntryEntity, InputStream> {
 
         val storageEntryEntity = this.fileStorageEntryDao.findByPrimaryKey(storageEntryId)
 
-        val file = File(this.baseDir, storageEntryId.value)
+        val file = File(this.baseDir, storageEntryId.toString())
         val fis = FileInputStream(file)
 
         return Pair(storageEntryEntity, fis)

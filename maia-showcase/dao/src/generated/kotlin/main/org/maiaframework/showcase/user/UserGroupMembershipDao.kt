@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.user
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.domain.persist.FieldUpdate
 import org.maiaframework.jdbc.EntityNotFoundException
@@ -14,6 +13,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
 import java.sql.Types
 import java.time.Instant
+import java.util.UUID
 
 
 @Repository
@@ -26,7 +26,7 @@ class UserGroupMembershipDao(
     private val entityRowMapper = UserGroupMembershipEntityRowMapper()
 
 
-    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readDomainId("id") }
+    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
     private val fetchForEditDtoRowMapper = UserGroupMembershipFetchForEditDtoRowMapper()
@@ -125,7 +125,7 @@ class UserGroupMembershipDao(
 
 
     @Throws(EntityNotFoundException::class)
-    fun findByPrimaryKey(id: DomainId): UserGroupMembershipEntity {
+    fun findByPrimaryKey(id: UUID): UserGroupMembershipEntity {
 
         return findByPrimaryKeyOrNull(id)
             ?: throw EntityNotFoundException(
@@ -141,7 +141,7 @@ class UserGroupMembershipDao(
     }
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): UserGroupMembershipEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): UserGroupMembershipEntity? {
 
         return jdbcOps.queryForList(
             "select *, lower(effective_range) as effective_from, upper(effective_range) as effective_to from maia.user_group_membership where id = :id",
@@ -154,7 +154,7 @@ class UserGroupMembershipDao(
     }
 
 
-    fun findAllByPrimaryKeys(ids: List<DomainId>): List<UserGroupMembershipEntity> {
+    fun findAllByPrimaryKeys(ids: List<UUID>): List<UserGroupMembershipEntity> {
 
         if (ids.isEmpty()) {
             return emptyList()
@@ -163,7 +163,7 @@ class UserGroupMembershipDao(
         return jdbcOps.queryForList(
             "select *, lower(effective_range) as effective_from, upper(effective_range) as effective_to from maia.user_group_membership where id in (:ids)",
             SqlParams().apply {
-                addValue("ids", ids.map { it.value }, Types.OTHER)
+                addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
         )
@@ -171,7 +171,7 @@ class UserGroupMembershipDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from maia.user_group_membership where id = :id",
@@ -184,7 +184,7 @@ class UserGroupMembershipDao(
        
     }
 
-    fun findByUserGroup(userGroup: DomainId): List<UserGroupMembershipEntity> {
+    fun findByUserGroup(userGroup: UUID): List<UserGroupMembershipEntity> {
 
         return jdbcOps.queryForList(
             """
@@ -200,7 +200,7 @@ class UserGroupMembershipDao(
     }
 
 
-    fun findByUser(user: DomainId): List<UserGroupMembershipEntity> {
+    fun findByUser(user: UUID): List<UserGroupMembershipEntity> {
 
         return jdbcOps.queryForList(
             """
@@ -216,7 +216,7 @@ class UserGroupMembershipDao(
     }
 
 
-    fun findEffectiveByUserGroup(userGroup: DomainId): List<UserGroupMembershipEntity> {
+    fun findEffectiveByUserGroup(userGroup: UUID): List<UserGroupMembershipEntity> {
 
         return jdbcOps.queryForList(
             """
@@ -237,7 +237,7 @@ class UserGroupMembershipDao(
     }
 
 
-    fun findEffectiveByUser(user: DomainId): List<UserGroupMembershipEntity> {
+    fun findEffectiveByUser(user: UUID): List<UserGroupMembershipEntity> {
 
         return jdbcOps.queryForList(
             """
@@ -288,7 +288,7 @@ class UserGroupMembershipDao(
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: UserGroupMembershipEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: UserGroupMembershipEntityFilter): Sequence<UUID> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
         val sqlParams = SqlParams()
@@ -298,18 +298,18 @@ class UserGroupMembershipDao(
         return this.jdbcOps.queryForSequence(
             "select id from maia.user_group_membership where $whereClause",
             sqlParams,
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
             "select id from maia.user_group_membership;",
             SqlParams(),
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
@@ -384,7 +384,7 @@ class UserGroupMembershipDao(
     }
 
 
-    fun existsByUserGroup(userGroup: DomainId): Boolean {
+    fun existsByUserGroup(userGroup: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             """
@@ -402,7 +402,7 @@ class UserGroupMembershipDao(
     }
 
 
-    fun existsByUser(user: DomainId): Boolean {
+    fun existsByUser(user: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             """
@@ -420,7 +420,7 @@ class UserGroupMembershipDao(
     }
 
 
-    fun fetchForEdit(id: DomainId): UserGroupMembershipFetchForEditDto {
+    fun fetchForEdit(id: UUID): UserGroupMembershipFetchForEditDto {
 
         return this.jdbcOps.queryForList(
             """
@@ -508,8 +508,8 @@ class UserGroupMembershipDao(
     private fun addField(field: FieldUpdate, sqlParams: SqlParams) {
 
         when (field.classFieldName) {
-            "user" -> sqlParams.addValue("user", field.value as DomainId)
-            "userGroup" -> sqlParams.addValue("userGroup", field.value as DomainId)
+            "user" -> sqlParams.addValue("user", field.value as UUID)
+            "userGroup" -> sqlParams.addValue("userGroup", field.value as UUID)
         }
 
     }
@@ -563,7 +563,7 @@ class UserGroupMembershipDao(
     }
 
 
-    fun closeEffectiveRange(id: DomainId): Boolean {
+    fun closeEffectiveRange(id: UUID): Boolean {
 
         val updatedCount = this.jdbcOps.update(
             """

@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.many_to_many
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.domain.persist.FieldUpdate
 import org.maiaframework.jdbc.EntityNotFoundException
@@ -14,6 +13,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
 import java.sql.Types
 import java.time.Instant
+import java.util.UUID
 
 
 @Repository
@@ -26,7 +26,7 @@ class LeftToRightSystemSingleEffectiveDao(
     private val entityRowMapper = LeftToRightSystemSingleEffectiveEntityRowMapper()
 
 
-    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readDomainId("id") }
+    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
     fun insert(entity: LeftToRightSystemSingleEffectiveEntity) {
@@ -122,7 +122,7 @@ class LeftToRightSystemSingleEffectiveDao(
 
 
     @Throws(EntityNotFoundException::class)
-    fun findByPrimaryKey(id: DomainId): LeftToRightSystemSingleEffectiveEntity {
+    fun findByPrimaryKey(id: UUID): LeftToRightSystemSingleEffectiveEntity {
 
         return findByPrimaryKeyOrNull(id)
             ?: throw EntityNotFoundException(
@@ -138,7 +138,7 @@ class LeftToRightSystemSingleEffectiveDao(
     }
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): LeftToRightSystemSingleEffectiveEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): LeftToRightSystemSingleEffectiveEntity? {
 
         return jdbcOps.queryForList(
             "select *, lower(effective_range) as effective_from, upper(effective_range) as effective_to from maia.left_to_right_system_single_effective where id = :id",
@@ -151,7 +151,7 @@ class LeftToRightSystemSingleEffectiveDao(
     }
 
 
-    fun findAllByPrimaryKeys(ids: List<DomainId>): List<LeftToRightSystemSingleEffectiveEntity> {
+    fun findAllByPrimaryKeys(ids: List<UUID>): List<LeftToRightSystemSingleEffectiveEntity> {
 
         if (ids.isEmpty()) {
             return emptyList()
@@ -160,7 +160,7 @@ class LeftToRightSystemSingleEffectiveDao(
         return jdbcOps.queryForList(
             "select *, lower(effective_range) as effective_from, upper(effective_range) as effective_to from maia.left_to_right_system_single_effective where id in (:ids)",
             SqlParams().apply {
-                addValue("ids", ids.map { it.value }, Types.OTHER)
+                addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
         )
@@ -168,7 +168,7 @@ class LeftToRightSystemSingleEffectiveDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from maia.left_to_right_system_single_effective where id = :id",
@@ -181,7 +181,7 @@ class LeftToRightSystemSingleEffectiveDao(
        
     }
 
-    fun findByLeftSystemSingleEffective(leftSystemSingleEffective: DomainId): List<LeftToRightSystemSingleEffectiveEntity> {
+    fun findByLeftSystemSingleEffective(leftSystemSingleEffective: UUID): List<LeftToRightSystemSingleEffectiveEntity> {
 
         return jdbcOps.queryForList(
             """
@@ -197,7 +197,7 @@ class LeftToRightSystemSingleEffectiveDao(
     }
 
 
-    fun findByRightSystemSingleEffective(rightSystemSingleEffective: DomainId): List<LeftToRightSystemSingleEffectiveEntity> {
+    fun findByRightSystemSingleEffective(rightSystemSingleEffective: UUID): List<LeftToRightSystemSingleEffectiveEntity> {
 
         return jdbcOps.queryForList(
             """
@@ -213,7 +213,7 @@ class LeftToRightSystemSingleEffectiveDao(
     }
 
 
-    fun findEffectiveByLeftSystemSingleEffective(leftSystemSingleEffective: DomainId): LeftToRightSystemSingleEffectiveEntity? {
+    fun findEffectiveByLeftSystemSingleEffective(leftSystemSingleEffective: UUID): LeftToRightSystemSingleEffectiveEntity? {
 
         return jdbcOps.queryForObjectOrNull(
             """
@@ -234,7 +234,7 @@ class LeftToRightSystemSingleEffectiveDao(
     }
 
 
-    fun findEffectiveByRightSystemSingleEffective(rightSystemSingleEffective: DomainId): LeftToRightSystemSingleEffectiveEntity? {
+    fun findEffectiveByRightSystemSingleEffective(rightSystemSingleEffective: UUID): LeftToRightSystemSingleEffectiveEntity? {
 
         return jdbcOps.queryForObjectOrNull(
             """
@@ -285,7 +285,7 @@ class LeftToRightSystemSingleEffectiveDao(
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: LeftToRightSystemSingleEffectiveEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: LeftToRightSystemSingleEffectiveEntityFilter): Sequence<UUID> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
         val sqlParams = SqlParams()
@@ -295,18 +295,18 @@ class LeftToRightSystemSingleEffectiveDao(
         return this.jdbcOps.queryForSequence(
             "select id from maia.left_to_right_system_single_effective where $whereClause",
             sqlParams,
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
             "select id from maia.left_to_right_system_single_effective;",
             SqlParams(),
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
@@ -381,7 +381,7 @@ class LeftToRightSystemSingleEffectiveDao(
     }
 
 
-    fun existsByLeftSystemSingleEffective(leftSystemSingleEffective: DomainId): Boolean {
+    fun existsByLeftSystemSingleEffective(leftSystemSingleEffective: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             """
@@ -399,7 +399,7 @@ class LeftToRightSystemSingleEffectiveDao(
     }
 
 
-    fun existsByRightSystemSingleEffective(rightSystemSingleEffective: DomainId): Boolean {
+    fun existsByRightSystemSingleEffective(rightSystemSingleEffective: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             """
@@ -475,8 +475,8 @@ class LeftToRightSystemSingleEffectiveDao(
     private fun addField(field: FieldUpdate, sqlParams: SqlParams) {
 
         when (field.classFieldName) {
-            "leftSystemSingleEffective" -> sqlParams.addValue("leftSystemSingleEffective", field.value as DomainId)
-            "rightSystemSingleEffective" -> sqlParams.addValue("rightSystemSingleEffective", field.value as DomainId)
+            "leftSystemSingleEffective" -> sqlParams.addValue("leftSystemSingleEffective", field.value as UUID)
+            "rightSystemSingleEffective" -> sqlParams.addValue("rightSystemSingleEffective", field.value as UUID)
         }
 
     }
@@ -530,7 +530,7 @@ class LeftToRightSystemSingleEffectiveDao(
     }
 
 
-    fun closeEffectiveRange(id: DomainId): Boolean {
+    fun closeEffectiveRange(id: UUID): Boolean {
 
         val updatedCount = this.jdbcOps.update(
             """
@@ -548,7 +548,7 @@ class LeftToRightSystemSingleEffectiveDao(
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId): Boolean {
+    fun deleteByPrimaryKey(id: UUID): Boolean {
 
         val existingEntity = findByPrimaryKeyOrNull(id) ?: return false
 
@@ -564,7 +564,7 @@ class LeftToRightSystemSingleEffectiveDao(
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): LeftToRightSystemSingleEffectiveEntity? {
+    fun removeByPrimaryKey(id: UUID): LeftToRightSystemSingleEffectiveEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
 

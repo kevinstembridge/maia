@@ -4,8 +4,8 @@
 package org.maiaframework.showcase.history
 
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -15,21 +15,21 @@ class HistorySampleRepo(private val dao: HistorySampleDao) {
     private val logger = getLogger<HistorySampleRepo>()
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): HistorySampleEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): HistorySampleEntity? {
 
         return dao.findByPrimaryKeyOrNull(id)
 
     }
 
 
-    fun findByPrimaryKey(id: DomainId): HistorySampleEntity {
+    fun findByPrimaryKey(id: UUID): HistorySampleEntity {
 
         return dao.findByPrimaryKey(id)
 
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -43,14 +43,14 @@ class HistorySampleRepo(private val dao: HistorySampleDao) {
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: HistorySampleEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: HistorySampleEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 
@@ -85,21 +85,21 @@ class HistorySampleRepo(private val dao: HistorySampleDao) {
     }
 
 
-    fun existsByCreatedBy(createdBy: DomainId): Boolean {
+    fun existsByCreatedBy(createdBy: UUID): Boolean {
 
         return dao.existsByCreatedBy(createdBy)
 
     }
 
 
-    fun existsByLastModifiedBy(lastModifiedBy: DomainId): Boolean {
+    fun existsByLastModifiedBy(lastModifiedBy: UUID): Boolean {
 
         return dao.existsByLastModifiedBy(lastModifiedBy)
 
     }
 
 
-    fun fetchForEdit(id: DomainId): HistorySampleFetchForEditDto {
+    fun fetchForEdit(id: UUID): HistorySampleFetchForEditDto {
 
         return this.dao.fetchForEdit(id)
 
@@ -158,7 +158,7 @@ class HistorySampleRepo(private val dao: HistorySampleDao) {
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId) {
+    fun deleteByPrimaryKey(id: UUID) {
 
         this.dao.deleteByPrimaryKey(id)
 
@@ -172,7 +172,7 @@ class HistorySampleRepo(private val dao: HistorySampleDao) {
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): HistorySampleEntity? {
+    fun removeByPrimaryKey(id: UUID): HistorySampleEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
        

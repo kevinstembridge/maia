@@ -25,7 +25,7 @@ class PersonEntityRowMapper : MaiaRowMapper<PersonEntity> {
 
             "PER" -> personEntityFrom(rsa)
 
-            else -> throw RuntimeException("A record exists with id " + rsa.readDomainId("id") + " but it has an unknown type discriminator: " + typeDiscriminator)
+            else -> throw RuntimeException("A record exists with id " + rsa.readUuid("id") + " but it has an unknown type discriminator: " + typeDiscriminator)
 
         }
 
@@ -35,13 +35,13 @@ class PersonEntityRowMapper : MaiaRowMapper<PersonEntity> {
     private fun userEntityFrom(rsa: ResultSetAdapter): UserEntity {
 
         val authorities = rsa.readListOfStrings("authorities") { Authority(it) }
-        val createdBy = rsa.readDomainIdOrNull("created_by_id")
+        val createdBy = rsa.readUuidOrNull("created_by_id")
         val createdTimestamp = rsa.readInstant("created_timestamp")
         val displayName = rsa.readString("display_name")
         val encryptedPassword = rsa.readString("encrypted_password")
         val firstName = rsa.readStringOrNull("first_name") { FirstName(it) }
-        val id = rsa.readDomainId("id")
-        val lastModifiedBy = rsa.readDomainIdOrNull("last_modified_by_id")
+        val id = rsa.readUuid("id")
+        val lastModifiedBy = rsa.readUuidOrNull("last_modified_by_id")
         val lastModifiedTimestamp = rsa.readInstant("last_modified_timestamp")
         val lastName = rsa.readString("last_name") { LastName(it) }
         val lifecycleState = rsa.readEnum("lifecycle_state", LifecycleState::class.java)
@@ -67,12 +67,12 @@ class PersonEntityRowMapper : MaiaRowMapper<PersonEntity> {
 
     private fun personEntityFrom(rsa: ResultSetAdapter): PersonEntity {
 
-        val createdBy = rsa.readDomainIdOrNull("created_by_id")
+        val createdBy = rsa.readUuidOrNull("created_by_id")
         val createdTimestamp = rsa.readInstant("created_timestamp")
         val displayName = rsa.readString("display_name")
         val firstName = rsa.readStringOrNull("first_name") { FirstName(it) }
-        val id = rsa.readDomainId("id")
-        val lastModifiedBy = rsa.readDomainIdOrNull("last_modified_by_id")
+        val id = rsa.readUuid("id")
+        val lastModifiedBy = rsa.readUuidOrNull("last_modified_by_id")
         val lastModifiedTimestamp = rsa.readInstant("last_modified_timestamp")
         val lastName = rsa.readString("last_name") { LastName(it) }
         val lifecycleState = rsa.readEnum("lifecycle_state", LifecycleState::class.java)

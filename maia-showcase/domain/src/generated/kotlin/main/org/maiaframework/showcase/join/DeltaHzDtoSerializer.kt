@@ -6,10 +6,10 @@ package org.maiaframework.showcase.join
 import com.hazelcast.nio.serialization.compact.CompactReader
 import com.hazelcast.nio.serialization.compact.CompactSerializer
 import com.hazelcast.nio.serialization.compact.CompactWriter
-import org.maiaframework.domain.DomainId
 import org.maiaframework.hazelcast.serializers.CompactReaderExtension.readNullableString
 import org.maiaframework.hazelcast.serializers.CompactReaderExtension.readStringNonNull
 import org.springframework.stereotype.Component
+import java.util.UUID
 
 
 @Component
@@ -33,10 +33,10 @@ class DeltaHzDtoSerializer : CompactSerializer<DeltaHzDto> {
     override fun read(reader: CompactReader): DeltaHzDto {
 
         val alpha_displayName = reader.readNullableString("alpha_displayName")
-        val alpha_id = reader.readNullableString("alpha_id")?.let { DomainId(it) }
+        val alpha_id = reader.readNullableString("alpha_id")?.let { UUID.fromString(it) }
         val alpha = if (alpha_id == null) null else AlphaRefDto(displayName = alpha_displayName!!, id = alpha_id)
-        val charlie = DomainId(reader.readStringNonNull("charlie"))
-        val id = DomainId(reader.readStringNonNull("id"))
+        val charlie = UUID.fromString(reader.readStringNonNull("charlie"))
+        val id = UUID.fromString(reader.readStringNonNull("id"))
         val someString = reader.readStringNonNull("someString")
 
         return DeltaHzDto(
@@ -54,9 +54,9 @@ class DeltaHzDtoSerializer : CompactSerializer<DeltaHzDto> {
         writer.apply {
 
             writeString("alpha_displayName", dto.alpha?.displayName)
-            writeString("alpha_id", dto.alpha?.id?.value)
-            writeString("charlie", dto.charlie.value)
-            writeString("id", dto.id.value)
+            writeString("alpha_id", dto.alpha?.id?.toString())
+            writeString("charlie", dto.charlie.toString())
+            writeString("id", dto.id.toString())
             writeString("someString", dto.someString)
 
         }

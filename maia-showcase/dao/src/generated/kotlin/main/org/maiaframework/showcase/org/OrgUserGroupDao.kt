@@ -4,7 +4,6 @@
 package org.maiaframework.showcase.org
 
 import org.maiaframework.domain.ChangeType
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.domain.auth.Authority
 import org.maiaframework.domain.persist.FieldUpdate
@@ -17,6 +16,7 @@ import org.maiaframework.jdbc.SqlParams
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
 import java.sql.Types
+import java.util.UUID
 
 
 @Repository
@@ -31,7 +31,7 @@ class OrgUserGroupDao(
     private val entityRowMapper = OrgUserGroupEntityRowMapper()
 
 
-    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readDomainId("id") }
+    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
     fun insert(entity: OrgUserGroupEntity) {
@@ -205,7 +205,7 @@ class OrgUserGroupDao(
 
 
     @Throws(EntityNotFoundException::class)
-    fun findByPrimaryKey(id: DomainId): OrgUserGroupEntity {
+    fun findByPrimaryKey(id: UUID): OrgUserGroupEntity {
 
         return findByPrimaryKeyOrNull(id)
             ?: throw EntityNotFoundException(
@@ -221,7 +221,7 @@ class OrgUserGroupDao(
     }
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): OrgUserGroupEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): OrgUserGroupEntity? {
 
         return jdbcOps.queryForList(
             "select * from maia.user_group where id = :id",
@@ -234,7 +234,7 @@ class OrgUserGroupDao(
     }
 
 
-    fun findAllByPrimaryKeys(ids: List<DomainId>): List<OrgUserGroupEntity> {
+    fun findAllByPrimaryKeys(ids: List<UUID>): List<OrgUserGroupEntity> {
 
         if (ids.isEmpty()) {
             return emptyList()
@@ -243,7 +243,7 @@ class OrgUserGroupDao(
         return jdbcOps.queryForList(
             "select * from maia.user_group where id in (:ids)",
             SqlParams().apply {
-                addValue("ids", ids.map { it.value }, Types.OTHER)
+                addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
         )
@@ -251,7 +251,7 @@ class OrgUserGroupDao(
     }
 
 
-    fun findVersionByPrimaryKey(id: DomainId): Long {
+    fun findVersionByPrimaryKey(id: UUID): Long {
 
         return jdbcOps.queryForLong(
             "select version from maia.user_group where id = :id",
@@ -263,7 +263,7 @@ class OrgUserGroupDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from maia.user_group where id = :id",
@@ -292,7 +292,7 @@ class OrgUserGroupDao(
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: OrgUserGroupEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: OrgUserGroupEntityFilter): Sequence<UUID> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
         val sqlParams = SqlParams()
@@ -302,18 +302,18 @@ class OrgUserGroupDao(
         return this.jdbcOps.queryForSequence(
             "select id from maia.user_group where $whereClause",
             sqlParams,
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
             "select id from maia.user_group;",
             SqlParams(),
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
@@ -372,7 +372,7 @@ class OrgUserGroupDao(
     }
 
 
-    fun existsByOrg(org: DomainId): Boolean {
+    fun existsByOrg(org: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             """
@@ -456,7 +456,7 @@ class OrgUserGroupDao(
 
         val groups = updaters.groupBy { updater -> updater.fields.map { it.classFieldName }.toSet() }
         val failedUpdaters = mutableListOf<OrgUserGroupEntityUpdater>()
-        val updatedIds = mutableListOf<DomainId>()
+        val updatedIds = mutableListOf<UUID>()
 
         groups.values.forEach { group ->
 

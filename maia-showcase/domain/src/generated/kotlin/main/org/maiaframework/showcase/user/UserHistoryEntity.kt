@@ -4,25 +4,25 @@
 package org.maiaframework.showcase.user
 
 import org.maiaframework.domain.ChangeType
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.LifecycleState
 import org.maiaframework.domain.auth.Authority
 import org.maiaframework.domain.party.FirstName
 import org.maiaframework.domain.party.LastName
 import org.maiaframework.showcase.person.PersonHistoryEntity
 import java.time.Instant
+import java.util.UUID
 
 
 class UserHistoryEntity(
     val authorities: List<Authority>,
     changeType: ChangeType,
-    createdBy: DomainId?,
+    createdBy: UUID?,
     createdTimestamp: Instant,
     displayName: String,
     val encryptedPassword: String,
     firstName: FirstName?,
-    id: DomainId,
-    lastModifiedBy: DomainId?,
+    id: UUID,
+    lastModifiedBy: UUID?,
     lastModifiedTimestamp: Instant,
     lastName: LastName,
     lifecycleState: LifecycleState,

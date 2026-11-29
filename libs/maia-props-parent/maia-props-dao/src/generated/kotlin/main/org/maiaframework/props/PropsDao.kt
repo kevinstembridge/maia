@@ -4,7 +4,6 @@
 package org.maiaframework.props
 
 import org.maiaframework.domain.ChangeType
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.domain.persist.FieldUpdate
 import org.maiaframework.jdbc.BulkOptimisticLockingException
@@ -19,6 +18,7 @@ import java.sql.PreparedStatement
 import java.sql.Types
 import java.time.Instant
 import java.time.LocalDate
+import java.util.UUID
 
 
 class PropsDao(
@@ -31,7 +31,7 @@ class PropsDao(
     private val entityRowMapper = PropsEntityRowMapper()
 
 
-    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readDomainId("id") }
+    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
     fun insert(entity: PropsEntity) {
@@ -205,7 +205,7 @@ class PropsDao(
 
 
     @Throws(EntityNotFoundException::class)
-    fun findByPrimaryKey(id: DomainId): PropsEntity {
+    fun findByPrimaryKey(id: UUID): PropsEntity {
 
         return findByPrimaryKeyOrNull(id)
             ?: throw EntityNotFoundException(
@@ -221,7 +221,7 @@ class PropsDao(
     }
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): PropsEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): PropsEntity? {
 
         return jdbcOps.queryForList(
             "select * from props.props where id = :id",
@@ -234,7 +234,7 @@ class PropsDao(
     }
 
 
-    fun findAllByPrimaryKeys(ids: List<DomainId>): List<PropsEntity> {
+    fun findAllByPrimaryKeys(ids: List<UUID>): List<PropsEntity> {
 
         if (ids.isEmpty()) {
             return emptyList()
@@ -243,7 +243,7 @@ class PropsDao(
         return jdbcOps.queryForList(
             "select * from props.props where id in (:ids)",
             SqlParams().apply {
-                addValue("ids", ids.map { it.value }, Types.OTHER)
+                addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
         )
@@ -251,7 +251,7 @@ class PropsDao(
     }
 
 
-    fun findVersionByPrimaryKey(id: DomainId): Long {
+    fun findVersionByPrimaryKey(id: UUID): Long {
 
         return jdbcOps.queryForLong(
             "select version from props.props where id = :id",
@@ -263,7 +263,7 @@ class PropsDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from props.props where id = :id",
@@ -344,7 +344,7 @@ class PropsDao(
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: PropsEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: PropsEntityFilter): Sequence<UUID> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
         val sqlParams = SqlParams()
@@ -354,18 +354,18 @@ class PropsDao(
         return this.jdbcOps.queryForSequence(
             "select id from props.props where $whereClause",
             sqlParams,
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
             "select id from props.props;",
             SqlParams(),
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
@@ -570,7 +570,7 @@ class PropsDao(
 
         val groups = updaters.groupBy { updater -> updater.fields.map { it.classFieldName }.toSet() }
         val failedUpdaters = mutableListOf<PropsEntityUpdater>()
-        val updatedIds = mutableListOf<DomainId>()
+        val updatedIds = mutableListOf<UUID>()
 
         groups.values.forEach { group ->
 
@@ -618,7 +618,7 @@ class PropsDao(
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId): Boolean {
+    fun deleteByPrimaryKey(id: UUID): Boolean {
 
         val existingEntity = findByPrimaryKeyOrNull(id) ?: return false
 
@@ -639,7 +639,7 @@ class PropsDao(
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): PropsEntity? {
+    fun removeByPrimaryKey(id: UUID): PropsEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
 

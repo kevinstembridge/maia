@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.hierarchy
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.domain.persist.FieldUpdate
 import org.maiaframework.jdbc.EntityNotFoundException
@@ -14,6 +13,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
 import java.sql.Types
 import java.time.Instant
+import java.util.UUID
 
 
 @Repository
@@ -26,7 +26,7 @@ class GrandparentDao(
     private val entityRowMapper = GrandparentEntityRowMapper()
 
 
-    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readDomainId("id") }
+    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
     fun insert(entity: GrandparentEntity) {
@@ -221,7 +221,7 @@ class GrandparentDao(
 
 
     @Throws(EntityNotFoundException::class)
-    fun findByPrimaryKey(id: DomainId): GrandparentEntity {
+    fun findByPrimaryKey(id: UUID): GrandparentEntity {
 
         return findByPrimaryKeyOrNull(id)
             ?: throw EntityNotFoundException(
@@ -237,7 +237,7 @@ class GrandparentDao(
     }
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): GrandparentEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): GrandparentEntity? {
 
         return jdbcOps.queryForList(
             "select * from maia.grandparent where id = :id",
@@ -250,7 +250,7 @@ class GrandparentDao(
     }
 
 
-    fun findAllByPrimaryKeys(ids: List<DomainId>): List<GrandparentEntity> {
+    fun findAllByPrimaryKeys(ids: List<UUID>): List<GrandparentEntity> {
 
         if (ids.isEmpty()) {
             return emptyList()
@@ -259,7 +259,7 @@ class GrandparentDao(
         return jdbcOps.queryForList(
             "select * from maia.grandparent where id in (:ids)",
             SqlParams().apply {
-                addValue("ids", ids.map { it.value }, Types.OTHER)
+                addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
         )
@@ -267,7 +267,7 @@ class GrandparentDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from maia.grandparent where id = :id",
@@ -296,7 +296,7 @@ class GrandparentDao(
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: GrandparentEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: GrandparentEntityFilter): Sequence<UUID> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
         val sqlParams = SqlParams()
@@ -306,18 +306,18 @@ class GrandparentDao(
         return this.jdbcOps.queryForSequence(
             "select id from maia.grandparent where $whereClause",
             sqlParams,
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
             "select id from maia.grandparent;",
             SqlParams(),
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
@@ -376,7 +376,7 @@ class GrandparentDao(
     }
 
 
-    fun existsByCreatedBy(createdBy: DomainId): Boolean {
+    fun existsByCreatedBy(createdBy: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             """
@@ -394,7 +394,7 @@ class GrandparentDao(
     }
 
 
-    fun existsByLastModifiedBy(lastModifiedBy: DomainId): Boolean {
+    fun existsByLastModifiedBy(lastModifiedBy: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             """
@@ -447,7 +447,7 @@ class GrandparentDao(
     private fun addField(field: FieldUpdate, sqlParams: SqlParams) {
 
         when (field.classFieldName) {
-            "lastModifiedBy" -> sqlParams.addValue("lastModifiedBy", field.value as DomainId)
+            "lastModifiedBy" -> sqlParams.addValue("lastModifiedBy", field.value as UUID)
             "lastModifiedTimestamp" -> sqlParams.addValue("lastModifiedTimestamp", field.value as Instant)
         }
 
@@ -485,7 +485,7 @@ class GrandparentDao(
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId): Boolean {
+    fun deleteByPrimaryKey(id: UUID): Boolean {
 
         val existingEntity = findByPrimaryKeyOrNull(id) ?: return false
 
@@ -501,7 +501,7 @@ class GrandparentDao(
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): GrandparentEntity? {
+    fun removeByPrimaryKey(id: UUID): GrandparentEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
 

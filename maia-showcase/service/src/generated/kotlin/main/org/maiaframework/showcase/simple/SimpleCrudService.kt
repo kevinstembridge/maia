@@ -3,7 +3,7 @@
 
 package org.maiaframework.showcase.simple
 
-import org.maiaframework.domain.DomainId
+import org.maiaframework.domain.UUIDFactory
 import org.maiaframework.problem.MaiaProblems
 import org.maiaframework.webapp.domain.auth.CurrentUserHolder
 import org.slf4j.LoggerFactory
@@ -11,6 +11,7 @@ import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import java.time.Instant
+import java.util.UUID
 
 
 @Component
@@ -40,7 +41,7 @@ class SimpleCrudService(
     private fun buildEntity(createDto: SimpleCreateRequestDto): SimpleEntity {
 
         val someString: String = createDto.someString
-        val id = DomainId.newId()
+        val id = UUIDFactory.newId()
         val createdTimestamp = Instant.now()
 
         return SimpleEntity(
@@ -71,7 +72,7 @@ class SimpleCrudService(
 
 
     @Transactional(readOnly = true)
-    fun fetchForEdit(id: DomainId): SimpleFetchForEditDto {
+    fun fetchForEdit(id: UUID): SimpleFetchForEditDto {
 
         return this.entityRepo.fetchForEdit(id)
 
@@ -132,7 +133,7 @@ class SimpleCrudService(
 
     @Transactional
     @PreAuthorize("hasAuthority('WRITE')")
-    fun delete(id: DomainId) {
+    fun delete(id: UUID) {
 
         val entityToDelete = this.entityRepo.findByPrimaryKeyOrNull(id)
                 ?: return

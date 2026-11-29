@@ -8,8 +8,8 @@ import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty
 import jakarta.validation.constraints.NotNull
-import org.maiaframework.domain.DomainId
 import java.time.Instant
+import java.util.UUID
 
 
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -20,15 +20,15 @@ class RightSystemEffectiveJoinRequestDto
     @param:JsonProperty("effectiveTo", access = JsonProperty.Access.READ_WRITE) 
     val effectiveTo: Instant?,
     @param:JsonProperty("id", access = JsonProperty.Access.READ_WRITE) 
-    val id: DomainId?,
+    val id: UUID?,
     @field:NotNull
     @param:JsonProperty("rightSystemEffectiveEntityId", access = JsonProperty.Access.READ_WRITE) 
-    private val rightSystemEffectiveEntityId_raw: DomainId?
+    private val rightSystemEffectiveEntityId_raw: UUID?
 ) {
 
 
     @get:JsonIgnore
-    val rightSystemEffectiveEntityId: DomainId by lazy { rightSystemEffectiveEntityId_raw!! }
+    val rightSystemEffectiveEntityId: UUID by lazy { rightSystemEffectiveEntityId_raw!! }
 
 
     override fun toString(): String {

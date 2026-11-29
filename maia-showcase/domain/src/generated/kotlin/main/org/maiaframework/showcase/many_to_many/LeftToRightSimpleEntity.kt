@@ -3,15 +3,16 @@
 
 package org.maiaframework.showcase.many_to_many
 
-import org.maiaframework.domain.DomainId
+import org.maiaframework.domain.UUIDFactory
 import java.time.Instant
+import java.util.UUID
 
 
 class LeftToRightSimpleEntity(
     val createdTimestamp: Instant,
-    val id: DomainId,
-    val leftSimple: DomainId,
-    val rightSimple: DomainId
+    val id: UUID,
+    val leftSimple: UUID,
+    val rightSimple: UUID
 ) {
 
 
@@ -30,15 +31,15 @@ class LeftToRightSimpleEntity(
     companion object {
 
 
-        fun newId(): DomainId {
-            return DomainId.newId()
+        fun newId(): UUID {
+            return UUIDFactory.newId()
         }
 
 
         @JvmStatic
         fun newInstance(
-            leftSimple: DomainId,
-            rightSimple: DomainId
+            leftSimple: UUID,
+            rightSimple: UUID
         ): LeftToRightSimpleEntity {
 
             val createdTimestamp = Instant.now()

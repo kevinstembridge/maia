@@ -3,13 +3,13 @@
 
 package org.maiaframework.showcase.versioned
 
-import org.maiaframework.domain.DomainId
 import java.time.Instant
+import java.util.UUID
 
 
 data class SomeVersionedEntityDetailViewDto(
     val createdTimestamp: Instant,
-    val id: DomainId,
+    val id: UUID,
     val someInt: Int,
     val someString: String,
     val version: Long

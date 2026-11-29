@@ -4,7 +4,6 @@
 package org.maiaframework.showcase.join
 
 import jakarta.validation.Valid
-import org.maiaframework.domain.DomainId
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.security.access.prepost.PreAuthorize
@@ -16,6 +15,7 @@ import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
+import java.util.UUID
 
 
 @RestController
@@ -38,7 +38,7 @@ class AlphaCrudEndpoint(val crudService: AlphaCrudService) {
 
 
     @GetMapping("/api/alpha/fetch-for-edit/{id}", produces = [MediaType.APPLICATION_JSON_VALUE])
-    fun fetchForEdit(@PathVariable id: DomainId): AlphaFetchForEditDto {
+    fun fetchForEdit(@PathVariable id: UUID): AlphaFetchForEditDto {
 
         return this.crudService.fetchForEdit(id)
 
@@ -74,7 +74,7 @@ class AlphaCrudEndpoint(val crudService: AlphaCrudService) {
 
     @DeleteMapping("/api/alpha/{id}")
     @PreAuthorize("hasAuthority('WRITE')")
-    fun deleteById(@PathVariable("id") id: DomainId) {
+    fun deleteById(@PathVariable("id") id: UUID) {
 
         this.crudService.delete(id)
 

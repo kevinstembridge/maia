@@ -15,7 +15,7 @@ class AlphaWithHistoryHistoryEntityRowMapper : MaiaRowMapper<AlphaWithHistoryHis
 
         val changeType = rsa.readEnum("change_type", ChangeType::class.java)
         val createdTimestamp = rsa.readInstant("created_timestamp")
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val someInt = rsa.readInt("some_int")
         val someString = rsa.readString("some_string")
         val version = rsa.readLong("version")

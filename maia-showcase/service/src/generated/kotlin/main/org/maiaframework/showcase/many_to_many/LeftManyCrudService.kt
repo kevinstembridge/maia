@@ -3,7 +3,7 @@
 
 package org.maiaframework.showcase.many_to_many
 
-import org.maiaframework.domain.DomainId
+import org.maiaframework.domain.UUIDFactory
 import org.maiaframework.problem.MaiaProblems
 import org.maiaframework.webapp.domain.auth.CurrentUserHolder
 import org.slf4j.LoggerFactory
@@ -11,6 +11,7 @@ import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import java.time.Instant
+import java.util.UUID
 
 
 @Component
@@ -58,7 +59,7 @@ class LeftManyCrudService(
 
         val someInt: Int = createDto.someInt
         val someString: String = createDto.someString
-        val id = DomainId.newId()
+        val id = UUIDFactory.newId()
         val createdTimestamp = Instant.now()
         val lastModifiedTimestamp = createdTimestamp
         val version = 1L
@@ -180,7 +181,7 @@ class LeftManyCrudService(
 
 
     @Transactional(readOnly = true)
-    fun fetchForEdit(id: DomainId): LeftManyFetchForEditDto {
+    fun fetchForEdit(id: UUID): LeftManyFetchForEditDto {
 
         return this.entityRepo.fetchForEdit(id)
 
@@ -215,8 +216,8 @@ class LeftManyCrudService(
 
 
     private fun `reconcile leftToRightSimple joins`(
-        id: DomainId,
-        submittedIds: List<DomainId>
+        id: UUID,
+        submittedIds: List<UUID>
     ) {
 
         val existing = this.leftToRightSimpleRepo.findByLeftSimple(id)
@@ -237,7 +238,7 @@ class LeftManyCrudService(
 
 
     private fun `reconcile leftToRightSystemEffective joins`(
-        id: DomainId,
+        id: UUID,
         submitted: List<RightSystemEffectiveJoinRequestDto>
     ) {
 
@@ -249,7 +250,7 @@ class LeftManyCrudService(
 
 
     private fun `close effectiveRange on removed leftToRightSystemEffective entities`(
-        id: DomainId,
+        id: UUID,
         submitted: List<RightSystemEffectiveJoinRequestDto>
     ) {
 
@@ -264,7 +265,7 @@ class LeftManyCrudService(
 
 
     private fun `insert added leftToRightSystemEffective entities`(
-        id: DomainId,
+        id: UUID,
         submitted: List<RightSystemEffectiveJoinRequestDto>
     ) {
 
@@ -283,7 +284,7 @@ class LeftManyCrudService(
 
 
     private fun `reconcile leftToRightSystemSingleEffective joins`(
-        id: DomainId,
+        id: UUID,
         submitted: List<RightSystemSingleEffectiveJoinRequestDto>
     ) {
 
@@ -295,7 +296,7 @@ class LeftManyCrudService(
 
 
     private fun `close effectiveRange on removed leftToRightSystemSingleEffective entities`(
-        id: DomainId,
+        id: UUID,
         submitted: List<RightSystemSingleEffectiveJoinRequestDto>
     ) {
 
@@ -310,7 +311,7 @@ class LeftManyCrudService(
 
 
     private fun `insert added leftToRightSystemSingleEffective entities`(
-        id: DomainId,
+        id: UUID,
         submitted: List<RightSystemSingleEffectiveJoinRequestDto>
     ) {
 
@@ -329,7 +330,7 @@ class LeftManyCrudService(
 
 
     private fun `reconcile leftToRightUserEffective joins`(
-        id: DomainId,
+        id: UUID,
         submitted: List<RightUserEffectiveJoinRequestDto>
     ) {
 
@@ -370,7 +371,7 @@ class LeftManyCrudService(
 
 
     private fun `reconcile leftToRightComplex joins`(
-        id: DomainId,
+        id: UUID,
         submitted: List<RightJoinRequestDto>
     ) {
 
@@ -384,7 +385,7 @@ class LeftManyCrudService(
 
 
     private fun `close effectiveRange on removed leftToRightComplex entities`(
-        id: DomainId,
+        id: UUID,
         submitted: List<RightJoinRequestDto>
     ) {
 
@@ -399,7 +400,7 @@ class LeftManyCrudService(
 
 
     private fun `close effectiveRange on modified leftToRightComplex entities`(
-        id: DomainId,
+        id: UUID,
         submitted: List<RightJoinRequestDto>
     ): List<RightJoinRequestDto> {
 
@@ -415,7 +416,7 @@ class LeftManyCrudService(
 
 
     private fun `insert added and replaced leftToRightComplex entities`(
-        id: DomainId,
+        id: UUID,
         submitted: List<RightJoinRequestDto>,
         modifiedDtos: List<RightJoinRequestDto>
     ) {
@@ -498,7 +499,7 @@ class LeftManyCrudService(
 
     @Transactional
     @PreAuthorize("hasAuthority('WRITE')")
-    fun delete(id: DomainId) {
+    fun delete(id: UUID) {
 
         if (this.leftToRightSimpleRepo.existsByLeftSimple(id)) {
             throw this.maiaProblems.foreignKeyRecordsExist("LeftToRightSimple")

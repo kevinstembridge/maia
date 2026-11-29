@@ -3,14 +3,14 @@
 
 package org.maiaframework.job
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.persist.FieldUpdate
 import java.time.Instant
+import java.util.UUID
 
 
 data class JobExecutionEntityUpdater(
     val fields: List<FieldUpdate>,
-    val id: DomainId
+    val id: UUID
 ) {
 
 
@@ -20,7 +20,7 @@ data class JobExecutionEntityUpdater(
 
 
     class Builder(
-        val id: DomainId,
+        val id: UUID,
     ) {
 
 
@@ -83,7 +83,7 @@ data class JobExecutionEntityUpdater(
 
 
         fun forPrimaryKey(
-            id: DomainId,
+            id: UUID,
             init: Builder.() -> Unit
         ): JobExecutionEntityUpdater {
 

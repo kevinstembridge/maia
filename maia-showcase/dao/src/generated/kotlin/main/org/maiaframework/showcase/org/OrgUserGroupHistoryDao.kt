@@ -3,13 +3,13 @@
 
 package org.maiaframework.showcase.org
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.jdbc.EntityNotFoundException
 import org.maiaframework.jdbc.JdbcOps
 import org.maiaframework.jdbc.SqlParams
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -188,7 +188,7 @@ class OrgUserGroupHistoryDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId, version: Long): Boolean {
+    fun existsByPrimaryKey(id: UUID, version: Long): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from maia.user_group_history where id = :id and version = :version",
@@ -298,7 +298,7 @@ class OrgUserGroupHistoryDao(
     }
 
 
-    fun existsByOrg(org: DomainId): Boolean {
+    fun existsByOrg(org: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             """

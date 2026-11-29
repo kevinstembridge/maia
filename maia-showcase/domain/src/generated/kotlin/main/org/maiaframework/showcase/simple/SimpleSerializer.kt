@@ -6,11 +6,11 @@ package org.maiaframework.showcase.simple
 import com.hazelcast.nio.serialization.compact.CompactReader
 import com.hazelcast.nio.serialization.compact.CompactSerializer
 import com.hazelcast.nio.serialization.compact.CompactWriter
-import org.maiaframework.domain.DomainId
 import org.maiaframework.hazelcast.serializers.CompactReaderExtension.readInstantNonNull
 import org.maiaframework.hazelcast.serializers.CompactReaderExtension.readStringNonNull
 import org.springframework.stereotype.Component
 import java.time.ZoneOffset
+import java.util.UUID
 
 
 @Component
@@ -34,7 +34,7 @@ class SimpleSerializer : CompactSerializer<SimpleEntity> {
     override fun read(reader: CompactReader): SimpleEntity {
 
         val createdTimestamp = reader.readInstantNonNull("createdTimestamp")
-        val id = DomainId(reader.readStringNonNull("id"))
+        val id = UUID.fromString(reader.readStringNonNull("id"))
         val someString = reader.readStringNonNull("someString")
 
         return SimpleEntity(
@@ -51,7 +51,7 @@ class SimpleSerializer : CompactSerializer<SimpleEntity> {
         writer.apply {
 
             writeTimestampWithTimezone("createdTimestamp", dto.createdTimestamp.atOffset(ZoneOffset.UTC))
-            writeString("id", dto.id.value)
+            writeString("id", dto.id.toString())
             writeString("someString", dto.someString)
 
         }

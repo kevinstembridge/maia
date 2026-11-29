@@ -6,8 +6,8 @@ package org.maiaframework.showcase.simple
 import com.hazelcast.core.HazelcastInstance
 import com.hazelcast.map.IMap
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -20,10 +20,10 @@ class SimpleRepo(
     private val logger = getLogger<SimpleRepo>()
 
 
-    private val cache: IMap<DomainId, SimpleEntity> = this.hazelcastInstance.getMap("simple_entity")
+    private val cache: IMap<UUID, SimpleEntity> = this.hazelcastInstance.getMap("simple_entity")
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): SimpleEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): SimpleEntity? {
 
         return cache[id]
             ?: dao.findByPrimaryKeyOrNull(id).also { entity ->
@@ -33,7 +33,7 @@ class SimpleRepo(
     }
 
 
-    fun findByPrimaryKey(id: DomainId): SimpleEntity {
+    fun findByPrimaryKey(id: UUID): SimpleEntity {
 
         return cache[id]
             ?: dao.findByPrimaryKey(id).also {
@@ -43,7 +43,7 @@ class SimpleRepo(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -57,14 +57,14 @@ class SimpleRepo(
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: SimpleEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: SimpleEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 
@@ -99,7 +99,7 @@ class SimpleRepo(
     }
 
 
-    fun fetchForEdit(id: DomainId): SimpleFetchForEditDto {
+    fun fetchForEdit(id: UUID): SimpleFetchForEditDto {
 
         return this.dao.fetchForEdit(id)
 
@@ -170,7 +170,7 @@ class SimpleRepo(
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId) {
+    fun deleteByPrimaryKey(id: UUID) {
 
         this.dao.deleteByPrimaryKey(id)
         this.cache.evict(id)
@@ -192,7 +192,7 @@ class SimpleRepo(
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): SimpleEntity? {
+    fun removeByPrimaryKey(id: UUID): SimpleEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
        

@@ -4,7 +4,6 @@
 package org.maiaframework.showcase.join
 
 import org.maiaframework.domain.ChangeType
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.domain.persist.FieldUpdate
 import org.maiaframework.jdbc.BulkOptimisticLockingException
@@ -16,6 +15,7 @@ import org.maiaframework.jdbc.SqlParams
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
 import java.sql.Types
+import java.util.UUID
 
 
 @Repository
@@ -30,7 +30,7 @@ class BravoWithHistoryDao(
     private val entityRowMapper = BravoWithHistoryEntityRowMapper()
 
 
-    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readDomainId("id") }
+    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
     private val fetchForEditDtoRowMapper = BravoWithHistoryFetchForEditDtoRowMapper()
@@ -187,7 +187,7 @@ class BravoWithHistoryDao(
 
 
     @Throws(EntityNotFoundException::class)
-    fun findByPrimaryKey(id: DomainId): BravoWithHistoryEntity {
+    fun findByPrimaryKey(id: UUID): BravoWithHistoryEntity {
 
         return findByPrimaryKeyOrNull(id)
             ?: throw EntityNotFoundException(
@@ -203,7 +203,7 @@ class BravoWithHistoryDao(
     }
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): BravoWithHistoryEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): BravoWithHistoryEntity? {
 
         return jdbcOps.queryForList(
             "select * from maia.bravo_with_history where id = :id",
@@ -216,7 +216,7 @@ class BravoWithHistoryDao(
     }
 
 
-    fun findAllByPrimaryKeys(ids: List<DomainId>): List<BravoWithHistoryEntity> {
+    fun findAllByPrimaryKeys(ids: List<UUID>): List<BravoWithHistoryEntity> {
 
         if (ids.isEmpty()) {
             return emptyList()
@@ -225,7 +225,7 @@ class BravoWithHistoryDao(
         return jdbcOps.queryForList(
             "select * from maia.bravo_with_history where id in (:ids)",
             SqlParams().apply {
-                addValue("ids", ids.map { it.value }, Types.OTHER)
+                addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
         )
@@ -233,7 +233,7 @@ class BravoWithHistoryDao(
     }
 
 
-    fun findVersionByPrimaryKey(id: DomainId): Long {
+    fun findVersionByPrimaryKey(id: UUID): Long {
 
         return jdbcOps.queryForLong(
             "select version from maia.bravo_with_history where id = :id",
@@ -245,7 +245,7 @@ class BravoWithHistoryDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from maia.bravo_with_history where id = :id",
@@ -274,7 +274,7 @@ class BravoWithHistoryDao(
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: BravoWithHistoryEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: BravoWithHistoryEntityFilter): Sequence<UUID> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
         val sqlParams = SqlParams()
@@ -284,18 +284,18 @@ class BravoWithHistoryDao(
         return this.jdbcOps.queryForSequence(
             "select id from maia.bravo_with_history where $whereClause",
             sqlParams,
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
             "select id from maia.bravo_with_history;",
             SqlParams(),
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
@@ -354,7 +354,7 @@ class BravoWithHistoryDao(
     }
 
 
-    fun existsByAlpha(alpha: DomainId): Boolean {
+    fun existsByAlpha(alpha: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             """
@@ -372,7 +372,7 @@ class BravoWithHistoryDao(
     }
 
 
-    fun fetchForEdit(id: DomainId): BravoWithHistoryFetchForEditDto {
+    fun fetchForEdit(id: UUID): BravoWithHistoryFetchForEditDto {
 
         return this.jdbcOps.queryForList(
             """
@@ -452,7 +452,7 @@ class BravoWithHistoryDao(
     private fun addField(field: FieldUpdate, sqlParams: SqlParams) {
 
         when (field.classFieldName) {
-            "alpha" -> sqlParams.addValue("alpha", field.value as DomainId)
+            "alpha" -> sqlParams.addValue("alpha", field.value as UUID)
             "someInt" -> sqlParams.addValue("someInt", field.value as Int)
             "someString" -> sqlParams.addValue("someString", field.value as String)
         }
@@ -464,7 +464,7 @@ class BravoWithHistoryDao(
 
         val groups = updaters.groupBy { updater -> updater.fields.map { it.classFieldName }.toSet() }
         val failedUpdaters = mutableListOf<BravoWithHistoryEntityUpdater>()
-        val updatedIds = mutableListOf<DomainId>()
+        val updatedIds = mutableListOf<UUID>()
 
         groups.values.forEach { group ->
 
@@ -512,7 +512,7 @@ class BravoWithHistoryDao(
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId): Boolean {
+    fun deleteByPrimaryKey(id: UUID): Boolean {
 
         val existingEntity = findByPrimaryKeyOrNull(id) ?: return false
 
@@ -533,7 +533,7 @@ class BravoWithHistoryDao(
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): BravoWithHistoryEntity? {
+    fun removeByPrimaryKey(id: UUID): BravoWithHistoryEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
 

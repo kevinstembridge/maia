@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.join
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.jdbc.EntityNotFoundException
 import org.maiaframework.jdbc.JdbcOps
@@ -12,6 +11,7 @@ import org.maiaframework.jdbc.SqlParams
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
 import java.sql.Types
+import java.util.UUID
 
 
 @Repository
@@ -24,7 +24,7 @@ class BravoAgGridDao(
     private val entityRowMapper = BravoAgGridEntityRowMapper()
 
 
-    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readDomainId("id") }
+    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
     fun insert(entity: BravoAgGridEntity) {
@@ -118,7 +118,7 @@ class BravoAgGridDao(
 
 
     @Throws(EntityNotFoundException::class)
-    fun findByPrimaryKey(id: DomainId): BravoAgGridEntity {
+    fun findByPrimaryKey(id: UUID): BravoAgGridEntity {
 
         return findByPrimaryKeyOrNull(id)
             ?: throw EntityNotFoundException(
@@ -134,7 +134,7 @@ class BravoAgGridDao(
     }
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): BravoAgGridEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): BravoAgGridEntity? {
 
         return jdbcOps.queryForList(
             "select * from maia.bravo_ag_grid where id = :id",
@@ -147,7 +147,7 @@ class BravoAgGridDao(
     }
 
 
-    fun findAllByPrimaryKeys(ids: List<DomainId>): List<BravoAgGridEntity> {
+    fun findAllByPrimaryKeys(ids: List<UUID>): List<BravoAgGridEntity> {
 
         if (ids.isEmpty()) {
             return emptyList()
@@ -156,7 +156,7 @@ class BravoAgGridDao(
         return jdbcOps.queryForList(
             "select * from maia.bravo_ag_grid where id in (:ids)",
             SqlParams().apply {
-                addValue("ids", ids.map { it.value }, Types.OTHER)
+                addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
         )
@@ -164,7 +164,7 @@ class BravoAgGridDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from maia.bravo_ag_grid where id = :id",
@@ -193,7 +193,7 @@ class BravoAgGridDao(
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: BravoAgGridEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: BravoAgGridEntityFilter): Sequence<UUID> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
         val sqlParams = SqlParams()
@@ -203,18 +203,18 @@ class BravoAgGridDao(
         return this.jdbcOps.queryForSequence(
             "select id from maia.bravo_ag_grid where $whereClause",
             sqlParams,
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
             "select id from maia.bravo_ag_grid;",
             SqlParams(),
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
@@ -273,7 +273,7 @@ class BravoAgGridDao(
     }
 
 
-    fun existsByAlpha(alpha: DomainId): Boolean {
+    fun existsByAlpha(alpha: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             """
@@ -291,7 +291,7 @@ class BravoAgGridDao(
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId): Boolean {
+    fun deleteByPrimaryKey(id: UUID): Boolean {
 
         val existingEntity = findByPrimaryKeyOrNull(id) ?: return false
 
@@ -307,7 +307,7 @@ class BravoAgGridDao(
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): BravoAgGridEntity? {
+    fun removeByPrimaryKey(id: UUID): BravoAgGridEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
 

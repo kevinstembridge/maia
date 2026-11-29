@@ -88,7 +88,7 @@ class RefreshListenerRenderer private constructor(
     private val rootForeignKeyField: EntityFieldDef? = if (this.role == RefreshRole.CHILD) {
         EsRefreshListeners.rootForeignKeyFieldOf(this.dependency)
             ?: throw IllegalArgumentException(
-                "Join entity ${this.entityDef.entityBaseName} on ${this.target.ownerName} has no single DomainId foreign key to the root; " +
+                "Join entity ${this.entityDef.entityBaseName} on ${this.target.ownerName} has no single UUID foreign key to the root; " +
                     "cannot render an auto-refresh listener for it"
             )
     } else {

@@ -14,14 +14,14 @@ class EmailAddressVerificationEntityRowMapper : MaiaRowMapper<EmailAddressVerifi
 
     override fun mapRow(rsa: ResultSetAdapter): EmailAddressVerificationEntity {
 
-        val createdBy = rsa.readDomainIdOrNull("created_by_id")
+        val createdBy = rsa.readUuidOrNull("created_by_id")
         val createdTimestamp = rsa.readInstant("created_timestamp")
         val effectiveFrom = rsa.readInstantOrNull("effective_from")
         val effectiveTo = rsa.readInstantOrNull("effective_to")
         val emailAddress = rsa.readString("email_address") { EmailAddress(it) }
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val ipAddress = rsa.readStringOrNull("ip_address") { IpAddress(it) }
-        val lastModifiedBy = rsa.readDomainIdOrNull("last_modified_by_id")
+        val lastModifiedBy = rsa.readUuidOrNull("last_modified_by_id")
         val lastModifiedTimestamp = rsa.readInstant("last_modified_timestamp")
         val version = rsa.readLong("version")
 

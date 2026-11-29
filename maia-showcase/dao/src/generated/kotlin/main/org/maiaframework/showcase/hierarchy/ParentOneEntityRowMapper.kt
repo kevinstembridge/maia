@@ -20,7 +20,7 @@ class ParentOneEntityRowMapper : MaiaRowMapper<ParentOneEntity> {
 
             "SUB1" -> parentOneEntityFrom(rsa)
 
-            else -> throw RuntimeException("A record exists with id " + rsa.readDomainId("id") + " but it has an unknown type discriminator: " + typeDiscriminator)
+            else -> throw RuntimeException("A record exists with id " + rsa.readUuid("id") + " but it has an unknown type discriminator: " + typeDiscriminator)
 
         }
 
@@ -29,10 +29,10 @@ class ParentOneEntityRowMapper : MaiaRowMapper<ParentOneEntity> {
 
     private fun childOneEntityFrom(rsa: ResultSetAdapter): ChildOneEntity {
 
-        val createdBy = rsa.readDomainId("created_by_id")
+        val createdBy = rsa.readUuid("created_by_id")
         val createdTimestamp = rsa.readInstant("created_timestamp")
-        val id = rsa.readDomainId("id")
-        val lastModifiedBy = rsa.readDomainId("last_modified_by_id")
+        val id = rsa.readUuid("id")
+        val lastModifiedBy = rsa.readUuid("last_modified_by_id")
         val lastModifiedTimestamp = rsa.readInstant("last_modified_timestamp")
         val someInt = rsa.readInt("some_int")
         val someString = rsa.readString("some_string")
@@ -54,10 +54,10 @@ class ParentOneEntityRowMapper : MaiaRowMapper<ParentOneEntity> {
 
     private fun parentOneEntityFrom(rsa: ResultSetAdapter): ParentOneEntity {
 
-        val createdBy = rsa.readDomainId("created_by_id")
+        val createdBy = rsa.readUuid("created_by_id")
         val createdTimestamp = rsa.readInstant("created_timestamp")
-        val id = rsa.readDomainId("id")
-        val lastModifiedBy = rsa.readDomainId("last_modified_by_id")
+        val id = rsa.readUuid("id")
+        val lastModifiedBy = rsa.readUuid("last_modified_by_id")
         val lastModifiedTimestamp = rsa.readInstant("last_modified_timestamp")
         val someString = rsa.readString("some_string")
         val someUniqueString = rsa.readString("some_unique_string")

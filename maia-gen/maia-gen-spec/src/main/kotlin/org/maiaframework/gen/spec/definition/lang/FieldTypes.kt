@@ -83,7 +83,7 @@ object FieldTypes {
     val objectId = ObjectIdFieldType()
 
 
-    val domainId = DomainIdFieldType()
+    val uuid = UuidFieldType()
 
 
     val instant = InstantFieldType()
@@ -162,7 +162,6 @@ object FieldTypes {
         is BooleanTypeFieldType -> false
         is BooleanValueClassFieldType -> false
         is DataClassFieldType -> false
-        is DomainIdFieldType -> true
         is DoubleFieldType -> false
         is EnumFieldType -> true
         is EsDocFieldType -> false
@@ -189,6 +188,7 @@ object FieldTypes {
         is StringTypeFieldType -> true
         is StringValueClassFieldType -> true
         is UrlFieldType -> true
+        is UuidFieldType -> true
     }
 
     
@@ -199,7 +199,6 @@ object FieldTypes {
             is BooleanTypeFieldType -> false
             is BooleanValueClassFieldType -> false
             is DataClassFieldType -> false
-            is DomainIdFieldType -> false
             is DoubleFieldType -> true
             is EnumFieldType -> false
             is EsDocFieldType -> false
@@ -226,6 +225,7 @@ object FieldTypes {
             is StringTypeFieldType -> false
             is StringValueClassFieldType -> false
             is UrlFieldType -> false
+            is UuidFieldType -> false
         }
 
     }
@@ -238,7 +238,6 @@ object FieldTypes {
             is BooleanTypeFieldType -> false
             is BooleanValueClassFieldType -> false
             is DataClassFieldType -> false
-            is DomainIdFieldType -> false
             is DoubleFieldType -> false
             is EnumFieldType -> true
             is EsDocFieldType -> false
@@ -265,6 +264,7 @@ object FieldTypes {
             is StringTypeFieldType -> true
             is StringValueClassFieldType -> true
             is UrlFieldType -> true
+            is UuidFieldType -> false
         }
 
     }
@@ -277,7 +277,6 @@ object FieldTypes {
             is BooleanTypeFieldType -> true
             is BooleanValueClassFieldType -> true
             is DataClassFieldType -> false
-            is DomainIdFieldType -> false
             is DoubleFieldType -> false
             is EnumFieldType -> false
             is EsDocFieldType -> false
@@ -304,6 +303,7 @@ object FieldTypes {
             is StringTypeFieldType -> false
             is StringValueClassFieldType -> false
             is UrlFieldType -> false
+            is UuidFieldType -> false
         }
 
     }
@@ -316,7 +316,6 @@ object FieldTypes {
             is BooleanTypeFieldType -> true
             is BooleanValueClassFieldType -> true
             is DataClassFieldType -> false
-            is DomainIdFieldType -> false
             is DoubleFieldType -> false
             is EnumFieldType -> false
             is EsDocFieldType -> false
@@ -343,6 +342,7 @@ object FieldTypes {
             is StringTypeFieldType -> true
             is StringValueClassFieldType -> true
             is UrlFieldType -> false
+            is UuidFieldType -> false
         }
 
     }

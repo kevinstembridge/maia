@@ -74,7 +74,7 @@ object RejectionFilterScenarios {
 
         FilterScenario(
             name = "unknown id type is rejected",
-            filterModelJson = """{"id": {"filterType": "id", "type": "bogus", "filter": "${AgGridFilterSeed.idOf("beta").value}"}}""",
+            filterModelJson = """{"id": {"filterType": "id", "type": "bogus", "filter": "${AgGridFilterSeed.idOf("beta").toString()}"}}""",
             expectsRejection = true,
         ),
 

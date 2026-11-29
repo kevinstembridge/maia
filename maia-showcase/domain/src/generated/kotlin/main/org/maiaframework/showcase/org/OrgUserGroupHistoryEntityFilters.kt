@@ -5,7 +5,6 @@ package org.maiaframework.showcase.org
 
 import org.maiaframework.common.BlankStringException
 import org.maiaframework.domain.ChangeType
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.auth.Authority
 import org.maiaframework.jdbc.SqlParams
 import org.maiaframework.jdbc.sql.conditions.AndOr
@@ -13,6 +12,7 @@ import org.maiaframework.jdbc.sql.conditions.SqlConditionOperator
 import java.sql.Timestamp
 import java.sql.Types
 import java.time.Instant
+import java.util.UUID
 import java.util.concurrent.atomic.AtomicInteger
 
 
@@ -75,10 +75,10 @@ class OrgUserGroupHistoryEntityFilters {
         }
 
 
-    val id: FieldFilter<DomainId> 
+    val id: FieldFilter<UUID> 
         get() {
 
-            return FieldFilter("id", Types.OTHER, this.sqlParamCounter) { value -> value?.value }
+            return FieldFilter("id", Types.OTHER, this.sqlParamCounter) { value -> value?.toString() }
 
         }
 
@@ -91,10 +91,10 @@ class OrgUserGroupHistoryEntityFilters {
         }
 
 
-    val org: FieldFilter<DomainId> 
+    val org: FieldFilter<UUID> 
         get() {
 
-            return FieldFilter("org_id", Types.OTHER, this.sqlParamCounter) { value -> value?.value }
+            return FieldFilter("org_id", Types.OTHER, this.sqlParamCounter) { value -> value?.toString() }
 
         }
 

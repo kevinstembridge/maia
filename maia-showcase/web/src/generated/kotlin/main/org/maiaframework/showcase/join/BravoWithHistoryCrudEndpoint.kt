@@ -4,7 +4,6 @@
 package org.maiaframework.showcase.join
 
 import jakarta.validation.Valid
-import org.maiaframework.domain.DomainId
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.security.access.prepost.PreAuthorize
@@ -16,6 +15,7 @@ import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
+import java.util.UUID
 
 
 @RestController
@@ -38,7 +38,7 @@ class BravoWithHistoryCrudEndpoint(val crudService: BravoWithHistoryCrudService)
 
 
     @GetMapping("/api/bravo-with-history/fetch-for-edit/{id}", produces = [MediaType.APPLICATION_JSON_VALUE])
-    fun fetchForEdit(@PathVariable id: DomainId): BravoWithHistoryFetchForEditDto {
+    fun fetchForEdit(@PathVariable id: UUID): BravoWithHistoryFetchForEditDto {
 
         return this.crudService.fetchForEdit(id)
 
@@ -83,7 +83,7 @@ class BravoWithHistoryCrudEndpoint(val crudService: BravoWithHistoryCrudService)
 
     @DeleteMapping("/api/bravo-with-history/{id}")
     @PreAuthorize("hasAuthority('WRITE')")
-    fun deleteById(@PathVariable("id") id: DomainId) {
+    fun deleteById(@PathVariable("id") id: UUID) {
 
         this.crudService.delete(id)
 

@@ -60,8 +60,8 @@ class HazelcastRebuildServiceIntegrationTest : AbstractBlackBoxTest() {
         bravoHzRepo.populate()
         assertThat(bravoHzRepo.findAll().map { it.dtoStringFromBravo }).containsExactlyInAnyOrder("before", "removed")
 
-        jdbcOps.update("update ${BravoEntityMeta.SCHEMA_AND_TABLE_NAME} set some_string = 'after' where id = '${changed.id.value}'")
-        jdbcOps.update("delete from ${BravoEntityMeta.SCHEMA_AND_TABLE_NAME} where id = '${removed.id.value}'")
+        jdbcOps.update("update ${BravoEntityMeta.SCHEMA_AND_TABLE_NAME} set some_string = 'after' where id = '${changed.id.toString()}'")
+        jdbcOps.update("delete from ${BravoEntityMeta.SCHEMA_AND_TABLE_NAME} where id = '${removed.id.toString()}'")
 
         rebuildService.rebuild()
 

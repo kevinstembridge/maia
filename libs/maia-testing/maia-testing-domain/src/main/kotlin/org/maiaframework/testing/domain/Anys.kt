@@ -1,6 +1,7 @@
 package org.maiaframework.testing.domain
 
-import org.maiaframework.domain.DomainId
+import org.maiaframework.domain.UUIDFactory
+import java.util.UUID
 import org.maiaframework.domain.auth.EncryptedPassword
 import org.maiaframework.domain.contact.EmailAddress
 import org.maiaframework.domain.country.CountryCodeAlpha3
@@ -18,7 +19,7 @@ import java.util.*
 
 object Anys {
 
-    val defaultCreatedById: DomainId = DomainId("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")
+    val defaultCreatedById: UUID = UUID.fromString("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")
     private val random = Random(System.currentTimeMillis())
 
     private val firstNames = listOf("Nigel", "Albert", "Philomena", "Charlie", "David", "Jack", "Roger").map { FirstName(it) }
@@ -614,8 +615,8 @@ object Anys {
     }
 
 
-    fun anyDomainId(): DomainId {
-        return DomainId.newId()
+    fun anyUuid(): UUID {
+        return UUIDFactory.newId()
     }
 
 

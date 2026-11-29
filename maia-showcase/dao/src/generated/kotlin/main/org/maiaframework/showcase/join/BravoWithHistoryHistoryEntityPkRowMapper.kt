@@ -12,7 +12,7 @@ class BravoWithHistoryHistoryEntityPkRowMapper : MaiaRowMapper<BravoWithHistoryH
 
     override fun mapRow(rsa: ResultSetAdapter): BravoWithHistoryHistoryEntityPk {
 
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val version = rsa.readLong("version")
 
         return BravoWithHistoryHistoryEntityPk(

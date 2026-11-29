@@ -38,7 +38,7 @@ See ADR-0007 for the decision record and its relationship to ADR-0005.
 
 ## Implementation Decisions
 
-- **Which fields convert.** On an Elasticsearch-enabled Searchable DTO, a field converts when its type is a foreign key and the foreign Entity has an Entity ref (a declared display name field). This applies to direct fields and to the terminal field of a path. Path fields ending in a non-foreign-key field are unchanged. A foreign key to an Entity without an Entity ref stays a `DomainId`.
+- **Which fields convert.** On an Elasticsearch-enabled Searchable DTO, a field converts when its type is a foreign key and the foreign Entity has an Entity ref (a declared display name field). This applies to direct fields and to the terminal field of a path. Path fields ending in a non-foreign-key field are unchanged. A foreign key to an Entity without an Entity ref stays a `UUID`.
 - **Automatic, ES-only.** No per-field opt-in. Searchable DTOs that are not Elasticsearch-enabled are unaffected.
 - **Field type.** The converted field's type becomes the Entity ref type already used by the fetch-for-edit and detail-view DTOs. Nullability follows the entity field. A null foreign key, or one that no longer resolves, gives a null ref.
 - **EsDoc and mapping.** The EsDoc field is an object holding id, display name and, where declared, shortcode. The display name is mapped as text with a keyword sub-field so it can be filtered and sorted. The existing many-to-many ref field is the precedent for object-typed refs in the index.

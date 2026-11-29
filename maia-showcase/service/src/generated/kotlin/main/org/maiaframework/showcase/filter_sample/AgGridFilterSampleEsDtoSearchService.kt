@@ -3,17 +3,17 @@
 
 package org.maiaframework.showcase.filter_sample
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.search.AgGridSearchModel
 import org.maiaframework.domain.search.SearchResultPage
 import org.springframework.stereotype.Service
+import java.util.UUID
 
 
 @Service
 class AgGridFilterSampleEsDtoSearchService(private val dtoRepo: AgGridFilterSampleEsDtoRepo) {
 
 
-    fun findById(id: DomainId): AgGridFilterSampleEsDto? {
+    fun findById(id: UUID): AgGridFilterSampleEsDto? {
 
         return this.dtoRepo.findById(id)
 

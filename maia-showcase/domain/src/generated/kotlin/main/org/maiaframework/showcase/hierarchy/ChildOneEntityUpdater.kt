@@ -3,14 +3,14 @@
 
 package org.maiaframework.showcase.hierarchy
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.persist.FieldUpdate
 import java.time.Instant
+import java.util.UUID
 
 
 data class ChildOneEntityUpdater(
     val fields: List<FieldUpdate>,
-    val id: DomainId
+    val id: UUID
 ) {
 
 
@@ -20,7 +20,7 @@ data class ChildOneEntityUpdater(
 
 
     class Builder(
-        val id: DomainId,
+        val id: UUID,
     ) {
 
 
@@ -62,7 +62,7 @@ data class ChildOneEntityUpdater(
         }
 
 
-        fun lastModifiedBy(lastModifiedBy: DomainId) {
+        fun lastModifiedBy(lastModifiedBy: UUID) {
 
             this.fields.add(FieldUpdate("lastModifiedBy", "last_modified_by_id", lastModifiedBy))
 
@@ -76,7 +76,7 @@ data class ChildOneEntityUpdater(
 
 
         fun forPrimaryKey(
-            id: DomainId,
+            id: UUID,
             init: Builder.() -> Unit
         ): ChildOneEntityUpdater {
 

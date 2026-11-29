@@ -3,11 +3,11 @@
 
 package org.maiaframework.showcase.cached_big_decimal
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.problem.MaiaProblems
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
+import java.util.UUID
 
 
 @Component
@@ -30,7 +30,7 @@ class CachedBigDecimalCrudService(
 
 
     @Transactional
-    fun delete(id: DomainId) {
+    fun delete(id: UUID) {
 
         this.entityRepo.deleteByPrimaryKey(id)
 

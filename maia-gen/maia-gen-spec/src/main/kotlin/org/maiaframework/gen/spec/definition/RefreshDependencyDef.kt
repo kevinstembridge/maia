@@ -1,7 +1,7 @@
 package org.maiaframework.gen.spec.definition
 
 import org.maiaframework.gen.spec.definition.lang.ClassFieldName
-import org.maiaframework.gen.spec.definition.lang.DomainIdFieldType
+import org.maiaframework.gen.spec.definition.lang.UuidFieldType
 import org.maiaframework.gen.spec.definition.lang.ForeignKeyFieldType
 
 
@@ -206,10 +206,10 @@ object RefreshDependencyFactory {
                 "Document auto-refresh on searchable DTO $dtoBaseName requires entity ${dependency.entityDef.entityBaseName} " +
                     "to have a CrudListener (declare a crud {} block on it). It contributes to the document via paths ${dependency.pathsFromRoot}"
             }
-            // The generated listeners and reverse joins pass the entity's primary key as a DomainId.
-            require(dependency.entityDef.primaryKeyFields.singleOrNull()?.classFieldDef?.fieldType is DomainIdFieldType) {
+            // The generated listeners and reverse joins pass the entity's primary key as a UUID.
+            require(dependency.entityDef.primaryKeyFields.singleOrNull()?.classFieldDef?.fieldType is UuidFieldType) {
                 "Document auto-refresh on searchable DTO $dtoBaseName: entity ${dependency.entityDef.entityBaseName} " +
-                    "requires a single DomainId primary key; found ${dependency.entityDef.primaryKeyFields.map { "${it.classFieldName}: ${it.classFieldDef.fieldType}" }}"
+                    "requires a single UUID primary key; found ${dependency.entityDef.primaryKeyFields.map { "${it.classFieldName}: ${it.classFieldDef.fieldType}" }}"
             }
         }
 

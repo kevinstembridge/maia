@@ -1,7 +1,6 @@
 package org.maiaframework.dao.mongo
 
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.types.CollectionName
 import org.maiaframework.lang.text.StringFunctions
 import org.bson.Document
@@ -265,44 +264,44 @@ object DocumentFacade {
     }
 
 
-    fun readDomainId(
+    fun readHexId(
             documentFieldName: String,
             collectionName: CollectionName?,
             classFieldName: String,
             document: Document
-    ): DomainId {
+    ): String {
 
         val value = document.getObjectId(documentFieldName)
         MissingFieldException.throwIfNull(value, document.getObjectId("_id"), documentFieldName, classFieldName, collectionName)
-        return DomainId(value.toHexString())
+        return value.toHexString()
 
     }
 
 
-    fun <T> readDomainId_kt(
-        mapper: (DomainId) -> T,
+    fun <T> readHexId_kt(
+        mapper: (String) -> T,
         collectionFieldName: String,
         collectionName: CollectionName?,
         classFieldName: String,
         document: Document
     ): T {
 
-        val value = readDomainId(collectionFieldName, collectionName, classFieldName, document)
+        val value = readHexId(collectionFieldName, collectionName, classFieldName, document)
         return mapper.invoke(value)
 
     }
 
 
-    fun readDomainId_kt(
+    fun readHexId_kt(
         collectionFieldName: String,
         collectionName: CollectionName?,
         classFieldName: String,
         document: Document
-    ): DomainId {
+    ): String {
 
         val value = document.getString(collectionFieldName)
         MissingFieldException.throwIfNull(value, document.getObjectId("_id"), collectionFieldName, classFieldName, collectionName)
-        return DomainId(value)
+        return value
 
     }
 
@@ -333,14 +332,14 @@ object DocumentFacade {
     }
 
 
-    fun readDomainIdOrNull(
+    fun readHexIdOrNull(
         collectionFieldName: String,
         collectionName: CollectionName?,
         classFieldName: String,
         document: Document
-    ): DomainId? {
+    ): String? {
 
-        return DomainId(document.getString(collectionFieldName))
+        return document.getString(collectionFieldName)
 
     }
 

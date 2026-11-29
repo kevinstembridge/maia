@@ -140,14 +140,14 @@ class MaiaShowcasePartySpec : AbstractSpec(appKey = AppKey("maia_party"), defaul
         field("displayName", FieldTypes.string) {
             derived()
         }
-        field(ClassFieldName.createdById.value, FieldTypes.domainId) {
+        field(ClassFieldName.createdById.value, FieldTypes.uuid) {
             fieldDisplayName("Created By")
             tableColumnName(TableColumnName.createdById.value)
             nullable()
             modifiableBySystem()
             notCreatableByUser()
         }
-        field(ClassFieldName.lastModifiedById.value, FieldTypes.domainId) {
+        field(ClassFieldName.lastModifiedById.value, FieldTypes.uuid) {
             fieldDisplayName("Last Modified By")
             tableColumnName(TableColumnName.lastModifiedById.value)
             nullable()

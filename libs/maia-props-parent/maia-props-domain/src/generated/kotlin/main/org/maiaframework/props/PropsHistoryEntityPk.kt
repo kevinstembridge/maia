@@ -3,13 +3,13 @@
 
 package org.maiaframework.props
 
-import org.maiaframework.domain.DomainId
 import java.net.URLDecoder
 import java.net.URLEncoder
+import java.util.UUID
 
 
 data class PropsHistoryEntityPk(
-    val id: DomainId,
+    val id: UUID,
     val version: Long
 ) {
 
@@ -27,7 +27,7 @@ data class PropsHistoryEntityPk(
         fun from(pk: String): PropsHistoryEntityPk {
 
             val parts = pk.split(":")
-            val id = DomainId(URLDecoder.decode(parts[0], "UTF-8"))
+            val id = UUID.fromString(URLDecoder.decode(parts[0], "UTF-8"))
             val version = URLDecoder.decode(parts[1], "UTF-8").toLong()
 
             return PropsHistoryEntityPk(id, version)

@@ -3,11 +3,11 @@
 
 package org.maiaframework.showcase.join
 
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 
 
 data class AlphaTypeaheadV1EsDoc(
-    val id: DomainId,
+    val id: UUID,
     val someString: String
 ) {
 

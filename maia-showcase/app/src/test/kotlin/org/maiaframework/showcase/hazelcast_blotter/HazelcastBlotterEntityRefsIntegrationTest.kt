@@ -86,8 +86,8 @@ class HazelcastBlotterEntityRefsIntegrationTest : AbstractBlackBoxTest() {
 
         assertThat(rows).hasSize(1)
         val row = rows.single()
-        assertThat(row["id"].asString()).isEqualTo(bravo.id.value)
-        assertThat(row["alpha"]["id"].asString()).isEqualTo(alpha.id.value)
+        assertThat(row["id"].asString()).isEqualTo(bravo.id.toString())
+        assertThat(row["alpha"]["id"].asString()).isEqualTo(alpha.id.toString())
         assertThat(row["alpha"]["displayName"].asString()).isEqualTo("alpha-display")
         assertThat(row["dtoStringFromAlpha"].asString()).isEqualTo("alpha-display")
         assertThat(row["dtoStringFromBravo"].asString()).isEqualTo("bravo-text")
@@ -108,15 +108,15 @@ class HazelcastBlotterEntityRefsIntegrationTest : AbstractBlackBoxTest() {
 
         assertThat(rows).hasSize(2)
 
-        val withAlphaRow = rows.getValue(withAlpha.id.value)
-        assertThat(withAlphaRow["alpha"]["id"].asString()).isEqualTo(alpha.id.value)
+        val withAlphaRow = rows.getValue(withAlpha.id.toString())
+        assertThat(withAlphaRow["alpha"]["id"].asString()).isEqualTo(alpha.id.toString())
         assertThat(withAlphaRow["alpha"]["displayName"].asString()).isEqualTo("delta-alpha-display")
         assertThat(withAlphaRow["charlie"].isString).isTrue()
-        assertThat(withAlphaRow["charlie"].asString()).isEqualTo(charlie.id.value)
+        assertThat(withAlphaRow["charlie"].asString()).isEqualTo(charlie.id.toString())
 
-        val withoutAlphaRow = rows.getValue(withoutAlpha.id.value)
+        val withoutAlphaRow = rows.getValue(withoutAlpha.id.toString())
         assertThat(withoutAlphaRow["alpha"] == null || withoutAlphaRow["alpha"].isNull).isTrue()
-        assertThat(withoutAlphaRow["charlie"].asString()).isEqualTo(charlie.id.value)
+        assertThat(withoutAlphaRow["charlie"].asString()).isEqualTo(charlie.id.toString())
 
     }
 

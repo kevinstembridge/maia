@@ -3,13 +3,13 @@
 
 package org.maiaframework.showcase.versioned
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.persist.FieldUpdate
+import java.util.UUID
 
 
 data class SomeVersionedEntityUpdater(
     val fields: List<FieldUpdate>,
-    val id: DomainId,
+    val id: UUID,
     val version: Long
 ) {
 
@@ -20,7 +20,7 @@ data class SomeVersionedEntityUpdater(
 
 
     class Builder(
-        val id: DomainId,
+        val id: UUID,
         val version: Long
     ) {
 
@@ -60,7 +60,7 @@ data class SomeVersionedEntityUpdater(
 
 
         fun forPrimaryKey(
-            id: DomainId,
+            id: UUID,
             version: Long,
             init: Builder.() -> Unit
         ): SomeVersionedEntityUpdater {

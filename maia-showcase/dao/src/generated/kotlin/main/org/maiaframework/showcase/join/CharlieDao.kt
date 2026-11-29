@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.join
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.domain.persist.FieldUpdate
 import org.maiaframework.jdbc.EntityNotFoundException
@@ -13,6 +12,7 @@ import org.maiaframework.jdbc.SqlParams
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
 import java.sql.Types
+import java.util.UUID
 
 
 @Repository
@@ -25,7 +25,7 @@ class CharlieDao(
     private val entityRowMapper = CharlieEntityRowMapper()
 
 
-    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readDomainId("id") }
+    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
     private val fetchForEditDtoRowMapper = CharlieFetchForEditDtoRowMapper()
@@ -122,7 +122,7 @@ class CharlieDao(
 
 
     @Throws(EntityNotFoundException::class)
-    fun findByPrimaryKey(id: DomainId): CharlieEntity {
+    fun findByPrimaryKey(id: UUID): CharlieEntity {
 
         return findByPrimaryKeyOrNull(id)
             ?: throw EntityNotFoundException(
@@ -138,7 +138,7 @@ class CharlieDao(
     }
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): CharlieEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): CharlieEntity? {
 
         return jdbcOps.queryForList(
             "select * from maia.charlie where id = :id",
@@ -151,7 +151,7 @@ class CharlieDao(
     }
 
 
-    fun findAllByPrimaryKeys(ids: List<DomainId>): List<CharlieEntity> {
+    fun findAllByPrimaryKeys(ids: List<UUID>): List<CharlieEntity> {
 
         if (ids.isEmpty()) {
             return emptyList()
@@ -160,7 +160,7 @@ class CharlieDao(
         return jdbcOps.queryForList(
             "select * from maia.charlie where id in (:ids)",
             SqlParams().apply {
-                addValue("ids", ids.map { it.value }, Types.OTHER)
+                addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
         )
@@ -168,7 +168,7 @@ class CharlieDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from maia.charlie where id = :id",
@@ -197,7 +197,7 @@ class CharlieDao(
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: CharlieEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: CharlieEntityFilter): Sequence<UUID> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
         val sqlParams = SqlParams()
@@ -207,18 +207,18 @@ class CharlieDao(
         return this.jdbcOps.queryForSequence(
             "select id from maia.charlie where $whereClause",
             sqlParams,
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
             "select id from maia.charlie;",
             SqlParams(),
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
@@ -277,7 +277,7 @@ class CharlieDao(
     }
 
 
-    fun existsByBravo(bravo: DomainId): Boolean {
+    fun existsByBravo(bravo: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             """
@@ -295,7 +295,7 @@ class CharlieDao(
     }
 
 
-    fun fetchForEdit(id: DomainId): CharlieFetchForEditDto {
+    fun fetchForEdit(id: UUID): CharlieFetchForEditDto {
 
         return this.jdbcOps.queryForList(
             """
@@ -356,7 +356,7 @@ class CharlieDao(
     private fun addField(field: FieldUpdate, sqlParams: SqlParams) {
 
         when (field.classFieldName) {
-            "bravo" -> sqlParams.addValue("bravo", field.value as DomainId)
+            "bravo" -> sqlParams.addValue("bravo", field.value as UUID)
         }
 
     }
@@ -393,7 +393,7 @@ class CharlieDao(
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId): Boolean {
+    fun deleteByPrimaryKey(id: UUID): Boolean {
 
         val existingEntity = findByPrimaryKeyOrNull(id) ?: return false
 
@@ -409,7 +409,7 @@ class CharlieDao(
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): CharlieEntity? {
+    fun removeByPrimaryKey(id: UUID): CharlieEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
 

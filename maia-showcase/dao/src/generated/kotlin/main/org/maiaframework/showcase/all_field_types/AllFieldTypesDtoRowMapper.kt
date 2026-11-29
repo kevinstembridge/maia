@@ -21,10 +21,10 @@ class AllFieldTypesDtoRowMapper : MaiaRowMapper<AllFieldTypesDto> {
 
     override fun mapRow(rsa: ResultSetAdapter): AllFieldTypesDto {
 
-        val createdBy = rsa.readDomainId("createdBy")
+        val createdBy = rsa.readUuid("createdBy")
         val createdByUsername = rsa.readString("createdByUsername")
-        val id = rsa.readDomainId("id")
-        val lastModifiedBy = rsa.readDomainId("lastModifiedBy")
+        val id = rsa.readUuid("id")
+        val lastModifiedBy = rsa.readUuid("lastModifiedBy")
         val lastModifiedByUsername = rsa.readString("lastModifiedByUsername")
         val lastModifiedTimestamp = rsa.readInstant("lastModifiedTimestamp")
         val someBigDecimal = rsa.readBigDecimal("someBigDecimal")

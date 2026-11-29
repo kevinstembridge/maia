@@ -4,7 +4,7 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 import org.maiaframework.elasticsearch.EsDocHolder
 import org.maiaframework.elasticsearch.index.EsIndexOps
 import org.maiaframework.elasticsearch.index.IndexNameFactory
@@ -147,7 +147,7 @@ class RightManyCrudPlaywrightTest : AbstractPlaywrightTest() {
 
         }
 
-        val joinsAfterEdit1 = leftToRightComplexDao.findByRight(DomainId(rightManyEntityId))
+        val joinsAfterEdit1 = leftToRightComplexDao.findByRight(UUID.fromString(rightManyEntityId))
         val left1JoinAfterEdit1 = joinsAfterEdit1.first { it.left == left1.id }
         assertThat(left1JoinAfterEdit1.effectiveFrom).isNotNull()
 

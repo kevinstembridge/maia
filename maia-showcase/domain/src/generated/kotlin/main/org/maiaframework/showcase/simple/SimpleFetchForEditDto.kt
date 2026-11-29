@@ -3,13 +3,13 @@
 
 package org.maiaframework.showcase.simple
 
-import org.maiaframework.domain.DomainId
 import java.time.Instant
+import java.util.UUID
 
 
 data class SimpleFetchForEditDto(
     val createdTimestamp: Instant,
-    val id: DomainId,
+    val id: UUID,
     val someString: String
 ) {
 

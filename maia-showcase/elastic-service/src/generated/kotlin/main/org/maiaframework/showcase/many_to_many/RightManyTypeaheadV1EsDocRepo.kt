@@ -3,15 +3,15 @@
 
 package org.maiaframework.showcase.many_to_many
 
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Component
+import java.util.UUID
 
 
 @Component
 class RightManyTypeaheadV1EsDocRepo(private val entityRepo: RightManyRepo) {
 
 
-    fun findByPrimaryKey(id: DomainId): RightManyTypeaheadV1EsDoc {
+    fun findByPrimaryKey(id: UUID): RightManyTypeaheadV1EsDoc {
 
         val entity = this.entityRepo.findByPrimaryKey(id)
         return buildEsDoc(entity)

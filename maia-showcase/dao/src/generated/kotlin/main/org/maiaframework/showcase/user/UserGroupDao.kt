@@ -4,7 +4,6 @@
 package org.maiaframework.showcase.user
 
 import org.maiaframework.domain.ChangeType
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.domain.auth.Authority
 import org.maiaframework.domain.persist.FieldUpdate
@@ -22,6 +21,7 @@ import org.maiaframework.showcase.org.OrganizationDao
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
 import java.sql.Types
+import java.util.UUID
 
 
 @Repository
@@ -38,7 +38,7 @@ class UserGroupDao(
     private val entityRowMapper = UserGroupEntityRowMapper()
 
 
-    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readDomainId("id") }
+    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
     fun insert(entity: UserGroupEntity) {
@@ -315,7 +315,7 @@ class UserGroupDao(
 
 
     @Throws(EntityNotFoundException::class)
-    fun findByPrimaryKey(id: DomainId): UserGroupEntity {
+    fun findByPrimaryKey(id: UUID): UserGroupEntity {
 
         return findByPrimaryKeyOrNull(id)
             ?: throw EntityNotFoundException(
@@ -331,7 +331,7 @@ class UserGroupDao(
     }
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): UserGroupEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): UserGroupEntity? {
 
         return jdbcOps.queryForList(
             "select * from maia.user_group where id = :id",
@@ -344,7 +344,7 @@ class UserGroupDao(
     }
 
 
-    fun findAllByPrimaryKeys(ids: List<DomainId>): List<UserGroupEntity> {
+    fun findAllByPrimaryKeys(ids: List<UUID>): List<UserGroupEntity> {
 
         if (ids.isEmpty()) {
             return emptyList()
@@ -353,7 +353,7 @@ class UserGroupDao(
         return jdbcOps.queryForList(
             "select * from maia.user_group where id in (:ids)",
             SqlParams().apply {
-                addValue("ids", ids.map { it.value }, Types.OTHER)
+                addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
         )
@@ -361,7 +361,7 @@ class UserGroupDao(
     }
 
 
-    fun findVersionByPrimaryKey(id: DomainId): Long {
+    fun findVersionByPrimaryKey(id: UUID): Long {
 
         return jdbcOps.queryForLong(
             "select version from maia.user_group where id = :id",
@@ -373,7 +373,7 @@ class UserGroupDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from maia.user_group where id = :id",
@@ -402,7 +402,7 @@ class UserGroupDao(
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: UserGroupEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: UserGroupEntityFilter): Sequence<UUID> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
         val sqlParams = SqlParams()
@@ -412,18 +412,18 @@ class UserGroupDao(
         return this.jdbcOps.queryForSequence(
             "select id from maia.user_group where $whereClause",
             sqlParams,
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
             "select id from maia.user_group;",
             SqlParams(),
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
@@ -552,7 +552,7 @@ class UserGroupDao(
 
         val groups = updaters.groupBy { updater -> updater.fields.map { it.classFieldName }.toSet() }
         val failedUpdaters = mutableListOf<UserGroupEntityUpdater>()
-        val updatedIds = mutableListOf<DomainId>()
+        val updatedIds = mutableListOf<UUID>()
 
         groups.values.forEach { group ->
 

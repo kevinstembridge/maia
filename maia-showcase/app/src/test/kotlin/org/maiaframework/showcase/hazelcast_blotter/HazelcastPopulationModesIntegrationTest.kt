@@ -6,7 +6,7 @@ import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 import org.maiaframework.showcase.AbstractBlackBoxTest
 import org.maiaframework.showcase.join.AlphaCreateRequestDto
 import org.maiaframework.showcase.join.AlphaCrudService
@@ -269,7 +269,7 @@ class HazelcastPopulationModesIntegrationTest : AbstractBlackBoxTest() {
 
     private fun mapSize(name: String): Int {
 
-        return hazelcastInstance.getMap<DomainId, BravoHzDto>(name).size
+        return hazelcastInstance.getMap<UUID, BravoHzDto>(name).size
 
     }
 

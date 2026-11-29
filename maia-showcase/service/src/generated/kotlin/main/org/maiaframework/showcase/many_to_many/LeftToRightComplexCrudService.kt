@@ -3,7 +3,7 @@
 
 package org.maiaframework.showcase.many_to_many
 
-import org.maiaframework.domain.DomainId
+import org.maiaframework.domain.UUIDFactory
 import org.maiaframework.problem.MaiaProblems
 import org.maiaframework.webapp.domain.auth.CurrentUserHolder
 import org.slf4j.LoggerFactory
@@ -11,6 +11,7 @@ import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import java.time.Instant
+import java.util.UUID
 
 
 @Component
@@ -41,10 +42,10 @@ class LeftToRightComplexCrudService(
 
         val effectiveFrom: Instant? = createDto.effectiveFrom
         val effectiveTo: Instant? = createDto.effectiveTo
-        val left: DomainId = createDto.left
-        val right: DomainId = createDto.right
+        val left: UUID = createDto.left
+        val right: UUID = createDto.right
         val someIntOnComplex: Int = createDto.someIntOnComplex
-        val id = DomainId.newId()
+        val id = UUIDFactory.newId()
         val createdTimestamp = Instant.now()
         val lastModifiedTimestamp = createdTimestamp
 
@@ -73,7 +74,7 @@ class LeftToRightComplexCrudService(
 
 
     @Transactional(readOnly = true)
-    fun fetchForEdit(id: DomainId): LeftToRightComplexFetchForEditDto {
+    fun fetchForEdit(id: UUID): LeftToRightComplexFetchForEditDto {
 
         return this.entityRepo.fetchForEdit(id)
 
@@ -174,7 +175,7 @@ class LeftToRightComplexCrudService(
 
     @Transactional
     @PreAuthorize("hasAuthority('WRITE')")
-    fun delete(id: DomainId) {
+    fun delete(id: UUID) {
 
         val entityToDelete = this.entityRepo.findByPrimaryKeyOrNull(id)
                 ?: return

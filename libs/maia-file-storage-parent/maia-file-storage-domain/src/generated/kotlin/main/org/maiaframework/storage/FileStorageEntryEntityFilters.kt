@@ -4,7 +4,6 @@
 package org.maiaframework.storage
 
 import org.maiaframework.common.BlankStringException
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.types.ContentType
 import org.maiaframework.domain.types.FileName
 import org.maiaframework.domain.types.Md5Checksum
@@ -14,6 +13,7 @@ import org.maiaframework.jdbc.sql.conditions.SqlConditionOperator
 import java.sql.Timestamp
 import java.sql.Types
 import java.time.Instant
+import java.util.UUID
 import java.util.concurrent.atomic.AtomicInteger
 
 
@@ -84,10 +84,10 @@ class FileStorageEntryEntityFilters {
         }
 
 
-    val id: FieldFilter<DomainId> 
+    val id: FieldFilter<UUID> 
         get() {
 
-            return FieldFilter("id", Types.OTHER, this.sqlParamCounter) { value -> value?.value }
+            return FieldFilter("id", Types.OTHER, this.sqlParamCounter) { value -> value?.toString() }
 
         }
 

@@ -50,7 +50,7 @@ class BravoCrudPlaywrightTest : AbstractPlaywrightTest() {
 
         elasticsearchClient.index { r ->
             r.index(indexName)
-                .id(alphaFixture.id.value)
+                .id(alphaFixture.id.toString())
                 .document(AlphaTypeaheadV1EsDoc(id = alphaFixture.id, someString = alphaFixture.someString))
         }
 
@@ -83,7 +83,7 @@ class BravoCrudPlaywrightTest : AbstractPlaywrightTest() {
             `navigate to the`(bravoBlotterPage)
 
             // The uuid cell renderer shows the last 12 characters of the uuid
-            assertEquals(alpha.id.value.takeLast(12), bravoBlotterPage.alphaCellTextForRowContaining("bravo-for-uuid-column"))
+            assertEquals(alpha.id.toString().takeLast(12), bravoBlotterPage.alphaCellTextForRowContaining("bravo-for-uuid-column"))
 
         } finally {
             bravoDao.deleteByPrimaryKey(bravo.id)

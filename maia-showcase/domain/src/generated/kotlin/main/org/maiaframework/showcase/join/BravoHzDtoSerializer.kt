@@ -6,12 +6,12 @@ package org.maiaframework.showcase.join
 import com.hazelcast.nio.serialization.compact.CompactReader
 import com.hazelcast.nio.serialization.compact.CompactSerializer
 import com.hazelcast.nio.serialization.compact.CompactWriter
-import org.maiaframework.domain.DomainId
 import org.maiaframework.hazelcast.serializers.CompactReaderExtension.readInstantNonNull
 import org.maiaframework.hazelcast.serializers.CompactReaderExtension.readInt32NonNull
 import org.maiaframework.hazelcast.serializers.CompactReaderExtension.readStringNonNull
 import org.springframework.stereotype.Component
 import java.time.ZoneOffset
+import java.util.UUID
 
 
 @Component
@@ -37,7 +37,7 @@ class BravoHzDtoSerializer : CompactSerializer<BravoHzDto> {
         val createdTimestamp = reader.readInstantNonNull("createdTimestamp")
         val dtoIntFromBravo = reader.readInt32NonNull("dtoIntFromBravo")
         val dtoStringFromBravo = reader.readStringNonNull("dtoStringFromBravo")
-        val id = DomainId(reader.readStringNonNull("id"))
+        val id = UUID.fromString(reader.readStringNonNull("id"))
 
         return BravoHzDto(
             createdTimestamp,
@@ -56,7 +56,7 @@ class BravoHzDtoSerializer : CompactSerializer<BravoHzDto> {
             writeTimestampWithTimezone("createdTimestamp", dto.createdTimestamp.atOffset(ZoneOffset.UTC))
             writeInt32("dtoIntFromBravo", dto.dtoIntFromBravo)
             writeString("dtoStringFromBravo", dto.dtoStringFromBravo)
-            writeString("id", dto.id.value)
+            writeString("id", dto.id.toString())
 
         }
 

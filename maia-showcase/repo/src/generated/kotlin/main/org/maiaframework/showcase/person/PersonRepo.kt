@@ -4,8 +4,8 @@
 package org.maiaframework.showcase.person
 
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -15,21 +15,21 @@ class PersonRepo(private val dao: PersonDao) {
     private val logger = getLogger<PersonRepo>()
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): PersonEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): PersonEntity? {
 
         return dao.findByPrimaryKeyOrNull(id)
 
     }
 
 
-    fun findByPrimaryKey(id: DomainId): PersonEntity {
+    fun findByPrimaryKey(id: UUID): PersonEntity {
 
         return dao.findByPrimaryKey(id)
 
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -43,14 +43,14 @@ class PersonRepo(private val dao: PersonDao) {
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: PersonEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: PersonEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 

@@ -3,16 +3,16 @@
 
 package org.maiaframework.showcase.person
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.party.FirstName
 import org.maiaframework.domain.party.LastName
 import java.time.Instant
+import java.util.UUID
 
 
 data class PersonSummaryDto(
     val createdTimestamp: Instant,
     val firstName: FirstName?,
-    val id: DomainId,
+    val id: UUID,
     val lastName: LastName
 ) {
 

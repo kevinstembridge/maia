@@ -3,10 +3,10 @@
 
 package org.maiaframework.showcase.many_to_many
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.jdbc.JdbcOps
 import org.maiaframework.jdbc.SqlParams
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -22,7 +22,7 @@ class LeftManyEntityDetailViewDtoRepo(
     private val rightEntitiesRefDtoRowMapper = RightManyRefDtoRowMapper()
 
 
-    fun fetch(id: DomainId): LeftManyEntityDetailViewDto {
+    fun fetch(id: UUID): LeftManyEntityDetailViewDto {
 
         val entity = this.entityRepo.findByPrimaryKey(id)
 
@@ -45,7 +45,7 @@ class LeftManyEntityDetailViewDtoRepo(
     }
 
 
-    private fun fetchRightSimpleEntitiesRefDtos(entityId: DomainId): List<RightManyRefDto> {
+    private fun fetchRightSimpleEntitiesRefDtos(entityId: UUID): List<RightManyRefDto> {
 
         return this.jdbcOps.queryForList(
             """
@@ -67,7 +67,7 @@ class LeftManyEntityDetailViewDtoRepo(
     }
 
 
-    private fun fetchRightEntitiesRefDtos(entityId: DomainId): List<RightManyRefDto> {
+    private fun fetchRightEntitiesRefDtos(entityId: UUID): List<RightManyRefDto> {
 
         return this.jdbcOps.queryForList(
             """

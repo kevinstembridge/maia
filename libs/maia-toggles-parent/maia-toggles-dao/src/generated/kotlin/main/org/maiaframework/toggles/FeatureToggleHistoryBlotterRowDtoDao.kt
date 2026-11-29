@@ -3,7 +3,6 @@
 
 package org.maiaframework.toggles
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.search.AgGridSearchModel
 import org.maiaframework.domain.search.SearchResultPage
 import org.maiaframework.jdbc.JdbcOps
@@ -11,6 +10,7 @@ import org.maiaframework.jdbc.SqlParams
 import org.maiaframework.jdbc.search.AgGridSearchModelConverter
 import org.springframework.stereotype.Repository
 import tools.jackson.databind.json.JsonMapper
+import java.util.UUID
 
 
 @Repository
@@ -29,7 +29,7 @@ class FeatureToggleHistoryBlotterRowDtoDao(
     )
 
 
-    fun search(entityId: DomainId, searchModel: AgGridSearchModel): SearchResultPage<FeatureToggleHistoryBlotterRowDto> {
+    fun search(entityId: UUID, searchModel: AgGridSearchModel): SearchResultPage<FeatureToggleHistoryBlotterRowDto> {
 
         val sqlParams = SqlParams()
         sqlParams.addValue("entityId", entityId)
@@ -81,7 +81,7 @@ class FeatureToggleHistoryBlotterRowDtoDao(
     }
 
 
-    fun count(entityId: DomainId, searchModel: AgGridSearchModel): Long {
+    fun count(entityId: UUID, searchModel: AgGridSearchModel): Long {
 
         val sqlParams = SqlParams()
         sqlParams.addValue("entityId", entityId)

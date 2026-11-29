@@ -7,7 +7,7 @@ import org.maiaframework.gen.spec.definition.lang.BooleanValueClassFieldType
 import org.maiaframework.gen.spec.definition.lang.ClassFieldDef
 import org.maiaframework.gen.spec.definition.lang.ConstructorArg
 import org.maiaframework.gen.spec.definition.lang.DataClassFieldType
-import org.maiaframework.gen.spec.definition.lang.DomainIdFieldType
+import org.maiaframework.gen.spec.definition.lang.UuidFieldType
 import org.maiaframework.gen.spec.definition.lang.DoubleFieldType
 import org.maiaframework.gen.spec.definition.lang.EnumFieldType
 import org.maiaframework.gen.spec.definition.lang.EsDocFieldType
@@ -112,7 +112,6 @@ class EntityPkRenderer(
             is BooleanTypeFieldType -> TODO("YAGNI?")
             is BooleanValueClassFieldType -> TODO("YAGNI?")
             is DataClassFieldType -> TODO("YAGNI?")
-            is DomainIdFieldType -> "DomainId($decoded)"
             is DoubleFieldType -> TODO("YAGNI?")
             is EnumFieldType -> TODO("YAGNI?")
             is EsDocFieldType -> TODO("YAGNI?")
@@ -137,6 +136,7 @@ class EntityPkRenderer(
             is StringTypeFieldType -> "${fieldType.uqcn}($decoded)"
             is StringValueClassFieldType -> "${fieldType.uqcn}($decoded)"
             is UrlFieldType -> TODO("YAGNI?")
+            is UuidFieldType -> "UUID.fromString($decoded)"
         }
 
     }

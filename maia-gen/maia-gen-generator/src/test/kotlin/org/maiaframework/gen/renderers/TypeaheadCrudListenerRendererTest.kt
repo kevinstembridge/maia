@@ -28,7 +28,7 @@ class TypeaheadCrudListenerRendererTest {
             .contains("this.indexService.deleteById(entity.id)")
 
         assertThat(source).doesNotContain("BeforeDelete")
-        assertThat(source).doesNotContain("import org.maiaframework.domain.DomainId")
+        assertThat(source).doesNotContain("import java.util.UUID")
 
     }
 

@@ -1,6 +1,6 @@
 package org.maiaframework.jdbc
 
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 import java.math.BigDecimal
 import java.net.URL
 import java.sql.Date
@@ -14,16 +14,16 @@ import java.time.Period
 class ResultSetAdapter(private val underlying: ResultSet) {
 
 
-    fun readDomainId(columnName: String): DomainId {
+    fun readUuid(columnName: String): UUID {
 
-        return DomainId(readString(columnName))
+        return readString(columnName).let { UUID.fromString(it) }
 
     }
 
 
-    fun readDomainIdOrNull(columnName: String): DomainId? {
+    fun readUuidOrNull(columnName: String): UUID? {
 
-        return readStringOrNull(columnName) { DomainId(it) }
+        return readStringOrNull(columnName) { UUID.fromString(it) }
 
     }
 

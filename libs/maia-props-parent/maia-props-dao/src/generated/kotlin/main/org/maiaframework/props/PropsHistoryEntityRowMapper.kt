@@ -16,7 +16,7 @@ class PropsHistoryEntityRowMapper : MaiaRowMapper<PropsHistoryEntity> {
         val changeType = rsa.readEnum("change_type", ChangeType::class.java)
         val comment = rsa.readStringOrNull("comment")
         val createdTimestamp = rsa.readInstant("created_timestamp")
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val lastModifiedByUsername = rsa.readString("last_modified_by_name")
         val lastModifiedTimestamp = rsa.readInstant("last_modified_timestamp")
         val propertyName = rsa.readString("property_name")

@@ -3,10 +3,11 @@
 
 package org.maiaframework.showcase.filter_sample
 
-import org.maiaframework.domain.DomainId
+import org.maiaframework.domain.UUIDFactory
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
+import java.util.UUID
 
 
 class AgGridFilterSampleEntity(
@@ -19,7 +20,7 @@ class AgGridFilterSampleEntity(
     val decimalRequired: Double,
     val flagNullable: Boolean?,
     val flagRequired: Boolean,
-    val id: DomainId,
+    val id: UUID,
     val instantNullable: Instant?,
     val instantRequired: Instant,
     val intNullable: Int?,
@@ -58,8 +59,8 @@ class AgGridFilterSampleEntity(
     companion object {
 
 
-        fun newId(): DomainId {
-            return DomainId.newId()
+        fun newId(): UUID {
+            return UUIDFactory.newId()
         }
 
 

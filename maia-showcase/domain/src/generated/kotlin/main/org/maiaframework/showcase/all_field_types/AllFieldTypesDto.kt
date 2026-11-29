@@ -4,7 +4,6 @@
 package org.maiaframework.showcase.all_field_types
 
 import com.fasterxml.jackson.annotation.JsonFormat
-import org.maiaframework.domain.DomainId
 import org.maiaframework.showcase.enums.SomeEnum
 import org.maiaframework.showcase.types.SomeBooleanType
 import org.maiaframework.showcase.types.SomeIntType
@@ -18,13 +17,14 @@ import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
 import java.time.Period
+import java.util.UUID
 
 
 data class AllFieldTypesDto(
-    val createdBy: DomainId,
+    val createdBy: UUID,
     val createdByUsername: String,
-    val id: DomainId,
-    val lastModifiedBy: DomainId,
+    val id: UUID,
+    val lastModifiedBy: UUID,
     val lastModifiedByUsername: String,
     val lastModifiedTimestamp: Instant,
     @get:JsonFormat(shape = JsonFormat.Shape.STRING) val someBigDecimal: BigDecimal,

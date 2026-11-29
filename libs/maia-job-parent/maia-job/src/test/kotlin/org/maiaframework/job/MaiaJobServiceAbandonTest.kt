@@ -1,11 +1,12 @@
 package org.maiaframework.job
 
+import org.maiaframework.domain.UUIDFactory
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 import org.maiaframework.metrics.JobMetrics
 import java.time.Instant
 import java.util.concurrent.CountDownLatch
@@ -26,7 +27,7 @@ class MaiaJobServiceAbandonTest {
     @Test
     fun `returns NOT_FOUND when execution does not exist`() {
 
-        val id = DomainId.newId()
+        val id = UUIDFactory.newId()
         every { repo.findJobExecutionDetail(id) } returns null
 
         assertThat(service.abandonJobExecution(id)).isEqualTo(AbandonJobExecutionResult.NOT_FOUND)
@@ -40,7 +41,7 @@ class MaiaJobServiceAbandonTest {
 
         JobExecutionStatus.entries.filter { it != JobExecutionStatus.RUNNING }.forEach { status ->
 
-            val id = DomainId.newId()
+            val id = UUIDFactory.newId()
             every { repo.findJobExecutionDetail(id) } returns entity(id, status)
 
             assertThat(service.abandonJobExecution(id)).isEqualTo(AbandonJobExecutionResult.NOT_RUNNING)
@@ -54,7 +55,7 @@ class MaiaJobServiceAbandonTest {
     @Test
     fun `abandons a RUNNING execution that is not running in this process`() {
 
-        val id = DomainId.newId()
+        val id = UUIDFactory.newId()
         every { repo.findJobExecutionDetail(id) } returns entity(id, JobExecutionStatus.RUNNING)
 
         assertThat(service.abandonJobExecution(id)).isEqualTo(AbandonJobExecutionResult.ABANDONED)
@@ -95,7 +96,7 @@ class MaiaJobServiceAbandonTest {
     }
 
 
-    private fun entity(id: DomainId, status: JobExecutionStatus): JobExecutionEntity {
+    private fun entity(id: UUID, status: JobExecutionStatus): JobExecutionEntity {
 
         val now = Instant.now()
         return JobExecutionEntity(now, null, null, id, "tester", jobName, now, emptyMap(), null, now, status)

@@ -4,8 +4,8 @@
 package org.maiaframework.showcase.join
 
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -29,7 +29,7 @@ class AlphaWithHistoryHistoryRepo(private val dao: AlphaWithHistoryHistoryDao) {
     }
 
 
-    fun existsByPrimaryKey(id: DomainId, version: Long): Boolean {
+    fun existsByPrimaryKey(id: UUID, version: Long): Boolean {
 
         return dao.existsByPrimaryKey(id, version)
 

@@ -3,18 +3,18 @@
 
 package org.maiaframework.showcase.user
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.search.AgGridSearchModel
 import org.maiaframework.domain.search.AgGridSearchableException
 import org.maiaframework.domain.search.SearchResultPage
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
 class UserHistoryBlotterRowDtoRepo(private val dao: UserHistoryBlotterRowDtoDao) {
 
 
-    fun getRows(entityId: DomainId, searchModel: AgGridSearchModel): SearchResultPage<UserHistoryBlotterRowDto> {
+    fun getRows(entityId: UUID, searchModel: AgGridSearchModel): SearchResultPage<UserHistoryBlotterRowDto> {
 
         try {
             return this.dao.search(entityId, searchModel)
@@ -25,7 +25,7 @@ class UserHistoryBlotterRowDtoRepo(private val dao: UserHistoryBlotterRowDtoDao)
     }
 
 
-    fun countRows(entityId: DomainId, searchModel: AgGridSearchModel): Long {
+    fun countRows(entityId: UUID, searchModel: AgGridSearchModel): Long {
 
         try {
             return this.dao.count(entityId, searchModel)

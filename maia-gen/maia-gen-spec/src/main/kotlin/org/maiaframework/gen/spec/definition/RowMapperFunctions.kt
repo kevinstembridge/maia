@@ -4,7 +4,7 @@ import org.maiaframework.gen.spec.definition.lang.BooleanFieldType
 import org.maiaframework.gen.spec.definition.lang.BooleanTypeFieldType
 import org.maiaframework.gen.spec.definition.lang.BooleanValueClassFieldType
 import org.maiaframework.gen.spec.definition.lang.DataClassFieldType
-import org.maiaframework.gen.spec.definition.lang.DomainIdFieldType
+import org.maiaframework.gen.spec.definition.lang.UuidFieldType
 import org.maiaframework.gen.spec.definition.lang.DoubleFieldType
 import org.maiaframework.gen.spec.definition.lang.EnumFieldType
 import org.maiaframework.gen.spec.definition.lang.EsDocFieldType
@@ -82,7 +82,6 @@ object RowMapperFunctions {
             is BooleanTypeFieldType -> renderForValueWrapper(fieldType, indentStr, rsaGetterFunctionName, resultSetColumnName, fqcnImporter)
             is BooleanValueClassFieldType -> renderForValueWrapper(fieldType, indentStr, rsaGetterFunctionName, resultSetColumnName, fqcnImporter)
             is DataClassFieldType -> TODO()
-            is DomainIdFieldType -> renderForPlainFieldType(indentStr, rsaGetterFunctionName, resultSetColumnName, orElseClause)
             is DoubleFieldType -> renderForPlainFieldType(indentStr, rsaGetterFunctionName, resultSetColumnName, orElseClause)
             is EnumFieldType -> renderForEnum(entityFieldDef, indentStr, rsaGetterFunctionName, resultSetColumnName, fqcnImporter)
             is EsDocFieldType -> TODO()
@@ -109,6 +108,7 @@ object RowMapperFunctions {
             is StringTypeFieldType -> renderForValueWrapper(fieldType, indentStr, rsaGetterFunctionName, resultSetColumnName, fqcnImporter)
             is StringValueClassFieldType -> renderForValueWrapper(fieldType, indentStr, rsaGetterFunctionName, resultSetColumnName, fqcnImporter)
             is UrlFieldType -> renderForUrl(fieldType, indentStr, rsaGetterFunctionName, resultSetColumnName, fqcnImporter)
+            is UuidFieldType -> renderForPlainFieldType(indentStr, rsaGetterFunctionName, resultSetColumnName, orElseClause)
         }
 
     }
@@ -121,13 +121,6 @@ object RowMapperFunctions {
         orElseClause: String,
         fqcnImporter: (Fqcn) -> Unit
     ): String = when (val pkType = fieldType.pkFieldType) {
-        is DomainIdFieldType -> renderForPlainFieldType(
-            indentStr,
-            rsaGetterFunctionName,
-            resultSetColumnName,
-            orElseClause
-        )
-
         is StringTypeFieldType -> renderForValueWrapper(
             pkType,
             indentStr,
@@ -135,7 +128,12 @@ object RowMapperFunctions {
             resultSetColumnName,
             fqcnImporter
         )
-
+        is UuidFieldType -> renderForPlainFieldType(
+            indentStr,
+            rsaGetterFunctionName,
+            resultSetColumnName,
+            orElseClause
+        )
         else -> TODO("FK to non-UUID, non-String PK not yet supported")
     }
 
@@ -186,7 +184,6 @@ object RowMapperFunctions {
             is BooleanTypeFieldType -> TODO()
             is BooleanValueClassFieldType -> TODO()
             is DataClassFieldType -> "${indentStr}rsa.readString(\"$resultSetColumnName\") { jsonMapper.readValue(it, object : TypeReference<${entityFieldDef.classFieldDef.unqualifiedToString}>() {}) }"
-            is DomainIdFieldType -> TODO()
             is DoubleFieldType -> TODO()
             is EnumFieldType -> "${indentStr}rsa.readListOfStrings(\"${resultSetColumnName}\") { ${listElementFieldType.fqcn.uqcn}.valueOf(it) }"
             is EsDocFieldType -> TODO()
@@ -213,6 +210,7 @@ object RowMapperFunctions {
             is StringTypeFieldType -> "${indentStr}rsa.readListOfStrings(\"${resultSetColumnName}\") { ${listElementFieldType.fqcn.uqcn}(it) }"
             is StringValueClassFieldType -> "${indentStr}rsa.readListOfStrings(\"${resultSetColumnName}\") { ${listElementFieldType.fqcn.uqcn}(it) }"
             is UrlFieldType -> TODO()
+            is UuidFieldType -> TODO()
         }
 
     }

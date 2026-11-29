@@ -8,7 +8,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty
 import jakarta.validation.constraints.NotNull
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 
 
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -16,19 +16,19 @@ class BravoUpdate_alphaRequestDto
 @JsonCreator constructor(
     @field:NotNull
     @param:JsonProperty("alpha", access = JsonProperty.Access.READ_WRITE) 
-    private val alpha_raw: DomainId?,
+    private val alpha_raw: UUID?,
     @field:NotNull
     @param:JsonProperty("id", access = JsonProperty.Access.READ_WRITE) 
-    private val id_raw: DomainId?
+    private val id_raw: UUID?
 ) {
 
 
     @get:JsonIgnore
-    val alpha: DomainId by lazy { alpha_raw!! }
+    val alpha: UUID by lazy { alpha_raw!! }
 
 
     @get:JsonIgnore
-    val id: DomainId by lazy { id_raw!! }
+    val id: UUID by lazy { id_raw!! }
 
 
     override fun toString(): String {

@@ -3,7 +3,7 @@
 
 package org.maiaframework.showcase.history
 
-import org.maiaframework.domain.DomainId
+import org.maiaframework.domain.UUIDFactory
 import org.maiaframework.problem.MaiaProblems
 import org.maiaframework.webapp.domain.auth.CurrentUserHolder
 import org.maiaframework.webapp.domain.auth.MaiaUserDetails
@@ -12,6 +12,7 @@ import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import java.time.Instant
+import java.util.UUID
 
 
 @Component
@@ -48,7 +49,7 @@ class HistorySampleCrudService(
         val someInt: Int = createDto.someInt
         val someString: String = createDto.someString
         val createdBy = currentUser.userId
-        val id = DomainId.newId()
+        val id = UUIDFactory.newId()
         val createdTimestamp = Instant.now()
         val lastModifiedBy = currentUser.userId
         val lastModifiedTimestamp = createdTimestamp
@@ -79,7 +80,7 @@ class HistorySampleCrudService(
 
 
     @Transactional(readOnly = true)
-    fun fetchForEdit(id: DomainId): HistorySampleFetchForEditDto {
+    fun fetchForEdit(id: UUID): HistorySampleFetchForEditDto {
 
         return this.entityRepo.fetchForEdit(id)
 
@@ -169,7 +170,7 @@ class HistorySampleCrudService(
 
     @Transactional
     @PreAuthorize("hasAuthority('WRITE')")
-    fun delete(id: DomainId) {
+    fun delete(id: UUID) {
 
         val entityToDelete = this.entityRepo.findByPrimaryKeyOrNull(id)
                 ?: return

@@ -3,13 +3,13 @@
 
 package org.maiaframework.showcase.join
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.jdbc.EntityNotFoundException
 import org.maiaframework.jdbc.JdbcOps
 import org.maiaframework.jdbc.SqlParams
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -172,7 +172,7 @@ class BravoWithHistoryHistoryDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId, version: Long): Boolean {
+    fun existsByPrimaryKey(id: UUID, version: Long): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from maia.bravo_with_history_history where id = :id and version = :version",
@@ -282,7 +282,7 @@ class BravoWithHistoryHistoryDao(
     }
 
 
-    fun existsByAlpha(alpha: DomainId): Boolean {
+    fun existsByAlpha(alpha: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             """

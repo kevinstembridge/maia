@@ -3,15 +3,16 @@
 
 package org.maiaframework.showcase.join
 
-import org.maiaframework.domain.DomainId
+import org.maiaframework.domain.UUIDFactory
 import java.time.Instant
+import java.util.UUID
 
 
 class DeltaEntity(
-    val alpha: DomainId?,
-    val charlie: DomainId,
+    val alpha: UUID?,
+    val charlie: UUID,
     val createdTimestamp: Instant,
-    val id: DomainId,
+    val id: UUID,
     val someString: String
 ) {
 
@@ -32,15 +33,15 @@ class DeltaEntity(
     companion object {
 
 
-        fun newId(): DomainId {
-            return DomainId.newId()
+        fun newId(): UUID {
+            return UUIDFactory.newId()
         }
 
 
         @JvmStatic
         fun newInstance(
-            alpha: DomainId?,
-            charlie: DomainId,
+            alpha: UUID?,
+            charlie: UUID,
             someString: String
         ): DeltaEntity {
 

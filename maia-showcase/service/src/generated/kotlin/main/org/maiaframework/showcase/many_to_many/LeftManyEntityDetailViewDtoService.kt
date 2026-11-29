@@ -3,15 +3,15 @@
 
 package org.maiaframework.showcase.many_to_many
 
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Service
+import java.util.UUID
 
 
 @Service
 class LeftManyEntityDetailViewDtoService(private val repo: LeftManyEntityDetailViewDtoRepo) {
 
 
-    fun fetch(id: DomainId): LeftManyEntityDetailViewDto? {
+    fun fetch(id: UUID): LeftManyEntityDetailViewDto? {
 
         return repo.fetch(id)
 

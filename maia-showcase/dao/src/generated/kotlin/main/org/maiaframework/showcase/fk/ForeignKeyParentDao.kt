@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.fk
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.jdbc.EntityNotFoundException
 import org.maiaframework.jdbc.JdbcOps
@@ -12,6 +11,7 @@ import org.maiaframework.jdbc.SqlParams
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
 import java.sql.Types
+import java.util.UUID
 
 
 @Repository
@@ -24,7 +24,7 @@ class ForeignKeyParentDao(
     private val entityRowMapper = ForeignKeyParentEntityRowMapper()
 
 
-    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readDomainId("id") }
+    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
     fun insert(entity: ForeignKeyParentEntity) {
@@ -112,7 +112,7 @@ class ForeignKeyParentDao(
 
 
     @Throws(EntityNotFoundException::class)
-    fun findByPrimaryKey(id: DomainId): ForeignKeyParentEntity {
+    fun findByPrimaryKey(id: UUID): ForeignKeyParentEntity {
 
         return findByPrimaryKeyOrNull(id)
             ?: throw EntityNotFoundException(
@@ -128,7 +128,7 @@ class ForeignKeyParentDao(
     }
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): ForeignKeyParentEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): ForeignKeyParentEntity? {
 
         return jdbcOps.queryForList(
             "select * from maia.foreign_key_parent where id = :id",
@@ -141,7 +141,7 @@ class ForeignKeyParentDao(
     }
 
 
-    fun findAllByPrimaryKeys(ids: List<DomainId>): List<ForeignKeyParentEntity> {
+    fun findAllByPrimaryKeys(ids: List<UUID>): List<ForeignKeyParentEntity> {
 
         if (ids.isEmpty()) {
             return emptyList()
@@ -150,7 +150,7 @@ class ForeignKeyParentDao(
         return jdbcOps.queryForList(
             "select * from maia.foreign_key_parent where id in (:ids)",
             SqlParams().apply {
-                addValue("ids", ids.map { it.value }, Types.OTHER)
+                addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
         )
@@ -158,7 +158,7 @@ class ForeignKeyParentDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from maia.foreign_key_parent where id = :id",
@@ -187,7 +187,7 @@ class ForeignKeyParentDao(
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: ForeignKeyParentEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: ForeignKeyParentEntityFilter): Sequence<UUID> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
         val sqlParams = SqlParams()
@@ -197,18 +197,18 @@ class ForeignKeyParentDao(
         return this.jdbcOps.queryForSequence(
             "select id from maia.foreign_key_parent where $whereClause",
             sqlParams,
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
             "select id from maia.foreign_key_parent;",
             SqlParams(),
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }

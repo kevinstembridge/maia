@@ -75,7 +75,7 @@ class RowMapperRenderer(
 
         if (rowMapperDef.manyToManyFieldDefs.isNotEmpty()) {
 
-            appendLine("        val entityId = rsa.readDomainId(\"id\")")
+            appendLine("        val entityId = rsa.readUuid(\"id\")")
             blankLine()
 
             rowMapperDef.manyToManyFieldDefs.forEach { manyToManyRowMapperFieldDef ->
@@ -200,7 +200,7 @@ class RowMapperRenderer(
                     && manyToManyRowMapperFieldDef.manyToManySearchableDtoFieldDef.manyToManyEntityDef.entityDef.effectiveRangeDef?.dateType == EffectiveRangeDateType.TIMESTAMP
                 val effectiveRangeClause = if (isSystemManagedJoin) "\n            and mtm.effective_range @> current_timestamp" else ""
 
-                addImportFor(Fqcns.MAIA_DOMAIN_ID)
+                addImportFor(Fqcns.JAVA_UTIL_UUID)
                 addImportFor(Fqcns.MAIA_SQL_PARAMS)
                 addImportFor(joinFetchDtoDef.fqcn)
 
@@ -216,7 +216,7 @@ class RowMapperRenderer(
                 append("""
                     |
                     |
-                    |    private fun fetch${classFieldName.firstToUpper()}JoinFetchDtos(entityId: DomainId): List<${joinFetchDtoDef.uqcn}> {
+                    |    private fun fetch${classFieldName.firstToUpper()}JoinFetchDtos(entityId: UUID): List<${joinFetchDtoDef.uqcn}> {
                     |
                     |        return this.jdbcOps.queryForList(
                     |            $tripleQuote
@@ -237,8 +237,8 @@ class RowMapperRenderer(
                     |            },
                     |        ) { rsa ->
                     |            ${joinFetchDtoDef.uqcn}(
-                    |                id = rsa.readDomainId("id"),
-                    |                entityId = rsa.readDomainId("entity_id"),
+                    |                id = rsa.readUuid("id"),
+                    |                entityId = rsa.readUuid("entity_id"),
                     |                displayName = rsa.readString("${joinFetchDtoDef.displayNameTableColumnName}"),
                     |                effectiveFrom = rsa.readInstantOrNull("effective_from"),
                     |                effectiveTo = rsa.readInstantOrNull("effective_to"),$extraCtorArgs
@@ -250,7 +250,7 @@ class RowMapperRenderer(
 
             } else {
 
-                addImportFor(Fqcns.MAIA_DOMAIN_ID)
+                addImportFor(Fqcns.JAVA_UTIL_UUID)
                 addImportFor(Fqcns.MAIA_SQL_PARAMS)
                 val entityRefDef = manyToManyRowMapperFieldDef.entityRefDef
                 addImportFor(entityRefDef.refDtoFqcn)
@@ -267,7 +267,7 @@ class RowMapperRenderer(
                 append("""
                     |
                     |
-                    |    private fun fetch${classFieldName.firstToUpper()}RefDtos(entityId: DomainId): List<${entityRefDef.refDtoFqcn.uqcn}> {
+                    |    private fun fetch${classFieldName.firstToUpper()}RefDtos(entityId: UUID): List<${entityRefDef.refDtoFqcn.uqcn}> {
                     |
                     |        return this.jdbcOps.queryForList(
                     |            $tripleQuote

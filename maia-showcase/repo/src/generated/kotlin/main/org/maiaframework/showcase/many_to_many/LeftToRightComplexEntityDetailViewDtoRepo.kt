@@ -3,8 +3,8 @@
 
 package org.maiaframework.showcase.many_to_many
 
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -15,7 +15,7 @@ class LeftToRightComplexEntityDetailViewDtoRepo(
 ) {
 
 
-    fun fetch(id: DomainId): LeftToRightComplexEntityDetailViewDto {
+    fun fetch(id: UUID): LeftToRightComplexEntityDetailViewDto {
 
         val entity = this.entityRepo.findByPrimaryKey(id)
 
@@ -33,14 +33,14 @@ class LeftToRightComplexEntityDetailViewDtoRepo(
     }
 
 
-    private fun leftManyRefDtoFor(id: DomainId): LeftManyRefDto {
+    private fun leftManyRefDtoFor(id: UUID): LeftManyRefDto {
 
         return this.leftManyRepo.entityRefFor(id)
 
     }
 
 
-    private fun rightManyRefDtoFor(id: DomainId): RightManyRefDto {
+    private fun rightManyRefDtoFor(id: UUID): RightManyRefDto {
 
         return this.rightManyRepo.entityRefFor(id)
 

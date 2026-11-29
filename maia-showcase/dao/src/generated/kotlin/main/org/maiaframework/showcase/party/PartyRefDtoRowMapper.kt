@@ -12,7 +12,7 @@ class PartyRefDtoRowMapper : MaiaRowMapper<PartyRefDto> {
 
     override fun mapRow(rsa: ResultSetAdapter): PartyRefDto {
 
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val displayName = rsa.readString("display_name")
 
         return PartyRefDto(

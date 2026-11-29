@@ -12,7 +12,7 @@ import org.maiaframework.gen.spec.definition.lang.BooleanTypeFieldType
 import org.maiaframework.gen.spec.definition.lang.BooleanValueClassFieldType
 import org.maiaframework.gen.spec.definition.lang.ClassFieldName
 import org.maiaframework.gen.spec.definition.lang.DataClassFieldType
-import org.maiaframework.gen.spec.definition.lang.DomainIdFieldType
+import org.maiaframework.gen.spec.definition.lang.UuidFieldType
 import org.maiaframework.gen.spec.definition.lang.DoubleFieldType
 import org.maiaframework.gen.spec.definition.lang.EnumFieldType
 import org.maiaframework.gen.spec.definition.lang.EsDocFieldType
@@ -1138,7 +1138,6 @@ class AngularReactiveFormComponentRenderer(
                 is BooleanTypeFieldType -> `add import for Material Checkbox`()
                 is BooleanValueClassFieldType -> `add import for Material Checkbox`()
                 is DataClassFieldType -> {}
-                is DomainIdFieldType -> {}
                 is DoubleFieldType -> {}
                 is EnumFieldType -> `add imports for Material Select component`(fieldType)
                 is EsDocFieldType -> {}
@@ -1172,6 +1171,7 @@ class AngularReactiveFormComponentRenderer(
                 is StringTypeFieldType -> {}
                 is StringValueClassFieldType -> {}
                 is UrlFieldType -> {}
+                is UuidFieldType -> {}
             }
 
         }
@@ -1273,7 +1273,7 @@ class AngularReactiveFormComponentRenderer(
             is LongFieldType, is LongTypeFieldType -> "number"
             is DoubleFieldType -> "number"
             is StringFieldType, is StringTypeFieldType, is StringValueClassFieldType -> "string"
-            is DomainIdFieldType -> "string"
+            is UuidFieldType -> "string"
             else -> "string"
         }
     }
@@ -1286,7 +1286,7 @@ class AngularReactiveFormComponentRenderer(
             is LongFieldType, is LongTypeFieldType -> "0"
             is DoubleFieldType -> "0"
             is StringFieldType, is StringTypeFieldType, is StringValueClassFieldType -> "''"
-            is DomainIdFieldType -> "''"
+            is UuidFieldType -> "''"
             else -> "''"
         }
     }

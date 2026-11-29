@@ -12,7 +12,7 @@ class OrganizationHistoryEntityPkRowMapper : MaiaRowMapper<OrganizationHistoryEn
 
     override fun mapRow(rsa: ResultSetAdapter): OrganizationHistoryEntityPk {
 
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val version = rsa.readLong("version")
 
         return OrganizationHistoryEntityPk(

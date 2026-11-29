@@ -28,11 +28,11 @@ class EntityHistoryBlotterSearchServiceRenderer(
 
     private fun `render function search`() {
 
-        addImportFor(Fqcns.MAIA_DOMAIN_ID)
+        addImportFor(Fqcns.JAVA_UTIL_UUID)
         addImportFor(Fqcns.MAIA_AG_GRID_SEARCH_MODEL)
         addImportFor(Fqcns.MAIA_SEARCH_RESULT_PAGE)
 
-        val params = if (def.isJoinEntityHistory) "searchModel: AgGridSearchModel" else "entityId: DomainId, searchModel: AgGridSearchModel"
+        val params = if (def.isJoinEntityHistory) "searchModel: AgGridSearchModel" else "entityId: UUID, searchModel: AgGridSearchModel"
         val args = if (def.isJoinEntityHistory) "searchModel" else "entityId, searchModel"
 
         append("""
@@ -50,10 +50,10 @@ class EntityHistoryBlotterSearchServiceRenderer(
 
     private fun `render function count`() {
 
-        addImportFor(Fqcns.MAIA_DOMAIN_ID)
+        addImportFor(Fqcns.JAVA_UTIL_UUID)
         addImportFor(Fqcns.MAIA_AG_GRID_SEARCH_MODEL)
 
-        val params = if (def.isJoinEntityHistory) "searchModel: AgGridSearchModel" else "entityId: DomainId, searchModel: AgGridSearchModel"
+        val params = if (def.isJoinEntityHistory) "searchModel: AgGridSearchModel" else "entityId: UUID, searchModel: AgGridSearchModel"
         val args = if (def.isJoinEntityHistory) "searchModel" else "entityId, searchModel"
 
         append("""

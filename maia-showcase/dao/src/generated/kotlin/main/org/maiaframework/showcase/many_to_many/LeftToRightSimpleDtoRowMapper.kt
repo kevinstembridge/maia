@@ -12,11 +12,11 @@ class LeftToRightSimpleDtoRowMapper : MaiaRowMapper<LeftToRightSimpleDto> {
 
     override fun mapRow(rsa: ResultSetAdapter): LeftToRightSimpleDto {
 
-        val id = rsa.readDomainId("id")
-        val leftId = rsa.readDomainId("leftId")
+        val id = rsa.readUuid("id")
+        val leftId = rsa.readUuid("leftId")
         val leftSomeInt = rsa.readInt("leftSomeInt")
         val leftSomeString = rsa.readString("leftSomeString")
-        val rightId = rsa.readDomainId("rightId")
+        val rightId = rsa.readUuid("rightId")
         val rightSomeInt = rsa.readInt("rightSomeInt")
         val rightSomeString = rsa.readString("rightSomeString")
 

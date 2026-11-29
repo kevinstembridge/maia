@@ -3,13 +3,13 @@
 
 package org.maiaframework.showcase.join
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.persist.FieldUpdate
+import java.util.UUID
 
 
 data class CharlieEntityUpdater(
     val fields: List<FieldUpdate>,
-    val id: DomainId
+    val id: UUID
 ) {
 
 
@@ -19,7 +19,7 @@ data class CharlieEntityUpdater(
 
 
     class Builder(
-        val id: DomainId,
+        val id: UUID,
     ) {
 
 
@@ -33,7 +33,7 @@ data class CharlieEntityUpdater(
         }
 
 
-        fun bravo(bravo: DomainId) {
+        fun bravo(bravo: UUID) {
 
             this.fields.add(FieldUpdate("bravo", "bravo_id", bravo))
 
@@ -47,7 +47,7 @@ data class CharlieEntityUpdater(
 
 
         fun forPrimaryKey(
-            id: DomainId,
+            id: UUID,
             init: Builder.() -> Unit
         ): CharlieEntityUpdater {
 

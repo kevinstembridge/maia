@@ -3,15 +3,15 @@
 
 package org.maiaframework.showcase.party
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.LifecycleState
 import org.maiaframework.domain.persist.FieldUpdate
 import java.time.Instant
+import java.util.UUID
 
 
 data class PartyEntityUpdater(
     val fields: List<FieldUpdate>,
-    val id: DomainId,
+    val id: UUID,
     val version: Long
 ) {
 
@@ -22,7 +22,7 @@ data class PartyEntityUpdater(
 
 
     class Builder(
-        val id: DomainId,
+        val id: UUID,
         val version: Long
     ) {
 
@@ -41,14 +41,14 @@ data class PartyEntityUpdater(
         }
 
 
-        fun createdBy(createdBy: DomainId?) {
+        fun createdBy(createdBy: UUID?) {
 
             this.fields.add(FieldUpdate("createdBy", "created_by_id", createdBy))
 
         }
 
 
-        fun lastModifiedBy(lastModifiedBy: DomainId?) {
+        fun lastModifiedBy(lastModifiedBy: UUID?) {
 
             this.fields.add(FieldUpdate("lastModifiedBy", "last_modified_by_id", lastModifiedBy))
 
@@ -76,7 +76,7 @@ data class PartyEntityUpdater(
 
 
         fun forPrimaryKey(
-            id: DomainId,
+            id: UUID,
             version: Long,
             init: Builder.() -> Unit
         ): PartyEntityUpdater {

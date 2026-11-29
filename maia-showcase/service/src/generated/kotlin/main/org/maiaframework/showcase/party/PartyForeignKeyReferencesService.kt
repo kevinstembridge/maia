@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.party
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.showcase.all_field_types.AllFieldTypesRepo
 import org.maiaframework.showcase.contact.EmailAddressRepo
 import org.maiaframework.showcase.hierarchy.ChildOneRepo
@@ -25,6 +24,7 @@ import org.maiaframework.showcase.party.contact.PartyEmailAddressRepo
 import org.maiaframework.webapp.domain.ForeignKeyReferencesExistResponseDto
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
+import java.util.UUID
 
 
 @Component
@@ -53,7 +53,7 @@ class PartyForeignKeyReferencesService(
     private val logger = LoggerFactory.getLogger(PartyForeignKeyReferencesService::class.java)
 
 
-    fun checkForeignKeyReferences(id: DomainId): ForeignKeyReferencesExistResponseDto {
+    fun checkForeignKeyReferences(id: UUID): ForeignKeyReferencesExistResponseDto {
 
         if (this.orgRoleRepo.existsByCreatedBy(id)) {
             return ForeignKeyReferencesExistResponseDto(id, true, "OrgRole")

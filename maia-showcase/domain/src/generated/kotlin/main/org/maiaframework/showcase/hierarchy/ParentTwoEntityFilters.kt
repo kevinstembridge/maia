@@ -4,13 +4,13 @@
 package org.maiaframework.showcase.hierarchy
 
 import org.maiaframework.common.BlankStringException
-import org.maiaframework.domain.DomainId
 import org.maiaframework.jdbc.SqlParams
 import org.maiaframework.jdbc.sql.conditions.AndOr
 import org.maiaframework.jdbc.sql.conditions.SqlConditionOperator
 import java.sql.Timestamp
 import java.sql.Types
 import java.time.Instant
+import java.util.UUID
 import java.util.concurrent.atomic.AtomicInteger
 
 
@@ -41,10 +41,10 @@ class ParentTwoEntityFilters {
     }
 
 
-    val createdBy: FieldFilter<DomainId> 
+    val createdBy: FieldFilter<UUID> 
         get() {
 
-            return FieldFilter("created_by_id", Types.OTHER, this.sqlParamCounter) { value -> value?.value }
+            return FieldFilter("created_by_id", Types.OTHER, this.sqlParamCounter) { value -> value?.toString() }
 
         }
 
@@ -57,18 +57,18 @@ class ParentTwoEntityFilters {
         }
 
 
-    val id: FieldFilter<DomainId> 
+    val id: FieldFilter<UUID> 
         get() {
 
-            return FieldFilter("id", Types.OTHER, this.sqlParamCounter) { value -> value?.value }
+            return FieldFilter("id", Types.OTHER, this.sqlParamCounter) { value -> value?.toString() }
 
         }
 
 
-    val lastModifiedBy: FieldFilter<DomainId> 
+    val lastModifiedBy: FieldFilter<UUID> 
         get() {
 
-            return FieldFilter("last_modified_by_id", Types.OTHER, this.sqlParamCounter) { value -> value?.value }
+            return FieldFilter("last_modified_by_id", Types.OTHER, this.sqlParamCounter) { value -> value?.toString() }
 
         }
 

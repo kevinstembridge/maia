@@ -4,8 +4,8 @@
 package org.maiaframework.showcase.join
 
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -15,21 +15,21 @@ class DeltaRepo(private val dao: DeltaDao) {
     private val logger = getLogger<DeltaRepo>()
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): DeltaEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): DeltaEntity? {
 
         return dao.findByPrimaryKeyOrNull(id)
 
     }
 
 
-    fun findByPrimaryKey(id: DomainId): DeltaEntity {
+    fun findByPrimaryKey(id: UUID): DeltaEntity {
 
         return dao.findByPrimaryKey(id)
 
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -43,14 +43,14 @@ class DeltaRepo(private val dao: DeltaDao) {
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: DeltaEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: DeltaEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 
@@ -64,14 +64,14 @@ class DeltaRepo(private val dao: DeltaDao) {
     }
 
 
-    fun existsByAlpha(alpha: DomainId): Boolean {
+    fun existsByAlpha(alpha: UUID): Boolean {
 
         return dao.existsByAlpha(alpha)
 
     }
 
 
-    fun existsByCharlie(charlie: DomainId): Boolean {
+    fun existsByCharlie(charlie: UUID): Boolean {
 
         return dao.existsByCharlie(charlie)
 
@@ -94,7 +94,7 @@ class DeltaRepo(private val dao: DeltaDao) {
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId) {
+    fun deleteByPrimaryKey(id: UUID) {
 
         this.dao.deleteByPrimaryKey(id)
 
@@ -108,7 +108,7 @@ class DeltaRepo(private val dao: DeltaDao) {
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): DeltaEntity? {
+    fun removeByPrimaryKey(id: UUID): DeltaEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
        

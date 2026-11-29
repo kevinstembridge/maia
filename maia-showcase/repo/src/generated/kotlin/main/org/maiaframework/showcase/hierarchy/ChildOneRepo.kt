@@ -4,8 +4,8 @@
 package org.maiaframework.showcase.hierarchy
 
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -15,21 +15,21 @@ class ChildOneRepo(private val dao: ChildOneDao) {
     private val logger = getLogger<ChildOneRepo>()
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): ChildOneEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): ChildOneEntity? {
 
         return dao.findByPrimaryKeyOrNull(id)
 
     }
 
 
-    fun findByPrimaryKey(id: DomainId): ChildOneEntity {
+    fun findByPrimaryKey(id: UUID): ChildOneEntity {
 
         return dao.findByPrimaryKey(id)
 
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -43,14 +43,14 @@ class ChildOneRepo(private val dao: ChildOneDao) {
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: ChildOneEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: ChildOneEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 
@@ -85,14 +85,14 @@ class ChildOneRepo(private val dao: ChildOneDao) {
     }
 
 
-    fun existsByCreatedBy(createdBy: DomainId): Boolean {
+    fun existsByCreatedBy(createdBy: UUID): Boolean {
 
         return dao.existsByCreatedBy(createdBy)
 
     }
 
 
-    fun existsByLastModifiedBy(lastModifiedBy: DomainId): Boolean {
+    fun existsByLastModifiedBy(lastModifiedBy: UUID): Boolean {
 
         return dao.existsByLastModifiedBy(lastModifiedBy)
 
@@ -151,7 +151,7 @@ class ChildOneRepo(private val dao: ChildOneDao) {
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId) {
+    fun deleteByPrimaryKey(id: UUID) {
 
         this.dao.deleteByPrimaryKey(id)
 
@@ -172,7 +172,7 @@ class ChildOneRepo(private val dao: ChildOneDao) {
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): ChildOneEntity? {
+    fun removeByPrimaryKey(id: UUID): ChildOneEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
        

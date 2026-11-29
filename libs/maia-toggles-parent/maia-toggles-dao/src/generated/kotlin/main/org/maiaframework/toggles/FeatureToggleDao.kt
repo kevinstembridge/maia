@@ -4,7 +4,6 @@
 package org.maiaframework.toggles
 
 import org.maiaframework.domain.ChangeType
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.domain.persist.FieldUpdate
 import org.maiaframework.jdbc.BulkOptimisticLockingException
@@ -26,6 +25,7 @@ import java.sql.PreparedStatement
 import java.sql.Types
 import java.time.Instant
 import java.time.LocalDate
+import java.util.UUID
 
 
 class FeatureToggleDao(
@@ -40,7 +40,7 @@ class FeatureToggleDao(
     private val entityRowMapper = FeatureToggleEntityRowMapper(jsonMapper)
 
 
-    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readDomainId("id") }
+    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
     private val fetchForEditDtoRowMapper = FeatureToggleFetchForEditDtoRowMapper(jsonMapper)
@@ -265,7 +265,7 @@ class FeatureToggleDao(
 
 
     @Throws(EntityNotFoundException::class)
-    fun findByPrimaryKey(id: DomainId): FeatureToggleEntity {
+    fun findByPrimaryKey(id: UUID): FeatureToggleEntity {
 
         return findByPrimaryKeyOrNull(id)
             ?: throw EntityNotFoundException(
@@ -281,7 +281,7 @@ class FeatureToggleDao(
     }
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): FeatureToggleEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): FeatureToggleEntity? {
 
         return jdbcOps.queryForList(
             "select * from toggles.feature_toggle where id = :id",
@@ -294,7 +294,7 @@ class FeatureToggleDao(
     }
 
 
-    fun findAllByPrimaryKeys(ids: List<DomainId>): List<FeatureToggleEntity> {
+    fun findAllByPrimaryKeys(ids: List<UUID>): List<FeatureToggleEntity> {
 
         if (ids.isEmpty()) {
             return emptyList()
@@ -303,7 +303,7 @@ class FeatureToggleDao(
         return jdbcOps.queryForList(
             "select * from toggles.feature_toggle where id in (:ids)",
             SqlParams().apply {
-                addValue("ids", ids.map { it.value }, Types.OTHER)
+                addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
         )
@@ -311,7 +311,7 @@ class FeatureToggleDao(
     }
 
 
-    fun findVersionByPrimaryKey(id: DomainId): Long {
+    fun findVersionByPrimaryKey(id: UUID): Long {
 
         return jdbcOps.queryForLong(
             "select version from toggles.feature_toggle where id = :id",
@@ -323,7 +323,7 @@ class FeatureToggleDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from toggles.feature_toggle where id = :id",
@@ -404,7 +404,7 @@ class FeatureToggleDao(
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: FeatureToggleEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: FeatureToggleEntityFilter): Sequence<UUID> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
         val sqlParams = SqlParams()
@@ -414,18 +414,18 @@ class FeatureToggleDao(
         return this.jdbcOps.queryForSequence(
             "select id from toggles.feature_toggle where $whereClause",
             sqlParams,
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
             "select id from toggles.feature_toggle;",
             SqlParams(),
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
@@ -502,7 +502,7 @@ class FeatureToggleDao(
     }
 
 
-    fun fetchForEdit(id: DomainId): FeatureToggleFetchForEditDto {
+    fun fetchForEdit(id: UUID): FeatureToggleFetchForEditDto {
 
         return this.jdbcOps.queryForList(
             """
@@ -693,7 +693,7 @@ class FeatureToggleDao(
 
         val groups = updaters.groupBy { updater -> updater.fields.map { it.classFieldName }.toSet() }
         val failedUpdaters = mutableListOf<FeatureToggleEntityUpdater>()
-        val updatedIds = mutableListOf<DomainId>()
+        val updatedIds = mutableListOf<UUID>()
 
         groups.values.forEach { group ->
 
@@ -741,7 +741,7 @@ class FeatureToggleDao(
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId): Boolean {
+    fun deleteByPrimaryKey(id: UUID): Boolean {
 
         val existingEntity = findByPrimaryKeyOrNull(id) ?: return false
 
@@ -762,7 +762,7 @@ class FeatureToggleDao(
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): FeatureToggleEntity? {
+    fun removeByPrimaryKey(id: UUID): FeatureToggleEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
 

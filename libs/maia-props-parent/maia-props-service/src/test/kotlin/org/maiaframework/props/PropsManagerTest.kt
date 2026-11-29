@@ -1,9 +1,10 @@
 package org.maiaframework.props
 
+import org.maiaframework.domain.UUIDFactory
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.maiaframework.domain.ChangeType
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 import org.maiaframework.props.repo.InMemoryPropsRepo
 import org.maiaframework.props.repo.PropsRepo
 import org.springframework.core.env.MapPropertySource
@@ -209,7 +210,7 @@ class PropsManagerTest {
             changeType = ChangeType.UPDATE,
             comment = null,
             createdTimestamp = now,
-            id = DomainId.newId(),
+            id = UUIDFactory.newId(),
             lastModifiedByUsername = "user",
             lastModifiedTimestamp = now,
             propertyName = propertyName,

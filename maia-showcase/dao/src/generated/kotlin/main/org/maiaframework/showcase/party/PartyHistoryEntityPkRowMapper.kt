@@ -12,7 +12,7 @@ class PartyHistoryEntityPkRowMapper : MaiaRowMapper<PartyHistoryEntityPk> {
 
     override fun mapRow(rsa: ResultSetAdapter): PartyHistoryEntityPk {
 
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val version = rsa.readLong("version")
 
         return PartyHistoryEntityPk(

@@ -51,7 +51,7 @@ class EntityHistoryBlotterRowDtoDaoRenderer(
 
     private fun `render function search`() {
 
-        addImportFor(Fqcns.MAIA_DOMAIN_ID)
+        addImportFor(Fqcns.JAVA_UTIL_UUID)
         addImportFor(Fqcns.MAIA_AG_GRID_SEARCH_MODEL)
         addImportFor(Fqcns.MAIA_SEARCH_RESULT_PAGE)
         addImportFor(Fqcns.MAIA_SQL_PARAMS)
@@ -63,7 +63,7 @@ class EntityHistoryBlotterRowDtoDaoRenderer(
                 "$table.${col.tableColumnName.value} as ${col.classFieldDef.classFieldName.value}"
             }
 
-        val params = if (def.isJoinEntityHistory) "searchModel: AgGridSearchModel" else "entityId: DomainId, searchModel: AgGridSearchModel"
+        val params = if (def.isJoinEntityHistory) "searchModel: AgGridSearchModel" else "entityId: UUID, searchModel: AgGridSearchModel"
 
         append("""
             |
@@ -122,12 +122,12 @@ class EntityHistoryBlotterRowDtoDaoRenderer(
 
     private fun `render function count`() {
 
-        addImportFor(Fqcns.MAIA_DOMAIN_ID)
+        addImportFor(Fqcns.JAVA_UTIL_UUID)
         addImportFor(Fqcns.MAIA_AG_GRID_SEARCH_MODEL)
         addImportFor(Fqcns.MAIA_SQL_PARAMS)
 
         val table = def.historyTableSchemaAndTable
-        val params = if (def.isJoinEntityHistory) "searchModel: AgGridSearchModel" else "entityId: DomainId, searchModel: AgGridSearchModel"
+        val params = if (def.isJoinEntityHistory) "searchModel: AgGridSearchModel" else "entityId: UUID, searchModel: AgGridSearchModel"
 
         append("""
             |

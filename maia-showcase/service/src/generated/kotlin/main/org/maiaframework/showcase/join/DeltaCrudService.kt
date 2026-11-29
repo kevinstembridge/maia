@@ -3,12 +3,13 @@
 
 package org.maiaframework.showcase.join
 
-import org.maiaframework.domain.DomainId
+import org.maiaframework.domain.UUIDFactory
 import org.maiaframework.problem.MaiaProblems
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import java.time.Instant
+import java.util.UUID
 
 
 @Component
@@ -36,10 +37,10 @@ class DeltaCrudService(
 
     private fun buildEntity(createDto: DeltaCreateRequestDto): DeltaEntity {
 
-        val alpha: DomainId? = createDto.alpha
-        val charlie: DomainId = createDto.charlie
+        val alpha: UUID? = createDto.alpha
+        val charlie: UUID = createDto.charlie
         val someString: String = createDto.someString
-        val id = DomainId.newId()
+        val id = UUIDFactory.newId()
         val createdTimestamp = Instant.now()
 
         return DeltaEntity(
@@ -64,7 +65,7 @@ class DeltaCrudService(
 
 
     @Transactional
-    fun delete(id: DomainId) {
+    fun delete(id: UUID) {
 
         val entityToDelete = this.entityRepo.findByPrimaryKeyOrNull(id)
                 ?: return

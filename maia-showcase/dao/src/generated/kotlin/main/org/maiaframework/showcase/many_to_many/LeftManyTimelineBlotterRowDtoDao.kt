@@ -3,13 +3,13 @@
 
 package org.maiaframework.showcase.many_to_many
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.search.AgGridSearchModel
 import org.maiaframework.domain.search.SearchResultPage
 import org.maiaframework.jdbc.JdbcOps
 import org.maiaframework.jdbc.SqlParams
 import org.maiaframework.jdbc.search.AgGridSearchModelConverter
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -26,7 +26,7 @@ class LeftManyTimelineBlotterRowDtoDao(private val jdbcOps: JdbcOps) {
 
 
     fun search(
-       entityId: DomainId,
+       entityId: UUID,
        searchModel: AgGridSearchModel
     ): SearchResultPage<LeftManyTimelineBlotterRowDto> {
 
@@ -68,7 +68,7 @@ class LeftManyTimelineBlotterRowDtoDao(private val jdbcOps: JdbcOps) {
 
 
     fun count(
-        entityId: DomainId,
+        entityId: UUID,
         searchModel: AgGridSearchModel
     ): Long {
 

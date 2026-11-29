@@ -4,8 +4,8 @@
 package org.maiaframework.showcase.many_to_many
 
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -15,21 +15,21 @@ class LeftToRightSimpleRepo(private val dao: LeftToRightSimpleDao) {
     private val logger = getLogger<LeftToRightSimpleRepo>()
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): LeftToRightSimpleEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): LeftToRightSimpleEntity? {
 
         return dao.findByPrimaryKeyOrNull(id)
 
     }
 
 
-    fun findByPrimaryKey(id: DomainId): LeftToRightSimpleEntity {
+    fun findByPrimaryKey(id: UUID): LeftToRightSimpleEntity {
 
         return dao.findByPrimaryKey(id)
 
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -43,14 +43,14 @@ class LeftToRightSimpleRepo(private val dao: LeftToRightSimpleDao) {
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: LeftToRightSimpleEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: LeftToRightSimpleEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 
@@ -64,28 +64,28 @@ class LeftToRightSimpleRepo(private val dao: LeftToRightSimpleDao) {
     }
 
 
-    fun findByLeftSimple(leftSimple: DomainId): List<LeftToRightSimpleEntity> {
+    fun findByLeftSimple(leftSimple: UUID): List<LeftToRightSimpleEntity> {
 
         return dao.findByLeftSimple(leftSimple)
 
     }
 
 
-    fun findByRightSimple(rightSimple: DomainId): List<LeftToRightSimpleEntity> {
+    fun findByRightSimple(rightSimple: UUID): List<LeftToRightSimpleEntity> {
 
         return dao.findByRightSimple(rightSimple)
 
     }
 
 
-    fun existsByLeftSimple(leftSimple: DomainId): Boolean {
+    fun existsByLeftSimple(leftSimple: UUID): Boolean {
 
         return dao.existsByLeftSimple(leftSimple)
 
     }
 
 
-    fun existsByRightSimple(rightSimple: DomainId): Boolean {
+    fun existsByRightSimple(rightSimple: UUID): Boolean {
 
         return dao.existsByRightSimple(rightSimple)
 
@@ -135,14 +135,14 @@ class LeftToRightSimpleRepo(private val dao: LeftToRightSimpleDao) {
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId) {
+    fun deleteByPrimaryKey(id: UUID) {
 
         this.dao.deleteByPrimaryKey(id)
 
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): LeftToRightSimpleEntity? {
+    fun removeByPrimaryKey(id: UUID): LeftToRightSimpleEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
        

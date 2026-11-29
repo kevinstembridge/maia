@@ -77,7 +77,7 @@ class CrudNotifierRendererTest {
 
         assertThat(body).contains("this.widgetCrudListeners.forEach { (_, listener) ->")
         assertThat(body).contains("listener.onWidgetEntityUpdated(before, after)")
-        assertThat(source).doesNotContain("import org.maiaframework.domain.DomainId")
+        assertThat(source).doesNotContain("import java.util.UUID")
 
     }
 

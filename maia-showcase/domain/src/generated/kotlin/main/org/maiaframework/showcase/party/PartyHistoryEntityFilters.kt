@@ -5,7 +5,6 @@ package org.maiaframework.showcase.party
 
 import org.maiaframework.common.BlankStringException
 import org.maiaframework.domain.ChangeType
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.LifecycleState
 import org.maiaframework.jdbc.SqlParams
 import org.maiaframework.jdbc.sql.conditions.AndOr
@@ -13,6 +12,7 @@ import org.maiaframework.jdbc.sql.conditions.SqlConditionOperator
 import java.sql.Timestamp
 import java.sql.Types
 import java.time.Instant
+import java.util.UUID
 import java.util.concurrent.atomic.AtomicInteger
 
 
@@ -51,10 +51,10 @@ class PartyHistoryEntityFilters {
         }
 
 
-    val createdBy: FieldFilter<DomainId?> 
+    val createdBy: FieldFilter<UUID?> 
         get() {
 
-            return FieldFilter("created_by_id", Types.OTHER, this.sqlParamCounter) { value -> value?.value }
+            return FieldFilter("created_by_id", Types.OTHER, this.sqlParamCounter) { value -> value?.toString() }
 
         }
 
@@ -75,18 +75,18 @@ class PartyHistoryEntityFilters {
         }
 
 
-    val id: FieldFilter<DomainId> 
+    val id: FieldFilter<UUID> 
         get() {
 
-            return FieldFilter("id", Types.OTHER, this.sqlParamCounter) { value -> value?.value }
+            return FieldFilter("id", Types.OTHER, this.sqlParamCounter) { value -> value?.toString() }
 
         }
 
 
-    val lastModifiedBy: FieldFilter<DomainId?> 
+    val lastModifiedBy: FieldFilter<UUID?> 
         get() {
 
-            return FieldFilter("last_modified_by_id", Types.OTHER, this.sqlParamCounter) { value -> value?.value }
+            return FieldFilter("last_modified_by_id", Types.OTHER, this.sqlParamCounter) { value -> value?.toString() }
 
         }
 

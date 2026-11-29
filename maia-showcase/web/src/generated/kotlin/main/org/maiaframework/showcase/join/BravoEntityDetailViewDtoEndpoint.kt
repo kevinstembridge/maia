@@ -3,11 +3,11 @@
 
 package org.maiaframework.showcase.join
 
-import org.maiaframework.domain.DomainId
 import org.springframework.http.MediaType
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RestController
+import java.util.UUID
 
 
 @RestController
@@ -15,7 +15,7 @@ class BravoEntityDetailViewDtoEndpoint(private val service: BravoEntityDetailVie
 
 
     @GetMapping("/api/bravo-entity-detail-view-dto/{id}", produces = [MediaType.APPLICATION_JSON_VALUE])
-    fun fetch(@PathVariable id: DomainId): BravoEntityDetailViewDto? {
+    fun fetch(@PathVariable id: UUID): BravoEntityDetailViewDto? {
 
         return this.service.fetch(id)
 

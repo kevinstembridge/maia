@@ -4,8 +4,8 @@
 package org.maiaframework.showcase.org
 
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -29,7 +29,7 @@ class OrgUserGroupHistoryRepo(private val dao: OrgUserGroupHistoryDao) {
     }
 
 
-    fun existsByPrimaryKey(id: DomainId, version: Long): Boolean {
+    fun existsByPrimaryKey(id: UUID, version: Long): Boolean {
 
         return dao.existsByPrimaryKey(id, version)
 
@@ -64,7 +64,7 @@ class OrgUserGroupHistoryRepo(private val dao: OrgUserGroupHistoryDao) {
     }
 
 
-    fun existsByOrg(org: DomainId): Boolean {
+    fun existsByOrg(org: UUID): Boolean {
 
         return dao.existsByOrg(org)
 

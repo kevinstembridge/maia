@@ -119,7 +119,7 @@ class FixedWidthFileStagingEntityDefBuilder(
 
         val builder = EntityFieldDefBuilder(
             ClassFieldName("fileStorageId"),
-            FieldTypes.domainId,
+            FieldTypes.uuid,
             this.entityBaseName,
             this.packageName,
             this.defaultFieldTypeFieldReaderProvider,

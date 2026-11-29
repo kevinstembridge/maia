@@ -3,24 +3,24 @@
 
 package org.maiaframework.toggles
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.search.AgGridSearchModel
 import org.maiaframework.domain.search.SearchResultPage
 import org.springframework.stereotype.Service
+import java.util.UUID
 
 
 @Service
 class FeatureToggleHistoryBlotterRowDtoSearchService(private val repo: FeatureToggleHistoryBlotterRowDtoRepo) {
 
 
-    fun search(entityId: DomainId, searchModel: AgGridSearchModel): SearchResultPage<FeatureToggleHistoryBlotterRowDto> {
+    fun search(entityId: UUID, searchModel: AgGridSearchModel): SearchResultPage<FeatureToggleHistoryBlotterRowDto> {
 
         return this.repo.getRows(entityId, searchModel)
 
     }
 
 
-    fun count(entityId: DomainId, searchModel: AgGridSearchModel): Long {
+    fun count(entityId: UUID, searchModel: AgGridSearchModel): Long {
 
         return this.repo.countRows(entityId, searchModel)
 

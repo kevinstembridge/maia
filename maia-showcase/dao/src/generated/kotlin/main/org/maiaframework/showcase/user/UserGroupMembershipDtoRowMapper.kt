@@ -14,11 +14,11 @@ class UserGroupMembershipDtoRowMapper : MaiaRowMapper<UserGroupMembershipDto> {
 
         val effectiveFrom = rsa.readInstantOrNull("effectiveFrom")
         val effectiveTo = rsa.readInstantOrNull("effectiveTo")
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val userDisplayName = rsa.readString("userDisplayName")
-        val userGroupId = rsa.readDomainId("userGroupId")
+        val userGroupId = rsa.readUuid("userGroupId")
         val userGroupName = rsa.readString("userGroupName")
-        val userId = rsa.readDomainId("userId")
+        val userId = rsa.readUuid("userId")
 
         return UserGroupMembershipDto(
             effectiveFrom,

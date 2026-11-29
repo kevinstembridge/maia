@@ -59,7 +59,7 @@ class TimelineBlotterRowDtoDaoRenderer(
 
     private fun `render the search function`() {
 
-        addImportFor(Fqcns.MAIA_DOMAIN_ID)
+        addImportFor(Fqcns.JAVA_UTIL_UUID)
         addImportFor(Fqcns.MAIA_AG_GRID_SEARCH_MODEL)
         addImportFor(Fqcns.MAIA_SEARCH_RESULT_PAGE)
         addImportFor(Fqcns.MAIA_SQL_PARAMS)
@@ -70,7 +70,7 @@ class TimelineBlotterRowDtoDaoRenderer(
             |
             |
             |    fun search(
-            |       entityId: DomainId,
+            |       entityId: UUID,
             |       searchModel: AgGridSearchModel
             |    ): SearchResultPage<$${def.rowDtoUqcn}> {
             |
@@ -116,7 +116,7 @@ class TimelineBlotterRowDtoDaoRenderer(
 
     private fun `render the count function`() {
 
-        addImportFor(Fqcns.MAIA_DOMAIN_ID)
+        addImportFor(Fqcns.JAVA_UTIL_UUID)
         addImportFor(Fqcns.MAIA_AG_GRID_SEARCH_MODEL)
         addImportFor(Fqcns.MAIA_SQL_PARAMS)
 
@@ -126,7 +126,7 @@ class TimelineBlotterRowDtoDaoRenderer(
             |
             |
             |    fun count(
-            |        entityId: DomainId,
+            |        entityId: UUID,
             |        searchModel: AgGridSearchModel
             |    ): Long {
             |

@@ -1,6 +1,7 @@
 package org.maiaframework.showcase.hierarchy
 
-import org.maiaframework.domain.DomainId
+import org.maiaframework.domain.UUIDFactory
+import java.util.UUID
 import org.maiaframework.testing.domain.Anys
 import org.maiaframework.testing.domain.Anys.anyAlphaNumeric
 import org.maiaframework.testing.domain.Anys.anyInstant
@@ -9,10 +10,10 @@ import java.time.Instant
 
 
 data class ChildOneEntityTestBuilder(
-    val createdById: DomainId = Anys.defaultCreatedById,
+    val createdById: UUID = Anys.defaultCreatedById,
     val createdTimestamp: Instant = anyInstant(),
-    val id: DomainId = DomainId.newId(),
-    val lastModifiedById: DomainId = createdById,
+    val id: UUID = UUIDFactory.newId(),
+    val lastModifiedById: UUID = createdById,
     val lastModifiedTimestamp: Instant = anyInstant(),
     val someInt: Int = anyInt(),
     val someString: String = anyAlphaNumeric(),

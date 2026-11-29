@@ -4,9 +4,9 @@
 package org.maiaframework.showcase.indexed
 
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.maiaframework.showcase.types.SomeStringType
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -16,21 +16,21 @@ class WithOptionalIndexFieldRepo(private val dao: WithOptionalIndexFieldDao) {
     private val logger = getLogger<WithOptionalIndexFieldRepo>()
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): WithOptionalIndexFieldEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): WithOptionalIndexFieldEntity? {
 
         return dao.findByPrimaryKeyOrNull(id)
 
     }
 
 
-    fun findByPrimaryKey(id: DomainId): WithOptionalIndexFieldEntity {
+    fun findByPrimaryKey(id: UUID): WithOptionalIndexFieldEntity {
 
         return dao.findByPrimaryKey(id)
 
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -44,14 +44,14 @@ class WithOptionalIndexFieldRepo(private val dao: WithOptionalIndexFieldDao) {
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: WithOptionalIndexFieldEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: WithOptionalIndexFieldEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 

@@ -7,7 +7,7 @@ class EntityDetailViewComponentRenderer(
 ) : AbstractTypescriptRenderer() {
 
 
-    private val hasDomainIdField = entityDetailViewDef.dtoDef.allFields.any { it.fieldType.isUuid }
+    private val hasUuidIdField = entityDetailViewDef.dtoDef.allFields.any { it.fieldType.isUuid }
 
 
     init {
@@ -20,7 +20,7 @@ class EntityDetailViewComponentRenderer(
         addImport("@angular/common", "DatePipe")
         addImport("rxjs", "Observable")
         addImport("@angular/material/progress-spinner", "MatProgressSpinner")
-        if (hasDomainIdField) {
+        if (hasUuidIdField) {
             addImport("@maia/maia-ui", "ShortId")
         }
         addImport(entityDetailViewDef.viewContentAngularComponentNames.serviceTypescriptImport)
@@ -45,7 +45,7 @@ class EntityDetailViewComponentRenderer(
             |    imports: [
             |        AsyncPipe,
             |        DatePipe,
-            |        MatProgressSpinner${if (hasDomainIdField) ",\n            |        ShortId" else ""}
+            |        MatProgressSpinner${if (hasUuidIdField) ",\n            |        ShortId" else ""}
             |    ],
             |    host: {class: 'entity-detail-view'},
             |    selector: '${this.entityDetailViewDef.viewContentAngularComponentNames.componentSelector}',

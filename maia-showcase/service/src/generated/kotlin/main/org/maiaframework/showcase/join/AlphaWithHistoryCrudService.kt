@@ -3,7 +3,7 @@
 
 package org.maiaframework.showcase.join
 
-import org.maiaframework.domain.DomainId
+import org.maiaframework.domain.UUIDFactory
 import org.maiaframework.problem.MaiaProblems
 import org.maiaframework.webapp.domain.auth.CurrentUserHolder
 import org.slf4j.LoggerFactory
@@ -11,6 +11,7 @@ import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import java.time.Instant
+import java.util.UUID
 
 
 @Component
@@ -43,7 +44,7 @@ class AlphaWithHistoryCrudService(
 
         val someInt: Int = createDto.someInt
         val someString: String = createDto.someString
-        val id = DomainId.newId()
+        val id = UUIDFactory.newId()
         val createdTimestamp = Instant.now()
         val version = 1L
 
@@ -69,7 +70,7 @@ class AlphaWithHistoryCrudService(
 
 
     @Transactional(readOnly = true)
-    fun fetchForEdit(id: DomainId): AlphaWithHistoryFetchForEditDto {
+    fun fetchForEdit(id: UUID): AlphaWithHistoryFetchForEditDto {
 
         return this.entityRepo.fetchForEdit(id)
 
@@ -153,7 +154,7 @@ class AlphaWithHistoryCrudService(
 
     @Transactional
     @PreAuthorize("hasAuthority('WRITE')")
-    fun delete(id: DomainId) {
+    fun delete(id: UUID) {
 
         if (this.bravoWithHistoryRepo.existsByAlpha(id)) {
             throw this.maiaProblems.foreignKeyRecordsExist("BravoWithHistory")

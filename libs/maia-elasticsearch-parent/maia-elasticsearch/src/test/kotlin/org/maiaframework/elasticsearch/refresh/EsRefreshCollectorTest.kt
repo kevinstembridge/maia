@@ -1,9 +1,10 @@
 package org.maiaframework.elasticsearch.refresh
 
+import org.maiaframework.domain.UUIDFactory
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 import org.maiaframework.domain.tx.PostCommitScope
 import org.maiaframework.props.Props
 import org.maiaframework.props.repo.InMemoryPropsRepo
@@ -16,16 +17,16 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 class EsRefreshCollectorTest {
 
 
-    private val calls = mutableListOf<Pair<String, List<DomainId>>>()
+    private val calls = mutableListOf<Pair<String, List<UUID>>>()
 
 
     private val target = object : EsRefreshTarget {
 
-        override fun refreshByIds(ids: Collection<DomainId>) {
+        override fun refreshByIds(ids: Collection<UUID>) {
             calls += "refresh" to ids.toList()
         }
 
-        override fun deleteById(id: DomainId) {
+        override fun deleteById(id: UUID) {
             calls += "delete" to listOf(id)
         }
 
@@ -62,7 +63,7 @@ class EsRefreshCollectorTest {
     fun `enlisting inside a post-commit scope joins work already pending so ids are deduplicated`() {
 
         TransactionSynchronizationManager.initSynchronization()
-        val id = DomainId.newId()
+        val id = UUIDFactory.newId()
 
         collector.enlistRefresh(target, listOf(id))
 
@@ -83,7 +84,7 @@ class EsRefreshCollectorTest {
     fun `enlisting inside a post-commit scope flushes immediately even though synchronization is active`() {
 
         TransactionSynchronizationManager.initSynchronization()
-        val id = DomainId.newId()
+        val id = UUIDFactory.newId()
 
         PostCommitScope.run {
             collector.enlistRefresh(target, listOf(id))
@@ -99,9 +100,9 @@ class EsRefreshCollectorTest {
     @Test
     fun `dedupes and chunks after commit`() {
         TransactionSynchronizationManager.initSynchronization()
-        val a = DomainId.newId()
-        val b = DomainId.newId()
-        val c = DomainId.newId()
+        val a = UUIDFactory.newId()
+        val b = UUIDFactory.newId()
+        val c = UUIDFactory.newId()
         collector.enlistRefresh(target, listOf(a, b, a, c))
         assertThat(calls).isEmpty()
         commit()
@@ -113,7 +114,7 @@ class EsRefreshCollectorTest {
     @Test
     fun `rollback flushes nothing`() {
         TransactionSynchronizationManager.initSynchronization()
-        collector.enlistRefresh(target, listOf(DomainId.newId()))
+        collector.enlistRefresh(target, listOf(UUIDFactory.newId()))
         TransactionSynchronizationManager.getSynchronizations().forEach { it.afterCompletion(TransactionSynchronization.STATUS_ROLLED_BACK) }
         assertThat(calls).isEmpty()
     }
@@ -121,7 +122,7 @@ class EsRefreshCollectorTest {
 
     @Test
     fun `no transaction flushes immediately`() {
-        collector.enlistRefresh(target, listOf(DomainId.newId()))
+        collector.enlistRefresh(target, listOf(UUIDFactory.newId()))
         assertThat(calls).hasSize(1)
     }
 
@@ -129,12 +130,12 @@ class EsRefreshCollectorTest {
     @Test
     fun `failing target does not prevent other targets from flushing`() {
         val failing = object : EsRefreshTarget {
-            override fun refreshByIds(ids: Collection<DomainId>) = throw IllegalStateException("boom")
-            override fun deleteById(id: DomainId) = Unit
+            override fun refreshByIds(ids: Collection<UUID>) = throw IllegalStateException("boom")
+            override fun deleteById(id: UUID) = Unit
         }
         TransactionSynchronizationManager.initSynchronization()
-        collector.enlistRefresh(failing, listOf(DomainId.newId()))
-        val ok = DomainId.newId()
+        collector.enlistRefresh(failing, listOf(UUIDFactory.newId()))
+        val ok = UUIDFactory.newId()
         collector.enlistRefresh(target, listOf(ok))
         commit()
         assertThat(calls.flatMap { it.second }).containsExactly(ok)
@@ -144,12 +145,12 @@ class EsRefreshCollectorTest {
     @Test
     fun `clearing synchronization between transactions does not drop ids from the second`() {
         TransactionSynchronizationManager.initSynchronization()
-        collector.enlistRefresh(target, listOf(DomainId.newId()))
+        collector.enlistRefresh(target, listOf(UUIDFactory.newId()))
         TransactionSynchronizationManager.clearSynchronization()
         calls.clear()
 
         TransactionSynchronizationManager.initSynchronization()
-        val second = DomainId.newId()
+        val second = UUIDFactory.newId()
         collector.enlistRefresh(target, listOf(second))
         commit()
 
@@ -160,8 +161,8 @@ class EsRefreshCollectorTest {
     @Test
     fun `ids across separate enlist calls are deduped`() {
         TransactionSynchronizationManager.initSynchronization()
-        val a = DomainId.newId()
-        val b = DomainId.newId()
+        val a = UUIDFactory.newId()
+        val b = UUIDFactory.newId()
         collector.enlistRefresh(target, listOf(a))
         collector.enlistRefresh(target, listOf(a, b))
         commit()
@@ -171,22 +172,22 @@ class EsRefreshCollectorTest {
 
     @Test
     fun `enlisting during afterCommit flushes the new ids once`() {
-        val other = mutableListOf<DomainId>()
+        val other = mutableListOf<UUID>()
         val otherTarget = object : EsRefreshTarget {
-            override fun refreshByIds(ids: Collection<DomainId>) {
+            override fun refreshByIds(ids: Collection<UUID>) {
                 other += ids
             }
-            override fun deleteById(id: DomainId) = Unit
+            override fun deleteById(id: UUID) = Unit
         }
-        val x = DomainId.newId()
+        val x = UUIDFactory.newId()
         val reentrant = object : EsRefreshTarget {
-            override fun refreshByIds(ids: Collection<DomainId>) {
+            override fun refreshByIds(ids: Collection<UUID>) {
                 collector.enlistRefresh(otherTarget, listOf(x))
             }
-            override fun deleteById(id: DomainId) = Unit
+            override fun deleteById(id: UUID) = Unit
         }
         TransactionSynchronizationManager.initSynchronization()
-        collector.enlistRefresh(reentrant, listOf(DomainId.newId()))
+        collector.enlistRefresh(reentrant, listOf(UUIDFactory.newId()))
         commit()
         assertThat(other).containsExactly(x)
     }
@@ -196,17 +197,17 @@ class EsRefreshCollectorTest {
     fun `failed chunk does not skip remaining chunks`() {
         var first = true
         val flaky = object : EsRefreshTarget {
-            override fun refreshByIds(ids: Collection<DomainId>) {
+            override fun refreshByIds(ids: Collection<UUID>) {
                 if (first) {
                     first = false
                     throw IllegalStateException("boom")
                 }
                 calls += "refresh" to ids.toList()
             }
-            override fun deleteById(id: DomainId) = Unit
+            override fun deleteById(id: UUID) = Unit
         }
         TransactionSynchronizationManager.initSynchronization()
-        val ids = List(4) { DomainId.newId() }
+        val ids = List(4) { UUIDFactory.newId() }
         collector.enlistRefresh(flaky, ids)
         commit()
         assertThat(calls.flatMap { it.second }).containsExactlyElementsOf(ids.drop(2))
@@ -216,7 +217,7 @@ class EsRefreshCollectorTest {
     @Test
     fun `resolver runs after commit and not at enlist`() {
         TransactionSynchronizationManager.initSynchronization()
-        val a = DomainId.newId()
+        val a = UUIDFactory.newId()
         var resolverCalls = 0
         collector.enlistRefreshResolved(target) {
             resolverCalls++
@@ -233,9 +234,9 @@ class EsRefreshCollectorTest {
     @Test
     fun `resolver ids are deduped with directly enlisted ids and chunked as one set`() {
         TransactionSynchronizationManager.initSynchronization()
-        val a = DomainId.newId()
-        val b = DomainId.newId()
-        val c = DomainId.newId()
+        val a = UUIDFactory.newId()
+        val b = UUIDFactory.newId()
+        val c = UUIDFactory.newId()
         collector.enlistRefresh(target, listOf(a, b))
         collector.enlistRefreshResolved(target) { listOf(b, c) }
         commit()
@@ -250,7 +251,7 @@ class EsRefreshCollectorTest {
         var resolverCalls = 0
         collector.enlistRefreshResolved(target) {
             resolverCalls++
-            listOf(DomainId.newId())
+            listOf(UUIDFactory.newId())
         }
         TransactionSynchronizationManager.getSynchronizations().forEach { it.afterCompletion(TransactionSynchronization.STATUS_ROLLED_BACK) }
         assertThat(resolverCalls).isEqualTo(0)
@@ -260,7 +261,7 @@ class EsRefreshCollectorTest {
 
     @Test
     fun `resolver without transaction runs and flushes immediately`() {
-        val a = DomainId.newId()
+        val a = UUIDFactory.newId()
         collector.enlistRefreshResolved(target) { listOf(a) }
         assertThat(calls.flatMap { it.second }).containsExactly(a)
     }
@@ -268,16 +269,16 @@ class EsRefreshCollectorTest {
 
     @Test
     fun `throwing resolver does not stop other targets nor lose its target's direct ids`() {
-        val other = mutableListOf<DomainId>()
+        val other = mutableListOf<UUID>()
         val otherTarget = object : EsRefreshTarget {
-            override fun refreshByIds(ids: Collection<DomainId>) {
+            override fun refreshByIds(ids: Collection<UUID>) {
                 other += ids
             }
-            override fun deleteById(id: DomainId) = Unit
+            override fun deleteById(id: UUID) = Unit
         }
         TransactionSynchronizationManager.initSynchronization()
-        val direct = DomainId.newId()
-        val resolved = DomainId.newId()
+        val direct = UUIDFactory.newId()
+        val resolved = UUIDFactory.newId()
         collector.enlistRefresh(target, listOf(direct))
         collector.enlistRefreshResolved(target) { throw IllegalStateException("boom") }
         collector.enlistRefreshResolved(otherTarget) { listOf(resolved) }
@@ -289,22 +290,22 @@ class EsRefreshCollectorTest {
 
     @Test
     fun `resolved enlist during afterCommit resolves and flushes immediately`() {
-        val other = mutableListOf<DomainId>()
+        val other = mutableListOf<UUID>()
         val otherTarget = object : EsRefreshTarget {
-            override fun refreshByIds(ids: Collection<DomainId>) {
+            override fun refreshByIds(ids: Collection<UUID>) {
                 other += ids
             }
-            override fun deleteById(id: DomainId) = Unit
+            override fun deleteById(id: UUID) = Unit
         }
-        val x = DomainId.newId()
+        val x = UUIDFactory.newId()
         val reentrant = object : EsRefreshTarget {
-            override fun refreshByIds(ids: Collection<DomainId>) {
+            override fun refreshByIds(ids: Collection<UUID>) {
                 collector.enlistRefreshResolved(otherTarget) { listOf(x) }
             }
-            override fun deleteById(id: DomainId) = Unit
+            override fun deleteById(id: UUID) = Unit
         }
         TransactionSynchronizationManager.initSynchronization()
-        collector.enlistRefresh(reentrant, listOf(DomainId.newId()))
+        collector.enlistRefresh(reentrant, listOf(UUIDFactory.newId()))
         commit()
         assertThat(other).containsExactly(x)
     }
@@ -312,16 +313,16 @@ class EsRefreshCollectorTest {
 
     @Test
     fun `resolver that enlists both ways during afterCommit flushes both immediately`() {
-        val other = mutableListOf<DomainId>()
+        val other = mutableListOf<UUID>()
         val otherTarget = object : EsRefreshTarget {
-            override fun refreshByIds(ids: Collection<DomainId>) {
+            override fun refreshByIds(ids: Collection<UUID>) {
                 other += ids
             }
-            override fun deleteById(id: DomainId) = Unit
+            override fun deleteById(id: UUID) = Unit
         }
-        val x = DomainId.newId()
-        val y = DomainId.newId()
-        val a = DomainId.newId()
+        val x = UUIDFactory.newId()
+        val y = UUIDFactory.newId()
+        val a = UUIDFactory.newId()
         TransactionSynchronizationManager.initSynchronization()
         collector.enlistRefreshResolved(target) {
             collector.enlistRefresh(otherTarget, listOf(x))
@@ -336,7 +337,7 @@ class EsRefreshCollectorTest {
 
     @Test
     fun `enlistRefreshNow resolves immediately and flushes after commit`() {
-        val a = DomainId.newId()
+        val a = UUIDFactory.newId()
         TransactionSynchronizationManager.initSynchronization()
         var resolved = false
         collector.enlistRefreshNow(target) { resolved = true; listOf(a) }

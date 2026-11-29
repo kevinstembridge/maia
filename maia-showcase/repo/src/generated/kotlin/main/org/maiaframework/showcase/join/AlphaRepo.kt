@@ -4,8 +4,8 @@
 package org.maiaframework.showcase.join
 
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -15,21 +15,21 @@ class AlphaRepo(private val dao: AlphaDao) {
     private val logger = getLogger<AlphaRepo>()
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): AlphaEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): AlphaEntity? {
 
         return dao.findByPrimaryKeyOrNull(id)
 
     }
 
 
-    fun findByPrimaryKey(id: DomainId): AlphaEntity {
+    fun findByPrimaryKey(id: UUID): AlphaEntity {
 
         return dao.findByPrimaryKey(id)
 
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -43,14 +43,14 @@ class AlphaRepo(private val dao: AlphaDao) {
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: AlphaEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: AlphaEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 
@@ -64,7 +64,7 @@ class AlphaRepo(private val dao: AlphaDao) {
     }
 
 
-    fun fetchForEdit(id: DomainId): AlphaFetchForEditDto {
+    fun fetchForEdit(id: UUID): AlphaFetchForEditDto {
 
         return this.dao.fetchForEdit(id)
 
@@ -114,7 +114,7 @@ class AlphaRepo(private val dao: AlphaDao) {
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId) {
+    fun deleteByPrimaryKey(id: UUID) {
 
         this.dao.deleteByPrimaryKey(id)
 
@@ -128,7 +128,7 @@ class AlphaRepo(private val dao: AlphaDao) {
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): AlphaEntity? {
+    fun removeByPrimaryKey(id: UUID): AlphaEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
        
@@ -141,7 +141,7 @@ class AlphaRepo(private val dao: AlphaDao) {
     }
 
 
-    fun entityRefFor(id: DomainId): AlphaRefDto {
+    fun entityRefFor(id: UUID): AlphaRefDto {
 
         val entity = findByPrimaryKey(id)
         return AlphaRefDto(

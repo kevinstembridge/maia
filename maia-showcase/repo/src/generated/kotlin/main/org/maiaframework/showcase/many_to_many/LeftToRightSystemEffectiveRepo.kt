@@ -4,9 +4,9 @@
 package org.maiaframework.showcase.many_to_many
 
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
 import java.time.Instant
+import java.util.UUID
 
 
 @Repository
@@ -16,21 +16,21 @@ class LeftToRightSystemEffectiveRepo(private val dao: LeftToRightSystemEffective
     private val logger = getLogger<LeftToRightSystemEffectiveRepo>()
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): LeftToRightSystemEffectiveEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): LeftToRightSystemEffectiveEntity? {
 
         return dao.findByPrimaryKeyOrNull(id)
 
     }
 
 
-    fun findByPrimaryKey(id: DomainId): LeftToRightSystemEffectiveEntity {
+    fun findByPrimaryKey(id: UUID): LeftToRightSystemEffectiveEntity {
 
         return dao.findByPrimaryKey(id)
 
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -44,14 +44,14 @@ class LeftToRightSystemEffectiveRepo(private val dao: LeftToRightSystemEffective
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: LeftToRightSystemEffectiveEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: LeftToRightSystemEffectiveEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 
@@ -72,42 +72,42 @@ class LeftToRightSystemEffectiveRepo(private val dao: LeftToRightSystemEffective
     }
 
 
-    fun findByLeftSystemEffective(leftSystemEffective: DomainId): List<LeftToRightSystemEffectiveEntity> {
+    fun findByLeftSystemEffective(leftSystemEffective: UUID): List<LeftToRightSystemEffectiveEntity> {
 
         return dao.findByLeftSystemEffective(leftSystemEffective)
 
     }
 
 
-    fun findByRightSystemEffective(rightSystemEffective: DomainId): List<LeftToRightSystemEffectiveEntity> {
+    fun findByRightSystemEffective(rightSystemEffective: UUID): List<LeftToRightSystemEffectiveEntity> {
 
         return dao.findByRightSystemEffective(rightSystemEffective)
 
     }
 
 
-    fun findEffectiveByLeftSystemEffective(leftSystemEffective: DomainId): List<LeftToRightSystemEffectiveEntity> {
+    fun findEffectiveByLeftSystemEffective(leftSystemEffective: UUID): List<LeftToRightSystemEffectiveEntity> {
 
         return dao.findEffectiveByLeftSystemEffective(leftSystemEffective)
 
     }
 
 
-    fun findEffectiveByRightSystemEffective(rightSystemEffective: DomainId): List<LeftToRightSystemEffectiveEntity> {
+    fun findEffectiveByRightSystemEffective(rightSystemEffective: UUID): List<LeftToRightSystemEffectiveEntity> {
 
         return dao.findEffectiveByRightSystemEffective(rightSystemEffective)
 
     }
 
 
-    fun existsByLeftSystemEffective(leftSystemEffective: DomainId): Boolean {
+    fun existsByLeftSystemEffective(leftSystemEffective: UUID): Boolean {
 
         return dao.existsByLeftSystemEffective(leftSystemEffective)
 
     }
 
 
-    fun existsByRightSystemEffective(rightSystemEffective: DomainId): Boolean {
+    fun existsByRightSystemEffective(rightSystemEffective: UUID): Boolean {
 
         return dao.existsByRightSystemEffective(rightSystemEffective)
 
@@ -157,7 +157,7 @@ class LeftToRightSystemEffectiveRepo(private val dao: LeftToRightSystemEffective
     }
 
 
-    fun closeEffectiveRange(id: DomainId): Boolean {
+    fun closeEffectiveRange(id: UUID): Boolean {
 
         logger.debug("closeEffectiveRange {}", id)
 
@@ -166,14 +166,14 @@ class LeftToRightSystemEffectiveRepo(private val dao: LeftToRightSystemEffective
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId) {
+    fun deleteByPrimaryKey(id: UUID) {
 
         this.dao.deleteByPrimaryKey(id)
 
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): LeftToRightSystemEffectiveEntity? {
+    fun removeByPrimaryKey(id: UUID): LeftToRightSystemEffectiveEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
        

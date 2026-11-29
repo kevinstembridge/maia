@@ -4,8 +4,8 @@
 package org.maiaframework.showcase.join
 
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -15,21 +15,21 @@ class CharlieRepo(private val dao: CharlieDao) {
     private val logger = getLogger<CharlieRepo>()
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): CharlieEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): CharlieEntity? {
 
         return dao.findByPrimaryKeyOrNull(id)
 
     }
 
 
-    fun findByPrimaryKey(id: DomainId): CharlieEntity {
+    fun findByPrimaryKey(id: UUID): CharlieEntity {
 
         return dao.findByPrimaryKey(id)
 
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -43,14 +43,14 @@ class CharlieRepo(private val dao: CharlieDao) {
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: CharlieEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: CharlieEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 
@@ -64,14 +64,14 @@ class CharlieRepo(private val dao: CharlieDao) {
     }
 
 
-    fun existsByBravo(bravo: DomainId): Boolean {
+    fun existsByBravo(bravo: UUID): Boolean {
 
         return dao.existsByBravo(bravo)
 
     }
 
 
-    fun fetchForEdit(id: DomainId): CharlieFetchForEditDto {
+    fun fetchForEdit(id: UUID): CharlieFetchForEditDto {
 
         return this.dao.fetchForEdit(id)
 
@@ -121,7 +121,7 @@ class CharlieRepo(private val dao: CharlieDao) {
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId) {
+    fun deleteByPrimaryKey(id: UUID) {
 
         this.dao.deleteByPrimaryKey(id)
 
@@ -135,7 +135,7 @@ class CharlieRepo(private val dao: CharlieDao) {
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): CharlieEntity? {
+    fun removeByPrimaryKey(id: UUID): CharlieEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
        

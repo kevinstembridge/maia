@@ -8,7 +8,7 @@ import org.maiaframework.gen.spec.definition.lang.BooleanTypeFieldType
 import org.maiaframework.gen.spec.definition.lang.BooleanValueClassFieldType
 import org.maiaframework.gen.spec.definition.lang.ClassFieldName
 import org.maiaframework.gen.spec.definition.lang.DataClassFieldType
-import org.maiaframework.gen.spec.definition.lang.DomainIdFieldType
+import org.maiaframework.gen.spec.definition.lang.UuidFieldType
 import org.maiaframework.gen.spec.definition.lang.DoubleFieldType
 import org.maiaframework.gen.spec.definition.lang.EnumFieldType
 import org.maiaframework.gen.spec.definition.lang.EsDocFieldType
@@ -165,11 +165,10 @@ class EntityFiltersRenderer(private val entityDef: EntityDef) : AbstractKotlinRe
             is BooleanTypeFieldType -> "value?.value"
             is BooleanValueClassFieldType -> "value?.value"
             is DataClassFieldType -> TODO("YAGNI?")
-            is DomainIdFieldType -> "value?.value"
             is DoubleFieldType -> "value"
             is EnumFieldType -> "value?.name"
             is EsDocFieldType -> TODO("YAGNI?")
-            is ForeignKeyFieldType -> "value?.value"
+            is ForeignKeyFieldType -> if (fieldType.pkFieldType is UuidFieldType) "value?.toString()" else "value?.value"
             is FqcnFieldType -> TODO("YAGNI?")
             is JoinFetchDtoFieldType -> TODO("YAGNI?")
             is EntityRefFieldType -> TODO("YAGNI?")
@@ -195,6 +194,7 @@ class EntityFiltersRenderer(private val entityDef: EntityDef) : AbstractKotlinRe
             is StringTypeFieldType -> "value?.value"
             is StringValueClassFieldType -> "value?.value"
             is UrlFieldType -> "value"
+            is UuidFieldType -> "value?.toString()"
         }
 
     }

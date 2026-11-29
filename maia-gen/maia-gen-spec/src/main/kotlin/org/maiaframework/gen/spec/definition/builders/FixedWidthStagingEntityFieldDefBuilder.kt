@@ -20,7 +20,7 @@ import org.maiaframework.gen.spec.definition.lang.BooleanValueClassFieldType
 import org.maiaframework.gen.spec.definition.lang.ClassFieldDef
 import org.maiaframework.gen.spec.definition.lang.ClassFieldName
 import org.maiaframework.gen.spec.definition.lang.DataClassFieldType
-import org.maiaframework.gen.spec.definition.lang.DomainIdFieldType
+import org.maiaframework.gen.spec.definition.lang.UuidFieldType
 import org.maiaframework.gen.spec.definition.lang.DoubleFieldType
 import org.maiaframework.gen.spec.definition.lang.EnumFieldType
 import org.maiaframework.gen.spec.definition.lang.EsDocFieldType
@@ -108,7 +108,6 @@ class FixedWidthStagingEntityFieldDefBuilder(
             is BooleanTypeFieldType -> doNothing()
             is BooleanValueClassFieldType -> doNothing()
             is DataClassFieldType -> doNothing()
-            is DomainIdFieldType -> doNothing()
             is DoubleFieldType -> doNothing()
             is EnumFieldType -> addMaxLengthConstraint()
             is EsDocFieldType -> doNothing()
@@ -135,6 +134,7 @@ class FixedWidthStagingEntityFieldDefBuilder(
             is StringTypeFieldType -> addMaxLengthConstraint()
             is StringValueClassFieldType -> doNothing()
             is UrlFieldType -> doNothing()
+            is UuidFieldType -> doNothing()
         }
 
         val classFieldDef = ClassFieldDef(

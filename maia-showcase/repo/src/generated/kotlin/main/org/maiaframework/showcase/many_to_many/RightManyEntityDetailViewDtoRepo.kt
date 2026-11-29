@@ -3,15 +3,15 @@
 
 package org.maiaframework.showcase.many_to_many
 
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
 class RightManyEntityDetailViewDtoRepo(private val entityRepo: RightManyRepo) {
 
 
-    fun fetch(id: DomainId): RightManyEntityDetailViewDto {
+    fun fetch(id: UUID): RightManyEntityDetailViewDto {
 
         val entity = this.entityRepo.findByPrimaryKey(id)
 

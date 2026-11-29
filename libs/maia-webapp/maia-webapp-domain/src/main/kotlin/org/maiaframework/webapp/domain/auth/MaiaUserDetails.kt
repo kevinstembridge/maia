@@ -1,6 +1,6 @@
 package org.maiaframework.webapp.domain.auth
 
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 import org.springframework.security.core.GrantedAuthority
 import org.springframework.security.core.userdetails.User
 import java.util.*
@@ -13,7 +13,7 @@ class MaiaUserDetails(
     credentialsNonExpired: Boolean,
     accountNonLocked: Boolean,
     val grantedAuthorities: SortedSet<GrantedAuthority>,
-    val userId: DomainId,
+    val userId: UUID,
     val firstName: String?,
     val lastName: String?
 ): User(

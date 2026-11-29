@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.unmodifiable
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.jdbc.EntityNotFoundException
 import org.maiaframework.jdbc.JdbcOps
@@ -14,6 +13,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
 import java.sql.PreparedStatement
 import java.sql.Types
+import java.util.UUID
 
 
 @Repository
@@ -26,10 +26,10 @@ class UnmodifiableDao(
     private val entityRowMapper = UnmodifiableEntityRowMapper()
 
 
-    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readDomainId("id") }
+    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
-    private val idRowMapper = MaiaRowMapper { rs -> rs.readDomainId("id") }
+    private val idRowMapper = MaiaRowMapper { rs -> rs.readUuid("id") }
 
 
     fun insert(entity: UnmodifiableEntity) {
@@ -111,7 +111,7 @@ class UnmodifiableDao(
 
 
     @Throws(EntityNotFoundException::class)
-    fun findByPrimaryKey(id: DomainId): UnmodifiableEntity {
+    fun findByPrimaryKey(id: UUID): UnmodifiableEntity {
 
         return findByPrimaryKeyOrNull(id)
             ?: throw EntityNotFoundException(
@@ -127,7 +127,7 @@ class UnmodifiableDao(
     }
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): UnmodifiableEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): UnmodifiableEntity? {
 
         return jdbcOps.queryForList(
             "select * from maia.unmodifiable where id = :id",
@@ -140,7 +140,7 @@ class UnmodifiableDao(
     }
 
 
-    fun findAllByPrimaryKeys(ids: List<DomainId>): List<UnmodifiableEntity> {
+    fun findAllByPrimaryKeys(ids: List<UUID>): List<UnmodifiableEntity> {
 
         if (ids.isEmpty()) {
             return emptyList()
@@ -149,7 +149,7 @@ class UnmodifiableDao(
         return jdbcOps.queryForList(
             "select * from maia.unmodifiable where id in (:ids)",
             SqlParams().apply {
-                addValue("ids", ids.map { it.value }, Types.OTHER)
+                addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
         )
@@ -157,7 +157,7 @@ class UnmodifiableDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from maia.unmodifiable where id = :id",
@@ -211,7 +211,7 @@ class UnmodifiableDao(
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: UnmodifiableEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: UnmodifiableEntityFilter): Sequence<UUID> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
         val sqlParams = SqlParams()
@@ -221,18 +221,18 @@ class UnmodifiableDao(
         return this.jdbcOps.queryForSequence(
             "select id from maia.unmodifiable where $whereClause",
             sqlParams,
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
             "select id from maia.unmodifiable;",
             SqlParams(),
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
@@ -309,7 +309,7 @@ class UnmodifiableDao(
     }
 
 
-    fun upsertBySomeUniqueInt(upsertEntity: UnmodifiableEntity): DomainId {
+    fun upsertBySomeUniqueInt(upsertEntity: UnmodifiableEntity): UUID {
 
         return jdbcOps.execute(
             """

@@ -1,6 +1,6 @@
 package org.maiaframework.storage
 
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 import org.maiaframework.domain.types.ContentType
 import org.maiaframework.domain.types.FileName
 import java.io.InputStream
@@ -18,7 +18,7 @@ interface FileStorage {
     ): FileStorageEntryEntity
 
 
-    fun fetch(storageEntryId: DomainId): Pair<FileStorageEntryEntity, InputStream>
+    fun fetch(storageEntryId: UUID): Pair<FileStorageEntryEntity, InputStream>
 
 
 }

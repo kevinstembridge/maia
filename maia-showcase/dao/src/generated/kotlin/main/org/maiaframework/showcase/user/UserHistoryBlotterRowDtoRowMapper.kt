@@ -19,11 +19,11 @@ class UserHistoryBlotterRowDtoRowMapper : MaiaRowMapper<UserHistoryBlotterRowDto
 
         val authorities = rsa.readListOfStrings("authorities") { Authority(it) }
         val changeType = rsa.readEnum("changeType", ChangeType::class.java)
-        val createdBy = rsa.readDomainIdOrNull("createdBy")
+        val createdBy = rsa.readUuidOrNull("createdBy")
         val displayName = rsa.readString("displayName")
         val encryptedPassword = rsa.readString("encryptedPassword")
         val firstName = rsa.readStringOrNull("firstName") { FirstName(it) }
-        val lastModifiedBy = rsa.readDomainIdOrNull("lastModifiedBy")
+        val lastModifiedBy = rsa.readUuidOrNull("lastModifiedBy")
         val lastModifiedTimestamp = rsa.readInstant("lastModifiedTimestamp")
         val lastName = rsa.readString("lastName") { LastName(it) }
         val lifecycleState = rsa.readEnum("lifecycleState", LifecycleState::class.java)

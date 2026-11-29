@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.party.contact
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.domain.contact.EmailAddress
 import org.maiaframework.domain.contact.EmailAddressPurpose
@@ -17,6 +16,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
 import java.sql.Types
 import java.time.Instant
+import java.util.UUID
 
 
 @Repository
@@ -29,7 +29,7 @@ class PartyEmailAddressDao(
     private val entityRowMapper = PartyEmailAddressEntityRowMapper()
 
 
-    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readDomainId("id") }
+    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
     fun insert(entity: PartyEmailAddressEntity) {
@@ -161,7 +161,7 @@ class PartyEmailAddressDao(
 
 
     @Throws(EntityNotFoundException::class)
-    fun findByPrimaryKey(id: DomainId): PartyEmailAddressEntity {
+    fun findByPrimaryKey(id: UUID): PartyEmailAddressEntity {
 
         return findByPrimaryKeyOrNull(id)
             ?: throw EntityNotFoundException(
@@ -177,7 +177,7 @@ class PartyEmailAddressDao(
     }
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): PartyEmailAddressEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): PartyEmailAddressEntity? {
 
         return jdbcOps.queryForList(
             "select *, lower(effective_range) as effective_from, upper(effective_range) as effective_to from maia.party_email_address where id = :id",
@@ -190,7 +190,7 @@ class PartyEmailAddressDao(
     }
 
 
-    fun findAllByPrimaryKeys(ids: List<DomainId>): List<PartyEmailAddressEntity> {
+    fun findAllByPrimaryKeys(ids: List<UUID>): List<PartyEmailAddressEntity> {
 
         if (ids.isEmpty()) {
             return emptyList()
@@ -199,7 +199,7 @@ class PartyEmailAddressDao(
         return jdbcOps.queryForList(
             "select *, lower(effective_range) as effective_from, upper(effective_range) as effective_to from maia.party_email_address where id in (:ids)",
             SqlParams().apply {
-                addValue("ids", ids.map { it.value }, Types.OTHER)
+                addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
         )
@@ -207,7 +207,7 @@ class PartyEmailAddressDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from maia.party_email_address where id = :id",
@@ -220,7 +220,7 @@ class PartyEmailAddressDao(
        
     }
 
-    fun findByParty(party: DomainId): List<PartyEmailAddressEntity> {
+    fun findByParty(party: UUID): List<PartyEmailAddressEntity> {
 
         return jdbcOps.queryForList(
             """
@@ -252,7 +252,7 @@ class PartyEmailAddressDao(
     }
 
 
-    fun findEffectiveByParty(party: DomainId): List<PartyEmailAddressEntity> {
+    fun findEffectiveByParty(party: UUID): List<PartyEmailAddressEntity> {
 
         return jdbcOps.queryForList(
             """
@@ -324,7 +324,7 @@ class PartyEmailAddressDao(
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: PartyEmailAddressEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: PartyEmailAddressEntityFilter): Sequence<UUID> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
         val sqlParams = SqlParams()
@@ -334,18 +334,18 @@ class PartyEmailAddressDao(
         return this.jdbcOps.queryForSequence(
             "select id from maia.party_email_address where $whereClause",
             sqlParams,
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
             "select id from maia.party_email_address;",
             SqlParams(),
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
@@ -420,7 +420,7 @@ class PartyEmailAddressDao(
     }
 
 
-    fun existsByParty(party: DomainId): Boolean {
+    fun existsByParty(party: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             """
@@ -456,7 +456,7 @@ class PartyEmailAddressDao(
     }
 
 
-    fun existsByCreatedBy(createdBy: DomainId): Boolean {
+    fun existsByCreatedBy(createdBy: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             """
@@ -474,7 +474,7 @@ class PartyEmailAddressDao(
     }
 
 
-    fun existsByLastModifiedBy(lastModifiedBy: DomainId): Boolean {
+    fun existsByLastModifiedBy(lastModifiedBy: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             """
@@ -557,9 +557,9 @@ class PartyEmailAddressDao(
         when (field.classFieldName) {
             "emailAddress" -> sqlParams.addValue("emailAddress", (field.value as EmailAddress).value)
             "isPrimaryContact" -> sqlParams.addValue("isPrimaryContact", field.value as Boolean)
-            "lastModifiedBy" -> sqlParams.addValue("lastModifiedBy", field.value as DomainId)
+            "lastModifiedBy" -> sqlParams.addValue("lastModifiedBy", field.value as UUID)
             "lastModifiedTimestamp" -> sqlParams.addValue("lastModifiedTimestamp", field.value as Instant)
-            "party" -> sqlParams.addValue("party", field.value as DomainId)
+            "party" -> sqlParams.addValue("party", field.value as UUID)
             "purposes" -> sqlParams.addListOfStrings("purposes", field.value as List<EmailAddressPurpose>) { it.name }
         }
 
@@ -630,7 +630,7 @@ class PartyEmailAddressDao(
     }
 
 
-    fun closeEffectiveRange(id: DomainId): Boolean {
+    fun closeEffectiveRange(id: UUID): Boolean {
 
         val updatedCount = this.jdbcOps.update(
             """

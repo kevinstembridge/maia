@@ -10,17 +10,17 @@ import com.fasterxml.jackson.annotation.JsonProperty
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
 import org.hibernate.validator.constraints.Length
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 class DeltaCreateRequestDto
 @JsonCreator constructor(
     @param:JsonProperty("alpha", access = JsonProperty.Access.READ_WRITE) 
-    val alpha: DomainId?,
+    val alpha: UUID?,
     @field:NotNull
     @param:JsonProperty("charlie", access = JsonProperty.Access.READ_WRITE) 
-    private val charlie_raw: DomainId?,
+    private val charlie_raw: UUID?,
     @field:NotBlank
     @field:Length(max = 100)
     @param:JsonProperty("someString", access = JsonProperty.Access.READ_WRITE) 
@@ -29,7 +29,7 @@ class DeltaCreateRequestDto
 
 
     @get:JsonIgnore
-    val charlie: DomainId by lazy { charlie_raw!! }
+    val charlie: UUID by lazy { charlie_raw!! }
 
 
     @get:JsonIgnore

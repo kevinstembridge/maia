@@ -3,19 +3,20 @@
 
 package org.maiaframework.showcase.org
 
-import org.maiaframework.domain.DomainId
+import org.maiaframework.domain.UUIDFactory
 import org.maiaframework.domain.auth.Authority
 import org.maiaframework.showcase.user.UserGroupEntity
 import java.time.Instant
+import java.util.UUID
 
 
 class OrgUserGroupEntity(
     authorities: List<Authority>,
     createdTimestamp: Instant,
     description: String,
-    id: DomainId,
+    id: UUID,
     name: String,
-    val org: DomainId,
+    val org: UUID,
     systemManaged: Boolean,
     version: Long
 ) : UserGroupEntity(
@@ -48,8 +49,8 @@ class OrgUserGroupEntity(
     companion object {
 
 
-        fun newId(): DomainId {
-            return DomainId.newId()
+        fun newId(): UUID {
+            return UUIDFactory.newId()
         }
 
 
@@ -58,7 +59,7 @@ class OrgUserGroupEntity(
             authorities: List<Authority>,
             description: String,
             name: String,
-            org: DomainId,
+            org: UUID,
             systemManaged: Boolean
         ): OrgUserGroupEntity {
 

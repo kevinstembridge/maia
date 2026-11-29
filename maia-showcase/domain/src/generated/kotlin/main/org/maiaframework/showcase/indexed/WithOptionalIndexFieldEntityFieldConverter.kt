@@ -3,11 +3,11 @@
 
 package org.maiaframework.showcase.indexed
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityFieldConverter
 import org.maiaframework.showcase.types.SomeStringType
 import org.springframework.stereotype.Component
 import java.time.Instant
+import java.util.UUID
 
 
 @Component
@@ -21,7 +21,7 @@ class WithOptionalIndexFieldEntityFieldConverter : EntityFieldConverter {
             "created_timestamp" -> // createdTimestamp
                 return inputValue
             "id" -> // id
-                return (inputValue as DomainId).value
+                return (inputValue as UUID).toString()
             "some_optional_string1" -> // someOptionalString1
                 return (inputValue as SomeStringType).value
             "some_optional_string2" -> // someOptionalString2

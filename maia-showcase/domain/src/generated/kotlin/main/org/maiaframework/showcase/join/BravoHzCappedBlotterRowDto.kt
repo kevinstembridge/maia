@@ -3,12 +3,12 @@
 
 package org.maiaframework.showcase.join
 
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 
 
 data class BravoHzCappedBlotterRowDto(
     val dtoStringFromBravo: String,
-    val id: DomainId
+    val id: UUID
 ) {
 
 

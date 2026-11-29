@@ -39,12 +39,12 @@ class SearchableDtoEsIndexServiceRendererTest {
 
         val source = render(1, dir)
 
-        assertThat(source).contains("override fun refreshByIds(ids: Collection<DomainId>) {")
+        assertThat(source).contains("override fun refreshByIds(ids: Collection<UUID>) {")
         assertThat(source).contains("val docs = this.esDocRepo.findByIds(ids)")
-        assertThat(source).contains("val found = docs.map { it.id.value }.toSet()")
+        assertThat(source).contains("val found = docs.map { it.id.toString() }.toSet()")
         assertThat(source).contains("if (docs.isNotEmpty()) {")
         assertThat(source).contains("this.esIndexOps.bulkUpsert(docs.map { buildEsDocHolder(it) })")
-        assertThat(source).contains("val missing = ids.map { it.value }.filter { it !in found }")
+        assertThat(source).contains("val missing = ids.map { it.toString() }.filter { it !in found }")
         assertThat(source).contains("if (missing.isNotEmpty()) {")
         assertThat(source).contains("this.esIndexOps.deleteByIds(missing, this.indexResolvedName)")
         assertThat(source).contains("never write through JDBC")
@@ -78,8 +78,8 @@ class SearchableDtoEsIndexServiceRendererTest {
 
         val source = render(1, dir)
 
-        assertThat(source).contains("override fun deleteById(id: DomainId) {")
-        assertThat(source).contains("this.esIndexOps.deleteById(id.value, this.indexResolvedName)")
+        assertThat(source).contains("override fun deleteById(id: UUID) {")
+        assertThat(source).contains("this.esIndexOps.deleteById(id.toString(), this.indexResolvedName)")
 
     }
 
@@ -95,7 +95,7 @@ class SearchableDtoEsIndexServiceRendererTest {
         assertThat(source).contains("childEsV1IndexService.bulkUpsert.chunkSize")
         assertThat(source).contains("removeDeletedRecordsFromIndex(currentIds, jm)")
         assertThat(source).contains("this.esIndexOps.removeDeletedRecordsFromIndex(currentIds, this.indexResolvedName, chunkSize, jm)")
-        assertThat(source).contains("EsDocHolder(esDoc.id.value, esDoc, this.indexResolvedName)")
+        assertThat(source).contains("EsDocHolder(esDoc.id.toString(), esDoc, this.indexResolvedName)")
         assertThat(source).doesNotContain(".toList()")
         assertThat(source).doesNotContain("suspend fun")
 

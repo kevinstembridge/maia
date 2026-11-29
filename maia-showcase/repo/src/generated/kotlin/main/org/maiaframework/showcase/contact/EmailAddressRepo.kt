@@ -4,9 +4,9 @@
 package org.maiaframework.showcase.contact
 
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.contact.EmailAddress
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -65,7 +65,7 @@ class EmailAddressRepo(private val dao: EmailAddressDao) {
     }
 
 
-    fun existsByCreatedBy(createdBy: DomainId): Boolean {
+    fun existsByCreatedBy(createdBy: UUID): Boolean {
 
         return dao.existsByCreatedBy(createdBy)
 

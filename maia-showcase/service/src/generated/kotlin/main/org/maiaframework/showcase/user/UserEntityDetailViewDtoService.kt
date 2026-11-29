@@ -3,15 +3,15 @@
 
 package org.maiaframework.showcase.user
 
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Service
+import java.util.UUID
 
 
 @Service
 class UserEntityDetailViewDtoService(private val repo: UserEntityDetailViewDtoRepo) {
 
 
-    fun fetch(id: DomainId): UserEntityDetailViewDto? {
+    fun fetch(id: UUID): UserEntityDetailViewDto? {
 
         return repo.fetch(id)
 

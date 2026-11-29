@@ -4,7 +4,6 @@
 package org.maiaframework.showcase.many_to_many
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient
-import org.maiaframework.domain.DomainId
 import org.maiaframework.elasticsearch.EsDocHolder
 import org.maiaframework.elasticsearch.index.EsIndexOps
 import org.maiaframework.elasticsearch.index.IndexNameFactory
@@ -13,6 +12,7 @@ import org.maiaframework.props.Props
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
 import tools.jackson.databind.json.JsonMapper
+import java.util.UUID
 
 
 @Component
@@ -32,7 +32,7 @@ class RightManyTypeaheadV1IndexService(
     private val indexResolvedName = indexNameFactory.indexNameFrom(RightManyTypeaheadEsIndexMeta_v0001.indexBaseNameAndVersion)
 
 
-    fun refreshById(id: DomainId) {
+    fun refreshById(id: UUID) {
 
         logger.debug("BEGIN: Refreshing typeahead index ${this.indexResolvedName} for id $id")
 
@@ -50,11 +50,11 @@ class RightManyTypeaheadV1IndexService(
     }
 
 
-    fun deleteById(id: DomainId) {
+    fun deleteById(id: UUID) {
 
         logger.debug("BEGIN: Deleting from typeahead index ${this.indexResolvedName} for id $id")
 
-        val deleteResponse = this.esIndexOps.deleteById(id.value, this.indexResolvedName)
+        val deleteResponse = this.esIndexOps.deleteById(id.toString(), this.indexResolvedName)
 
         logger.debug("END: Deleting from typeahead index ${this.indexResolvedName} for id $id with result ${deleteResponse.result()}")
 
@@ -101,7 +101,7 @@ class RightManyTypeaheadV1IndexService(
 
     private fun buildEsDocHolder(esDoc: RightManyTypeaheadV1EsDoc): EsDocHolder<RightManyTypeaheadV1EsDoc> {
 
-        return EsDocHolder(esDoc.id.value, esDoc, this.indexResolvedName)
+        return EsDocHolder(esDoc.id.toString(), esDoc, this.indexResolvedName)
 
     }
 

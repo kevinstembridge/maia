@@ -3,10 +3,10 @@
 
 package org.maiaframework.showcase.many_to_many
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.webapp.domain.ForeignKeyReferencesExistResponseDto
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
+import java.util.UUID
 
 
 @Component
@@ -22,7 +22,7 @@ class RightManyForeignKeyReferencesService(
     private val logger = LoggerFactory.getLogger(RightManyForeignKeyReferencesService::class.java)
 
 
-    fun checkForeignKeyReferences(id: DomainId): ForeignKeyReferencesExistResponseDto {
+    fun checkForeignKeyReferences(id: UUID): ForeignKeyReferencesExistResponseDto {
 
         if (this.leftToRightSimpleRepo.existsByRightSimple(id)) {
             return ForeignKeyReferencesExistResponseDto(id, true, "LeftToRightSimple")

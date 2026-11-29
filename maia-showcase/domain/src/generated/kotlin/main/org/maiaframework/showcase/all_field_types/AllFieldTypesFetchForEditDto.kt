@@ -4,7 +4,6 @@
 package org.maiaframework.showcase.all_field_types
 
 import com.fasterxml.jackson.annotation.JsonFormat
-import org.maiaframework.domain.DomainId
 import org.maiaframework.showcase.enums.SomeEnum
 import org.maiaframework.showcase.party.PartyRefDto
 import org.maiaframework.showcase.types.SomeBooleanType
@@ -19,13 +18,14 @@ import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
 import java.time.Period
+import java.util.UUID
 
 
 data class AllFieldTypesFetchForEditDto(
     val createdBy: PartyRefDto,
     val createdByUsername: String,
     val createdTimestamp: Instant,
-    val id: DomainId,
+    val id: UUID,
     val lastModifiedBy: PartyRefDto,
     val lastModifiedByUsername: String,
     val lastModifiedTimestamp: Instant,

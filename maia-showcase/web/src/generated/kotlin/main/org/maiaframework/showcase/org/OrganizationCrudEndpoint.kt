@@ -4,7 +4,6 @@
 package org.maiaframework.showcase.org
 
 import jakarta.validation.Valid
-import org.maiaframework.domain.DomainId
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.web.bind.annotation.GetMapping
@@ -14,6 +13,7 @@ import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
+import java.util.UUID
 
 
 @RestController
@@ -35,7 +35,7 @@ class OrganizationCrudEndpoint(val crudService: OrganizationCrudService) {
 
 
     @GetMapping("/api/organization/fetch-for-edit/{id}", produces = [MediaType.APPLICATION_JSON_VALUE])
-    fun fetchForEdit(@PathVariable id: DomainId): OrganizationFetchForEditDto {
+    fun fetchForEdit(@PathVariable id: UUID): OrganizationFetchForEditDto {
 
         return this.crudService.fetchForEdit(id)
 

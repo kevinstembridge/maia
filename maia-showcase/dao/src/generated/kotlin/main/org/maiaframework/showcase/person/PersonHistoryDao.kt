@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.person
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.jdbc.EntityNotFoundException
 import org.maiaframework.jdbc.JdbcOps
@@ -12,6 +11,7 @@ import org.maiaframework.showcase.user.UserHistoryEntity
 import org.maiaframework.showcase.user.UserHistoryEntityMeta
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -259,7 +259,7 @@ class PersonHistoryDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId, version: Long): Boolean {
+    fun existsByPrimaryKey(id: UUID, version: Long): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from maia.v_party_history where id = :id and version = :version",

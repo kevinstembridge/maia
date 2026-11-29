@@ -4,8 +4,8 @@
 package org.maiaframework.showcase.join
 
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -15,21 +15,21 @@ class CharlieAgGridRepo(private val dao: CharlieAgGridDao) {
     private val logger = getLogger<CharlieAgGridRepo>()
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): CharlieAgGridEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): CharlieAgGridEntity? {
 
         return dao.findByPrimaryKeyOrNull(id)
 
     }
 
 
-    fun findByPrimaryKey(id: DomainId): CharlieAgGridEntity {
+    fun findByPrimaryKey(id: UUID): CharlieAgGridEntity {
 
         return dao.findByPrimaryKey(id)
 
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -43,14 +43,14 @@ class CharlieAgGridRepo(private val dao: CharlieAgGridDao) {
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: CharlieAgGridEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: CharlieAgGridEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 
@@ -64,14 +64,14 @@ class CharlieAgGridRepo(private val dao: CharlieAgGridDao) {
     }
 
 
-    fun existsByBravo(bravo: DomainId): Boolean {
+    fun existsByBravo(bravo: UUID): Boolean {
 
         return dao.existsByBravo(bravo)
 
     }
 
 
-    fun fetchForEdit(id: DomainId): CharlieAgGridFetchForEditDto {
+    fun fetchForEdit(id: UUID): CharlieAgGridFetchForEditDto {
 
         return this.dao.fetchForEdit(id)
 
@@ -121,7 +121,7 @@ class CharlieAgGridRepo(private val dao: CharlieAgGridDao) {
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId) {
+    fun deleteByPrimaryKey(id: UUID) {
 
         this.dao.deleteByPrimaryKey(id)
 
@@ -135,7 +135,7 @@ class CharlieAgGridRepo(private val dao: CharlieAgGridDao) {
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): CharlieAgGridEntity? {
+    fun removeByPrimaryKey(id: UUID): CharlieAgGridEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
        

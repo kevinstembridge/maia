@@ -1,6 +1,6 @@
 package org.maiaframework.gen.renderers
 
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 import org.maiaframework.gen.spec.definition.CrudApiDef
 import org.maiaframework.gen.spec.definition.EntityCrudApiDef
 import org.maiaframework.gen.spec.definition.EntityDef
@@ -88,7 +88,7 @@ class CrudEndpointRenderer(
         } else {
 
             if (entityDef.hasSurrogatePrimaryKey) {
-                appendLine("        val id = entity.id.value")
+                appendLine("        val id = entity.id.toString()")
                 blankLine()
             } else {
 
@@ -211,11 +211,11 @@ class CrudEndpointRenderer(
 
             addImportFor(Fqcns.SPRING_PATH_VARIABLE)
 
-            addImportFor<DomainId>()
+            addImportFor<UUID>()
 
             appendLine("    @DeleteMapping(\"${apiDef.endpointUrl}{id}\")")
             appendPreAuthorize(apiDef.crudApiDef)
-            appendLine("    fun deleteById(@PathVariable(\"id\") id: DomainId) {")
+            appendLine("    fun deleteById(@PathVariable(\"id\") id: UUID) {")
             blankLine()
             appendLine("        this.crudService.delete(id)")
             blankLine()

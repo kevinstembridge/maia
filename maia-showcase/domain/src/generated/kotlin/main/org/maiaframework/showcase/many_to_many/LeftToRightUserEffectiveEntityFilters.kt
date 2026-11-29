@@ -4,13 +4,13 @@
 package org.maiaframework.showcase.many_to_many
 
 import org.maiaframework.common.BlankStringException
-import org.maiaframework.domain.DomainId
 import org.maiaframework.jdbc.SqlParams
 import org.maiaframework.jdbc.sql.conditions.AndOr
 import org.maiaframework.jdbc.sql.conditions.SqlConditionOperator
 import java.sql.Timestamp
 import java.sql.Types
 import java.time.Instant
+import java.util.UUID
 import java.util.concurrent.atomic.AtomicInteger
 
 
@@ -84,26 +84,26 @@ class LeftToRightUserEffectiveEntityFilters {
         }
 
 
-    val id: FieldFilter<DomainId> 
+    val id: FieldFilter<UUID> 
         get() {
 
-            return FieldFilter("id", Types.OTHER, this.sqlParamCounter) { value -> value?.value }
+            return FieldFilter("id", Types.OTHER, this.sqlParamCounter) { value -> value?.toString() }
 
         }
 
 
-    val leftUserEffective: FieldFilter<DomainId> 
+    val leftUserEffective: FieldFilter<UUID> 
         get() {
 
-            return FieldFilter("left_user_effective_id", Types.OTHER, this.sqlParamCounter) { value -> value?.value }
+            return FieldFilter("left_user_effective_id", Types.OTHER, this.sqlParamCounter) { value -> value?.toString() }
 
         }
 
 
-    val rightUserEffective: FieldFilter<DomainId> 
+    val rightUserEffective: FieldFilter<UUID> 
         get() {
 
-            return FieldFilter("right_user_effective_id", Types.OTHER, this.sqlParamCounter) { value -> value?.value }
+            return FieldFilter("right_user_effective_id", Types.OTHER, this.sqlParamCounter) { value -> value?.toString() }
 
         }
 

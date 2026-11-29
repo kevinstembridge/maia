@@ -3,13 +3,14 @@
 
 package org.maiaframework.showcase.join
 
-import org.maiaframework.domain.DomainId
+import org.maiaframework.domain.UUIDFactory
 import org.maiaframework.problem.MaiaProblems
 import org.maiaframework.webapp.domain.auth.CurrentUserHolder
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import java.time.Instant
+import java.util.UUID
 
 
 @Component
@@ -38,10 +39,10 @@ class CharlieCrudService(
 
     private fun buildEntity(createDto: CharlieCreateRequestDto): CharlieEntity {
 
-        val bravo: DomainId = createDto.bravo
+        val bravo: UUID = createDto.bravo
         val someInt: Int = createDto.someInt
         val someString: String = createDto.someString
-        val id = DomainId.newId()
+        val id = UUIDFactory.newId()
         val createdTimestamp = Instant.now()
 
         return CharlieEntity(
@@ -66,7 +67,7 @@ class CharlieCrudService(
 
 
     @Transactional(readOnly = true)
-    fun fetchForEdit(id: DomainId): CharlieFetchForEditDto {
+    fun fetchForEdit(id: UUID): CharlieFetchForEditDto {
 
         return this.entityRepo.fetchForEdit(id)
 
@@ -124,7 +125,7 @@ class CharlieCrudService(
 
 
     @Transactional
-    fun delete(id: DomainId) {
+    fun delete(id: UUID) {
 
         if (this.deltaRepo.existsByCharlie(id)) {
             throw this.maiaProblems.foreignKeyRecordsExist("Delta")

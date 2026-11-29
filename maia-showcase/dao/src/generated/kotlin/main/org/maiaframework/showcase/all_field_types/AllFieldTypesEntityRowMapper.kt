@@ -21,11 +21,11 @@ class AllFieldTypesEntityRowMapper : MaiaRowMapper<AllFieldTypesEntity> {
 
     override fun mapRow(rsa: ResultSetAdapter): AllFieldTypesEntity {
 
-        val createdBy = rsa.readDomainId("created_by_id")
+        val createdBy = rsa.readUuid("created_by_id")
         val createdByUsername = rsa.readString("created_by_name")
         val createdTimestamp = rsa.readInstant("created_timestamp")
-        val id = rsa.readDomainId("id")
-        val lastModifiedBy = rsa.readDomainId("last_modified_by_id")
+        val id = rsa.readUuid("id")
+        val lastModifiedBy = rsa.readUuid("last_modified_by_id")
         val lastModifiedByUsername = rsa.readString("last_modified_by_name")
         val lastModifiedTimestamp = rsa.readInstant("last_modified_timestamp")
         val someBigDecimal = rsa.readBigDecimal("some_big_decimal")

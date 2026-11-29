@@ -6,8 +6,8 @@ package org.maiaframework.showcase.cached_big_decimal
 import com.hazelcast.core.HazelcastInstance
 import com.hazelcast.map.IMap
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -20,10 +20,10 @@ class CachedBigDecimalRepo(
     private val logger = getLogger<CachedBigDecimalRepo>()
 
 
-    private val cache: IMap<DomainId, CachedBigDecimalEntity> = this.hazelcastInstance.getMap("cached_big_decimal_entity")
+    private val cache: IMap<UUID, CachedBigDecimalEntity> = this.hazelcastInstance.getMap("cached_big_decimal_entity")
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): CachedBigDecimalEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): CachedBigDecimalEntity? {
 
         return cache[id]
             ?: dao.findByPrimaryKeyOrNull(id).also { entity ->
@@ -33,7 +33,7 @@ class CachedBigDecimalRepo(
     }
 
 
-    fun findByPrimaryKey(id: DomainId): CachedBigDecimalEntity {
+    fun findByPrimaryKey(id: UUID): CachedBigDecimalEntity {
 
         return cache[id]
             ?: dao.findByPrimaryKey(id).also {
@@ -43,7 +43,7 @@ class CachedBigDecimalRepo(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -57,14 +57,14 @@ class CachedBigDecimalRepo(
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: CachedBigDecimalEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: CachedBigDecimalEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 
@@ -94,7 +94,7 @@ class CachedBigDecimalRepo(
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId) {
+    fun deleteByPrimaryKey(id: UUID) {
 
         this.dao.deleteByPrimaryKey(id)
         this.cache.evict(id)
@@ -109,7 +109,7 @@ class CachedBigDecimalRepo(
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): CachedBigDecimalEntity? {
+    fun removeByPrimaryKey(id: UUID): CachedBigDecimalEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
        

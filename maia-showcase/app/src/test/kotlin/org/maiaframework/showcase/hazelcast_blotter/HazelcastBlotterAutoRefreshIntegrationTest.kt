@@ -9,7 +9,7 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 import org.maiaframework.showcase.AbstractBlackBoxTest
 import org.maiaframework.showcase.join.AlphaCreateRequestDto
 import org.maiaframework.showcase.join.AlphaCrudService
@@ -151,7 +151,7 @@ class HazelcastBlotterAutoRefreshIntegrationTest : AbstractBlackBoxTest() {
 
         alphaCrudService.updateSomeString(AlphaUpdate_someStringRequestDto(id_raw = alpha.id, someString_raw = "after-rename"))
 
-        val row = fetchAll("/api/bravo-alpha-hz-blotter/find-all").single { it["id"].asString() == bravo.id.value }
+        val row = fetchAll("/api/bravo-alpha-hz-blotter/find-all").single { it["id"].asString() == bravo.id.toString() }
         assertThat(row["alpha"]["displayName"].asString()).isEqualTo("after-rename")
         assertThat(row["dtoStringFromAlpha"].asString()).isEqualTo("after-rename")
 
@@ -183,8 +183,8 @@ class HazelcastBlotterAutoRefreshIntegrationTest : AbstractBlackBoxTest() {
 
         bravoCrudService.updateAlpha(BravoUpdate_alphaRequestDto(id_raw = bravo.id, alpha_raw = second.id))
 
-        val row = fetchAll("/api/bravo-alpha-hz-blotter/find-all").single { it["id"].asString() == bravo.id.value }
-        assertThat(row["alpha"]["id"].asString()).isEqualTo(second.id.value)
+        val row = fetchAll("/api/bravo-alpha-hz-blotter/find-all").single { it["id"].asString() == bravo.id.toString() }
+        assertThat(row["alpha"]["id"].asString()).isEqualTo(second.id.toString())
         assertThat(row["alpha"]["displayName"].asString()).isEqualTo("second")
         assertThat(row["dtoStringFromAlpha"].asString()).isEqualTo("second")
 
@@ -220,16 +220,16 @@ class HazelcastBlotterAutoRefreshIntegrationTest : AbstractBlackBoxTest() {
         bravoCrudService.updateSomeString(BravoUpdate_someStringRequestDto(id_raw = bravo.id, someString_raw = "still-unpopulated"))
 
         // nothing built the map: the refreshes left it alone and only the first fetch fills it
-        assertThat(hazelcastInstance.getMap<DomainId, BravoHzDto>("bravo_hz_lazy_blotter").size).isZero()
+        assertThat(hazelcastInstance.getMap<UUID, BravoHzDto>("bravo_hz_lazy_blotter").size).isZero()
 
         assertThat(bravoHzLazyRepo.findAll().map { it.dtoStringFromBravo }).containsExactly("still-unpopulated")
 
     }
 
 
-    private fun deltaRow(id: DomainId): JsonNode {
+    private fun deltaRow(id: UUID): JsonNode {
 
-        return fetchAll("/api/delta-hz-blotter/find-all").single { it["id"].asString() == id.value }
+        return fetchAll("/api/delta-hz-blotter/find-all").single { it["id"].asString() == id.toString() }
 
     }
 

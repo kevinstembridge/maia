@@ -3,12 +3,12 @@
 
 package org.maiaframework.showcase.filter_sample
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityFieldConverter
 import org.springframework.stereotype.Component
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
+import java.util.UUID
 
 
 @Component
@@ -38,7 +38,7 @@ class AgGridFilterSampleEntityFieldConverter : EntityFieldConverter {
             "flag_required" -> // flagRequired
                 return inputValue
             "id" -> // id
-                return (inputValue as DomainId).value
+                return (inputValue as UUID).toString()
             "instant_nullable" -> // instantNullable
                 return inputValue
             "instant_required" -> // instantRequired

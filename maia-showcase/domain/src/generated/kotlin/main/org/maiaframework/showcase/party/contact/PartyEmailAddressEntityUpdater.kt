@@ -3,16 +3,16 @@
 
 package org.maiaframework.showcase.party.contact
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.contact.EmailAddress
 import org.maiaframework.domain.contact.EmailAddressPurpose
 import org.maiaframework.domain.persist.FieldUpdate
 import java.time.Instant
+import java.util.UUID
 
 
 data class PartyEmailAddressEntityUpdater(
     val fields: List<FieldUpdate>,
-    val id: DomainId,
+    val id: UUID,
     val version: Long
 ) {
 
@@ -23,7 +23,7 @@ data class PartyEmailAddressEntityUpdater(
 
 
     class Builder(
-        val id: DomainId,
+        val id: UUID,
         val version: Long
     ) {
 
@@ -77,7 +77,7 @@ data class PartyEmailAddressEntityUpdater(
         }
 
 
-        fun party(party: DomainId) {
+        fun party(party: UUID) {
 
             this.fields.add(FieldUpdate("party", "party_id", party))
 
@@ -91,7 +91,7 @@ data class PartyEmailAddressEntityUpdater(
         }
 
 
-        fun lastModifiedBy(lastModifiedBy: DomainId) {
+        fun lastModifiedBy(lastModifiedBy: UUID) {
 
             this.fields.add(FieldUpdate("lastModifiedBy", "last_modified_by_id", lastModifiedBy))
 
@@ -105,7 +105,7 @@ data class PartyEmailAddressEntityUpdater(
 
 
         fun forPrimaryKey(
-            id: DomainId,
+            id: UUID,
             version: Long,
             init: Builder.() -> Unit
         ): PartyEmailAddressEntityUpdater {

@@ -4,10 +4,10 @@
 package org.maiaframework.showcase.org
 
 import la.org.OrgRoleKey
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityFieldConverter
 import org.springframework.stereotype.Component
 import java.time.Instant
+import java.util.UUID
 
 
 @Component
@@ -19,7 +19,7 @@ class OrgRoleEntityFieldConverter : EntityFieldConverter {
         when (tableColumnName) {
 
             "created_by_id" -> // createdBy
-                return (inputValue as DomainId).value
+                return (inputValue as UUID).toString()
             "created_timestamp" -> // createdTimestamp
                 return inputValue
             "description" -> // description
@@ -27,11 +27,11 @@ class OrgRoleEntityFieldConverter : EntityFieldConverter {
             "display_name" -> // displayName
                 return inputValue
             "id" -> // id
-                return (inputValue as DomainId).value
+                return (inputValue as UUID).toString()
             "key" -> // key
                 return (inputValue as OrgRoleKey).value
             "last_modified_by_id" -> // lastModifiedBy
-                return (inputValue as DomainId).value
+                return (inputValue as UUID).toString()
             "last_modified_timestamp" -> // lastModifiedTimestamp
                 return inputValue
             "version" -> // version

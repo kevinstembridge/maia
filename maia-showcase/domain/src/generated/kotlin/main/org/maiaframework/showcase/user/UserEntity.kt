@@ -3,24 +3,25 @@
 
 package org.maiaframework.showcase.user
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.LifecycleState
+import org.maiaframework.domain.UUIDFactory
 import org.maiaframework.domain.auth.Authority
 import org.maiaframework.domain.party.FirstName
 import org.maiaframework.domain.party.LastName
 import org.maiaframework.showcase.person.PersonEntity
 import java.time.Instant
+import java.util.UUID
 
 
 class UserEntity(
     val authorities: List<Authority>,
-    createdBy: DomainId?,
+    createdBy: UUID?,
     createdTimestamp: Instant,
     displayName: String,
     val encryptedPassword: String,
     firstName: FirstName?,
-    id: DomainId,
-    lastModifiedBy: DomainId?,
+    id: UUID,
+    lastModifiedBy: UUID?,
     lastModifiedTimestamp: Instant,
     lastName: LastName,
     lifecycleState: LifecycleState,
@@ -62,15 +63,15 @@ class UserEntity(
     companion object {
 
 
-        fun newId(): DomainId {
-            return DomainId.newId()
+        fun newId(): UUID {
+            return UUIDFactory.newId()
         }
 
 
         @JvmStatic
         fun newInstance(
             authorities: List<Authority>,
-            createdBy: DomainId?,
+            createdBy: UUID?,
             displayName: String,
             encryptedPassword: String,
             firstName: FirstName?,

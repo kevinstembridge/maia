@@ -54,7 +54,7 @@ class SearchableDtoEsTestSpec : AbstractSpec(AppKey("Test")) {
     /** A hand-written (manual) EsDoc: must never get derived control/service/repo classes. */
     val manualEsDoc = esDoc("com.example", "Manual", indexDescription = "manual") {
         autoRefresh(false)
-        field("id", FieldTypes.domainId) { isIdField() }
+        field("id", FieldTypes.uuid) { isIdField() }
     }
 
 
@@ -234,7 +234,7 @@ class EsRefreshListenerTestSpec(autoRefresh: Boolean = true) : AbstractSpec(AppK
     }
 
 
-    /** The join entity has a CrudListener but a non-DomainId primary key: no reverse join, but its root foreign key is a DomainId. */
+    /** The join entity has a CrudListener but a non-UUID primary key: no reverse join, but its root foreign key is a UUID. */
     val leftCodedDto = searchableDto(baseName = "LeftCodedEs", entityDef = left) {
         elasticsearchEnabled()
         manyToManyJoin(leftRightCoded)

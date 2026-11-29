@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.many_to_many
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.domain.persist.FieldUpdate
 import org.maiaframework.jdbc.EntityNotFoundException
@@ -14,6 +13,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
 import java.sql.Types
 import java.time.Instant
+import java.util.UUID
 
 
 @Repository
@@ -26,7 +26,7 @@ class LeftToRightComplexDao(
     private val entityRowMapper = LeftToRightComplexEntityRowMapper()
 
 
-    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readDomainId("id") }
+    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
     private val fetchForEditDtoRowMapper = LeftToRightComplexFetchForEditDtoRowMapper()
@@ -137,7 +137,7 @@ class LeftToRightComplexDao(
 
 
     @Throws(EntityNotFoundException::class)
-    fun findByPrimaryKey(id: DomainId): LeftToRightComplexEntity {
+    fun findByPrimaryKey(id: UUID): LeftToRightComplexEntity {
 
         return findByPrimaryKeyOrNull(id)
             ?: throw EntityNotFoundException(
@@ -153,7 +153,7 @@ class LeftToRightComplexDao(
     }
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): LeftToRightComplexEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): LeftToRightComplexEntity? {
 
         return jdbcOps.queryForList(
             "select *, lower(effective_range) as effective_from, upper(effective_range) as effective_to from maia.left_to_right_complex where id = :id",
@@ -166,7 +166,7 @@ class LeftToRightComplexDao(
     }
 
 
-    fun findAllByPrimaryKeys(ids: List<DomainId>): List<LeftToRightComplexEntity> {
+    fun findAllByPrimaryKeys(ids: List<UUID>): List<LeftToRightComplexEntity> {
 
         if (ids.isEmpty()) {
             return emptyList()
@@ -175,7 +175,7 @@ class LeftToRightComplexDao(
         return jdbcOps.queryForList(
             "select *, lower(effective_range) as effective_from, upper(effective_range) as effective_to from maia.left_to_right_complex where id in (:ids)",
             SqlParams().apply {
-                addValue("ids", ids.map { it.value }, Types.OTHER)
+                addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
         )
@@ -183,7 +183,7 @@ class LeftToRightComplexDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from maia.left_to_right_complex where id = :id",
@@ -196,7 +196,7 @@ class LeftToRightComplexDao(
        
     }
 
-    fun findByLeft(left: DomainId): List<LeftToRightComplexEntity> {
+    fun findByLeft(left: UUID): List<LeftToRightComplexEntity> {
 
         return jdbcOps.queryForList(
             """
@@ -212,7 +212,7 @@ class LeftToRightComplexDao(
     }
 
 
-    fun findByRight(right: DomainId): List<LeftToRightComplexEntity> {
+    fun findByRight(right: UUID): List<LeftToRightComplexEntity> {
 
         return jdbcOps.queryForList(
             """
@@ -228,7 +228,7 @@ class LeftToRightComplexDao(
     }
 
 
-    fun findEffectiveByLeft(left: DomainId): List<LeftToRightComplexEntity> {
+    fun findEffectiveByLeft(left: UUID): List<LeftToRightComplexEntity> {
 
         return jdbcOps.queryForList(
             """
@@ -249,7 +249,7 @@ class LeftToRightComplexDao(
     }
 
 
-    fun findEffectiveByRight(right: DomainId): List<LeftToRightComplexEntity> {
+    fun findEffectiveByRight(right: UUID): List<LeftToRightComplexEntity> {
 
         return jdbcOps.queryForList(
             """
@@ -300,7 +300,7 @@ class LeftToRightComplexDao(
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: LeftToRightComplexEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: LeftToRightComplexEntityFilter): Sequence<UUID> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
         val sqlParams = SqlParams()
@@ -310,18 +310,18 @@ class LeftToRightComplexDao(
         return this.jdbcOps.queryForSequence(
             "select id from maia.left_to_right_complex where $whereClause",
             sqlParams,
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
             "select id from maia.left_to_right_complex;",
             SqlParams(),
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
@@ -396,7 +396,7 @@ class LeftToRightComplexDao(
     }
 
 
-    fun existsByLeft(left: DomainId): Boolean {
+    fun existsByLeft(left: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             """
@@ -414,7 +414,7 @@ class LeftToRightComplexDao(
     }
 
 
-    fun existsByRight(right: DomainId): Boolean {
+    fun existsByRight(right: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             """
@@ -432,7 +432,7 @@ class LeftToRightComplexDao(
     }
 
 
-    fun fetchForEdit(id: DomainId): LeftToRightComplexFetchForEditDto {
+    fun fetchForEdit(id: UUID): LeftToRightComplexFetchForEditDto {
 
         return this.jdbcOps.queryForList(
             """
@@ -523,8 +523,8 @@ class LeftToRightComplexDao(
 
         when (field.classFieldName) {
             "lastModifiedTimestamp" -> sqlParams.addValue("lastModifiedTimestamp", field.value as Instant)
-            "left" -> sqlParams.addValue("left", field.value as DomainId)
-            "right" -> sqlParams.addValue("right", field.value as DomainId)
+            "left" -> sqlParams.addValue("left", field.value as UUID)
+            "right" -> sqlParams.addValue("right", field.value as UUID)
             "someIntOnComplex" -> sqlParams.addValue("someIntOnComplex", field.value as Int)
         }
 
@@ -579,7 +579,7 @@ class LeftToRightComplexDao(
     }
 
 
-    fun closeEffectiveRange(id: DomainId): Boolean {
+    fun closeEffectiveRange(id: UUID): Boolean {
 
         val updatedCount = this.jdbcOps.update(
             """
@@ -597,7 +597,7 @@ class LeftToRightComplexDao(
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId): Boolean {
+    fun deleteByPrimaryKey(id: UUID): Boolean {
 
         val existingEntity = findByPrimaryKeyOrNull(id) ?: return false
 
@@ -613,7 +613,7 @@ class LeftToRightComplexDao(
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): LeftToRightComplexEntity? {
+    fun removeByPrimaryKey(id: UUID): LeftToRightComplexEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
 

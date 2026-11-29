@@ -10,7 +10,7 @@ import org.maiaframework.gen.spec.definition.lang.BooleanValueClassFieldType
 import org.maiaframework.gen.spec.definition.lang.ClassFieldDef
 import org.maiaframework.gen.spec.definition.lang.ClassFieldName
 import org.maiaframework.gen.spec.definition.lang.DataClassFieldType
-import org.maiaframework.gen.spec.definition.lang.DomainIdFieldType
+import org.maiaframework.gen.spec.definition.lang.UuidFieldType
 import org.maiaframework.gen.spec.definition.lang.DoubleFieldType
 import org.maiaframework.gen.spec.definition.lang.EnumFieldType
 import org.maiaframework.gen.spec.definition.lang.EsDocFieldType
@@ -82,7 +82,7 @@ class EntityRowMapperRenderer(
             }
 
             blankLine()
-            appendLine("            else -> throw RuntimeException(\"A record exists with id \" + rsa.readDomainId(\"id\") + \" but it has an unknown type discriminator: \" + typeDiscriminator)")
+            appendLine("            else -> throw RuntimeException(\"A record exists with id \" + rsa.readUuid(\"id\") + \" but it has an unknown type discriminator: \" + typeDiscriminator)")
             blankLine()
             appendLine("        }")
             blankLine()
@@ -167,7 +167,6 @@ class EntityRowMapperRenderer(
             is BooleanTypeFieldType -> renderForValueWrapper(fieldType, indentStr, classFieldName, rsaGetterFunctionName, resultSetColumnName)
             is BooleanValueClassFieldType -> renderForValueWrapper(fieldType, indentStr, classFieldName, rsaGetterFunctionName, resultSetColumnName)
             is DataClassFieldType -> renderForJsonField(entityFieldDef, indentStr, classFieldName, resultSetColumnName)
-            is DomainIdFieldType -> renderForPlainField(indentStr, classFieldName, rsaGetterFunctionName, resultSetColumnName)
             is DoubleFieldType -> renderForPlainField(indentStr, classFieldName, rsaGetterFunctionName, resultSetColumnName)
             is EnumFieldType -> renderForEnum(entityFieldDef, indentStr, classFieldName, rsaGetterFunctionName, resultSetColumnName)
             is EsDocFieldType -> renderForPlainField(indentStr, classFieldName, rsaGetterFunctionName, resultSetColumnName)
@@ -194,6 +193,7 @@ class EntityRowMapperRenderer(
             is StringTypeFieldType -> renderForValueWrapper(fieldType, indentStr, classFieldName, rsaGetterFunctionName, resultSetColumnName)
             is StringValueClassFieldType -> renderForValueWrapper(fieldType, indentStr, classFieldName, rsaGetterFunctionName, resultSetColumnName)
             is UrlFieldType -> renderForPlainField(indentStr, classFieldName, rsaGetterFunctionName, resultSetColumnName)
+            is UuidFieldType -> renderForPlainField(indentStr, classFieldName, rsaGetterFunctionName, resultSetColumnName)
         }
 
     }
@@ -208,15 +208,14 @@ class EntityRowMapperRenderer(
     ) {
 
         when (val pkType = fieldType.pkFieldType) {
-            is DomainIdFieldType -> renderForPlainField(
+            is StringTypeFieldType -> renderForValueWrapper(
+                pkType,
                 indentStr,
                 classFieldName,
                 rsaGetterFunctionName,
                 resultSetColumnName
             )
-
-            is StringTypeFieldType -> renderForValueWrapper(
-                pkType,
+            is UuidFieldType -> renderForPlainField(
                 indentStr,
                 classFieldName,
                 rsaGetterFunctionName,
@@ -288,7 +287,6 @@ class EntityRowMapperRenderer(
             is BooleanTypeFieldType -> TODO("YAGNI?")
             is BooleanValueClassFieldType -> TODO("YAGNI?")
             is DataClassFieldType -> renderForJsonField(entityFieldDef, indentStr, classFieldName, resultSetColumnName)
-            is DomainIdFieldType -> TODO("YAGNI?")
             is DoubleFieldType -> TODO("YAGNI?")
             is EnumFieldType -> appendLine("${indentStr}val $classFieldName = rsa.readListOfStrings(\"${resultSetColumnName}\") { ${listElementFieldType.fqcn.uqcn}.valueOf(it) }")
             is EsDocFieldType -> TODO("YAGNI?")
@@ -315,6 +313,7 @@ class EntityRowMapperRenderer(
             is StringTypeFieldType -> appendLine("${indentStr}val $classFieldName = rsa.readListOfStrings(\"${resultSetColumnName}\") { ${listElementFieldType.fqcn.uqcn}(it) }")
             is StringValueClassFieldType -> appendLine("${indentStr}val $classFieldName = rsa.readListOfStrings(\"${resultSetColumnName}\") { ${listElementFieldType.fqcn.uqcn}(it) }")
             is UrlFieldType -> TODO("YAGNI?")
+            is UuidFieldType -> TODO("YAGNI?")
         }
 
     }

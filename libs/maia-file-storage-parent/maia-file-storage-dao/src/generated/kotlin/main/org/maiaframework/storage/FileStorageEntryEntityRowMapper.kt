@@ -20,7 +20,7 @@ class FileStorageEntryEntityRowMapper : MaiaRowMapper<FileStorageEntryEntity> {
         val description = rsa.readStringOrNull("description")
         val fileName = rsa.readString("file_name") { FileName(it) }
         val fileTimestamp = rsa.readInstant("file_timestamp")
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val lengthInBytes = rsa.readLong("length_in_bytes")
         val md5 = rsa.readString("md5") { Md5Checksum(it) }
 

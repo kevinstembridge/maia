@@ -3,10 +3,10 @@
 
 package org.maiaframework.showcase.many_to_many
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityFieldConverter
 import org.springframework.stereotype.Component
 import java.time.Instant
+import java.util.UUID
 
 
 @Component
@@ -24,13 +24,13 @@ class LeftToRightComplexEntityFieldConverter : EntityFieldConverter {
             "effective_to" -> // effectiveTo
                 return inputValue
             "id" -> // id
-                return (inputValue as DomainId).value
+                return (inputValue as UUID).toString()
             "last_modified_timestamp" -> // lastModifiedTimestamp
                 return inputValue
             "left_id" -> // left
-                return (inputValue as DomainId).value
+                return (inputValue as UUID).toString()
             "right_id" -> // right
-                return (inputValue as DomainId).value
+                return (inputValue as UUID).toString()
             "some_int_on_complex" -> // someIntOnComplex
                 return inputValue
              else -> throw RuntimeException("Unknown tableColumnName [$tableColumnName]")

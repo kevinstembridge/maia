@@ -3,12 +3,12 @@
 
 package org.maiaframework.showcase.user
 
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 
 
 data class UserRefDto(
     val displayName: String,
-    val id: DomainId
+    val id: UUID
 ) {
 
 

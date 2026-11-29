@@ -16,9 +16,9 @@ class OrgUserGroupEntityRowMapper : MaiaRowMapper<OrgUserGroupEntity> {
         val authorities = rsa.readListOfStrings("authorities") { Authority(it) }
         val createdTimestamp = rsa.readInstant("created_timestamp")
         val description = rsa.readString("description")
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val name = rsa.readString("name")
-        val org = rsa.readDomainId("org_id")
+        val org = rsa.readUuid("org_id")
         val systemManaged = rsa.readBoolean("system_managed")
         val version = rsa.readLong("version")
 

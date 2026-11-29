@@ -12,10 +12,10 @@ class DeltaEntityRowMapper : MaiaRowMapper<DeltaEntity> {
 
     override fun mapRow(rsa: ResultSetAdapter): DeltaEntity {
 
-        val alpha = rsa.readDomainIdOrNull("alpha_id")
-        val charlie = rsa.readDomainId("charlie_id")
+        val alpha = rsa.readUuidOrNull("alpha_id")
+        val charlie = rsa.readUuid("charlie_id")
         val createdTimestamp = rsa.readInstant("created_timestamp")
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val someString = rsa.readString("some_string")
 
         return DeltaEntity(

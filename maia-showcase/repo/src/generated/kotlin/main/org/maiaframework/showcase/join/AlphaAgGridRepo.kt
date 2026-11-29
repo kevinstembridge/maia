@@ -4,8 +4,8 @@
 package org.maiaframework.showcase.join
 
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -15,21 +15,21 @@ class AlphaAgGridRepo(private val dao: AlphaAgGridDao) {
     private val logger = getLogger<AlphaAgGridRepo>()
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): AlphaAgGridEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): AlphaAgGridEntity? {
 
         return dao.findByPrimaryKeyOrNull(id)
 
     }
 
 
-    fun findByPrimaryKey(id: DomainId): AlphaAgGridEntity {
+    fun findByPrimaryKey(id: UUID): AlphaAgGridEntity {
 
         return dao.findByPrimaryKey(id)
 
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -43,14 +43,14 @@ class AlphaAgGridRepo(private val dao: AlphaAgGridDao) {
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: AlphaAgGridEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: AlphaAgGridEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 
@@ -80,7 +80,7 @@ class AlphaAgGridRepo(private val dao: AlphaAgGridDao) {
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId) {
+    fun deleteByPrimaryKey(id: UUID) {
 
         this.dao.deleteByPrimaryKey(id)
 
@@ -94,7 +94,7 @@ class AlphaAgGridRepo(private val dao: AlphaAgGridDao) {
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): AlphaAgGridEntity? {
+    fun removeByPrimaryKey(id: UUID): AlphaAgGridEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
        
@@ -107,7 +107,7 @@ class AlphaAgGridRepo(private val dao: AlphaAgGridDao) {
     }
 
 
-    fun entityRefFor(id: DomainId): AlphaAgGridRefDto {
+    fun entityRefFor(id: UUID): AlphaAgGridRefDto {
 
         val entity = findByPrimaryKey(id)
         return AlphaAgGridRefDto(

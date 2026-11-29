@@ -4,8 +4,8 @@
 package org.maiaframework.showcase.many_to_many
 
 import java.time.Instant
+import java.util.UUID
 import org.maiaframework.domain.ChangeType
-import org.maiaframework.domain.DomainId
 
 
 data class LeftManyTimelineBlotterRowDto(
@@ -15,9 +15,9 @@ data class LeftManyTimelineBlotterRowDto(
     val version: Long?,
     val someInt: Int?,
     val someString: String?,
-    val rightSystemEffectiveId: DomainId?,
+    val rightSystemEffectiveId: UUID?,
     val rightSystemEffectiveDisplayName: String?,
-    val rightId: DomainId?,
+    val rightId: UUID?,
     val rightDisplayName: String?,
 ) {
 

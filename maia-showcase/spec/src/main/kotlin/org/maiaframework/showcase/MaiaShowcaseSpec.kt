@@ -959,7 +959,7 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
         "ForeignKeyChild",
         recordVersionHistory = false
     ) {
-        field("parentId", FieldTypes.domainId)
+        field("parentId", FieldTypes.uuid)
         field("someString", FieldTypes.string) {
             lengthConstraint(max = 100)
         }

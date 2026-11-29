@@ -4,8 +4,8 @@
 package org.maiaframework.showcase.many_to_many
 
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -15,21 +15,21 @@ class RightManyRepo(private val dao: RightManyDao) {
     private val logger = getLogger<RightManyRepo>()
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): RightManyEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): RightManyEntity? {
 
         return dao.findByPrimaryKeyOrNull(id)
 
     }
 
 
-    fun findByPrimaryKey(id: DomainId): RightManyEntity {
+    fun findByPrimaryKey(id: UUID): RightManyEntity {
 
         return dao.findByPrimaryKey(id)
 
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -43,14 +43,14 @@ class RightManyRepo(private val dao: RightManyDao) {
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: RightManyEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: RightManyEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 
@@ -64,7 +64,7 @@ class RightManyRepo(private val dao: RightManyDao) {
     }
 
 
-    fun fetchForEdit(id: DomainId): RightManyFetchForEditDto {
+    fun fetchForEdit(id: UUID): RightManyFetchForEditDto {
 
         return this.dao.fetchForEdit(id)
 
@@ -114,7 +114,7 @@ class RightManyRepo(private val dao: RightManyDao) {
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId) {
+    fun deleteByPrimaryKey(id: UUID) {
 
         this.dao.deleteByPrimaryKey(id)
 
@@ -128,7 +128,7 @@ class RightManyRepo(private val dao: RightManyDao) {
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): RightManyEntity? {
+    fun removeByPrimaryKey(id: UUID): RightManyEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
        
@@ -141,7 +141,7 @@ class RightManyRepo(private val dao: RightManyDao) {
     }
 
 
-    fun entityRefFor(id: DomainId): RightManyRefDto {
+    fun entityRefFor(id: UUID): RightManyRefDto {
 
         val entity = findByPrimaryKey(id)
         return RightManyRefDto(

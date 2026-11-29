@@ -10,8 +10,8 @@ import com.fasterxml.jackson.annotation.JsonProperty
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
 import org.hibernate.validator.constraints.Length
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.party.LastName
+import java.util.UUID
 
 
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -19,7 +19,7 @@ class UserUpdate_lastNameRequestDto
 @JsonCreator constructor(
     @field:NotNull
     @param:JsonProperty("id", access = JsonProperty.Access.READ_WRITE) 
-    private val id_raw: DomainId?,
+    private val id_raw: UUID?,
     @field:NotBlank
     @field:Length(max = 100)
     @param:JsonProperty("lastName", access = JsonProperty.Access.READ_WRITE) 
@@ -31,7 +31,7 @@ class UserUpdate_lastNameRequestDto
 
 
     @get:JsonIgnore
-    val id: DomainId by lazy { id_raw!! }
+    val id: UUID by lazy { id_raw!! }
 
 
     @get:JsonIgnore

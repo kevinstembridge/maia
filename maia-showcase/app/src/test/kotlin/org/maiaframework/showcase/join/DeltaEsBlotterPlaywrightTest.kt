@@ -1,5 +1,6 @@
 package org.maiaframework.showcase.join
 
+import org.maiaframework.domain.UUIDFactory
 import co.elastic.clients.elasticsearch.ElasticsearchClient
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -131,7 +132,7 @@ class DeltaEsBlotterPlaywrightTest : AbstractPlaywrightTest() {
         `navigate to the`(deltaEsBlotterPage)
 
         val cellText = deltaEsBlotterPage.cellTextForRowContaining("delta-for-uuid-column", "charlie")
-        assertEquals(charlie.id.value.takeLast(12), cellText)
+        assertEquals(charlie.id.toString().takeLast(12), cellText)
 
     }
 
@@ -144,7 +145,7 @@ class DeltaEsBlotterPlaywrightTest : AbstractPlaywrightTest() {
         val bravo = BravoEntityTestBuilder(alphaId = alpha.id).build()
         bravoDao.insert(bravo)
         insertedBravos.add(bravo)
-        val charlie = CharlieEntity(bravo.id, java.time.Instant.now(), org.maiaframework.domain.DomainId.newId(), 1, "charlie")
+        val charlie = CharlieEntity(bravo.id, java.time.Instant.now(), org.maiaframework.domain.UUIDFactory.newId(), 1, "charlie")
         charlieDao.insert(charlie)
         insertedCharlies.add(charlie)
         return charlie

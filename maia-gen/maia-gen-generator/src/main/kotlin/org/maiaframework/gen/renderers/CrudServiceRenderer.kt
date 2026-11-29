@@ -17,7 +17,7 @@ import org.maiaframework.gen.spec.definition.lang.BooleanTypeFieldType
 import org.maiaframework.gen.spec.definition.lang.BooleanValueClassFieldType
 import org.maiaframework.gen.spec.definition.lang.ClassFieldDef
 import org.maiaframework.gen.spec.definition.lang.DataClassFieldType
-import org.maiaframework.gen.spec.definition.lang.DomainIdFieldType
+import org.maiaframework.gen.spec.definition.lang.UuidFieldType
 import org.maiaframework.gen.spec.definition.lang.DoubleFieldType
 import org.maiaframework.gen.spec.definition.lang.EnumFieldType
 import org.maiaframework.gen.spec.definition.lang.EsDocFieldType
@@ -358,8 +358,9 @@ class CrudServiceRenderer(
         }
 
         if (entityDef.hasSurrogatePrimaryKey) {
-            addImportFor(Fqcns.MAIA_DOMAIN_ID)
-            appendLine("        val id = DomainId.newId()")
+            addImportFor(Fqcns.JAVA_UTIL_UUID)
+            addImportFor(Fqcns.MAIA_UUID_FACTORY)
+            appendLine("        val id = UUIDFactory.newId()")
         }
 
         appendLine("        val createdTimestamp = Instant.now()")
@@ -405,7 +406,6 @@ class CrudServiceRenderer(
             is BooleanTypeFieldType -> TODO("YAGNI?")
             is BooleanValueClassFieldType -> TODO("YAGNI?")
             is DataClassFieldType -> TODO("YAGNI?")
-            is DomainIdFieldType -> TODO("YAGNI?")
             is DoubleFieldType -> TODO("YAGNI?")
             is EnumFieldType -> TODO("YAGNI?")
             is EsDocFieldType -> TODO("YAGNI?")
@@ -432,6 +432,7 @@ class CrudServiceRenderer(
             is StringTypeFieldType -> "\"DERIVED\""
             is StringValueClassFieldType -> TODO("YAGNI?")
             is UrlFieldType -> TODO("YAGNI?")
+            is UuidFieldType -> TODO("YAGNI?")
         }
 
     }
@@ -621,7 +622,7 @@ class CrudServiceRenderer(
 
                 val joinDtoDef = apiDef.timestampedJoinRequestDtosByAssociation[manyToManyEntityDef]!!
                 addImportFor(joinDtoDef.fqcn)
-                addImportFor(Fqcns.MAIA_DOMAIN_ID)
+                addImportFor(Fqcns.JAVA_UTIL_UUID)
                 addImportFor(manyToManyEntityDef.entityDef.entityFqcn)
                 if (isSystemManaged) addImportFor<Instant>()
 
@@ -655,7 +656,7 @@ class CrudServiceRenderer(
                             |
                             |
                             |    private fun `reconcile $joinNamePrefix joins`(
-                            |        id: DomainId,
+                            |        id: UUID,
                             |        submitted: List<${joinDtoDef.uqcn}>
                             |    ) {
                             |
@@ -672,7 +673,7 @@ class CrudServiceRenderer(
                             |
                             |
                             |    private fun `reconcile $joinNamePrefix joins`(
-                            |        id: DomainId,
+                            |        id: UUID,
                             |        submitted: List<${joinDtoDef.uqcn}>
                             |    ) {
                             |
@@ -688,7 +689,7 @@ class CrudServiceRenderer(
                         |
                         |
                         |    private fun `$closeRemovedMethodName`(
-                        |        id: DomainId,
+                        |        id: UUID,
                         |        submitted: List<${joinDtoDef.uqcn}>
                         |    ) {
                         |
@@ -708,7 +709,7 @@ class CrudServiceRenderer(
                             |
                             |
                             |    private fun `$closeModifiedMethodName`(
-                            |        id: DomainId,
+                            |        id: UUID,
                             |        submitted: List<${joinDtoDef.uqcn}>
                             |    ): List<${joinDtoDef.uqcn}> {
                             |
@@ -729,7 +730,7 @@ class CrudServiceRenderer(
                             |
                             |
                             |    private fun `$insertMethodName`(
-                            |        id: DomainId,
+                            |        id: UUID,
                             |        submitted: List<${joinDtoDef.uqcn}>,
                             |        modifiedDtos: List<${joinDtoDef.uqcn}>
                             |    ) {
@@ -742,7 +743,7 @@ class CrudServiceRenderer(
                             |
                             |
                             |    private fun `$insertMethodName`(
-                            |        id: DomainId,
+                            |        id: UUID,
                             |        submitted: List<${joinDtoDef.uqcn}>
                             |    ) {
                             |
@@ -768,7 +769,7 @@ class CrudServiceRenderer(
                         |
                         |
                         |    private fun `reconcile $joinNamePrefix joins`(
-                        |        id: DomainId,
+                        |        id: UUID,
                         |        submitted: List<${joinDtoDef.uqcn}>
                         |    ) {
                         |
@@ -822,7 +823,7 @@ class CrudServiceRenderer(
 
             } else if (manyToManyEntityDef.entityDef.effectiveRangeDef?.dateType != EffectiveRangeDateType.TIMESTAMP) {
 
-                addImportFor(Fqcns.MAIA_DOMAIN_ID)
+                addImportFor(Fqcns.JAVA_UTIL_UUID)
                 addImportFor(manyToManyEntityDef.entityDef.entityFqcn)
 
                 val otherSidePkFieldType = otherSide.entityDef.primaryKeyFields.first().classFieldDef.fieldType
@@ -838,7 +839,7 @@ class CrudServiceRenderer(
                     |
                     |
                     |    private fun `reconcile $joinNamePrefix joins`(
-                    |        id: DomainId,
+                    |        id: UUID,
                     |        submittedIds: List<${otherSidePkFieldType.unqualifiedToString}>
                     |    ) {
                     |

@@ -10,7 +10,7 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.maiaframework.common.BlotterTooLargeException
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 import org.maiaframework.hazelcast.population.PopulationLockLostException
 import org.maiaframework.showcase.AbstractBlackBoxTest
 import org.maiaframework.showcase.hazelcast.HazelcastConfig
@@ -308,7 +308,7 @@ class HazelcastClusterPopulationIntegrationTest : AbstractBlackBoxTest() {
         val population = executor.submit { repo1.populate() }
         held.awaitStreaming()
 
-        jdbcOps.update("delete from ${BravoEntityMeta.SCHEMA_AND_TABLE_NAME} where id = '${bravos[0].id.value}'")
+        jdbcOps.update("delete from ${BravoEntityMeta.SCHEMA_AND_TABLE_NAME} where id = '${bravos[0].id.toString()}'")
         repo2.deleteById(bravos[0].id)
 
         held.release()
@@ -353,7 +353,7 @@ class HazelcastClusterPopulationIntegrationTest : AbstractBlackBoxTest() {
         Mockito.doAnswer { invocation ->
             replaying.countDown()
             check(proceed.await(30, TimeUnit.SECONDS)) { "replay was never released" }
-            dtoRepo.findByIds(invocation.getArgument<Collection<DomainId>>(0))
+            dtoRepo.findByIds(invocation.getArgument<Collection<UUID>>(0))
         }.`when`(replaySpy).findByIds(Mockito.anyCollection())
 
         val population = executor.submit { repo2.populate() }
@@ -491,7 +491,7 @@ class HazelcastClusterPopulationIntegrationTest : AbstractBlackBoxTest() {
         )
 
         assertThatThrownBy { capped2.populate() }.isInstanceOf(BlotterTooLargeException::class.java)
-        assertThat(node1.getMap<DomainId, Any>("bravo_hz_capped_blotter").size).isZero()
+        assertThat(node1.getMap<UUID, Any>("bravo_hz_capped_blotter").size).isZero()
 
         // node 1 does not serve a partial or stale set: it tries to populate itself and fails the same way
         assertThatThrownBy { springCappedRepo.findAll() }.isInstanceOf(BlotterTooLargeException::class.java)
@@ -636,9 +636,9 @@ class HazelcastClusterPopulationIntegrationTest : AbstractBlackBoxTest() {
     }
 
 
-    private fun setSomeStringWithoutNotification(id: DomainId, value: String) {
+    private fun setSomeStringWithoutNotification(id: UUID, value: String) {
 
-        jdbcOps.update("update ${BravoEntityMeta.SCHEMA_AND_TABLE_NAME} set some_string = '$value' where id = '${id.value}'")
+        jdbcOps.update("update ${BravoEntityMeta.SCHEMA_AND_TABLE_NAME} set some_string = '$value' where id = '${id.toString()}'")
 
     }
 

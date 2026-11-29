@@ -36,12 +36,12 @@ class SearchableDtoEsDocRepoRenderer(
 
     private fun `render function findByIds`() {
 
-        addImportFor(Fqcns.MAIA_DOMAIN_ID)
+        addImportFor(Fqcns.JAVA_UTIL_UUID)
 
         append("""
             |
             |
-            |    fun findByIds(ids: Collection<DomainId>): List<${this.esDocDef.uqcn}> {
+            |    fun findByIds(ids: Collection<UUID>): List<${this.esDocDef.uqcn}> {
             |
             |        return this.dtoRepo.findByIds(ids).map { buildEsDoc(it) }
             |

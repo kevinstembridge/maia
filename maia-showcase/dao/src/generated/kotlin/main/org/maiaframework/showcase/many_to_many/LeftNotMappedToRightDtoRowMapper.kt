@@ -13,7 +13,7 @@ class LeftNotMappedToRightDtoRowMapper : MaiaRowMapper<LeftNotMappedToRightDto> 
     override fun mapRow(rsa: ResultSetAdapter): LeftNotMappedToRightDto {
 
         val createdTimestamp = rsa.readInstant("createdTimestamp")
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val someIntFromLeft = rsa.readInt("someIntFromLeft")
         val someStringFromLeft = rsa.readString("someStringFromLeft")
 

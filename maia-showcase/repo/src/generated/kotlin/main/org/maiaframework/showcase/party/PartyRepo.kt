@@ -4,8 +4,8 @@
 package org.maiaframework.showcase.party
 
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -15,21 +15,21 @@ class PartyRepo(private val dao: PartyDao) {
     private val logger = getLogger<PartyRepo>()
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): PartyEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): PartyEntity? {
 
         return dao.findByPrimaryKeyOrNull(id)
 
     }
 
 
-    fun findByPrimaryKey(id: DomainId): PartyEntity {
+    fun findByPrimaryKey(id: UUID): PartyEntity {
 
         return dao.findByPrimaryKey(id)
 
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -43,14 +43,14 @@ class PartyRepo(private val dao: PartyDao) {
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: PartyEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: PartyEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 
@@ -107,7 +107,7 @@ class PartyRepo(private val dao: PartyDao) {
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId) {
+    fun deleteByPrimaryKey(id: UUID) {
 
         this.dao.deleteByPrimaryKey(id)
 
@@ -121,7 +121,7 @@ class PartyRepo(private val dao: PartyDao) {
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): PartyEntity? {
+    fun removeByPrimaryKey(id: UUID): PartyEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
        
@@ -134,7 +134,7 @@ class PartyRepo(private val dao: PartyDao) {
     }
 
 
-    fun entityRefFor(id: DomainId): PartyRefDto {
+    fun entityRefFor(id: UUID): PartyRefDto {
 
         val entity = findByPrimaryKey(id)
         return PartyRefDto(

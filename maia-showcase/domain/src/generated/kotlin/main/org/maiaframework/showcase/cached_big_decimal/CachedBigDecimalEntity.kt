@@ -3,14 +3,15 @@
 
 package org.maiaframework.showcase.cached_big_decimal
 
-import org.maiaframework.domain.DomainId
+import org.maiaframework.domain.UUIDFactory
 import java.math.BigDecimal
 import java.time.Instant
+import java.util.UUID
 
 
 class CachedBigDecimalEntity(
     val createdTimestamp: Instant,
-    val id: DomainId,
+    val id: UUID,
     val someBigDecimal: BigDecimal,
     val someBigDecimalNullable: BigDecimal?,
     val someBigDecimalScaled: BigDecimal
@@ -33,8 +34,8 @@ class CachedBigDecimalEntity(
     companion object {
 
 
-        fun newId(): DomainId {
-            return DomainId.newId()
+        fun newId(): UUID {
+            return UUIDFactory.newId()
         }
 
 

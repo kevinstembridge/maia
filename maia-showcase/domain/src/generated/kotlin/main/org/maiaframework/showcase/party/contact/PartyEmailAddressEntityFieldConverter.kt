@@ -3,12 +3,12 @@
 
 package org.maiaframework.showcase.party.contact
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityFieldConverter
 import org.maiaframework.domain.contact.EmailAddress
 import org.maiaframework.domain.contact.EmailAddressPurpose
 import org.springframework.stereotype.Component
 import java.time.Instant
+import java.util.UUID
 
 
 @Component
@@ -20,7 +20,7 @@ class PartyEmailAddressEntityFieldConverter : EntityFieldConverter {
         when (tableColumnName) {
 
             "created_by_id" -> // createdBy
-                return (inputValue as DomainId).value
+                return (inputValue as UUID).toString()
             "created_timestamp" -> // createdTimestamp
                 return inputValue
             "effective_from" -> // effectiveFrom
@@ -30,15 +30,15 @@ class PartyEmailAddressEntityFieldConverter : EntityFieldConverter {
             "email_address" -> // emailAddress
                 return (inputValue as EmailAddress).value
             "id" -> // id
-                return (inputValue as DomainId).value
+                return (inputValue as UUID).toString()
             "is_primary_contact" -> // isPrimaryContact
                 return inputValue
             "last_modified_by_id" -> // lastModifiedBy
-                return (inputValue as DomainId).value
+                return (inputValue as UUID).toString()
             "last_modified_timestamp" -> // lastModifiedTimestamp
                 return inputValue
             "party_id" -> // party
-                return (inputValue as DomainId).value
+                return (inputValue as UUID).toString()
             "purposes" -> // purposes
                 {
                     if (inputValue is List<*>) {

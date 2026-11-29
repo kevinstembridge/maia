@@ -1,7 +1,7 @@
 package org.maiaframework.gen.renderers
 
 import org.maiaframework.gen.spec.definition.TimelineBlotterDef
-import org.maiaframework.gen.spec.definition.lang.DomainIdFieldType
+import org.maiaframework.gen.spec.definition.lang.UuidFieldType
 import org.maiaframework.gen.spec.definition.lang.EnumFieldType
 import org.maiaframework.gen.spec.definition.lang.InstantFieldType
 import org.maiaframework.gen.spec.definition.lang.IntFieldType
@@ -29,7 +29,7 @@ class TimelineBlotterRowDtoDomainRenderer(
         val imports = mutableSetOf(
             "java.time.Instant",
             "org.maiaframework.domain.ChangeType",
-            "org.maiaframework.domain.DomainId"
+            "java.util.UUID"
         )
 
         def.entityHistoryColumns.forEach { col ->
@@ -65,7 +65,7 @@ class TimelineBlotterRowDtoDomainRenderer(
         }
 
         def.joinDefs.forEach { joinDef ->
-            appendLine("    val ${joinDef.rightFkDtoFieldName}: DomainId?,")
+            appendLine("    val ${joinDef.rightFkDtoFieldName}: UUID?,")
             appendLine("    val ${joinDef.displayFieldDtoFieldName}: String?,")
         }
 
@@ -91,8 +91,8 @@ class TimelineBlotterRowDtoDomainRenderer(
             is StringFieldType -> "String"
             is StringTypeFieldType -> fieldType.uqcn.value
             is StringValueClassFieldType -> fieldType.uqcn.value
-            is DomainIdFieldType -> "DomainId"
             is EnumFieldType -> fieldType.fqcn.uqcn.value
+            is UuidFieldType -> "UUID"
             else -> "String"
         }
     }

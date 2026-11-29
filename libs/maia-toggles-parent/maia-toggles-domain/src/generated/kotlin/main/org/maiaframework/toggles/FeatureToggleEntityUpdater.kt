@@ -3,7 +3,6 @@
 
 package org.maiaframework.toggles
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.persist.FieldUpdate
 import org.maiaframework.toggles.activation.ActivationStrategyDescriptor
 import org.maiaframework.toggles.fields.ContactPerson
@@ -12,11 +11,12 @@ import org.maiaframework.toggles.fields.InfoLink
 import org.maiaframework.toggles.fields.TicketKey
 import java.time.Instant
 import java.time.LocalDate
+import java.util.UUID
 
 
 data class FeatureToggleEntityUpdater(
     val fields: List<FieldUpdate>,
-    val id: DomainId,
+    val id: UUID,
     val version: Long
 ) {
 
@@ -27,7 +27,7 @@ data class FeatureToggleEntityUpdater(
 
 
     class Builder(
-        val id: DomainId,
+        val id: UUID,
         val version: Long
     ) {
 
@@ -130,7 +130,7 @@ data class FeatureToggleEntityUpdater(
 
 
         fun forPrimaryKey(
-            id: DomainId,
+            id: UUID,
             version: Long,
             init: Builder.() -> Unit
         ): FeatureToggleEntityUpdater {

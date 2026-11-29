@@ -3,14 +3,14 @@
 
 package org.maiaframework.showcase.join
 
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 
 
 data class CharlieEsBlotterRowDto(
     val alphaViaBravo: AlphaRefDto,
     val dtoStringFromBravo: String,
     val dtoStringFromCharlie: String,
-    val id: DomainId
+    val id: UUID
 ) {
 
 

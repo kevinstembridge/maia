@@ -4,8 +4,8 @@
 package org.maiaframework.showcase.org
 
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -15,21 +15,21 @@ class OrgUserGroupRepo(private val dao: OrgUserGroupDao) {
     private val logger = getLogger<OrgUserGroupRepo>()
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): OrgUserGroupEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): OrgUserGroupEntity? {
 
         return dao.findByPrimaryKeyOrNull(id)
 
     }
 
 
-    fun findByPrimaryKey(id: DomainId): OrgUserGroupEntity {
+    fun findByPrimaryKey(id: UUID): OrgUserGroupEntity {
 
         return dao.findByPrimaryKey(id)
 
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -43,14 +43,14 @@ class OrgUserGroupRepo(private val dao: OrgUserGroupDao) {
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: OrgUserGroupEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: OrgUserGroupEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 
@@ -64,7 +64,7 @@ class OrgUserGroupRepo(private val dao: OrgUserGroupDao) {
     }
 
 
-    fun existsByOrg(org: DomainId): Boolean {
+    fun existsByOrg(org: UUID): Boolean {
 
         return dao.existsByOrg(org)
 

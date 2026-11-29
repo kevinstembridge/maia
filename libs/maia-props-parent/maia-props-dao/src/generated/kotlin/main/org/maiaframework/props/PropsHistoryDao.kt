@@ -3,12 +3,12 @@
 
 package org.maiaframework.props
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.jdbc.EntityNotFoundException
 import org.maiaframework.jdbc.JdbcOps
 import org.maiaframework.jdbc.SqlParams
 import org.springframework.data.domain.Pageable
+import java.util.UUID
 
 
 class PropsHistoryDao(
@@ -182,7 +182,7 @@ class PropsHistoryDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId, version: Long): Boolean {
+    fun existsByPrimaryKey(id: UUID, version: Long): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from props.props_history where id = :id and version = :version",

@@ -4,18 +4,19 @@
 package org.maiaframework.showcase.org
 
 import la.org.OrgRoleKey
-import org.maiaframework.domain.DomainId
+import org.maiaframework.domain.UUIDFactory
 import java.time.Instant
+import java.util.UUID
 
 
 class OrgRoleEntity(
-    val createdBy: DomainId,
+    val createdBy: UUID,
     val createdTimestamp: Instant,
     val description: String,
     val displayName: String,
-    val id: DomainId,
+    val id: UUID,
     val key: OrgRoleKey,
-    val lastModifiedBy: DomainId,
+    val lastModifiedBy: UUID,
     val lastModifiedTimestamp: Instant,
     val version: Long
 ) {
@@ -41,14 +42,14 @@ class OrgRoleEntity(
     companion object {
 
 
-        fun newId(): DomainId {
-            return DomainId.newId()
+        fun newId(): UUID {
+            return UUIDFactory.newId()
         }
 
 
         @JvmStatic
         fun newInstance(
-            createdBy: DomainId,
+            createdBy: UUID,
             description: String,
             displayName: String,
             key: OrgRoleKey

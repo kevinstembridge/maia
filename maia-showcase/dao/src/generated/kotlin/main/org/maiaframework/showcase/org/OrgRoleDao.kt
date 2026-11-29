@@ -5,7 +5,6 @@ package org.maiaframework.showcase.org
 
 import la.org.OrgRoleKey
 import org.maiaframework.domain.ChangeType
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.domain.persist.FieldUpdate
 import org.maiaframework.jdbc.BulkOptimisticLockingException
@@ -21,6 +20,7 @@ import org.springframework.stereotype.Repository
 import java.sql.PreparedStatement
 import java.sql.Types
 import java.time.Instant
+import java.util.UUID
 
 
 @Repository
@@ -35,7 +35,7 @@ class OrgRoleDao(
     private val entityRowMapper = OrgRoleEntityRowMapper()
 
 
-    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readDomainId("id") }
+    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
     fun insert(entity: OrgRoleEntity) {
@@ -216,7 +216,7 @@ class OrgRoleDao(
 
 
     @Throws(EntityNotFoundException::class)
-    fun findByPrimaryKey(id: DomainId): OrgRoleEntity {
+    fun findByPrimaryKey(id: UUID): OrgRoleEntity {
 
         return findByPrimaryKeyOrNull(id)
             ?: throw EntityNotFoundException(
@@ -232,7 +232,7 @@ class OrgRoleDao(
     }
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): OrgRoleEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): OrgRoleEntity? {
 
         return jdbcOps.queryForList(
             "select * from maia.org_role where id = :id",
@@ -245,7 +245,7 @@ class OrgRoleDao(
     }
 
 
-    fun findAllByPrimaryKeys(ids: List<DomainId>): List<OrgRoleEntity> {
+    fun findAllByPrimaryKeys(ids: List<UUID>): List<OrgRoleEntity> {
 
         if (ids.isEmpty()) {
             return emptyList()
@@ -254,7 +254,7 @@ class OrgRoleDao(
         return jdbcOps.queryForList(
             "select * from maia.org_role where id in (:ids)",
             SqlParams().apply {
-                addValue("ids", ids.map { it.value }, Types.OTHER)
+                addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
         )
@@ -262,7 +262,7 @@ class OrgRoleDao(
     }
 
 
-    fun findVersionByPrimaryKey(id: DomainId): Long {
+    fun findVersionByPrimaryKey(id: UUID): Long {
 
         return jdbcOps.queryForLong(
             "select version from maia.org_role where id = :id",
@@ -274,7 +274,7 @@ class OrgRoleDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from maia.org_role where id = :id",
@@ -328,7 +328,7 @@ class OrgRoleDao(
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: OrgRoleEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: OrgRoleEntityFilter): Sequence<UUID> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
         val sqlParams = SqlParams()
@@ -338,18 +338,18 @@ class OrgRoleDao(
         return this.jdbcOps.queryForSequence(
             "select id from maia.org_role where $whereClause",
             sqlParams,
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
             "select id from maia.org_role;",
             SqlParams(),
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
@@ -426,7 +426,7 @@ class OrgRoleDao(
     }
 
 
-    fun existsByCreatedBy(createdBy: DomainId): Boolean {
+    fun existsByCreatedBy(createdBy: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             """
@@ -444,7 +444,7 @@ class OrgRoleDao(
     }
 
 
-    fun existsByLastModifiedBy(lastModifiedBy: DomainId): Boolean {
+    fun existsByLastModifiedBy(lastModifiedBy: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             """
@@ -573,7 +573,7 @@ class OrgRoleDao(
     private fun addField(field: FieldUpdate, sqlParams: SqlParams) {
 
         when (field.classFieldName) {
-            "lastModifiedBy" -> sqlParams.addValue("lastModifiedBy", field.value as DomainId)
+            "lastModifiedBy" -> sqlParams.addValue("lastModifiedBy", field.value as UUID)
             "lastModifiedTimestamp" -> sqlParams.addValue("lastModifiedTimestamp", field.value as Instant)
         }
 
@@ -584,7 +584,7 @@ class OrgRoleDao(
 
         val groups = updaters.groupBy { updater -> updater.fields.map { it.classFieldName }.toSet() }
         val failedUpdaters = mutableListOf<OrgRoleEntityUpdater>()
-        val updatedIds = mutableListOf<DomainId>()
+        val updatedIds = mutableListOf<UUID>()
 
         groups.values.forEach { group ->
 

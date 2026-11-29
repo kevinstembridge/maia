@@ -9,8 +9,8 @@ import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty
 import jakarta.validation.constraints.NotNull
-import org.maiaframework.domain.DomainId
 import java.math.BigDecimal
+import java.util.UUID
 
 
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -18,7 +18,7 @@ class AllFieldTypesUpdate_someBigDecimalNullableRequestDto
 @JsonCreator constructor(
     @field:NotNull
     @param:JsonProperty("id", access = JsonProperty.Access.READ_WRITE) 
-    private val id_raw: DomainId?,
+    private val id_raw: UUID?,
     @field:JsonFormat(shape = JsonFormat.Shape.STRING)
     @param:JsonProperty("someBigDecimalNullable", access = JsonProperty.Access.READ_WRITE) 
     val someBigDecimalNullable: BigDecimal?
@@ -26,7 +26,7 @@ class AllFieldTypesUpdate_someBigDecimalNullableRequestDto
 
 
     @get:JsonIgnore
-    val id: DomainId by lazy { id_raw!! }
+    val id: UUID by lazy { id_raw!! }
 
 
     override fun toString(): String {

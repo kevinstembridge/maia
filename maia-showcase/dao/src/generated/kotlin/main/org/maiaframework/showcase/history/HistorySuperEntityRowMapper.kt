@@ -20,7 +20,7 @@ class HistorySuperEntityRowMapper : MaiaRowMapper<HistorySuperEntity> {
 
             "SUB2" -> historySubTwoEntityFrom(rsa)
 
-            else -> throw RuntimeException("A record exists with id " + rsa.readDomainId("id") + " but it has an unknown type discriminator: " + typeDiscriminator)
+            else -> throw RuntimeException("A record exists with id " + rsa.readUuid("id") + " but it has an unknown type discriminator: " + typeDiscriminator)
 
         }
 
@@ -29,10 +29,10 @@ class HistorySuperEntityRowMapper : MaiaRowMapper<HistorySuperEntity> {
 
     private fun historySubOneEntityFrom(rsa: ResultSetAdapter): HistorySubOneEntity {
 
-        val createdBy = rsa.readDomainId("created_by_id")
+        val createdBy = rsa.readUuid("created_by_id")
         val createdTimestamp = rsa.readInstant("created_timestamp")
-        val id = rsa.readDomainId("id")
-        val lastModifiedBy = rsa.readDomainId("last_modified_by_id")
+        val id = rsa.readUuid("id")
+        val lastModifiedBy = rsa.readUuid("last_modified_by_id")
         val lastModifiedTimestamp = rsa.readInstant("last_modified_timestamp")
         val someString = rsa.readString("some_string")
         val version = rsa.readLong("version")
@@ -52,10 +52,10 @@ class HistorySuperEntityRowMapper : MaiaRowMapper<HistorySuperEntity> {
 
     private fun historySubTwoEntityFrom(rsa: ResultSetAdapter): HistorySubTwoEntity {
 
-        val createdBy = rsa.readDomainId("created_by_id")
+        val createdBy = rsa.readUuid("created_by_id")
         val createdTimestamp = rsa.readInstant("created_timestamp")
-        val id = rsa.readDomainId("id")
-        val lastModifiedBy = rsa.readDomainId("last_modified_by_id")
+        val id = rsa.readUuid("id")
+        val lastModifiedBy = rsa.readUuid("last_modified_by_id")
         val lastModifiedTimestamp = rsa.readInstant("last_modified_timestamp")
         val someInt = rsa.readInt("some_int")
         val version = rsa.readLong("version")

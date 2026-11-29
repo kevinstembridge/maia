@@ -15,9 +15,9 @@ class OrgToOrgRoleEntityRowMapper : MaiaRowMapper<OrgToOrgRoleEntity> {
         val createdTimestamp = rsa.readInstant("created_timestamp")
         val effectiveFrom = rsa.readInstantOrNull("effective_from")
         val effectiveTo = rsa.readInstantOrNull("effective_to")
-        val id = rsa.readDomainId("id")
-        val org = rsa.readDomainId("org_id")
-        val role = rsa.readDomainId("role_id")
+        val id = rsa.readUuid("id")
+        val org = rsa.readUuid("org_id")
+        val role = rsa.readUuid("role_id")
 
         return OrgToOrgRoleEntity(
                 createdTimestamp,

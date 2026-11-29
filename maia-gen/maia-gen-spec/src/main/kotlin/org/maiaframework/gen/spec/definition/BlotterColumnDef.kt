@@ -7,7 +7,7 @@ import org.maiaframework.gen.spec.definition.lang.BooleanTypeFieldType
 import org.maiaframework.gen.spec.definition.lang.BooleanValueClassFieldType
 import org.maiaframework.gen.spec.definition.lang.ClassFieldDef.Companion.aClassField
 import org.maiaframework.gen.spec.definition.lang.DataClassFieldType
-import org.maiaframework.gen.spec.definition.lang.DomainIdFieldType
+import org.maiaframework.gen.spec.definition.lang.UuidFieldType
 import org.maiaframework.gen.spec.definition.lang.DoubleFieldType
 import org.maiaframework.gen.spec.definition.lang.EnumFieldType
 import org.maiaframework.gen.spec.definition.lang.EsDocFieldType
@@ -76,7 +76,6 @@ class BlotterColumnDef(
             is BooleanTypeFieldType -> "boolean"
             is BooleanValueClassFieldType -> "boolean"
             is DataClassFieldType -> TODO("YAGNI?")
-            is DomainIdFieldType -> "id"
             is DoubleFieldType -> "number"
             is EnumFieldType -> "text"
             is EsDocFieldType -> TODO("YAGNI?")
@@ -103,6 +102,7 @@ class BlotterColumnDef(
             is StringTypeFieldType -> "text"
             is StringValueClassFieldType -> "text"
             is UrlFieldType -> "text"
+            is UuidFieldType -> "id"
         }
 
     }
@@ -115,7 +115,6 @@ class BlotterColumnDef(
             is BooleanTypeFieldType -> "equals"
             is BooleanValueClassFieldType -> "equals"
             is DataClassFieldType -> TODO("YAGNI?")
-            is DomainIdFieldType -> "equals"
             is DoubleFieldType -> "equals"
             is EnumFieldType -> "equals"
             is EsDocFieldType -> TODO("YAGNI?")
@@ -142,6 +141,7 @@ class BlotterColumnDef(
             is StringTypeFieldType -> "contains"
             is StringValueClassFieldType -> "contains"
             is UrlFieldType -> "equals"
+            is UuidFieldType -> "equals"
         }
 
     }
@@ -154,7 +154,6 @@ class BlotterColumnDef(
             is BooleanTypeFieldType -> AgGridCellDataType.boolean
             is BooleanValueClassFieldType -> AgGridCellDataType.boolean
             is DataClassFieldType -> TODO("YAGNI?")
-            is DomainIdFieldType -> AgGridCellDataType.text
             is DoubleFieldType -> AgGridCellDataType.number
             is EnumFieldType -> AgGridCellDataType.text
             is EsDocFieldType -> TODO("YAGNI?")
@@ -181,6 +180,7 @@ class BlotterColumnDef(
             is StringTypeFieldType -> AgGridCellDataType.text
             is StringValueClassFieldType -> AgGridCellDataType.text
             is UrlFieldType -> AgGridCellDataType.text
+            is UuidFieldType -> AgGridCellDataType.text
         }
 
     }

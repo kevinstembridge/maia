@@ -35,14 +35,14 @@ class TimelineBlotterSearchEndpointRenderer(
         addImportFor(Fqcns.SPRING_PATH_VARIABLE)
         addImportFor(Fqcns.MAIA_AG_GRID_SEARCH_MODEL)
         addImportFor(Fqcns.MAIA_SEARCH_RESULT_PAGE)
-        addImportFor(Fqcns.MAIA_DOMAIN_ID)
+        addImportFor(Fqcns.JAVA_UTIL_UUID)
 
         append("""
             |
             |
             |    @PostMapping("${def.searchEndpointPath}", produces = [MediaType.APPLICATION_JSON_VALUE])
             |    fun search(
-            |        @PathVariable entityId: DomainId,
+            |        @PathVariable entityId: UUID,
             |        @RequestBody searchModel: AgGridSearchModel
             |    ): SearchResultPage<${def.rowDtoUqcn}> {
             |
@@ -60,14 +60,14 @@ class TimelineBlotterSearchEndpointRenderer(
         addImportFor(Fqcns.SPRING_REQUEST_BODY)
         addImportFor(Fqcns.SPRING_PATH_VARIABLE)
         addImportFor(Fqcns.MAIA_AG_GRID_SEARCH_MODEL)
-        addImportFor(Fqcns.MAIA_DOMAIN_ID)
+        addImportFor(Fqcns.JAVA_UTIL_UUID)
 
         append("""
             |
             |
             |    @PostMapping("${def.countEndpointPath}")
             |    fun count(
-            |        @PathVariable entityId: DomainId,
+            |        @PathVariable entityId: UUID,
             |        @RequestBody searchModel: AgGridSearchModel
             |    ): Long {
             |

@@ -3,15 +3,16 @@
 
 package org.maiaframework.props
 
-import org.maiaframework.domain.DomainId
+import org.maiaframework.domain.UUIDFactory
 import java.time.Instant
 import java.time.LocalDate
+import java.util.UUID
 
 
 class PropsEntity(
     val comment: String?,
     val createdTimestamp: Instant,
-    val id: DomainId,
+    val id: UUID,
     val lastModifiedByUsername: String,
     val lastModifiedTimestamp: Instant,
     val propertyName: String,
@@ -41,8 +42,8 @@ class PropsEntity(
     companion object {
 
 
-        fun newId(): DomainId {
-            return DomainId.newId()
+        fun newId(): UUID {
+            return UUIDFactory.newId()
         }
 
 

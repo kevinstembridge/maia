@@ -4,16 +4,16 @@
 package org.maiaframework.showcase.org
 
 import org.maiaframework.domain.ChangeType
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.LifecycleState
 import java.time.Instant
+import java.util.UUID
 
 
 data class OrganizationHistoryBlotterRowDto(
     val changeType: ChangeType,
-    val createdBy: DomainId?,
+    val createdBy: UUID?,
     val displayName: String,
-    val lastModifiedBy: DomainId?,
+    val lastModifiedBy: UUID?,
     val lastModifiedTimestamp: Instant,
     val lifecycleState: LifecycleState,
     val orgName: String,

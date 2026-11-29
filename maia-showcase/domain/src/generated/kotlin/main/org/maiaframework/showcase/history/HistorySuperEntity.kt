@@ -3,15 +3,15 @@
 
 package org.maiaframework.showcase.history
 
-import org.maiaframework.domain.DomainId
 import java.time.Instant
+import java.util.UUID
 
 
 abstract class HistorySuperEntity(
-    val createdBy: DomainId,
+    val createdBy: UUID,
     val createdTimestamp: Instant,
-    val id: DomainId,
-    val lastModifiedBy: DomainId,
+    val id: UUID,
+    val lastModifiedBy: UUID,
     val lastModifiedTimestamp: Instant,
     val version: Long
 ) {

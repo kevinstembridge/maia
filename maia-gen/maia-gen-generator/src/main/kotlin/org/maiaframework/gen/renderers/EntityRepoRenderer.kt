@@ -689,12 +689,12 @@ class EntityRepoRenderer(
         if (entityDef.effectiveRangeDef?.managedBy != EffectiveRangeManagedBy.SYSTEM) return
         if (entityDef.effectiveRangeDef?.dateType != EffectiveRangeDateType.TIMESTAMP) return
 
-        addImportFor(Fqcns.MAIA_DOMAIN_ID)
+        addImportFor(Fqcns.JAVA_UTIL_UUID)
 
         append("""
             |
             |
-            |    fun closeEffectiveRange(id: DomainId): Boolean {
+            |    fun closeEffectiveRange(id: UUID): Boolean {
             |
             |        logger.debug("closeEffectiveRange {}", id)
             |

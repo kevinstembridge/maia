@@ -13,7 +13,7 @@ class UnmodifiableEntityRowMapper : MaiaRowMapper<UnmodifiableEntity> {
     override fun mapRow(rsa: ResultSetAdapter): UnmodifiableEntity {
 
         val createdTimestamp = rsa.readInstant("created_timestamp")
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val someUniqueInt = rsa.readInt("some_unique_int")
 
         return UnmodifiableEntity(

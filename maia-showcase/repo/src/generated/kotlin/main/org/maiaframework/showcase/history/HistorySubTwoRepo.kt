@@ -4,8 +4,8 @@
 package org.maiaframework.showcase.history
 
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -15,21 +15,21 @@ class HistorySubTwoRepo(private val dao: HistorySubTwoDao) {
     private val logger = getLogger<HistorySubTwoRepo>()
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): HistorySubTwoEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): HistorySubTwoEntity? {
 
         return dao.findByPrimaryKeyOrNull(id)
 
     }
 
 
-    fun findByPrimaryKey(id: DomainId): HistorySubTwoEntity {
+    fun findByPrimaryKey(id: UUID): HistorySubTwoEntity {
 
         return dao.findByPrimaryKey(id)
 
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -43,14 +43,14 @@ class HistorySubTwoRepo(private val dao: HistorySubTwoDao) {
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: HistorySubTwoEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: HistorySubTwoEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 
@@ -64,14 +64,14 @@ class HistorySubTwoRepo(private val dao: HistorySubTwoDao) {
     }
 
 
-    fun existsByCreatedBy(createdBy: DomainId): Boolean {
+    fun existsByCreatedBy(createdBy: UUID): Boolean {
 
         return dao.existsByCreatedBy(createdBy)
 
     }
 
 
-    fun existsByLastModifiedBy(lastModifiedBy: DomainId): Boolean {
+    fun existsByLastModifiedBy(lastModifiedBy: UUID): Boolean {
 
         return dao.existsByLastModifiedBy(lastModifiedBy)
 
@@ -121,14 +121,14 @@ class HistorySubTwoRepo(private val dao: HistorySubTwoDao) {
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId) {
+    fun deleteByPrimaryKey(id: UUID) {
 
         this.dao.deleteByPrimaryKey(id)
 
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): HistorySubTwoEntity? {
+    fun removeByPrimaryKey(id: UUID): HistorySubTwoEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
        

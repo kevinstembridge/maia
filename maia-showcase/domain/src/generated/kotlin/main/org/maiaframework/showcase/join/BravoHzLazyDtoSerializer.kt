@@ -6,9 +6,9 @@ package org.maiaframework.showcase.join
 import com.hazelcast.nio.serialization.compact.CompactReader
 import com.hazelcast.nio.serialization.compact.CompactSerializer
 import com.hazelcast.nio.serialization.compact.CompactWriter
-import org.maiaframework.domain.DomainId
 import org.maiaframework.hazelcast.serializers.CompactReaderExtension.readStringNonNull
 import org.springframework.stereotype.Component
+import java.util.UUID
 
 
 @Component
@@ -32,7 +32,7 @@ class BravoHzLazyDtoSerializer : CompactSerializer<BravoHzLazyDto> {
     override fun read(reader: CompactReader): BravoHzLazyDto {
 
         val dtoStringFromBravo = reader.readStringNonNull("dtoStringFromBravo")
-        val id = DomainId(reader.readStringNonNull("id"))
+        val id = UUID.fromString(reader.readStringNonNull("id"))
 
         return BravoHzLazyDto(
             dtoStringFromBravo,
@@ -47,7 +47,7 @@ class BravoHzLazyDtoSerializer : CompactSerializer<BravoHzLazyDto> {
         writer.apply {
 
             writeString("dtoStringFromBravo", dto.dtoStringFromBravo)
-            writeString("id", dto.id.value)
+            writeString("id", dto.id.toString())
 
         }
 

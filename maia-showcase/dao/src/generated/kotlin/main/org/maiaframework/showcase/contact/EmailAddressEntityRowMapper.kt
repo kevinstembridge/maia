@@ -13,7 +13,7 @@ class EmailAddressEntityRowMapper : MaiaRowMapper<EmailAddressEntity> {
 
     override fun mapRow(rsa: ResultSetAdapter): EmailAddressEntity {
 
-        val createdBy = rsa.readDomainId("created_by_id")
+        val createdBy = rsa.readUuid("created_by_id")
         val createdTimestamp = rsa.readInstant("created_timestamp")
         val emailAddress = rsa.readString("email_address") { EmailAddress(it) }
 

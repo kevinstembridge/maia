@@ -10,7 +10,7 @@ import com.fasterxml.jackson.annotation.JsonProperty
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
 import org.hibernate.validator.constraints.Length
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 
 
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -18,11 +18,11 @@ class RightManyUpdateRequestDto
 @JsonCreator constructor(
     @field:NotNull
     @param:JsonProperty("id", access = JsonProperty.Access.READ_WRITE) 
-    private val id_raw: DomainId?,
+    private val id_raw: UUID?,
     @param:JsonProperty("leftEntities", access = JsonProperty.Access.READ_WRITE) 
     private val leftEntities_raw: List<LeftJoinRequestDto>?,
     @param:JsonProperty("leftSimpleEntityIds", access = JsonProperty.Access.READ_WRITE) 
-    private val leftSimpleEntityIds_raw: List<DomainId>?,
+    private val leftSimpleEntityIds_raw: List<UUID>?,
     @param:JsonProperty("leftSystemEffectiveEntities", access = JsonProperty.Access.READ_WRITE) 
     private val leftSystemEffectiveEntities_raw: List<LeftSystemEffectiveJoinRequestDto>?,
     @param:JsonProperty("leftSystemSingleEffectiveEntities", access = JsonProperty.Access.READ_WRITE) 
@@ -43,7 +43,7 @@ class RightManyUpdateRequestDto
 
 
     @get:JsonIgnore
-    val id: DomainId by lazy { id_raw!! }
+    val id: UUID by lazy { id_raw!! }
 
 
     @get:JsonIgnore
@@ -63,7 +63,7 @@ class RightManyUpdateRequestDto
 
 
     @get:JsonIgnore
-    val leftSimpleEntityIds: List<DomainId> by lazy { leftSimpleEntityIds_raw ?: emptyList() }
+    val leftSimpleEntityIds: List<UUID> by lazy { leftSimpleEntityIds_raw ?: emptyList() }
 
 
     @get:JsonIgnore

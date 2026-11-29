@@ -1,11 +1,11 @@
 package org.maiaframework.jdbc
 
 
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 
 
 class InvalidFieldException(
-    val id: DomainId,
+    val id: UUID,
     val tableName: TableName?,
     val dbColumn: DbColumn,
     val classFieldName: String,

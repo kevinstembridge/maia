@@ -1,6 +1,7 @@
 package org.maiaframework.showcase.effective_dated
 
-import org.maiaframework.domain.DomainId
+import org.maiaframework.domain.UUIDFactory
+import java.util.UUID
 import org.maiaframework.testing.domain.Anys
 import java.time.Instant
 import java.time.Period
@@ -11,7 +12,7 @@ data class EffectiveTimestampEntityTestBuilder(
     val createdTimestamp: Instant = Instant.now().truncatedTo(ChronoUnit.MILLIS),
     val effectiveFrom: Instant? = Anys.anyPastInstantWithin(Period.ofDays(5)),
     val effectiveTo: Instant? = Anys.anyFutureInstantWithin(Period.ofDays(5)),
-    val id: DomainId = DomainId.newId(),
+    val id: UUID = UUIDFactory.newId(),
     val someString: String = Anys.anyUniqueString()
 ) {
 

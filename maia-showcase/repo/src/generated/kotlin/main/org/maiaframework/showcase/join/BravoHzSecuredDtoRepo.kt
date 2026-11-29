@@ -3,25 +3,25 @@
 
 package org.maiaframework.showcase.join
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.search.AgGridSearchModel
 import org.maiaframework.domain.search.AgGridSearchableException
 import org.maiaframework.domain.search.SearchResultPage
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
 class BravoHzSecuredDtoRepo(private val dao: BravoHzSecuredDtoDao) {
 
 
-    fun findById(id: DomainId): BravoHzSecuredDto? {
+    fun findById(id: UUID): BravoHzSecuredDto? {
 
         return this.dao.findById(id)
 
     }
 
 
-    fun findByIds(ids: Collection<DomainId>): List<BravoHzSecuredDto> {
+    fun findByIds(ids: Collection<UUID>): List<BravoHzSecuredDto> {
 
         return this.dao.findByIds(ids)
 

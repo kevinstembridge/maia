@@ -1,11 +1,12 @@
 package org.maiaframework.showcase.all_field_types
 
+import org.maiaframework.domain.UUIDFactory
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.assertj.core.api.Assertions.fail
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 import org.maiaframework.jdbc.EntityNotFoundException
 import org.maiaframework.showcase.AbstractBlackBoxTest
 import org.maiaframework.showcase.types.SomeIntType
@@ -22,7 +23,6 @@ import org.springframework.data.domain.Sort
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.temporal.ChronoUnit
-import java.util.UUID
 
 
 class AllFieldTypesDaoTest : AbstractBlackBoxTest() {
@@ -321,7 +321,7 @@ class AllFieldTypesDaoTest : AbstractBlackBoxTest() {
         assertEntityFields(actualOriginalDirectFromDb, actualOriginal)
 
         val expectedUpdatedEntity = allFieldTypesEntityTestBuilder1.copy(
-                id = DomainId.newId(),
+                id = UUIDFactory.newId(),
                 createdTimestamp = actualOriginal.createdTimestamp.plusSeconds(1),
                 someIntModifiable = actualOriginal.someIntModifiable + 1,
                 someBoolean = actualOriginal.someBoolean == false
@@ -351,7 +351,7 @@ class AllFieldTypesDaoTest : AbstractBlackBoxTest() {
         assertEntityFields(actualOriginalDirectFromDb, actualOriginal)
 
         val expectedUpdatedEntity = allFieldTypesEntityTestBuilder.copy(
-                id = DomainId.newId(),
+                id = UUIDFactory.newId(),
                 createdTimestamp =  actualOriginal.createdTimestamp.plusSeconds(1),
                 someIntModifiable =  actualOriginal.someIntModifiable + 1,
                 someBoolean = actualOriginal.someBoolean == false)

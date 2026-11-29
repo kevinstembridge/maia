@@ -3,15 +3,15 @@
 
 package org.maiaframework.showcase.all_field_types
 
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Service
+import java.util.UUID
 
 
 @Service
 class AllFieldTypesEntityDetailViewDtoService(private val repo: AllFieldTypesEntityDetailViewDtoRepo) {
 
 
-    fun fetch(id: DomainId): AllFieldTypesEntityDetailViewDto? {
+    fun fetch(id: UUID): AllFieldTypesEntityDetailViewDto? {
 
         return repo.fetch(id)
 

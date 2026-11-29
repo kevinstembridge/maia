@@ -93,7 +93,9 @@ object Fqcns {
     val MAIA_COROUTINES_CHUNKED = Fqcn.valueOf("org.maiaframework.coroutines.chunked")
     val MAIA_CSV_PERSISTABLE_RECORD = Fqcn.valueOf("org.maiaframework.staging.csv.CsvPersistableRecord")
     val MAIA_CURRENT_USER_HOLDER = Fqcn.valueOf("org.maiaframework.webapp.domain.auth.CurrentUserHolder")
-    val MAIA_DOMAIN_ID = Fqcn.valueOf("org.maiaframework.domain.DomainId")
+    val MAIA_UUID_FACTORY = Fqcn.valueOf("org.maiaframework.domain.UUIDFactory")
+
+    val JAVA_UTIL_UUID = Fqcn.valueOf("java.util.UUID")
     val MAIA_ENTITY_CLASS_AND_PK = Fqcn.valueOf("org.maiaframework.domain.EntityClassAndPk")
     val MAIA_ENTITY_CREATED_RESPONSE_DTO = Fqcn.valueOf("org.maiaframework.webapp.domain.EntityCreatedResponseDto")
     val MAIA_ENTITY_KEY = Fqcn.valueOf("org.maiaframework.domain.EntityKey")

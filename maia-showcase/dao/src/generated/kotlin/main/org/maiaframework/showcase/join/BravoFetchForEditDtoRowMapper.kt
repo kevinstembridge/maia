@@ -13,11 +13,11 @@ class BravoFetchForEditDtoRowMapper : MaiaRowMapper<BravoFetchForEditDto> {
     override fun mapRow(rsa: ResultSetAdapter): BravoFetchForEditDto {
 
         val alpha = AlphaRefDto(
-            id = rsa.readDomainId("alphaId"),
+            id = rsa.readUuid("alphaId"),
             displayName = rsa.readString("alphaName"),
         )
         val createdTimestamp = rsa.readInstant("createdTimestamp")
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val someInt = rsa.readInt("someInt")
         val someString = rsa.readString("someString")
 

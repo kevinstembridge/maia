@@ -1,6 +1,6 @@
 package org.maiaframework.showcase.party
 
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 import org.maiaframework.domain.contact.EmailAddress
 import org.maiaframework.domain.contact.EmailAddressPurpose
 import org.maiaframework.showcase.contact.EmailAddressDao
@@ -55,7 +55,7 @@ class PartyEmailAddressDaoHelper(
     }
 
 
-    fun findFirstEffectiveLoginEmailAddressForParty(partyId: DomainId): EmailAddressEntity? {
+    fun findFirstEffectiveLoginEmailAddressForParty(partyId: UUID): EmailAddressEntity? {
 
         return findEffectiveLoginEmailAddressesByParty(partyId)
             .firstOrNull()
@@ -66,7 +66,7 @@ class PartyEmailAddressDaoHelper(
     }
 
 
-    private fun findEffectiveLoginEmailAddressesByParty(partyId: DomainId): List<PartyEmailAddressEntity> {
+    private fun findEffectiveLoginEmailAddressesByParty(partyId: UUID): List<PartyEmailAddressEntity> {
 
         val filters = PartyEmailAddressEntityFilters()
 
@@ -81,7 +81,7 @@ class PartyEmailAddressDaoHelper(
     }
 
 
-    fun findPrimaryEmailAddress(partyId: DomainId): EmailAddress? {
+    fun findPrimaryEmailAddress(partyId: UUID): EmailAddress? {
 
         val filters = PartyEmailAddressEntityFilters()
 

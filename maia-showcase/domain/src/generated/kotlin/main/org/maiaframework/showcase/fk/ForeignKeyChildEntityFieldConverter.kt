@@ -3,10 +3,10 @@
 
 package org.maiaframework.showcase.fk
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityFieldConverter
 import org.springframework.stereotype.Component
 import java.time.Instant
+import java.util.UUID
 
 
 @Component
@@ -20,9 +20,9 @@ class ForeignKeyChildEntityFieldConverter : EntityFieldConverter {
             "created_timestamp" -> // createdTimestamp
                 return inputValue
             "id" -> // id
-                return (inputValue as DomainId).value
+                return (inputValue as UUID).toString()
             "parent_id" -> // parentId
-                return (inputValue as DomainId).value
+                return (inputValue as UUID).toString()
             "some_string" -> // someString
                 return inputValue
              else -> throw RuntimeException("Unknown tableColumnName [$tableColumnName]")

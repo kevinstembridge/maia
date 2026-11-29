@@ -4,8 +4,8 @@
 package org.maiaframework.showcase.hierarchy
 
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -15,21 +15,21 @@ class ParentTwoRepo(private val dao: ParentTwoDao) {
     private val logger = getLogger<ParentTwoRepo>()
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): ParentTwoEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): ParentTwoEntity? {
 
         return dao.findByPrimaryKeyOrNull(id)
 
     }
 
 
-    fun findByPrimaryKey(id: DomainId): ParentTwoEntity {
+    fun findByPrimaryKey(id: UUID): ParentTwoEntity {
 
         return dao.findByPrimaryKey(id)
 
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -43,14 +43,14 @@ class ParentTwoRepo(private val dao: ParentTwoDao) {
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: ParentTwoEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: ParentTwoEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 
@@ -85,14 +85,14 @@ class ParentTwoRepo(private val dao: ParentTwoDao) {
     }
 
 
-    fun existsByCreatedBy(createdBy: DomainId): Boolean {
+    fun existsByCreatedBy(createdBy: UUID): Boolean {
 
         return dao.existsByCreatedBy(createdBy)
 
     }
 
 
-    fun existsByLastModifiedBy(lastModifiedBy: DomainId): Boolean {
+    fun existsByLastModifiedBy(lastModifiedBy: UUID): Boolean {
 
         return dao.existsByLastModifiedBy(lastModifiedBy)
 
@@ -151,7 +151,7 @@ class ParentTwoRepo(private val dao: ParentTwoDao) {
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId) {
+    fun deleteByPrimaryKey(id: UUID) {
 
         this.dao.deleteByPrimaryKey(id)
 
@@ -172,7 +172,7 @@ class ParentTwoRepo(private val dao: ParentTwoDao) {
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): ParentTwoEntity? {
+    fun removeByPrimaryKey(id: UUID): ParentTwoEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
        

@@ -68,7 +68,7 @@ class CrudServiceListenerRendererTest {
 
         val source = render(spec.widget, dir)
 
-        val body = functionBody(source, "    fun delete(id: DomainId) {")
+        val body = functionBody(source, "    fun delete(id: UUID) {")
 
         assertInOrder(
             body,
@@ -94,7 +94,7 @@ class CrudServiceListenerRendererTest {
         assertThat(setFieldsBody).doesNotContain("findByPrimaryKey")
         assertThat(setFieldsBody).contains("val count = this.entityRepo.setFields(updater)")
 
-        val deleteBody = functionBody(source, "    fun delete(id: DomainId) {")
+        val deleteBody = functionBody(source, "    fun delete(id: UUID) {")
         assertThat(deleteBody).doesNotContain("entityToDelete")
         assertThat(deleteBody).doesNotContain("findByPrimaryKey")
 

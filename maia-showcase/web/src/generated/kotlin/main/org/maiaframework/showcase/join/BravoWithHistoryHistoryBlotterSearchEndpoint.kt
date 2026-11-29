@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.join
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.search.AgGridSearchModel
 import org.maiaframework.domain.search.SearchResultPage
 import org.springframework.http.MediaType
@@ -11,6 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RestController
+import java.util.UUID
 
 
 @RestController
@@ -19,7 +19,7 @@ class BravoWithHistoryHistoryBlotterSearchEndpoint(private val searchService: Br
 
     @PostMapping("/api/bravo-with-history/{entityId}/history/search", produces = [MediaType.APPLICATION_JSON_VALUE])
     fun search(
-        @PathVariable entityId: DomainId,
+        @PathVariable entityId: UUID,
         @RequestBody searchModel: AgGridSearchModel
     ): SearchResultPage<BravoWithHistoryHistoryBlotterRowDto> {
 
@@ -30,7 +30,7 @@ class BravoWithHistoryHistoryBlotterSearchEndpoint(private val searchService: Br
 
     @PostMapping("/api/bravo-with-history/{entityId}/history/count")
     fun count(
-        @PathVariable entityId: DomainId,
+        @PathVariable entityId: UUID,
         @RequestBody searchModel: AgGridSearchModel
     ): Long {
 

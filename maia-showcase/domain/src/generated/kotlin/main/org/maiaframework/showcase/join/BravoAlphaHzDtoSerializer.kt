@@ -6,12 +6,12 @@ package org.maiaframework.showcase.join
 import com.hazelcast.nio.serialization.compact.CompactReader
 import com.hazelcast.nio.serialization.compact.CompactSerializer
 import com.hazelcast.nio.serialization.compact.CompactWriter
-import org.maiaframework.domain.DomainId
 import org.maiaframework.hazelcast.serializers.CompactReaderExtension.readInstantNonNull
 import org.maiaframework.hazelcast.serializers.CompactReaderExtension.readInt32NonNull
 import org.maiaframework.hazelcast.serializers.CompactReaderExtension.readStringNonNull
 import org.springframework.stereotype.Component
 import java.time.ZoneOffset
+import java.util.UUID
 
 
 @Component
@@ -35,13 +35,13 @@ class BravoAlphaHzDtoSerializer : CompactSerializer<BravoAlphaHzDto> {
     override fun read(reader: CompactReader): BravoAlphaHzDto {
 
         val alpha_displayName = reader.readStringNonNull("alpha_displayName")
-        val alpha_id = DomainId(reader.readStringNonNull("alpha_id"))
+        val alpha_id = UUID.fromString(reader.readStringNonNull("alpha_id"))
         val alpha = AlphaRefDto(displayName = alpha_displayName, id = alpha_id)
         val createdTimestamp = reader.readInstantNonNull("createdTimestamp")
         val dtoIntFromBravo = reader.readInt32NonNull("dtoIntFromBravo")
         val dtoStringFromAlpha = reader.readStringNonNull("dtoStringFromAlpha")
         val dtoStringFromBravo = reader.readStringNonNull("dtoStringFromBravo")
-        val id = DomainId(reader.readStringNonNull("id"))
+        val id = UUID.fromString(reader.readStringNonNull("id"))
 
         return BravoAlphaHzDto(
             alpha,
@@ -60,12 +60,12 @@ class BravoAlphaHzDtoSerializer : CompactSerializer<BravoAlphaHzDto> {
         writer.apply {
 
             writeString("alpha_displayName", dto.alpha.displayName)
-            writeString("alpha_id", dto.alpha.id.value)
+            writeString("alpha_id", dto.alpha.id.toString())
             writeTimestampWithTimezone("createdTimestamp", dto.createdTimestamp.atOffset(ZoneOffset.UTC))
             writeInt32("dtoIntFromBravo", dto.dtoIntFromBravo)
             writeString("dtoStringFromAlpha", dto.dtoStringFromAlpha)
             writeString("dtoStringFromBravo", dto.dtoStringFromBravo)
-            writeString("id", dto.id.value)
+            writeString("id", dto.id.toString())
 
         }
 

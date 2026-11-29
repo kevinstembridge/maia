@@ -4,16 +4,16 @@
 package org.maiaframework.props
 
 import org.maiaframework.domain.ChangeType
-import org.maiaframework.domain.DomainId
 import java.time.Instant
 import java.time.LocalDate
+import java.util.UUID
 
 
 class PropsHistoryEntity(
     val changeType: ChangeType,
     val comment: String?,
     val createdTimestamp: Instant,
-    val id: DomainId,
+    val id: UUID,
     val lastModifiedByUsername: String,
     val lastModifiedTimestamp: Instant,
     val propertyName: String,

@@ -4,11 +4,11 @@
 package org.maiaframework.props
 
 import org.maiaframework.domain.ChangeType
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityFieldConverter
 import org.springframework.stereotype.Component
 import java.time.Instant
 import java.time.LocalDate
+import java.util.UUID
 
 
 @Component
@@ -26,7 +26,7 @@ class PropsHistoryEntityFieldConverter : EntityFieldConverter {
             "created_timestamp" -> // createdTimestamp
                 return inputValue
             "id" -> // id
-                return (inputValue as DomainId).value
+                return (inputValue as UUID).toString()
             "last_modified_by_name" -> // lastModifiedByUsername
                 return inputValue
             "last_modified_timestamp" -> // lastModifiedTimestamp

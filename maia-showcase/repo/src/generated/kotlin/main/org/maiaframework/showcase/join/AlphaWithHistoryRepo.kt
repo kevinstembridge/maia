@@ -4,8 +4,8 @@
 package org.maiaframework.showcase.join
 
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -15,21 +15,21 @@ class AlphaWithHistoryRepo(private val dao: AlphaWithHistoryDao) {
     private val logger = getLogger<AlphaWithHistoryRepo>()
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): AlphaWithHistoryEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): AlphaWithHistoryEntity? {
 
         return dao.findByPrimaryKeyOrNull(id)
 
     }
 
 
-    fun findByPrimaryKey(id: DomainId): AlphaWithHistoryEntity {
+    fun findByPrimaryKey(id: UUID): AlphaWithHistoryEntity {
 
         return dao.findByPrimaryKey(id)
 
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -43,14 +43,14 @@ class AlphaWithHistoryRepo(private val dao: AlphaWithHistoryDao) {
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: AlphaWithHistoryEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: AlphaWithHistoryEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 
@@ -64,7 +64,7 @@ class AlphaWithHistoryRepo(private val dao: AlphaWithHistoryDao) {
     }
 
 
-    fun fetchForEdit(id: DomainId): AlphaWithHistoryFetchForEditDto {
+    fun fetchForEdit(id: UUID): AlphaWithHistoryFetchForEditDto {
 
         return this.dao.fetchForEdit(id)
 
@@ -114,7 +114,7 @@ class AlphaWithHistoryRepo(private val dao: AlphaWithHistoryDao) {
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId) {
+    fun deleteByPrimaryKey(id: UUID) {
 
         this.dao.deleteByPrimaryKey(id)
 
@@ -128,7 +128,7 @@ class AlphaWithHistoryRepo(private val dao: AlphaWithHistoryDao) {
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): AlphaWithHistoryEntity? {
+    fun removeByPrimaryKey(id: UUID): AlphaWithHistoryEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
        
@@ -141,7 +141,7 @@ class AlphaWithHistoryRepo(private val dao: AlphaWithHistoryDao) {
     }
 
 
-    fun entityRefFor(id: DomainId): AlphaWithHistoryRefDto {
+    fun entityRefFor(id: UUID): AlphaWithHistoryRefDto {
 
         val entity = findByPrimaryKey(id)
         return AlphaWithHistoryRefDto(

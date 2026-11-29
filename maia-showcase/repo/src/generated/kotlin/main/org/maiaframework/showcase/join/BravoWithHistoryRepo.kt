@@ -4,8 +4,8 @@
 package org.maiaframework.showcase.join
 
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -15,21 +15,21 @@ class BravoWithHistoryRepo(private val dao: BravoWithHistoryDao) {
     private val logger = getLogger<BravoWithHistoryRepo>()
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): BravoWithHistoryEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): BravoWithHistoryEntity? {
 
         return dao.findByPrimaryKeyOrNull(id)
 
     }
 
 
-    fun findByPrimaryKey(id: DomainId): BravoWithHistoryEntity {
+    fun findByPrimaryKey(id: UUID): BravoWithHistoryEntity {
 
         return dao.findByPrimaryKey(id)
 
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -43,14 +43,14 @@ class BravoWithHistoryRepo(private val dao: BravoWithHistoryDao) {
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: BravoWithHistoryEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: BravoWithHistoryEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 
@@ -64,14 +64,14 @@ class BravoWithHistoryRepo(private val dao: BravoWithHistoryDao) {
     }
 
 
-    fun existsByAlpha(alpha: DomainId): Boolean {
+    fun existsByAlpha(alpha: UUID): Boolean {
 
         return dao.existsByAlpha(alpha)
 
     }
 
 
-    fun fetchForEdit(id: DomainId): BravoWithHistoryFetchForEditDto {
+    fun fetchForEdit(id: UUID): BravoWithHistoryFetchForEditDto {
 
         return this.dao.fetchForEdit(id)
 
@@ -121,7 +121,7 @@ class BravoWithHistoryRepo(private val dao: BravoWithHistoryDao) {
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId) {
+    fun deleteByPrimaryKey(id: UUID) {
 
         this.dao.deleteByPrimaryKey(id)
 
@@ -135,7 +135,7 @@ class BravoWithHistoryRepo(private val dao: BravoWithHistoryDao) {
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): BravoWithHistoryEntity? {
+    fun removeByPrimaryKey(id: UUID): BravoWithHistoryEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
        
@@ -148,7 +148,7 @@ class BravoWithHistoryRepo(private val dao: BravoWithHistoryDao) {
     }
 
 
-    fun entityRefFor(id: DomainId): BravoWithHistoryRefDto {
+    fun entityRefFor(id: UUID): BravoWithHistoryRefDto {
 
         val entity = findByPrimaryKey(id)
         return BravoWithHistoryRefDto(

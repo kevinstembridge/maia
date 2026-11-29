@@ -3,10 +3,10 @@
 
 package org.maiaframework.showcase.many_to_many
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityFieldConverter
 import org.springframework.stereotype.Component
 import java.time.Instant
+import java.util.UUID
 
 
 @Component
@@ -24,11 +24,11 @@ class LeftToRightUserEffectiveEntityFieldConverter : EntityFieldConverter {
             "effective_to" -> // effectiveTo
                 return inputValue
             "id" -> // id
-                return (inputValue as DomainId).value
+                return (inputValue as UUID).toString()
             "left_user_effective_id" -> // leftUserEffective
-                return (inputValue as DomainId).value
+                return (inputValue as UUID).toString()
             "right_user_effective_id" -> // rightUserEffective
-                return (inputValue as DomainId).value
+                return (inputValue as UUID).toString()
              else -> throw RuntimeException("Unknown tableColumnName [$tableColumnName]")
         }
 

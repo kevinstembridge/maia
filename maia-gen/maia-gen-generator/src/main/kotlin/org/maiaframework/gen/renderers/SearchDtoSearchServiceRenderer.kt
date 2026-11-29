@@ -36,12 +36,12 @@ class SearchDtoSearchServiceRenderer(
             return
         }
 
-        addImportFor(Fqcns.MAIA_DOMAIN_ID)
+        addImportFor(Fqcns.JAVA_UTIL_UUID)
 
         append("""
             |
             |
-            |    fun findById(id: DomainId): ${searchDtoDef.uqcn}? {
+            |    fun findById(id: UUID): ${searchDtoDef.uqcn}? {
             |
             |        return this.dtoRepo.findById(id)
             |

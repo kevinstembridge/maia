@@ -5,7 +5,7 @@ import org.maiaframework.gen.spec.definition.EsDocDef
 import org.maiaframework.gen.spec.definition.RefreshDependencyDef
 import org.maiaframework.gen.spec.definition.RefreshRole
 import org.maiaframework.gen.spec.definition.SearchableDtoDef
-import org.maiaframework.gen.spec.definition.lang.DomainIdFieldType
+import org.maiaframework.gen.spec.definition.lang.UuidFieldType
 import org.maiaframework.gen.spec.definition.lang.ForeignKeyFieldType
 
 
@@ -29,7 +29,7 @@ internal object EsDocReverseJoins {
  * The EsDoc auto-refresh CrudListeners of a searchable DTO: one per (EsDoc version with `autoRefresh = true`) x
  * (the [RefreshRole.ROOT] dependency; each dependency that has a `findRootIdsVia<Entity>` reverse join per
  * [ReverseJoins], so a listener never calls a repo method that is not rendered; and each [RefreshRole.CHILD]
- * entity with a CrudListener whose foreign key to the root is a DomainId, read directly with no query).
+ * entity with a CrudListener whose foreign key to the root is a UUID, read directly with no query).
  */
 internal object EsRefreshListeners {
 
@@ -54,7 +54,7 @@ internal object EsRefreshListeners {
 
     /**
      * The dependencies of an auto-refreshed searchable DTO that get a listener, whatever the store: the ROOT; each
-     * dependency with a `findRootIdsVia<Entity>` reverse join; each CHILD with a CrudListener and a DomainId foreign key.
+     * dependency with a `findRootIdsVia<Entity>` reverse join; each CHILD with a CrudListener and a UUID foreign key.
      * Only call when the searchable DTO has auto-refresh on.
      */
     fun listenedDependencies(searchableDtoDef: SearchableDtoDef): List<RefreshDependencyDef> {
@@ -87,7 +87,7 @@ internal object EsRefreshListeners {
     /**
      * The field of a many-to-many join entity that holds the root id: the target field of the single path's first
      * hop (root primary key -> join entity foreign key). Null, so that no listener is rendered, unless that is a
-     * foreign key to a single DomainId primary key. The root rule (a single DomainId `id`) makes null unreachable
+     * foreign key to a single UUID primary key. The root rule (a single UUID `id`) makes null unreachable
      * through the DSL today.
      */
     fun rootForeignKeyFieldOf(dependency: RefreshDependencyDef): EntityFieldDef? {
@@ -96,7 +96,7 @@ internal object EsRefreshListeners {
         val foreignKeyFieldType = rootForeignKeyField.fieldType as? ForeignKeyFieldType ?: return null
         val referencedPrimaryKey = foreignKeyFieldType.foreignKeyFieldDef.foreignEntityDef.primaryKeyFields.singleOrNull() ?: return null
 
-        return if (referencedPrimaryKey.classFieldDef.fieldType is DomainIdFieldType) rootForeignKeyField else null
+        return if (referencedPrimaryKey.classFieldDef.fieldType is UuidFieldType) rootForeignKeyField else null
 
     }
 

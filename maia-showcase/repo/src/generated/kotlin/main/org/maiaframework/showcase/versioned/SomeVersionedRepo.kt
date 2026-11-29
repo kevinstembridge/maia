@@ -4,8 +4,8 @@
 package org.maiaframework.showcase.versioned
 
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -15,21 +15,21 @@ class SomeVersionedRepo(private val dao: SomeVersionedDao) {
     private val logger = getLogger<SomeVersionedRepo>()
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): SomeVersionedEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): SomeVersionedEntity? {
 
         return dao.findByPrimaryKeyOrNull(id)
 
     }
 
 
-    fun findByPrimaryKey(id: DomainId): SomeVersionedEntity {
+    fun findByPrimaryKey(id: UUID): SomeVersionedEntity {
 
         return dao.findByPrimaryKey(id)
 
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -43,14 +43,14 @@ class SomeVersionedRepo(private val dao: SomeVersionedDao) {
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: SomeVersionedEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: SomeVersionedEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 
@@ -85,7 +85,7 @@ class SomeVersionedRepo(private val dao: SomeVersionedDao) {
     }
 
 
-    fun fetchForEdit(id: DomainId): SomeVersionedFetchForEditDto {
+    fun fetchForEdit(id: UUID): SomeVersionedFetchForEditDto {
 
         return this.dao.fetchForEdit(id)
 
@@ -144,7 +144,7 @@ class SomeVersionedRepo(private val dao: SomeVersionedDao) {
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId) {
+    fun deleteByPrimaryKey(id: UUID) {
 
         this.dao.deleteByPrimaryKey(id)
 
@@ -158,7 +158,7 @@ class SomeVersionedRepo(private val dao: SomeVersionedDao) {
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): SomeVersionedEntity? {
+    fun removeByPrimaryKey(id: UUID): SomeVersionedEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
        

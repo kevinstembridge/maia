@@ -3,14 +3,14 @@
 
 package org.maiaframework.showcase.org
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.auth.Authority
 import org.maiaframework.domain.persist.FieldUpdate
+import java.util.UUID
 
 
 data class OrgUserGroupEntityUpdater(
     val fields: List<FieldUpdate>,
-    val id: DomainId,
+    val id: UUID,
     val version: Long
 ) {
 
@@ -21,7 +21,7 @@ data class OrgUserGroupEntityUpdater(
 
 
     class Builder(
-        val id: DomainId,
+        val id: UUID,
         val version: Long
     ) {
 
@@ -75,7 +75,7 @@ data class OrgUserGroupEntityUpdater(
 
 
         fun forPrimaryKey(
-            id: DomainId,
+            id: UUID,
             version: Long,
             init: Builder.() -> Unit
         ): OrgUserGroupEntityUpdater {

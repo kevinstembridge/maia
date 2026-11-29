@@ -13,12 +13,12 @@ class CharlieEsDtoRowMapper : MaiaRowMapper<CharlieEsDto> {
     override fun mapRow(rsa: ResultSetAdapter): CharlieEsDto {
 
         val alphaViaBravo = AlphaRefDto(
-            id = rsa.readDomainId("alphaViaBravoId"),
+            id = rsa.readUuid("alphaViaBravoId"),
             displayName = rsa.readString("alphaViaBravoName"),
         )
         val dtoStringFromBravo = rsa.readString("dtoStringFromBravo")
         val dtoStringFromCharlie = rsa.readString("dtoStringFromCharlie")
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
 
         return CharlieEsDto(
             alphaViaBravo,

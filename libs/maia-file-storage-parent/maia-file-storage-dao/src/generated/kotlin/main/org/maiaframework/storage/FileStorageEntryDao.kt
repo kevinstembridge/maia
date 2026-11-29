@@ -3,7 +3,6 @@
 
 package org.maiaframework.storage
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.jdbc.EntityNotFoundException
 import org.maiaframework.jdbc.JdbcOps
@@ -12,6 +11,7 @@ import org.maiaframework.jdbc.SqlParams
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
 import java.sql.Types
+import java.util.UUID
 
 
 @Repository
@@ -24,7 +24,7 @@ class FileStorageEntryDao(
     private val entityRowMapper = FileStorageEntryEntityRowMapper()
 
 
-    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readDomainId("id") }
+    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
     fun insert(entity: FileStorageEntryEntity) {
@@ -136,7 +136,7 @@ class FileStorageEntryDao(
 
 
     @Throws(EntityNotFoundException::class)
-    fun findByPrimaryKey(id: DomainId): FileStorageEntryEntity {
+    fun findByPrimaryKey(id: UUID): FileStorageEntryEntity {
 
         return findByPrimaryKeyOrNull(id)
             ?: throw EntityNotFoundException(
@@ -152,7 +152,7 @@ class FileStorageEntryDao(
     }
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): FileStorageEntryEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): FileStorageEntryEntity? {
 
         return jdbcOps.queryForList(
             "select * from storage.file_storage_entry where id = :id",
@@ -165,7 +165,7 @@ class FileStorageEntryDao(
     }
 
 
-    fun findAllByPrimaryKeys(ids: List<DomainId>): List<FileStorageEntryEntity> {
+    fun findAllByPrimaryKeys(ids: List<UUID>): List<FileStorageEntryEntity> {
 
         if (ids.isEmpty()) {
             return emptyList()
@@ -174,7 +174,7 @@ class FileStorageEntryDao(
         return jdbcOps.queryForList(
             "select * from storage.file_storage_entry where id in (:ids)",
             SqlParams().apply {
-                addValue("ids", ids.map { it.value }, Types.OTHER)
+                addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
         )
@@ -182,7 +182,7 @@ class FileStorageEntryDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from storage.file_storage_entry where id = :id",
@@ -211,7 +211,7 @@ class FileStorageEntryDao(
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: FileStorageEntryEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: FileStorageEntryEntityFilter): Sequence<UUID> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
         val sqlParams = SqlParams()
@@ -221,18 +221,18 @@ class FileStorageEntryDao(
         return this.jdbcOps.queryForSequence(
             "select id from storage.file_storage_entry where $whereClause",
             sqlParams,
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
             "select id from storage.file_storage_entry;",
             SqlParams(),
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }

@@ -12,9 +12,9 @@ class CharlieAgGridEntityRowMapper : MaiaRowMapper<CharlieAgGridEntity> {
 
     override fun mapRow(rsa: ResultSetAdapter): CharlieAgGridEntity {
 
-        val bravo = rsa.readDomainId("bravo_id")
+        val bravo = rsa.readUuid("bravo_id")
         val createdTimestamp = rsa.readInstant("created_timestamp")
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val someInt = rsa.readInt("some_int")
         val someString = rsa.readString("some_string")
 

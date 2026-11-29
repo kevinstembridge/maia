@@ -3,15 +3,15 @@
 
 package org.maiaframework.showcase.join
 
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Component
+import java.util.UUID
 
 
 @Component
 class CharlieEsV1EsDocRepo(private val dtoRepo: CharlieEsDtoRepo) {
 
 
-    fun findByIds(ids: Collection<DomainId>): List<CharlieEsV1EsDoc> {
+    fun findByIds(ids: Collection<UUID>): List<CharlieEsV1EsDoc> {
 
         return this.dtoRepo.findByIds(ids).map { buildEsDoc(it) }
 

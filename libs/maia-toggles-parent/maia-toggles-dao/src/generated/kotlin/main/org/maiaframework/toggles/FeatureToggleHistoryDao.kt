@@ -3,7 +3,6 @@
 
 package org.maiaframework.toggles
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.jdbc.EntityNotFoundException
 import org.maiaframework.jdbc.JdbcOps
@@ -11,6 +10,7 @@ import org.maiaframework.jdbc.SqlParams
 import org.maiaframework.json.JsonFacade
 import org.springframework.data.domain.Pageable
 import tools.jackson.databind.json.JsonMapper
+import java.util.UUID
 
 
 class FeatureToggleHistoryDao(
@@ -222,7 +222,7 @@ class FeatureToggleHistoryDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId, version: Long): Boolean {
+    fun existsByPrimaryKey(id: UUID, version: Long): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from toggles.feature_toggle_history where id = :id and version = :version",

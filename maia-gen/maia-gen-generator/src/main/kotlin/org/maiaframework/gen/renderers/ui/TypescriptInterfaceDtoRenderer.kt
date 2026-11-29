@@ -15,7 +15,7 @@ import org.maiaframework.gen.spec.definition.lang.BooleanTypeFieldType
 import org.maiaframework.gen.spec.definition.lang.BooleanValueClassFieldType
 import org.maiaframework.gen.spec.definition.lang.ClassFieldDef
 import org.maiaframework.gen.spec.definition.lang.DataClassFieldType
-import org.maiaframework.gen.spec.definition.lang.DomainIdFieldType
+import org.maiaframework.gen.spec.definition.lang.UuidFieldType
 import org.maiaframework.gen.spec.definition.lang.DoubleFieldType
 import org.maiaframework.gen.spec.definition.lang.EnumFieldType
 import org.maiaframework.gen.spec.definition.lang.EsDocFieldType
@@ -105,7 +105,6 @@ open class TypescriptInterfaceDtoRenderer(
                 is BooleanTypeFieldType -> renderForPlainField(fieldDef, nullableClause)
                 is BooleanValueClassFieldType -> renderForPlainField(fieldDef, nullableClause)
                 is DataClassFieldType -> appendLine("    ${fieldDef.classFieldName}${nullableClause}: ${fieldType.uqcn};")
-                is DomainIdFieldType -> renderForPlainField(fieldDef, nullableClause)
                 is DoubleFieldType -> renderForPlainField(fieldDef, nullableClause)
                 is EnumFieldType -> appendLine("    ${fieldDef.classFieldName}$nullableClause: ${fieldType.enumDef.uqcn};")
                 is EsDocFieldType -> appendLine("    ${fieldDef.classFieldName}$nullableClause: ${fieldType.esDocDef.uqcn};")
@@ -132,6 +131,7 @@ open class TypescriptInterfaceDtoRenderer(
                 is StringTypeFieldType -> renderForPlainField(fieldDef, nullableClause)
                 is StringValueClassFieldType -> renderForPlainField(fieldDef, nullableClause)
                 is UrlFieldType -> renderForPlainField(fieldDef, nullableClause)
+                is UuidFieldType -> renderForPlainField(fieldDef, nullableClause)
             }
 
         }
@@ -162,7 +162,6 @@ open class TypescriptInterfaceDtoRenderer(
             is BooleanTypeFieldType -> "boolean"
             is BooleanValueClassFieldType -> "boolean"
             is DataClassFieldType -> if (parameterFieldType.dataClassDef.withTypescript) parameterFieldType.uqcn.value else "object"
-            is DomainIdFieldType -> "string"
             is DoubleFieldType -> "number"
             is EnumFieldType -> parameterFieldType.uqcn.value
             is EsDocFieldType -> TODO()
@@ -188,6 +187,7 @@ open class TypescriptInterfaceDtoRenderer(
             is StringFieldType -> "string"
             is StringTypeFieldType -> "string"
             is StringValueClassFieldType -> "string"
+            is UuidFieldType -> "string"
             else -> {
                 val typescriptCompatibleType = parameterFieldType.typescriptCompatibleType
                 when (typescriptCompatibleType) {

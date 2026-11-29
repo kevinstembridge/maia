@@ -10,8 +10,8 @@ import com.fasterxml.jackson.annotation.JsonProperty
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
 import org.maiaframework.common.validation.PeriodConstraint
-import org.maiaframework.domain.DomainId
 import java.time.Period
+import java.util.UUID
 
 
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -19,7 +19,7 @@ class AllFieldTypesUpdate_somePeriodModifiableRequestDto
 @JsonCreator constructor(
     @field:NotNull
     @param:JsonProperty("id", access = JsonProperty.Access.READ_WRITE) 
-    private val id_raw: DomainId?,
+    private val id_raw: UUID?,
     @field:NotBlank
     @field:PeriodConstraint
     @param:JsonProperty("somePeriodModifiable", access = JsonProperty.Access.READ_WRITE) 
@@ -28,7 +28,7 @@ class AllFieldTypesUpdate_somePeriodModifiableRequestDto
 
 
     @get:JsonIgnore
-    val id: DomainId by lazy { id_raw!! }
+    val id: UUID by lazy { id_raw!! }
 
 
     @get:JsonIgnore

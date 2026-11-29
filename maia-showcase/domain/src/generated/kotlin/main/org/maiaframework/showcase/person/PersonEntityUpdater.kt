@@ -3,17 +3,17 @@
 
 package org.maiaframework.showcase.person
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.LifecycleState
 import org.maiaframework.domain.party.FirstName
 import org.maiaframework.domain.party.LastName
 import org.maiaframework.domain.persist.FieldUpdate
 import java.time.Instant
+import java.util.UUID
 
 
 data class PersonEntityUpdater(
     val fields: List<FieldUpdate>,
-    val id: DomainId,
+    val id: UUID,
     val version: Long
 ) {
 
@@ -24,7 +24,7 @@ data class PersonEntityUpdater(
 
 
     class Builder(
-        val id: DomainId,
+        val id: UUID,
         val version: Long
     ) {
 
@@ -57,14 +57,14 @@ data class PersonEntityUpdater(
         }
 
 
-        fun createdBy(createdBy: DomainId?) {
+        fun createdBy(createdBy: UUID?) {
 
             this.fields.add(FieldUpdate("createdBy", "created_by_id", createdBy))
 
         }
 
 
-        fun lastModifiedBy(lastModifiedBy: DomainId?) {
+        fun lastModifiedBy(lastModifiedBy: UUID?) {
 
             this.fields.add(FieldUpdate("lastModifiedBy", "last_modified_by_id", lastModifiedBy))
 
@@ -92,7 +92,7 @@ data class PersonEntityUpdater(
 
 
         fun forPrimaryKey(
-            id: DomainId,
+            id: UUID,
             version: Long,
             init: Builder.() -> Unit
         ): PersonEntityUpdater {

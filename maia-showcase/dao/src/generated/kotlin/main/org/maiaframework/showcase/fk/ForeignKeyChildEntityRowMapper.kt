@@ -13,8 +13,8 @@ class ForeignKeyChildEntityRowMapper : MaiaRowMapper<ForeignKeyChildEntity> {
     override fun mapRow(rsa: ResultSetAdapter): ForeignKeyChildEntity {
 
         val createdTimestamp = rsa.readInstant("created_timestamp")
-        val id = rsa.readDomainId("id")
-        val parentId = rsa.readDomainId("parent_id")
+        val id = rsa.readUuid("id")
+        val parentId = rsa.readUuid("parent_id")
         val someString = rsa.readString("some_string")
 
         return ForeignKeyChildEntity(

@@ -3,13 +3,13 @@
 
 package org.maiaframework.showcase.join
 
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 
 
 data class DeltaEsV1EsDoc(
     val alpha: AlphaRefDto?,
-    val charlie: DomainId,
-    val id: DomainId,
+    val charlie: UUID,
+    val id: UUID,
     val someString: String
 ) {
 

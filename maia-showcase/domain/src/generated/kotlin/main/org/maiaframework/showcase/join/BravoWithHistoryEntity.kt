@@ -3,14 +3,15 @@
 
 package org.maiaframework.showcase.join
 
-import org.maiaframework.domain.DomainId
+import org.maiaframework.domain.UUIDFactory
 import java.time.Instant
+import java.util.UUID
 
 
 class BravoWithHistoryEntity(
-    val alpha: DomainId,
+    val alpha: UUID,
     val createdTimestamp: Instant,
-    val id: DomainId,
+    val id: UUID,
     val someInt: Int,
     val someString: String,
     val version: Long
@@ -34,14 +35,14 @@ class BravoWithHistoryEntity(
     companion object {
 
 
-        fun newId(): DomainId {
-            return DomainId.newId()
+        fun newId(): UUID {
+            return UUIDFactory.newId()
         }
 
 
         @JvmStatic
         fun newInstance(
-            alpha: DomainId,
+            alpha: UUID,
             someInt: Int,
             someString: String
         ): BravoWithHistoryEntity {

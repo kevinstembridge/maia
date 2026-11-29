@@ -13,9 +13,9 @@ class LeftToRightSimpleEntityRowMapper : MaiaRowMapper<LeftToRightSimpleEntity> 
     override fun mapRow(rsa: ResultSetAdapter): LeftToRightSimpleEntity {
 
         val createdTimestamp = rsa.readInstant("created_timestamp")
-        val id = rsa.readDomainId("id")
-        val leftSimple = rsa.readDomainId("left_simple_id")
-        val rightSimple = rsa.readDomainId("right_simple_id")
+        val id = rsa.readUuid("id")
+        val leftSimple = rsa.readUuid("left_simple_id")
+        val rightSimple = rsa.readUuid("right_simple_id")
 
         return LeftToRightSimpleEntity(
                 createdTimestamp,

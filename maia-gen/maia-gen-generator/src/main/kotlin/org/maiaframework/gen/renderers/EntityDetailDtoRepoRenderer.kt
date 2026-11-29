@@ -227,7 +227,7 @@ class EntityDetailDtoRepoRenderer(private val entityDetailViewDef: EntityDetailV
                 append("""
                     |
                     |
-                    |    private fun ${entityRefDef.dtoUqcn.firstToLower()}For(id: DomainId): ${entityRefDef.dtoUqcn} {
+                    |    private fun ${entityRefDef.dtoUqcn.firstToLower()}For(id: UUID): ${entityRefDef.dtoUqcn} {
                     |
                     |        return this.${entityRepoClassDef.uqcn.firstToLower()}.entityRefFor(id)
                     |
@@ -259,14 +259,14 @@ class EntityDetailDtoRepoRenderer(private val entityDetailViewDef: EntityDetailV
                 && manyToManyEntityDef.entityDef.effectiveRangeDef?.dateType == EffectiveRangeDateType.TIMESTAMP
             val effectiveRangeClause = if (isSystemManagedJoin) "\n            and mtm.effective_range @> current_timestamp" else ""
 
-            addImportFor(Fqcns.MAIA_DOMAIN_ID)
+            addImportFor(Fqcns.JAVA_UTIL_UUID)
             addImportFor(Fqcns.MAIA_SQL_PARAMS)
             addImportFor(entityRefDef.refDtoFqcn)
 
             append("""
                 |
                 |
-                |    private fun fetch${classFieldName.firstToUpper()}RefDtos(entityId: DomainId): List<${entityRefDef.refDtoFqcn.uqcn}> {
+                |    private fun fetch${classFieldName.firstToUpper()}RefDtos(entityId: UUID): List<${entityRefDef.refDtoFqcn.uqcn}> {
                 |
                 |        return this.jdbcOps.queryForList(
                 |            $tripleQuote

@@ -3,16 +3,16 @@
 
 package org.maiaframework.showcase.many_to_many
 
-import org.maiaframework.domain.DomainId
 import java.time.Instant
+import java.util.UUID
 
 
 data class LeftUserEffectiveJoinFetchDto(
     val displayName: String,
     val effectiveFrom: Instant?,
     val effectiveTo: Instant?,
-    val entityId: DomainId,
-    val id: DomainId
+    val entityId: UUID,
+    val id: UUID
 ) {
 
 

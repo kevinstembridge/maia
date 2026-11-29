@@ -3,11 +3,11 @@
 
 package org.maiaframework.showcase.join
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.problem.MaiaProblems
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
+import java.util.UUID
 
 
 @Component
@@ -31,7 +31,7 @@ class AlphaAgGridCrudService(
 
 
     @Transactional
-    fun delete(id: DomainId) {
+    fun delete(id: UUID) {
 
         if (this.bravoAgGridRepo.existsByAlpha(id)) {
             throw this.maiaProblems.foreignKeyRecordsExist("BravoAgGrid")

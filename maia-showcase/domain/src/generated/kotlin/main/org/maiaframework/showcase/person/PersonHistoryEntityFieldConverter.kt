@@ -4,13 +4,13 @@
 package org.maiaframework.showcase.person
 
 import org.maiaframework.domain.ChangeType
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityFieldConverter
 import org.maiaframework.domain.LifecycleState
 import org.maiaframework.domain.party.FirstName
 import org.maiaframework.domain.party.LastName
 import org.springframework.stereotype.Component
 import java.time.Instant
+import java.util.UUID
 
 
 @Component
@@ -24,7 +24,7 @@ class PersonHistoryEntityFieldConverter : EntityFieldConverter {
             "change_type" -> // changeType
                 return (inputValue as ChangeType).name
             "created_by_id" -> // createdBy
-                return (inputValue as DomainId).value
+                return (inputValue as UUID).toString()
             "created_timestamp" -> // createdTimestamp
                 return inputValue
             "display_name" -> // displayName
@@ -32,9 +32,9 @@ class PersonHistoryEntityFieldConverter : EntityFieldConverter {
             "first_name" -> // firstName
                 return (inputValue as FirstName).value
             "id" -> // id
-                return (inputValue as DomainId).value
+                return (inputValue as UUID).toString()
             "last_modified_by_id" -> // lastModifiedBy
-                return (inputValue as DomainId).value
+                return (inputValue as UUID).toString()
             "last_modified_timestamp" -> // lastModifiedTimestamp
                 return inputValue
             "last_name" -> // lastName

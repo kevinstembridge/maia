@@ -4,7 +4,6 @@
 package org.maiaframework.showcase.history
 
 import org.maiaframework.domain.ChangeType
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.domain.persist.FieldUpdate
 import org.maiaframework.jdbc.BulkOptimisticLockingException
@@ -20,6 +19,7 @@ import org.springframework.stereotype.Repository
 import java.sql.PreparedStatement
 import java.sql.Types
 import java.time.Instant
+import java.util.UUID
 
 
 @Repository
@@ -34,7 +34,7 @@ class HistorySampleDao(
     private val entityRowMapper = HistorySampleEntityRowMapper()
 
 
-    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readDomainId("id") }
+    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
     private val fetchForEditDtoRowMapper = HistorySampleFetchForEditDtoRowMapper()
@@ -210,7 +210,7 @@ class HistorySampleDao(
 
 
     @Throws(EntityNotFoundException::class)
-    fun findByPrimaryKey(id: DomainId): HistorySampleEntity {
+    fun findByPrimaryKey(id: UUID): HistorySampleEntity {
 
         return findByPrimaryKeyOrNull(id)
             ?: throw EntityNotFoundException(
@@ -226,7 +226,7 @@ class HistorySampleDao(
     }
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): HistorySampleEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): HistorySampleEntity? {
 
         return jdbcOps.queryForList(
             "select * from maia.history_sample where id = :id",
@@ -239,7 +239,7 @@ class HistorySampleDao(
     }
 
 
-    fun findAllByPrimaryKeys(ids: List<DomainId>): List<HistorySampleEntity> {
+    fun findAllByPrimaryKeys(ids: List<UUID>): List<HistorySampleEntity> {
 
         if (ids.isEmpty()) {
             return emptyList()
@@ -248,7 +248,7 @@ class HistorySampleDao(
         return jdbcOps.queryForList(
             "select * from maia.history_sample where id in (:ids)",
             SqlParams().apply {
-                addValue("ids", ids.map { it.value }, Types.OTHER)
+                addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
         )
@@ -256,7 +256,7 @@ class HistorySampleDao(
     }
 
 
-    fun findVersionByPrimaryKey(id: DomainId): Long {
+    fun findVersionByPrimaryKey(id: UUID): Long {
 
         return jdbcOps.queryForLong(
             "select version from maia.history_sample where id = :id",
@@ -268,7 +268,7 @@ class HistorySampleDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from maia.history_sample where id = :id",
@@ -322,7 +322,7 @@ class HistorySampleDao(
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: HistorySampleEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: HistorySampleEntityFilter): Sequence<UUID> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
         val sqlParams = SqlParams()
@@ -332,18 +332,18 @@ class HistorySampleDao(
         return this.jdbcOps.queryForSequence(
             "select id from maia.history_sample where $whereClause",
             sqlParams,
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
             "select id from maia.history_sample;",
             SqlParams(),
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
@@ -420,7 +420,7 @@ class HistorySampleDao(
     }
 
 
-    fun existsByCreatedBy(createdBy: DomainId): Boolean {
+    fun existsByCreatedBy(createdBy: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             """
@@ -438,7 +438,7 @@ class HistorySampleDao(
     }
 
 
-    fun existsByLastModifiedBy(lastModifiedBy: DomainId): Boolean {
+    fun existsByLastModifiedBy(lastModifiedBy: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             """
@@ -456,7 +456,7 @@ class HistorySampleDao(
     }
 
 
-    fun fetchForEdit(id: DomainId): HistorySampleFetchForEditDto {
+    fun fetchForEdit(id: UUID): HistorySampleFetchForEditDto {
 
         return this.jdbcOps.queryForList(
             """
@@ -598,7 +598,7 @@ class HistorySampleDao(
     private fun addField(field: FieldUpdate, sqlParams: SqlParams) {
 
         when (field.classFieldName) {
-            "lastModifiedBy" -> sqlParams.addValue("lastModifiedBy", field.value as DomainId)
+            "lastModifiedBy" -> sqlParams.addValue("lastModifiedBy", field.value as UUID)
             "lastModifiedTimestamp" -> sqlParams.addValue("lastModifiedTimestamp", field.value as Instant)
             "someInt" -> sqlParams.addValue("someInt", field.value as Int)
             "someString" -> sqlParams.addValue("someString", field.value as String)
@@ -611,7 +611,7 @@ class HistorySampleDao(
 
         val groups = updaters.groupBy { updater -> updater.fields.map { it.classFieldName }.toSet() }
         val failedUpdaters = mutableListOf<HistorySampleEntityUpdater>()
-        val updatedIds = mutableListOf<DomainId>()
+        val updatedIds = mutableListOf<UUID>()
 
         groups.values.forEach { group ->
 
@@ -659,7 +659,7 @@ class HistorySampleDao(
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId): Boolean {
+    fun deleteByPrimaryKey(id: UUID): Boolean {
 
         val existingEntity = findByPrimaryKeyOrNull(id) ?: return false
 
@@ -680,7 +680,7 @@ class HistorySampleDao(
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): HistorySampleEntity? {
+    fun removeByPrimaryKey(id: UUID): HistorySampleEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
 

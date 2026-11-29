@@ -14,7 +14,7 @@ class LeftToRightComplexBlotterRowDtoRowMapper : MaiaRowMapper<LeftToRightComple
 
         val effectiveFrom = rsa.readInstantOrNull("effectiveFrom")
         val effectiveTo = rsa.readInstantOrNull("effectiveTo")
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val leftSomeInt = rsa.readInt("leftSomeInt")
         val leftSomeString = rsa.readString("leftSomeString")
         val rightSomeInt = rsa.readInt("rightSomeInt")

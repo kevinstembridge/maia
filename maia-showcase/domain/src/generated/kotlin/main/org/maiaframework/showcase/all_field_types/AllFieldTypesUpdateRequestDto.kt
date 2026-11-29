@@ -12,11 +12,11 @@ import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
 import org.hibernate.validator.constraints.Length
 import org.maiaframework.common.validation.PeriodConstraint
-import org.maiaframework.domain.DomainId
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
 import java.time.Period
+import java.util.UUID
 
 
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -24,7 +24,7 @@ class AllFieldTypesUpdateRequestDto
 @JsonCreator constructor(
     @field:NotNull
     @param:JsonProperty("id", access = JsonProperty.Access.READ_WRITE) 
-    private val id_raw: DomainId?,
+    private val id_raw: UUID?,
     @field:JsonFormat(shape = JsonFormat.Shape.STRING)
     @field:NotNull
     @param:JsonProperty("someBigDecimalModifiable", access = JsonProperty.Access.READ_WRITE) 
@@ -60,7 +60,7 @@ class AllFieldTypesUpdateRequestDto
 
 
     @get:JsonIgnore
-    val id: DomainId by lazy { id_raw!! }
+    val id: UUID by lazy { id_raw!! }
 
 
     @get:JsonIgnore

@@ -3,11 +3,11 @@
 
 package org.maiaframework.showcase.many_to_many
 
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 
 
 data class RightManyBlotterRowDto(
-    val id: DomainId,
+    val id: UUID,
     val leftEntities: List<LeftManyRefDto>,
     val someInt: Int,
     val someString: String

@@ -3,15 +3,15 @@
 
 package org.maiaframework.showcase.filter_sample
 
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Component
+import java.util.UUID
 
 
 @Component
 class AgGridFilterSampleEsV1EsDocRepo(private val dtoRepo: AgGridFilterSampleEsDtoRepo) {
 
 
-    fun findByIds(ids: Collection<DomainId>): List<AgGridFilterSampleEsV1EsDoc> {
+    fun findByIds(ids: Collection<UUID>): List<AgGridFilterSampleEsV1EsDoc> {
 
         return this.dtoRepo.findByIds(ids).map { buildEsDoc(it) }
 

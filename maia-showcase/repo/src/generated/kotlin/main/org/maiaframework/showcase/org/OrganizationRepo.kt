@@ -4,8 +4,8 @@
 package org.maiaframework.showcase.org
 
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -15,21 +15,21 @@ class OrganizationRepo(private val dao: OrganizationDao) {
     private val logger = getLogger<OrganizationRepo>()
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): OrganizationEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): OrganizationEntity? {
 
         return dao.findByPrimaryKeyOrNull(id)
 
     }
 
 
-    fun findByPrimaryKey(id: DomainId): OrganizationEntity {
+    fun findByPrimaryKey(id: UUID): OrganizationEntity {
 
         return dao.findByPrimaryKey(id)
 
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -43,14 +43,14 @@ class OrganizationRepo(private val dao: OrganizationDao) {
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: OrganizationEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: OrganizationEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 
@@ -64,7 +64,7 @@ class OrganizationRepo(private val dao: OrganizationDao) {
     }
 
 
-    fun fetchForEdit(id: DomainId): OrganizationFetchForEditDto {
+    fun fetchForEdit(id: UUID): OrganizationFetchForEditDto {
 
         return this.dao.fetchForEdit(id)
 
@@ -114,7 +114,7 @@ class OrganizationRepo(private val dao: OrganizationDao) {
     }
 
 
-    fun entityRefFor(id: DomainId): OrganizationRefDto {
+    fun entityRefFor(id: UUID): OrganizationRefDto {
 
         val entity = findByPrimaryKey(id)
         return OrganizationRefDto(

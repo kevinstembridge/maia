@@ -4,7 +4,6 @@
 package org.maiaframework.showcase.history
 
 import org.maiaframework.domain.ChangeType
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.domain.persist.FieldUpdate
 import org.maiaframework.jdbc.BulkOptimisticLockingException
@@ -18,6 +17,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
 import java.sql.Types
 import java.time.Instant
+import java.util.UUID
 
 
 @Repository
@@ -34,7 +34,7 @@ class HistorySuperDao(
     private val entityRowMapper = HistorySuperEntityRowMapper()
 
 
-    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readDomainId("id") }
+    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
     fun insert(entity: HistorySuperEntity) {
@@ -310,7 +310,7 @@ class HistorySuperDao(
 
 
     @Throws(EntityNotFoundException::class)
-    fun findByPrimaryKey(id: DomainId): HistorySuperEntity {
+    fun findByPrimaryKey(id: UUID): HistorySuperEntity {
 
         return findByPrimaryKeyOrNull(id)
             ?: throw EntityNotFoundException(
@@ -326,7 +326,7 @@ class HistorySuperDao(
     }
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): HistorySuperEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): HistorySuperEntity? {
 
         return jdbcOps.queryForList(
             "select * from maia.history_super where id = :id",
@@ -339,7 +339,7 @@ class HistorySuperDao(
     }
 
 
-    fun findAllByPrimaryKeys(ids: List<DomainId>): List<HistorySuperEntity> {
+    fun findAllByPrimaryKeys(ids: List<UUID>): List<HistorySuperEntity> {
 
         if (ids.isEmpty()) {
             return emptyList()
@@ -348,7 +348,7 @@ class HistorySuperDao(
         return jdbcOps.queryForList(
             "select * from maia.history_super where id in (:ids)",
             SqlParams().apply {
-                addValue("ids", ids.map { it.value }, Types.OTHER)
+                addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
         )
@@ -356,7 +356,7 @@ class HistorySuperDao(
     }
 
 
-    fun findVersionByPrimaryKey(id: DomainId): Long {
+    fun findVersionByPrimaryKey(id: UUID): Long {
 
         return jdbcOps.queryForLong(
             "select version from maia.history_super where id = :id",
@@ -368,7 +368,7 @@ class HistorySuperDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from maia.history_super where id = :id",
@@ -397,7 +397,7 @@ class HistorySuperDao(
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: HistorySuperEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: HistorySuperEntityFilter): Sequence<UUID> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
         val sqlParams = SqlParams()
@@ -407,18 +407,18 @@ class HistorySuperDao(
         return this.jdbcOps.queryForSequence(
             "select id from maia.history_super where $whereClause",
             sqlParams,
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
             "select id from maia.history_super;",
             SqlParams(),
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
@@ -477,7 +477,7 @@ class HistorySuperDao(
     }
 
 
-    fun existsByCreatedBy(createdBy: DomainId): Boolean {
+    fun existsByCreatedBy(createdBy: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             """
@@ -495,7 +495,7 @@ class HistorySuperDao(
     }
 
 
-    fun existsByLastModifiedBy(lastModifiedBy: DomainId): Boolean {
+    fun existsByLastModifiedBy(lastModifiedBy: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             """
@@ -570,7 +570,7 @@ class HistorySuperDao(
     private fun addField(field: FieldUpdate, sqlParams: SqlParams) {
 
         when (field.classFieldName) {
-            "lastModifiedBy" -> sqlParams.addValue("lastModifiedBy", field.value as DomainId)
+            "lastModifiedBy" -> sqlParams.addValue("lastModifiedBy", field.value as UUID)
             "lastModifiedTimestamp" -> sqlParams.addValue("lastModifiedTimestamp", field.value as Instant)
         }
 
@@ -581,7 +581,7 @@ class HistorySuperDao(
 
         val groups = updaters.groupBy { updater -> updater.fields.map { it.classFieldName }.toSet() }
         val failedUpdaters = mutableListOf<HistorySuperEntityUpdater>()
-        val updatedIds = mutableListOf<DomainId>()
+        val updatedIds = mutableListOf<UUID>()
 
         groups.values.forEach { group ->
 
@@ -629,7 +629,7 @@ class HistorySuperDao(
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId): Boolean {
+    fun deleteByPrimaryKey(id: UUID): Boolean {
 
         val existingEntity = findByPrimaryKeyOrNull(id) ?: return false
 
@@ -658,7 +658,7 @@ class HistorySuperDao(
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): HistorySuperEntity? {
+    fun removeByPrimaryKey(id: UUID): HistorySuperEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
 

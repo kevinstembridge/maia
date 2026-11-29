@@ -4,8 +4,8 @@
 package org.maiaframework.showcase.many_to_many
 
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -15,21 +15,21 @@ class LeftManyRepo(private val dao: LeftManyDao) {
     private val logger = getLogger<LeftManyRepo>()
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): LeftManyEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): LeftManyEntity? {
 
         return dao.findByPrimaryKeyOrNull(id)
 
     }
 
 
-    fun findByPrimaryKey(id: DomainId): LeftManyEntity {
+    fun findByPrimaryKey(id: UUID): LeftManyEntity {
 
         return dao.findByPrimaryKey(id)
 
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -43,14 +43,14 @@ class LeftManyRepo(private val dao: LeftManyDao) {
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: LeftManyEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: LeftManyEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 
@@ -64,7 +64,7 @@ class LeftManyRepo(private val dao: LeftManyDao) {
     }
 
 
-    fun fetchForEdit(id: DomainId): LeftManyFetchForEditDto {
+    fun fetchForEdit(id: UUID): LeftManyFetchForEditDto {
 
         return this.dao.fetchForEdit(id)
 
@@ -114,7 +114,7 @@ class LeftManyRepo(private val dao: LeftManyDao) {
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId) {
+    fun deleteByPrimaryKey(id: UUID) {
 
         this.dao.deleteByPrimaryKey(id)
 
@@ -128,7 +128,7 @@ class LeftManyRepo(private val dao: LeftManyDao) {
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): LeftManyEntity? {
+    fun removeByPrimaryKey(id: UUID): LeftManyEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
        
@@ -141,7 +141,7 @@ class LeftManyRepo(private val dao: LeftManyDao) {
     }
 
 
-    fun entityRefFor(id: DomainId): LeftManyRefDto {
+    fun entityRefFor(id: UUID): LeftManyRefDto {
 
         val entity = findByPrimaryKey(id)
         return LeftManyRefDto(

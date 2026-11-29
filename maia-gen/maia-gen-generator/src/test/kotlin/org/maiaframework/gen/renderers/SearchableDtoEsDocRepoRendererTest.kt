@@ -37,11 +37,11 @@ class SearchableDtoEsDocRepoRendererTest {
 
         val source = render(1, dir)
 
-        assertThat(source).contains("fun findByIds(ids: Collection<DomainId>): List<ChildEsV1EsDoc> {")
+        assertThat(source).contains("fun findByIds(ids: Collection<UUID>): List<ChildEsV1EsDoc> {")
         assertThat(source).contains("return this.dtoRepo.findByIds(ids).map { buildEsDoc(it) }")
         assertThat(source).contains("fun findAllAsSequence(): Sequence<ChildEsV1EsDoc> {")
         assertThat(source).contains("return this.dtoRepo.findAllAsSequence().map { buildEsDoc(it) }")
-        assertThat(source).contains("import org.maiaframework.domain.DomainId")
+        assertThat(source).contains("import java.util.UUID")
         assertThat(source).doesNotContain(".toList()")
 
     }

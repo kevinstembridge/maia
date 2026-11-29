@@ -1,3 +1,4 @@
 package org.maiaframework.domain
 
-data class IdAndVersion(val id: DomainId, val version: Long)
+import java.util.UUID
+data class IdAndVersion(val id: UUID, val version: Long)

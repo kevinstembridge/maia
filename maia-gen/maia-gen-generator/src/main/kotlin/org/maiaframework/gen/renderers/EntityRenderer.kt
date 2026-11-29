@@ -1,5 +1,6 @@
 package org.maiaframework.gen.renderers
 
+import org.maiaframework.gen.spec.definition.Fqcns
 import org.maiaframework.gen.spec.definition.EntityDef
 import org.maiaframework.gen.spec.definition.EntityHierarchy
 import org.maiaframework.gen.spec.definition.lang.ClassFieldName
@@ -138,8 +139,9 @@ class EntityRenderer(
 
         if (this.entityDef.hasSurrogatePrimaryKey) {
 
-            appendLine("        fun newId(): DomainId {")
-            appendLine("            return DomainId.newId()")
+            appendLine("        fun newId(): UUID {")
+            addImportFor(Fqcns.MAIA_UUID_FACTORY)
+            appendLine("            return UUIDFactory.newId()")
             appendLine("        }")
 
         }

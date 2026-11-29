@@ -4,8 +4,8 @@
 package org.maiaframework.showcase.filter_sample
 
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -15,21 +15,21 @@ class AgGridFilterSampleRepo(private val dao: AgGridFilterSampleDao) {
     private val logger = getLogger<AgGridFilterSampleRepo>()
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): AgGridFilterSampleEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): AgGridFilterSampleEntity? {
 
         return dao.findByPrimaryKeyOrNull(id)
 
     }
 
 
-    fun findByPrimaryKey(id: DomainId): AgGridFilterSampleEntity {
+    fun findByPrimaryKey(id: UUID): AgGridFilterSampleEntity {
 
         return dao.findByPrimaryKey(id)
 
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -43,14 +43,14 @@ class AgGridFilterSampleRepo(private val dao: AgGridFilterSampleDao) {
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: AgGridFilterSampleEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: AgGridFilterSampleEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 
@@ -80,7 +80,7 @@ class AgGridFilterSampleRepo(private val dao: AgGridFilterSampleDao) {
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId) {
+    fun deleteByPrimaryKey(id: UUID) {
 
         this.dao.deleteByPrimaryKey(id)
 
@@ -94,7 +94,7 @@ class AgGridFilterSampleRepo(private val dao: AgGridFilterSampleDao) {
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): AgGridFilterSampleEntity? {
+    fun removeByPrimaryKey(id: UUID): AgGridFilterSampleEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
        

@@ -71,7 +71,7 @@ class MaiaJobSpec: AbstractSpec(appKey = AppKey("jobs"), defaultSchemaName = Sch
 
 
     val runningJobStateDtoDef = simpleResponseDto("org.maiaframework.job", "RunningJobState") {
-        field("id", FieldTypes.domainId)
+        field("id", FieldTypes.uuid)
         field("jobName", jobNameStringType)
         field("invokedBy", FieldTypes.string)
         field("startTimestamp", FieldTypes.instant)
@@ -80,7 +80,7 @@ class MaiaJobSpec: AbstractSpec(appKey = AppKey("jobs"), defaultSchemaName = Sch
 
 
     val jobExecutionSummaryDtoDef = simpleResponseDto("org.maiaframework.job", "JobExecutionSummary") {
-        field("jobExecutionId", FieldTypes.domainId)
+        field("jobExecutionId", FieldTypes.uuid)
         field("jobName", jobNameStringType)
         field("startTimestamp", FieldTypes.instant)
         field("endTimestamp", FieldTypes.instant) {
@@ -93,7 +93,7 @@ class MaiaJobSpec: AbstractSpec(appKey = AppKey("jobs"), defaultSchemaName = Sch
 
 
     val jobExecutionHistoryItemDtoDef = simpleResponseDto("org.maiaframework.job", "JobExecutionHistoryItem") {
-        field("jobExecutionId", FieldTypes.domainId)
+        field("jobExecutionId", FieldTypes.uuid)
         field("jobName", jobNameStringType)
         field("invokedBy", FieldTypes.string)
         field("startTimestamp", FieldTypes.instant)
@@ -119,7 +119,7 @@ class MaiaJobSpec: AbstractSpec(appKey = AppKey("jobs"), defaultSchemaName = Sch
 
 
     val jobExecutionDetailDtoDef = simpleResponseDto("org.maiaframework.job", "JobExecutionDetail") {
-        field("jobExecutionId", FieldTypes.domainId)
+        field("jobExecutionId", FieldTypes.uuid)
         field("jobName", jobNameStringType)
         field("startTimestamp", FieldTypes.instant)
         field("endTimestamp", FieldTypes.instant) {

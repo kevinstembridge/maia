@@ -7,7 +7,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestFactory
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 import org.maiaframework.domain.search.AgGridSearchModel
 import org.maiaframework.domain.search.AgGridSortModelItem
 import org.maiaframework.elasticsearch.index.IndexNameFactory
@@ -156,7 +156,7 @@ class AgGridFilterParityIntegrationTest : AbstractBlackBoxTest() {
     }
 
 
-    private fun search(backend: FilterBackend, scenario: FilterScenario): List<DomainId> {
+    private fun search(backend: FilterBackend, scenario: FilterScenario): List<UUID> {
 
         val searchModel = AgGridSearchModel(
             filterModel = this.jsonMapper.readTree(scenario.filterModelJson),

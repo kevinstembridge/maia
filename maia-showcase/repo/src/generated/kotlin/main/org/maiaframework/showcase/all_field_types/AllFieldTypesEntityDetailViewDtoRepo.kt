@@ -3,10 +3,10 @@
 
 package org.maiaframework.showcase.all_field_types
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.showcase.party.PartyRefDto
 import org.maiaframework.showcase.party.PartyRepo
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -16,7 +16,7 @@ class AllFieldTypesEntityDetailViewDtoRepo(
 ) {
 
 
-    fun fetch(id: DomainId): AllFieldTypesEntityDetailViewDto {
+    fun fetch(id: UUID): AllFieldTypesEntityDetailViewDto {
 
         val entity = this.entityRepo.findByPrimaryKey(id)
 
@@ -70,7 +70,7 @@ class AllFieldTypesEntityDetailViewDtoRepo(
     }
 
 
-    private fun partyRefDtoFor(id: DomainId): PartyRefDto {
+    private fun partyRefDtoFor(id: UUID): PartyRefDto {
 
         return this.partyRepo.entityRefFor(id)
 

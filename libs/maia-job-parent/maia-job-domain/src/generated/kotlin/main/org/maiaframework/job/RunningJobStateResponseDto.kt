@@ -3,12 +3,12 @@
 
 package org.maiaframework.job
 
-import org.maiaframework.domain.DomainId
 import java.time.Instant
+import java.util.UUID
 
 
 data class RunningJobStateResponseDto(
-    val id: DomainId,
+    val id: UUID,
     val invokedBy: String,
     val jobName: JobName,
     val metrics: Map<String, Any>,

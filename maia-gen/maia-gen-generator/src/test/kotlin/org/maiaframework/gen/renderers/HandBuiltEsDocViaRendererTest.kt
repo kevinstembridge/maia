@@ -93,7 +93,7 @@ class HandBuiltEsDocViaRendererTest {
                 reverse(shipment, "order")
                 forward("carrier")
             }
-            field("id", FieldTypes.domainId) { isIdField() }
+            field("id", FieldTypes.uuid) { isIdField() }
         }
 
     }
@@ -158,8 +158,8 @@ class HandBuiltEsDocViaRendererTest {
 
         assertThat(source).contains("class OrderSummaryV1EsRefreshRepo(")
         assertThat(source).contains("private val jdbcOps: JdbcOps")
-        assertThat(source).contains("fun findRootIdsViaCustomer(id: DomainId): List<DomainId> {")
-        assertThat(source).contains("fun findRootIdsViaRegion(id: DomainId): List<DomainId> {")
+        assertThat(source).contains("fun findRootIdsViaCustomer(id: UUID): List<UUID> {")
+        assertThat(source).contains("fun findRootIdsViaRegion(id: UUID): List<UUID> {")
 
         val regionQuery = source.substringAfter("fun findRootIdsViaRegion")
         assertThat(regionQuery).contains("inner join ")

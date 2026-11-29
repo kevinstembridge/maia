@@ -3,13 +3,14 @@
 
 package org.maiaframework.showcase.many_to_many
 
-import org.maiaframework.domain.DomainId
+import org.maiaframework.domain.UUIDFactory
 import java.time.Instant
+import java.util.UUID
 
 
 class LeftManyEntity(
     val createdTimestamp: Instant,
-    val id: DomainId,
+    val id: UUID,
     val lastModifiedTimestamp: Instant,
     val someInt: Int,
     val someString: String,
@@ -34,8 +35,8 @@ class LeftManyEntity(
     companion object {
 
 
-        fun newId(): DomainId {
-            return DomainId.newId()
+        fun newId(): UUID {
+            return UUIDFactory.newId()
         }
 
 

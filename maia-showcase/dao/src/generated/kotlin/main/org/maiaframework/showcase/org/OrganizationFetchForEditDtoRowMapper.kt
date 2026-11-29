@@ -3,12 +3,12 @@
 
 package org.maiaframework.showcase.org
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.LifecycleState
 import org.maiaframework.jdbc.JdbcOps
 import org.maiaframework.jdbc.MaiaRowMapper
 import org.maiaframework.jdbc.ResultSetAdapter
 import org.maiaframework.jdbc.SqlParams
+import java.util.UUID
 
 
 class OrganizationFetchForEditDtoRowMapper(private val jdbcOps: JdbcOps) : MaiaRowMapper<OrganizationFetchForEditDto> {
@@ -16,15 +16,15 @@ class OrganizationFetchForEditDtoRowMapper(private val jdbcOps: JdbcOps) : MaiaR
 
     override fun mapRow(rsa: ResultSetAdapter): OrganizationFetchForEditDto {
 
-        val entityId = rsa.readDomainId("id")
+        val entityId = rsa.readUuid("id")
 
         val roleEntitiesJoinFetchDtoList = fetchRoleEntitiesJoinFetchDtos(entityId)
 
-        val createdBy = rsa.readDomainIdOrNull("createdBy")
+        val createdBy = rsa.readUuidOrNull("createdBy")
         val createdTimestamp = rsa.readInstant("createdTimestamp")
         val displayName = rsa.readString("displayName")
-        val id = rsa.readDomainId("id")
-        val lastModifiedBy = rsa.readDomainIdOrNull("lastModifiedBy")
+        val id = rsa.readUuid("id")
+        val lastModifiedBy = rsa.readUuidOrNull("lastModifiedBy")
         val lastModifiedTimestamp = rsa.readInstant("lastModifiedTimestamp")
         val lifecycleState = rsa.readEnum("lifecycleState", LifecycleState::class.java)
         val orgName = rsa.readString("orgName")
@@ -46,7 +46,7 @@ class OrganizationFetchForEditDtoRowMapper(private val jdbcOps: JdbcOps) : MaiaR
     }
 
 
-    private fun fetchRoleEntitiesJoinFetchDtos(entityId: DomainId): List<RoleJoinFetchDto> {
+    private fun fetchRoleEntitiesJoinFetchDtos(entityId: UUID): List<RoleJoinFetchDto> {
 
         return this.jdbcOps.queryForList(
             """
@@ -68,8 +68,8 @@ class OrganizationFetchForEditDtoRowMapper(private val jdbcOps: JdbcOps) : MaiaR
             },
         ) { rsa ->
             RoleJoinFetchDto(
-                id = rsa.readDomainId("id"),
-                entityId = rsa.readDomainId("entity_id"),
+                id = rsa.readUuid("id"),
+                entityId = rsa.readUuid("entity_id"),
                 displayName = rsa.readString("display_name"),
                 effectiveFrom = rsa.readInstantOrNull("effective_from"),
                 effectiveTo = rsa.readInstantOrNull("effective_to"),

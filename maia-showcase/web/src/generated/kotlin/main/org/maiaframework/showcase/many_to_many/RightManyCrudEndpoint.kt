@@ -4,7 +4,6 @@
 package org.maiaframework.showcase.many_to_many
 
 import jakarta.validation.Valid
-import org.maiaframework.domain.DomainId
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.security.access.prepost.PreAuthorize
@@ -16,6 +15,7 @@ import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
+import java.util.UUID
 
 
 @RestController
@@ -38,7 +38,7 @@ class RightManyCrudEndpoint(val crudService: RightManyCrudService) {
 
 
     @GetMapping("/api/right-many/fetch-for-edit/{id}", produces = [MediaType.APPLICATION_JSON_VALUE])
-    fun fetchForEdit(@PathVariable id: DomainId): RightManyFetchForEditDto {
+    fun fetchForEdit(@PathVariable id: UUID): RightManyFetchForEditDto {
 
         return this.crudService.fetchForEdit(id)
 
@@ -74,7 +74,7 @@ class RightManyCrudEndpoint(val crudService: RightManyCrudService) {
 
     @DeleteMapping("/api/right-many/{id}")
     @PreAuthorize("hasAuthority('WRITE')")
-    fun deleteById(@PathVariable("id") id: DomainId) {
+    fun deleteById(@PathVariable("id") id: UUID) {
 
         this.crudService.delete(id)
 

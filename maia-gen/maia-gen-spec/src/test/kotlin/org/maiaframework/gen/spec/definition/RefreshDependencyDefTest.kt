@@ -295,7 +295,7 @@ class RefreshDependencyDefTest {
     }
 
 
-    private class NonDomainIdPkSpec : AbstractSpec(AppKey("Test")) {
+    private class NonUUIDPkSpec : AbstractSpec(AppKey("Test")) {
 
         val country = entity("com.example", "Country") {
             field("code", FieldTypes.string) { primaryKey() }
@@ -609,33 +609,33 @@ class RefreshDependencyDefTest {
 
 
     @Test
-    fun `path entity without a DomainId primary key is rejected`() {
+    fun `path entity without a UUID primary key is rejected`() {
 
-        assertThatThrownBy { NonDomainIdPkSpec().addressDto.refreshDependencies }
+        assertThatThrownBy { NonUUIDPkSpec().addressDto.refreshDependencies }
             .isInstanceOf(IllegalArgumentException::class.java)
             .hasMessageContaining("Country")
             .hasMessageContaining("AddressEs")
-            .hasMessageContaining("requires a single DomainId primary key")
+            .hasMessageContaining("requires a single UUID primary key")
 
     }
 
 
     @Test
-    fun `many-to-many other side without a DomainId primary key is rejected`() {
+    fun `many-to-many other side without a UUID primary key is rejected`() {
 
-        assertThatThrownBy { NonDomainIdPkSpec().ownerDto.refreshDependencies }
+        assertThatThrownBy { NonUUIDPkSpec().ownerDto.refreshDependencies }
             .isInstanceOf(IllegalArgumentException::class.java)
             .hasMessageContaining("Label")
             .hasMessageContaining("OwnerEs")
-            .hasMessageContaining("requires a single DomainId primary key")
+            .hasMessageContaining("requires a single UUID primary key")
 
     }
 
 
     @Test
-    fun `join entity without a DomainId primary key is exempt from validation`() {
+    fun `join entity without a UUID primary key is exempt from validation`() {
 
-        val deps = NonDomainIdPkSpec().ownerJoinOnlyDto.refreshDependencies
+        val deps = NonUUIDPkSpec().ownerJoinOnlyDto.refreshDependencies
 
         assertThat(deps.map { it.entityDef.entityBaseName.value }).containsExactly("Owner", "OwnerCoded")
         assertThat(deps[1].entityDef.primaryKeyFields.map { it.classFieldName.value }).containsExactly("code")

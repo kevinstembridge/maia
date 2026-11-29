@@ -1154,8 +1154,8 @@ class SearchableDtoTest : AbstractBlackBoxTest() {
         val alphaEntity = pair.second
 
         return mapOf(
-            "id" to bravoEntity.id.value,
-            "alpha" to alphaEntity.id.value,
+            "id" to bravoEntity.id.toString(),
+            "alpha" to alphaEntity.id.toString(),
             "dtoStringFromAlpha" to alphaEntity.someString,
             "dtoStringFromBravo" to bravoEntity.someString,
             "dtoIntFromAlpha" to alphaEntity.someInt,

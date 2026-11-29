@@ -3,25 +3,25 @@
 
 package org.maiaframework.showcase.filter_sample
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.search.AgGridSearchModel
 import org.maiaframework.domain.search.AgGridSearchableException
 import org.maiaframework.domain.search.SearchResultPage
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
 class AgGridFilterSampleEsDtoRepo(private val dao: AgGridFilterSampleEsDtoDao) {
 
 
-    fun findById(id: DomainId): AgGridFilterSampleEsDto? {
+    fun findById(id: UUID): AgGridFilterSampleEsDto? {
 
         return this.dao.findById(id)
 
     }
 
 
-    fun findByIds(ids: Collection<DomainId>): List<AgGridFilterSampleEsDto> {
+    fun findByIds(ids: Collection<UUID>): List<AgGridFilterSampleEsDto> {
 
         return this.dao.findByIds(ids)
 

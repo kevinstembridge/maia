@@ -5,20 +5,20 @@ package org.maiaframework.showcase.org
 
 import la.org.OrgRoleKey
 import org.maiaframework.domain.ChangeType
-import org.maiaframework.domain.DomainId
 import java.time.Instant
+import java.util.UUID
 
 
 class OrgRoleHistoryEntity(
     val changeType: ChangeType,
-    val createdBy: DomainId,
+    val createdBy: UUID,
     val createdByVersion: Long,
     val createdTimestamp: Instant,
     val description: String,
     val displayName: String,
-    val id: DomainId,
+    val id: UUID,
     val key: OrgRoleKey,
-    val lastModifiedBy: DomainId,
+    val lastModifiedBy: UUID,
     val lastModifiedByVersion: Long,
     val lastModifiedTimestamp: Instant,
     val version: Long

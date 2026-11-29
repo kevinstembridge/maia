@@ -12,9 +12,9 @@ class BravoBlotterRowDtoRowMapper : MaiaRowMapper<BravoBlotterRowDto> {
 
     override fun mapRow(rsa: ResultSetAdapter): BravoBlotterRowDto {
 
-        val alpha = rsa.readDomainId("alpha")
+        val alpha = rsa.readUuid("alpha")
         val createdTimestamp = rsa.readInstant("createdTimestamp")
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val tableStringFromAlpha = rsa.readString("tableStringFromAlpha")
         val tableStringFromBravo = rsa.readString("tableStringFromBravo")
 

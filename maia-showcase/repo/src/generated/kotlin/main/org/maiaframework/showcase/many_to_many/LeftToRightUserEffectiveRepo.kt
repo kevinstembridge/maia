@@ -4,8 +4,8 @@
 package org.maiaframework.showcase.many_to_many
 
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -15,21 +15,21 @@ class LeftToRightUserEffectiveRepo(private val dao: LeftToRightUserEffectiveDao)
     private val logger = getLogger<LeftToRightUserEffectiveRepo>()
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): LeftToRightUserEffectiveEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): LeftToRightUserEffectiveEntity? {
 
         return dao.findByPrimaryKeyOrNull(id)
 
     }
 
 
-    fun findByPrimaryKey(id: DomainId): LeftToRightUserEffectiveEntity {
+    fun findByPrimaryKey(id: UUID): LeftToRightUserEffectiveEntity {
 
         return dao.findByPrimaryKey(id)
 
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -43,14 +43,14 @@ class LeftToRightUserEffectiveRepo(private val dao: LeftToRightUserEffectiveDao)
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: LeftToRightUserEffectiveEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: LeftToRightUserEffectiveEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 
@@ -64,42 +64,42 @@ class LeftToRightUserEffectiveRepo(private val dao: LeftToRightUserEffectiveDao)
     }
 
 
-    fun findByLeftUserEffective(leftUserEffective: DomainId): List<LeftToRightUserEffectiveEntity> {
+    fun findByLeftUserEffective(leftUserEffective: UUID): List<LeftToRightUserEffectiveEntity> {
 
         return dao.findByLeftUserEffective(leftUserEffective)
 
     }
 
 
-    fun findByRightUserEffective(rightUserEffective: DomainId): List<LeftToRightUserEffectiveEntity> {
+    fun findByRightUserEffective(rightUserEffective: UUID): List<LeftToRightUserEffectiveEntity> {
 
         return dao.findByRightUserEffective(rightUserEffective)
 
     }
 
 
-    fun findEffectiveByLeftUserEffective(leftUserEffective: DomainId): List<LeftToRightUserEffectiveEntity> {
+    fun findEffectiveByLeftUserEffective(leftUserEffective: UUID): List<LeftToRightUserEffectiveEntity> {
 
         return dao.findEffectiveByLeftUserEffective(leftUserEffective)
 
     }
 
 
-    fun findEffectiveByRightUserEffective(rightUserEffective: DomainId): List<LeftToRightUserEffectiveEntity> {
+    fun findEffectiveByRightUserEffective(rightUserEffective: UUID): List<LeftToRightUserEffectiveEntity> {
 
         return dao.findEffectiveByRightUserEffective(rightUserEffective)
 
     }
 
 
-    fun existsByLeftUserEffective(leftUserEffective: DomainId): Boolean {
+    fun existsByLeftUserEffective(leftUserEffective: UUID): Boolean {
 
         return dao.existsByLeftUserEffective(leftUserEffective)
 
     }
 
 
-    fun existsByRightUserEffective(rightUserEffective: DomainId): Boolean {
+    fun existsByRightUserEffective(rightUserEffective: UUID): Boolean {
 
         return dao.existsByRightUserEffective(rightUserEffective)
 
@@ -149,14 +149,14 @@ class LeftToRightUserEffectiveRepo(private val dao: LeftToRightUserEffectiveDao)
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId) {
+    fun deleteByPrimaryKey(id: UUID) {
 
         this.dao.deleteByPrimaryKey(id)
 
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): LeftToRightUserEffectiveEntity? {
+    fun removeByPrimaryKey(id: UUID): LeftToRightUserEffectiveEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
        

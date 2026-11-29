@@ -3,10 +3,10 @@
 
 package org.maiaframework.showcase.org
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityFieldConverter
 import org.springframework.stereotype.Component
 import java.time.Instant
+import java.util.UUID
 
 
 @Component
@@ -24,11 +24,11 @@ class OrgToOrgRoleEntityFieldConverter : EntityFieldConverter {
             "effective_to" -> // effectiveTo
                 return inputValue
             "id" -> // id
-                return (inputValue as DomainId).value
+                return (inputValue as UUID).toString()
             "org_id" -> // org
-                return (inputValue as DomainId).value
+                return (inputValue as UUID).toString()
             "role_id" -> // role
-                return (inputValue as DomainId).value
+                return (inputValue as UUID).toString()
              else -> throw RuntimeException("Unknown tableColumnName [$tableColumnName]")
         }
 

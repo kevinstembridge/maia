@@ -3,11 +3,11 @@
 
 package org.maiaframework.showcase.many_to_many
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.jdbc.JdbcOps
 import org.maiaframework.jdbc.MaiaRowMapper
 import org.maiaframework.jdbc.ResultSetAdapter
 import org.maiaframework.jdbc.SqlParams
+import java.util.UUID
 
 
 class LeftManyDtoRowMapper(private val jdbcOps: JdbcOps) : MaiaRowMapper<LeftManyDto> {
@@ -21,14 +21,14 @@ class LeftManyDtoRowMapper(private val jdbcOps: JdbcOps) : MaiaRowMapper<LeftMan
 
     override fun mapRow(rsa: ResultSetAdapter): LeftManyDto {
 
-        val entityId = rsa.readDomainId("id")
+        val entityId = rsa.readUuid("id")
 
         val rightEntitiesRefDtoList = fetchRightEntitiesRefDtos(entityId)
 
         val rightSimpleEntitiesRefDtoList = fetchRightSimpleEntitiesRefDtos(entityId)
 
         val createdTimestamp = rsa.readInstant("createdTimestamp")
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val someIntFromLeft = rsa.readInt("someIntFromLeft")
         val someStringFromLeft = rsa.readString("someStringFromLeft")
 
@@ -44,7 +44,7 @@ class LeftManyDtoRowMapper(private val jdbcOps: JdbcOps) : MaiaRowMapper<LeftMan
     }
 
 
-    private fun fetchRightEntitiesRefDtos(entityId: DomainId): List<RightManyRefDto> {
+    private fun fetchRightEntitiesRefDtos(entityId: UUID): List<RightManyRefDto> {
 
         return this.jdbcOps.queryForList(
             """
@@ -67,7 +67,7 @@ class LeftManyDtoRowMapper(private val jdbcOps: JdbcOps) : MaiaRowMapper<LeftMan
     }
 
 
-    private fun fetchRightSimpleEntitiesRefDtos(entityId: DomainId): List<RightManyRefDto> {
+    private fun fetchRightSimpleEntitiesRefDtos(entityId: UUID): List<RightManyRefDto> {
 
         return this.jdbcOps.queryForList(
             """

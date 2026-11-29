@@ -3,15 +3,16 @@
 
 package org.maiaframework.showcase.history
 
-import org.maiaframework.domain.DomainId
+import org.maiaframework.domain.UUIDFactory
 import java.time.Instant
+import java.util.UUID
 
 
 class HistorySampleEntity(
-    val createdBy: DomainId,
+    val createdBy: UUID,
     val createdTimestamp: Instant,
-    val id: DomainId,
-    val lastModifiedBy: DomainId,
+    val id: UUID,
+    val lastModifiedBy: UUID,
     val lastModifiedTimestamp: Instant,
     val someInt: Int,
     val someString: String,
@@ -38,14 +39,14 @@ class HistorySampleEntity(
     companion object {
 
 
-        fun newId(): DomainId {
-            return DomainId.newId()
+        fun newId(): UUID {
+            return UUIDFactory.newId()
         }
 
 
         @JvmStatic
         fun newInstance(
-            createdBy: DomainId,
+            createdBy: UUID,
             someInt: Int,
             someString: String
         ): HistorySampleEntity {

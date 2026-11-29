@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.many_to_many
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.domain.persist.FieldUpdate
 import org.maiaframework.jdbc.EntityNotFoundException
@@ -13,6 +12,7 @@ import org.maiaframework.jdbc.SqlParams
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
 import java.sql.Types
+import java.util.UUID
 
 
 @Repository
@@ -25,7 +25,7 @@ class LeftToRightSimpleDao(
     private val entityRowMapper = LeftToRightSimpleEntityRowMapper()
 
 
-    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readDomainId("id") }
+    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
     fun insert(entity: LeftToRightSimpleEntity) {
@@ -113,7 +113,7 @@ class LeftToRightSimpleDao(
 
 
     @Throws(EntityNotFoundException::class)
-    fun findByPrimaryKey(id: DomainId): LeftToRightSimpleEntity {
+    fun findByPrimaryKey(id: UUID): LeftToRightSimpleEntity {
 
         return findByPrimaryKeyOrNull(id)
             ?: throw EntityNotFoundException(
@@ -129,7 +129,7 @@ class LeftToRightSimpleDao(
     }
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): LeftToRightSimpleEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): LeftToRightSimpleEntity? {
 
         return jdbcOps.queryForList(
             "select * from maia.left_to_right_simple where id = :id",
@@ -142,7 +142,7 @@ class LeftToRightSimpleDao(
     }
 
 
-    fun findAllByPrimaryKeys(ids: List<DomainId>): List<LeftToRightSimpleEntity> {
+    fun findAllByPrimaryKeys(ids: List<UUID>): List<LeftToRightSimpleEntity> {
 
         if (ids.isEmpty()) {
             return emptyList()
@@ -151,7 +151,7 @@ class LeftToRightSimpleDao(
         return jdbcOps.queryForList(
             "select * from maia.left_to_right_simple where id in (:ids)",
             SqlParams().apply {
-                addValue("ids", ids.map { it.value }, Types.OTHER)
+                addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
         )
@@ -159,7 +159,7 @@ class LeftToRightSimpleDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from maia.left_to_right_simple where id = :id",
@@ -172,7 +172,7 @@ class LeftToRightSimpleDao(
        
     }
 
-    fun findByLeftSimple(leftSimple: DomainId): List<LeftToRightSimpleEntity> {
+    fun findByLeftSimple(leftSimple: UUID): List<LeftToRightSimpleEntity> {
 
         return jdbcOps.queryForList(
             """
@@ -188,7 +188,7 @@ class LeftToRightSimpleDao(
     }
 
 
-    fun findByRightSimple(rightSimple: DomainId): List<LeftToRightSimpleEntity> {
+    fun findByRightSimple(rightSimple: UUID): List<LeftToRightSimpleEntity> {
 
         return jdbcOps.queryForList(
             """
@@ -220,7 +220,7 @@ class LeftToRightSimpleDao(
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: LeftToRightSimpleEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: LeftToRightSimpleEntityFilter): Sequence<UUID> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
         val sqlParams = SqlParams()
@@ -230,18 +230,18 @@ class LeftToRightSimpleDao(
         return this.jdbcOps.queryForSequence(
             "select id from maia.left_to_right_simple where $whereClause",
             sqlParams,
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
             "select id from maia.left_to_right_simple;",
             SqlParams(),
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
@@ -300,7 +300,7 @@ class LeftToRightSimpleDao(
     }
 
 
-    fun existsByLeftSimple(leftSimple: DomainId): Boolean {
+    fun existsByLeftSimple(leftSimple: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             """
@@ -318,7 +318,7 @@ class LeftToRightSimpleDao(
     }
 
 
-    fun existsByRightSimple(rightSimple: DomainId): Boolean {
+    fun existsByRightSimple(rightSimple: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             """
@@ -371,8 +371,8 @@ class LeftToRightSimpleDao(
     private fun addField(field: FieldUpdate, sqlParams: SqlParams) {
 
         when (field.classFieldName) {
-            "leftSimple" -> sqlParams.addValue("leftSimple", field.value as DomainId)
-            "rightSimple" -> sqlParams.addValue("rightSimple", field.value as DomainId)
+            "leftSimple" -> sqlParams.addValue("leftSimple", field.value as UUID)
+            "rightSimple" -> sqlParams.addValue("rightSimple", field.value as UUID)
         }
 
     }
@@ -409,7 +409,7 @@ class LeftToRightSimpleDao(
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId): Boolean {
+    fun deleteByPrimaryKey(id: UUID): Boolean {
 
         val existingEntity = findByPrimaryKeyOrNull(id) ?: return false
 
@@ -425,7 +425,7 @@ class LeftToRightSimpleDao(
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): LeftToRightSimpleEntity? {
+    fun removeByPrimaryKey(id: UUID): LeftToRightSimpleEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
 

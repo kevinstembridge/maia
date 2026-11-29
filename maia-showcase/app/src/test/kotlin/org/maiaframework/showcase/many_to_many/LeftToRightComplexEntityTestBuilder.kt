@@ -1,6 +1,7 @@
 package org.maiaframework.showcase.many_to_many
 
-import org.maiaframework.domain.DomainId
+import org.maiaframework.domain.UUIDFactory
+import java.util.UUID
 import org.maiaframework.testing.domain.Anys.anyInstant
 import java.time.Instant
 
@@ -9,10 +10,10 @@ data class LeftToRightComplexEntityTestBuilder(
     val createdTimestamp: Instant = anyInstant(),
     val effectiveFrom: Instant = anyInstant(),
     val effectiveTo: Instant? = null,
-    val id: DomainId = DomainId.newId(),
+    val id: UUID = UUIDFactory.newId(),
     val lastModifiedTimestamp: Instant = anyInstant(),
-    val leftId: DomainId,
-    val rightId: DomainId,
+    val leftId: UUID,
+    val rightId: UUID,
     val someInt: Int = 0
 ) {
 

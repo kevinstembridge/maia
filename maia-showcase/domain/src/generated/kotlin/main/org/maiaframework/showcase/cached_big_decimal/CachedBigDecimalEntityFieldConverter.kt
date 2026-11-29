@@ -3,11 +3,11 @@
 
 package org.maiaframework.showcase.cached_big_decimal
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityFieldConverter
 import org.springframework.stereotype.Component
 import java.math.BigDecimal
 import java.time.Instant
+import java.util.UUID
 
 
 @Component
@@ -21,7 +21,7 @@ class CachedBigDecimalEntityFieldConverter : EntityFieldConverter {
             "created_timestamp" -> // createdTimestamp
                 return inputValue
             "id" -> // id
-                return (inputValue as DomainId).value
+                return (inputValue as UUID).toString()
             "some_big_decimal" -> // someBigDecimal
                 return inputValue
             "some_big_decimal_nullable" -> // someBigDecimalNullable

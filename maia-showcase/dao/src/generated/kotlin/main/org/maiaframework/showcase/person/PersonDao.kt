@@ -4,7 +4,6 @@
 package org.maiaframework.showcase.person
 
 import org.maiaframework.domain.ChangeType
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.domain.LifecycleState
 import org.maiaframework.domain.party.FirstName
@@ -24,6 +23,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
 import java.sql.Types
 import java.time.Instant
+import java.util.UUID
 
 
 @Repository
@@ -39,7 +39,7 @@ class PersonDao(
     private val entityRowMapper = PersonEntityRowMapper()
 
 
-    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readDomainId("id") }
+    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
     fun insert(entity: PersonEntity) {
@@ -350,7 +350,7 @@ class PersonDao(
 
 
     @Throws(EntityNotFoundException::class)
-    fun findByPrimaryKey(id: DomainId): PersonEntity {
+    fun findByPrimaryKey(id: UUID): PersonEntity {
 
         return findByPrimaryKeyOrNull(id)
             ?: throw EntityNotFoundException(
@@ -366,7 +366,7 @@ class PersonDao(
     }
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): PersonEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): PersonEntity? {
 
         return jdbcOps.queryForList(
             "select * from maia.v_party where id = :id",
@@ -379,7 +379,7 @@ class PersonDao(
     }
 
 
-    fun findAllByPrimaryKeys(ids: List<DomainId>): List<PersonEntity> {
+    fun findAllByPrimaryKeys(ids: List<UUID>): List<PersonEntity> {
 
         if (ids.isEmpty()) {
             return emptyList()
@@ -388,7 +388,7 @@ class PersonDao(
         return jdbcOps.queryForList(
             "select * from maia.v_party where id in (:ids)",
             SqlParams().apply {
-                addValue("ids", ids.map { it.value }, Types.OTHER)
+                addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
         )
@@ -396,7 +396,7 @@ class PersonDao(
     }
 
 
-    fun findVersionByPrimaryKey(id: DomainId): Long {
+    fun findVersionByPrimaryKey(id: UUID): Long {
 
         return jdbcOps.queryForLong(
             "select version from maia.v_party where id = :id",
@@ -408,7 +408,7 @@ class PersonDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from maia.v_party where id = :id",
@@ -437,7 +437,7 @@ class PersonDao(
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: PersonEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: PersonEntityFilter): Sequence<UUID> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
         val sqlParams = SqlParams()
@@ -447,18 +447,18 @@ class PersonDao(
         return this.jdbcOps.queryForSequence(
             "select id from maia.v_party where $whereClause",
             sqlParams,
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
             "select id from maia.v_party;",
             SqlParams(),
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
@@ -574,9 +574,9 @@ class PersonDao(
     private fun addField(field: FieldUpdate, sqlParams: SqlParams) {
 
         when (field.classFieldName) {
-            "createdBy" -> sqlParams.addValue("createdBy", field.value as DomainId?)
+            "createdBy" -> sqlParams.addValue("createdBy", field.value as UUID?)
             "firstName" -> sqlParams.addValue("firstName", field.value as FirstName?)
-            "lastModifiedBy" -> sqlParams.addValue("lastModifiedBy", field.value as DomainId?)
+            "lastModifiedBy" -> sqlParams.addValue("lastModifiedBy", field.value as UUID?)
             "lastModifiedTimestamp" -> sqlParams.addValue("lastModifiedTimestamp", field.value as Instant)
             "lastName" -> sqlParams.addValue("lastName", field.value as LastName)
             "lifecycleState" -> sqlParams.addValue("lifecycleState", field.value as LifecycleState)
@@ -589,7 +589,7 @@ class PersonDao(
 
         val groups = updaters.groupBy { updater -> updater.fields.map { it.classFieldName }.toSet() }
         val failedUpdaters = mutableListOf<PersonEntityUpdater>()
-        val updatedIds = mutableListOf<DomainId>()
+        val updatedIds = mutableListOf<UUID>()
 
         groups.values.forEach { group ->
 

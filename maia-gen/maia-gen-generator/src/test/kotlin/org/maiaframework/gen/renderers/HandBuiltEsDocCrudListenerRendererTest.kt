@@ -65,7 +65,7 @@ class HandBuiltEsDocCrudListenerRendererTest {
             } else {
                 autoRefresh(false)
             }
-            field("id", FieldTypes.domainId) { isIdField() }
+            field("id", FieldTypes.uuid) { isIdField() }
         }
 
     }

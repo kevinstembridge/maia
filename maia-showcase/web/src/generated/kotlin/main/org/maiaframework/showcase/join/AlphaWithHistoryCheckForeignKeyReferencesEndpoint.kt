@@ -3,13 +3,13 @@
 
 package org.maiaframework.showcase.join
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.webapp.domain.ForeignKeyReferencesExistResponseDto
 import org.slf4j.LoggerFactory
 import org.springframework.http.MediaType
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RestController
+import java.util.UUID
 
 
 @RestController
@@ -19,7 +19,7 @@ class AlphaWithHistoryCheckForeignKeyReferencesEndpoint(val service: AlphaWithHi
 
 
     @GetMapping("/api/alpha-with-history/check_foreign_references/{id}", produces = [MediaType.APPLICATION_JSON_VALUE])
-    fun checkForeignKeyReferences(@PathVariable("id") id: DomainId): ForeignKeyReferencesExistResponseDto {
+    fun checkForeignKeyReferences(@PathVariable("id") id: UUID): ForeignKeyReferencesExistResponseDto {
 
         return this.service.checkForeignKeyReferences(id)
 

@@ -4,10 +4,10 @@
 package org.maiaframework.showcase.many_to_many
 
 import org.maiaframework.domain.ChangeType
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityFieldConverter
 import org.springframework.stereotype.Component
 import java.time.Instant
+import java.util.UUID
 
 
 @Component
@@ -23,7 +23,7 @@ class RightManyHistoryEntityFieldConverter : EntityFieldConverter {
             "created_timestamp" -> // createdTimestamp
                 return inputValue
             "id" -> // id
-                return (inputValue as DomainId).value
+                return (inputValue as UUID).toString()
             "some_int" -> // someInt
                 return inputValue
             "some_string" -> // someString

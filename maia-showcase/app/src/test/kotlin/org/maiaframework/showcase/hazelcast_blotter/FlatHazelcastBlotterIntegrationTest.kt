@@ -4,7 +4,7 @@ import com.hazelcast.core.HazelcastInstance
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 import org.maiaframework.showcase.AbstractBlackBoxTest
 import org.maiaframework.showcase.join.AlphaCreateRequestDto
 import org.maiaframework.showcase.join.AlphaCrudService
@@ -89,11 +89,11 @@ class FlatHazelcastBlotterIntegrationTest : AbstractBlackBoxTest() {
         val rows = fetchAll()
 
         assertThat(rows).hasSize(3)
-        assertThat(rows.map { it["id"].asString() }).containsExactlyInAnyOrderElementsOf(bravos.map { it.id.value })
+        assertThat(rows.map { it["id"].asString() }).containsExactlyInAnyOrderElementsOf(bravos.map { it.id.toString() })
         val byId = rows.associateBy { it["id"].asString() }
-        assertThat(byId.getValue(bravos[1].id.value)["dtoStringFromBravo"].asString()).isEqualTo("bravo-two")
-        assertThat(byId.getValue(bravos[1].id.value)["dtoIntFromBravo"].asInt()).isEqualTo(2)
-        assertThat(byId.getValue(bravos[1].id.value)["createdTimestamp"].asString()).isNotBlank()
+        assertThat(byId.getValue(bravos[1].id.toString())["dtoStringFromBravo"].asString()).isEqualTo("bravo-two")
+        assertThat(byId.getValue(bravos[1].id.toString())["dtoIntFromBravo"].asInt()).isEqualTo(2)
+        assertThat(byId.getValue(bravos[1].id.toString())["createdTimestamp"].asString()).isNotBlank()
 
     }
 
@@ -120,7 +120,7 @@ class FlatHazelcastBlotterIntegrationTest : AbstractBlackBoxTest() {
         bravoCrudService.delete(deleted.id)
         applicationContext.publishEvent(ContextRefreshedEvent(applicationContext))
 
-        assertThat(fetchAll().map { it["id"].asString() }).containsExactly(kept.id.value)
+        assertThat(fetchAll().map { it["id"].asString() }).containsExactly(kept.id.toString())
 
     }
 
@@ -134,13 +134,13 @@ class FlatHazelcastBlotterIntegrationTest : AbstractBlackBoxTest() {
 
         // what the application returns, through its own interface
         val row = fetchAll().single()
-        assertThat(row["id"].asString()).isEqualTo(bravo.id.value)
+        assertThat(row["id"].asString()).isEqualTo(bravo.id.toString())
         assertThat(row["dtoStringFromBravo"].asString()).isEqualTo("in-hazelcast")
         assertThat(row["dtoIntFromBravo"].asInt()).isEqualTo(7)
 
         // and where it is kept; polled because the test classes of this package share one Hazelcast instance
         assertThat(hazelcastInstance.config.mapConfigs).containsKey("bravo_hz_blotter")
-        val map = hazelcastInstance.getMap<DomainId, BravoHzDto>("bravo_hz_blotter")
+        val map = hazelcastInstance.getMap<UUID, BravoHzDto>("bravo_hz_blotter")
         val stored = eventually { map[bravo.id] }
         assertThat(stored.dtoStringFromBravo).isEqualTo("in-hazelcast")
         assertThat(stored.dtoIntFromBravo).isEqualTo(7)

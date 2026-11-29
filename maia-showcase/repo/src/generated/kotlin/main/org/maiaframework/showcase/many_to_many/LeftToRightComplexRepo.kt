@@ -4,9 +4,9 @@
 package org.maiaframework.showcase.many_to_many
 
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
 import java.time.Instant
+import java.util.UUID
 
 
 @Repository
@@ -16,21 +16,21 @@ class LeftToRightComplexRepo(private val dao: LeftToRightComplexDao) {
     private val logger = getLogger<LeftToRightComplexRepo>()
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): LeftToRightComplexEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): LeftToRightComplexEntity? {
 
         return dao.findByPrimaryKeyOrNull(id)
 
     }
 
 
-    fun findByPrimaryKey(id: DomainId): LeftToRightComplexEntity {
+    fun findByPrimaryKey(id: UUID): LeftToRightComplexEntity {
 
         return dao.findByPrimaryKey(id)
 
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -44,14 +44,14 @@ class LeftToRightComplexRepo(private val dao: LeftToRightComplexDao) {
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: LeftToRightComplexEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: LeftToRightComplexEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 
@@ -72,49 +72,49 @@ class LeftToRightComplexRepo(private val dao: LeftToRightComplexDao) {
     }
 
 
-    fun findByLeft(left: DomainId): List<LeftToRightComplexEntity> {
+    fun findByLeft(left: UUID): List<LeftToRightComplexEntity> {
 
         return dao.findByLeft(left)
 
     }
 
 
-    fun findByRight(right: DomainId): List<LeftToRightComplexEntity> {
+    fun findByRight(right: UUID): List<LeftToRightComplexEntity> {
 
         return dao.findByRight(right)
 
     }
 
 
-    fun findEffectiveByLeft(left: DomainId): List<LeftToRightComplexEntity> {
+    fun findEffectiveByLeft(left: UUID): List<LeftToRightComplexEntity> {
 
         return dao.findEffectiveByLeft(left)
 
     }
 
 
-    fun findEffectiveByRight(right: DomainId): List<LeftToRightComplexEntity> {
+    fun findEffectiveByRight(right: UUID): List<LeftToRightComplexEntity> {
 
         return dao.findEffectiveByRight(right)
 
     }
 
 
-    fun existsByLeft(left: DomainId): Boolean {
+    fun existsByLeft(left: UUID): Boolean {
 
         return dao.existsByLeft(left)
 
     }
 
 
-    fun existsByRight(right: DomainId): Boolean {
+    fun existsByRight(right: UUID): Boolean {
 
         return dao.existsByRight(right)
 
     }
 
 
-    fun fetchForEdit(id: DomainId): LeftToRightComplexFetchForEditDto {
+    fun fetchForEdit(id: UUID): LeftToRightComplexFetchForEditDto {
 
         return this.dao.fetchForEdit(id)
 
@@ -164,7 +164,7 @@ class LeftToRightComplexRepo(private val dao: LeftToRightComplexDao) {
     }
 
 
-    fun closeEffectiveRange(id: DomainId): Boolean {
+    fun closeEffectiveRange(id: UUID): Boolean {
 
         logger.debug("closeEffectiveRange {}", id)
 
@@ -173,7 +173,7 @@ class LeftToRightComplexRepo(private val dao: LeftToRightComplexDao) {
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId) {
+    fun deleteByPrimaryKey(id: UUID) {
 
         this.dao.deleteByPrimaryKey(id)
 
@@ -187,7 +187,7 @@ class LeftToRightComplexRepo(private val dao: LeftToRightComplexDao) {
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): LeftToRightComplexEntity? {
+    fun removeByPrimaryKey(id: UUID): LeftToRightComplexEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
        

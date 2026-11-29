@@ -3,11 +3,11 @@
 
 package org.maiaframework.showcase.many_to_many
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.jdbc.JdbcOps
 import org.maiaframework.jdbc.MaiaRowMapper
 import org.maiaframework.jdbc.ResultSetAdapter
 import org.maiaframework.jdbc.SqlParams
+import java.util.UUID
 
 
 class LeftManyFetchForEditDtoRowMapper(private val jdbcOps: JdbcOps) : MaiaRowMapper<LeftManyFetchForEditDto> {
@@ -18,7 +18,7 @@ class LeftManyFetchForEditDtoRowMapper(private val jdbcOps: JdbcOps) : MaiaRowMa
 
     override fun mapRow(rsa: ResultSetAdapter): LeftManyFetchForEditDto {
 
-        val entityId = rsa.readDomainId("id")
+        val entityId = rsa.readUuid("id")
 
         val rightEntitiesJoinFetchDtoList = fetchRightEntitiesJoinFetchDtos(entityId)
 
@@ -31,7 +31,7 @@ class LeftManyFetchForEditDtoRowMapper(private val jdbcOps: JdbcOps) : MaiaRowMa
         val rightUserEffectiveEntitiesJoinFetchDtoList = fetchRightUserEffectiveEntitiesJoinFetchDtos(entityId)
 
         val createdTimestamp = rsa.readInstant("createdTimestamp")
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val lastModifiedTimestamp = rsa.readInstant("lastModifiedTimestamp")
         val someInt = rsa.readInt("someInt")
         val someString = rsa.readString("someString")
@@ -54,7 +54,7 @@ class LeftManyFetchForEditDtoRowMapper(private val jdbcOps: JdbcOps) : MaiaRowMa
     }
 
 
-    private fun fetchRightEntitiesJoinFetchDtos(entityId: DomainId): List<RightJoinFetchDto> {
+    private fun fetchRightEntitiesJoinFetchDtos(entityId: UUID): List<RightJoinFetchDto> {
 
         return this.jdbcOps.queryForList(
             """
@@ -77,8 +77,8 @@ class LeftManyFetchForEditDtoRowMapper(private val jdbcOps: JdbcOps) : MaiaRowMa
             },
         ) { rsa ->
             RightJoinFetchDto(
-                id = rsa.readDomainId("id"),
-                entityId = rsa.readDomainId("entity_id"),
+                id = rsa.readUuid("id"),
+                entityId = rsa.readUuid("entity_id"),
                 displayName = rsa.readString("some_string"),
                 effectiveFrom = rsa.readInstantOrNull("effective_from"),
                 effectiveTo = rsa.readInstantOrNull("effective_to"),
@@ -89,7 +89,7 @@ class LeftManyFetchForEditDtoRowMapper(private val jdbcOps: JdbcOps) : MaiaRowMa
     }
 
 
-    private fun fetchRightSimpleEntitiesRefDtos(entityId: DomainId): List<RightManyRefDto> {
+    private fun fetchRightSimpleEntitiesRefDtos(entityId: UUID): List<RightManyRefDto> {
 
         return this.jdbcOps.queryForList(
             """
@@ -111,7 +111,7 @@ class LeftManyFetchForEditDtoRowMapper(private val jdbcOps: JdbcOps) : MaiaRowMa
     }
 
 
-    private fun fetchRightSystemEffectiveEntitiesJoinFetchDtos(entityId: DomainId): List<RightSystemEffectiveJoinFetchDto> {
+    private fun fetchRightSystemEffectiveEntitiesJoinFetchDtos(entityId: UUID): List<RightSystemEffectiveJoinFetchDto> {
 
         return this.jdbcOps.queryForList(
             """
@@ -133,8 +133,8 @@ class LeftManyFetchForEditDtoRowMapper(private val jdbcOps: JdbcOps) : MaiaRowMa
             },
         ) { rsa ->
             RightSystemEffectiveJoinFetchDto(
-                id = rsa.readDomainId("id"),
-                entityId = rsa.readDomainId("entity_id"),
+                id = rsa.readUuid("id"),
+                entityId = rsa.readUuid("entity_id"),
                 displayName = rsa.readString("some_string"),
                 effectiveFrom = rsa.readInstantOrNull("effective_from"),
                 effectiveTo = rsa.readInstantOrNull("effective_to"),
@@ -144,7 +144,7 @@ class LeftManyFetchForEditDtoRowMapper(private val jdbcOps: JdbcOps) : MaiaRowMa
     }
 
 
-    private fun fetchRightSystemSingleEffectiveEntitiesJoinFetchDtos(entityId: DomainId): List<RightSystemSingleEffectiveJoinFetchDto> {
+    private fun fetchRightSystemSingleEffectiveEntitiesJoinFetchDtos(entityId: UUID): List<RightSystemSingleEffectiveJoinFetchDto> {
 
         return this.jdbcOps.queryForList(
             """
@@ -166,8 +166,8 @@ class LeftManyFetchForEditDtoRowMapper(private val jdbcOps: JdbcOps) : MaiaRowMa
             },
         ) { rsa ->
             RightSystemSingleEffectiveJoinFetchDto(
-                id = rsa.readDomainId("id"),
-                entityId = rsa.readDomainId("entity_id"),
+                id = rsa.readUuid("id"),
+                entityId = rsa.readUuid("entity_id"),
                 displayName = rsa.readString("some_string"),
                 effectiveFrom = rsa.readInstantOrNull("effective_from"),
                 effectiveTo = rsa.readInstantOrNull("effective_to"),
@@ -177,7 +177,7 @@ class LeftManyFetchForEditDtoRowMapper(private val jdbcOps: JdbcOps) : MaiaRowMa
     }
 
 
-    private fun fetchRightUserEffectiveEntitiesJoinFetchDtos(entityId: DomainId): List<RightUserEffectiveJoinFetchDto> {
+    private fun fetchRightUserEffectiveEntitiesJoinFetchDtos(entityId: UUID): List<RightUserEffectiveJoinFetchDto> {
 
         return this.jdbcOps.queryForList(
             """
@@ -198,8 +198,8 @@ class LeftManyFetchForEditDtoRowMapper(private val jdbcOps: JdbcOps) : MaiaRowMa
             },
         ) { rsa ->
             RightUserEffectiveJoinFetchDto(
-                id = rsa.readDomainId("id"),
-                entityId = rsa.readDomainId("entity_id"),
+                id = rsa.readUuid("id"),
+                entityId = rsa.readUuid("entity_id"),
                 displayName = rsa.readString("some_string"),
                 effectiveFrom = rsa.readInstantOrNull("effective_from"),
                 effectiveTo = rsa.readInstantOrNull("effective_to"),

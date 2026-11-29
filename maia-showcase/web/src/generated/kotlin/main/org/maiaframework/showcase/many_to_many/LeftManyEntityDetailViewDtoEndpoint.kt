@@ -3,11 +3,11 @@
 
 package org.maiaframework.showcase.many_to_many
 
-import org.maiaframework.domain.DomainId
 import org.springframework.http.MediaType
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RestController
+import java.util.UUID
 
 
 @RestController
@@ -15,7 +15,7 @@ class LeftManyEntityDetailViewDtoEndpoint(private val service: LeftManyEntityDet
 
 
     @GetMapping("/api/left-many-entity-detail-view-dto/{id}", produces = [MediaType.APPLICATION_JSON_VALUE])
-    fun fetch(@PathVariable id: DomainId): LeftManyEntityDetailViewDto? {
+    fun fetch(@PathVariable id: UUID): LeftManyEntityDetailViewDto? {
 
         return this.service.fetch(id)
 

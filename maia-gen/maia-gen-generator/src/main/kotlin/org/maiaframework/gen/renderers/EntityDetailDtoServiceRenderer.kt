@@ -46,13 +46,13 @@ class EntityDetailDtoServiceRenderer(
 
     private fun `render fetch for surrogate primary key`() {
 
-        addImportFor(Fqcns.MAIA_DOMAIN_ID)
+        addImportFor(Fqcns.JAVA_UTIL_UUID)
 
         append(
             """
                 |
                 |
-                |    fun fetch(id: DomainId): ${this.entityDetailViewDef.dtoDef.uqcn}? {
+                |    fun fetch(id: UUID): ${this.entityDetailViewDef.dtoDef.uqcn}? {
                 |
                 |        return repo.fetch(id)
                 |

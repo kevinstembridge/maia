@@ -1,9 +1,10 @@
 package org.maiaframework.showcase.cached_big_decimal
 
+import org.maiaframework.domain.UUIDFactory
 import com.hazelcast.core.HazelcastInstance
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 import org.maiaframework.showcase.AbstractBlackBoxTest
 import org.springframework.beans.factory.annotation.Autowired
 import java.math.BigDecimal
@@ -22,7 +23,7 @@ class CachedBigDecimalHazelcastTest : AbstractBlackBoxTest() {
 
         val entity = CachedBigDecimalEntity(
             Instant.now(),
-            DomainId.newId(),
+            UUIDFactory.newId(),
             BigDecimal("123456789.12345678"),
             BigDecimal("-0.000"),
             BigDecimal("1.50"),
@@ -45,7 +46,7 @@ class CachedBigDecimalHazelcastTest : AbstractBlackBoxTest() {
 
         val entity = CachedBigDecimalEntity(
             Instant.now(),
-            DomainId.newId(),
+            UUIDFactory.newId(),
             BigDecimal("1.0"),
             null,
             BigDecimal("2.00"),
@@ -59,8 +60,8 @@ class CachedBigDecimalHazelcastTest : AbstractBlackBoxTest() {
     private fun roundTrip(entity: CachedBigDecimalEntity): CachedBigDecimalEntity {
 
         val map = this.hazelcastInstance.getMap<String, CachedBigDecimalEntity>("cached-big-decimal-test")
-        map.put(entity.id.value, entity)
-        return map.get(entity.id.value)!!
+        map.put(entity.id.toString(), entity)
+        return map.get(entity.id.toString())!!
 
     }
 

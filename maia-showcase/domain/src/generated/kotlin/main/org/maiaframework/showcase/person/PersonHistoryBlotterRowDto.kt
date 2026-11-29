@@ -4,19 +4,19 @@
 package org.maiaframework.showcase.person
 
 import org.maiaframework.domain.ChangeType
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.LifecycleState
 import org.maiaframework.domain.party.FirstName
 import org.maiaframework.domain.party.LastName
 import java.time.Instant
+import java.util.UUID
 
 
 data class PersonHistoryBlotterRowDto(
     val changeType: ChangeType,
-    val createdBy: DomainId?,
+    val createdBy: UUID?,
     val displayName: String,
     val firstName: FirstName?,
-    val lastModifiedBy: DomainId?,
+    val lastModifiedBy: UUID?,
     val lastModifiedTimestamp: Instant,
     val lastName: LastName,
     val lifecycleState: LifecycleState,

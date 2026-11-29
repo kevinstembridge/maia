@@ -444,7 +444,6 @@ abstract class AbstractKotlinRenderer protected constructor(
             is BooleanTypeFieldType -> addImportFor(fieldType.fqcn)
             is BooleanValueClassFieldType -> addImportFor(fieldType.fqcn)
             is DataClassFieldType -> addImportFor(fieldType.fqcn)
-            is DomainIdFieldType -> addImportFor(fieldType.fqcn)
             is DoubleFieldType -> addImportFor(fieldType.fqcn)
             is EnumFieldType -> addImportFor(fieldType.fqcn)
             is EsDocFieldType -> addImportFor(fieldType.fqcn)
@@ -484,6 +483,7 @@ abstract class AbstractKotlinRenderer protected constructor(
             is StringTypeFieldType -> addImportFor(fieldType.fqcn)
             is StringValueClassFieldType -> addImportFor(fieldType.fqcn)
             is UrlFieldType -> addImportFor(fieldType.fqcn)
+            is UuidFieldType -> addImportFor(fieldType.fqcn)
         }
 
     }

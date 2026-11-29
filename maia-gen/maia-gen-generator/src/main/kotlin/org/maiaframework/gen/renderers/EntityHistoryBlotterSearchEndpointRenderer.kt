@@ -36,13 +36,13 @@ class EntityHistoryBlotterSearchEndpointRenderer(
 
         if (!def.isJoinEntityHistory) {
             addImportFor(Fqcns.SPRING_PATH_VARIABLE)
-            addImportFor(Fqcns.MAIA_DOMAIN_ID)
+            addImportFor(Fqcns.JAVA_UTIL_UUID)
         }
 
         val params = if (def.isJoinEntityHistory) {
             "@RequestBody searchModel: AgGridSearchModel"
         } else {
-            "@PathVariable entityId: DomainId,\n        @RequestBody searchModel: AgGridSearchModel"
+            "@PathVariable entityId: UUID,\n        @RequestBody searchModel: AgGridSearchModel"
         }
         val args = if (def.isJoinEntityHistory) "searchModel" else "entityId, searchModel"
 
@@ -70,13 +70,13 @@ class EntityHistoryBlotterSearchEndpointRenderer(
 
         if (!def.isJoinEntityHistory) {
             addImportFor(Fqcns.SPRING_PATH_VARIABLE)
-            addImportFor(Fqcns.MAIA_DOMAIN_ID)
+            addImportFor(Fqcns.JAVA_UTIL_UUID)
         }
 
         val params = if (def.isJoinEntityHistory) {
             "@RequestBody searchModel: AgGridSearchModel"
         } else {
-            "@PathVariable entityId: DomainId,\n        @RequestBody searchModel: AgGridSearchModel"
+            "@PathVariable entityId: UUID,\n        @RequestBody searchModel: AgGridSearchModel"
         }
         val args = if (def.isJoinEntityHistory) "searchModel" else "entityId, searchModel"
 

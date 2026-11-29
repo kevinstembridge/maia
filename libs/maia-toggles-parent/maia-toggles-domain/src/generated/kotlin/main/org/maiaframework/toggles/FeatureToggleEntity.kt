@@ -3,7 +3,7 @@
 
 package org.maiaframework.toggles
 
-import org.maiaframework.domain.DomainId
+import org.maiaframework.domain.UUIDFactory
 import org.maiaframework.toggles.activation.ActivationStrategyDescriptor
 import org.maiaframework.toggles.fields.ContactPerson
 import org.maiaframework.toggles.fields.Description
@@ -11,6 +11,7 @@ import org.maiaframework.toggles.fields.InfoLink
 import org.maiaframework.toggles.fields.TicketKey
 import java.time.Instant
 import java.time.LocalDate
+import java.util.UUID
 
 
 class FeatureToggleEntity(
@@ -22,7 +23,7 @@ class FeatureToggleEntity(
     val description: Description?,
     val enabled: Boolean,
     val featureName: FeatureName,
-    val id: DomainId,
+    val id: UUID,
     val infoLink: InfoLink?,
     val lastModifiedByUsername: String,
     val lastModifiedTimestamp: Instant,
@@ -58,8 +59,8 @@ class FeatureToggleEntity(
     companion object {
 
 
-        fun newId(): DomainId {
-            return DomainId.newId()
+        fun newId(): UUID {
+            return UUIDFactory.newId()
         }
 
 

@@ -14,11 +14,11 @@ class HistorySubOneHistoryEntityRowMapper : MaiaRowMapper<HistorySubOneHistoryEn
     override fun mapRow(rsa: ResultSetAdapter): HistorySubOneHistoryEntity {
 
         val changeType = rsa.readEnum("change_type", ChangeType::class.java)
-        val createdBy = rsa.readDomainId("created_by_id")
+        val createdBy = rsa.readUuid("created_by_id")
         val createdByVersion = rsa.readLong("created_by_version")
         val createdTimestamp = rsa.readInstant("created_timestamp")
-        val id = rsa.readDomainId("id")
-        val lastModifiedBy = rsa.readDomainId("last_modified_by_id")
+        val id = rsa.readUuid("id")
+        val lastModifiedBy = rsa.readUuid("last_modified_by_id")
         val lastModifiedByVersion = rsa.readLong("last_modified_by_version")
         val lastModifiedTimestamp = rsa.readInstant("last_modified_timestamp")
         val someString = rsa.readString("some_string")

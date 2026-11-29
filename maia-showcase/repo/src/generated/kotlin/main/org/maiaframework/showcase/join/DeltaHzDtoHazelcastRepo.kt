@@ -5,7 +5,6 @@ package org.maiaframework.showcase.join
 
 import com.hazelcast.core.HazelcastInstance
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.refresh.RefreshTarget
 import org.maiaframework.hazelcast.population.HazelcastClusterPopulator
 import org.springframework.context.event.ContextRefreshedEvent
@@ -14,6 +13,7 @@ import org.springframework.core.env.Environment
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.PlatformTransactionManager
 import org.springframework.transaction.support.TransactionTemplate
+import java.util.UUID
 
 
 @Repository
@@ -31,7 +31,7 @@ class DeltaHzDtoHazelcastRepo(
     private val readOnlyTransaction = TransactionTemplate(transactionManager).apply { isReadOnly = true }
 
 
-    private val populator = HazelcastClusterPopulator<DomainId, DeltaHzDto>(
+    private val populator = HazelcastClusterPopulator<UUID, DeltaHzDto>(
         hazelcastInstance = hazelcastInstance,
         mapName = "delta_hz_blotter",
         dtoName = "DeltaHzDto",
@@ -84,14 +84,14 @@ class DeltaHzDtoHazelcastRepo(
     }
 
 
-    override fun refreshByIds(ids: Collection<DomainId>) {
+    override fun refreshByIds(ids: Collection<UUID>) {
 
         this.populator.refreshByIds(ids)
 
     }
 
 
-    override fun deleteById(id: DomainId) {
+    override fun deleteById(id: UUID) {
 
         this.populator.deleteById(id)
 
@@ -105,7 +105,7 @@ class DeltaHzDtoHazelcastRepo(
         const val MAX_ROWS = 10000
 
         /** Identifies the document shape of DeltaHzDto: a hash of its field names and types. */
-        const val SHAPE_STAMP = "3306e9d7c1121bb2"
+        const val SHAPE_STAMP = "1441127ee6a96c90"
 
         const val POPULATION_PROPERTY = "maia.hazelcast-blotter.population"
 

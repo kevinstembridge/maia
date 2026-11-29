@@ -13,7 +13,7 @@ class BravoHzCappedDtoRowMapper : MaiaRowMapper<BravoHzCappedDto> {
     override fun mapRow(rsa: ResultSetAdapter): BravoHzCappedDto {
 
         val dtoStringFromBravo = rsa.readString("dtoStringFromBravo")
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
 
         return BravoHzCappedDto(
             dtoStringFromBravo,

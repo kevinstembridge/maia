@@ -13,11 +13,11 @@ class OrganizationEntityRowMapper : MaiaRowMapper<OrganizationEntity> {
 
     override fun mapRow(rsa: ResultSetAdapter): OrganizationEntity {
 
-        val createdBy = rsa.readDomainIdOrNull("created_by_id")
+        val createdBy = rsa.readUuidOrNull("created_by_id")
         val createdTimestamp = rsa.readInstant("created_timestamp")
         val displayName = rsa.readString("display_name")
-        val id = rsa.readDomainId("id")
-        val lastModifiedBy = rsa.readDomainIdOrNull("last_modified_by_id")
+        val id = rsa.readUuid("id")
+        val lastModifiedBy = rsa.readUuidOrNull("last_modified_by_id")
         val lastModifiedTimestamp = rsa.readInstant("last_modified_timestamp")
         val lifecycleState = rsa.readEnum("lifecycle_state", LifecycleState::class.java)
         val orgName = rsa.readString("org_name")

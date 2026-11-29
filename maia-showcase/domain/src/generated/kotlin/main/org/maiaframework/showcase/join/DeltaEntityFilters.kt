@@ -4,13 +4,13 @@
 package org.maiaframework.showcase.join
 
 import org.maiaframework.common.BlankStringException
-import org.maiaframework.domain.DomainId
 import org.maiaframework.jdbc.SqlParams
 import org.maiaframework.jdbc.sql.conditions.AndOr
 import org.maiaframework.jdbc.sql.conditions.SqlConditionOperator
 import java.sql.Timestamp
 import java.sql.Types
 import java.time.Instant
+import java.util.UUID
 import java.util.concurrent.atomic.AtomicInteger
 
 
@@ -41,18 +41,18 @@ class DeltaEntityFilters {
     }
 
 
-    val alpha: FieldFilter<DomainId?> 
+    val alpha: FieldFilter<UUID?> 
         get() {
 
-            return FieldFilter("alpha_id", Types.OTHER, this.sqlParamCounter) { value -> value?.value }
+            return FieldFilter("alpha_id", Types.OTHER, this.sqlParamCounter) { value -> value?.toString() }
 
         }
 
 
-    val charlie: FieldFilter<DomainId> 
+    val charlie: FieldFilter<UUID> 
         get() {
 
-            return FieldFilter("charlie_id", Types.OTHER, this.sqlParamCounter) { value -> value?.value }
+            return FieldFilter("charlie_id", Types.OTHER, this.sqlParamCounter) { value -> value?.toString() }
 
         }
 
@@ -65,10 +65,10 @@ class DeltaEntityFilters {
         }
 
 
-    val id: FieldFilter<DomainId> 
+    val id: FieldFilter<UUID> 
         get() {
 
-            return FieldFilter("id", Types.OTHER, this.sqlParamCounter) { value -> value?.value }
+            return FieldFilter("id", Types.OTHER, this.sqlParamCounter) { value -> value?.toString() }
 
         }
 

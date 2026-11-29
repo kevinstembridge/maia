@@ -17,7 +17,7 @@ class JobExecutionEntityRowMapper(private val jsonMapper: JsonMapper) : MaiaRowM
         val createdTimestamp = rsa.readInstant("created_timestamp")
         val endTimestamp = rsa.readInstantOrNull("end_timestamp")
         val errorMessage = rsa.readStringOrNull("error_message")
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val invokedBy = rsa.readString("invoked_by")
         val jobName = rsa.readString("job_name") { JobName(it) }
         val lastModifiedTimestamp = rsa.readInstant("last_modified_timestamp")

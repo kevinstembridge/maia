@@ -3,17 +3,17 @@
 
 package org.maiaframework.showcase.many_to_many
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.search.AgGridSearchModel
 import org.maiaframework.domain.search.SearchResultPage
 import org.springframework.stereotype.Service
+import java.util.UUID
 
 
 @Service
 class LeftManyEsDtoSearchService(private val dtoRepo: LeftManyEsDtoRepo) {
 
 
-    fun findById(id: DomainId): LeftManyEsDto? {
+    fun findById(id: UUID): LeftManyEsDto? {
 
         return this.dtoRepo.findById(id)
 

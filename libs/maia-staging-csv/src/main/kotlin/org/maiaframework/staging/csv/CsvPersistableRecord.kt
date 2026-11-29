@@ -1,9 +1,9 @@
 package org.maiaframework.staging.csv
 
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 
 data class CsvPersistableRecord(
-    val fileStorageId: DomainId,
+    val fileStorageId: UUID,
     val lineNumber: Long,
     val fields: List<CsvPersistableField>
 )

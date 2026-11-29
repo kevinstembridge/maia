@@ -6,7 +6,7 @@ import org.maiaframework.gen.spec.definition.lang.BooleanTypeFieldType
 import org.maiaframework.gen.spec.definition.lang.BooleanValueClassFieldType
 import org.maiaframework.gen.spec.definition.lang.ClassFieldName
 import org.maiaframework.gen.spec.definition.lang.DataClassFieldType
-import org.maiaframework.gen.spec.definition.lang.DomainIdFieldType
+import org.maiaframework.gen.spec.definition.lang.UuidFieldType
 import org.maiaframework.gen.spec.definition.lang.DoubleFieldType
 import org.maiaframework.gen.spec.definition.lang.EnumFieldType
 import org.maiaframework.gen.spec.definition.lang.EsDocFieldType
@@ -46,7 +46,6 @@ object SqlParamFunctions {
             is BooleanTypeFieldType -> "addValue"
             is BooleanValueClassFieldType -> "addValue"
             is DataClassFieldType -> "addValue"
-            is DomainIdFieldType -> "addValue"
             is DoubleFieldType -> "addValue"
             is EnumFieldType -> "addValue"
             is EsDocFieldType -> "addValue"
@@ -73,6 +72,7 @@ object SqlParamFunctions {
             is StringTypeFieldType -> "addValue"
             is StringValueClassFieldType -> "addValue"
             is UrlFieldType -> "addValue"
+            is UuidFieldType -> "addValue"
         }
 
     }
@@ -85,7 +85,6 @@ object SqlParamFunctions {
             is BooleanTypeFieldType -> TODO()
             is BooleanValueClassFieldType -> TODO()
             is DataClassFieldType -> "addJsonValue"
-            is DomainIdFieldType -> TODO()
             is DoubleFieldType -> TODO()
             is EnumFieldType -> "addListOfStrings"
             is EsDocFieldType -> TODO()
@@ -112,6 +111,7 @@ object SqlParamFunctions {
             is StringTypeFieldType -> "addListOfStrings"
             is StringValueClassFieldType -> "addListOfStrings"
             is UrlFieldType -> TODO()
+            is UuidFieldType -> TODO()
         }
 
     }
@@ -124,7 +124,6 @@ object SqlParamFunctions {
             is BooleanTypeFieldType -> ""
             is BooleanValueClassFieldType -> ""
             is DataClassFieldType -> ""
-            is DomainIdFieldType -> ""
             is DoubleFieldType -> ""
             is EnumFieldType -> ""
             is EsDocFieldType -> ""
@@ -151,6 +150,7 @@ object SqlParamFunctions {
             is StringTypeFieldType -> ""
             is StringValueClassFieldType -> ""
             is UrlFieldType -> ""
+            is UuidFieldType -> ""
         }
 
     }
@@ -163,7 +163,6 @@ object SqlParamFunctions {
             is BooleanTypeFieldType -> ""
             is BooleanValueClassFieldType -> ""
             is DataClassFieldType -> ""
-            is DomainIdFieldType -> ""
             is DoubleFieldType -> ""
             is EnumFieldType -> " { it.name }"
             is EsDocFieldType -> ""
@@ -190,6 +189,7 @@ object SqlParamFunctions {
             is StringTypeFieldType -> ""
             is StringValueClassFieldType -> " { it.value }"
             is UrlFieldType -> ""
+            is UuidFieldType -> ""
         }
 
     }
@@ -215,7 +215,6 @@ object SqlParamFunctions {
                 is BooleanTypeFieldType -> TODO("YAGNI")
                 is BooleanValueClassFieldType -> TODO("YAGNI")
                 is DataClassFieldType -> renderAddJsonValue(entityFieldDef, lineAppender, indent, fieldName, entityNamePrefix)
-                is DomainIdFieldType -> TODO("YAGNI")
                 is DoubleFieldType -> TODO("YAGNI")
                 is EnumFieldType -> lineAppender("${indent}addListOfStrings(\"$fieldName\", $entityNamePrefix$fieldName.map { it.name })")
                 is EsDocFieldType -> TODO("YAGNI")
@@ -242,6 +241,7 @@ object SqlParamFunctions {
                 is StringTypeFieldType -> lineAppender("${indent}addListOfStrings(\"$fieldName\", $entityNamePrefix$fieldName.map { it.value })")
                 is StringValueClassFieldType -> lineAppender("${indent}addListOfStrings(\"$fieldName\", $entityNamePrefix$fieldName.map { it.value })")
                 is UrlFieldType -> TODO("YAGNI")
+                is UuidFieldType -> TODO("YAGNI")
             }
 
         } else if (entityFieldDef.classFieldDef.fieldType.jdbcCompatibleType == JdbcCompatibleType.jsonb) {

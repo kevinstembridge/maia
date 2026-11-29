@@ -3,18 +3,18 @@
 
 package org.maiaframework.showcase.user
 
-import org.maiaframework.domain.DomainId
 import java.time.Instant
+import java.util.UUID
 
 
 data class UserGroupMembershipDto(
     val effectiveFrom: Instant?,
     val effectiveTo: Instant?,
-    val id: DomainId,
+    val id: UUID,
     val userDisplayName: String,
-    val userGroupId: DomainId,
+    val userGroupId: UUID,
     val userGroupName: String,
-    val userId: DomainId
+    val userId: UUID
 ) {
 
 

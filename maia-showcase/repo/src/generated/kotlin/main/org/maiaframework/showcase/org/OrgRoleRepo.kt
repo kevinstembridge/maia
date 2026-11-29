@@ -5,8 +5,8 @@ package org.maiaframework.showcase.org
 
 import la.org.OrgRoleKey
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -16,21 +16,21 @@ class OrgRoleRepo(private val dao: OrgRoleDao) {
     private val logger = getLogger<OrgRoleRepo>()
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): OrgRoleEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): OrgRoleEntity? {
 
         return dao.findByPrimaryKeyOrNull(id)
 
     }
 
 
-    fun findByPrimaryKey(id: DomainId): OrgRoleEntity {
+    fun findByPrimaryKey(id: UUID): OrgRoleEntity {
 
         return dao.findByPrimaryKey(id)
 
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -44,14 +44,14 @@ class OrgRoleRepo(private val dao: OrgRoleDao) {
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: OrgRoleEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: OrgRoleEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 
@@ -86,14 +86,14 @@ class OrgRoleRepo(private val dao: OrgRoleDao) {
     }
 
 
-    fun existsByCreatedBy(createdBy: DomainId): Boolean {
+    fun existsByCreatedBy(createdBy: UUID): Boolean {
 
         return dao.existsByCreatedBy(createdBy)
 
     }
 
 
-    fun existsByLastModifiedBy(lastModifiedBy: DomainId): Boolean {
+    fun existsByLastModifiedBy(lastModifiedBy: UUID): Boolean {
 
         return dao.existsByLastModifiedBy(lastModifiedBy)
 
@@ -152,7 +152,7 @@ class OrgRoleRepo(private val dao: OrgRoleDao) {
     }
 
 
-    fun entityRefFor(id: DomainId): OrgRoleRefDto {
+    fun entityRefFor(id: UUID): OrgRoleRefDto {
 
         val entity = findByPrimaryKey(id)
         return OrgRoleRefDto(

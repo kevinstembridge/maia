@@ -3,15 +3,15 @@
 
 package org.maiaframework.showcase.versioned
 
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
 class SomeVersionedEntityDetailViewDtoRepo(private val entityRepo: SomeVersionedRepo) {
 
 
-    fun fetch(id: DomainId): SomeVersionedEntityDetailViewDto {
+    fun fetch(id: UUID): SomeVersionedEntityDetailViewDto {
 
         val entity = this.entityRepo.findByPrimaryKey(id)
 

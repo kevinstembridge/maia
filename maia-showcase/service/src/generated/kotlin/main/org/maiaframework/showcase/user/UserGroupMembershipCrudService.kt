@@ -3,7 +3,7 @@
 
 package org.maiaframework.showcase.user
 
-import org.maiaframework.domain.DomainId
+import org.maiaframework.domain.UUIDFactory
 import org.maiaframework.problem.MaiaProblems
 import org.maiaframework.webapp.domain.auth.CurrentUserHolder
 import org.slf4j.LoggerFactory
@@ -11,6 +11,7 @@ import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import java.time.Instant
+import java.util.UUID
 
 
 @Component
@@ -41,9 +42,9 @@ class UserGroupMembershipCrudService(
 
         val effectiveFrom: Instant? = createDto.effectiveFrom
         val effectiveTo: Instant? = createDto.effectiveTo
-        val user: DomainId = createDto.user
-        val userGroup: DomainId = createDto.userGroup
-        val id = DomainId.newId()
+        val user: UUID = createDto.user
+        val userGroup: UUID = createDto.userGroup
+        val id = UUIDFactory.newId()
         val createdTimestamp = Instant.now()
 
         return UserGroupMembershipEntity(
@@ -69,7 +70,7 @@ class UserGroupMembershipCrudService(
 
 
     @Transactional(readOnly = true)
-    fun fetchForEdit(id: DomainId): UserGroupMembershipFetchForEditDto {
+    fun fetchForEdit(id: UUID): UserGroupMembershipFetchForEditDto {
 
         return this.entityRepo.fetchForEdit(id)
 

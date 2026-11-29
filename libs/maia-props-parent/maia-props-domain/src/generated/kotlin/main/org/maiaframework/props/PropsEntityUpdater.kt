@@ -3,15 +3,15 @@
 
 package org.maiaframework.props
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.persist.FieldUpdate
 import java.time.Instant
 import java.time.LocalDate
+import java.util.UUID
 
 
 data class PropsEntityUpdater(
     val fields: List<FieldUpdate>,
-    val id: DomainId,
+    val id: UUID,
     val version: Long
 ) {
 
@@ -22,7 +22,7 @@ data class PropsEntityUpdater(
 
 
     class Builder(
-        val id: DomainId,
+        val id: UUID,
         val version: Long
     ) {
 
@@ -83,7 +83,7 @@ data class PropsEntityUpdater(
 
 
         fun forPrimaryKey(
-            id: DomainId,
+            id: UUID,
             version: Long,
             init: Builder.() -> Unit
         ): PropsEntityUpdater {

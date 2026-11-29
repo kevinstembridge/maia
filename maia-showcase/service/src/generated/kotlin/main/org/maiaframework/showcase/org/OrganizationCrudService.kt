@@ -3,8 +3,8 @@
 
 package org.maiaframework.showcase.org
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.LifecycleState
+import org.maiaframework.domain.UUIDFactory
 import org.maiaframework.problem.MaiaProblems
 import org.maiaframework.webapp.domain.auth.CurrentUserHolder
 import org.maiaframework.webapp.domain.auth.MaiaUserDetails
@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import java.time.Instant
+import java.util.UUID
 
 
 @Component
@@ -54,7 +55,7 @@ class OrganizationCrudService(
         val displayName: String = "DERIVED"
         val orgName: String = createDto.orgName
         val createdBy = currentUser.userId
-        val id = DomainId.newId()
+        val id = UUIDFactory.newId()
         val createdTimestamp = Instant.now()
         val lastModifiedBy = currentUser.userId
         val lastModifiedTimestamp = createdTimestamp
@@ -106,7 +107,7 @@ class OrganizationCrudService(
 
 
     @Transactional(readOnly = true)
-    fun fetchForEdit(id: DomainId): OrganizationFetchForEditDto {
+    fun fetchForEdit(id: UUID): OrganizationFetchForEditDto {
 
         return this.entityRepo.fetchForEdit(id)
 
@@ -132,7 +133,7 @@ class OrganizationCrudService(
 
 
     private fun `reconcile orgToOrgRole joins`(
-        id: DomainId,
+        id: UUID,
         submitted: List<RoleJoinRequestDto>
     ) {
 
@@ -144,7 +145,7 @@ class OrganizationCrudService(
 
 
     private fun `close effectiveRange on removed orgToOrgRole entities`(
-        id: DomainId,
+        id: UUID,
         submitted: List<RoleJoinRequestDto>
     ) {
 
@@ -159,7 +160,7 @@ class OrganizationCrudService(
 
 
     private fun `insert added orgToOrgRole entities`(
-        id: DomainId,
+        id: UUID,
         submitted: List<RoleJoinRequestDto>
     ) {
 

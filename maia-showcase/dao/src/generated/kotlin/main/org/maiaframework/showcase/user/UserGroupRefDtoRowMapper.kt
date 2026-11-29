@@ -12,7 +12,7 @@ class UserGroupRefDtoRowMapper : MaiaRowMapper<UserGroupRefDto> {
 
     override fun mapRow(rsa: ResultSetAdapter): UserGroupRefDto {
 
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val displayName = rsa.readString("name")
 
         return UserGroupRefDto(

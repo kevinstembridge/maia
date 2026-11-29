@@ -199,11 +199,11 @@ class SearchableDtoJdbcDaoRenderer(
         }
 
 
-        addImportFor(Fqcns.MAIA_DOMAIN_ID)
+        addImportFor(Fqcns.JAVA_UTIL_UUID)
 
         blankLine()
         blankLine()
-        appendLine("    fun findById(id: DomainId): $dtoUqcn? {")
+        appendLine("    fun findById(id: UUID): $dtoUqcn? {")
         blankLine()
         appendLine("        val sqlParams = SqlParams().addValue(\"id\", id)")
         blankLine()
@@ -225,17 +225,17 @@ class SearchableDtoJdbcDaoRenderer(
             return
         }
 
-        addImportFor(Fqcns.MAIA_DOMAIN_ID)
+        addImportFor(Fqcns.JAVA_UTIL_UUID)
         addImportFor(Fqcns.MAIA_SQL_PARAMS)
         addImportFor(Fqcns.SQL_TYPES)
 
         blankLine()
         blankLine()
-        appendLine("    fun findByIds(ids: Collection<DomainId>): List<$dtoUqcn> {")
+        appendLine("    fun findByIds(ids: Collection<UUID>): List<$dtoUqcn> {")
         blankLine()
         appendLine("        if (ids.isEmpty()) return emptyList()")
         blankLine()
-        appendLine("        val sqlParams = SqlParams().addValue(\"ids\", ids.map { it.value }, Types.OTHER)")
+        appendLine("        val sqlParams = SqlParams().addValue(\"ids\", ids.map { it.toString() }, Types.OTHER)")
         blankLine()
         appendLine("        val sql = \"\"\"")
         renderSelectFromAndJoins()
@@ -278,12 +278,12 @@ class SearchableDtoJdbcDaoRenderer(
 
         ReverseJoins.reverseJoinsFor(searchableDtoDef).forEach { reverseJoin ->
 
-            addImportFor(Fqcns.MAIA_DOMAIN_ID)
+            addImportFor(Fqcns.JAVA_UTIL_UUID)
             addImportFor(Fqcns.MAIA_SQL_PARAMS)
 
             blankLine()
             blankLine()
-            appendLine("    fun ${reverseJoin.functionName}(id: DomainId): List<DomainId> {")
+            appendLine("    fun ${reverseJoin.functionName}(id: UUID): List<UUID> {")
             blankLine()
             appendLine("        val sqlParams = SqlParams().addValue(\"id\", id)")
             blankLine()
@@ -301,7 +301,7 @@ class SearchableDtoJdbcDaoRenderer(
 
             appendLine("            \"\"\".trimIndent()")
             blankLine()
-            appendLine("        return this.jdbcOps.queryForList(sql, sqlParams) { rsa -> rsa.readDomainId(\"id\") }")
+            appendLine("        return this.jdbcOps.queryForList(sql, sqlParams) { rsa -> rsa.readUuid(\"id\") }")
             blankLine()
             appendLine("    }")
 

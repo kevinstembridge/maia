@@ -1,7 +1,7 @@
 package org.maiaframework.job
 
 import org.maiaframework.webapp.domain.auth.CurrentUserHolder
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 import org.maiaframework.domain.search.SearchResultPage
 import org.springframework.format.annotation.DateTimeFormat
 import org.springframework.http.HttpStatus
@@ -37,7 +37,7 @@ class MaiaJobEndpoint(private val jobService: MaiaJobService) {
         @PathVariable jobExecutionId: String
     ): JobExecutionDetailResponseDto? {
 
-        return this.jobService.getJobExecutionDetailDto(DomainId(jobExecutionId))
+        return this.jobService.getJobExecutionDetailDto(UUID.fromString(jobExecutionId))
 
     }
 
@@ -70,7 +70,7 @@ class MaiaJobEndpoint(private val jobService: MaiaJobService) {
         @PathVariable jobExecutionId: String
     ): Map<String, String>? {
 
-        val stacktrace = this.jobService.getJobExecutionStacktrace(DomainId(jobExecutionId))
+        val stacktrace = this.jobService.getJobExecutionStacktrace(UUID.fromString(jobExecutionId))
 
         return stacktrace?.let {
             mapOf("stacktrace" to stacktrace)
@@ -97,7 +97,7 @@ class MaiaJobEndpoint(private val jobService: MaiaJobService) {
         @PathVariable jobExecutionId: String
     ) {
 
-        when (this.jobService.abandonJobExecution(DomainId(jobExecutionId))) {
+        when (this.jobService.abandonJobExecution(UUID.fromString(jobExecutionId))) {
             AbandonJobExecutionResult.ABANDONED -> return
             AbandonJobExecutionResult.NOT_FOUND ->
                 throw ResponseStatusException(HttpStatus.NOT_FOUND, "Job execution not found")

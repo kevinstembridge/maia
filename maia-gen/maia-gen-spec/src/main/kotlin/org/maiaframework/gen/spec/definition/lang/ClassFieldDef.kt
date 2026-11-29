@@ -162,7 +162,7 @@ data class ClassFieldDef(
             }
         } else if (this.nullable == false) {
 
-            if (this.fieldType is DomainIdFieldType) {
+            if (this.fieldType is UuidFieldType) {
                 enrichedConstraints.add(NotNullConstraintDef.INSTANCE)
             } else if (this.fieldType.isStringBased()) {
                 enrichedConstraints.add(NotBlankConstraintDef.INSTANCE)
@@ -322,13 +322,12 @@ data class ClassFieldDef(
             is BooleanTypeFieldType -> "readBoolean$nullableSuffix"
             is BooleanValueClassFieldType -> "readBoolean$nullableSuffix"
             is DataClassFieldType -> TODO("YAGNI?")
-            is DomainIdFieldType -> "readDomainId$nullableSuffix"
             is DoubleFieldType -> "readDouble$nullableSuffix"
             is EnumFieldType -> "readEnum$nullableSuffix"
             is EsDocFieldType -> TODO("YAGNI?")
             is ForeignKeyFieldType -> when (fieldType.pkFieldType) {
-                is DomainIdFieldType -> "readDomainId$nullableSuffix"
                 is StringTypeFieldType -> "readString$nullableSuffix"
+                is UuidFieldType -> "readUuid$nullableSuffix"
                 else -> TODO("FK to non-UUID, non-String PK not yet supported")
             }
             is FqcnFieldType -> TODO("YAGNI?")
@@ -353,6 +352,7 @@ data class ClassFieldDef(
             is StringTypeFieldType -> "readString$nullableSuffix"
             is StringValueClassFieldType -> "readString$nullableSuffix"
             is UrlFieldType -> "readUrl$nullableSuffix"
+            is UuidFieldType -> "readUuid$nullableSuffix"
         }
 
     }

@@ -3,18 +3,18 @@
 
 package org.maiaframework.showcase.user
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.LifecycleState
 import org.maiaframework.domain.auth.Authority
 import org.maiaframework.domain.party.FirstName
 import org.maiaframework.domain.party.LastName
 import org.maiaframework.domain.persist.FieldUpdate
 import java.time.Instant
+import java.util.UUID
 
 
 data class UserEntityUpdater(
     val fields: List<FieldUpdate>,
-    val id: DomainId,
+    val id: UUID,
     val version: Long
 ) {
 
@@ -25,7 +25,7 @@ data class UserEntityUpdater(
 
 
     class Builder(
-        val id: DomainId,
+        val id: UUID,
         val version: Long
     ) {
 
@@ -72,14 +72,14 @@ data class UserEntityUpdater(
         }
 
 
-        fun createdBy(createdBy: DomainId?) {
+        fun createdBy(createdBy: UUID?) {
 
             this.fields.add(FieldUpdate("createdBy", "created_by_id", createdBy))
 
         }
 
 
-        fun lastModifiedBy(lastModifiedBy: DomainId?) {
+        fun lastModifiedBy(lastModifiedBy: UUID?) {
 
             this.fields.add(FieldUpdate("lastModifiedBy", "last_modified_by_id", lastModifiedBy))
 
@@ -107,7 +107,7 @@ data class UserEntityUpdater(
 
 
         fun forPrimaryKey(
-            id: DomainId,
+            id: UUID,
             version: Long,
             init: Builder.() -> Unit
         ): UserEntityUpdater {

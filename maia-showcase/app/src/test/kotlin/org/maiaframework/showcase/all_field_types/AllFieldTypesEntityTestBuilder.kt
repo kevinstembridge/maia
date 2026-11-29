@@ -1,6 +1,7 @@
 package org.maiaframework.showcase.all_field_types
 
-import org.maiaframework.domain.DomainId
+import org.maiaframework.domain.UUIDFactory
+import java.util.UUID
 import org.maiaframework.showcase.enums.SomeEnum
 import org.maiaframework.showcase.simple.SimpleResponseDto
 import org.maiaframework.showcase.types.SomeBooleanType
@@ -34,11 +35,11 @@ import java.time.Period
 
 
 data class AllFieldTypesEntityTestBuilder(
-    val createdById: DomainId = Anys.defaultCreatedById,
+    val createdById: UUID = Anys.defaultCreatedById,
     val createdByUsername: String = anyString(),
     val createdTimestamp: Instant = anyInstant(),
-    val id: DomainId = DomainId.newId(),
-    val lastModifiedById: DomainId = createdById,
+    val id: UUID = UUIDFactory.newId(),
+    val lastModifiedById: UUID = createdById,
     val lastModifiedByUsername: String = createdByUsername,
     val lastModifiedTimestamp: Instant = anyInstant(),
     val someBigDecimal: BigDecimal = BigDecimal.valueOf(anyInt().toLong(), 4),

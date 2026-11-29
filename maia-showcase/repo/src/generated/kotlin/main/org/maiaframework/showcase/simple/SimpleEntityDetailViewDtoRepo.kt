@@ -3,15 +3,15 @@
 
 package org.maiaframework.showcase.simple
 
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
 class SimpleEntityDetailViewDtoRepo(private val entityRepo: SimpleRepo) {
 
 
-    fun fetch(id: DomainId): SimpleEntityDetailViewDto {
+    fun fetch(id: UUID): SimpleEntityDetailViewDto {
 
         val entity = this.entityRepo.findByPrimaryKey(id)
 

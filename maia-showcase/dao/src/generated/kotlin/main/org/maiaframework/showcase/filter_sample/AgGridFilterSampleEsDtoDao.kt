@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.filter_sample
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.search.AgGridSearchModel
 import org.maiaframework.domain.search.SearchResultPage
 import org.maiaframework.jdbc.JdbcOps
@@ -11,6 +10,7 @@ import org.maiaframework.jdbc.SqlParams
 import org.maiaframework.jdbc.search.AgGridSearchModelConverter
 import org.springframework.stereotype.Repository
 import java.sql.Types
+import java.util.UUID
 
 
 @Repository
@@ -26,7 +26,7 @@ class AgGridFilterSampleEsDtoDao(private val jdbcOps: JdbcOps) {
     )
 
 
-    fun findById(id: DomainId): AgGridFilterSampleEsDto? {
+    fun findById(id: UUID): AgGridFilterSampleEsDto? {
 
         val sqlParams = SqlParams().addValue("id", id)
 
@@ -57,11 +57,11 @@ class AgGridFilterSampleEsDtoDao(private val jdbcOps: JdbcOps) {
     }
 
 
-    fun findByIds(ids: Collection<DomainId>): List<AgGridFilterSampleEsDto> {
+    fun findByIds(ids: Collection<UUID>): List<AgGridFilterSampleEsDto> {
 
         if (ids.isEmpty()) return emptyList()
 
-        val sqlParams = SqlParams().addValue("ids", ids.map { it.value }, Types.OTHER)
+        val sqlParams = SqlParams().addValue("ids", ids.map { it.toString() }, Types.OTHER)
 
         val sql = """
             select 

@@ -4,8 +4,8 @@
 package org.maiaframework.showcase.join
 
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -15,21 +15,21 @@ class BravoAgGridRepo(private val dao: BravoAgGridDao) {
     private val logger = getLogger<BravoAgGridRepo>()
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): BravoAgGridEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): BravoAgGridEntity? {
 
         return dao.findByPrimaryKeyOrNull(id)
 
     }
 
 
-    fun findByPrimaryKey(id: DomainId): BravoAgGridEntity {
+    fun findByPrimaryKey(id: UUID): BravoAgGridEntity {
 
         return dao.findByPrimaryKey(id)
 
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -43,14 +43,14 @@ class BravoAgGridRepo(private val dao: BravoAgGridDao) {
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: BravoAgGridEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: BravoAgGridEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 
@@ -64,7 +64,7 @@ class BravoAgGridRepo(private val dao: BravoAgGridDao) {
     }
 
 
-    fun existsByAlpha(alpha: DomainId): Boolean {
+    fun existsByAlpha(alpha: UUID): Boolean {
 
         return dao.existsByAlpha(alpha)
 
@@ -87,7 +87,7 @@ class BravoAgGridRepo(private val dao: BravoAgGridDao) {
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId) {
+    fun deleteByPrimaryKey(id: UUID) {
 
         this.dao.deleteByPrimaryKey(id)
 
@@ -101,7 +101,7 @@ class BravoAgGridRepo(private val dao: BravoAgGridDao) {
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): BravoAgGridEntity? {
+    fun removeByPrimaryKey(id: UUID): BravoAgGridEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
        
@@ -114,7 +114,7 @@ class BravoAgGridRepo(private val dao: BravoAgGridDao) {
     }
 
 
-    fun entityRefFor(id: DomainId): BravoAgGridRefDto {
+    fun entityRefFor(id: UUID): BravoAgGridRefDto {
 
         val entity = findByPrimaryKey(id)
         return BravoAgGridRefDto(

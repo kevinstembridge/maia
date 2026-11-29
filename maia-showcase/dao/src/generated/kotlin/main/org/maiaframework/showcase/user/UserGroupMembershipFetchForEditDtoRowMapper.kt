@@ -15,13 +15,13 @@ class UserGroupMembershipFetchForEditDtoRowMapper : MaiaRowMapper<UserGroupMembe
         val createdTimestamp = rsa.readInstant("createdTimestamp")
         val effectiveFrom = rsa.readInstantOrNull("effectiveFrom")
         val effectiveTo = rsa.readInstantOrNull("effectiveTo")
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val user = UserRefDto(
-            id = rsa.readDomainId("userId"),
+            id = rsa.readUuid("userId"),
             displayName = rsa.readString("userName"),
         )
         val userGroup = UserGroupRefDto(
-            id = rsa.readDomainId("userGroupId"),
+            id = rsa.readUuid("userGroupId"),
             displayName = rsa.readString("userGroupName"),
         )
 

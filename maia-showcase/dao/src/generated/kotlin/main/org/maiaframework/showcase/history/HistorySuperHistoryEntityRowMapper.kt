@@ -21,7 +21,7 @@ class HistorySuperHistoryEntityRowMapper : MaiaRowMapper<HistorySuperHistoryEnti
 
             "SUB2" -> historySubTwoHistoryEntityFrom(rsa)
 
-            else -> throw RuntimeException("A record exists with id " + rsa.readDomainId("id") + " but it has an unknown type discriminator: " + typeDiscriminator)
+            else -> throw RuntimeException("A record exists with id " + rsa.readUuid("id") + " but it has an unknown type discriminator: " + typeDiscriminator)
 
         }
 
@@ -31,11 +31,11 @@ class HistorySuperHistoryEntityRowMapper : MaiaRowMapper<HistorySuperHistoryEnti
     private fun historySubOneHistoryEntityFrom(rsa: ResultSetAdapter): HistorySubOneHistoryEntity {
 
         val changeType = rsa.readEnum("change_type", ChangeType::class.java)
-        val createdBy = rsa.readDomainId("created_by_id")
+        val createdBy = rsa.readUuid("created_by_id")
         val createdByVersion = rsa.readLong("created_by_version")
         val createdTimestamp = rsa.readInstant("created_timestamp")
-        val id = rsa.readDomainId("id")
-        val lastModifiedBy = rsa.readDomainId("last_modified_by_id")
+        val id = rsa.readUuid("id")
+        val lastModifiedBy = rsa.readUuid("last_modified_by_id")
         val lastModifiedByVersion = rsa.readLong("last_modified_by_version")
         val lastModifiedTimestamp = rsa.readInstant("last_modified_timestamp")
         val someString = rsa.readString("some_string")
@@ -60,11 +60,11 @@ class HistorySuperHistoryEntityRowMapper : MaiaRowMapper<HistorySuperHistoryEnti
     private fun historySubTwoHistoryEntityFrom(rsa: ResultSetAdapter): HistorySubTwoHistoryEntity {
 
         val changeType = rsa.readEnum("change_type", ChangeType::class.java)
-        val createdBy = rsa.readDomainId("created_by_id")
+        val createdBy = rsa.readUuid("created_by_id")
         val createdByVersion = rsa.readLong("created_by_version")
         val createdTimestamp = rsa.readInstant("created_timestamp")
-        val id = rsa.readDomainId("id")
-        val lastModifiedBy = rsa.readDomainId("last_modified_by_id")
+        val id = rsa.readUuid("id")
+        val lastModifiedBy = rsa.readUuid("last_modified_by_id")
         val lastModifiedByVersion = rsa.readLong("last_modified_by_version")
         val lastModifiedTimestamp = rsa.readInstant("last_modified_timestamp")
         val someInt = rsa.readInt("some_int")

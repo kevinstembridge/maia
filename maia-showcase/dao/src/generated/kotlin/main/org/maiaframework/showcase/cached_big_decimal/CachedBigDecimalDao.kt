@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.cached_big_decimal
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.jdbc.EntityNotFoundException
 import org.maiaframework.jdbc.JdbcOps
@@ -12,6 +11,7 @@ import org.maiaframework.jdbc.SqlParams
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
 import java.sql.Types
+import java.util.UUID
 
 
 @Repository
@@ -24,7 +24,7 @@ class CachedBigDecimalDao(
     private val entityRowMapper = CachedBigDecimalEntityRowMapper()
 
 
-    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readDomainId("id") }
+    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
     fun insert(entity: CachedBigDecimalEntity) {
@@ -118,7 +118,7 @@ class CachedBigDecimalDao(
 
 
     @Throws(EntityNotFoundException::class)
-    fun findByPrimaryKey(id: DomainId): CachedBigDecimalEntity {
+    fun findByPrimaryKey(id: UUID): CachedBigDecimalEntity {
 
         return findByPrimaryKeyOrNull(id)
             ?: throw EntityNotFoundException(
@@ -134,7 +134,7 @@ class CachedBigDecimalDao(
     }
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): CachedBigDecimalEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): CachedBigDecimalEntity? {
 
         return jdbcOps.queryForList(
             "select * from maia.cached_big_decimal where id = :id",
@@ -147,7 +147,7 @@ class CachedBigDecimalDao(
     }
 
 
-    fun findAllByPrimaryKeys(ids: List<DomainId>): List<CachedBigDecimalEntity> {
+    fun findAllByPrimaryKeys(ids: List<UUID>): List<CachedBigDecimalEntity> {
 
         if (ids.isEmpty()) {
             return emptyList()
@@ -156,7 +156,7 @@ class CachedBigDecimalDao(
         return jdbcOps.queryForList(
             "select * from maia.cached_big_decimal where id in (:ids)",
             SqlParams().apply {
-                addValue("ids", ids.map { it.value }, Types.OTHER)
+                addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
         )
@@ -164,7 +164,7 @@ class CachedBigDecimalDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from maia.cached_big_decimal where id = :id",
@@ -193,7 +193,7 @@ class CachedBigDecimalDao(
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: CachedBigDecimalEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: CachedBigDecimalEntityFilter): Sequence<UUID> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
         val sqlParams = SqlParams()
@@ -203,18 +203,18 @@ class CachedBigDecimalDao(
         return this.jdbcOps.queryForSequence(
             "select id from maia.cached_big_decimal where $whereClause",
             sqlParams,
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
             "select id from maia.cached_big_decimal;",
             SqlParams(),
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
@@ -273,7 +273,7 @@ class CachedBigDecimalDao(
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId): Boolean {
+    fun deleteByPrimaryKey(id: UUID): Boolean {
 
         val existingEntity = findByPrimaryKeyOrNull(id) ?: return false
 
@@ -289,7 +289,7 @@ class CachedBigDecimalDao(
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): CachedBigDecimalEntity? {
+    fun removeByPrimaryKey(id: UUID): CachedBigDecimalEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
 

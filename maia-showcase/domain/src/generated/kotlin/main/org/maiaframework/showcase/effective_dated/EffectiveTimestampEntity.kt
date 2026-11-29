@@ -3,15 +3,16 @@
 
 package org.maiaframework.showcase.effective_dated
 
-import org.maiaframework.domain.DomainId
+import org.maiaframework.domain.UUIDFactory
 import java.time.Instant
+import java.util.UUID
 
 
 class EffectiveTimestampEntity(
     val createdTimestamp: Instant,
     val effectiveFrom: Instant?,
     val effectiveTo: Instant?,
-    val id: DomainId,
+    val id: UUID,
     val someString: String
 ) {
 
@@ -32,8 +33,8 @@ class EffectiveTimestampEntity(
     companion object {
 
 
-        fun newId(): DomainId {
-            return DomainId.newId()
+        fun newId(): UUID {
+            return UUIDFactory.newId()
         }
 
 

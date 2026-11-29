@@ -3,11 +3,11 @@
 
 package org.maiaframework.showcase.contact
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityFieldConverter
 import org.maiaframework.domain.contact.EmailAddress
 import org.springframework.stereotype.Component
 import java.time.Instant
+import java.util.UUID
 
 
 @Component
@@ -19,7 +19,7 @@ class EmailAddressEntityFieldConverter : EntityFieldConverter {
         when (tableColumnName) {
 
             "created_by_id" -> // createdBy
-                return (inputValue as DomainId).value
+                return (inputValue as UUID).toString()
             "created_timestamp" -> // createdTimestamp
                 return inputValue
             "email_address" -> // emailAddress

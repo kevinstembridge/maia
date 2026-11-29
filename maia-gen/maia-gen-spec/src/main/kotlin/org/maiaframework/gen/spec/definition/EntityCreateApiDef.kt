@@ -41,7 +41,7 @@ class EntityCreateApiDef(
                     packageName = entityDef.packageName,
                     dtoFieldDefs = listOf(
                         RequestDtoFieldDef(
-                            ClassFieldDef.aClassField("id", FieldTypes.domainId).nullable().build(),
+                            ClassFieldDef.aClassField("id", FieldTypes.uuid).nullable().build(),
                             null
                         ),
                         RequestDtoFieldDef(

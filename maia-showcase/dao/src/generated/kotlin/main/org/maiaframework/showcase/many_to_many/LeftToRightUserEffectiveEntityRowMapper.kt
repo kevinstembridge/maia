@@ -15,9 +15,9 @@ class LeftToRightUserEffectiveEntityRowMapper : MaiaRowMapper<LeftToRightUserEff
         val createdTimestamp = rsa.readInstant("created_timestamp")
         val effectiveFrom = rsa.readInstantOrNull("effective_from")
         val effectiveTo = rsa.readInstantOrNull("effective_to")
-        val id = rsa.readDomainId("id")
-        val leftUserEffective = rsa.readDomainId("left_user_effective_id")
-        val rightUserEffective = rsa.readDomainId("right_user_effective_id")
+        val id = rsa.readUuid("id")
+        val leftUserEffective = rsa.readUuid("left_user_effective_id")
+        val rightUserEffective = rsa.readUuid("right_user_effective_id")
 
         return LeftToRightUserEffectiveEntity(
                 createdTimestamp,

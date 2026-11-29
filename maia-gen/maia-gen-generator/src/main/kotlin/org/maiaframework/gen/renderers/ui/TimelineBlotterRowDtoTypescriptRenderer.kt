@@ -2,7 +2,7 @@ package org.maiaframework.gen.renderers.ui
 
 import org.maiaframework.gen.spec.definition.GeneratedTypescriptDir
 import org.maiaframework.gen.spec.definition.TimelineBlotterDef
-import org.maiaframework.gen.spec.definition.lang.DomainIdFieldType
+import org.maiaframework.gen.spec.definition.lang.UuidFieldType
 import org.maiaframework.gen.spec.definition.lang.EnumFieldType
 import org.maiaframework.gen.spec.definition.lang.FieldType
 import org.maiaframework.gen.spec.definition.lang.InstantFieldType
@@ -74,7 +74,7 @@ class TimelineBlotterRowDtoTypescriptRenderer(
             is LongFieldType, is LongTypeFieldType -> "number"
             is EnumFieldType -> "string"
             is InstantFieldType -> "string"
-            is DomainIdFieldType -> "string"
+            is UuidFieldType -> "string"
             else -> {
                 val tsCompatible = fieldType.typescriptCompatibleType
                 tsCompatible?.value ?: "string"

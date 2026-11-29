@@ -13,7 +13,7 @@ class SomeVersionedFetchForEditDtoRowMapper : MaiaRowMapper<SomeVersionedFetchFo
     override fun mapRow(rsa: ResultSetAdapter): SomeVersionedFetchForEditDto {
 
         val createdTimestamp = rsa.readInstant("createdTimestamp")
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val someInt = rsa.readInt("someInt")
         val someString = rsa.readString("someString")
         val version = rsa.readLong("version")

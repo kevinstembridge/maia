@@ -104,7 +104,7 @@ class SearchableDtoDef(
 
     /**
      * ADR-0007: on a document-backed searchable DTO a foreign key (direct or the terminal field of a path) to an Entity that has an
-     * Entity ref is typed as that Entity's RefDto. A foreign key to an Entity without an Entity ref stays a DomainId.
+     * Entity ref is typed as that Entity's RefDto. A foreign key to an Entity without an Entity ref stays a UUID.
      */
     private fun convertToEntityRefIfDocumentBacked(field: SearchableDtoFieldDef): SearchableDtoFieldDef {
 

@@ -4,18 +4,18 @@
 package org.maiaframework.showcase.party
 
 import org.maiaframework.domain.ChangeType
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.LifecycleState
 import java.time.Instant
+import java.util.UUID
 
 
 abstract class PartyHistoryEntity(
     val changeType: ChangeType,
-    val createdBy: DomainId?,
+    val createdBy: UUID?,
     val createdTimestamp: Instant,
     val displayName: String,
-    val id: DomainId,
-    val lastModifiedBy: DomainId?,
+    val id: UUID,
+    val lastModifiedBy: UUID?,
     val lastModifiedTimestamp: Instant,
     val lifecycleState: LifecycleState,
     val version: Long

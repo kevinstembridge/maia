@@ -4,7 +4,6 @@
 package org.maiaframework.showcase.party
 
 import org.maiaframework.domain.ChangeType
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.domain.LifecycleState
 import org.maiaframework.domain.persist.FieldUpdate
@@ -30,6 +29,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
 import java.sql.Types
 import java.time.Instant
+import java.util.UUID
 
 
 @Repository
@@ -46,7 +46,7 @@ class PartyDao(
     private val entityRowMapper = PartyEntityRowMapper()
 
 
-    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readDomainId("id") }
+    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
     fun insert(entity: PartyEntity) {
@@ -443,7 +443,7 @@ class PartyDao(
 
 
     @Throws(EntityNotFoundException::class)
-    fun findByPrimaryKey(id: DomainId): PartyEntity {
+    fun findByPrimaryKey(id: UUID): PartyEntity {
 
         return findByPrimaryKeyOrNull(id)
             ?: throw EntityNotFoundException(
@@ -459,7 +459,7 @@ class PartyDao(
     }
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): PartyEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): PartyEntity? {
 
         return jdbcOps.queryForList(
             "select * from maia.v_party where id = :id",
@@ -472,7 +472,7 @@ class PartyDao(
     }
 
 
-    fun findAllByPrimaryKeys(ids: List<DomainId>): List<PartyEntity> {
+    fun findAllByPrimaryKeys(ids: List<UUID>): List<PartyEntity> {
 
         if (ids.isEmpty()) {
             return emptyList()
@@ -481,7 +481,7 @@ class PartyDao(
         return jdbcOps.queryForList(
             "select * from maia.v_party where id in (:ids)",
             SqlParams().apply {
-                addValue("ids", ids.map { it.value }, Types.OTHER)
+                addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
         )
@@ -489,7 +489,7 @@ class PartyDao(
     }
 
 
-    fun findVersionByPrimaryKey(id: DomainId): Long {
+    fun findVersionByPrimaryKey(id: UUID): Long {
 
         return jdbcOps.queryForLong(
             "select version from maia.v_party where id = :id",
@@ -501,7 +501,7 @@ class PartyDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from maia.v_party where id = :id",
@@ -530,7 +530,7 @@ class PartyDao(
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: PartyEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: PartyEntityFilter): Sequence<UUID> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
         val sqlParams = SqlParams()
@@ -540,18 +540,18 @@ class PartyDao(
         return this.jdbcOps.queryForSequence(
             "select id from maia.v_party where $whereClause",
             sqlParams,
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
             "select id from maia.v_party;",
             SqlParams(),
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
@@ -668,8 +668,8 @@ class PartyDao(
     private fun addField(field: FieldUpdate, sqlParams: SqlParams) {
 
         when (field.classFieldName) {
-            "createdBy" -> sqlParams.addValue("createdBy", field.value as DomainId?)
-            "lastModifiedBy" -> sqlParams.addValue("lastModifiedBy", field.value as DomainId?)
+            "createdBy" -> sqlParams.addValue("createdBy", field.value as UUID?)
+            "lastModifiedBy" -> sqlParams.addValue("lastModifiedBy", field.value as UUID?)
             "lastModifiedTimestamp" -> sqlParams.addValue("lastModifiedTimestamp", field.value as Instant)
             "lifecycleState" -> sqlParams.addValue("lifecycleState", field.value as LifecycleState)
         }
@@ -681,7 +681,7 @@ class PartyDao(
 
         val groups = updaters.groupBy { updater -> updater.fields.map { it.classFieldName }.toSet() }
         val failedUpdaters = mutableListOf<PartyEntityUpdater>()
-        val updatedIds = mutableListOf<DomainId>()
+        val updatedIds = mutableListOf<UUID>()
 
         groups.values.forEach { group ->
 
@@ -729,7 +729,7 @@ class PartyDao(
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId): Boolean {
+    fun deleteByPrimaryKey(id: UUID): Boolean {
 
         val existingEntity = findByPrimaryKeyOrNull(id) ?: return false
 
@@ -759,7 +759,7 @@ class PartyDao(
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): PartyEntity? {
+    fun removeByPrimaryKey(id: UUID): PartyEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
 

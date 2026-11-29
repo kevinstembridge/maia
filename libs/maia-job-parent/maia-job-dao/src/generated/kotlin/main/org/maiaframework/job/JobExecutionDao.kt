@@ -3,7 +3,6 @@
 
 package org.maiaframework.job
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.domain.persist.FieldUpdate
 import org.maiaframework.jdbc.EntityNotFoundException
@@ -15,6 +14,7 @@ import org.springframework.data.domain.Pageable
 import tools.jackson.databind.json.JsonMapper
 import java.sql.Types
 import java.time.Instant
+import java.util.UUID
 
 
 class JobExecutionDao(
@@ -28,7 +28,7 @@ class JobExecutionDao(
     private val entityRowMapper = JobExecutionEntityRowMapper(jsonMapper)
 
 
-    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readDomainId("id") }
+    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
     fun insert(entity: JobExecutionEntity) {
@@ -158,7 +158,7 @@ class JobExecutionDao(
 
 
     @Throws(EntityNotFoundException::class)
-    fun findByPrimaryKey(id: DomainId): JobExecutionEntity {
+    fun findByPrimaryKey(id: UUID): JobExecutionEntity {
 
         return findByPrimaryKeyOrNull(id)
             ?: throw EntityNotFoundException(
@@ -174,7 +174,7 @@ class JobExecutionDao(
     }
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): JobExecutionEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): JobExecutionEntity? {
 
         return jdbcOps.queryForList(
             "select * from jobs.job_execution where id = :id",
@@ -187,7 +187,7 @@ class JobExecutionDao(
     }
 
 
-    fun findAllByPrimaryKeys(ids: List<DomainId>): List<JobExecutionEntity> {
+    fun findAllByPrimaryKeys(ids: List<UUID>): List<JobExecutionEntity> {
 
         if (ids.isEmpty()) {
             return emptyList()
@@ -196,7 +196,7 @@ class JobExecutionDao(
         return jdbcOps.queryForList(
             "select * from jobs.job_execution where id in (:ids)",
             SqlParams().apply {
-                addValue("ids", ids.map { it.value }, Types.OTHER)
+                addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
         )
@@ -204,7 +204,7 @@ class JobExecutionDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from jobs.job_execution where id = :id",
@@ -249,7 +249,7 @@ class JobExecutionDao(
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: JobExecutionEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: JobExecutionEntityFilter): Sequence<UUID> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
         val sqlParams = SqlParams()
@@ -259,18 +259,18 @@ class JobExecutionDao(
         return this.jdbcOps.queryForSequence(
             "select id from jobs.job_execution where $whereClause",
             sqlParams,
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
             "select id from jobs.job_execution;",
             SqlParams(),
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }

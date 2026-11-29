@@ -3,24 +3,24 @@
 
 package org.maiaframework.showcase.person
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.search.AgGridSearchModel
 import org.maiaframework.domain.search.SearchResultPage
 import org.springframework.stereotype.Service
+import java.util.UUID
 
 
 @Service
 class PersonHistoryBlotterRowDtoSearchService(private val repo: PersonHistoryBlotterRowDtoRepo) {
 
 
-    fun search(entityId: DomainId, searchModel: AgGridSearchModel): SearchResultPage<PersonHistoryBlotterRowDto> {
+    fun search(entityId: UUID, searchModel: AgGridSearchModel): SearchResultPage<PersonHistoryBlotterRowDto> {
 
         return this.repo.getRows(entityId, searchModel)
 
     }
 
 
-    fun count(entityId: DomainId, searchModel: AgGridSearchModel): Long {
+    fun count(entityId: UUID, searchModel: AgGridSearchModel): Long {
 
         return this.repo.countRows(entityId, searchModel)
 

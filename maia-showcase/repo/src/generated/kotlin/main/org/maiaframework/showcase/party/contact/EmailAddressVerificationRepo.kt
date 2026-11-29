@@ -4,10 +4,10 @@
 package org.maiaframework.showcase.party.contact
 
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.contact.EmailAddress
 import org.springframework.stereotype.Repository
 import java.time.Instant
+import java.util.UUID
 
 
 @Repository
@@ -17,21 +17,21 @@ class EmailAddressVerificationRepo(private val dao: EmailAddressVerificationDao)
     private val logger = getLogger<EmailAddressVerificationRepo>()
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): EmailAddressVerificationEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): EmailAddressVerificationEntity? {
 
         return dao.findByPrimaryKeyOrNull(id)
 
     }
 
 
-    fun findByPrimaryKey(id: DomainId): EmailAddressVerificationEntity {
+    fun findByPrimaryKey(id: UUID): EmailAddressVerificationEntity {
 
         return dao.findByPrimaryKey(id)
 
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -45,14 +45,14 @@ class EmailAddressVerificationRepo(private val dao: EmailAddressVerificationDao)
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: EmailAddressVerificationEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: EmailAddressVerificationEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 
@@ -80,14 +80,14 @@ class EmailAddressVerificationRepo(private val dao: EmailAddressVerificationDao)
     }
 
 
-    fun existsByCreatedBy(createdBy: DomainId): Boolean {
+    fun existsByCreatedBy(createdBy: UUID): Boolean {
 
         return dao.existsByCreatedBy(createdBy)
 
     }
 
 
-    fun existsByLastModifiedBy(lastModifiedBy: DomainId): Boolean {
+    fun existsByLastModifiedBy(lastModifiedBy: UUID): Boolean {
 
         return dao.existsByLastModifiedBy(lastModifiedBy)
 

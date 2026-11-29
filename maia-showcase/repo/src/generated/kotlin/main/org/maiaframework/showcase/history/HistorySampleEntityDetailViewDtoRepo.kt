@@ -3,10 +3,10 @@
 
 package org.maiaframework.showcase.history
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.showcase.party.PartyRefDto
 import org.maiaframework.showcase.party.PartyRepo
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -16,7 +16,7 @@ class HistorySampleEntityDetailViewDtoRepo(
 ) {
 
 
-    fun fetch(id: DomainId): HistorySampleEntityDetailViewDto {
+    fun fetch(id: UUID): HistorySampleEntityDetailViewDto {
 
         val entity = this.entityRepo.findByPrimaryKey(id)
 
@@ -34,7 +34,7 @@ class HistorySampleEntityDetailViewDtoRepo(
     }
 
 
-    private fun partyRefDtoFor(id: DomainId): PartyRefDto {
+    private fun partyRefDtoFor(id: UUID): PartyRefDto {
 
         return this.partyRepo.entityRefFor(id)
 

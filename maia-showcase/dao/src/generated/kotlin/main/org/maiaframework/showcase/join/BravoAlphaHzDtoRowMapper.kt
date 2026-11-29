@@ -13,14 +13,14 @@ class BravoAlphaHzDtoRowMapper : MaiaRowMapper<BravoAlphaHzDto> {
     override fun mapRow(rsa: ResultSetAdapter): BravoAlphaHzDto {
 
         val alpha = AlphaRefDto(
-            id = rsa.readDomainId("alphaId"),
+            id = rsa.readUuid("alphaId"),
             displayName = rsa.readString("alphaName"),
         )
         val createdTimestamp = rsa.readInstant("createdTimestamp")
         val dtoIntFromBravo = rsa.readInt("dtoIntFromBravo")
         val dtoStringFromAlpha = rsa.readString("dtoStringFromAlpha")
         val dtoStringFromBravo = rsa.readString("dtoStringFromBravo")
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
 
         return BravoAlphaHzDto(
             alpha,

@@ -13,13 +13,13 @@ class OrgRoleEntityRowMapper : MaiaRowMapper<OrgRoleEntity> {
 
     override fun mapRow(rsa: ResultSetAdapter): OrgRoleEntity {
 
-        val createdBy = rsa.readDomainId("created_by_id")
+        val createdBy = rsa.readUuid("created_by_id")
         val createdTimestamp = rsa.readInstant("created_timestamp")
         val description = rsa.readString("description")
         val displayName = rsa.readString("display_name")
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val key = rsa.readString("key") { OrgRoleKey(it) }
-        val lastModifiedBy = rsa.readDomainId("last_modified_by_id")
+        val lastModifiedBy = rsa.readUuid("last_modified_by_id")
         val lastModifiedTimestamp = rsa.readInstant("last_modified_timestamp")
         val version = rsa.readLong("version")
 

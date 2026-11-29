@@ -1,7 +1,7 @@
 package org.maiaframework.job
 
 import org.maiaframework.common.ExceptionUtil
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 import org.maiaframework.domain.search.SearchResultPage
 import org.maiaframework.metrics.JobMetrics
 import org.springframework.data.domain.PageRequest
@@ -15,7 +15,7 @@ class JobExecutionRepo(private val jobExecutionDao: JobExecutionDao) {
 
 
     fun newJobExecution(
-        jobInstanceId: DomainId,
+        jobInstanceId: UUID,
         jobName: JobName,
         invokedBy: String
     ) {
@@ -41,7 +41,7 @@ class JobExecutionRepo(private val jobExecutionDao: JobExecutionDao) {
 
 
     fun jobFailed(
-        jobInstanceId: DomainId,
+        jobInstanceId: UUID,
         jobName: JobName,
         invokedBy: String,
         startTimestamp: Instant,
@@ -78,7 +78,7 @@ class JobExecutionRepo(private val jobExecutionDao: JobExecutionDao) {
     }
 
 
-    fun jobCompleted(jobInstanceId: DomainId, jobMetrics: JobMetrics) {
+    fun jobCompleted(jobInstanceId: UUID, jobMetrics: JobMetrics) {
 
         updateJobExecution(jobInstanceId, JobExecutionStatus.SUCCESS, jobMetrics)
 
@@ -86,7 +86,7 @@ class JobExecutionRepo(private val jobExecutionDao: JobExecutionDao) {
 
 
     private fun updateJobExecution(
-        jobInstanceId: DomainId,
+        jobInstanceId: UUID,
         status: JobExecutionStatus,
         jobMetrics: JobMetrics,
         e: Exception? = null
@@ -109,7 +109,7 @@ class JobExecutionRepo(private val jobExecutionDao: JobExecutionDao) {
     }
 
 
-    fun jobAbandoned(jobInstanceId: DomainId): Int {
+    fun jobAbandoned(jobInstanceId: UUID): Int {
 
         val updater = JobExecutionEntityUpdater.forPrimaryKey(jobInstanceId) {
             status(JobExecutionStatus.ABANDONED)
@@ -178,14 +178,14 @@ class JobExecutionRepo(private val jobExecutionDao: JobExecutionDao) {
     }
 
 
-    fun findStacktraceForJob(jobExecutionId: DomainId): String? {
+    fun findStacktraceForJob(jobExecutionId: UUID): String? {
 
         return this.jobExecutionDao.findByPrimaryKey(jobExecutionId).stackTrace
 
     }
 
 
-    fun findJobExecutionDetail(jobExecutionId: DomainId): JobExecutionEntity? {
+    fun findJobExecutionDetail(jobExecutionId: UUID): JobExecutionEntity? {
 
         return this.jobExecutionDao.findByPrimaryKeyOrNull(jobExecutionId)
 

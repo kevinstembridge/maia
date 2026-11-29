@@ -3,15 +3,15 @@
 
 package org.maiaframework.showcase.versioned
 
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Service
+import java.util.UUID
 
 
 @Service
 class SomeVersionedEntityDetailViewDtoService(private val repo: SomeVersionedEntityDetailViewDtoRepo) {
 
 
-    fun fetch(id: DomainId): SomeVersionedEntityDetailViewDto? {
+    fun fetch(id: UUID): SomeVersionedEntityDetailViewDto? {
 
         return repo.fetch(id)
 

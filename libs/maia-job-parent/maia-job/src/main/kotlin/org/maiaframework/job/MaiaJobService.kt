@@ -1,8 +1,9 @@
 package org.maiaframework.job
 
+import org.maiaframework.domain.UUIDFactory
 import org.maiaframework.common.util.NamedThreadFactory
 import org.maiaframework.metrics.JobMetrics
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 import org.maiaframework.domain.search.SearchResultPage
 import org.slf4j.LoggerFactory
 import org.springframework.util.LinkedMultiValueMap
@@ -73,7 +74,7 @@ class MaiaJobService(
 
     fun runJob(jobName: JobName, username: String): JobExecutionSummaryResponseDto {
 
-        val jobInstanceId = DomainId.newId()
+        val jobInstanceId = UUIDFactory.newId()
         val startTimestamp = Instant.now()
         runJobAsync(jobName, jobInstanceId, username, startTimestamp)
         return JobExecutionSummaryResponseDto(
@@ -89,7 +90,7 @@ class MaiaJobService(
 
     private fun runJobAsync(
             jobName: JobName,
-            jobInstanceId: DomainId,
+            jobInstanceId: UUID,
             username: String,
             startTimestamp: Instant
     ) {
@@ -138,7 +139,7 @@ class MaiaJobService(
         jobName: JobName,
         username: String,
         jobMetrics: JobMetrics,
-        jobExecutionId: DomainId,
+        jobExecutionId: UUID,
         startTimestamp: Instant
     ) {
 
@@ -161,7 +162,7 @@ class MaiaJobService(
     }
 
 
-    fun getJobExecutionDetailDto(jobExecutionId: DomainId): JobExecutionDetailResponseDto? {
+    fun getJobExecutionDetailDto(jobExecutionId: UUID): JobExecutionDetailResponseDto? {
 
         return getJobExecutionEntity(jobExecutionId)?.let {
             JobExecutionDetailResponseDto(
@@ -211,7 +212,7 @@ class MaiaJobService(
     }
 
 
-    fun abandonJobExecution(jobExecutionId: DomainId): AbandonJobExecutionResult {
+    fun abandonJobExecution(jobExecutionId: UUID): AbandonJobExecutionResult {
 
         val entity = getJobExecutionEntity(jobExecutionId) ?: return AbandonJobExecutionResult.NOT_FOUND
 
@@ -232,14 +233,14 @@ class MaiaJobService(
     }
 
 
-    fun getJobExecutionStacktrace(jobExecutionId: DomainId): String? {
+    fun getJobExecutionStacktrace(jobExecutionId: UUID): String? {
 
         return getJobExecutionEntity(jobExecutionId)?.stackTrace
 
     }
 
 
-    fun getJobExecutionEntity(jobExecutionId: DomainId): JobExecutionEntity? {
+    fun getJobExecutionEntity(jobExecutionId: UUID): JobExecutionEntity? {
 
         return this.jobExecutionRepo.findJobExecutionDetail(jobExecutionId)
 

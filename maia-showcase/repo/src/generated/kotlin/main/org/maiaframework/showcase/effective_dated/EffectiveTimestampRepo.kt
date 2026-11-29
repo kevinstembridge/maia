@@ -4,9 +4,9 @@
 package org.maiaframework.showcase.effective_dated
 
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
 import java.time.Instant
+import java.util.UUID
 
 
 @Repository
@@ -16,21 +16,21 @@ class EffectiveTimestampRepo(private val dao: EffectiveTimestampDao) {
     private val logger = getLogger<EffectiveTimestampRepo>()
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): EffectiveTimestampEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): EffectiveTimestampEntity? {
 
         return dao.findByPrimaryKeyOrNull(id)
 
     }
 
 
-    fun findByPrimaryKey(id: DomainId): EffectiveTimestampEntity {
+    fun findByPrimaryKey(id: UUID): EffectiveTimestampEntity {
 
         return dao.findByPrimaryKey(id)
 
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -44,14 +44,14 @@ class EffectiveTimestampRepo(private val dao: EffectiveTimestampDao) {
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: EffectiveTimestampEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: EffectiveTimestampEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 
@@ -129,7 +129,7 @@ class EffectiveTimestampRepo(private val dao: EffectiveTimestampDao) {
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId) {
+    fun deleteByPrimaryKey(id: UUID) {
 
         this.dao.deleteByPrimaryKey(id)
 
@@ -143,7 +143,7 @@ class EffectiveTimestampRepo(private val dao: EffectiveTimestampDao) {
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): EffectiveTimestampEntity? {
+    fun removeByPrimaryKey(id: UUID): EffectiveTimestampEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
        

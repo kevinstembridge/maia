@@ -5,7 +5,6 @@ package org.maiaframework.showcase.many_to_many
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient
 import co.elastic.clients.elasticsearch._types.ElasticsearchException
-import org.maiaframework.domain.DomainId
 import org.maiaframework.elasticsearch.EsDocHolder
 import org.maiaframework.elasticsearch.index.EsIndexOps
 import org.maiaframework.elasticsearch.index.IndexNameFactory
@@ -16,6 +15,7 @@ import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import tools.jackson.databind.json.JsonMapper
+import java.util.UUID
 
 
 /**
@@ -44,12 +44,12 @@ class LeftManyEsV1IndexService(
      * Invoked from EsRefreshCollector's afterCommit callback. Read-only: it must never write through JDBC,
      * because writes made in afterCommit would not be committed.
      */
-    override fun refreshByIds(ids: Collection<DomainId>) {
+    override fun refreshByIds(ids: Collection<UUID>) {
 
         logger.debug("BEGIN: Refreshing index ${this.indexResolvedName} for ${ids.size} ids")
 
         val docs = this.esDocRepo.findByIds(ids)
-        val found = docs.map { it.id.value }.toSet()
+        val found = docs.map { it.id.toString() }.toSet()
 
         if (docs.isNotEmpty()) {
             ensureIndexExists()
@@ -57,7 +57,7 @@ class LeftManyEsV1IndexService(
         }
 
         // rows that were deleted, or that no longer match the DTO's joins or type discriminator
-        val missing = ids.map { it.value }.filter { it !in found }
+        val missing = ids.map { it.toString() }.filter { it !in found }
 
         if (missing.isNotEmpty()) {
             this.esIndexOps.deleteByIds(missing, this.indexResolvedName)
@@ -93,11 +93,11 @@ class LeftManyEsV1IndexService(
     }
 
 
-    override fun deleteById(id: DomainId) {
+    override fun deleteById(id: UUID) {
 
         logger.debug("BEGIN: Deleting from index ${this.indexResolvedName} for id $id")
 
-        val deleteResponse = this.esIndexOps.deleteById(id.value, this.indexResolvedName)
+        val deleteResponse = this.esIndexOps.deleteById(id.toString(), this.indexResolvedName)
 
         logger.debug("END: Deleting from index ${this.indexResolvedName} for id $id with result ${deleteResponse.result()}")
 
@@ -152,7 +152,7 @@ class LeftManyEsV1IndexService(
 
     private fun buildEsDocHolder(esDoc: LeftManyEsV1EsDoc): EsDocHolder<LeftManyEsV1EsDoc> {
 
-        return EsDocHolder(esDoc.id.value, esDoc, this.indexResolvedName)
+        return EsDocHolder(esDoc.id.toString(), esDoc, this.indexResolvedName)
 
     }
 

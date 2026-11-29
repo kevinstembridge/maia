@@ -3,13 +3,13 @@
 
 package org.maiaframework.showcase.many_to_many
 
-import org.maiaframework.domain.DomainId
 import java.time.Instant
+import java.util.UUID
 
 
 data class LeftNotMappedToRightDto(
     val createdTimestamp: Instant,
-    val id: DomainId,
+    val id: UUID,
     val someIntFromLeft: Int,
     val someStringFromLeft: String
 ) {

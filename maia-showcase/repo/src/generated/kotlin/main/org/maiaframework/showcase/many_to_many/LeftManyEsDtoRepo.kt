@@ -3,25 +3,25 @@
 
 package org.maiaframework.showcase.many_to_many
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.search.AgGridSearchModel
 import org.maiaframework.domain.search.AgGridSearchableException
 import org.maiaframework.domain.search.SearchResultPage
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
 class LeftManyEsDtoRepo(private val dao: LeftManyEsDtoDao) {
 
 
-    fun findById(id: DomainId): LeftManyEsDto? {
+    fun findById(id: UUID): LeftManyEsDto? {
 
         return this.dao.findById(id)
 
     }
 
 
-    fun findByIds(ids: Collection<DomainId>): List<LeftManyEsDto> {
+    fun findByIds(ids: Collection<UUID>): List<LeftManyEsDto> {
 
         return this.dao.findByIds(ids)
 
@@ -35,7 +35,7 @@ class LeftManyEsDtoRepo(private val dao: LeftManyEsDtoDao) {
     }
 
 
-    fun findRootIdsViaRightMany(id: DomainId): List<DomainId> {
+    fun findRootIdsViaRightMany(id: UUID): List<UUID> {
 
         return this.dao.findRootIdsViaRightMany(id)
 

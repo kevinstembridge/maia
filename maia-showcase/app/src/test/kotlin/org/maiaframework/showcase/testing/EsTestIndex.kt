@@ -2,7 +2,7 @@ package org.maiaframework.showcase.testing
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient
 import co.elastic.clients.elasticsearch.core.GetRequest
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 import org.maiaframework.elasticsearch.index.IndexNameFactory
 import org.maiaframework.elasticsearch.index.model.IndexBaseNameAndVersion
 
@@ -48,10 +48,10 @@ class EsTestIndex(
 
 
     /** The Elasticsearch `_version` of the document with [id], which increases on every write of that document. */
-    fun documentVersion(id: DomainId): Long {
+    fun documentVersion(id: UUID): Long {
 
         return elasticsearchClient.get(
-            { r: GetRequest.Builder -> r.index(indexName).id(id.value) },
+            { r: GetRequest.Builder -> r.index(indexName).id(id.toString()) },
             Map::class.java
         ).version()!!
 

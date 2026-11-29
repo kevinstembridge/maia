@@ -4,9 +4,9 @@
 package org.maiaframework.showcase.org
 
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
 import java.time.Instant
+import java.util.UUID
 
 
 @Repository
@@ -16,21 +16,21 @@ class OrgToOrgRoleRepo(private val dao: OrgToOrgRoleDao) {
     private val logger = getLogger<OrgToOrgRoleRepo>()
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): OrgToOrgRoleEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): OrgToOrgRoleEntity? {
 
         return dao.findByPrimaryKeyOrNull(id)
 
     }
 
 
-    fun findByPrimaryKey(id: DomainId): OrgToOrgRoleEntity {
+    fun findByPrimaryKey(id: UUID): OrgToOrgRoleEntity {
 
         return dao.findByPrimaryKey(id)
 
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -44,14 +44,14 @@ class OrgToOrgRoleRepo(private val dao: OrgToOrgRoleDao) {
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: OrgToOrgRoleEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: OrgToOrgRoleEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 
@@ -72,42 +72,42 @@ class OrgToOrgRoleRepo(private val dao: OrgToOrgRoleDao) {
     }
 
 
-    fun findByOrg(org: DomainId): List<OrgToOrgRoleEntity> {
+    fun findByOrg(org: UUID): List<OrgToOrgRoleEntity> {
 
         return dao.findByOrg(org)
 
     }
 
 
-    fun findByRole(role: DomainId): List<OrgToOrgRoleEntity> {
+    fun findByRole(role: UUID): List<OrgToOrgRoleEntity> {
 
         return dao.findByRole(role)
 
     }
 
 
-    fun findEffectiveByOrg(org: DomainId): List<OrgToOrgRoleEntity> {
+    fun findEffectiveByOrg(org: UUID): List<OrgToOrgRoleEntity> {
 
         return dao.findEffectiveByOrg(org)
 
     }
 
 
-    fun findEffectiveByRole(role: DomainId): List<OrgToOrgRoleEntity> {
+    fun findEffectiveByRole(role: UUID): List<OrgToOrgRoleEntity> {
 
         return dao.findEffectiveByRole(role)
 
     }
 
 
-    fun existsByOrg(org: DomainId): Boolean {
+    fun existsByOrg(org: UUID): Boolean {
 
         return dao.existsByOrg(org)
 
     }
 
 
-    fun existsByRole(role: DomainId): Boolean {
+    fun existsByRole(role: UUID): Boolean {
 
         return dao.existsByRole(role)
 
@@ -157,7 +157,7 @@ class OrgToOrgRoleRepo(private val dao: OrgToOrgRoleDao) {
     }
 
 
-    fun closeEffectiveRange(id: DomainId): Boolean {
+    fun closeEffectiveRange(id: UUID): Boolean {
 
         logger.debug("closeEffectiveRange {}", id)
 
@@ -166,14 +166,14 @@ class OrgToOrgRoleRepo(private val dao: OrgToOrgRoleDao) {
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId) {
+    fun deleteByPrimaryKey(id: UUID) {
 
         this.dao.deleteByPrimaryKey(id)
 
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): OrgToOrgRoleEntity? {
+    fun removeByPrimaryKey(id: UUID): OrgToOrgRoleEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
        

@@ -62,7 +62,7 @@ class SchemaCheckMainTest {
         connection.createStatement().use { statement ->
             statement.execute("create schema if not exists schemacheckmaintest")
             // Column types match real ExpectedSchemaExtractor output for a plain entity:
-            // id is uuid (FieldTypes.domainId), name is text (FieldTypes.string never maps to
+            // id is uuid (FieldTypes.uuid), name is text (FieldTypes.string never maps to
             // varchar — see ExpectedSchemaExtractorTest), created_timestamp is
             // timestamp(3) with time zone (FieldTypes.instant). lastModifiedTimestamp/version
             // are optional per-entity fields, absent unless explicitly configured.

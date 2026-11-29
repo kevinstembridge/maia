@@ -4,12 +4,12 @@ import org.maiaframework.gen.spec.definition.EntityFieldDef
 import org.maiaframework.gen.spec.definition.RefreshDependencyDef
 import org.maiaframework.gen.spec.definition.RefreshRole
 import org.maiaframework.gen.spec.definition.SearchableDtoDef
-import org.maiaframework.gen.spec.definition.lang.DomainIdFieldType
+import org.maiaframework.gen.spec.definition.lang.UuidFieldType
 
 
 /**
  * The `findRootIdsVia<Entity>` reverse joins of a document-backed searchable DTO: one per [RefreshRole.PATH] or
- * [RefreshRole.OTHER_SIDE] dependency that has a CrudListener and a single DomainId primary key field. A
+ * [RefreshRole.OTHER_SIDE] dependency that has a CrudListener and a single UUID primary key field. A
  * [RefreshRole.CHILD] entity gets none: its auto-refresh listener reads the root id straight from its foreign
  * key to the root. Shared by the DTO DAO and repo renderers and the document auto-refresh CrudListener renderers, so
  * that all of them agree on exactly the same set of functions.
@@ -42,7 +42,7 @@ internal object ReverseJoins {
                 // Kept, as is the hasCrudListener filter: the factory validates every entity that is not a many-to-many
                 // join entity, which does not provably cover an OTHER_SIDE entity that is also a join entity elsewhere.
                 dependency.entityDef.primaryKeyFields.singleOrNull()
-                    ?.takeIf { it.classFieldDef.fieldType is DomainIdFieldType }
+                    ?.takeIf { it.classFieldDef.fieldType is UuidFieldType }
                     ?.let { ReverseJoin(dependency, it) }
             }
 

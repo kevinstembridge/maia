@@ -3,17 +3,18 @@
 
 package org.maiaframework.showcase.many_to_many
 
-import org.maiaframework.domain.DomainId
+import org.maiaframework.domain.UUIDFactory
 import java.time.Instant
+import java.util.UUID
 
 
 class LeftToRightSystemSingleEffectiveEntity(
     val createdTimestamp: Instant,
     val effectiveFrom: Instant?,
     val effectiveTo: Instant?,
-    val id: DomainId,
-    val leftSystemSingleEffective: DomainId,
-    val rightSystemSingleEffective: DomainId
+    val id: UUID,
+    val leftSystemSingleEffective: UUID,
+    val rightSystemSingleEffective: UUID
 ) {
 
 
@@ -34,8 +35,8 @@ class LeftToRightSystemSingleEffectiveEntity(
     companion object {
 
 
-        fun newId(): DomainId {
-            return DomainId.newId()
+        fun newId(): UUID {
+            return UUIDFactory.newId()
         }
 
 
@@ -43,8 +44,8 @@ class LeftToRightSystemSingleEffectiveEntity(
         fun newInstance(
             effectiveFrom: Instant?,
             effectiveTo: Instant?,
-            leftSystemSingleEffective: DomainId,
-            rightSystemSingleEffective: DomainId
+            leftSystemSingleEffective: UUID,
+            rightSystemSingleEffective: UUID
         ): LeftToRightSystemSingleEffectiveEntity {
 
             val createdTimestamp = Instant.now()

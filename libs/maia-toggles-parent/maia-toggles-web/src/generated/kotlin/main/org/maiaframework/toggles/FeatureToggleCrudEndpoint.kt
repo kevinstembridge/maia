@@ -4,7 +4,6 @@
 package org.maiaframework.toggles
 
 import jakarta.validation.Valid
-import org.maiaframework.domain.DomainId
 import org.springframework.http.MediaType
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.GetMapping
@@ -12,6 +11,7 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RestController
+import java.util.UUID
 
 
 @RestController
@@ -19,7 +19,7 @@ class FeatureToggleCrudEndpoint(val crudService: ToggleCrudService) {
 
 
     @GetMapping("/api/ops/toggles/feature-toggle/fetch-for-edit/{id}", produces = [MediaType.APPLICATION_JSON_VALUE])
-    fun fetchForEdit(@PathVariable id: DomainId): FeatureToggleFetchForEditDto {
+    fun fetchForEdit(@PathVariable id: UUID): FeatureToggleFetchForEditDto {
 
         return this.crudService.fetchForEdit(id)
 

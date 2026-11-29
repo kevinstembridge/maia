@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.join
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.jdbc.EntityNotFoundException
 import org.maiaframework.jdbc.JdbcOps
@@ -12,6 +11,7 @@ import org.maiaframework.jdbc.SqlParams
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
 import java.sql.Types
+import java.util.UUID
 
 
 @Repository
@@ -24,7 +24,7 @@ class DeltaDao(
     private val entityRowMapper = DeltaEntityRowMapper()
 
 
-    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readDomainId("id") }
+    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
     fun insert(entity: DeltaEntity) {
@@ -118,7 +118,7 @@ class DeltaDao(
 
 
     @Throws(EntityNotFoundException::class)
-    fun findByPrimaryKey(id: DomainId): DeltaEntity {
+    fun findByPrimaryKey(id: UUID): DeltaEntity {
 
         return findByPrimaryKeyOrNull(id)
             ?: throw EntityNotFoundException(
@@ -134,7 +134,7 @@ class DeltaDao(
     }
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): DeltaEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): DeltaEntity? {
 
         return jdbcOps.queryForList(
             "select * from maia.delta where id = :id",
@@ -147,7 +147,7 @@ class DeltaDao(
     }
 
 
-    fun findAllByPrimaryKeys(ids: List<DomainId>): List<DeltaEntity> {
+    fun findAllByPrimaryKeys(ids: List<UUID>): List<DeltaEntity> {
 
         if (ids.isEmpty()) {
             return emptyList()
@@ -156,7 +156,7 @@ class DeltaDao(
         return jdbcOps.queryForList(
             "select * from maia.delta where id in (:ids)",
             SqlParams().apply {
-                addValue("ids", ids.map { it.value }, Types.OTHER)
+                addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
         )
@@ -164,7 +164,7 @@ class DeltaDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from maia.delta where id = :id",
@@ -193,7 +193,7 @@ class DeltaDao(
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: DeltaEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: DeltaEntityFilter): Sequence<UUID> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
         val sqlParams = SqlParams()
@@ -203,18 +203,18 @@ class DeltaDao(
         return this.jdbcOps.queryForSequence(
             "select id from maia.delta where $whereClause",
             sqlParams,
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
             "select id from maia.delta;",
             SqlParams(),
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
@@ -273,7 +273,7 @@ class DeltaDao(
     }
 
 
-    fun existsByAlpha(alpha: DomainId): Boolean {
+    fun existsByAlpha(alpha: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             """
@@ -291,7 +291,7 @@ class DeltaDao(
     }
 
 
-    fun existsByCharlie(charlie: DomainId): Boolean {
+    fun existsByCharlie(charlie: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             """
@@ -309,7 +309,7 @@ class DeltaDao(
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId): Boolean {
+    fun deleteByPrimaryKey(id: UUID): Boolean {
 
         val existingEntity = findByPrimaryKeyOrNull(id) ?: return false
 
@@ -325,7 +325,7 @@ class DeltaDao(
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): DeltaEntity? {
+    fun removeByPrimaryKey(id: UUID): DeltaEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
 

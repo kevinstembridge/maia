@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.org
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.domain.persist.FieldUpdate
 import org.maiaframework.jdbc.EntityNotFoundException
@@ -14,6 +13,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
 import java.sql.Types
 import java.time.Instant
+import java.util.UUID
 
 
 @Repository
@@ -26,7 +26,7 @@ class OrgToOrgRoleDao(
     private val entityRowMapper = OrgToOrgRoleEntityRowMapper()
 
 
-    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readDomainId("id") }
+    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
     fun insert(entity: OrgToOrgRoleEntity) {
@@ -122,7 +122,7 @@ class OrgToOrgRoleDao(
 
 
     @Throws(EntityNotFoundException::class)
-    fun findByPrimaryKey(id: DomainId): OrgToOrgRoleEntity {
+    fun findByPrimaryKey(id: UUID): OrgToOrgRoleEntity {
 
         return findByPrimaryKeyOrNull(id)
             ?: throw EntityNotFoundException(
@@ -138,7 +138,7 @@ class OrgToOrgRoleDao(
     }
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): OrgToOrgRoleEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): OrgToOrgRoleEntity? {
 
         return jdbcOps.queryForList(
             "select *, lower(effective_range) as effective_from, upper(effective_range) as effective_to from maia.org_to_org_role where id = :id",
@@ -151,7 +151,7 @@ class OrgToOrgRoleDao(
     }
 
 
-    fun findAllByPrimaryKeys(ids: List<DomainId>): List<OrgToOrgRoleEntity> {
+    fun findAllByPrimaryKeys(ids: List<UUID>): List<OrgToOrgRoleEntity> {
 
         if (ids.isEmpty()) {
             return emptyList()
@@ -160,7 +160,7 @@ class OrgToOrgRoleDao(
         return jdbcOps.queryForList(
             "select *, lower(effective_range) as effective_from, upper(effective_range) as effective_to from maia.org_to_org_role where id in (:ids)",
             SqlParams().apply {
-                addValue("ids", ids.map { it.value }, Types.OTHER)
+                addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
         )
@@ -168,7 +168,7 @@ class OrgToOrgRoleDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from maia.org_to_org_role where id = :id",
@@ -181,7 +181,7 @@ class OrgToOrgRoleDao(
        
     }
 
-    fun findByOrg(org: DomainId): List<OrgToOrgRoleEntity> {
+    fun findByOrg(org: UUID): List<OrgToOrgRoleEntity> {
 
         return jdbcOps.queryForList(
             """
@@ -197,7 +197,7 @@ class OrgToOrgRoleDao(
     }
 
 
-    fun findByRole(role: DomainId): List<OrgToOrgRoleEntity> {
+    fun findByRole(role: UUID): List<OrgToOrgRoleEntity> {
 
         return jdbcOps.queryForList(
             """
@@ -213,7 +213,7 @@ class OrgToOrgRoleDao(
     }
 
 
-    fun findEffectiveByOrg(org: DomainId): List<OrgToOrgRoleEntity> {
+    fun findEffectiveByOrg(org: UUID): List<OrgToOrgRoleEntity> {
 
         return jdbcOps.queryForList(
             """
@@ -234,7 +234,7 @@ class OrgToOrgRoleDao(
     }
 
 
-    fun findEffectiveByRole(role: DomainId): List<OrgToOrgRoleEntity> {
+    fun findEffectiveByRole(role: UUID): List<OrgToOrgRoleEntity> {
 
         return jdbcOps.queryForList(
             """
@@ -285,7 +285,7 @@ class OrgToOrgRoleDao(
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: OrgToOrgRoleEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: OrgToOrgRoleEntityFilter): Sequence<UUID> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
         val sqlParams = SqlParams()
@@ -295,18 +295,18 @@ class OrgToOrgRoleDao(
         return this.jdbcOps.queryForSequence(
             "select id from maia.org_to_org_role where $whereClause",
             sqlParams,
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
             "select id from maia.org_to_org_role;",
             SqlParams(),
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
@@ -381,7 +381,7 @@ class OrgToOrgRoleDao(
     }
 
 
-    fun existsByOrg(org: DomainId): Boolean {
+    fun existsByOrg(org: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             """
@@ -399,7 +399,7 @@ class OrgToOrgRoleDao(
     }
 
 
-    fun existsByRole(role: DomainId): Boolean {
+    fun existsByRole(role: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             """
@@ -475,8 +475,8 @@ class OrgToOrgRoleDao(
     private fun addField(field: FieldUpdate, sqlParams: SqlParams) {
 
         when (field.classFieldName) {
-            "org" -> sqlParams.addValue("org", field.value as DomainId)
-            "role" -> sqlParams.addValue("role", field.value as DomainId)
+            "org" -> sqlParams.addValue("org", field.value as UUID)
+            "role" -> sqlParams.addValue("role", field.value as UUID)
         }
 
     }
@@ -530,7 +530,7 @@ class OrgToOrgRoleDao(
     }
 
 
-    fun closeEffectiveRange(id: DomainId): Boolean {
+    fun closeEffectiveRange(id: UUID): Boolean {
 
         val updatedCount = this.jdbcOps.update(
             """
@@ -548,7 +548,7 @@ class OrgToOrgRoleDao(
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId): Boolean {
+    fun deleteByPrimaryKey(id: UUID): Boolean {
 
         val existingEntity = findByPrimaryKeyOrNull(id) ?: return false
 
@@ -564,7 +564,7 @@ class OrgToOrgRoleDao(
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): OrgToOrgRoleEntity? {
+    fun removeByPrimaryKey(id: UUID): OrgToOrgRoleEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
 

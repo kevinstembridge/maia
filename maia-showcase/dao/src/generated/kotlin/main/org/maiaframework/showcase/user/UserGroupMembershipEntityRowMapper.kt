@@ -15,9 +15,9 @@ class UserGroupMembershipEntityRowMapper : MaiaRowMapper<UserGroupMembershipEnti
         val createdTimestamp = rsa.readInstant("created_timestamp")
         val effectiveFrom = rsa.readInstantOrNull("effective_from")
         val effectiveTo = rsa.readInstantOrNull("effective_to")
-        val id = rsa.readDomainId("id")
-        val user = rsa.readDomainId("user_id")
-        val userGroup = rsa.readDomainId("user_group_id")
+        val id = rsa.readUuid("id")
+        val user = rsa.readUuid("user_id")
+        val userGroup = rsa.readUuid("user_group_id")
 
         return UserGroupMembershipEntity(
                 createdTimestamp,

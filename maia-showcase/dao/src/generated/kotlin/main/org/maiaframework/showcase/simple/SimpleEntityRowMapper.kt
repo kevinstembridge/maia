@@ -13,7 +13,7 @@ class SimpleEntityRowMapper : MaiaRowMapper<SimpleEntity> {
     override fun mapRow(rsa: ResultSetAdapter): SimpleEntity {
 
         val createdTimestamp = rsa.readInstant("created_timestamp")
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val someString = rsa.readString("some_string")
 
         return SimpleEntity(

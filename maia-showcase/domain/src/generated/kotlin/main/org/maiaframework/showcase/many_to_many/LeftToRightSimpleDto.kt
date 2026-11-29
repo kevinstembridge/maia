@@ -3,15 +3,15 @@
 
 package org.maiaframework.showcase.many_to_many
 
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 
 
 data class LeftToRightSimpleDto(
-    val id: DomainId,
-    val leftId: DomainId,
+    val id: UUID,
+    val leftId: UUID,
     val leftSomeInt: Int,
     val leftSomeString: String,
-    val rightId: DomainId,
+    val rightId: UUID,
     val rightSomeInt: Int,
     val rightSomeString: String
 ) {

@@ -4,7 +4,6 @@
 package org.maiaframework.showcase.org
 
 import org.maiaframework.domain.ChangeType
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.domain.LifecycleState
 import org.maiaframework.domain.persist.FieldUpdate
@@ -18,6 +17,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
 import java.sql.Types
 import java.time.Instant
+import java.util.UUID
 
 
 @Repository
@@ -31,7 +31,7 @@ class OrganizationDao(
     private val entityRowMapper = OrganizationEntityRowMapper()
 
 
-    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readDomainId("id") }
+    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
     private val fetchForEditDtoRowMapper = OrganizationFetchForEditDtoRowMapper(this.jdbcOps)
@@ -208,7 +208,7 @@ class OrganizationDao(
 
 
     @Throws(EntityNotFoundException::class)
-    fun findByPrimaryKey(id: DomainId): OrganizationEntity {
+    fun findByPrimaryKey(id: UUID): OrganizationEntity {
 
         return findByPrimaryKeyOrNull(id)
             ?: throw EntityNotFoundException(
@@ -224,7 +224,7 @@ class OrganizationDao(
     }
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): OrganizationEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): OrganizationEntity? {
 
         return jdbcOps.queryForList(
             "select * from maia.v_party where id = :id",
@@ -237,7 +237,7 @@ class OrganizationDao(
     }
 
 
-    fun findAllByPrimaryKeys(ids: List<DomainId>): List<OrganizationEntity> {
+    fun findAllByPrimaryKeys(ids: List<UUID>): List<OrganizationEntity> {
 
         if (ids.isEmpty()) {
             return emptyList()
@@ -246,7 +246,7 @@ class OrganizationDao(
         return jdbcOps.queryForList(
             "select * from maia.v_party where id in (:ids)",
             SqlParams().apply {
-                addValue("ids", ids.map { it.value }, Types.OTHER)
+                addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
         )
@@ -254,7 +254,7 @@ class OrganizationDao(
     }
 
 
-    fun findVersionByPrimaryKey(id: DomainId): Long {
+    fun findVersionByPrimaryKey(id: UUID): Long {
 
         return jdbcOps.queryForLong(
             "select version from maia.v_party where id = :id",
@@ -266,7 +266,7 @@ class OrganizationDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from maia.v_party where id = :id",
@@ -295,7 +295,7 @@ class OrganizationDao(
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: OrganizationEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: OrganizationEntityFilter): Sequence<UUID> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
         val sqlParams = SqlParams()
@@ -305,18 +305,18 @@ class OrganizationDao(
         return this.jdbcOps.queryForSequence(
             "select id from maia.v_party where $whereClause",
             sqlParams,
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
             "select id from maia.v_party;",
             SqlParams(),
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
@@ -375,7 +375,7 @@ class OrganizationDao(
     }
 
 
-    fun fetchForEdit(id: DomainId): OrganizationFetchForEditDto {
+    fun fetchForEdit(id: UUID): OrganizationFetchForEditDto {
 
         return this.jdbcOps.queryForList(
             """
@@ -455,8 +455,8 @@ class OrganizationDao(
     private fun addField(field: FieldUpdate, sqlParams: SqlParams) {
 
         when (field.classFieldName) {
-            "createdBy" -> sqlParams.addValue("createdBy", field.value as DomainId?)
-            "lastModifiedBy" -> sqlParams.addValue("lastModifiedBy", field.value as DomainId?)
+            "createdBy" -> sqlParams.addValue("createdBy", field.value as UUID?)
+            "lastModifiedBy" -> sqlParams.addValue("lastModifiedBy", field.value as UUID?)
             "lastModifiedTimestamp" -> sqlParams.addValue("lastModifiedTimestamp", field.value as Instant)
             "lifecycleState" -> sqlParams.addValue("lifecycleState", field.value as LifecycleState)
             "orgName" -> sqlParams.addValue("orgName", field.value as String)
@@ -469,7 +469,7 @@ class OrganizationDao(
 
         val groups = updaters.groupBy { updater -> updater.fields.map { it.classFieldName }.toSet() }
         val failedUpdaters = mutableListOf<OrganizationEntityUpdater>()
-        val updatedIds = mutableListOf<DomainId>()
+        val updatedIds = mutableListOf<UUID>()
 
         groups.values.forEach { group ->
 

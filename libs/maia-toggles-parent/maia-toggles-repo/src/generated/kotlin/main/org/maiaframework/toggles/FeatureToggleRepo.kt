@@ -6,8 +6,8 @@ package org.maiaframework.toggles
 import com.hazelcast.core.HazelcastInstance
 import com.hazelcast.map.IMap
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -20,10 +20,10 @@ class FeatureToggleRepo(
     private val logger = getLogger<FeatureToggleRepo>()
 
 
-    private val cache: IMap<DomainId, FeatureToggleEntity> = this.hazelcastInstance.getMap("feature_toggle_entity")
+    private val cache: IMap<UUID, FeatureToggleEntity> = this.hazelcastInstance.getMap("feature_toggle_entity")
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): FeatureToggleEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): FeatureToggleEntity? {
 
         return cache[id]
             ?: dao.findByPrimaryKeyOrNull(id).also { entity ->
@@ -33,7 +33,7 @@ class FeatureToggleRepo(
     }
 
 
-    fun findByPrimaryKey(id: DomainId): FeatureToggleEntity {
+    fun findByPrimaryKey(id: UUID): FeatureToggleEntity {
 
         return cache[id]
             ?: dao.findByPrimaryKey(id).also {
@@ -43,7 +43,7 @@ class FeatureToggleRepo(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -57,14 +57,14 @@ class FeatureToggleRepo(
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: FeatureToggleEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: FeatureToggleEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 
@@ -106,7 +106,7 @@ class FeatureToggleRepo(
     }
 
 
-    fun fetchForEdit(id: DomainId): FeatureToggleFetchForEditDto {
+    fun fetchForEdit(id: UUID): FeatureToggleFetchForEditDto {
 
         return this.dao.fetchForEdit(id)
 
@@ -177,7 +177,7 @@ class FeatureToggleRepo(
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId) {
+    fun deleteByPrimaryKey(id: UUID) {
 
         this.dao.deleteByPrimaryKey(id)
         this.cache.evict(id)
@@ -192,7 +192,7 @@ class FeatureToggleRepo(
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): FeatureToggleEntity? {
+    fun removeByPrimaryKey(id: UUID): FeatureToggleEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
        

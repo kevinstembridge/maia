@@ -14,7 +14,7 @@ class WithOptionalIndexFieldEntityRowMapper : MaiaRowMapper<WithOptionalIndexFie
     override fun mapRow(rsa: ResultSetAdapter): WithOptionalIndexFieldEntity {
 
         val createdTimestamp = rsa.readInstant("created_timestamp")
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val someOptionalString1 = rsa.readStringOrNull("some_optional_string1") { SomeStringType(it) }
         val someOptionalString2 = rsa.readStringOrNull("some_optional_string2") { SomeStringType(it) }
         val someString = rsa.readString("some_string") { SomeStringType(it) }

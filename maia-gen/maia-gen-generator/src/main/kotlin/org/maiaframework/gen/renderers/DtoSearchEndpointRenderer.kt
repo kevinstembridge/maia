@@ -39,7 +39,7 @@ class DtoSearchEndpointRenderer(
             return
         }
 
-        addImportFor(Fqcns.MAIA_DOMAIN_ID)
+        addImportFor(Fqcns.JAVA_UTIL_UUID)
         addImportFor(Fqcns.SPRING_GET_MAPPING)
         addImportFor(Fqcns.SPRING_HTTP_STATUS)
         addImportFor(Fqcns.SPRING_MEDIA_TYPE)
@@ -49,7 +49,7 @@ class DtoSearchEndpointRenderer(
         blankLine()
         blankLine()
         appendLine("    @GetMapping(\"${this.searchDtoDef.findByIdServerSideApiUrl}\", produces = [MediaType.APPLICATION_JSON_VALUE])")
-        appendLine("    fun search(@PathVariable id: DomainId): ${searchDtoDef.fqcn.uqcn} {")
+        appendLine("    fun search(@PathVariable id: UUID): ${searchDtoDef.fqcn.uqcn} {")
         blankLine()
         appendLine("        return this.searchService.findById(id)")
         appendLine("            ?: throw ResponseStatusException(HttpStatus.NOT_FOUND)")

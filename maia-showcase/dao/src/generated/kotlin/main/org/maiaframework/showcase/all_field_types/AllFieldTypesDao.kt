@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.all_field_types
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.domain.persist.FieldUpdate
 import org.maiaframework.jdbc.EntityNotFoundException
@@ -22,6 +21,7 @@ import java.sql.Types
 import java.time.Instant
 import java.time.LocalDate
 import java.time.Period
+import java.util.UUID
 
 
 @Repository
@@ -34,7 +34,7 @@ class AllFieldTypesDao(
     private val entityRowMapper = AllFieldTypesEntityRowMapper()
 
 
-    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readDomainId("id") }
+    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
     private val fetchForEditDtoRowMapper = AllFieldTypesFetchForEditDtoRowMapper()
@@ -365,7 +365,7 @@ class AllFieldTypesDao(
 
 
     @Throws(EntityNotFoundException::class)
-    fun findByPrimaryKey(id: DomainId): AllFieldTypesEntity {
+    fun findByPrimaryKey(id: UUID): AllFieldTypesEntity {
 
         return findByPrimaryKeyOrNull(id)
             ?: throw EntityNotFoundException(
@@ -381,7 +381,7 @@ class AllFieldTypesDao(
     }
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): AllFieldTypesEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): AllFieldTypesEntity? {
 
         return jdbcOps.queryForList(
             "select * from maia.all_field_types where id = :id",
@@ -394,7 +394,7 @@ class AllFieldTypesDao(
     }
 
 
-    fun findAllByPrimaryKeys(ids: List<DomainId>): List<AllFieldTypesEntity> {
+    fun findAllByPrimaryKeys(ids: List<UUID>): List<AllFieldTypesEntity> {
 
         if (ids.isEmpty()) {
             return emptyList()
@@ -403,7 +403,7 @@ class AllFieldTypesDao(
         return jdbcOps.queryForList(
             "select * from maia.all_field_types where id in (:ids)",
             SqlParams().apply {
-                addValue("ids", ids.map { it.value }, Types.OTHER)
+                addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
         )
@@ -411,7 +411,7 @@ class AllFieldTypesDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from maia.all_field_types where id = :id",
@@ -613,7 +613,7 @@ class AllFieldTypesDao(
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: AllFieldTypesEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: AllFieldTypesEntityFilter): Sequence<UUID> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
         val sqlParams = SqlParams()
@@ -623,18 +623,18 @@ class AllFieldTypesDao(
         return this.jdbcOps.queryForSequence(
             "select id from maia.all_field_types where $whereClause",
             sqlParams,
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
             "select id from maia.all_field_types;",
             SqlParams(),
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
@@ -783,7 +783,7 @@ class AllFieldTypesDao(
     }
 
 
-    fun existsByCreatedBy(createdBy: DomainId): Boolean {
+    fun existsByCreatedBy(createdBy: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             """
@@ -801,7 +801,7 @@ class AllFieldTypesDao(
     }
 
 
-    fun existsByLastModifiedBy(lastModifiedBy: DomainId): Boolean {
+    fun existsByLastModifiedBy(lastModifiedBy: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             """
@@ -819,7 +819,7 @@ class AllFieldTypesDao(
     }
 
 
-    fun fetchForEdit(id: DomainId): AllFieldTypesFetchForEditDto {
+    fun fetchForEdit(id: UUID): AllFieldTypesFetchForEditDto {
 
         return this.jdbcOps.queryForList(
             """
@@ -1772,7 +1772,7 @@ class AllFieldTypesDao(
     private fun addField(field: FieldUpdate, sqlParams: SqlParams) {
 
         when (field.classFieldName) {
-            "lastModifiedBy" -> sqlParams.addValue("lastModifiedBy", field.value as DomainId)
+            "lastModifiedBy" -> sqlParams.addValue("lastModifiedBy", field.value as UUID)
             "lastModifiedByUsername" -> sqlParams.addValue("lastModifiedByUsername", field.value as String)
             "lastModifiedTimestamp" -> sqlParams.addValue("lastModifiedTimestamp", field.value as Instant)
             "someBigDecimalModifiable" -> sqlParams.addValue("someBigDecimalModifiable", field.value as BigDecimal)
@@ -1821,7 +1821,7 @@ class AllFieldTypesDao(
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId): Boolean {
+    fun deleteByPrimaryKey(id: UUID): Boolean {
 
         val existingEntity = findByPrimaryKeyOrNull(id) ?: return false
 
@@ -1837,7 +1837,7 @@ class AllFieldTypesDao(
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): AllFieldTypesEntity? {
+    fun removeByPrimaryKey(id: UUID): AllFieldTypesEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
 

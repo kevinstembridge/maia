@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.user
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.LifecycleState
 import org.maiaframework.domain.auth.Authority
 import org.maiaframework.domain.party.FirstName
@@ -12,6 +11,7 @@ import org.maiaframework.jdbc.JdbcOps
 import org.maiaframework.jdbc.MaiaRowMapper
 import org.maiaframework.jdbc.ResultSetAdapter
 import org.maiaframework.jdbc.SqlParams
+import java.util.UUID
 
 
 class UserFetchForEditDtoRowMapper(private val jdbcOps: JdbcOps) : MaiaRowMapper<UserFetchForEditDto> {
@@ -19,18 +19,18 @@ class UserFetchForEditDtoRowMapper(private val jdbcOps: JdbcOps) : MaiaRowMapper
 
     override fun mapRow(rsa: ResultSetAdapter): UserFetchForEditDto {
 
-        val entityId = rsa.readDomainId("id")
+        val entityId = rsa.readUuid("id")
 
         val userGroupEntitiesJoinFetchDtoList = fetchUserGroupEntitiesJoinFetchDtos(entityId)
 
         val authorities = rsa.readListOfStrings("authorities") { Authority(it) }
-        val createdBy = rsa.readDomainIdOrNull("createdBy")
+        val createdBy = rsa.readUuidOrNull("createdBy")
         val createdTimestamp = rsa.readInstant("createdTimestamp")
         val displayName = rsa.readString("displayName")
         val encryptedPassword = rsa.readString("encryptedPassword")
         val firstName = rsa.readStringOrNull("firstName") { FirstName(it) }
-        val id = rsa.readDomainId("id")
-        val lastModifiedBy = rsa.readDomainIdOrNull("lastModifiedBy")
+        val id = rsa.readUuid("id")
+        val lastModifiedBy = rsa.readUuidOrNull("lastModifiedBy")
         val lastModifiedTimestamp = rsa.readInstant("lastModifiedTimestamp")
         val lastName = rsa.readString("lastName") { LastName(it) }
         val lifecycleState = rsa.readEnum("lifecycleState", LifecycleState::class.java)
@@ -55,7 +55,7 @@ class UserFetchForEditDtoRowMapper(private val jdbcOps: JdbcOps) : MaiaRowMapper
     }
 
 
-    private fun fetchUserGroupEntitiesJoinFetchDtos(entityId: DomainId): List<UserGroupJoinFetchDto> {
+    private fun fetchUserGroupEntitiesJoinFetchDtos(entityId: UUID): List<UserGroupJoinFetchDto> {
 
         return this.jdbcOps.queryForList(
             """
@@ -77,8 +77,8 @@ class UserFetchForEditDtoRowMapper(private val jdbcOps: JdbcOps) : MaiaRowMapper
             },
         ) { rsa ->
             UserGroupJoinFetchDto(
-                id = rsa.readDomainId("id"),
-                entityId = rsa.readDomainId("entity_id"),
+                id = rsa.readUuid("id"),
+                entityId = rsa.readUuid("entity_id"),
                 displayName = rsa.readString("name"),
                 effectiveFrom = rsa.readInstantOrNull("effective_from"),
                 effectiveTo = rsa.readInstantOrNull("effective_to"),

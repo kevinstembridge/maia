@@ -80,7 +80,7 @@ class SearchableDtoEsIndexServiceRenderer(
 
     private fun `render function refreshByIds`() {
 
-        addImportFor(Fqcns.MAIA_DOMAIN_ID)
+        addImportFor(Fqcns.JAVA_UTIL_UUID)
 
         append($$"""
             |
@@ -89,12 +89,12 @@ class SearchableDtoEsIndexServiceRenderer(
             |     * Invoked from EsRefreshCollector's afterCommit callback. Read-only: it must never write through JDBC,
             |     * because writes made in afterCommit would not be committed.
             |     */
-            |    override fun refreshByIds(ids: Collection<DomainId>) {
+            |    override fun refreshByIds(ids: Collection<UUID>) {
             |
             |        logger.debug("BEGIN: Refreshing index ${this.indexResolvedName} for ${ids.size} ids")
             |
             |        val docs = this.esDocRepo.findByIds(ids)
-            |        val found = docs.map { it.$${this.esDocDef.idField.classFieldName}.value }.toSet()
+            |        val found = docs.map { it.$${this.esDocDef.idField.classFieldName}.toString() }.toSet()
             |
             |        if (docs.isNotEmpty()) {
             |            ensureIndexExists()
@@ -102,7 +102,7 @@ class SearchableDtoEsIndexServiceRenderer(
             |        }
             |
             |        // rows that were deleted, or that no longer match the DTO's joins or type discriminator
-            |        val missing = ids.map { it.value }.filter { it !in found }
+            |        val missing = ids.map { it.toString() }.filter { it !in found }
             |
             |        if (missing.isNotEmpty()) {
             |            this.esIndexOps.deleteByIds(missing, this.indexResolvedName)
@@ -156,11 +156,11 @@ class SearchableDtoEsIndexServiceRenderer(
         append($$"""
             |
             |
-            |    override fun deleteById(id: DomainId) {
+            |    override fun deleteById(id: UUID) {
             |
             |        logger.debug("BEGIN: Deleting from index ${this.indexResolvedName} for id $id")
             |
-            |        val deleteResponse = this.esIndexOps.deleteById(id.value, this.indexResolvedName)
+            |        val deleteResponse = this.esIndexOps.deleteById(id.toString(), this.indexResolvedName)
             |
             |        logger.debug("END: Deleting from index ${this.indexResolvedName} for id $id with result ${deleteResponse.result()}")
             |
@@ -247,7 +247,7 @@ class SearchableDtoEsIndexServiceRenderer(
         blankLine()
         appendLine("    private fun buildEsDocHolder(esDoc: ${this.esDocDef.uqcn}): EsDocHolder<${this.esDocDef.uqcn}> {")
         blankLine()
-        appendLine("        return EsDocHolder(esDoc.${this.esDocDef.idField.classFieldName}.value, esDoc, this.indexResolvedName)")
+        appendLine("        return EsDocHolder(esDoc.${this.esDocDef.idField.classFieldName}.toString(), esDoc, this.indexResolvedName)")
         blankLine()
         appendLine("    }")
 

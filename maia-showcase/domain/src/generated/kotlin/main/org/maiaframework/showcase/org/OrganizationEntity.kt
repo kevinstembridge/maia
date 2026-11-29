@@ -3,18 +3,19 @@
 
 package org.maiaframework.showcase.org
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.LifecycleState
+import org.maiaframework.domain.UUIDFactory
 import org.maiaframework.showcase.party.PartyEntity
 import java.time.Instant
+import java.util.UUID
 
 
 class OrganizationEntity(
-    createdBy: DomainId?,
+    createdBy: UUID?,
     createdTimestamp: Instant,
     displayName: String,
-    id: DomainId,
-    lastModifiedBy: DomainId?,
+    id: UUID,
+    lastModifiedBy: UUID?,
     lastModifiedTimestamp: Instant,
     lifecycleState: LifecycleState,
     val orgName: String,
@@ -51,14 +52,14 @@ class OrganizationEntity(
     companion object {
 
 
-        fun newId(): DomainId {
-            return DomainId.newId()
+        fun newId(): UUID {
+            return UUIDFactory.newId()
         }
 
 
         @JvmStatic
         fun newInstance(
-            createdBy: DomainId?,
+            createdBy: UUID?,
             displayName: String,
             orgName: String
         ): OrganizationEntity {

@@ -17,7 +17,7 @@ import org.maiaframework.gen.spec.definition.lang.BooleanValueClassFieldType
 import org.maiaframework.gen.spec.definition.lang.ClassFieldDef
 import org.maiaframework.gen.spec.definition.lang.ClassFieldName
 import org.maiaframework.gen.spec.definition.lang.DataClassFieldType
-import org.maiaframework.gen.spec.definition.lang.DomainIdFieldType
+import org.maiaframework.gen.spec.definition.lang.UuidFieldType
 import org.maiaframework.gen.spec.definition.lang.DoubleFieldType
 import org.maiaframework.gen.spec.definition.lang.EnumFieldType
 import org.maiaframework.gen.spec.definition.lang.EsDocFieldType
@@ -294,7 +294,6 @@ class RequestDtoFieldDefBuilder private constructor(
             is BooleanTypeFieldType -> `throw Other field not supported`(fieldType)
             is BooleanValueClassFieldType -> `throw Other field not supported`(fieldType)
             is DataClassFieldType -> `throw Other field not supported`(fieldType)
-            is DomainIdFieldType -> `throw Other field not supported`(fieldType)
             is DoubleFieldType -> `throw Other field not supported`(fieldType)
             is EnumFieldType -> return
             is EsDocFieldType -> `throw Other field not supported`(fieldType)
@@ -321,6 +320,7 @@ class RequestDtoFieldDefBuilder private constructor(
             is StringTypeFieldType -> `throw Other field not supported`(fieldType)
             is StringValueClassFieldType -> `throw Other field not supported`(fieldType)
             is UrlFieldType -> `throw Other field not supported`(fieldType)
+            is UuidFieldType -> `throw Other field not supported`(fieldType)
         }
 
     }

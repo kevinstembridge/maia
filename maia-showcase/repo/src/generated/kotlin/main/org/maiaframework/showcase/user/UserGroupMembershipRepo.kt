@@ -4,9 +4,9 @@
 package org.maiaframework.showcase.user
 
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
 import java.time.Instant
+import java.util.UUID
 
 
 @Repository
@@ -16,21 +16,21 @@ class UserGroupMembershipRepo(private val dao: UserGroupMembershipDao) {
     private val logger = getLogger<UserGroupMembershipRepo>()
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): UserGroupMembershipEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): UserGroupMembershipEntity? {
 
         return dao.findByPrimaryKeyOrNull(id)
 
     }
 
 
-    fun findByPrimaryKey(id: DomainId): UserGroupMembershipEntity {
+    fun findByPrimaryKey(id: UUID): UserGroupMembershipEntity {
 
         return dao.findByPrimaryKey(id)
 
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -44,14 +44,14 @@ class UserGroupMembershipRepo(private val dao: UserGroupMembershipDao) {
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: UserGroupMembershipEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: UserGroupMembershipEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 
@@ -72,49 +72,49 @@ class UserGroupMembershipRepo(private val dao: UserGroupMembershipDao) {
     }
 
 
-    fun findByUserGroup(userGroup: DomainId): List<UserGroupMembershipEntity> {
+    fun findByUserGroup(userGroup: UUID): List<UserGroupMembershipEntity> {
 
         return dao.findByUserGroup(userGroup)
 
     }
 
 
-    fun findByUser(user: DomainId): List<UserGroupMembershipEntity> {
+    fun findByUser(user: UUID): List<UserGroupMembershipEntity> {
 
         return dao.findByUser(user)
 
     }
 
 
-    fun findEffectiveByUserGroup(userGroup: DomainId): List<UserGroupMembershipEntity> {
+    fun findEffectiveByUserGroup(userGroup: UUID): List<UserGroupMembershipEntity> {
 
         return dao.findEffectiveByUserGroup(userGroup)
 
     }
 
 
-    fun findEffectiveByUser(user: DomainId): List<UserGroupMembershipEntity> {
+    fun findEffectiveByUser(user: UUID): List<UserGroupMembershipEntity> {
 
         return dao.findEffectiveByUser(user)
 
     }
 
 
-    fun existsByUserGroup(userGroup: DomainId): Boolean {
+    fun existsByUserGroup(userGroup: UUID): Boolean {
 
         return dao.existsByUserGroup(userGroup)
 
     }
 
 
-    fun existsByUser(user: DomainId): Boolean {
+    fun existsByUser(user: UUID): Boolean {
 
         return dao.existsByUser(user)
 
     }
 
 
-    fun fetchForEdit(id: DomainId): UserGroupMembershipFetchForEditDto {
+    fun fetchForEdit(id: UUID): UserGroupMembershipFetchForEditDto {
 
         return this.dao.fetchForEdit(id)
 
@@ -164,7 +164,7 @@ class UserGroupMembershipRepo(private val dao: UserGroupMembershipDao) {
     }
 
 
-    fun closeEffectiveRange(id: DomainId): Boolean {
+    fun closeEffectiveRange(id: UUID): Boolean {
 
         logger.debug("closeEffectiveRange {}", id)
 

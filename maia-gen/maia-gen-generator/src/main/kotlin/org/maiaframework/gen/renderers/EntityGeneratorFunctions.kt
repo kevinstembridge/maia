@@ -5,7 +5,7 @@ import org.maiaframework.gen.spec.definition.lang.BooleanFieldType
 import org.maiaframework.gen.spec.definition.lang.BooleanTypeFieldType
 import org.maiaframework.gen.spec.definition.lang.BooleanValueClassFieldType
 import org.maiaframework.gen.spec.definition.lang.DataClassFieldType
-import org.maiaframework.gen.spec.definition.lang.DomainIdFieldType
+import org.maiaframework.gen.spec.definition.lang.UuidFieldType
 import org.maiaframework.gen.spec.definition.lang.DoubleFieldType
 import org.maiaframework.gen.spec.definition.lang.EnumFieldType
 import org.maiaframework.gen.spec.definition.lang.EsDocFieldType
@@ -52,13 +52,12 @@ fun renderWriteConversionForImplicitField(
         is BooleanTypeFieldType -> `render for value field wrapper`(fieldType, renderer, indent)
         is BooleanValueClassFieldType -> renderer.appendLine("${indent}return $fieldName")
         is DataClassFieldType -> TODO("YAGNI?")
-        is DomainIdFieldType -> renderer.appendLine("${indent}return (inputValue as DomainId).value")
         is DoubleFieldType -> renderer.appendLine("${indent}return $fieldName")
         is EnumFieldType -> renderer.appendLine("${indent}return $fullCastPrefix.name")
         is EsDocFieldType -> TODO("YAGNI?")
         is ForeignKeyFieldType -> when (val pkType = fieldType.pkFieldType) {
-            is DomainIdFieldType -> renderer.appendLine("${indent}return (inputValue as DomainId).value")
             is StringTypeFieldType -> `render for value field wrapper`(pkType, renderer, indent)
+            is UuidFieldType -> renderer.appendLine("${indent}return (inputValue as UUID).toString()")
             else -> TODO("FK to non-UUID, non-String PK not yet supported")
         }
         is FqcnFieldType -> TODO("YAGNI?")
@@ -83,6 +82,7 @@ fun renderWriteConversionForImplicitField(
         is StringTypeFieldType -> `render for value field wrapper`(fieldType, renderer, indent)
         is StringValueClassFieldType -> `render for value field wrapper`(fieldType, renderer, indent)
         is UrlFieldType -> `render write for plain field`(renderer, indent, fieldName)
+        is UuidFieldType -> renderer.appendLine("${indent}return (inputValue as UUID).toString()")
     }
 
 }
@@ -115,7 +115,6 @@ private fun `render for List field type`(
         is BooleanTypeFieldType -> renderer.appendLine("${indent}return inputValue")
         is BooleanValueClassFieldType -> renderer.appendLine("${indent}return inputValue")
         is DataClassFieldType -> renderer.appendLine("${indent}return inputValue")
-        is DomainIdFieldType -> renderer.appendLine("${indent}return inputValue")
         is DoubleFieldType -> renderer.appendLine("${indent}return inputValue")
         is EnumFieldType -> `render for List of Enums`(renderer, indent, fullCastPrefix, listElementType)
         is EsDocFieldType -> TODO("YAGNI?")
@@ -142,6 +141,7 @@ private fun `render for List field type`(
         is StringTypeFieldType -> renderer.appendLine("${indent}return $fullCastPrefix.map { it.value }")
         is StringValueClassFieldType -> renderer.appendLine("${indent}return inputValue")
         is UrlFieldType -> renderer.appendLine("${indent}return inputValue")
+        is UuidFieldType -> renderer.appendLine("${indent}return inputValue")
     }
 
 }

@@ -13,11 +13,11 @@ class BravoRefOnlyEsDtoRowMapper : MaiaRowMapper<BravoRefOnlyEsDto> {
     override fun mapRow(rsa: ResultSetAdapter): BravoRefOnlyEsDto {
 
         val alpha = AlphaRefDto(
-            id = rsa.readDomainId("alphaId"),
+            id = rsa.readUuid("alphaId"),
             displayName = rsa.readString("alphaName"),
         )
         val dtoStringFromBravo = rsa.readString("dtoStringFromBravo")
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
 
         return BravoRefOnlyEsDto(
             alpha,

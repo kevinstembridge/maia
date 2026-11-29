@@ -364,8 +364,8 @@ class StringTypeFieldType(
 }
 
 
-class DomainIdFieldType internal constructor() : FieldType(
-    Fqcns.MAIA_DOMAIN_ID,
+class UuidFieldType internal constructor() : FieldType(
+    Fqcns.JAVA_UTIL_UUID,
     TypescriptCompatibleTypes.string,
     "OTHER",
     EsDocMappingTypes.keyword,
@@ -592,7 +592,6 @@ private fun jdbcCompatibleTypeForListOrSet(parameterFieldType: FieldType): JdbcC
         is BooleanTypeFieldType -> JdbcCompatibleType.boolean_array
         is BooleanValueClassFieldType -> JdbcCompatibleType.boolean_array
         is DataClassFieldType -> JdbcCompatibleType.jsonb
-        is DomainIdFieldType -> JdbcCompatibleType.uuid_array
         is DoubleFieldType -> JdbcCompatibleType.decimal_array
         is EnumFieldType -> JdbcCompatibleType.text_array
         is EsDocFieldType -> TODO("YAGNI?")
@@ -619,6 +618,7 @@ private fun jdbcCompatibleTypeForListOrSet(parameterFieldType: FieldType): JdbcC
         is StringTypeFieldType -> JdbcCompatibleType.text_array
         is StringValueClassFieldType -> JdbcCompatibleType.text_array
         is UrlFieldType -> JdbcCompatibleType.text_array
+        is UuidFieldType -> JdbcCompatibleType.uuid_array
     }
 
 }

@@ -15,14 +15,14 @@ class LeftToRightComplexFetchForEditDtoRowMapper : MaiaRowMapper<LeftToRightComp
         val createdTimestamp = rsa.readInstant("createdTimestamp")
         val effectiveFrom = rsa.readInstantOrNull("effectiveFrom")
         val effectiveTo = rsa.readInstantOrNull("effectiveTo")
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val lastModifiedTimestamp = rsa.readInstant("lastModifiedTimestamp")
         val left = LeftManyRefDto(
-            id = rsa.readDomainId("leftId"),
+            id = rsa.readUuid("leftId"),
             displayName = rsa.readString("leftName"),
         )
         val right = RightManyRefDto(
-            id = rsa.readDomainId("rightId"),
+            id = rsa.readUuid("rightId"),
             displayName = rsa.readString("rightName"),
         )
         val someIntOnComplex = rsa.readInt("someIntOnComplex")

@@ -4,9 +4,9 @@
 package org.maiaframework.showcase.many_to_many
 
 import org.maiaframework.domain.ChangeType
-import org.maiaframework.domain.DomainId
 import org.maiaframework.jdbc.MaiaRowMapper
 import org.maiaframework.jdbc.ResultSetAdapter
+import java.util.UUID
 
 
 class LeftManyTimelineBlotterRowDtoRowMapper : MaiaRowMapper<LeftManyTimelineBlotterRowDto> {
@@ -20,9 +20,9 @@ class LeftManyTimelineBlotterRowDtoRowMapper : MaiaRowMapper<LeftManyTimelineBlo
         val version = rsa.readLongOrNull("version")
         val someInt = rsa.readIntOrNull("some_int")
         val someString = rsa.readStringOrNull("some_string")
-        val rightSystemEffectiveId = rsa.readDomainIdOrNull("right_system_effective_id")
+        val rightSystemEffectiveId = rsa.readUuidOrNull("right_system_effective_id")
         val rightSystemEffectiveDisplayName = rsa.readStringOrNull("right_system_effective_display_name")
-        val rightId = rsa.readDomainIdOrNull("right_id")
+        val rightId = rsa.readUuidOrNull("right_id")
         val rightDisplayName = rsa.readStringOrNull("right_display_name")
 
         return LeftManyTimelineBlotterRowDto(

@@ -8,7 +8,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty
 import jakarta.validation.constraints.NotNull
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 
 
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -16,13 +16,13 @@ class LeftToRightComplexUpdateRequestDto
 @JsonCreator constructor(
     @field:NotNull
     @param:JsonProperty("id", access = JsonProperty.Access.READ_WRITE) 
-    private val id_raw: DomainId?,
+    private val id_raw: UUID?,
     @field:NotNull
     @param:JsonProperty("left", access = JsonProperty.Access.READ_WRITE) 
-    private val left_raw: DomainId?,
+    private val left_raw: UUID?,
     @field:NotNull
     @param:JsonProperty("right", access = JsonProperty.Access.READ_WRITE) 
-    private val right_raw: DomainId?,
+    private val right_raw: UUID?,
     @field:NotNull
     @param:JsonProperty("someIntOnComplex", access = JsonProperty.Access.READ_WRITE) 
     private val someIntOnComplex_raw: Int?
@@ -30,15 +30,15 @@ class LeftToRightComplexUpdateRequestDto
 
 
     @get:JsonIgnore
-    val id: DomainId by lazy { id_raw!! }
+    val id: UUID by lazy { id_raw!! }
 
 
     @get:JsonIgnore
-    val left: DomainId by lazy { left_raw!! }
+    val left: UUID by lazy { left_raw!! }
 
 
     @get:JsonIgnore
-    val right: DomainId by lazy { right_raw!! }
+    val right: UUID by lazy { right_raw!! }
 
 
     @get:JsonIgnore

@@ -179,7 +179,7 @@ class SearchableDtoWithClassHierarchyTest : AbstractBlackBoxTest() {
     private fun jsonFor(entity: GrandparentEntity): Map<String, Any?> {
 
         return mapOf(
-            "id" to entity.id.value,
+            "id" to entity.id.toString(),
             "createdTimestamp" to entity.createdTimestamp.truncatedTo(ChronoUnit.MILLIS).toString()
         )
 

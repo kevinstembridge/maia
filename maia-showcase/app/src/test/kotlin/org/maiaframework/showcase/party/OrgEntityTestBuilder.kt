@@ -1,20 +1,20 @@
 package org.maiaframework.showcase.party
 
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 import org.maiaframework.domain.LifecycleState
 import org.maiaframework.showcase.org.OrganizationEntity
 import org.maiaframework.testing.domain.Anys
-import org.maiaframework.testing.domain.Anys.anyDomainId
+import org.maiaframework.testing.domain.Anys.anyUuid
 import org.maiaframework.testing.domain.Anys.anyInstant
 import org.maiaframework.testing.domain.Anys.anyOrgName
 import java.time.Instant
 
 
 data class OrgEntityTestBuilder(
-    val createdById: DomainId = Anys.defaultCreatedById,
+    val createdById: UUID = Anys.defaultCreatedById,
     val createdTimestamp: Instant = anyInstant(),
-    val id: DomainId = anyDomainId(),
-    val lastModifiedById: DomainId = createdById,
+    val id: UUID = anyUuid(),
+    val lastModifiedById: UUID = createdById,
     val lastModifiedTimestamp: Instant = createdTimestamp,
     val lifecycleState: LifecycleState = LifecycleState.ACTIVE,
     val name: String = anyOrgName(),

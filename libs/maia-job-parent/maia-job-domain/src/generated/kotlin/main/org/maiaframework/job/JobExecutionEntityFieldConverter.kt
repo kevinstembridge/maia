@@ -3,10 +3,10 @@
 
 package org.maiaframework.job
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityFieldConverter
 import org.springframework.stereotype.Component
 import java.time.Instant
+import java.util.UUID
 
 
 @Component
@@ -24,7 +24,7 @@ class JobExecutionEntityFieldConverter : EntityFieldConverter {
             "error_message" -> // errorMessage
                 return inputValue
             "id" -> // id
-                return (inputValue as DomainId).value
+                return (inputValue as UUID).toString()
             "invoked_by" -> // invokedBy
                 return inputValue
             "job_name" -> // jobName

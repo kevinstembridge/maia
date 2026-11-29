@@ -11,7 +11,7 @@ import org.maiaframework.gen.spec.definition.lang.BooleanTypeFieldType
 import org.maiaframework.gen.spec.definition.lang.BooleanValueClassFieldType
 import org.maiaframework.gen.spec.definition.lang.ClassFieldName
 import org.maiaframework.gen.spec.definition.lang.DataClassFieldType
-import org.maiaframework.gen.spec.definition.lang.DomainIdFieldType
+import org.maiaframework.gen.spec.definition.lang.UuidFieldType
 import org.maiaframework.gen.spec.definition.lang.DoubleFieldType
 import org.maiaframework.gen.spec.definition.lang.EnumFieldType
 import org.maiaframework.gen.spec.definition.lang.EsDocFieldType
@@ -324,7 +324,8 @@ class CrudNotifierRenderer(
 
         }
 
-        appendLine("        val id = DomainId.newId()")
+        addImportFor(Fqcns.MAIA_UUID_FACTORY)
+        appendLine("        val id = UUIDFactory.newId()")
         appendLine("        val createdTimestamp = Instant.now()")
 
         if (this.entityDef.hasLastModifiedByIdField) {
@@ -363,7 +364,6 @@ class CrudNotifierRenderer(
             is BooleanTypeFieldType -> TODO("YAGNI?")
             is BooleanValueClassFieldType -> TODO("YAGNI?")
             is DataClassFieldType -> TODO("YAGNI?")
-            is DomainIdFieldType -> TODO("YAGNI?")
             is DoubleFieldType -> TODO("YAGNI?")
             is EnumFieldType -> TODO("YAGNI?")
             is EsDocFieldType -> TODO("YAGNI?")
@@ -390,6 +390,7 @@ class CrudNotifierRenderer(
             is StringTypeFieldType -> "\"DERIVED\""
             is StringValueClassFieldType -> TODO("YAGNI?")
             is UrlFieldType -> TODO("YAGNI?")
+            is UuidFieldType -> TODO("YAGNI?")
         }
 
     }

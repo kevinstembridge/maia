@@ -23,14 +23,14 @@ class AllFieldTypesFetchForEditDtoRowMapper : MaiaRowMapper<AllFieldTypesFetchFo
     override fun mapRow(rsa: ResultSetAdapter): AllFieldTypesFetchForEditDto {
 
         val createdBy = PartyRefDto(
-            id = rsa.readDomainId("createdById"),
+            id = rsa.readUuid("createdById"),
             displayName = rsa.readString("createdByName"),
         )
         val createdByUsername = rsa.readString("createdByUsername")
         val createdTimestamp = rsa.readInstant("createdTimestamp")
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val lastModifiedBy = PartyRefDto(
-            id = rsa.readDomainId("lastModifiedById"),
+            id = rsa.readUuid("lastModifiedById"),
             displayName = rsa.readString("lastModifiedByName"),
         )
         val lastModifiedByUsername = rsa.readString("lastModifiedByUsername")

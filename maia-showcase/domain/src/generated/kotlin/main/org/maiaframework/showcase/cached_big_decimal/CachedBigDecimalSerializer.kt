@@ -6,11 +6,11 @@ package org.maiaframework.showcase.cached_big_decimal
 import com.hazelcast.nio.serialization.compact.CompactReader
 import com.hazelcast.nio.serialization.compact.CompactSerializer
 import com.hazelcast.nio.serialization.compact.CompactWriter
-import org.maiaframework.domain.DomainId
 import org.maiaframework.hazelcast.serializers.CompactReaderExtension.readInstantNonNull
 import org.maiaframework.hazelcast.serializers.CompactReaderExtension.readStringNonNull
 import org.springframework.stereotype.Component
 import java.time.ZoneOffset
+import java.util.UUID
 
 
 @Component
@@ -34,7 +34,7 @@ class CachedBigDecimalSerializer : CompactSerializer<CachedBigDecimalEntity> {
     override fun read(reader: CompactReader): CachedBigDecimalEntity {
 
         val createdTimestamp = reader.readInstantNonNull("createdTimestamp")
-        val id = DomainId(reader.readStringNonNull("id"))
+        val id = UUID.fromString(reader.readStringNonNull("id"))
         val someBigDecimal = reader.readDecimal("someBigDecimal")!!
         val someBigDecimalNullable = reader.readDecimal("someBigDecimalNullable")
         val someBigDecimalScaled = reader.readDecimal("someBigDecimalScaled")!!
@@ -55,7 +55,7 @@ class CachedBigDecimalSerializer : CompactSerializer<CachedBigDecimalEntity> {
         writer.apply {
 
             writeTimestampWithTimezone("createdTimestamp", dto.createdTimestamp.atOffset(ZoneOffset.UTC))
-            writeString("id", dto.id.value)
+            writeString("id", dto.id.toString())
             writeDecimal("someBigDecimal", dto.someBigDecimal)
             writeDecimal("someBigDecimalNullable", dto.someBigDecimalNullable)
             writeDecimal("someBigDecimalScaled", dto.someBigDecimalScaled)

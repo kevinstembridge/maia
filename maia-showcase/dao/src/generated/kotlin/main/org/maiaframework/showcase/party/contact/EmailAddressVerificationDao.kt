@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.party.contact
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.domain.contact.EmailAddress
 import org.maiaframework.domain.persist.FieldUpdate
@@ -16,6 +15,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
 import java.sql.Types
 import java.time.Instant
+import java.util.UUID
 
 
 @Repository
@@ -28,7 +28,7 @@ class EmailAddressVerificationDao(
     private val entityRowMapper = EmailAddressVerificationEntityRowMapper()
 
 
-    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readDomainId("id") }
+    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
     fun insert(entity: EmailAddressVerificationEntity) {
@@ -148,7 +148,7 @@ class EmailAddressVerificationDao(
 
 
     @Throws(EntityNotFoundException::class)
-    fun findByPrimaryKey(id: DomainId): EmailAddressVerificationEntity {
+    fun findByPrimaryKey(id: UUID): EmailAddressVerificationEntity {
 
         return findByPrimaryKeyOrNull(id)
             ?: throw EntityNotFoundException(
@@ -164,7 +164,7 @@ class EmailAddressVerificationDao(
     }
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): EmailAddressVerificationEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): EmailAddressVerificationEntity? {
 
         return jdbcOps.queryForList(
             "select *, lower(effective_range) as effective_from, upper(effective_range) as effective_to from maia.email_address_verification where id = :id",
@@ -177,7 +177,7 @@ class EmailAddressVerificationDao(
     }
 
 
-    fun findAllByPrimaryKeys(ids: List<DomainId>): List<EmailAddressVerificationEntity> {
+    fun findAllByPrimaryKeys(ids: List<UUID>): List<EmailAddressVerificationEntity> {
 
         if (ids.isEmpty()) {
             return emptyList()
@@ -186,7 +186,7 @@ class EmailAddressVerificationDao(
         return jdbcOps.queryForList(
             "select *, lower(effective_range) as effective_from, upper(effective_range) as effective_to from maia.email_address_verification where id in (:ids)",
             SqlParams().apply {
-                addValue("ids", ids.map { it.value }, Types.OTHER)
+                addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
         )
@@ -194,7 +194,7 @@ class EmailAddressVerificationDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from maia.email_address_verification where id = :id",
@@ -237,7 +237,7 @@ class EmailAddressVerificationDao(
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: EmailAddressVerificationEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: EmailAddressVerificationEntityFilter): Sequence<UUID> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
         val sqlParams = SqlParams()
@@ -247,18 +247,18 @@ class EmailAddressVerificationDao(
         return this.jdbcOps.queryForSequence(
             "select id from maia.email_address_verification where $whereClause",
             sqlParams,
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
             "select id from maia.email_address_verification;",
             SqlParams(),
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
@@ -351,7 +351,7 @@ class EmailAddressVerificationDao(
     }
 
 
-    fun existsByCreatedBy(createdBy: DomainId): Boolean {
+    fun existsByCreatedBy(createdBy: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             """
@@ -369,7 +369,7 @@ class EmailAddressVerificationDao(
     }
 
 
-    fun existsByLastModifiedBy(lastModifiedBy: DomainId): Boolean {
+    fun existsByLastModifiedBy(lastModifiedBy: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             """
@@ -450,7 +450,7 @@ class EmailAddressVerificationDao(
     private fun addField(field: FieldUpdate, sqlParams: SqlParams) {
 
         when (field.classFieldName) {
-            "lastModifiedBy" -> sqlParams.addValue("lastModifiedBy", field.value as DomainId?)
+            "lastModifiedBy" -> sqlParams.addValue("lastModifiedBy", field.value as UUID?)
             "lastModifiedTimestamp" -> sqlParams.addValue("lastModifiedTimestamp", field.value as Instant)
         }
 

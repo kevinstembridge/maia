@@ -1,6 +1,6 @@
 package org.maiaframework.elasticsearch.index
 
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 import org.maiaframework.elasticsearch.EsDocHolder
 import org.maiaframework.elasticsearch.index.model.IndexResolvedName
 import org.maiaframework.metrics.JobMetrics
@@ -65,9 +65,9 @@ abstract class AbstractEsIndexService<ESDOC>(
     protected abstract fun getEsDocBatches(jm: JobMetrics): Sequence<List<EsDocHolder<ESDOC>>>
 
 
-    open fun deleteById(id: DomainId) {
+    open fun deleteById(id: UUID) {
 
-        this.esIndexOps.deleteById(id.value, indexName())
+        this.esIndexOps.deleteById(id.toString(), indexName())
 
     }
 

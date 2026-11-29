@@ -4,10 +4,10 @@
 package org.maiaframework.showcase.party.contact
 
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.contact.EmailAddress
 import org.springframework.stereotype.Repository
 import java.time.Instant
+import java.util.UUID
 
 
 @Repository
@@ -17,21 +17,21 @@ class PartyEmailAddressRepo(private val dao: PartyEmailAddressDao) {
     private val logger = getLogger<PartyEmailAddressRepo>()
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): PartyEmailAddressEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): PartyEmailAddressEntity? {
 
         return dao.findByPrimaryKeyOrNull(id)
 
     }
 
 
-    fun findByPrimaryKey(id: DomainId): PartyEmailAddressEntity {
+    fun findByPrimaryKey(id: UUID): PartyEmailAddressEntity {
 
         return dao.findByPrimaryKey(id)
 
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -45,14 +45,14 @@ class PartyEmailAddressRepo(private val dao: PartyEmailAddressDao) {
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: PartyEmailAddressEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: PartyEmailAddressEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 
@@ -73,7 +73,7 @@ class PartyEmailAddressRepo(private val dao: PartyEmailAddressDao) {
     }
 
 
-    fun findByParty(party: DomainId): List<PartyEmailAddressEntity> {
+    fun findByParty(party: UUID): List<PartyEmailAddressEntity> {
 
         return dao.findByParty(party)
 
@@ -87,7 +87,7 @@ class PartyEmailAddressRepo(private val dao: PartyEmailAddressDao) {
     }
 
 
-    fun findEffectiveByParty(party: DomainId): List<PartyEmailAddressEntity> {
+    fun findEffectiveByParty(party: UUID): List<PartyEmailAddressEntity> {
 
         return dao.findEffectiveByParty(party)
 
@@ -101,7 +101,7 @@ class PartyEmailAddressRepo(private val dao: PartyEmailAddressDao) {
     }
 
 
-    fun existsByParty(party: DomainId): Boolean {
+    fun existsByParty(party: UUID): Boolean {
 
         return dao.existsByParty(party)
 
@@ -115,14 +115,14 @@ class PartyEmailAddressRepo(private val dao: PartyEmailAddressDao) {
     }
 
 
-    fun existsByCreatedBy(createdBy: DomainId): Boolean {
+    fun existsByCreatedBy(createdBy: UUID): Boolean {
 
         return dao.existsByCreatedBy(createdBy)
 
     }
 
 
-    fun existsByLastModifiedBy(lastModifiedBy: DomainId): Boolean {
+    fun existsByLastModifiedBy(lastModifiedBy: UUID): Boolean {
 
         return dao.existsByLastModifiedBy(lastModifiedBy)
 
@@ -172,7 +172,7 @@ class PartyEmailAddressRepo(private val dao: PartyEmailAddressDao) {
     }
 
 
-    fun closeEffectiveRange(id: DomainId): Boolean {
+    fun closeEffectiveRange(id: UUID): Boolean {
 
         logger.debug("closeEffectiveRange {}", id)
 

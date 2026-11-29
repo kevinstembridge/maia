@@ -3,15 +3,15 @@
 
 package org.maiaframework.showcase.join
 
-import org.maiaframework.domain.DomainId
 import java.time.Instant
+import java.util.UUID
 
 
 data class BravoHzDto(
     val createdTimestamp: Instant,
     val dtoIntFromBravo: Int,
     val dtoStringFromBravo: String,
-    val id: DomainId
+    val id: UUID
 ) {
 
 

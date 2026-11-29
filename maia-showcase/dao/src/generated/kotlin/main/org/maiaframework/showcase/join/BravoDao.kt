@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.join
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.domain.persist.FieldUpdate
 import org.maiaframework.jdbc.EntityNotFoundException
@@ -13,6 +12,7 @@ import org.maiaframework.jdbc.SqlParams
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
 import java.sql.Types
+import java.util.UUID
 
 
 @Repository
@@ -25,7 +25,7 @@ class BravoDao(
     private val entityRowMapper = BravoEntityRowMapper()
 
 
-    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readDomainId("id") }
+    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
     private val fetchForEditDtoRowMapper = BravoFetchForEditDtoRowMapper()
@@ -122,7 +122,7 @@ class BravoDao(
 
 
     @Throws(EntityNotFoundException::class)
-    fun findByPrimaryKey(id: DomainId): BravoEntity {
+    fun findByPrimaryKey(id: UUID): BravoEntity {
 
         return findByPrimaryKeyOrNull(id)
             ?: throw EntityNotFoundException(
@@ -138,7 +138,7 @@ class BravoDao(
     }
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): BravoEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): BravoEntity? {
 
         return jdbcOps.queryForList(
             "select * from maia.bravo where id = :id",
@@ -151,7 +151,7 @@ class BravoDao(
     }
 
 
-    fun findAllByPrimaryKeys(ids: List<DomainId>): List<BravoEntity> {
+    fun findAllByPrimaryKeys(ids: List<UUID>): List<BravoEntity> {
 
         if (ids.isEmpty()) {
             return emptyList()
@@ -160,7 +160,7 @@ class BravoDao(
         return jdbcOps.queryForList(
             "select * from maia.bravo where id in (:ids)",
             SqlParams().apply {
-                addValue("ids", ids.map { it.value }, Types.OTHER)
+                addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
         )
@@ -168,7 +168,7 @@ class BravoDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from maia.bravo where id = :id",
@@ -197,7 +197,7 @@ class BravoDao(
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: BravoEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: BravoEntityFilter): Sequence<UUID> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
         val sqlParams = SqlParams()
@@ -207,18 +207,18 @@ class BravoDao(
         return this.jdbcOps.queryForSequence(
             "select id from maia.bravo where $whereClause",
             sqlParams,
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
             "select id from maia.bravo;",
             SqlParams(),
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
@@ -277,7 +277,7 @@ class BravoDao(
     }
 
 
-    fun existsByAlpha(alpha: DomainId): Boolean {
+    fun existsByAlpha(alpha: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             """
@@ -295,7 +295,7 @@ class BravoDao(
     }
 
 
-    fun fetchForEdit(id: DomainId): BravoFetchForEditDto {
+    fun fetchForEdit(id: UUID): BravoFetchForEditDto {
 
         return this.jdbcOps.queryForList(
             """
@@ -356,7 +356,7 @@ class BravoDao(
     private fun addField(field: FieldUpdate, sqlParams: SqlParams) {
 
         when (field.classFieldName) {
-            "alpha" -> sqlParams.addValue("alpha", field.value as DomainId)
+            "alpha" -> sqlParams.addValue("alpha", field.value as UUID)
             "someInt" -> sqlParams.addValue("someInt", field.value as Int)
             "someString" -> sqlParams.addValue("someString", field.value as String)
         }
@@ -395,7 +395,7 @@ class BravoDao(
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId): Boolean {
+    fun deleteByPrimaryKey(id: UUID): Boolean {
 
         val existingEntity = findByPrimaryKeyOrNull(id) ?: return false
 
@@ -411,7 +411,7 @@ class BravoDao(
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): BravoEntity? {
+    fun removeByPrimaryKey(id: UUID): BravoEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
 

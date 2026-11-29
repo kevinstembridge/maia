@@ -1,11 +1,10 @@
 package org.maiaframework.showcase.filterparity
 
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 import org.maiaframework.showcase.filter_sample.AgGridFilterSampleEntity
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
-import java.util.UUID
 
 
 /**
@@ -36,7 +35,7 @@ data class SeedRow(
 ) {
 
     /** Stable across runs and backends so ids can be compared without a lookup table. */
-    val id: DomainId = DomainId(UUID.nameUUIDFromBytes(key.toByteArray()).toString())
+    val id: UUID = UUID.fromString(UUID.nameUUIDFromBytes(key.toByteArray()).toString())
 
 
     fun toEntity() = AgGridFilterSampleEntity(
@@ -105,6 +104,6 @@ object AgGridFilterSeed {
         require(byKey.size == rows.size) { "Seed row keys must be unique" }
     }
 
-    fun idOf(key: String): DomainId = (byKey[key] ?: throw IllegalArgumentException("Unknown seed row [$key]")).id
+    fun idOf(key: String): UUID = (byKey[key] ?: throw IllegalArgumentException("Unknown seed row [$key]")).id
 
 }

@@ -3,13 +3,13 @@
 
 package org.maiaframework.showcase.contact
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.contact.EmailAddress
 import java.time.Instant
+import java.util.UUID
 
 
 class EmailAddressEntity(
-    val createdBy: DomainId,
+    val createdBy: UUID,
     val createdTimestamp: Instant,
     val emailAddress: EmailAddress
 ) {
@@ -36,7 +36,7 @@ class EmailAddressEntity(
 
         @JvmStatic
         fun newInstance(
-            createdBy: DomainId,
+            createdBy: UUID,
             emailAddress: EmailAddress
         ): EmailAddressEntity {
 

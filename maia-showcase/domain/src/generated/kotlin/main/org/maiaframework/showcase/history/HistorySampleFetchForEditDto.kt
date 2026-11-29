@@ -3,15 +3,15 @@
 
 package org.maiaframework.showcase.history
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.showcase.party.PartyRefDto
 import java.time.Instant
+import java.util.UUID
 
 
 data class HistorySampleFetchForEditDto(
     val createdBy: PartyRefDto,
     val createdTimestamp: Instant,
-    val id: DomainId,
+    val id: UUID,
     val lastModifiedBy: PartyRefDto,
     val lastModifiedTimestamp: Instant,
     val someInt: Int,

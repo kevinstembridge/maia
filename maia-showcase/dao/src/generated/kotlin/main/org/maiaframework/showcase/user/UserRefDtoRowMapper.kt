@@ -12,7 +12,7 @@ class UserRefDtoRowMapper : MaiaRowMapper<UserRefDto> {
 
     override fun mapRow(rsa: ResultSetAdapter): UserRefDto {
 
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val displayName = rsa.readString("display_name")
 
         return UserRefDto(

@@ -3,17 +3,18 @@
 
 package org.maiaframework.showcase.user
 
-import org.maiaframework.domain.DomainId
+import org.maiaframework.domain.UUIDFactory
 import java.time.Instant
+import java.util.UUID
 
 
 class UserGroupMembershipEntity(
     val createdTimestamp: Instant,
     val effectiveFrom: Instant?,
     val effectiveTo: Instant?,
-    val id: DomainId,
-    val user: DomainId,
-    val userGroup: DomainId
+    val id: UUID,
+    val user: UUID,
+    val userGroup: UUID
 ) {
 
 
@@ -34,8 +35,8 @@ class UserGroupMembershipEntity(
     companion object {
 
 
-        fun newId(): DomainId {
-            return DomainId.newId()
+        fun newId(): UUID {
+            return UUIDFactory.newId()
         }
 
 
@@ -43,8 +44,8 @@ class UserGroupMembershipEntity(
         fun newInstance(
             effectiveFrom: Instant?,
             effectiveTo: Instant?,
-            user: DomainId,
-            userGroup: DomainId
+            user: UUID,
+            userGroup: UUID
         ): UserGroupMembershipEntity {
 
             val createdTimestamp = Instant.now()

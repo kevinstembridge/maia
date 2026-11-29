@@ -3,14 +3,14 @@
 
 package org.maiaframework.showcase.many_to_many
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.persist.FieldUpdate
 import java.time.Instant
+import java.util.UUID
 
 
 data class LeftToRightComplexEntityUpdater(
     val fields: List<FieldUpdate>,
-    val id: DomainId
+    val id: UUID
 ) {
 
 
@@ -20,7 +20,7 @@ data class LeftToRightComplexEntityUpdater(
 
 
     class Builder(
-        val id: DomainId,
+        val id: UUID,
     ) {
 
 
@@ -62,14 +62,14 @@ data class LeftToRightComplexEntityUpdater(
         }
 
 
-        fun left(left: DomainId) {
+        fun left(left: UUID) {
 
             this.fields.add(FieldUpdate("left", "left_id", left))
 
         }
 
 
-        fun right(right: DomainId) {
+        fun right(right: UUID) {
 
             this.fields.add(FieldUpdate("right", "right_id", right))
 
@@ -83,7 +83,7 @@ data class LeftToRightComplexEntityUpdater(
 
 
         fun forPrimaryKey(
-            id: DomainId,
+            id: UUID,
             init: Builder.() -> Unit
         ): LeftToRightComplexEntityUpdater {
 

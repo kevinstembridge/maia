@@ -1,6 +1,6 @@
 package org.maiaframework.showcase.party
 
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 import org.maiaframework.domain.contact.EmailAddress
 import org.maiaframework.domain.contact.EmailAddressPurpose
 import org.maiaframework.showcase.contact.EmailAddressEntity
@@ -10,16 +10,16 @@ import java.time.Instant
 
 
 data class PartyEmailAddressEntityTestBuilder(
-    val createdById: DomainId = defaultCreatedById,
+    val createdById: UUID = defaultCreatedById,
     val createdTimestamp: Instant = Instant.now(),
     val effectiveFrom: Instant = Instant.now(),
     val effectiveTo: Instant? = null,
     val emailAddress: EmailAddress = EmailAddress("default@example.com"),
-    val id: DomainId = PartyEmailAddressEntity.newId(),
+    val id: UUID = PartyEmailAddressEntity.newId(),
     val isPrimaryContact: Boolean = true,
-    val lastModifiedById: DomainId = defaultCreatedById,
+    val lastModifiedById: UUID = defaultCreatedById,
     val lastModifiedTimestamp: Instant = Instant.now(),
-    val partyId: DomainId = PartyEmailAddressEntity.newId(),
+    val partyId: UUID = PartyEmailAddressEntity.newId(),
     val purposes: List<EmailAddressPurpose> = emptyList(),
     val version: Long = 1
 ) {

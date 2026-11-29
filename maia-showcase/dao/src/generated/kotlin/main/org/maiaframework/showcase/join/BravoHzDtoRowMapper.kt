@@ -15,7 +15,7 @@ class BravoHzDtoRowMapper : MaiaRowMapper<BravoHzDto> {
         val createdTimestamp = rsa.readInstant("createdTimestamp")
         val dtoIntFromBravo = rsa.readInt("dtoIntFromBravo")
         val dtoStringFromBravo = rsa.readString("dtoStringFromBravo")
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
 
         return BravoHzDto(
             createdTimestamp,

@@ -1,6 +1,6 @@
 package org.maiaframework.gen.spec.definition.builders
 
-import org.maiaframework.gen.spec.definition.lang.DomainIdFieldType
+import org.maiaframework.gen.spec.definition.lang.UuidFieldType
 import org.maiaframework.gen.spec.definition.DtoBaseName
 import org.maiaframework.gen.spec.definition.EntityAndField
 import org.maiaframework.gen.spec.definition.EntityBaseName
@@ -103,8 +103,8 @@ class SearchableDtoDefBuilder(
 
         val pk = this.rootEntityDef.primaryKeyFields.singleOrNull()
 
-        require(pk != null && pk.classFieldDef.fieldType is DomainIdFieldType && pk.tableColumnName.value == "id") {
-            "hazelcastEnabled on $dtoBaseName requires the root entity ${this.rootEntityDef.entityBaseName} to have a single DomainId primary key named 'id'; found ${this.rootEntityDef.primaryKeyFields.map { it.classFieldName }}"
+        require(pk != null && pk.classFieldDef.fieldType is UuidFieldType && pk.tableColumnName.value == "id") {
+            "hazelcastEnabled on $dtoBaseName requires the root entity ${this.rootEntityDef.entityBaseName} to have a single UUID primary key named 'id'; found ${this.rootEntityDef.primaryKeyFields.map { it.classFieldName }}"
         }
 
         this.hazelcastSpec = HazelcastSpec(autoRefresh, population, authority, maxRows)
@@ -128,8 +128,8 @@ class SearchableDtoDefBuilder(
 
         val pk = this.rootEntityDef.primaryKeyFields.singleOrNull()
 
-        require(pk != null && pk.classFieldDef.fieldType is DomainIdFieldType && pk.tableColumnName.value == "id") {
-            "elasticsearchEnabled on $dtoBaseName requires the root entity ${this.rootEntityDef.entityBaseName} to have a single DomainId primary key named 'id'; found ${this.rootEntityDef.primaryKeyFields.map { it.classFieldName }}"
+        require(pk != null && pk.classFieldDef.fieldType is UuidFieldType && pk.tableColumnName.value == "id") {
+            "elasticsearchEnabled on $dtoBaseName requires the root entity ${this.rootEntityDef.entityBaseName} to have a single UUID primary key named 'id'; found ${this.rootEntityDef.primaryKeyFields.map { it.classFieldName }}"
         }
 
         this.esVersions.add(EsVersionSpec(version, autoRefresh))

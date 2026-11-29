@@ -12,7 +12,7 @@ class PropsHistoryEntityPkRowMapper : MaiaRowMapper<PropsHistoryEntityPk> {
 
     override fun mapRow(rsa: ResultSetAdapter): PropsHistoryEntityPk {
 
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val version = rsa.readLong("version")
 
         return PropsHistoryEntityPk(

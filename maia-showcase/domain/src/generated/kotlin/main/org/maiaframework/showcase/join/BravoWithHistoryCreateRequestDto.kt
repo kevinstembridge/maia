@@ -10,7 +10,7 @@ import com.fasterxml.jackson.annotation.JsonProperty
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
 import org.hibernate.validator.constraints.Length
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 
 
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -18,7 +18,7 @@ class BravoWithHistoryCreateRequestDto
 @JsonCreator constructor(
     @field:NotNull
     @param:JsonProperty("alpha", access = JsonProperty.Access.READ_WRITE) 
-    private val alpha_raw: DomainId?,
+    private val alpha_raw: UUID?,
     @field:NotNull
     @param:JsonProperty("someInt", access = JsonProperty.Access.READ_WRITE) 
     private val someInt_raw: Int?,
@@ -30,7 +30,7 @@ class BravoWithHistoryCreateRequestDto
 
 
     @get:JsonIgnore
-    val alpha: DomainId by lazy { alpha_raw!! }
+    val alpha: UUID by lazy { alpha_raw!! }
 
 
     @get:JsonIgnore

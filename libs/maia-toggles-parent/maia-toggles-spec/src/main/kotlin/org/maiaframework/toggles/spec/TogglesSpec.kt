@@ -126,7 +126,7 @@ class TogglesSpec : AbstractSpec(appKey = AppKey("maia_toggles"), defaultSchemaN
 
 
     val featureToggleResponseDtoDef = simpleResponseDto("org.maiaframework.toggles", "FeatureToggle") {
-        field("id", FieldTypes.domainId)
+        field("id", FieldTypes.uuid)
         field("featureName", featureNameValueDef)
         field("enabled", FieldTypes.boolean)
         field("description", descriptionValueDef) { nullable() }

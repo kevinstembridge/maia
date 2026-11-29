@@ -4,7 +4,6 @@
 package org.maiaframework.showcase.many_to_many
 
 import org.maiaframework.domain.ChangeType
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.domain.persist.FieldUpdate
 import org.maiaframework.jdbc.BulkOptimisticLockingException
@@ -17,6 +16,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
 import java.sql.Types
 import java.time.Instant
+import java.util.UUID
 
 
 @Repository
@@ -30,7 +30,7 @@ class LeftManyDao(
     private val entityRowMapper = LeftManyEntityRowMapper()
 
 
-    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readDomainId("id") }
+    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
     private val fetchForEditDtoRowMapper = LeftManyFetchForEditDtoRowMapper(this.jdbcOps)
@@ -183,7 +183,7 @@ class LeftManyDao(
 
 
     @Throws(EntityNotFoundException::class)
-    fun findByPrimaryKey(id: DomainId): LeftManyEntity {
+    fun findByPrimaryKey(id: UUID): LeftManyEntity {
 
         return findByPrimaryKeyOrNull(id)
             ?: throw EntityNotFoundException(
@@ -199,7 +199,7 @@ class LeftManyDao(
     }
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): LeftManyEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): LeftManyEntity? {
 
         return jdbcOps.queryForList(
             "select * from maia.left_many where id = :id",
@@ -212,7 +212,7 @@ class LeftManyDao(
     }
 
 
-    fun findAllByPrimaryKeys(ids: List<DomainId>): List<LeftManyEntity> {
+    fun findAllByPrimaryKeys(ids: List<UUID>): List<LeftManyEntity> {
 
         if (ids.isEmpty()) {
             return emptyList()
@@ -221,7 +221,7 @@ class LeftManyDao(
         return jdbcOps.queryForList(
             "select * from maia.left_many where id in (:ids)",
             SqlParams().apply {
-                addValue("ids", ids.map { it.value }, Types.OTHER)
+                addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
         )
@@ -229,7 +229,7 @@ class LeftManyDao(
     }
 
 
-    fun findVersionByPrimaryKey(id: DomainId): Long {
+    fun findVersionByPrimaryKey(id: UUID): Long {
 
         return jdbcOps.queryForLong(
             "select version from maia.left_many where id = :id",
@@ -241,7 +241,7 @@ class LeftManyDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from maia.left_many where id = :id",
@@ -270,7 +270,7 @@ class LeftManyDao(
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: LeftManyEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: LeftManyEntityFilter): Sequence<UUID> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
         val sqlParams = SqlParams()
@@ -280,18 +280,18 @@ class LeftManyDao(
         return this.jdbcOps.queryForSequence(
             "select id from maia.left_many where $whereClause",
             sqlParams,
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
             "select id from maia.left_many;",
             SqlParams(),
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
@@ -350,7 +350,7 @@ class LeftManyDao(
     }
 
 
-    fun fetchForEdit(id: DomainId): LeftManyFetchForEditDto {
+    fun fetchForEdit(id: UUID): LeftManyFetchForEditDto {
 
         return this.jdbcOps.queryForList(
             """
@@ -439,7 +439,7 @@ class LeftManyDao(
 
         val groups = updaters.groupBy { updater -> updater.fields.map { it.classFieldName }.toSet() }
         val failedUpdaters = mutableListOf<LeftManyEntityUpdater>()
-        val updatedIds = mutableListOf<DomainId>()
+        val updatedIds = mutableListOf<UUID>()
 
         groups.values.forEach { group ->
 
@@ -487,7 +487,7 @@ class LeftManyDao(
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId): Boolean {
+    fun deleteByPrimaryKey(id: UUID): Boolean {
 
         val existingEntity = findByPrimaryKeyOrNull(id) ?: return false
 
@@ -508,7 +508,7 @@ class LeftManyDao(
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): LeftManyEntity? {
+    fun removeByPrimaryKey(id: UUID): LeftManyEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
 

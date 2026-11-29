@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.join
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.domain.persist.FieldUpdate
 import org.maiaframework.jdbc.EntityNotFoundException
@@ -13,6 +12,7 @@ import org.maiaframework.jdbc.SqlParams
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
 import java.sql.Types
+import java.util.UUID
 
 
 @Repository
@@ -25,7 +25,7 @@ class CharlieAgGridDao(
     private val entityRowMapper = CharlieAgGridEntityRowMapper()
 
 
-    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readDomainId("id") }
+    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
     private val fetchForEditDtoRowMapper = CharlieAgGridFetchForEditDtoRowMapper()
@@ -122,7 +122,7 @@ class CharlieAgGridDao(
 
 
     @Throws(EntityNotFoundException::class)
-    fun findByPrimaryKey(id: DomainId): CharlieAgGridEntity {
+    fun findByPrimaryKey(id: UUID): CharlieAgGridEntity {
 
         return findByPrimaryKeyOrNull(id)
             ?: throw EntityNotFoundException(
@@ -138,7 +138,7 @@ class CharlieAgGridDao(
     }
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): CharlieAgGridEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): CharlieAgGridEntity? {
 
         return jdbcOps.queryForList(
             "select * from maia.charlie_ag_grid where id = :id",
@@ -151,7 +151,7 @@ class CharlieAgGridDao(
     }
 
 
-    fun findAllByPrimaryKeys(ids: List<DomainId>): List<CharlieAgGridEntity> {
+    fun findAllByPrimaryKeys(ids: List<UUID>): List<CharlieAgGridEntity> {
 
         if (ids.isEmpty()) {
             return emptyList()
@@ -160,7 +160,7 @@ class CharlieAgGridDao(
         return jdbcOps.queryForList(
             "select * from maia.charlie_ag_grid where id in (:ids)",
             SqlParams().apply {
-                addValue("ids", ids.map { it.value }, Types.OTHER)
+                addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
         )
@@ -168,7 +168,7 @@ class CharlieAgGridDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from maia.charlie_ag_grid where id = :id",
@@ -197,7 +197,7 @@ class CharlieAgGridDao(
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: CharlieAgGridEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: CharlieAgGridEntityFilter): Sequence<UUID> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
         val sqlParams = SqlParams()
@@ -207,18 +207,18 @@ class CharlieAgGridDao(
         return this.jdbcOps.queryForSequence(
             "select id from maia.charlie_ag_grid where $whereClause",
             sqlParams,
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
             "select id from maia.charlie_ag_grid;",
             SqlParams(),
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
@@ -277,7 +277,7 @@ class CharlieAgGridDao(
     }
 
 
-    fun existsByBravo(bravo: DomainId): Boolean {
+    fun existsByBravo(bravo: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             """
@@ -295,7 +295,7 @@ class CharlieAgGridDao(
     }
 
 
-    fun fetchForEdit(id: DomainId): CharlieAgGridFetchForEditDto {
+    fun fetchForEdit(id: UUID): CharlieAgGridFetchForEditDto {
 
         return this.jdbcOps.queryForList(
             """
@@ -356,7 +356,7 @@ class CharlieAgGridDao(
     private fun addField(field: FieldUpdate, sqlParams: SqlParams) {
 
         when (field.classFieldName) {
-            "bravo" -> sqlParams.addValue("bravo", field.value as DomainId)
+            "bravo" -> sqlParams.addValue("bravo", field.value as UUID)
         }
 
     }
@@ -393,7 +393,7 @@ class CharlieAgGridDao(
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId): Boolean {
+    fun deleteByPrimaryKey(id: UUID): Boolean {
 
         val existingEntity = findByPrimaryKeyOrNull(id) ?: return false
 
@@ -409,7 +409,7 @@ class CharlieAgGridDao(
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): CharlieAgGridEntity? {
+    fun removeByPrimaryKey(id: UUID): CharlieAgGridEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
 

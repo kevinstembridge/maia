@@ -3,7 +3,6 @@
 
 package org.maiaframework.toggles
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityFieldConverter
 import org.maiaframework.toggles.activation.ActivationStrategyDescriptor
 import org.maiaframework.toggles.fields.ContactPerson
@@ -13,6 +12,7 @@ import org.maiaframework.toggles.fields.TicketKey
 import org.springframework.stereotype.Component
 import java.time.Instant
 import java.time.LocalDate
+import java.util.UUID
 
 
 @Component
@@ -40,7 +40,7 @@ class FeatureToggleEntityFieldConverter : EntityFieldConverter {
             "feature_name" -> // featureName
                 return (inputValue as FeatureName).value
             "id" -> // id
-                return (inputValue as DomainId).value
+                return (inputValue as UUID).toString()
             "info_link" -> // infoLink
                 return (inputValue as InfoLink).value
             "last_modified_by_name" -> // lastModifiedByUsername

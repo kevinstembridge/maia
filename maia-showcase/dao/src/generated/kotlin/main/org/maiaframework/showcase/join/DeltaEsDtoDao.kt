@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.join
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.search.AgGridSearchModel
 import org.maiaframework.domain.search.SearchResultPage
 import org.maiaframework.jdbc.JdbcOps
@@ -11,6 +10,7 @@ import org.maiaframework.jdbc.SqlParams
 import org.maiaframework.jdbc.search.AgGridSearchModelConverter
 import org.springframework.stereotype.Repository
 import java.sql.Types
+import java.util.UUID
 
 
 @Repository
@@ -26,7 +26,7 @@ class DeltaEsDtoDao(private val jdbcOps: JdbcOps) {
     )
 
 
-    fun findById(id: DomainId): DeltaEsDto? {
+    fun findById(id: UUID): DeltaEsDto? {
 
         val sqlParams = SqlParams().addValue("id", id)
 
@@ -48,11 +48,11 @@ class DeltaEsDtoDao(private val jdbcOps: JdbcOps) {
     }
 
 
-    fun findByIds(ids: Collection<DomainId>): List<DeltaEsDto> {
+    fun findByIds(ids: Collection<UUID>): List<DeltaEsDto> {
 
         if (ids.isEmpty()) return emptyList()
 
-        val sqlParams = SqlParams().addValue("ids", ids.map { it.value }, Types.OTHER)
+        val sqlParams = SqlParams().addValue("ids", ids.map { it.toString() }, Types.OTHER)
 
         val sql = """
             select 
@@ -91,7 +91,7 @@ class DeltaEsDtoDao(private val jdbcOps: JdbcOps) {
     }
 
 
-    fun findRootIdsViaAlpha(id: DomainId): List<DomainId> {
+    fun findRootIdsViaAlpha(id: UUID): List<UUID> {
 
         val sqlParams = SqlParams().addValue("id", id)
 
@@ -103,7 +103,7 @@ class DeltaEsDtoDao(private val jdbcOps: JdbcOps) {
             where h0.id = :id
             """.trimIndent()
 
-        return this.jdbcOps.queryForList(sql, sqlParams) { rsa -> rsa.readDomainId("id") }
+        return this.jdbcOps.queryForList(sql, sqlParams) { rsa -> rsa.readUuid("id") }
 
     }
 

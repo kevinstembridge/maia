@@ -19,7 +19,7 @@ class CharlieAgGridDtoRowMapper : MaiaRowMapper<CharlieAgGridDto> {
         val dtoStringFromAlpha = rsa.readString("dtoStringFromAlpha")
         val dtoStringFromBravo = rsa.readString("dtoStringFromBravo")
         val dtoStringFromCharlie = rsa.readString("dtoStringFromCharlie")
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
 
         return CharlieAgGridDto(
             createdTimestamp,

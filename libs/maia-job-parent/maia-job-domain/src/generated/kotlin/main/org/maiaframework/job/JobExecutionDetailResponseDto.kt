@@ -3,14 +3,14 @@
 
 package org.maiaframework.job
 
-import org.maiaframework.domain.DomainId
 import java.time.Instant
+import java.util.UUID
 
 
 data class JobExecutionDetailResponseDto(
     val endTimestamp: Instant?,
     val errorMessage: String?,
-    val jobExecutionId: DomainId,
+    val jobExecutionId: UUID,
     val jobName: JobName,
     val stackTrace: String?,
     val startTimestamp: Instant

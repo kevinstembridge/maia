@@ -4,7 +4,6 @@
 package org.maiaframework.toggles
 
 import org.maiaframework.domain.ChangeType
-import org.maiaframework.domain.DomainId
 import org.maiaframework.toggles.activation.ActivationStrategyDescriptor
 import org.maiaframework.toggles.fields.ContactPerson
 import org.maiaframework.toggles.fields.Description
@@ -12,6 +11,7 @@ import org.maiaframework.toggles.fields.InfoLink
 import org.maiaframework.toggles.fields.TicketKey
 import java.time.Instant
 import java.time.LocalDate
+import java.util.UUID
 
 
 class FeatureToggleHistoryEntity(
@@ -24,7 +24,7 @@ class FeatureToggleHistoryEntity(
     val description: Description?,
     val enabled: Boolean,
     val featureName: FeatureName,
-    val id: DomainId,
+    val id: UUID,
     val infoLink: InfoLink?,
     val lastModifiedByUsername: String,
     val lastModifiedTimestamp: Instant,

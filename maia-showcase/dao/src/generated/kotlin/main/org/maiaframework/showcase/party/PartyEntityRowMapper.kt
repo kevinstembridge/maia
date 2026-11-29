@@ -29,7 +29,7 @@ class PartyEntityRowMapper : MaiaRowMapper<PartyEntity> {
 
             "PER" -> personEntityFrom(rsa)
 
-            else -> throw RuntimeException("A record exists with id " + rsa.readDomainId("id") + " but it has an unknown type discriminator: " + typeDiscriminator)
+            else -> throw RuntimeException("A record exists with id " + rsa.readUuid("id") + " but it has an unknown type discriminator: " + typeDiscriminator)
 
         }
 
@@ -38,11 +38,11 @@ class PartyEntityRowMapper : MaiaRowMapper<PartyEntity> {
 
     private fun organizationEntityFrom(rsa: ResultSetAdapter): OrganizationEntity {
 
-        val createdBy = rsa.readDomainIdOrNull("created_by_id")
+        val createdBy = rsa.readUuidOrNull("created_by_id")
         val createdTimestamp = rsa.readInstant("created_timestamp")
         val displayName = rsa.readString("display_name")
-        val id = rsa.readDomainId("id")
-        val lastModifiedBy = rsa.readDomainIdOrNull("last_modified_by_id")
+        val id = rsa.readUuid("id")
+        val lastModifiedBy = rsa.readUuidOrNull("last_modified_by_id")
         val lastModifiedTimestamp = rsa.readInstant("last_modified_timestamp")
         val lifecycleState = rsa.readEnum("lifecycle_state", LifecycleState::class.java)
         val orgName = rsa.readString("org_name")
@@ -66,13 +66,13 @@ class PartyEntityRowMapper : MaiaRowMapper<PartyEntity> {
     private fun userEntityFrom(rsa: ResultSetAdapter): UserEntity {
 
         val authorities = rsa.readListOfStrings("authorities") { Authority(it) }
-        val createdBy = rsa.readDomainIdOrNull("created_by_id")
+        val createdBy = rsa.readUuidOrNull("created_by_id")
         val createdTimestamp = rsa.readInstant("created_timestamp")
         val displayName = rsa.readString("display_name")
         val encryptedPassword = rsa.readString("encrypted_password")
         val firstName = rsa.readStringOrNull("first_name") { FirstName(it) }
-        val id = rsa.readDomainId("id")
-        val lastModifiedBy = rsa.readDomainIdOrNull("last_modified_by_id")
+        val id = rsa.readUuid("id")
+        val lastModifiedBy = rsa.readUuidOrNull("last_modified_by_id")
         val lastModifiedTimestamp = rsa.readInstant("last_modified_timestamp")
         val lastName = rsa.readString("last_name") { LastName(it) }
         val lifecycleState = rsa.readEnum("lifecycle_state", LifecycleState::class.java)
@@ -98,12 +98,12 @@ class PartyEntityRowMapper : MaiaRowMapper<PartyEntity> {
 
     private fun personEntityFrom(rsa: ResultSetAdapter): PersonEntity {
 
-        val createdBy = rsa.readDomainIdOrNull("created_by_id")
+        val createdBy = rsa.readUuidOrNull("created_by_id")
         val createdTimestamp = rsa.readInstant("created_timestamp")
         val displayName = rsa.readString("display_name")
         val firstName = rsa.readStringOrNull("first_name") { FirstName(it) }
-        val id = rsa.readDomainId("id")
-        val lastModifiedBy = rsa.readDomainIdOrNull("last_modified_by_id")
+        val id = rsa.readUuid("id")
+        val lastModifiedBy = rsa.readUuidOrNull("last_modified_by_id")
         val lastModifiedTimestamp = rsa.readInstant("last_modified_timestamp")
         val lastName = rsa.readString("last_name") { LastName(it) }
         val lifecycleState = rsa.readEnum("lifecycle_state", LifecycleState::class.java)

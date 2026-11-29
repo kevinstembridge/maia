@@ -3,25 +3,25 @@
 
 package org.maiaframework.showcase.join
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.search.AgGridSearchModel
 import org.maiaframework.domain.search.AgGridSearchableException
 import org.maiaframework.domain.search.SearchResultPage
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
 class DeltaHzDtoRepo(private val dao: DeltaHzDtoDao) {
 
 
-    fun findById(id: DomainId): DeltaHzDto? {
+    fun findById(id: UUID): DeltaHzDto? {
 
         return this.dao.findById(id)
 
     }
 
 
-    fun findByIds(ids: Collection<DomainId>): List<DeltaHzDto> {
+    fun findByIds(ids: Collection<UUID>): List<DeltaHzDto> {
 
         return this.dao.findByIds(ids)
 
@@ -35,7 +35,7 @@ class DeltaHzDtoRepo(private val dao: DeltaHzDtoDao) {
     }
 
 
-    fun findRootIdsViaAlpha(id: DomainId): List<DomainId> {
+    fun findRootIdsViaAlpha(id: UUID): List<UUID> {
 
         return this.dao.findRootIdsViaAlpha(id)
 

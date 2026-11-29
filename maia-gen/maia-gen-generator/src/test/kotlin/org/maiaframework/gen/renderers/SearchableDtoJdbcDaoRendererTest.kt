@@ -200,7 +200,7 @@ class SearchableDtoJdbcDaoRendererTest {
 
         val dao = renderDao(spec.esDto, tempDir)
 
-        assertThat(dao).contains("fun findByIds(ids: Collection<DomainId>): List<")
+        assertThat(dao).contains("fun findByIds(ids: Collection<UUID>): List<")
         assertThat(dao).contains("if (ids.isEmpty()) return emptyList()")
 
     }
@@ -213,9 +213,9 @@ class SearchableDtoJdbcDaoRendererTest {
 
         assertThat(dao).contains("where test.child.id in (:ids)")
         assertThat(dao).doesNotContain("where id in")
-        assertThat(dao).contains("ids.map { it.value }, Types.OTHER)")
+        assertThat(dao).contains("ids.map { it.toString() }, Types.OTHER)")
         assertThat(dao).contains("import java.sql.Types")
-        assertThat(dao).contains("import org.maiaframework.domain.DomainId")
+        assertThat(dao).contains("import java.util.UUID")
         assertThat(dao).contains("this.jdbcOps.queryForList(sql, sqlParams, this.dtoRowMapper)")
 
     }
@@ -292,7 +292,7 @@ class SearchableDtoJdbcDaoRendererTest {
 
         val q = "\"\"\""
         val expected = listOf(
-            "    fun findById(id: DomainId): ParentOnlyDto? {",
+            "    fun findById(id: UUID): ParentOnlyDto? {",
             "",
             "        val sqlParams = SqlParams().addValue(\"id\", id)",
             "",
@@ -366,11 +366,11 @@ class SearchableDtoJdbcDaoRendererTest {
 
         val repo = renderRepo(spec.esDto, tempDir)
 
-        assertThat(repo).contains("fun findByIds(ids: Collection<DomainId>): List<ChildEsDto> {")
+        assertThat(repo).contains("fun findByIds(ids: Collection<UUID>): List<ChildEsDto> {")
         assertThat(repo).contains("return this.dao.findByIds(ids)")
         assertThat(repo).contains("fun findAllAsSequence(): Sequence<ChildEsDto> {")
         assertThat(repo).contains("return this.dao.findAllAsSequence()")
-        assertThat(repo).contains("import org.maiaframework.domain.DomainId")
+        assertThat(repo).contains("import java.util.UUID")
 
     }
 

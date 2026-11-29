@@ -4,8 +4,8 @@
 package org.maiaframework.showcase.hierarchy
 
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -15,21 +15,21 @@ class GrandparentRepo(private val dao: GrandparentDao) {
     private val logger = getLogger<GrandparentRepo>()
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): GrandparentEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): GrandparentEntity? {
 
         return dao.findByPrimaryKeyOrNull(id)
 
     }
 
 
-    fun findByPrimaryKey(id: DomainId): GrandparentEntity {
+    fun findByPrimaryKey(id: UUID): GrandparentEntity {
 
         return dao.findByPrimaryKey(id)
 
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -43,14 +43,14 @@ class GrandparentRepo(private val dao: GrandparentDao) {
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: GrandparentEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: GrandparentEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 
@@ -64,14 +64,14 @@ class GrandparentRepo(private val dao: GrandparentDao) {
     }
 
 
-    fun existsByCreatedBy(createdBy: DomainId): Boolean {
+    fun existsByCreatedBy(createdBy: UUID): Boolean {
 
         return dao.existsByCreatedBy(createdBy)
 
     }
 
 
-    fun existsByLastModifiedBy(lastModifiedBy: DomainId): Boolean {
+    fun existsByLastModifiedBy(lastModifiedBy: UUID): Boolean {
 
         return dao.existsByLastModifiedBy(lastModifiedBy)
 
@@ -121,7 +121,7 @@ class GrandparentRepo(private val dao: GrandparentDao) {
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId) {
+    fun deleteByPrimaryKey(id: UUID) {
 
         this.dao.deleteByPrimaryKey(id)
 
@@ -135,7 +135,7 @@ class GrandparentRepo(private val dao: GrandparentDao) {
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): GrandparentEntity? {
+    fun removeByPrimaryKey(id: UUID): GrandparentEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
        

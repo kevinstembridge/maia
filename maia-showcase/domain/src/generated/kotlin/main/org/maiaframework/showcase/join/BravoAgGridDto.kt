@@ -3,8 +3,8 @@
 
 package org.maiaframework.showcase.join
 
-import org.maiaframework.domain.DomainId
 import java.time.Instant
+import java.util.UUID
 
 
 data class BravoAgGridDto(
@@ -13,7 +13,7 @@ data class BravoAgGridDto(
     val dtoIntFromBravo: Int,
     val dtoStringFromAlpha: String,
     val dtoStringFromBravo: String,
-    val id: DomainId
+    val id: UUID
 ) {
 
 

@@ -24,8 +24,8 @@ class JoinFetchDtoDef(
         dtoBaseName,
         DtoSuffix("FetchDto"),
         listOf(
-            ClassFieldDef.aClassField("id", FieldTypes.domainId).build(),
-            ClassFieldDef.aClassField("entityId", FieldTypes.domainId).build(),
+            ClassFieldDef.aClassField("id", FieldTypes.uuid).build(),
+            ClassFieldDef.aClassField("entityId", FieldTypes.uuid).build(),
             ClassFieldDef.aClassField("displayName", FieldTypes.string).build(),
             ClassFieldDef.aClassField("effectiveFrom", FieldTypes.instant).nullable().build(),
             ClassFieldDef.aClassField("effectiveTo", FieldTypes.instant).nullable().build(),

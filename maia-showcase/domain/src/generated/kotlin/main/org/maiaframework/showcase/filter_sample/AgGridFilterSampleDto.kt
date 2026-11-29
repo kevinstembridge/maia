@@ -4,10 +4,10 @@
 package org.maiaframework.showcase.filter_sample
 
 import com.fasterxml.jackson.annotation.JsonFormat
-import org.maiaframework.domain.DomainId
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
+import java.util.UUID
 
 
 data class AgGridFilterSampleDto(
@@ -19,7 +19,7 @@ data class AgGridFilterSampleDto(
     val decimalRequired: Double,
     val flagNullable: Boolean?,
     val flagRequired: Boolean,
-    val id: DomainId,
+    val id: UUID,
     val instantNullable: Instant?,
     val instantRequired: Instant,
     val intNullable: Int?,

@@ -23,7 +23,7 @@ class UserGroupHistoryEntityRowMapper : MaiaRowMapper<UserGroupHistoryEntity> {
 
             "UG" -> userGroupHistoryEntityFrom(rsa)
 
-            else -> throw RuntimeException("A record exists with id " + rsa.readDomainId("id") + " but it has an unknown type discriminator: " + typeDiscriminator)
+            else -> throw RuntimeException("A record exists with id " + rsa.readUuid("id") + " but it has an unknown type discriminator: " + typeDiscriminator)
 
         }
 
@@ -36,9 +36,9 @@ class UserGroupHistoryEntityRowMapper : MaiaRowMapper<UserGroupHistoryEntity> {
         val changeType = rsa.readEnum("change_type", ChangeType::class.java)
         val createdTimestamp = rsa.readInstant("created_timestamp")
         val description = rsa.readString("description")
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val name = rsa.readString("name")
-        val org = rsa.readDomainId("org_id")
+        val org = rsa.readUuid("org_id")
         val orgVersion = rsa.readLong("org_version")
         val systemManaged = rsa.readBoolean("system_managed")
         val version = rsa.readLong("version")
@@ -65,7 +65,7 @@ class UserGroupHistoryEntityRowMapper : MaiaRowMapper<UserGroupHistoryEntity> {
         val changeType = rsa.readEnum("change_type", ChangeType::class.java)
         val createdTimestamp = rsa.readInstant("created_timestamp")
         val description = rsa.readString("description")
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val name = rsa.readString("name")
         val systemManaged = rsa.readBoolean("system_managed")
         val version = rsa.readLong("version")

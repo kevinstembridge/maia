@@ -3,10 +3,10 @@
 
 package org.maiaframework.showcase.join
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.webapp.domain.ForeignKeyReferencesExistResponseDto
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
+import java.util.UUID
 
 
 @Component
@@ -19,7 +19,7 @@ class AlphaForeignKeyReferencesService(
     private val logger = LoggerFactory.getLogger(AlphaForeignKeyReferencesService::class.java)
 
 
-    fun checkForeignKeyReferences(id: DomainId): ForeignKeyReferencesExistResponseDto {
+    fun checkForeignKeyReferences(id: UUID): ForeignKeyReferencesExistResponseDto {
 
         if (this.bravoRepo.existsByAlpha(id)) {
             return ForeignKeyReferencesExistResponseDto(id, true, "Bravo")

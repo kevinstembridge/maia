@@ -2,7 +2,7 @@ package org.maiaframework.gen.renderers
 
 import org.maiaframework.gen.spec.definition.Fqcns
 import org.maiaframework.gen.spec.definition.TimelineBlotterDef
-import org.maiaframework.gen.spec.definition.lang.DomainIdFieldType
+import org.maiaframework.gen.spec.definition.lang.UuidFieldType
 import org.maiaframework.gen.spec.definition.lang.EnumFieldType
 import org.maiaframework.gen.spec.definition.lang.InstantFieldType
 import org.maiaframework.gen.spec.definition.lang.IntFieldType
@@ -26,7 +26,7 @@ class TimelineBlotterRowMapperRenderer(
 
         addImportFor(Fqcns.MAIA_RESULT_SET_ADAPTER)
         addImportFor(def.rowDtoFqcn)
-        addImportFor(Fqcns.MAIA_DOMAIN_ID)
+        addImportFor(Fqcns.JAVA_UTIL_UUID)
         addImportFor(Fqcns.MAIA_CHANGE_TYPE)
 
         append("""
@@ -47,7 +47,7 @@ class TimelineBlotterRowMapperRenderer(
         }
 
         def.joinDefs.forEach { joinDef ->
-            appendLine("        val ${joinDef.rightFkDtoFieldName} = rsa.readDomainIdOrNull(\"${joinDef.rightFkSqlAlias}\")")
+            appendLine("        val ${joinDef.rightFkDtoFieldName} = rsa.readUuidOrNull(\"${joinDef.rightFkSqlAlias}\")")
             appendLine("        val ${joinDef.displayFieldDtoFieldName} = rsa.readStringOrNull(\"${joinDef.displayFieldSqlAlias}\")")
         }
 
@@ -97,7 +97,6 @@ class TimelineBlotterRowMapperRenderer(
                 addImportFor(fieldType.fqcn)
                 appendLine("        val $fieldName = rsa.readLongOrNull(\"$columnAlias\")?.let { ${fieldType.uqcn}(it) }")
             }
-            is DomainIdFieldType -> appendLine("        val $fieldName = rsa.readDomainIdOrNull(\"$columnAlias\")")
             is StringFieldType -> appendLine("        val $fieldName = rsa.readStringOrNull(\"$columnAlias\")")
             is StringTypeFieldType -> {
                 addImportFor(fieldType.fqcn)
@@ -107,6 +106,7 @@ class TimelineBlotterRowMapperRenderer(
                 addImportFor(fieldType.fqcn)
                 appendLine("        val $fieldName = rsa.readStringOrNull(\"$columnAlias\")?.let { ${fieldType.uqcn}(it) }")
             }
+            is UuidFieldType -> appendLine("        val $fieldName = rsa.readUuidOrNull(\"$columnAlias\")")
             else -> appendLine("        val $fieldName = rsa.readStringOrNull(\"$columnAlias\")")
         }
     }

@@ -57,7 +57,7 @@ class TypeaheadIndexServiceRenderer(
         append($$"""
             |
             |
-            |    fun refreshById(id: DomainId) {
+            |    fun refreshById(id: UUID) {
             |
             |        logger.debug("BEGIN: Refreshing typeahead index ${this.indexResolvedName} for id $id")
             |
@@ -80,16 +80,16 @@ class TypeaheadIndexServiceRenderer(
 
     private fun `render function deleteById`() {
 
-        addImportFor(Fqcns.MAIA_DOMAIN_ID)
+        addImportFor(Fqcns.JAVA_UTIL_UUID)
 
         append($$"""
             |
             |
-            |    fun deleteById(id: DomainId) {
+            |    fun deleteById(id: UUID) {
             |
             |        logger.debug("BEGIN: Deleting from typeahead index ${this.indexResolvedName} for id $id")
             |
-            |        val deleteResponse = this.esIndexOps.deleteById(id.value, this.indexResolvedName)
+            |        val deleteResponse = this.esIndexOps.deleteById(id.toString(), this.indexResolvedName)
             |
             |        logger.debug("END: Deleting from typeahead index ${this.indexResolvedName} for id $id with result ${deleteResponse.result()}")
             |
@@ -169,7 +169,7 @@ class TypeaheadIndexServiceRenderer(
         blankLine()
         appendLine("    private fun buildEsDocHolder(esDoc: ${this.typeaheadDef.esDocDef.uqcn}): EsDocHolder<${this.typeaheadDef.esDocDef.uqcn}> {")
         blankLine()
-        appendLine("        return EsDocHolder(esDoc.${this.typeaheadDef.idField.fieldName}.value, esDoc, this.indexResolvedName)")
+        appendLine("        return EsDocHolder(esDoc.${this.typeaheadDef.idField.fieldName}.toString(), esDoc, this.indexResolvedName)")
         blankLine()
         appendLine("    }")
 

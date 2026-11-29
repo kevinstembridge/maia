@@ -3,14 +3,14 @@
 
 package org.maiaframework.showcase.org
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.persist.FieldUpdate
 import java.time.Instant
+import java.util.UUID
 
 
 data class OrgToOrgRoleEntityUpdater(
     val fields: List<FieldUpdate>,
-    val id: DomainId
+    val id: UUID
 ) {
 
 
@@ -20,7 +20,7 @@ data class OrgToOrgRoleEntityUpdater(
 
 
     class Builder(
-        val id: DomainId,
+        val id: UUID,
     ) {
 
 
@@ -48,14 +48,14 @@ data class OrgToOrgRoleEntityUpdater(
         }
 
 
-        fun org(org: DomainId) {
+        fun org(org: UUID) {
 
             this.fields.add(FieldUpdate("org", "org_id", org))
 
         }
 
 
-        fun role(role: DomainId) {
+        fun role(role: UUID) {
 
             this.fields.add(FieldUpdate("role", "role_id", role))
 
@@ -69,7 +69,7 @@ data class OrgToOrgRoleEntityUpdater(
 
 
         fun forPrimaryKey(
-            id: DomainId,
+            id: UUID,
             init: Builder.() -> Unit
         ): OrgToOrgRoleEntityUpdater {
 

@@ -13,7 +13,7 @@ class CachedBigDecimalEntityRowMapper : MaiaRowMapper<CachedBigDecimalEntity> {
     override fun mapRow(rsa: ResultSetAdapter): CachedBigDecimalEntity {
 
         val createdTimestamp = rsa.readInstant("created_timestamp")
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val someBigDecimal = rsa.readBigDecimal("some_big_decimal")
         val someBigDecimalNullable = rsa.readBigDecimalOrNull("some_big_decimal_nullable")
         val someBigDecimalScaled = rsa.readBigDecimal("some_big_decimal_scaled")

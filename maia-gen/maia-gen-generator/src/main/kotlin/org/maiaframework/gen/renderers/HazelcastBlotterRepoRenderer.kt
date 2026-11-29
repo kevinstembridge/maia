@@ -42,7 +42,7 @@ class HazelcastBlotterRepoRenderer(
 
     override fun renderPreClassFields() {
 
-        addImportFor(Fqcns.MAIA_DOMAIN_ID)
+        addImportFor(Fqcns.JAVA_UTIL_UUID)
         addImportRaw("org.maiaframework.common.logging.getLogger")
         addImportFor(Fqcns.MAIA_HAZELCAST_CLUSTER_POPULATOR)
         addImportFor(Fqcns.SPRING_TRANSACTION_TEMPLATE)
@@ -56,7 +56,7 @@ class HazelcastBlotterRepoRenderer(
             |    private val readOnlyTransaction = TransactionTemplate(transactionManager).apply { isReadOnly = true }
             |
             |
-            |    private val populator = HazelcastClusterPopulator<DomainId, ${searchableDtoDef.uqcn}>(
+            |    private val populator = HazelcastClusterPopulator<UUID, ${searchableDtoDef.uqcn}>(
             |        hazelcastInstance = hazelcastInstance,
             |        mapName = "$mapName",
             |        dtoName = "${searchableDtoDef.uqcn}",
@@ -171,14 +171,14 @@ class HazelcastBlotterRepoRenderer(
         append("""
             |
             |
-            |    override fun refreshByIds(ids: Collection<DomainId>) {
+            |    override fun refreshByIds(ids: Collection<UUID>) {
             |
             |        this.populator.refreshByIds(ids)
             |
             |    }
             |
             |
-            |    override fun deleteById(id: DomainId) {
+            |    override fun deleteById(id: UUID) {
             |
             |        this.populator.deleteById(id)
             |

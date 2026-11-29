@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.many_to_many
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.search.AgGridSearchModel
 import org.maiaframework.domain.search.SearchResultPage
 import org.maiaframework.jdbc.JdbcOps
@@ -11,6 +10,7 @@ import org.maiaframework.jdbc.SqlParams
 import org.maiaframework.jdbc.search.AgGridSearchModelConverter
 import org.springframework.stereotype.Repository
 import java.sql.Types
+import java.util.UUID
 
 
 @Repository
@@ -26,7 +26,7 @@ class LeftManyEsDtoDao(private val jdbcOps: JdbcOps) {
     )
 
 
-    fun findById(id: DomainId): LeftManyEsDto? {
+    fun findById(id: UUID): LeftManyEsDto? {
 
         val sqlParams = SqlParams().addValue("id", id)
 
@@ -44,11 +44,11 @@ class LeftManyEsDtoDao(private val jdbcOps: JdbcOps) {
     }
 
 
-    fun findByIds(ids: Collection<DomainId>): List<LeftManyEsDto> {
+    fun findByIds(ids: Collection<UUID>): List<LeftManyEsDto> {
 
         if (ids.isEmpty()) return emptyList()
 
-        val sqlParams = SqlParams().addValue("ids", ids.map { it.value }, Types.OTHER)
+        val sqlParams = SqlParams().addValue("ids", ids.map { it.toString() }, Types.OTHER)
 
         val sql = """
             select 
@@ -79,7 +79,7 @@ class LeftManyEsDtoDao(private val jdbcOps: JdbcOps) {
     }
 
 
-    fun findRootIdsViaRightMany(id: DomainId): List<DomainId> {
+    fun findRootIdsViaRightMany(id: UUID): List<UUID> {
 
         val sqlParams = SqlParams().addValue("id", id)
 
@@ -93,7 +93,7 @@ class LeftManyEsDtoDao(private val jdbcOps: JdbcOps) {
             where h1.id = :id
             """.trimIndent()
 
-        return this.jdbcOps.queryForList(sql, sqlParams) { rsa -> rsa.readDomainId("id") }
+        return this.jdbcOps.queryForList(sql, sqlParams) { rsa -> rsa.readUuid("id") }
 
     }
 

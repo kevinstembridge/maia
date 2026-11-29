@@ -4,8 +4,8 @@
 package org.maiaframework.showcase.user
 
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -15,21 +15,21 @@ class UserGroupRepo(private val dao: UserGroupDao) {
     private val logger = getLogger<UserGroupRepo>()
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): UserGroupEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): UserGroupEntity? {
 
         return dao.findByPrimaryKeyOrNull(id)
 
     }
 
 
-    fun findByPrimaryKey(id: DomainId): UserGroupEntity {
+    fun findByPrimaryKey(id: UUID): UserGroupEntity {
 
         return dao.findByPrimaryKey(id)
 
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -43,14 +43,14 @@ class UserGroupRepo(private val dao: UserGroupDao) {
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: UserGroupEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: UserGroupEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 
@@ -107,7 +107,7 @@ class UserGroupRepo(private val dao: UserGroupDao) {
     }
 
 
-    fun entityRefFor(id: DomainId): UserGroupRefDto {
+    fun entityRefFor(id: UUID): UserGroupRefDto {
 
         val entity = findByPrimaryKey(id)
         return UserGroupRefDto(

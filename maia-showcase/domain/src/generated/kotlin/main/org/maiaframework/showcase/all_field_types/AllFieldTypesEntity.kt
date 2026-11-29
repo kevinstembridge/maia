@@ -3,7 +3,7 @@
 
 package org.maiaframework.showcase.all_field_types
 
-import org.maiaframework.domain.DomainId
+import org.maiaframework.domain.UUIDFactory
 import org.maiaframework.showcase.enums.SomeEnum
 import org.maiaframework.showcase.types.SomeBooleanType
 import org.maiaframework.showcase.types.SomeIntType
@@ -17,14 +17,15 @@ import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
 import java.time.Period
+import java.util.UUID
 
 
 class AllFieldTypesEntity(
-    val createdBy: DomainId,
+    val createdBy: UUID,
     val createdByUsername: String,
     val createdTimestamp: Instant,
-    val id: DomainId,
-    val lastModifiedBy: DomainId,
+    val id: UUID,
+    val lastModifiedBy: UUID,
     val lastModifiedByUsername: String,
     val lastModifiedTimestamp: Instant,
     val someBigDecimal: BigDecimal,
@@ -122,14 +123,14 @@ class AllFieldTypesEntity(
     companion object {
 
 
-        fun newId(): DomainId {
-            return DomainId.newId()
+        fun newId(): UUID {
+            return UUIDFactory.newId()
         }
 
 
         @JvmStatic
         fun newInstance(
-            createdBy: DomainId,
+            createdBy: UUID,
             createdByUsername: String,
             lastModifiedByUsername: String,
             someBigDecimal: BigDecimal,

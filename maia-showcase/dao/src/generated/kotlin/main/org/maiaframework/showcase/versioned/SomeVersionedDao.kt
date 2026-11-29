@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.versioned
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.domain.persist.FieldUpdate
 import org.maiaframework.jdbc.BulkOptimisticLockingException
@@ -16,6 +15,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
 import java.sql.PreparedStatement
 import java.sql.Types
+import java.util.UUID
 
 
 @Repository
@@ -28,7 +28,7 @@ class SomeVersionedDao(
     private val entityRowMapper = SomeVersionedEntityRowMapper()
 
 
-    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readDomainId("id") }
+    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
     private val fetchForEditDtoRowMapper = SomeVersionedFetchForEditDtoRowMapper()
@@ -125,7 +125,7 @@ class SomeVersionedDao(
 
 
     @Throws(EntityNotFoundException::class)
-    fun findByPrimaryKey(id: DomainId): SomeVersionedEntity {
+    fun findByPrimaryKey(id: UUID): SomeVersionedEntity {
 
         return findByPrimaryKeyOrNull(id)
             ?: throw EntityNotFoundException(
@@ -141,7 +141,7 @@ class SomeVersionedDao(
     }
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): SomeVersionedEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): SomeVersionedEntity? {
 
         return jdbcOps.queryForList(
             "select * from maia.some_versioned where id = :id",
@@ -154,7 +154,7 @@ class SomeVersionedDao(
     }
 
 
-    fun findAllByPrimaryKeys(ids: List<DomainId>): List<SomeVersionedEntity> {
+    fun findAllByPrimaryKeys(ids: List<UUID>): List<SomeVersionedEntity> {
 
         if (ids.isEmpty()) {
             return emptyList()
@@ -163,7 +163,7 @@ class SomeVersionedDao(
         return jdbcOps.queryForList(
             "select * from maia.some_versioned where id in (:ids)",
             SqlParams().apply {
-                addValue("ids", ids.map { it.value }, Types.OTHER)
+                addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
         )
@@ -171,7 +171,7 @@ class SomeVersionedDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from maia.some_versioned where id = :id",
@@ -225,7 +225,7 @@ class SomeVersionedDao(
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: SomeVersionedEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: SomeVersionedEntityFilter): Sequence<UUID> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
         val sqlParams = SqlParams()
@@ -235,18 +235,18 @@ class SomeVersionedDao(
         return this.jdbcOps.queryForSequence(
             "select id from maia.some_versioned where $whereClause",
             sqlParams,
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
             "select id from maia.some_versioned;",
             SqlParams(),
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
@@ -323,7 +323,7 @@ class SomeVersionedDao(
     }
 
 
-    fun fetchForEdit(id: DomainId): SomeVersionedFetchForEditDto {
+    fun fetchForEdit(id: UUID): SomeVersionedFetchForEditDto {
 
         return this.jdbcOps.queryForList(
             """
@@ -483,7 +483,7 @@ class SomeVersionedDao(
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId): Boolean {
+    fun deleteByPrimaryKey(id: UUID): Boolean {
 
         val existingEntity = findByPrimaryKeyOrNull(id) ?: return false
 
@@ -499,7 +499,7 @@ class SomeVersionedDao(
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): SomeVersionedEntity? {
+    fun removeByPrimaryKey(id: UUID): SomeVersionedEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
 

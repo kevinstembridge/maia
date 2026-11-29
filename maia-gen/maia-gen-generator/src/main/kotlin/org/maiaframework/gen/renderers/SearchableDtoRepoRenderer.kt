@@ -40,11 +40,11 @@ class SearchableDtoRepoRenderer(
             return
         }
 
-        addImportFor(Fqcns.MAIA_DOMAIN_ID)
+        addImportFor(Fqcns.JAVA_UTIL_UUID)
 
         blankLine()
         blankLine()
-        appendLine("    fun findById(id: DomainId): ${searchableDtoDef.uqcn}? {")
+        appendLine("    fun findById(id: UUID): ${searchableDtoDef.uqcn}? {")
         blankLine()
         appendLine("        return this.dao.findById(id)")
         blankLine()
@@ -59,11 +59,11 @@ class SearchableDtoRepoRenderer(
             return
         }
 
-        addImportFor(Fqcns.MAIA_DOMAIN_ID)
+        addImportFor(Fqcns.JAVA_UTIL_UUID)
 
         blankLine()
         blankLine()
-        appendLine("    fun findByIds(ids: Collection<DomainId>): List<${searchableDtoDef.uqcn}> {")
+        appendLine("    fun findByIds(ids: Collection<UUID>): List<${searchableDtoDef.uqcn}> {")
         blankLine()
         appendLine("        return this.dao.findByIds(ids)")
         blankLine()
@@ -93,11 +93,11 @@ class SearchableDtoRepoRenderer(
 
         ReverseJoins.reverseJoinsFor(searchableDtoDef).forEach { reverseJoin ->
 
-            addImportFor(Fqcns.MAIA_DOMAIN_ID)
+            addImportFor(Fqcns.JAVA_UTIL_UUID)
 
             blankLine()
             blankLine()
-            appendLine("    fun ${reverseJoin.functionName}(id: DomainId): List<DomainId> {")
+            appendLine("    fun ${reverseJoin.functionName}(id: UUID): List<UUID> {")
             blankLine()
             appendLine("        return this.dao.${reverseJoin.functionName}(id)")
             blankLine()

@@ -14,7 +14,7 @@ import org.maiaframework.gen.spec.definition.lang.BooleanValueClassFieldType
 import org.maiaframework.gen.spec.definition.lang.ClassFieldDef
 import org.maiaframework.gen.spec.definition.lang.ClassFieldName
 import org.maiaframework.gen.spec.definition.lang.DataClassFieldType
-import org.maiaframework.gen.spec.definition.lang.DomainIdFieldType
+import org.maiaframework.gen.spec.definition.lang.UuidFieldType
 import org.maiaframework.gen.spec.definition.lang.DoubleFieldType
 import org.maiaframework.gen.spec.definition.lang.EnumFieldType
 import org.maiaframework.gen.spec.definition.lang.EsDocFieldType
@@ -173,7 +173,6 @@ class EntityFieldDef(
             is BooleanTypeFieldType -> TODO("YAGNI?")
             is BooleanValueClassFieldType -> TODO("YAGNI?")
             is DataClassFieldType -> TODO("YAGNI?")
-            is DomainIdFieldType -> "sqlParamStringFor"
             is DoubleFieldType -> TODO("YAGNI?")
             is EnumFieldType -> "sqlParamStringFor"
             is EsDocFieldType -> TODO("YAGNI?")
@@ -200,6 +199,7 @@ class EntityFieldDef(
             is StringTypeFieldType -> TODO("YAGNI?")
             is StringValueClassFieldType -> TODO("YAGNI?")
             is UrlFieldType -> "sqlParamStringFor"
+            is UuidFieldType -> "sqlParamStringFor"
         }
 
     }

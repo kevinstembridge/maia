@@ -3,7 +3,6 @@
 
 package org.maiaframework.toggles
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.problem.MaiaProblems
 import org.maiaframework.webapp.domain.auth.CurrentUserHolder
 import org.slf4j.LoggerFactory
@@ -11,6 +10,7 @@ import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import java.time.Instant
+import java.util.UUID
 
 
 @Component
@@ -33,7 +33,7 @@ class FeatureToggleCrudService(
 
 
     @Transactional(readOnly = true)
-    fun fetchForEdit(id: DomainId): FeatureToggleFetchForEditDto {
+    fun fetchForEdit(id: UUID): FeatureToggleFetchForEditDto {
 
         return this.entityRepo.fetchForEdit(id)
 
@@ -87,7 +87,7 @@ class FeatureToggleCrudService(
 
 
     @Transactional
-    fun delete(id: DomainId) {
+    fun delete(id: UUID) {
 
         this.entityRepo.deleteByPrimaryKey(id)
 

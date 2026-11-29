@@ -4,8 +4,8 @@
 package org.maiaframework.showcase.fk
 
 import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.DomainId
 import org.springframework.stereotype.Repository
+import java.util.UUID
 
 
 @Repository
@@ -15,21 +15,21 @@ class ForeignKeyParentRepo(private val dao: ForeignKeyParentDao) {
     private val logger = getLogger<ForeignKeyParentRepo>()
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): ForeignKeyParentEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): ForeignKeyParentEntity? {
 
         return dao.findByPrimaryKeyOrNull(id)
 
     }
 
 
-    fun findByPrimaryKey(id: DomainId): ForeignKeyParentEntity {
+    fun findByPrimaryKey(id: UUID): ForeignKeyParentEntity {
 
         return dao.findByPrimaryKey(id)
 
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         return dao.existsByPrimaryKey(id)
 
@@ -43,14 +43,14 @@ class ForeignKeyParentRepo(private val dao: ForeignKeyParentDao) {
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return dao.findAllPrimaryKeysAsSequence()
 
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: ForeignKeyParentEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: ForeignKeyParentEntityFilter): Sequence<UUID> {
 
         return dao.findPrimaryKeysAsSequence(filter)
 

@@ -4,7 +4,6 @@
 package org.maiaframework.showcase.join
 
 import jakarta.validation.Valid
-import org.maiaframework.domain.DomainId
 import org.maiaframework.webapp.domain.EntityCreatedResponseDto
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.DeleteMapping
@@ -13,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
+import java.util.UUID
 
 
 @RestController
@@ -24,7 +24,7 @@ class DeltaCrudEndpoint(val crudService: DeltaCrudService) {
     fun create(@RequestBody @Valid createDto: DeltaCreateRequestDto): EntityCreatedResponseDto {
 
         val entity = this.crudService.create(createDto)
-        val id = entity.id.value
+        val id = entity.id.toString()
 
         return EntityCreatedResponseDto(id)
 
@@ -32,7 +32,7 @@ class DeltaCrudEndpoint(val crudService: DeltaCrudService) {
 
 
     @DeleteMapping("/api/delta/{id}")
-    fun deleteById(@PathVariable("id") id: DomainId) {
+    fun deleteById(@PathVariable("id") id: UUID) {
 
         this.crudService.delete(id)
 

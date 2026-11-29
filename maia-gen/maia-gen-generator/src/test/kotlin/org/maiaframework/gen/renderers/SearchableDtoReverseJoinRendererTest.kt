@@ -217,7 +217,7 @@ class SearchableDtoReverseJoinRendererTest {
     private fun daoFunction(name: String, vararg sqlLines: String): String {
 
         return listOf(
-            "    fun $name(id: DomainId): List<DomainId> {",
+            "    fun $name(id: UUID): List<UUID> {",
             "",
             "        val sqlParams = SqlParams().addValue(\"id\", id)",
             "",
@@ -225,7 +225,7 @@ class SearchableDtoReverseJoinRendererTest {
             *sqlLines,
             "            $q.trimIndent()",
             "",
-            "        return this.jdbcOps.queryForList(sql, sqlParams) { rsa -> rsa.readDomainId(\"id\") }",
+            "        return this.jdbcOps.queryForList(sql, sqlParams) { rsa -> rsa.readUuid(\"id\") }",
             "",
             "    }",
             ""
@@ -346,7 +346,7 @@ class SearchableDtoReverseJoinRendererTest {
 
 
     @Test
-    fun `many-to-many join entity with a crud listener and a non DomainId primary key gets no method`(@TempDir tempDir: File) {
+    fun `many-to-many join entity with a crud listener and a non UUID primary key gets no method`(@TempDir tempDir: File) {
 
         val listenerSpec = EsRefreshListenerTestSpec()
         val dto = listenerSpec.leftCodedDto
@@ -423,7 +423,7 @@ class SearchableDtoReverseJoinRendererTest {
 
         assertThat(functionText(repo, "    fun findRootIdsViaRegion(")).isEqualTo(
             listOf(
-                "    fun findRootIdsViaRegion(id: DomainId): List<DomainId> {",
+                "    fun findRootIdsViaRegion(id: UUID): List<UUID> {",
                 "",
                 "        return this.dao.findRootIdsViaRegion(id)",
                 "",
@@ -432,7 +432,7 @@ class SearchableDtoReverseJoinRendererTest {
             ).joinToString("\n")
         )
 
-        assertThat(repo).contains("import org.maiaframework.domain.DomainId")
+        assertThat(repo).contains("import java.util.UUID")
 
     }
 
@@ -456,7 +456,7 @@ class SearchableDtoReverseJoinRendererTest {
         val withAutoRefresh = renderDao(spec.orderDto, tempDir.resolve("on"))
 
         assertThat(withoutAutoRefresh).doesNotContain("findRootIdsVia")
-        assertThat(withoutAutoRefresh).contains("fun findByIds(ids: Collection<DomainId>): List<OrderEsDto> {")
+        assertThat(withoutAutoRefresh).contains("fun findByIds(ids: Collection<UUID>): List<OrderEsDto> {")
         assertThat(withoutAutoRefresh).contains("fun findAllAsSequence(): Sequence<OrderEsDto> {")
 
         val withAutoRefreshMinusReverseJoins = withAutoRefresh

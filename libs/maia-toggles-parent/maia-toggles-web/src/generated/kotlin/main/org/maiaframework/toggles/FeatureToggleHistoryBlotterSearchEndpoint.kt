@@ -3,7 +3,6 @@
 
 package org.maiaframework.toggles
 
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.search.AgGridSearchModel
 import org.maiaframework.domain.search.SearchResultPage
 import org.springframework.http.MediaType
@@ -12,6 +11,7 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RestController
+import java.util.UUID
 
 
 @RestController
@@ -21,7 +21,7 @@ class FeatureToggleHistoryBlotterSearchEndpoint(private val searchService: Featu
     @PostMapping("/api/ops/toggles/feature-toggle/{entityId}/history/search", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('MAIA_TOGGLES_READ')")
     fun search(
-        @PathVariable entityId: DomainId,
+        @PathVariable entityId: UUID,
         @RequestBody searchModel: AgGridSearchModel
     ): SearchResultPage<FeatureToggleHistoryBlotterRowDto> {
 
@@ -33,7 +33,7 @@ class FeatureToggleHistoryBlotterSearchEndpoint(private val searchService: Featu
     @PostMapping("/api/ops/toggles/feature-toggle/{entityId}/history/count")
     @PreAuthorize("hasAuthority('MAIA_TOGGLES_READ')")
     fun count(
-        @PathVariable entityId: DomainId,
+        @PathVariable entityId: UUID,
         @RequestBody searchModel: AgGridSearchModel
     ): Long {
 

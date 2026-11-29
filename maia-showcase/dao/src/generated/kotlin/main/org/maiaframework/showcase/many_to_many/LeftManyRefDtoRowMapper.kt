@@ -12,7 +12,7 @@ class LeftManyRefDtoRowMapper : MaiaRowMapper<LeftManyRefDto> {
 
     override fun mapRow(rsa: ResultSetAdapter): LeftManyRefDto {
 
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val displayName = rsa.readString("some_string")
 
         return LeftManyRefDto(

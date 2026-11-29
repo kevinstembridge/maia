@@ -4,22 +4,22 @@
 package org.maiaframework.showcase.person
 
 import org.maiaframework.domain.ChangeType
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.LifecycleState
 import org.maiaframework.domain.party.FirstName
 import org.maiaframework.domain.party.LastName
 import org.maiaframework.showcase.party.PartyHistoryEntity
 import java.time.Instant
+import java.util.UUID
 
 
 open class PersonHistoryEntity(
     changeType: ChangeType,
-    createdBy: DomainId?,
+    createdBy: UUID?,
     createdTimestamp: Instant,
     displayName: String,
     val firstName: FirstName?,
-    id: DomainId,
-    lastModifiedBy: DomainId?,
+    id: UUID,
+    lastModifiedBy: UUID?,
     lastModifiedTimestamp: Instant,
     val lastName: LastName,
     lifecycleState: LifecycleState,

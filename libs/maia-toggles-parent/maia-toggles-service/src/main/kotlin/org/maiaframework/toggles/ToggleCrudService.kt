@@ -1,6 +1,6 @@
 package org.maiaframework.toggles
 
-import org.maiaframework.domain.DomainId
+import java.util.UUID
 import org.maiaframework.problem.MaiaProblems
 import org.maiaframework.toggles.activation.ActivationStrategyDescriptor
 import org.maiaframework.toggles.activation.ActivationStrategyRegistry
@@ -19,7 +19,7 @@ class ToggleCrudService(
 ) {
 
 
-    fun fetchForEdit(id: DomainId): FeatureToggleFetchForEditDto {
+    fun fetchForEdit(id: UUID): FeatureToggleFetchForEditDto {
 
         return this.delegate.fetchForEdit(id)
 

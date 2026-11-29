@@ -17,7 +17,7 @@ class PersonDtoRowMapper : MaiaRowMapper<PersonDto> {
         val createdTimestamp = rsa.readInstant("createdTimestamp")
         val displayName = rsa.readString("displayName")
         val firstName = rsa.readStringOrNull("firstName") { FirstName(it) }
-        val id = rsa.readDomainId("id")
+        val id = rsa.readUuid("id")
         val lastName = rsa.readString("lastName") { LastName(it) }
 
         return PersonDto(

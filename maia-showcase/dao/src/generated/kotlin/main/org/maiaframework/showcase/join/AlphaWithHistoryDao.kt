@@ -4,7 +4,6 @@
 package org.maiaframework.showcase.join
 
 import org.maiaframework.domain.ChangeType
-import org.maiaframework.domain.DomainId
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.domain.persist.FieldUpdate
 import org.maiaframework.jdbc.BulkOptimisticLockingException
@@ -16,6 +15,7 @@ import org.maiaframework.jdbc.SqlParams
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
 import java.sql.Types
+import java.util.UUID
 
 
 @Repository
@@ -29,7 +29,7 @@ class AlphaWithHistoryDao(
     private val entityRowMapper = AlphaWithHistoryEntityRowMapper()
 
 
-    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readDomainId("id") }
+    private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
     private val fetchForEditDtoRowMapper = AlphaWithHistoryFetchForEditDtoRowMapper()
@@ -174,7 +174,7 @@ class AlphaWithHistoryDao(
 
 
     @Throws(EntityNotFoundException::class)
-    fun findByPrimaryKey(id: DomainId): AlphaWithHistoryEntity {
+    fun findByPrimaryKey(id: UUID): AlphaWithHistoryEntity {
 
         return findByPrimaryKeyOrNull(id)
             ?: throw EntityNotFoundException(
@@ -190,7 +190,7 @@ class AlphaWithHistoryDao(
     }
 
 
-    fun findByPrimaryKeyOrNull(id: DomainId): AlphaWithHistoryEntity? {
+    fun findByPrimaryKeyOrNull(id: UUID): AlphaWithHistoryEntity? {
 
         return jdbcOps.queryForList(
             "select * from maia.alpha_with_history where id = :id",
@@ -203,7 +203,7 @@ class AlphaWithHistoryDao(
     }
 
 
-    fun findAllByPrimaryKeys(ids: List<DomainId>): List<AlphaWithHistoryEntity> {
+    fun findAllByPrimaryKeys(ids: List<UUID>): List<AlphaWithHistoryEntity> {
 
         if (ids.isEmpty()) {
             return emptyList()
@@ -212,7 +212,7 @@ class AlphaWithHistoryDao(
         return jdbcOps.queryForList(
             "select * from maia.alpha_with_history where id in (:ids)",
             SqlParams().apply {
-                addValue("ids", ids.map { it.value }, Types.OTHER)
+                addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
         )
@@ -220,7 +220,7 @@ class AlphaWithHistoryDao(
     }
 
 
-    fun findVersionByPrimaryKey(id: DomainId): Long {
+    fun findVersionByPrimaryKey(id: UUID): Long {
 
         return jdbcOps.queryForLong(
             "select version from maia.alpha_with_history where id = :id",
@@ -232,7 +232,7 @@ class AlphaWithHistoryDao(
     }
 
 
-    fun existsByPrimaryKey(id: DomainId): Boolean {
+    fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
             "select count(*) from maia.alpha_with_history where id = :id",
@@ -261,7 +261,7 @@ class AlphaWithHistoryDao(
     }
 
 
-    fun findPrimaryKeysAsSequence(filter: AlphaWithHistoryEntityFilter): Sequence<DomainId> {
+    fun findPrimaryKeysAsSequence(filter: AlphaWithHistoryEntityFilter): Sequence<UUID> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
         val sqlParams = SqlParams()
@@ -271,18 +271,18 @@ class AlphaWithHistoryDao(
         return this.jdbcOps.queryForSequence(
             "select id from maia.alpha_with_history where $whereClause",
             sqlParams,
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
 
 
-    fun findAllPrimaryKeysAsSequence(): Sequence<DomainId> {
+    fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
             "select id from maia.alpha_with_history;",
             SqlParams(),
-            { rsa -> rsa.readDomainId("id") }
+            { rsa -> rsa.readUuid("id") }
         )
 
     }
@@ -341,7 +341,7 @@ class AlphaWithHistoryDao(
     }
 
 
-    fun fetchForEdit(id: DomainId): AlphaWithHistoryFetchForEditDto {
+    fun fetchForEdit(id: UUID): AlphaWithHistoryFetchForEditDto {
 
         return this.jdbcOps.queryForList(
             """
@@ -428,7 +428,7 @@ class AlphaWithHistoryDao(
 
         val groups = updaters.groupBy { updater -> updater.fields.map { it.classFieldName }.toSet() }
         val failedUpdaters = mutableListOf<AlphaWithHistoryEntityUpdater>()
-        val updatedIds = mutableListOf<DomainId>()
+        val updatedIds = mutableListOf<UUID>()
 
         groups.values.forEach { group ->
 
@@ -476,7 +476,7 @@ class AlphaWithHistoryDao(
     }
 
 
-    fun deleteByPrimaryKey(id: DomainId): Boolean {
+    fun deleteByPrimaryKey(id: UUID): Boolean {
 
         val existingEntity = findByPrimaryKeyOrNull(id) ?: return false
 
@@ -497,7 +497,7 @@ class AlphaWithHistoryDao(
     }
 
 
-    fun removeByPrimaryKey(id: DomainId): AlphaWithHistoryEntity? {
+    fun removeByPrimaryKey(id: UUID): AlphaWithHistoryEntity? {
 
         val found = findByPrimaryKeyOrNull(id)
 
