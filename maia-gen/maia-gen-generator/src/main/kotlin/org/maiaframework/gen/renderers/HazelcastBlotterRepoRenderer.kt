@@ -44,8 +44,8 @@ class HazelcastBlotterRepoRenderer(
 
         addImportFor(Fqcns.MAIA_DOMAIN_ID)
         addImportRaw("org.maiaframework.common.logging.getLogger")
-        addImportRaw("org.maiaframework.hazelcast.population.HazelcastClusterPopulator")
-        addImportRaw("org.springframework.transaction.support.TransactionTemplate")
+        addImportFor(Fqcns.MAIA_HAZELCAST_CLUSTER_POPULATOR)
+        addImportFor(Fqcns.SPRING_TRANSACTION_TEMPLATE)
 
         append("""
             |
