@@ -12,6 +12,7 @@ dependencies {
     implementation(project(":libs:maia-problem-parent:maia-problem-starter"))
     implementation(project(":libs:maia-props-parent:maia-props-starter"))
     implementation(project(":libs:maia-toggles-parent:maia-toggles-starter"))
+    implementation(project(":libs:maia-hazelcast-parent:maia-hazelcast-starter"))
     implementation(project(":libs:maia-job-parent:maia-job-starter"))
     implementation(project(":libs:maia-webapp:maia-webapp-app"))
     implementation(project(":maia-showcase:jobs"))
