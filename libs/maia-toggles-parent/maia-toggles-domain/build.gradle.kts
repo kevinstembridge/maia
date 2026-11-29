@@ -14,7 +14,7 @@ dependencies {
     api(project(":libs:maia-domain"))
     api(project(":libs:maia-toggles-parent:maia-toggles-api"))
 
-    implementation(project(":libs:maia-hazelcast"))
+    implementation(project(":libs:maia-hazelcast-parent:maia-hazelcast"))
     implementation(project(":libs:maia-jdbc"))
 
     implementation("org.springframework:spring-context")

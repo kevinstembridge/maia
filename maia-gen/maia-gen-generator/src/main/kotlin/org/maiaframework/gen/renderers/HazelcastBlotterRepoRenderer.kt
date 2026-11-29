@@ -12,7 +12,7 @@ import java.security.MessageDigest
 /**
  * Renders the repo that owns the Hazelcast map of a Hazelcast-backed Searchable DTO (ADR-0008): one document per row,
  * keyed by the row id. The repo is wiring: it hands the database reads (`findAllAsSequence`, `findByIds`), the map name,
- * `maxRows` and the document-shape stamp to a `HazelcastClusterPopulator` (libs/maia-hazelcast), which owns the whole
+ * `maxRows` and the document-shape stamp to a `HazelcastClusterPopulator` (libs/maia-hazelcast-parent/maia-hazelcast), which owns the whole
  * cluster population protocol (locks, staging, replay, publication, failure and take-over rules) and is tested once, in
  * the library. The repo fills the map from the database (eagerly at start or lazily on the first fetch, per the
  * population mode), keeps it in step through the after-commit refresh hooks, and is the target of the rebuild service.
