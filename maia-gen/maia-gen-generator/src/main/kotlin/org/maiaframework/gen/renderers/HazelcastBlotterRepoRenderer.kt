@@ -164,7 +164,7 @@ class HazelcastBlotterRepoRenderer(
 
     /**
      * The after-commit auto-refresh hooks (ADR-0004): the listeners enlist ids with the collector, which calls
-     * [refreshByIds] once the owning transaction has committed. A map that is not populated is left alone, and while a
+     * refreshByIds once the owning transaction has committed. A map that is not populated is left alone, and while a
      * population is running anywhere in the cluster the ids are recorded for it to replay.
      */
     private fun `render functions refreshByIds and deleteById`() {
