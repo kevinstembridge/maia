@@ -116,7 +116,8 @@ class HazelcastBlotterRepoRenderer(
         addImportRaw("org.springframework.context.event.ContextRefreshedEvent")
         addImportRaw("org.springframework.context.event.EventListener")
 
-        append("""
+        append(
+            $$"""
             |
             |
             |    @EventListener(ContextRefreshedEvent::class)
@@ -125,13 +126,13 @@ class HazelcastBlotterRepoRenderer(
             |        val mode = populationMode()
             |
             |        require(mode == POPULATION_EAGER || mode == POPULATION_LAZY) {
-            |            "Invalid value '${'$'}mode' for ${'$'}POPULATION_PROPERTY; valid values are ${'$'}POPULATION_VALUES"
+            |            "Invalid value '$mode' for $POPULATION_PROPERTY; valid values are $POPULATION_VALUES"
             |        }
             |
             |        this.populator.onStart(eager = mode == POPULATION_EAGER)
             |
             |        if (mode == POPULATION_LAZY) {
-            |            logger.info("Hazelcast map $mapName will be populated by the first fetch")
+            |            logger.info("Hazelcast map $$mapName will be populated by the first fetch")
             |        }
             |
             |    }
