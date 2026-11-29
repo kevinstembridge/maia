@@ -24,7 +24,7 @@ dependencies {
 //    api("org.maiaframework:maia-staging-csv")
 //    api("org.maiaframework:maia-webapp-domain")
 
-    api(project(":libs:maia-hazelcast"))
+    api(project(":libs:maia-hazelcast-parent:maia-hazelcast"))
 
     implementation("org.maiaframework:maia-jdbc")
 
