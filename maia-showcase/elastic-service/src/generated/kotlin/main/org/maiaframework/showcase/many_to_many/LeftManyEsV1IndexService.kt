@@ -34,7 +34,7 @@ class LeftManyEsV1IndexService(
 ) : EsRefreshTarget {
 
 
-    private val logger = LoggerFactory.getLogger(LeftManyEsV1IndexService::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     private val indexResolvedName = indexNameFactory.indexNameFrom(LeftManyEsEsIndexMeta_v0001.indexBaseNameAndVersion)

@@ -1,6 +1,6 @@
 package org.maiaframework.showcase
 
-import org.maiaframework.gen.spec.definition.HazelcastPopulation
+import org.maiaframework.gen.spec.definition.HazelcastPopulationMode
 import org.maiaframework.gen.spec.AbstractSpec
 import org.maiaframework.gen.spec.definition.EffectiveRangeManagedBy
 import org.maiaframework.gen.spec.definition.ReferencedEntity
@@ -1242,7 +1242,7 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
         entityDef = bravoEntityDef,
         withGeneratedDto = WithGeneratedDto.TRUE,
     ) {
-        hazelcastEnabled(autoRefresh = true, population = HazelcastPopulation.LAZY)
+        hazelcastEnabled(autoRefresh = true, population = HazelcastPopulationMode.LAZY)
         field("dtoStringFromBravo", "someString")
     }
 
@@ -1257,7 +1257,7 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
         entityDef = bravoEntityDef,
         withGeneratedDto = WithGeneratedDto.TRUE,
     ) {
-        hazelcastEnabled(autoRefresh = true, population = HazelcastPopulation.EAGER)
+        hazelcastEnabled(autoRefresh = true, population = HazelcastPopulationMode.EAGER)
         field("dtoStringFromBravo", "someString")
     }
 
@@ -1274,7 +1274,7 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
         entityDef = bravoEntityDef,
         withGeneratedDto = WithGeneratedDto.TRUE,
     ) {
-        hazelcastEnabled(autoRefresh = true, maxRows = 20, population = HazelcastPopulation.LAZY)
+        hazelcastEnabled(autoRefresh = true, maxRows = 20, population = HazelcastPopulationMode.LAZY)
         field("dtoStringFromBravo", "someString")
     }
 

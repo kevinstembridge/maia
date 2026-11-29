@@ -3,7 +3,7 @@
 
 package org.maiaframework.showcase.history
 
-import org.maiaframework.common.logging.getLogger
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
 import java.util.UUID
 
@@ -12,7 +12,7 @@ import java.util.UUID
 class HistorySuperHistoryRepo(private val dao: HistorySuperHistoryDao) {
 
 
-    private val logger = getLogger<HistorySuperHistoryRepo>()
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     fun findByPrimaryKeyOrNull(primaryKey: HistorySuperHistoryEntityPk): HistorySuperHistoryEntity? {

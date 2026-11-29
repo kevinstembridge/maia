@@ -15,7 +15,7 @@ import java.util.UUID
 @RestController
 class CharlieCheckForeignKeyReferencesEndpoint(val service: CharlieForeignKeyReferencesService) {
 
-    private val logger = LoggerFactory.getLogger(CharlieCheckForeignKeyReferencesEndpoint::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     @GetMapping("/api/charlie/check_foreign_references/{id}", produces = [MediaType.APPLICATION_JSON_VALUE])

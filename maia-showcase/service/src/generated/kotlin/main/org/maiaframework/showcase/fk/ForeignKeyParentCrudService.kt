@@ -17,7 +17,7 @@ class ForeignKeyParentCrudService(
 ) {
 
 
-    private val logger = LoggerFactory.getLogger(ForeignKeyParentCrudService::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     @Transactional

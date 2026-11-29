@@ -20,7 +20,7 @@ class BravoCrudNotifier : ApplicationContextAware, InitializingBean {
     private lateinit var applicationContext: ApplicationContext
 
 
-    private val logger = LoggerFactory.getLogger(BravoCrudNotifier::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     private lateinit var bravoCrudListeners: Map<String, BravoCrudListener>

@@ -17,7 +17,7 @@ class EmailAddressVerificationCrudService(
 ) {
 
 
-    private val logger = LoggerFactory.getLogger(EmailAddressVerificationCrudService::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     @Transactional

@@ -20,7 +20,7 @@ class CompositePrimaryKeyCrudService(
 ) {
 
 
-    private val logger = LoggerFactory.getLogger(CompositePrimaryKeyCrudService::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     @Transactional

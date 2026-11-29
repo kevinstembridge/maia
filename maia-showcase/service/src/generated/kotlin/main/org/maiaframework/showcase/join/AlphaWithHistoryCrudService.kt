@@ -24,7 +24,7 @@ class AlphaWithHistoryCrudService(
 ) {
 
 
-    private val logger = LoggerFactory.getLogger(AlphaWithHistoryCrudService::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     @Transactional

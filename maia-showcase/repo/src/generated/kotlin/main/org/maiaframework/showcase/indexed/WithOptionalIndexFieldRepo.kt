@@ -3,8 +3,8 @@
 
 package org.maiaframework.showcase.indexed
 
-import org.maiaframework.common.logging.getLogger
 import org.maiaframework.showcase.types.SomeStringType
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
 import java.util.UUID
 
@@ -13,7 +13,7 @@ import java.util.UUID
 class WithOptionalIndexFieldRepo(private val dao: WithOptionalIndexFieldDao) {
 
 
-    private val logger = getLogger<WithOptionalIndexFieldRepo>()
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     fun findByPrimaryKeyOrNull(id: UUID): WithOptionalIndexFieldEntity? {

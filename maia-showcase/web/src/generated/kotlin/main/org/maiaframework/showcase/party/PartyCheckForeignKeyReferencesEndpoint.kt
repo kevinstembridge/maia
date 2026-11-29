@@ -15,7 +15,7 @@ import java.util.UUID
 @RestController
 class PartyCheckForeignKeyReferencesEndpoint(val service: PartyForeignKeyReferencesService) {
 
-    private val logger = LoggerFactory.getLogger(PartyCheckForeignKeyReferencesEndpoint::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     @GetMapping("/api/party/check_foreign_references/{id}", produces = [MediaType.APPLICATION_JSON_VALUE])

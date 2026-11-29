@@ -3,7 +3,7 @@
 
 package org.maiaframework.showcase.join
 
-import org.maiaframework.common.logging.getLogger
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
 import java.util.UUID
 
@@ -12,7 +12,7 @@ import java.util.UUID
 class AlphaWithHistoryRepo(private val dao: AlphaWithHistoryDao) {
 
 
-    private val logger = getLogger<AlphaWithHistoryRepo>()
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     fun findByPrimaryKeyOrNull(id: UUID): AlphaWithHistoryEntity? {

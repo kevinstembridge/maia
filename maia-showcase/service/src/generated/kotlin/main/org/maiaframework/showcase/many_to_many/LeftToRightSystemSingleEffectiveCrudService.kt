@@ -17,7 +17,7 @@ class LeftToRightSystemSingleEffectiveCrudService(
 ) {
 
 
-    private val logger = LoggerFactory.getLogger(LeftToRightSystemSingleEffectiveCrudService::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     @Transactional

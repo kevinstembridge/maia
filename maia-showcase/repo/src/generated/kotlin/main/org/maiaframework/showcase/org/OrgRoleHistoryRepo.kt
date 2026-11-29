@@ -4,7 +4,7 @@
 package org.maiaframework.showcase.org
 
 import la.org.OrgRoleKey
-import org.maiaframework.common.logging.getLogger
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
 import java.util.UUID
 
@@ -13,7 +13,7 @@ import java.util.UUID
 class OrgRoleHistoryRepo(private val dao: OrgRoleHistoryDao) {
 
 
-    private val logger = getLogger<OrgRoleHistoryRepo>()
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     fun findByPrimaryKeyOrNull(primaryKey: OrgRoleHistoryEntityPk): OrgRoleHistoryEntity? {

@@ -9,7 +9,6 @@ import org.springframework.boot.webmvc.autoconfigure.error.ErrorMvcAutoConfigura
 @SpringBootApplication(
     scanBasePackages = [
         "org.maiaframework.toggles",
-        "org.maiaframework.hazelcast",
     ],
     exclude = [
         ErrorMvcAutoConfiguration::class

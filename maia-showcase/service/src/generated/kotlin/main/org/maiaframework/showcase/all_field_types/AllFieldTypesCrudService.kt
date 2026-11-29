@@ -35,7 +35,7 @@ class AllFieldTypesCrudService(
 ) {
 
 
-    private val logger = LoggerFactory.getLogger(AllFieldTypesCrudService::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     @Transactional

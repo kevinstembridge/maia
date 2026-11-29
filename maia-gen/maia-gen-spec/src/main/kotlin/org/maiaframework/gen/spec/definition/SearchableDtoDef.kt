@@ -43,7 +43,7 @@ class SearchableDtoDef(
     val withProvidedFieldConverter: WithProvidedFieldConverter,
     val manyToManyJoinEntityDefs: List<JoinEntityDef>,
     val esVersions: List<EsVersionSpec> = emptyList(),
-    val hazelcastSpec: HazelcastSpec? = null
+    val hazelcastMapDef: HazelcastMapDef? = null
 ) {
 
 
@@ -55,11 +55,11 @@ class SearchableDtoDef(
      * (Elasticsearch or Hazelcast). The shared pieces, [refreshDependencies] and the Entity-ref conversion of foreign keys,
      * apply whenever this is true and know nothing about a particular sink.
      */
-    val isDocumentBacked: Boolean get() = esVersions.isNotEmpty() || hazelcastSpec != null
+    val isDocumentBacked: Boolean get() = esVersions.isNotEmpty() || hazelcastMapDef != null
 
 
     /** True when any sink of this DTO's document is declared with auto-refresh. */
-    val hasAutoRefresh: Boolean get() = esVersions.any { it.autoRefresh } || hazelcastSpec?.autoRefresh == true
+    val hasAutoRefresh: Boolean get() = esVersions.any { it.autoRefresh } || hazelcastMapDef?.autoRefresh == true
 
 
     private fun enrichFields(fieldDefsNotInherited: List<SearchableDtoFieldDef>): List<SearchableDtoFieldDef> {
@@ -202,7 +202,7 @@ class SearchableDtoDef(
 
 
     /** True when this DTO's document lives in a Hazelcast map; such a DTO has no EsDoc. */
-    val isHazelcastBacked: Boolean get() = hazelcastSpec != null
+    val isHazelcastBacked: Boolean get() = hazelcastMapDef != null
 
 
     /** The name of the Hazelcast map holding one [dtoDef] document per row, keyed by the row id. */

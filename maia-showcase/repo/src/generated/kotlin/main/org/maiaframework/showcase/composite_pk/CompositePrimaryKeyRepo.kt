@@ -5,7 +5,7 @@ package org.maiaframework.showcase.composite_pk
 
 import com.hazelcast.core.HazelcastInstance
 import com.hazelcast.map.IMap
-import org.maiaframework.common.logging.getLogger
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
 
 
@@ -16,7 +16,7 @@ class CompositePrimaryKeyRepo(
 ) {
 
 
-    private val logger = getLogger<CompositePrimaryKeyRepo>()
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     private val cache: IMap<CompositePrimaryKeyEntityPk, CompositePrimaryKeyEntity> = this.hazelcastInstance.getMap("composite_primary_key_entity")

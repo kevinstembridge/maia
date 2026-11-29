@@ -18,7 +18,7 @@ class AlphaAgGridCrudService(
 ) {
 
 
-    private val logger = LoggerFactory.getLogger(AlphaAgGridCrudService::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     @Transactional

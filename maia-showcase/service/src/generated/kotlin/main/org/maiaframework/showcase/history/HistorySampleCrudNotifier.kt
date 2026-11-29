@@ -20,7 +20,7 @@ class HistorySampleCrudNotifier : ApplicationContextAware, InitializingBean {
     private lateinit var applicationContext: ApplicationContext
 
 
-    private val logger = LoggerFactory.getLogger(HistorySampleCrudNotifier::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     private lateinit var historySampleCrudListeners: Map<String, HistorySampleCrudListener>

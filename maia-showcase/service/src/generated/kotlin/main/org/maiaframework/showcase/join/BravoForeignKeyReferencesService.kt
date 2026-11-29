@@ -13,7 +13,7 @@ import java.util.UUID
 class BravoForeignKeyReferencesService(private val charlieRepo: CharlieRepo) {
 
 
-    private val logger = LoggerFactory.getLogger(BravoForeignKeyReferencesService::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     fun checkForeignKeyReferences(id: UUID): ForeignKeyReferencesExistResponseDto {

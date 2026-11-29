@@ -17,7 +17,7 @@ class UnmodifiableCrudService(
 ) {
 
 
-    private val logger = LoggerFactory.getLogger(UnmodifiableCrudService::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     @Transactional

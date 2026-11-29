@@ -3,10 +3,10 @@
 
 package org.maiaframework.showcase.all_field_types
 
-import org.maiaframework.common.logging.getLogger
 import org.maiaframework.showcase.types.SomeIntType
 import org.maiaframework.showcase.types.SomeLongType
 import org.maiaframework.showcase.types.SomeStringType
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
 import java.util.UUID
 
@@ -15,7 +15,7 @@ import java.util.UUID
 class AllFieldTypesRepo(private val dao: AllFieldTypesDao) {
 
 
-    private val logger = getLogger<AllFieldTypesRepo>()
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     fun findByPrimaryKeyOrNull(id: UUID): AllFieldTypesEntity? {

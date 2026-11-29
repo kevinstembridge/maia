@@ -22,7 +22,7 @@ class SimpleCrudService(
 ) {
 
 
-    private val logger = LoggerFactory.getLogger(SimpleCrudService::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     @Transactional

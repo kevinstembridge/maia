@@ -20,7 +20,7 @@ class LeftToRightComplexCrudNotifier : ApplicationContextAware, InitializingBean
     private lateinit var applicationContext: ApplicationContext
 
 
-    private val logger = LoggerFactory.getLogger(LeftToRightComplexCrudNotifier::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     private lateinit var leftToRightComplexCrudListeners: Map<String, LeftToRightComplexCrudListener>

@@ -17,7 +17,7 @@ class ChildOneCrudService(
 ) {
 
 
-    private val logger = LoggerFactory.getLogger(ChildOneCrudService::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     @Transactional

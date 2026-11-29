@@ -3,7 +3,7 @@
 
 package org.maiaframework.showcase.hierarchy
 
-import org.maiaframework.common.logging.getLogger
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
 import java.util.UUID
 
@@ -12,7 +12,7 @@ import java.util.UUID
 class GrandparentRepo(private val dao: GrandparentDao) {
 
 
-    private val logger = getLogger<GrandparentRepo>()
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     fun findByPrimaryKeyOrNull(id: UUID): GrandparentEntity? {

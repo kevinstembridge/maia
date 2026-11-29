@@ -20,7 +20,7 @@ class AlphaCrudNotifier : ApplicationContextAware, InitializingBean {
     private lateinit var applicationContext: ApplicationContext
 
 
-    private val logger = LoggerFactory.getLogger(AlphaCrudNotifier::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     private lateinit var alphaCrudListeners: Map<String, AlphaCrudListener>

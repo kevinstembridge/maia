@@ -3,7 +3,7 @@
 
 package org.maiaframework.showcase.many_to_many
 
-import org.maiaframework.common.logging.getLogger
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
 import java.util.UUID
 
@@ -12,7 +12,7 @@ import java.util.UUID
 class LeftManyRepo(private val dao: LeftManyDao) {
 
 
-    private val logger = getLogger<LeftManyRepo>()
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     fun findByPrimaryKeyOrNull(id: UUID): LeftManyEntity? {

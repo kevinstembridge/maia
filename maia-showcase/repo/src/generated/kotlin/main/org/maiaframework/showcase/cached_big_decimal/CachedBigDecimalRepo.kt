@@ -5,7 +5,7 @@ package org.maiaframework.showcase.cached_big_decimal
 
 import com.hazelcast.core.HazelcastInstance
 import com.hazelcast.map.IMap
-import org.maiaframework.common.logging.getLogger
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
 import java.util.UUID
 
@@ -17,7 +17,7 @@ class CachedBigDecimalRepo(
 ) {
 
 
-    private val logger = getLogger<CachedBigDecimalRepo>()
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     private val cache: IMap<UUID, CachedBigDecimalEntity> = this.hazelcastInstance.getMap("cached_big_decimal_entity")

@@ -19,7 +19,7 @@ class LeftManyForeignKeyReferencesService(
 ) {
 
 
-    private val logger = LoggerFactory.getLogger(LeftManyForeignKeyReferencesService::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     fun checkForeignKeyReferences(id: UUID): ForeignKeyReferencesExistResponseDto {

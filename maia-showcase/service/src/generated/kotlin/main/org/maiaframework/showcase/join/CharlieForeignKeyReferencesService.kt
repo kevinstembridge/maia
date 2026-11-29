@@ -13,7 +13,7 @@ import java.util.UUID
 class CharlieForeignKeyReferencesService(private val deltaRepo: DeltaRepo) {
 
 
-    private val logger = LoggerFactory.getLogger(CharlieForeignKeyReferencesService::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     fun checkForeignKeyReferences(id: UUID): ForeignKeyReferencesExistResponseDto {

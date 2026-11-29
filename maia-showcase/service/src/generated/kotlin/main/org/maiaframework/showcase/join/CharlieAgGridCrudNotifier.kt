@@ -20,7 +20,7 @@ class CharlieAgGridCrudNotifier : ApplicationContextAware, InitializingBean {
     private lateinit var applicationContext: ApplicationContext
 
 
-    private val logger = LoggerFactory.getLogger(CharlieAgGridCrudNotifier::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     private lateinit var charlieAgGridCrudListeners: Map<String, CharlieAgGridCrudListener>

@@ -20,7 +20,7 @@ class OrganizationCrudNotifier : ApplicationContextAware, InitializingBean {
     private lateinit var applicationContext: ApplicationContext
 
 
-    private val logger = LoggerFactory.getLogger(OrganizationCrudNotifier::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     private lateinit var organizationCrudListeners: Map<String, OrganizationCrudListener>

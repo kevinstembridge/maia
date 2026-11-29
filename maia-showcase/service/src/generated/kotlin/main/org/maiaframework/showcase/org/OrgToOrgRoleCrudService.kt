@@ -17,7 +17,7 @@ class OrgToOrgRoleCrudService(
 ) {
 
 
-    private val logger = LoggerFactory.getLogger(OrgToOrgRoleCrudService::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     @Transactional

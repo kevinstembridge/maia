@@ -27,7 +27,7 @@ class RightManyCrudService(
 ) {
 
 
-    private val logger = LoggerFactory.getLogger(RightManyCrudService::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     @Transactional

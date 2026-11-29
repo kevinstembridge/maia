@@ -17,7 +17,7 @@ class AgGridFilterSampleCrudService(
 ) {
 
 
-    private val logger = LoggerFactory.getLogger(AgGridFilterSampleCrudService::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     @Transactional

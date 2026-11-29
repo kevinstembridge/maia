@@ -45,7 +45,7 @@ class HazelcastBlotterEndpointRenderer(
 
     private fun preAuthorizeLine(): String {
 
-        val authority = (blotterDef.blotterSourceDef as? BlotterHazelcastSourceDef)?.searchableDtoDef?.hazelcastSpec?.authority
+        val authority = (blotterDef.blotterSourceDef as? BlotterHazelcastSourceDef)?.searchableDtoDef?.hazelcastMapDef?.authority
             ?: return ""
 
         addImportFor(Fqcns.SPRING_SECURITY_PRE_AUTHORIZE)

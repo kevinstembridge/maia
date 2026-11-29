@@ -15,7 +15,7 @@ import java.util.UUID
 @RestController
 class AlphaAgGridCheckForeignKeyReferencesEndpoint(val service: AlphaAgGridForeignKeyReferencesService) {
 
-    private val logger = LoggerFactory.getLogger(AlphaAgGridCheckForeignKeyReferencesEndpoint::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     @GetMapping("/api/alpha-ag-grid/check_foreign_references/{id}", produces = [MediaType.APPLICATION_JSON_VALUE])

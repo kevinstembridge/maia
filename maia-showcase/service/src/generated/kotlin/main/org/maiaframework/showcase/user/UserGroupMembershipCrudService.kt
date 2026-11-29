@@ -22,7 +22,7 @@ class UserGroupMembershipCrudService(
 ) {
 
 
-    private val logger = LoggerFactory.getLogger(UserGroupMembershipCrudService::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     @Transactional

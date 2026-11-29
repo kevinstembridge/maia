@@ -8,8 +8,8 @@ import org.maiaframework.gen.spec.definition.AuthorityDef
 import org.maiaframework.gen.spec.definition.EntityDef
 import org.maiaframework.gen.spec.definition.EsVersionSpec
 import org.maiaframework.gen.spec.definition.FieldPath
-import org.maiaframework.gen.spec.definition.HazelcastPopulation
-import org.maiaframework.gen.spec.definition.HazelcastSpec
+import org.maiaframework.gen.spec.definition.HazelcastPopulationMode
+import org.maiaframework.gen.spec.definition.HazelcastMapDef
 import org.maiaframework.gen.spec.definition.JoinEntityDef
 import org.maiaframework.gen.spec.definition.JoinType
 import org.maiaframework.gen.spec.definition.ManyToManyEntityDef
@@ -72,7 +72,7 @@ class SearchableDtoDefBuilder(
     private val esVersions = mutableListOf<EsVersionSpec>()
 
 
-    private var hazelcastSpec: HazelcastSpec? = null
+    private var hazelcastMapDef: HazelcastMapDef? = null
 
 
     /**
@@ -88,14 +88,14 @@ class SearchableDtoDefBuilder(
      */
     fun hazelcastEnabled(
         autoRefresh: Boolean = true,
-        population: HazelcastPopulation? = null,
+        population: HazelcastPopulationMode? = null,
         authority: AuthorityDef? = null,
-        maxRows: Int = HazelcastSpec.DEFAULT_MAX_ROWS
+        maxRows: Int = HazelcastMapDef.DEFAULT_MAX_ROWS
     ) {
 
         require(maxRows > 0) { "hazelcastEnabled on $dtoBaseName requires maxRows to be positive; found $maxRows" }
 
-        require(this.hazelcastSpec == null) { "hazelcastEnabled already declared on $dtoBaseName" }
+        require(this.hazelcastMapDef == null) { "hazelcastEnabled already declared on $dtoBaseName" }
 
         require(this.esVersions.isEmpty()) {
             "$dtoBaseName declares both hazelcastEnabled and elasticsearchEnabled; a searchable DTO has exactly one backing"
@@ -107,7 +107,7 @@ class SearchableDtoDefBuilder(
             "hazelcastEnabled on $dtoBaseName requires the root entity ${this.rootEntityDef.entityBaseName} to have a single UUID primary key named 'id'; found ${this.rootEntityDef.primaryKeyFields.map { it.classFieldName }}"
         }
 
-        this.hazelcastSpec = HazelcastSpec(autoRefresh, population, authority, maxRows)
+        this.hazelcastMapDef = HazelcastMapDef(autoRefresh, population, authority, maxRows)
         this.generateFindById = GenerateFindById.TRUE
 
     }
@@ -120,7 +120,7 @@ class SearchableDtoDefBuilder(
      */
     fun elasticsearchEnabled(version: Int = 1, autoRefresh: Boolean = true) {
 
-        require(this.hazelcastSpec == null) {
+        require(this.hazelcastMapDef == null) {
             "$dtoBaseName declares both hazelcastEnabled and elasticsearchEnabled; a searchable DTO has exactly one backing"
         }
 
@@ -157,7 +157,7 @@ class SearchableDtoDefBuilder(
             this.withProvidedFieldConverter,
             this.manyToManyJoinEntityDefs.toList(),
             this.esVersions.toList(),
-            this.hazelcastSpec
+            this.hazelcastMapDef
         )
 
     }

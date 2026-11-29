@@ -3,7 +3,7 @@
 
 package org.maiaframework.showcase.party
 
-import org.maiaframework.common.logging.getLogger
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
 import java.util.UUID
 
@@ -12,7 +12,7 @@ import java.util.UUID
 class PartyRepo(private val dao: PartyDao) {
 
 
-    private val logger = getLogger<PartyRepo>()
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     fun findByPrimaryKeyOrNull(id: UUID): PartyEntity? {

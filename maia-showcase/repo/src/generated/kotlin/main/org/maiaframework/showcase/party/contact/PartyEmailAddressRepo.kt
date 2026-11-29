@@ -3,8 +3,8 @@
 
 package org.maiaframework.showcase.party.contact
 
-import org.maiaframework.common.logging.getLogger
 import org.maiaframework.domain.contact.EmailAddress
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
 import java.time.Instant
 import java.util.UUID
@@ -14,7 +14,7 @@ import java.util.UUID
 class PartyEmailAddressRepo(private val dao: PartyEmailAddressDao) {
 
 
-    private val logger = getLogger<PartyEmailAddressRepo>()
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     fun findByPrimaryKeyOrNull(id: UUID): PartyEmailAddressEntity? {

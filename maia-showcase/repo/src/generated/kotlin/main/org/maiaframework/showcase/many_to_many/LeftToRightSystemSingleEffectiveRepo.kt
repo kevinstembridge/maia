@@ -3,7 +3,7 @@
 
 package org.maiaframework.showcase.many_to_many
 
-import org.maiaframework.common.logging.getLogger
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
 import java.time.Instant
 import java.util.UUID
@@ -13,7 +13,7 @@ import java.util.UUID
 class LeftToRightSystemSingleEffectiveRepo(private val dao: LeftToRightSystemSingleEffectiveDao) {
 
 
-    private val logger = getLogger<LeftToRightSystemSingleEffectiveRepo>()
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     fun findByPrimaryKeyOrNull(id: UUID): LeftToRightSystemSingleEffectiveEntity? {

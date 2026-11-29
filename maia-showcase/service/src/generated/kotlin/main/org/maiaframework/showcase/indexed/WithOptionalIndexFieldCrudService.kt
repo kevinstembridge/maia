@@ -17,7 +17,7 @@ class WithOptionalIndexFieldCrudService(
 ) {
 
 
-    private val logger = LoggerFactory.getLogger(WithOptionalIndexFieldCrudService::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     @Transactional

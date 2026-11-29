@@ -13,7 +13,7 @@ import java.util.UUID
 class AlphaAgGridForeignKeyReferencesService(private val bravoAgGridRepo: BravoAgGridRepo) {
 
 
-    private val logger = LoggerFactory.getLogger(AlphaAgGridForeignKeyReferencesService::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     fun checkForeignKeyReferences(id: UUID): ForeignKeyReferencesExistResponseDto {

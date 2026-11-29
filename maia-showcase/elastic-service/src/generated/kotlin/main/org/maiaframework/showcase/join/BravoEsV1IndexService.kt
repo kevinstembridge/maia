@@ -34,7 +34,7 @@ class BravoEsV1IndexService(
 ) : EsRefreshTarget {
 
 
-    private val logger = LoggerFactory.getLogger(BravoEsV1IndexService::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     private val indexResolvedName = indexNameFactory.indexNameFrom(BravoEsEsIndexMeta_v0001.indexBaseNameAndVersion)

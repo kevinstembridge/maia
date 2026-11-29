@@ -50,7 +50,7 @@ class PartyForeignKeyReferencesService(
 ) {
 
 
-    private val logger = LoggerFactory.getLogger(PartyForeignKeyReferencesService::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     fun checkForeignKeyReferences(id: UUID): ForeignKeyReferencesExistResponseDto {

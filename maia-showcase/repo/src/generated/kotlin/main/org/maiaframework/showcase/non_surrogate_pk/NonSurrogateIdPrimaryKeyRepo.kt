@@ -3,8 +3,8 @@
 
 package org.maiaframework.showcase.non_surrogate_pk
 
-import org.maiaframework.common.logging.getLogger
 import org.maiaframework.showcase.types.SomeStringValueClass
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
 
 
@@ -12,7 +12,7 @@ import org.springframework.stereotype.Repository
 class NonSurrogateIdPrimaryKeyRepo(private val dao: NonSurrogateIdPrimaryKeyDao) {
 
 
-    private val logger = getLogger<NonSurrogateIdPrimaryKeyRepo>()
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     fun findByPrimaryKeyOrNull(id: SomeStringValueClass): NonSurrogateIdPrimaryKeyEntity? {

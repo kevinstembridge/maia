@@ -15,7 +15,7 @@ import java.util.UUID
 @RestController
 class AlphaWithHistoryCheckForeignKeyReferencesEndpoint(val service: AlphaWithHistoryForeignKeyReferencesService) {
 
-    private val logger = LoggerFactory.getLogger(AlphaWithHistoryCheckForeignKeyReferencesEndpoint::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     @GetMapping("/api/alpha-with-history/check_foreign_references/{id}", produces = [MediaType.APPLICATION_JSON_VALUE])

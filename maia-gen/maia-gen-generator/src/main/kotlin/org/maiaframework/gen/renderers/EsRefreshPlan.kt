@@ -114,7 +114,7 @@ internal object HazelcastRefreshListeners {
     fun renderersFor(searchableDtoDef: SearchableDtoDef): List<RefreshListenerRenderer> {
 
         // refreshDependencies validates on first read, so it must only be read when auto-refresh is on.
-        if (searchableDtoDef.hazelcastSpec?.autoRefresh != true) {
+        if (searchableDtoDef.hazelcastMapDef?.autoRefresh != true) {
             return emptyList()
         }
 

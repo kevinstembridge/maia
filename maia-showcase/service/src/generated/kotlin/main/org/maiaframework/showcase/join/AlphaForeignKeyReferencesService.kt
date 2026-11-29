@@ -16,7 +16,7 @@ class AlphaForeignKeyReferencesService(
 ) {
 
 
-    private val logger = LoggerFactory.getLogger(AlphaForeignKeyReferencesService::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     fun checkForeignKeyReferences(id: UUID): ForeignKeyReferencesExistResponseDto {

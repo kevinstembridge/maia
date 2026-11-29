@@ -34,7 +34,7 @@ class DeltaEsV1IndexService(
 ) : EsRefreshTarget {
 
 
-    private val logger = LoggerFactory.getLogger(DeltaEsV1IndexService::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     private val indexResolvedName = indexNameFactory.indexNameFrom(DeltaEsEsIndexMeta_v0001.indexBaseNameAndVersion)

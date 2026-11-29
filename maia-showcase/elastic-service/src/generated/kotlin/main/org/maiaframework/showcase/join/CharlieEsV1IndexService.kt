@@ -34,7 +34,7 @@ class CharlieEsV1IndexService(
 ) : EsRefreshTarget {
 
 
-    private val logger = LoggerFactory.getLogger(CharlieEsV1IndexService::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     private val indexResolvedName = indexNameFactory.indexNameFrom(CharlieEsEsIndexMeta_v0001.indexBaseNameAndVersion)

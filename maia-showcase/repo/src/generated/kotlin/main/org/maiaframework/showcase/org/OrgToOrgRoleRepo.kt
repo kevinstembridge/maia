@@ -3,7 +3,7 @@
 
 package org.maiaframework.showcase.org
 
-import org.maiaframework.common.logging.getLogger
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
 import java.time.Instant
 import java.util.UUID
@@ -13,7 +13,7 @@ import java.util.UUID
 class OrgToOrgRoleRepo(private val dao: OrgToOrgRoleDao) {
 
 
-    private val logger = getLogger<OrgToOrgRoleRepo>()
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     fun findByPrimaryKeyOrNull(id: UUID): OrgToOrgRoleEntity? {

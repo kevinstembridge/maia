@@ -22,7 +22,7 @@ class CharlieAgGridCrudService(
 ) {
 
 
-    private val logger = LoggerFactory.getLogger(CharlieAgGridCrudService::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     @Transactional

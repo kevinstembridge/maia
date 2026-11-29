@@ -22,7 +22,7 @@ class BravoWithHistoryCrudService(
 ) {
 
 
-    private val logger = LoggerFactory.getLogger(BravoWithHistoryCrudService::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     @Transactional

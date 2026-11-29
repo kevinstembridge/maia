@@ -17,7 +17,7 @@ class EffectiveTimestampCrudService(
 ) {
 
 
-    private val logger = LoggerFactory.getLogger(EffectiveTimestampCrudService::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     @Transactional

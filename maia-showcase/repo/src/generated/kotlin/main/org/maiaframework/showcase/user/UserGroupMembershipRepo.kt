@@ -3,7 +3,7 @@
 
 package org.maiaframework.showcase.user
 
-import org.maiaframework.common.logging.getLogger
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
 import java.time.Instant
 import java.util.UUID
@@ -13,7 +13,7 @@ import java.util.UUID
 class UserGroupMembershipRepo(private val dao: UserGroupMembershipDao) {
 
 
-    private val logger = getLogger<UserGroupMembershipRepo>()
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     fun findByPrimaryKeyOrNull(id: UUID): UserGroupMembershipEntity? {

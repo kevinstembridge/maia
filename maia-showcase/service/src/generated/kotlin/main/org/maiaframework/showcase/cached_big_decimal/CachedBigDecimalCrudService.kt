@@ -17,7 +17,7 @@ class CachedBigDecimalCrudService(
 ) {
 
 
-    private val logger = LoggerFactory.getLogger(CachedBigDecimalCrudService::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     @Transactional

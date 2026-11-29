@@ -4,9 +4,9 @@
 package org.maiaframework.showcase.join
 
 import com.hazelcast.core.HazelcastInstance
-import org.maiaframework.common.logging.getLogger
 import org.maiaframework.domain.refresh.RefreshTarget
 import org.maiaframework.hazelcast.population.HazelcastClusterPopulator
+import org.slf4j.LoggerFactory
 import org.springframework.context.event.ContextRefreshedEvent
 import org.springframework.context.event.EventListener
 import org.springframework.core.env.Environment
@@ -25,7 +25,7 @@ class BravoAlphaHzDtoHazelcastRepo(
 ) : RefreshTarget {
 
 
-    private val logger = getLogger<BravoAlphaHzDtoHazelcastRepo>()
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     private val readOnlyTransaction = TransactionTemplate(transactionManager).apply { isReadOnly = true }

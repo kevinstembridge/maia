@@ -15,7 +15,7 @@ import java.util.UUID
 @RestController
 class LeftManyCheckForeignKeyReferencesEndpoint(val service: LeftManyForeignKeyReferencesService) {
 
-    private val logger = LoggerFactory.getLogger(LeftManyCheckForeignKeyReferencesEndpoint::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     @GetMapping("/api/left-many/check_foreign_references/{id}", produces = [MediaType.APPLICATION_JSON_VALUE])

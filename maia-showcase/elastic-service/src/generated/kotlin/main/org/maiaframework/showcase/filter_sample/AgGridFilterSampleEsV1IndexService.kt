@@ -34,7 +34,7 @@ class AgGridFilterSampleEsV1IndexService(
 ) : EsRefreshTarget {
 
 
-    private val logger = LoggerFactory.getLogger(AgGridFilterSampleEsV1IndexService::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     private val indexResolvedName = indexNameFactory.indexNameFrom(AgGridFilterSampleEsEsIndexMeta_v0001.indexBaseNameAndVersion)

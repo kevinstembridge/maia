@@ -5,7 +5,7 @@ package org.maiaframework.showcase.simple
 
 import com.hazelcast.core.HazelcastInstance
 import com.hazelcast.map.IMap
-import org.maiaframework.common.logging.getLogger
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
 import java.util.UUID
 
@@ -17,7 +17,7 @@ class SimpleRepo(
 ) {
 
 
-    private val logger = getLogger<SimpleRepo>()
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     private val cache: IMap<UUID, SimpleEntity> = this.hazelcastInstance.getMap("simple_entity")

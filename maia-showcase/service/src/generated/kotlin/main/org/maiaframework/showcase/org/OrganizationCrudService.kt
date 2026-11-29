@@ -26,7 +26,7 @@ class OrganizationCrudService(
 ) {
 
 
-    private val logger = LoggerFactory.getLogger(OrganizationCrudService::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     @Transactional

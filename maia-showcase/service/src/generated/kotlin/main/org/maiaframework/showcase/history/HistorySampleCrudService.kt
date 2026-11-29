@@ -23,7 +23,7 @@ class HistorySampleCrudService(
 ) {
 
 
-    private val logger = LoggerFactory.getLogger(HistorySampleCrudService::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     @Transactional

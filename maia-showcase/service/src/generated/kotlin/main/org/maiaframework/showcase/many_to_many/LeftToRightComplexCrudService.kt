@@ -22,7 +22,7 @@ class LeftToRightComplexCrudService(
 ) {
 
 
-    private val logger = LoggerFactory.getLogger(LeftToRightComplexCrudService::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     @Transactional

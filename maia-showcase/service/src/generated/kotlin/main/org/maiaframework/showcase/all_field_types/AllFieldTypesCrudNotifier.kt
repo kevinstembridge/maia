@@ -20,7 +20,7 @@ class AllFieldTypesCrudNotifier : ApplicationContextAware, InitializingBean {
     private lateinit var applicationContext: ApplicationContext
 
 
-    private val logger = LoggerFactory.getLogger(AllFieldTypesCrudNotifier::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     private lateinit var allFieldTypesCrudListeners: Map<String, AllFieldTypesCrudListener>

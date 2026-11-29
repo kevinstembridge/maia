@@ -15,7 +15,7 @@ import java.util.UUID
 @RestController
 class AlphaCheckForeignKeyReferencesEndpoint(val service: AlphaForeignKeyReferencesService) {
 
-    private val logger = LoggerFactory.getLogger(AlphaCheckForeignKeyReferencesEndpoint::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     @GetMapping("/api/alpha/check_foreign_references/{id}", produces = [MediaType.APPLICATION_JSON_VALUE])

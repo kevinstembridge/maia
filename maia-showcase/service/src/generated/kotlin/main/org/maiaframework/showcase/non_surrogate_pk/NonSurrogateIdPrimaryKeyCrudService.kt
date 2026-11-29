@@ -17,7 +17,7 @@ class NonSurrogateIdPrimaryKeyCrudService(
 ) {
 
 
-    private val logger = LoggerFactory.getLogger(NonSurrogateIdPrimaryKeyCrudService::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     @Transactional

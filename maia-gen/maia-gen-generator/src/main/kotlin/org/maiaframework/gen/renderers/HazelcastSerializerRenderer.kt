@@ -149,7 +149,7 @@ class HazelcastSerializerRenderer(
             is LongTypeFieldType -> TODO()
             is MapFieldType -> `render read for Map`(field, fieldType.keyFieldType, fieldType.valueFieldType)
             is ObjectIdFieldType -> `render read for ObjectId`(field)
-            is PeriodFieldType -> TODO()
+            is PeriodFieldType -> `render read for Period`(field)
             is RequestDtoFieldType -> TODO()
             is SetFieldType -> `render read for Set`(field, fieldType)
             is SimpleResponseDtoFieldType -> TODO()
@@ -648,6 +648,23 @@ class HazelcastSerializerRenderer(
     }
 
 
+    private fun `render read for Period`(field: ClassFieldDef) {
+
+        addImportFor(java.time.Period::class.java)
+
+        val name = field.classFieldName
+
+        if (field.nullable) {
+            addImportFor(Fqcns.MAIA_COMPACT_READER_EXTENSION_READ_NULLABLE_STRING)
+            appendLine("        val $name = reader.readNullableString(\"$name\")?.let { Period.parse(it) }")
+        } else {
+            addImportFor(Fqcns.MAIA_COMPACT_READER_EXTENSION_READ_STRING_NON_NULL)
+            appendLine("        val $name = Period.parse(reader.readStringNonNull(\"$name\"))")
+        }
+
+    }
+
+
     private fun getCompactReaderFunctionFor(fieldType: FieldType, nullable: Boolean): String {
 
         val prefix = if (nullable) "readNullable" else "read"
@@ -753,7 +770,7 @@ class HazelcastSerializerRenderer(
             is LongTypeFieldType -> TODO()
             is MapFieldType -> `render write for Map`(field, fieldType)
             is ObjectIdFieldType -> appendLine("            writeString(\"${field.classFieldName}\", dto.${field.classFieldName}.toHexString())")
-            is PeriodFieldType -> TODO()
+            is PeriodFieldType -> `render write for`(field, ".toString()")
             is RequestDtoFieldType -> TODO()
             is SetFieldType -> `render write for Set`(field, fieldType)
             is SimpleResponseDtoFieldType -> TODO("YAGNI?")

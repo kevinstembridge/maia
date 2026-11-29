@@ -20,7 +20,7 @@ class UserGroupMembershipCrudNotifier : ApplicationContextAware, InitializingBea
     private lateinit var applicationContext: ApplicationContext
 
 
-    private val logger = LoggerFactory.getLogger(UserGroupMembershipCrudNotifier::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     private lateinit var userGroupMembershipCrudListeners: Map<String, UserGroupMembershipCrudListener>

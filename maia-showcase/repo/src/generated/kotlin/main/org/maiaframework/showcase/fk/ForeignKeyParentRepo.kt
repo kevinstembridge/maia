@@ -3,7 +3,7 @@
 
 package org.maiaframework.showcase.fk
 
-import org.maiaframework.common.logging.getLogger
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
 import java.util.UUID
 
@@ -12,7 +12,7 @@ import java.util.UUID
 class ForeignKeyParentRepo(private val dao: ForeignKeyParentDao) {
 
 
-    private val logger = getLogger<ForeignKeyParentRepo>()
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     fun findByPrimaryKeyOrNull(id: UUID): ForeignKeyParentEntity? {

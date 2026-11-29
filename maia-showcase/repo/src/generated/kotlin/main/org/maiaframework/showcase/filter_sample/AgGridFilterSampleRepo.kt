@@ -3,7 +3,7 @@
 
 package org.maiaframework.showcase.filter_sample
 
-import org.maiaframework.common.logging.getLogger
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
 import java.util.UUID
 
@@ -12,7 +12,7 @@ import java.util.UUID
 class AgGridFilterSampleRepo(private val dao: AgGridFilterSampleDao) {
 
 
-    private val logger = getLogger<AgGridFilterSampleRepo>()
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     fun findByPrimaryKeyOrNull(id: UUID): AgGridFilterSampleEntity? {

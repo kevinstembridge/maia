@@ -26,7 +26,7 @@ class AlphaWithHistoryTypeaheadV1IndexService(
 ) {
 
 
-    private val logger = LoggerFactory.getLogger(AlphaWithHistoryTypeaheadV1IndexService::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     private val indexResolvedName = indexNameFactory.indexNameFrom(AlphaWithHistoryTypeaheadEsIndexMeta_v0001.indexBaseNameAndVersion)

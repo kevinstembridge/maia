@@ -1,7 +1,7 @@
 package org.maiaframework.gen.renderers
 
 import org.maiaframework.gen.spec.definition.Fqcns
-import org.maiaframework.gen.spec.definition.HazelcastSpec
+import org.maiaframework.gen.spec.definition.HazelcastMapDef
 import org.maiaframework.gen.spec.definition.SearchableDtoDef
 import org.maiaframework.gen.spec.definition.lang.ClassFieldDef
 import org.maiaframework.gen.spec.definition.lang.ClassFieldDef.Companion.aClassField
@@ -194,7 +194,7 @@ class HazelcastBlotterRepoRenderer(
      */
     private fun `render function populationMode`() {
 
-        val override = searchableDtoDef.hazelcastSpec?.population
+        val override = searchableDtoDef.hazelcastMapDef?.populationMode
 
         val body = if (override != null) {
             "\"${override.propertyValue}\""
@@ -217,7 +217,7 @@ class HazelcastBlotterRepoRenderer(
 
     override fun renderCompanionObject() {
 
-        val maxRows = searchableDtoDef.hazelcastSpec?.maxRows ?: HazelcastSpec.DEFAULT_MAX_ROWS
+        val maxRows = searchableDtoDef.hazelcastMapDef?.maxRows ?: HazelcastMapDef.DEFAULT_MAX_ROWS
 
         append("""
             |

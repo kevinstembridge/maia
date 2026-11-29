@@ -3,8 +3,8 @@
 
 package org.maiaframework.showcase.contact
 
-import org.maiaframework.common.logging.getLogger
 import org.maiaframework.domain.contact.EmailAddress
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
 import java.util.UUID
 
@@ -13,7 +13,7 @@ import java.util.UUID
 class EmailAddressRepo(private val dao: EmailAddressDao) {
 
 
-    private val logger = getLogger<EmailAddressRepo>()
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     fun findByPrimaryKeyOrNull(emailAddress: EmailAddress): EmailAddressEntity? {

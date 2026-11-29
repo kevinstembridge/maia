@@ -69,7 +69,7 @@ class HazelcastEnabledBlotterTest {
         }
 
         val lazy = searchableDto(baseName = "ThingLazy", entityDef = thing) {
-            hazelcastEnabled(population = HazelcastPopulation.LAZY)
+            hazelcastEnabled(population = HazelcastPopulationMode.LAZY)
             field("name")
         }
 
@@ -184,10 +184,10 @@ class HazelcastEnabledBlotterTest {
 
         assertThat(spec.enabled.isDocumentBacked).isTrue()
         assertThat(spec.enabled.hasAutoRefresh).isTrue()
-        assertThat(spec.enabled.hazelcastSpec).isNotNull()
+        assertThat(spec.enabled.hazelcastMapDef).isNotNull()
         assertThat(spec.enabled.esVersions).isEmpty()
         assertThat(spec.plain.isDocumentBacked).isFalse()
-        assertThat(spec.plain.hazelcastSpec).isNull()
+        assertThat(spec.plain.hazelcastMapDef).isNull()
 
     }
 
@@ -197,8 +197,8 @@ class HazelcastEnabledBlotterTest {
 
         val spec = PopulationSpec()
 
-        assertThat(spec.unset.hazelcastSpec!!.population).isNull()
-        assertThat(spec.lazy.hazelcastSpec!!.population).isEqualTo(HazelcastPopulation.LAZY)
+        assertThat(spec.unset.hazelcastMapDef!!.populationMode).isNull()
+        assertThat(spec.lazy.hazelcastMapDef!!.populationMode).isEqualTo(HazelcastPopulationMode.LAZY)
 
     }
 
@@ -208,8 +208,8 @@ class HazelcastEnabledBlotterTest {
 
         val spec = MaxRowsSpec()
 
-        assertThat(spec.unset.hazelcastSpec!!.maxRows).isEqualTo(10_000)
-        assertThat(spec.capped.hazelcastSpec!!.maxRows).isEqualTo(250)
+        assertThat(spec.unset.hazelcastMapDef!!.maxRows).isEqualTo(10_000)
+        assertThat(spec.capped.hazelcastMapDef!!.maxRows).isEqualTo(250)
 
     }
 
@@ -239,7 +239,7 @@ class HazelcastEnabledBlotterTest {
     @Test
     fun `autoRefresh defaults to true`() {
 
-        assertThat(DefaultAutoRefreshSpec().enabled.hazelcastSpec!!.autoRefresh).isTrue()
+        assertThat(DefaultAutoRefreshSpec().enabled.hazelcastMapDef!!.autoRefresh).isTrue()
 
     }
 

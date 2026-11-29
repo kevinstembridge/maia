@@ -15,7 +15,7 @@ import java.util.UUID
 @RestController
 class BravoAgGridCheckForeignKeyReferencesEndpoint(val service: BravoAgGridForeignKeyReferencesService) {
 
-    private val logger = LoggerFactory.getLogger(BravoAgGridCheckForeignKeyReferencesEndpoint::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     @GetMapping("/api/bravo-ag-grid/check_foreign_references/{id}", produces = [MediaType.APPLICATION_JSON_VALUE])

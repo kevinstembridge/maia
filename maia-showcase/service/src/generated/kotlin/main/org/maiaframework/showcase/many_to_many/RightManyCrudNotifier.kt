@@ -20,7 +20,7 @@ class RightManyCrudNotifier : ApplicationContextAware, InitializingBean {
     private lateinit var applicationContext: ApplicationContext
 
 
-    private val logger = LoggerFactory.getLogger(RightManyCrudNotifier::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     private lateinit var rightManyCrudListeners: Map<String, RightManyCrudListener>

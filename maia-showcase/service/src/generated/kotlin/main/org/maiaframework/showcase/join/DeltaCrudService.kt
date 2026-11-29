@@ -20,7 +20,7 @@ class DeltaCrudService(
 ) {
 
 
-    private val logger = LoggerFactory.getLogger(DeltaCrudService::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     @Transactional

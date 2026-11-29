@@ -17,7 +17,7 @@ class HistorySubOneCrudService(
 ) {
 
 
-    private val logger = LoggerFactory.getLogger(HistorySubOneCrudService::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     @Transactional

@@ -26,7 +26,7 @@ class LeftManyTypeaheadV1IndexService(
 ) {
 
 
-    private val logger = LoggerFactory.getLogger(LeftManyTypeaheadV1IndexService::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     private val indexResolvedName = indexNameFactory.indexNameFrom(LeftManyTypeaheadEsIndexMeta_v0001.indexBaseNameAndVersion)
