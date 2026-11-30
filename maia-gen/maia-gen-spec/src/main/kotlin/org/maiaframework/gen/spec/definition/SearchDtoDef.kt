@@ -68,6 +68,12 @@ class SearchDtoDef(
         .build()
 
 
+    /** Projects a Hazelcast-backed Searchable DTO to this Blotter row DTO (ADR-0008). */
+    val hazelcastRowMapperClassDef = aClassDef(fqcn.withSuffix("HazelcastRowMapper"))
+        .withClassAnnotation(AnnotationDefs.SPRING_COMPONENT)
+        .build()
+
+
     val dtoRepoClassDef = aClassDef(fqcn.withSuffix("Repo"))
         .withClassAnnotation(AnnotationDefs.SPRING_REPOSITORY)
         .build()
