@@ -21,6 +21,7 @@ class DeltaHzDtoHazelcastRepo(
     private val dtoRepo: DeltaHzDtoRepo,
     private val environment: Environment,
     private val hazelcastInstance: HazelcastInstance,
+    private val rowMapper: DeltaHzBlotterRowDtoHazelcastRowMapper,
     private val transactionManager: PlatformTransactionManager
 ) : RefreshTarget {
 
@@ -31,21 +32,21 @@ class DeltaHzDtoHazelcastRepo(
     private val readOnlyTransaction = TransactionTemplate(transactionManager).apply { isReadOnly = true }
 
 
-    private val populator = HazelcastClusterPopulator<UUID, DeltaHzDto>(
+    private val populator = HazelcastClusterPopulator<UUID, DeltaHzBlotterRowDto>(
         hazelcastInstance = hazelcastInstance,
         mapName = "delta_hz_blotter",
         dtoName = "DeltaHzDto",
         shapeStamp = SHAPE_STAMP,
         maxRows = MAX_ROWS,
         idOf = { it.id },
-        findAllAsSequence = { dtoRepo.findAllAsSequence() },
-        findByIds = { ids -> dtoRepo.findByIds(ids) },
+        findAllAsSequence = { dtoRepo.findAllAsSequence().map { rowMapper.mapDto(it) } },
+        findByIds = { ids -> dtoRepo.findByIds(ids).map { rowMapper.mapDto(it) } },
         inReadTransaction = { block -> readOnlyTransaction.executeWithoutResult { block() } },
         settings = HazelcastClusterPopulator.settingsFrom(environment.getProperty(HazelcastClusterPopulator.LOCK_LEASE_PROPERTY))
     )
 
 
-    fun findAll(): List<DeltaHzDto> {
+    fun findAll(): List<DeltaHzBlotterRowDto> {
 
         return this.populator.findAll()
 
@@ -104,7 +105,7 @@ class DeltaHzDtoHazelcastRepo(
 
         const val MAX_ROWS = 10000
 
-        /** Identifies the document shape of DeltaHzDto: a hash of its field names and types. */
+        /** Identifies the document shape of DeltaHzBlotterRowDto: a hash of its field names and types. */
         const val SHAPE_STAMP = "1441127ee6a96c90"
 
         const val POPULATION_PROPERTY = "maia.hazelcast-blotter.population"

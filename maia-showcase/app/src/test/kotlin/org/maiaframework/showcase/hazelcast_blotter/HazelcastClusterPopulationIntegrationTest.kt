@@ -25,10 +25,13 @@ import org.maiaframework.showcase.join.BravoDao
 import org.maiaframework.showcase.join.BravoEntity
 import org.maiaframework.showcase.join.BravoEntityMeta
 import org.maiaframework.showcase.join.BravoEntityTestBuilder
+import org.maiaframework.showcase.join.BravoHzCappedBlotterRowDtoHazelcastRowMapper
 import org.maiaframework.showcase.join.BravoHzCappedDtoHazelcastRepo
 import org.maiaframework.showcase.join.BravoHzCappedDtoRepo
+import org.maiaframework.showcase.join.BravoHzBlotterRowDtoHazelcastRowMapper
 import org.maiaframework.showcase.join.BravoHzDtoHazelcastRepo
 import org.maiaframework.showcase.join.BravoHzDtoRepo
+import org.maiaframework.showcase.join.BravoHzLazyBlotterRowDtoHazelcastRowMapper
 import org.maiaframework.showcase.join.BravoHzLazyDtoHazelcastRepo
 import org.maiaframework.showcase.join.BravoHzLazyDtoRepo
 import org.maiaframework.showcase.join.BravoUpdate_someStringRequestDto
@@ -79,6 +82,15 @@ class HazelcastClusterPopulationIntegrationTest : AbstractBlackBoxTest() {
 
     @Autowired
     private lateinit var springCappedRepo: BravoHzCappedDtoHazelcastRepo
+
+    @Autowired
+    private lateinit var rowMapper: BravoHzBlotterRowDtoHazelcastRowMapper
+
+    @Autowired
+    private lateinit var lazyRowMapper: BravoHzLazyBlotterRowDtoHazelcastRowMapper
+
+    @Autowired
+    private lateinit var cappedRowMapper: BravoHzCappedBlotterRowDtoHazelcastRowMapper
 
     @Autowired
     private lateinit var environment: Environment
@@ -265,12 +277,14 @@ class HazelcastClusterPopulationIntegrationTest : AbstractBlackBoxTest() {
         val lazySpy2 = delegatingTo(lazyDtoRepo)
         val lazy1 = BravoHzLazyDtoHazelcastRepo(
             dtoRepo = lazySpy1,
+            rowMapper = lazyRowMapper,
             environment = environment,
             hazelcastInstance = node1,
             transactionManager = transactionManager
         )
         val lazy2 = BravoHzLazyDtoHazelcastRepo(
             dtoRepo = lazySpy2,
+            rowMapper = lazyRowMapper,
             environment = environment,
             hazelcastInstance = startSecondMember(),
             transactionManager = transactionManager
@@ -485,6 +499,7 @@ class HazelcastClusterPopulationIntegrationTest : AbstractBlackBoxTest() {
         createBravos(21)
         val capped2 = BravoHzCappedDtoHazelcastRepo(
             dtoRepo = cappedDtoRepo,
+            rowMapper = cappedRowMapper,
             environment = environment,
             hazelcastInstance = startSecondMember(),
             transactionManager = transactionManager
@@ -513,6 +528,7 @@ class HazelcastClusterPopulationIntegrationTest : AbstractBlackBoxTest() {
 
         return BravoHzDtoHazelcastRepo(
             dtoRepo = spy,
+            rowMapper = rowMapper,
             environment = env,
             hazelcastInstance = member,
             transactionManager = transactionManager

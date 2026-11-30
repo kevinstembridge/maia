@@ -12,16 +12,7 @@ class BravoAlphaHzBlotterRowDtoSearchService(private val hazelcastRepo: BravoAlp
 
     fun fetchAll(): List<BravoAlphaHzBlotterRowDto> {
 
-        return this.hazelcastRepo.findAll().map { dto ->
-            BravoAlphaHzBlotterRowDto(
-                alpha = dto.alpha,
-                createdTimestamp = dto.createdTimestamp,
-                dtoIntFromBravo = dto.dtoIntFromBravo,
-                dtoStringFromAlpha = dto.dtoStringFromAlpha,
-                dtoStringFromBravo = dto.dtoStringFromBravo,
-                id = dto.id,
-            )
-        }
+        return this.hazelcastRepo.findAll()
 
     }
 

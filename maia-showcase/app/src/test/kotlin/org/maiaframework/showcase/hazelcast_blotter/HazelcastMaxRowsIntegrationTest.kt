@@ -13,7 +13,7 @@ import org.maiaframework.showcase.join.AlphaCrudService
 import org.maiaframework.showcase.join.AlphaEntityMeta
 import org.maiaframework.showcase.join.BravoCreateRequestDto
 import org.maiaframework.showcase.join.BravoCrudService
-import org.maiaframework.showcase.join.BravoHzCappedDto
+import org.maiaframework.showcase.join.BravoHzCappedBlotterRowDto
 import org.maiaframework.showcase.join.BravoHzCappedDtoHazelcastRebuildService
 import org.maiaframework.showcase.join.BravoHzCappedDtoHazelcastRepo
 import org.springframework.beans.factory.annotation.Autowired
@@ -188,7 +188,7 @@ class HazelcastMaxRowsIntegrationTest : AbstractBlackBoxTest() {
 
     private fun mapSize(): Int {
 
-        return hazelcastInstance.getMap<UUID, BravoHzCappedDto>("bravo_hz_capped_blotter").size
+        return hazelcastInstance.getMap<UUID, BravoHzCappedBlotterRowDto>("bravo_hz_capped_blotter").size
 
     }
 

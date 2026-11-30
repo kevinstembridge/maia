@@ -1234,7 +1234,7 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
 
     /**
      * Hazelcast-backed with a per-DTO population override of lazy: its map is filled by the first fetch whatever the
-     * global `maia.hazelcast-blotter.population` property says. Has no Blotter; it exists to exercise population modes.
+     * global `maia.hazelcast-blotter.population` property says. Its Blotter has no page; it exists to exercise population modes.
      */
     val bravoHzLazySearchableDtoDef = searchableDto(
         "org.maiaframework.showcase.join",
@@ -1247,9 +1247,15 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
     }
 
 
+    val bravoHzLazyBlotterDef = blotter(bravoHzLazySearchableDtoDef) {
+        columnFromDto("id")
+        columnFromDto("dtoStringFromBravo")
+    }
+
+
     /**
      * Hazelcast-backed with a per-DTO population override of eager: its map is filled at start whatever the global
-     * `maia.hazelcast-blotter.population` property says. Has no Blotter; it exists to exercise population modes.
+     * `maia.hazelcast-blotter.population` property says. Its Blotter has no page; it exists to exercise population modes.
      */
     val bravoHzEagerSearchableDtoDef = searchableDto(
         "org.maiaframework.showcase.join",
@@ -1259,6 +1265,12 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
     ) {
         hazelcastEnabled(autoRefresh = true, population = HazelcastPopulationMode.EAGER)
         field("dtoStringFromBravo", "someString")
+    }
+
+
+    val bravoHzEagerBlotterDef = blotter(bravoHzEagerSearchableDtoDef) {
+        columnFromDto("id")
+        columnFromDto("dtoStringFromBravo")
     }
 
 

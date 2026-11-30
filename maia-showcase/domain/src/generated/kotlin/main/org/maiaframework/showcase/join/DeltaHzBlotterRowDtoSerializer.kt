@@ -13,24 +13,24 @@ import java.util.UUID
 
 
 @Component
-class DeltaHzDtoSerializer : CompactSerializer<DeltaHzDto> {
+class DeltaHzBlotterRowDtoSerializer : CompactSerializer<DeltaHzBlotterRowDto> {
 
 
     override fun getTypeName(): String {
 
-        return "DeltaHz"
+        return "DeltaHzBlotterRowDto"
 
     }
 
 
-    override fun getCompactClass(): Class<DeltaHzDto> {
+    override fun getCompactClass(): Class<DeltaHzBlotterRowDto> {
 
-        return DeltaHzDto::class.java
+        return DeltaHzBlotterRowDto::class.java
 
     }
 
 
-    override fun read(reader: CompactReader): DeltaHzDto {
+    override fun read(reader: CompactReader): DeltaHzBlotterRowDto {
 
         val alpha_displayName = reader.readNullableString("alpha_displayName")
         val alpha_id = reader.readNullableString("alpha_id")?.let { UUID.fromString(it) }
@@ -39,7 +39,7 @@ class DeltaHzDtoSerializer : CompactSerializer<DeltaHzDto> {
         val id = UUID.fromString(reader.readStringNonNull("id"))
         val someString = reader.readStringNonNull("someString")
 
-        return DeltaHzDto(
+        return DeltaHzBlotterRowDto(
             alpha,
             charlie,
             id,
@@ -49,7 +49,7 @@ class DeltaHzDtoSerializer : CompactSerializer<DeltaHzDto> {
     }
 
 
-    override fun write(writer: CompactWriter, dto: DeltaHzDto) {
+    override fun write(writer: CompactWriter, dto: DeltaHzBlotterRowDto) {
 
         writer.apply {
 

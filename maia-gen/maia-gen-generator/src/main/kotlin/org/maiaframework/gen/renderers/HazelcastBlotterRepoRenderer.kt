@@ -1,6 +1,7 @@
 package org.maiaframework.gen.renderers
 
 import org.maiaframework.gen.spec.definition.Fqcns
+import org.maiaframework.gen.spec.definition.SearchDtoDef
 import org.maiaframework.gen.spec.definition.HazelcastMapDef
 import org.maiaframework.gen.spec.definition.SearchableDtoDef
 import org.maiaframework.gen.spec.definition.lang.ClassFieldDef
@@ -10,8 +11,10 @@ import java.security.MessageDigest
 
 
 /**
- * Renders the repo that owns the Hazelcast map of a Hazelcast-backed Searchable DTO (ADR-0008): one document per row,
- * keyed by the row id. The repo is wiring: it hands the database reads (`findAllAsSequence`, `findByIds`), the map name,
+ * Renders the repo that owns the Hazelcast map of a Hazelcast-backed Searchable DTO (ADR-0008): one Blotter row DTO per
+ * row, keyed by the row id. The rich Searchable DTO is read from the database as before and projected to the row DTO by
+ * the generated row mapper at write time, so the map holds exactly what the Blotter displays.
+ * The repo is wiring: it hands the database reads (`findAllAsSequence`, `findByIds`), the map name,
  * `maxRows` and the document-shape stamp to a `HazelcastClusterPopulator` (libs/maia-hazelcast-parent/maia-hazelcast), which owns the whole
  * cluster population protocol (locks, staging, replay, publication, failure and take-over rules) and is tested once, in
  * the library. The repo fills the map from the database (eagerly at start or lazily on the first fetch, per the
@@ -21,7 +24,8 @@ import java.security.MessageDigest
  * an already populated map alone at start only if the stamp stored with it equals its own.
  */
 class HazelcastBlotterRepoRenderer(
-    private val searchableDtoDef: SearchableDtoDef
+    private val searchableDtoDef: SearchableDtoDef,
+    private val rowDtoDef: SearchDtoDef
 ) : AbstractKotlinRenderer(
     searchableDtoDef.hazelcastRepoClassDef
 ) {
@@ -33,6 +37,7 @@ class HazelcastBlotterRepoRenderer(
     init {
 
         addConstructorArg(aClassField("dtoRepo", searchableDtoDef.dtoRepoClassDef.fqcn).privat().build())
+        addConstructorArg(aClassField("rowMapper", rowDtoDef.hazelcastRowMapperClassDef.fqcn).privat().build())
         addConstructorArg(aClassField("hazelcastInstance", Fqcns.HAZELCAST_INSTANCE).privat().build())
         addConstructorArg(aClassField("environment", Fqcns.SPRING_ENVIRONMENT).privat().build())
         addConstructorArg(aClassField("transactionManager", Fqcns.SPRING_PLATFORM_TRANSACTION_MANAGER).privat().build())
@@ -56,15 +61,15 @@ class HazelcastBlotterRepoRenderer(
             |    private val readOnlyTransaction = TransactionTemplate(transactionManager).apply { isReadOnly = true }
             |
             |
-            |    private val populator = HazelcastClusterPopulator<UUID, ${searchableDtoDef.uqcn}>(
+            |    private val populator = HazelcastClusterPopulator<UUID, ${rowDtoDef.uqcn}>(
             |        hazelcastInstance = hazelcastInstance,
             |        mapName = "$mapName",
             |        dtoName = "${searchableDtoDef.uqcn}",
             |        shapeStamp = SHAPE_STAMP,
             |        maxRows = MAX_ROWS,
             |        idOf = { it.id },
-            |        findAllAsSequence = { dtoRepo.findAllAsSequence() },
-            |        findByIds = { ids -> dtoRepo.findByIds(ids) },
+            |        findAllAsSequence = { dtoRepo.findAllAsSequence().map { rowMapper.mapDto(it) } },
+            |        findByIds = { ids -> dtoRepo.findByIds(ids).map { rowMapper.mapDto(it) } },
             |        inReadTransaction = { block -> readOnlyTransaction.executeWithoutResult { block() } },
             |        settings = HazelcastClusterPopulator.settingsFrom(environment.getProperty(HazelcastClusterPopulator.LOCK_LEASE_PROPERTY))
             |    )
@@ -93,7 +98,7 @@ class HazelcastBlotterRepoRenderer(
         append("""
             |
             |
-            |    fun findAll(): List<${searchableDtoDef.uqcn}> {
+            |    fun findAll(): List<${rowDtoDef.uqcn}> {
             |
             |        return this.populator.findAll()
             |
@@ -226,7 +231,7 @@ class HazelcastBlotterRepoRenderer(
             |
             |        const val MAX_ROWS = $maxRows
             |
-            |        /** Identifies the document shape of ${searchableDtoDef.uqcn}: a hash of its field names and types. */
+            |        /** Identifies the document shape of ${rowDtoDef.uqcn}: a hash of its field names and types. */
             |        const val SHAPE_STAMP = "${shapeStamp()}"
             |
             |        const val POPULATION_PROPERTY = "maia.hazelcast-blotter.population"
@@ -246,7 +251,7 @@ class HazelcastBlotterRepoRenderer(
     /** A hash of the names, types and nullability of the fields of the stored DTO, including those of embedded entity refs. */
     private fun shapeStamp(): String {
 
-        val description = describe(searchableDtoDef.dtoDef.allFieldsSorted)
+        val description = describe(rowDtoDef.dtoDef.allFieldsSorted)
 
         val digest = MessageDigest.getInstance("SHA-256").digest(description.toByteArray())
 

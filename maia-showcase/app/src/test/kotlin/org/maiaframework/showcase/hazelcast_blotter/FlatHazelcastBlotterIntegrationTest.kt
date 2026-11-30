@@ -13,7 +13,7 @@ import org.maiaframework.showcase.join.AlphaEntityMeta
 import org.maiaframework.showcase.join.BravoCreateRequestDto
 import org.maiaframework.showcase.join.BravoCrudService
 import org.maiaframework.showcase.join.BravoEntity
-import org.maiaframework.showcase.join.BravoHzDto
+import org.maiaframework.showcase.join.BravoHzBlotterRowDto
 import org.maiaframework.showcase.join.BravoHzDtoHazelcastRepo
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.ApplicationContext
@@ -94,6 +94,9 @@ class FlatHazelcastBlotterIntegrationTest : AbstractBlackBoxTest() {
         assertThat(byId.getValue(bravos[1].id.toString())["dtoStringFromBravo"].asString()).isEqualTo("bravo-two")
         assertThat(byId.getValue(bravos[1].id.toString())["dtoIntFromBravo"].asInt()).isEqualTo(2)
         assertThat(byId.getValue(bravos[1].id.toString())["createdTimestamp"].asString()).isNotBlank()
+        // exactly the Blotter's columns, id included
+        assertThat(rows.map { it.propertyNames().toSet() })
+            .allSatisfy { assertThat(it).containsExactlyInAnyOrder("id", "dtoStringFromBravo", "dtoIntFromBravo", "createdTimestamp") }
 
     }
 
@@ -140,8 +143,9 @@ class FlatHazelcastBlotterIntegrationTest : AbstractBlackBoxTest() {
 
         // and where it is kept; polled because the test classes of this package share one Hazelcast instance
         assertThat(hazelcastInstance.config.mapConfigs).containsKey("bravo_hz_blotter")
-        val map = hazelcastInstance.getMap<UUID, BravoHzDto>("bravo_hz_blotter")
+        val map = hazelcastInstance.getMap<UUID, BravoHzBlotterRowDto>("bravo_hz_blotter")
         val stored = eventually { map[bravo.id] }
+        assertThat(stored.id).isEqualTo(bravo.id)
         assertThat(stored.dtoStringFromBravo).isEqualTo("in-hazelcast")
         assertThat(stored.dtoIntFromBravo).isEqualTo(7)
 

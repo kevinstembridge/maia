@@ -6,8 +6,8 @@ import org.maiaframework.gen.spec.definition.lang.ClassFieldDef.Companion.aClass
 
 
 /**
- * Renders the service behind a Client-side blotter: it returns the whole set of rows from the Hazelcast map, mapped to
- * the Blotter's row DTO. There is no server-side filter, sort or paging.
+ * Renders the service behind a Client-side blotter: it returns the whole set of rows from the Hazelcast map, which
+ * already holds the Blotter's row DTO (ADR-0008), as stored. There is no server-side filter, sort or paging.
  */
 class HazelcastBlotterSearchServiceRenderer(
     private val blotterDef: BlotterDef
@@ -28,24 +28,12 @@ class HazelcastBlotterSearchServiceRenderer(
 
     override fun renderFunctions() {
 
-        val rowDtoUqcn = blotterDef.searchDtoDef.uqcn
-
         append("""
             |
             |
-            |    fun fetchAll(): List<$rowDtoUqcn> {
+            |    fun fetchAll(): List<${blotterDef.searchDtoDef.uqcn}> {
             |
-            |        return this.hazelcastRepo.findAll().map { dto ->
-            |            $rowDtoUqcn(
-            |""".trimMargin())
-
-        blotterDef.blotterColumnFields.forEach { column ->
-            appendLine("                ${column.dtoFieldName} = dto.${column.fieldPathInSourceData},")
-        }
-
-        append("""
-            |            )
-            |        }
+            |        return this.hazelcastRepo.findAll()
             |
             |    }
             |""".trimMargin())

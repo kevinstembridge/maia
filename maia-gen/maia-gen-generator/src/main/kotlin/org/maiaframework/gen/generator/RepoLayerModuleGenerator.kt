@@ -1,6 +1,7 @@
 package org.maiaframework.gen.generator
 
 import org.maiaframework.gen.renderers.HazelcastBlotterRepoRenderer
+import org.maiaframework.gen.renderers.HazelcastBlotterRowDtoMapperRenderer
 import org.maiaframework.gen.renderers.HazelcastRebuildServiceRenderer
 import org.maiaframework.gen.renderers.HazelcastRefreshListeners
 import org.maiaframework.gen.renderers.EntityDetailDtoRepoRenderer
@@ -78,7 +79,9 @@ class RepoLayerModuleGenerator(
         SearchableDtoRepoRenderer(searchableDtoDef).renderToDir(kotlinOutputDir)
 
         if (searchableDtoDef.isHazelcastBacked) {
-            HazelcastBlotterRepoRenderer(searchableDtoDef).renderToDir(kotlinOutputDir)
+            val blotterDef = applicationModelDef.hazelcastBlotterDefFor(searchableDtoDef)
+            HazelcastBlotterRowDtoMapperRenderer(blotterDef).renderToDir(kotlinOutputDir)
+            HazelcastBlotterRepoRenderer(searchableDtoDef, blotterDef.searchDtoDef).renderToDir(kotlinOutputDir)
             HazelcastRebuildServiceRenderer(searchableDtoDef).renderToDir(kotlinOutputDir)
             HazelcastRefreshListeners.renderersFor(searchableDtoDef).forEach { it.renderToDir(kotlinOutputDir) }
         }
