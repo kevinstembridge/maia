@@ -177,6 +177,68 @@ class HazelcastEnabledBlotterTest {
     }
 
 
+    private class HandDeclaredIdSpec : ThingSpec() {
+
+        val thing = thingEntity()
+
+        val enabled = searchableDtoDef()
+
+        private fun searchableDtoDef() = searchableDto(baseName = "ThingHz", entityDef = thing) {
+            hazelcastEnabled()
+            field("id")
+            field("name")
+        }
+
+        val blotter = blotter(enabled) {
+            columnFromDto("id")
+            columnFromDto("name")
+        }
+
+    }
+
+
+    private class TwoBlottersSpec : ThingSpec() {
+
+        val thing = thingEntity()
+
+        val enabled = searchableDto(baseName = "ThingHz", entityDef = thing) {
+            hazelcastEnabled()
+            field("name")
+            field("count")
+        }
+
+        val first = blotter(enabled) {
+            columnFromDto("name")
+        }
+
+        val second = blotter(enabled) {
+            columnFromDto("count")
+        }
+
+    }
+
+
+    private class TwoElasticsearchBlottersSpec : ThingSpec() {
+
+        val thing = thingEntity()
+
+        val searchable = searchableDto(baseName = "ThingEs", entityDef = thing) {
+            elasticsearchEnabled()
+            field("name")
+            field("count")
+        }
+
+        val first = blotter(searchable) {
+            columnFromDto("name")
+        }
+
+        val second = blotter(searchable) {
+            columnFromDto("count")
+        }
+
+    }
+
+
     @Test
     fun `hazelcastEnabled marks the dto as document backed with auto refresh`() {
 
@@ -312,6 +374,45 @@ class HazelcastEnabledBlotterTest {
             .isInstanceOf(IllegalArgumentException::class.java)
             .hasMessageContaining("pagination")
             .hasMessageContaining("ThingHz")
+
+    }
+
+
+    @Test
+    fun `hazelcast blotter row dto always has an id column`() {
+
+        val columns = HazelcastSpec().enabledBlotter.blotterColumnFields
+
+        assertThat(columns.map { it.dtoFieldName }).containsExactlyInAnyOrder("id", "name", "count")
+
+    }
+
+
+    @Test
+    fun `a hand declared id column is not duplicated`() {
+
+        val columns = HandDeclaredIdSpec().blotter.blotterColumnFields
+
+        assertThat(columns.map { it.dtoFieldName }).containsExactlyInAnyOrder("id", "name")
+
+    }
+
+
+    @Test
+    fun `a second blotter on a hazelcast backed dto is rejected`() {
+
+        assertThatThrownBy { TwoBlottersSpec() }
+            .isInstanceOf(IllegalArgumentException::class.java)
+            .hasMessageContaining("ThingHz")
+            .hasMessageContaining("one Blotter")
+
+    }
+
+
+    @Test
+    fun `two blotters on an elasticsearch backed dto are still allowed`() {
+
+        TwoElasticsearchBlottersSpec()
 
     }
 

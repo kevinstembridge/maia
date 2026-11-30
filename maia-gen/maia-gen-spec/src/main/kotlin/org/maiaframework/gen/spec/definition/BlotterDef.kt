@@ -61,7 +61,15 @@ class BlotterDef(
                 // TODO
             }
             is BlotterHazelcastSourceDef -> {
-                // TODO the id column, as for the Elasticsearch source
+
+                val pkField = blotterSourceDef.searchableDtoDef.dtoRootEntityDef.primaryKeyFields.single()
+
+                if (provided.none { it.colId == pkField.classFieldName.value }) {
+
+                    fields.add(idBlotterColumnDefFor(pkField))
+
+                }
+
             }
             is BlotterSearchableDtoSourceDef -> {
 
