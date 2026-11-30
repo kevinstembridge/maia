@@ -115,7 +115,7 @@ A Blotter that loads its entire result set once and filters and sorts it in the 
 _Avoid_: Local grid
 
 **Hazelcast-backed Blotter**:
-A Blotter whose rows come from a Hazelcast cache of rich documents, one per row, kept fresh whenever any field the document draws on is updated. Always a Client-side blotter.
+A Blotter whose rows come from a Hazelcast cache holding one entry per row, each exactly what the Blotter displays, kept fresh whenever any field of its Searchable DTO is updated. Always a Client-side blotter.
 _Avoid_: Cached blotter
 
 **Filter model**:
