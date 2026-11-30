@@ -1,5 +1,6 @@
 package org.maiaframework.gen.generator
 
+import org.maiaframework.gen.renderers.HazelcastBlotterRowDtoMapperRenderer
 import org.maiaframework.gen.renderers.HazelcastBlotterSearchServiceRenderer
 import org.maiaframework.gen.renderers.CrudNotifierRenderer
 import org.maiaframework.gen.renderers.CrudServiceRenderer
@@ -151,7 +152,10 @@ class ServiceLayerModuleGenerator(
                     EsDocBlotterRowDtoMapperRenderer(it).renderToDir(this.kotlinOutputDir)
                     ElasticSearchDtoSearchServiceRenderer(it.searchDtoDef, (blotterSourceDef).esDocDef).renderToDir(this.kotlinOutputDir)
                 }
-                is BlotterHazelcastSourceDef -> HazelcastBlotterSearchServiceRenderer(it).renderToDir(this.kotlinOutputDir)
+                is BlotterHazelcastSourceDef -> {
+                    HazelcastBlotterRowDtoMapperRenderer(it).renderToDir(this.kotlinOutputDir)
+                    HazelcastBlotterSearchServiceRenderer(it).renderToDir(this.kotlinOutputDir)
+                }
                 is BlotterSearchableDtoSourceDef -> SearchDtoSearchServiceRenderer(it.searchDtoDef).renderToDir(this.kotlinOutputDir)
             }
 
