@@ -1075,6 +1075,22 @@ abstract class AbstractSpec protected constructor(
             "The Hazelcast-backed Blotter ${searchableDtoDef.dtoBaseName} must use the AG Grid search model type"
         }
 
+        if (searchableDtoDef.isHazelcastBacked) {
+
+            val existing = this.blotterDefs.filter {
+                val source = it.blotterSourceDef
+                source is BlotterHazelcastSourceDef && source.searchableDtoDef === searchableDtoDef
+            }
+
+            require(existing.isEmpty()) {
+                "The Hazelcast-backed Searchable DTO ${searchableDtoDef.dtoBaseName} can have only one Blotter, " +
+                    "because its map stores that Blotter's row DTO. " +
+                    "Existing Blotter: ${existing.joinToString { "${it.dtoBaseName}Blotter" }}; " +
+                    "a second Blotter was declared over the same Searchable DTO."
+            }
+
+        }
+
         val builder = BlotterDefBuilder(
             searchableDtoDef.packageName,
             searchableDtoDef.dtoBaseName,
