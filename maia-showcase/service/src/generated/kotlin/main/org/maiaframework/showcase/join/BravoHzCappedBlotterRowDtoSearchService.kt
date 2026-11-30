@@ -12,12 +12,7 @@ class BravoHzCappedBlotterRowDtoSearchService(private val hazelcastRepo: BravoHz
 
     fun fetchAll(): List<BravoHzCappedBlotterRowDto> {
 
-        return this.hazelcastRepo.findAll().map { dto ->
-            BravoHzCappedBlotterRowDto(
-                dtoStringFromBravo = dto.dtoStringFromBravo,
-                id = dto.id,
-            )
-        }
+        return this.hazelcastRepo.findAll()
 
     }
 

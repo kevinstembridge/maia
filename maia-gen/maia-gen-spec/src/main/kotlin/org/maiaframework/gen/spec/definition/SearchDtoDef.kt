@@ -74,6 +74,13 @@ class SearchDtoDef(
         .build()
 
 
+    /** The compact serializer of this Blotter row DTO, which is what a Hazelcast-backed Blotter's map stores (ADR-0008). */
+    val hazelcastSerializerClassDef = aClassDef(fqcn.withSuffix("Serializer"))
+        .withClassAnnotation(AnnotationDefs.SPRING_COMPONENT)
+        .withInterface(ParameterizedTypes.hazelcastCompactSerializer(ParameterizedType(fqcn)))
+        .build()
+
+
     val dtoRepoClassDef = aClassDef(fqcn.withSuffix("Repo"))
         .withClassAnnotation(AnnotationDefs.SPRING_REPOSITORY)
         .build()

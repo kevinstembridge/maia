@@ -21,6 +21,7 @@ class BravoAlphaHzDtoHazelcastRepo(
     private val dtoRepo: BravoAlphaHzDtoRepo,
     private val environment: Environment,
     private val hazelcastInstance: HazelcastInstance,
+    private val rowMapper: BravoAlphaHzBlotterRowDtoHazelcastRowMapper,
     private val transactionManager: PlatformTransactionManager
 ) : RefreshTarget {
 
@@ -31,21 +32,21 @@ class BravoAlphaHzDtoHazelcastRepo(
     private val readOnlyTransaction = TransactionTemplate(transactionManager).apply { isReadOnly = true }
 
 
-    private val populator = HazelcastClusterPopulator<UUID, BravoAlphaHzDto>(
+    private val populator = HazelcastClusterPopulator<UUID, BravoAlphaHzBlotterRowDto>(
         hazelcastInstance = hazelcastInstance,
         mapName = "bravo_alpha_hz_blotter",
         dtoName = "BravoAlphaHzDto",
         shapeStamp = SHAPE_STAMP,
         maxRows = MAX_ROWS,
         idOf = { it.id },
-        findAllAsSequence = { dtoRepo.findAllAsSequence() },
-        findByIds = { ids -> dtoRepo.findByIds(ids) },
+        findAllAsSequence = { dtoRepo.findAllAsSequence().map { rowMapper.mapDto(it) } },
+        findByIds = { ids -> dtoRepo.findByIds(ids).map { rowMapper.mapDto(it) } },
         inReadTransaction = { block -> readOnlyTransaction.executeWithoutResult { block() } },
         settings = HazelcastClusterPopulator.settingsFrom(environment.getProperty(HazelcastClusterPopulator.LOCK_LEASE_PROPERTY))
     )
 
 
-    fun findAll(): List<BravoAlphaHzDto> {
+    fun findAll(): List<BravoAlphaHzBlotterRowDto> {
 
         return this.populator.findAll()
 
@@ -104,7 +105,7 @@ class BravoAlphaHzDtoHazelcastRepo(
 
         const val MAX_ROWS = 10000
 
-        /** Identifies the document shape of BravoAlphaHzDto: a hash of its field names and types. */
+        /** Identifies the document shape of BravoAlphaHzBlotterRowDto: a hash of its field names and types. */
         const val SHAPE_STAMP = "86cfa76312340dce"
 
         const val POPULATION_PROPERTY = "maia.hazelcast-blotter.population"

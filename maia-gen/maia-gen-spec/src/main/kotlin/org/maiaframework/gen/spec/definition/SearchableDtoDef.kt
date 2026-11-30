@@ -222,13 +222,6 @@ class SearchableDtoDef(
         .build()
 
 
-    /** The compact serializer for the document, which is this DTO's own class. */
-    val hazelcastSerializerClassDef = aClassDef(fqcn.withSuffix("Serializer"))
-        .withClassAnnotation(AnnotationDefs.SPRING_COMPONENT)
-        .withInterface(ParameterizedTypes.hazelcastCompactSerializer(ParameterizedType(fqcn)))
-        .build()
-
-
     val hasAnyMapFields: Boolean = rootDtoFieldDefs.any { it.classFieldDef.isMap }
 
 

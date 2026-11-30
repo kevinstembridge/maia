@@ -15,31 +15,31 @@ import java.util.UUID
 
 
 @Component
-class BravoHzDtoSerializer : CompactSerializer<BravoHzDto> {
+class BravoHzBlotterRowDtoSerializer : CompactSerializer<BravoHzBlotterRowDto> {
 
 
     override fun getTypeName(): String {
 
-        return "BravoHz"
+        return "BravoHzBlotterRowDto"
 
     }
 
 
-    override fun getCompactClass(): Class<BravoHzDto> {
+    override fun getCompactClass(): Class<BravoHzBlotterRowDto> {
 
-        return BravoHzDto::class.java
+        return BravoHzBlotterRowDto::class.java
 
     }
 
 
-    override fun read(reader: CompactReader): BravoHzDto {
+    override fun read(reader: CompactReader): BravoHzBlotterRowDto {
 
         val createdTimestamp = reader.readInstantNonNull("createdTimestamp")
         val dtoIntFromBravo = reader.readInt32NonNull("dtoIntFromBravo")
         val dtoStringFromBravo = reader.readStringNonNull("dtoStringFromBravo")
         val id = UUID.fromString(reader.readStringNonNull("id"))
 
-        return BravoHzDto(
+        return BravoHzBlotterRowDto(
             createdTimestamp,
             dtoIntFromBravo,
             dtoStringFromBravo,
@@ -49,7 +49,7 @@ class BravoHzDtoSerializer : CompactSerializer<BravoHzDto> {
     }
 
 
-    override fun write(writer: CompactWriter, dto: BravoHzDto) {
+    override fun write(writer: CompactWriter, dto: BravoHzBlotterRowDto) {
 
         writer.apply {
 

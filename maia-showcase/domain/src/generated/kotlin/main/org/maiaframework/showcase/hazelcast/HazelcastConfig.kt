@@ -11,13 +11,13 @@ import org.maiaframework.showcase.composite_pk.CompositePrimaryKeyEntity
 import org.maiaframework.showcase.composite_pk.CompositePrimaryKeyEntityPk
 import org.maiaframework.showcase.composite_pk.CompositePrimaryKeyPkSerializer
 import org.maiaframework.showcase.composite_pk.CompositePrimaryKeySerializer
-import org.maiaframework.showcase.join.BravoAlphaHzDtoSerializer
-import org.maiaframework.showcase.join.BravoHzCappedDtoSerializer
-import org.maiaframework.showcase.join.BravoHzDtoSerializer
-import org.maiaframework.showcase.join.BravoHzEagerDtoSerializer
-import org.maiaframework.showcase.join.BravoHzLazyDtoSerializer
-import org.maiaframework.showcase.join.BravoHzSecuredDtoSerializer
-import org.maiaframework.showcase.join.DeltaHzDtoSerializer
+import org.maiaframework.showcase.join.BravoAlphaHzBlotterRowDtoSerializer
+import org.maiaframework.showcase.join.BravoHzBlotterRowDtoSerializer
+import org.maiaframework.showcase.join.BravoHzCappedBlotterRowDtoSerializer
+import org.maiaframework.showcase.join.BravoHzEagerBlotterRowDtoSerializer
+import org.maiaframework.showcase.join.BravoHzLazyBlotterRowDtoSerializer
+import org.maiaframework.showcase.join.BravoHzSecuredBlotterRowDtoSerializer
+import org.maiaframework.showcase.join.DeltaHzBlotterRowDtoSerializer
 import org.maiaframework.showcase.simple.SimpleEntity
 import org.maiaframework.showcase.simple.SimpleSerializer
 import org.springframework.stereotype.Component
@@ -25,16 +25,16 @@ import org.springframework.stereotype.Component
 
 @Component
 class HazelcastConfig(
-    private val bravoAlphaHzDtoSerializer: BravoAlphaHzDtoSerializer,
-    private val bravoHzCappedDtoSerializer: BravoHzCappedDtoSerializer,
-    private val bravoHzDtoSerializer: BravoHzDtoSerializer,
-    private val bravoHzEagerDtoSerializer: BravoHzEagerDtoSerializer,
-    private val bravoHzLazyDtoSerializer: BravoHzLazyDtoSerializer,
-    private val bravoHzSecuredDtoSerializer: BravoHzSecuredDtoSerializer,
+    private val bravoAlphaHzBlotterRowDtoSerializer: BravoAlphaHzBlotterRowDtoSerializer,
+    private val bravoHzBlotterRowDtoSerializer: BravoHzBlotterRowDtoSerializer,
+    private val bravoHzCappedBlotterRowDtoSerializer: BravoHzCappedBlotterRowDtoSerializer,
+    private val bravoHzEagerBlotterRowDtoSerializer: BravoHzEagerBlotterRowDtoSerializer,
+    private val bravoHzLazyBlotterRowDtoSerializer: BravoHzLazyBlotterRowDtoSerializer,
+    private val bravoHzSecuredBlotterRowDtoSerializer: BravoHzSecuredBlotterRowDtoSerializer,
     private val cachedBigDecimalSerializer: CachedBigDecimalSerializer,
     private val compositePrimaryKeyPkSerializer: CompositePrimaryKeyPkSerializer,
     private val compositePrimaryKeySerializer: CompositePrimaryKeySerializer,
-    private val deltaHzDtoSerializer: DeltaHzDtoSerializer,
+    private val deltaHzBlotterRowDtoSerializer: DeltaHzBlotterRowDtoSerializer,
     private val simpleSerializer: SimpleSerializer
 ) {
 
@@ -44,13 +44,13 @@ class HazelcastConfig(
         simpleSerializer,
         compositePrimaryKeySerializer,
         compositePrimaryKeyPkSerializer,
-        bravoHzDtoSerializer,
-        bravoHzLazyDtoSerializer,
-        bravoHzEagerDtoSerializer,
-        bravoHzCappedDtoSerializer,
-        bravoAlphaHzDtoSerializer,
-        bravoHzSecuredDtoSerializer,
-        deltaHzDtoSerializer,
+        bravoHzBlotterRowDtoSerializer,
+        bravoHzLazyBlotterRowDtoSerializer,
+        bravoHzEagerBlotterRowDtoSerializer,
+        bravoHzCappedBlotterRowDtoSerializer,
+        bravoAlphaHzBlotterRowDtoSerializer,
+        bravoHzSecuredBlotterRowDtoSerializer,
+        deltaHzBlotterRowDtoSerializer,
     )
 
 

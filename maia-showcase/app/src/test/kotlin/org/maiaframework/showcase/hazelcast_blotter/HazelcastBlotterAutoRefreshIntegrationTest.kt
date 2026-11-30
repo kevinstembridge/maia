@@ -21,7 +21,7 @@ import org.maiaframework.showcase.join.BravoCreateRequestDto
 import org.maiaframework.showcase.join.BravoDao
 import org.maiaframework.showcase.join.BravoCrudService
 import org.maiaframework.showcase.join.BravoEntity
-import org.maiaframework.showcase.join.BravoHzDto
+import org.maiaframework.showcase.join.BravoHzLazyBlotterRowDto
 import org.maiaframework.showcase.join.BravoHzDtoHazelcastRepo
 import org.maiaframework.showcase.join.BravoHzLazyDtoHazelcastRepo
 import org.maiaframework.showcase.join.BravoUpdate_alphaRequestDto
@@ -220,7 +220,7 @@ class HazelcastBlotterAutoRefreshIntegrationTest : AbstractBlackBoxTest() {
         bravoCrudService.updateSomeString(BravoUpdate_someStringRequestDto(id_raw = bravo.id, someString_raw = "still-unpopulated"))
 
         // nothing built the map: the refreshes left it alone and only the first fetch fills it
-        assertThat(hazelcastInstance.getMap<UUID, BravoHzDto>("bravo_hz_lazy_blotter").size).isZero()
+        assertThat(hazelcastInstance.getMap<UUID, BravoHzLazyBlotterRowDto>("bravo_hz_lazy_blotter").size).isZero()
 
         assertThat(bravoHzLazyRepo.findAll().map { it.dtoStringFromBravo }).containsExactly("still-unpopulated")
 

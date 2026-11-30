@@ -18,7 +18,7 @@ import org.maiaframework.showcase.join.AlphaEntity
 import org.maiaframework.showcase.join.AlphaEntityMeta
 import org.maiaframework.showcase.join.BravoCreateRequestDto
 import org.maiaframework.showcase.join.BravoCrudService
-import org.maiaframework.showcase.join.BravoHzDto
+import org.maiaframework.showcase.join.BravoHzBlotterRowDto
 import org.maiaframework.showcase.join.BravoHzDtoHazelcastRepo
 import org.maiaframework.showcase.join.BravoHzEagerDtoHazelcastRepo
 import org.maiaframework.showcase.join.BravoHzLazyDtoHazelcastRepo
@@ -269,7 +269,7 @@ class HazelcastPopulationModesIntegrationTest : AbstractBlackBoxTest() {
 
     private fun mapSize(name: String): Int {
 
-        return hazelcastInstance.getMap<UUID, BravoHzDto>(name).size
+        return hazelcastInstance.getMap<UUID, BravoHzBlotterRowDto>(name).size
 
     }
 

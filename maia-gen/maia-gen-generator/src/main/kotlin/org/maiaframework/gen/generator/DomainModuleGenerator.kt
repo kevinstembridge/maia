@@ -14,6 +14,7 @@ import org.maiaframework.gen.renderers.EntityRenderer
 import org.maiaframework.gen.renderers.EntityUpdaterRenderer
 import org.maiaframework.gen.renderers.EnumRenderer
 import org.maiaframework.gen.renderers.FormModelRenderer
+import org.maiaframework.gen.renderers.HazelcastBlotterMap
 import org.maiaframework.gen.renderers.HazelcastEntityConfigRenderer
 import org.maiaframework.gen.renderers.HazelcastSerializerRenderer
 import org.maiaframework.gen.renderers.RequestDtoRenderer
@@ -133,7 +134,9 @@ class DomainModuleGenerator(
             .flatMap { it.entityDefs }
             .filter { it.cacheableDef != null }
 
-        val hazelcastBlotterDtoDefs = this.applicationModelDef.allSearchableDtoDefs.filter { it.isHazelcastBacked }
+        val hazelcastBlotterDtoDefs = this.applicationModelDef.allSearchableDtoDefs
+            .filter { it.isHazelcastBacked }
+            .map { HazelcastBlotterMap(it.hazelcastMapName, this.applicationModelDef.hazelcastBlotterDefFor(it).searchDtoDef) }
 
         HazelcastEntityConfigRenderer(
             cacheableEntityDefs,
@@ -469,17 +472,21 @@ class DomainModuleGenerator(
 
     private fun processSearchableDto(searchableDtoDef: SearchableDtoDef) {
 
-        // A Hazelcast-backed searchable DTO's class is its document, so it is always rendered, with its serializer.
-        if (searchableDtoDef.withGeneratedDto.value || searchableDtoDef.isHazelcastBacked) {
+        if (searchableDtoDef.withGeneratedDto.value) {
             renderDto(searchableDtoDef.dtoDef)
         }
 
         if (searchableDtoDef.isHazelcastBacked) {
+
+            // the map stores the Blotter's row DTO, not the Searchable DTO (ADR-0008)
+            val rowDtoDef = this.applicationModelDef.hazelcastBlotterDefFor(searchableDtoDef).searchDtoDef
+
             HazelcastSerializerRenderer(
-                CacheName(searchableDtoDef.dtoBaseName.value),
-                searchableDtoDef.dtoDef,
-                searchableDtoDef.hazelcastSerializerClassDef
+                CacheName(rowDtoDef.uqcn.toString()),
+                rowDtoDef.dtoDef,
+                rowDtoDef.hazelcastSerializerClassDef
             ).renderToDir(this.kotlinOutputDir)
+
         }
 
         renderSearchableDtoMeta(searchableDtoDef)
