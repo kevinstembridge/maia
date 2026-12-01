@@ -19,6 +19,7 @@ import org.maiaframework.showcase.join.AlphaEntityMeta
 import org.maiaframework.showcase.join.BravoCreateRequestDto
 import org.maiaframework.showcase.join.BravoCrudService
 import org.maiaframework.showcase.join.BravoHzBlotterRowDto
+import org.maiaframework.showcase.join.BravoHzEagerBlotterRowDto
 import org.maiaframework.showcase.join.BravoHzDtoHazelcastRepo
 import org.maiaframework.showcase.join.BravoHzEagerDtoHazelcastRepo
 import org.maiaframework.showcase.join.BravoHzLazyDtoHazelcastRepo
@@ -218,6 +219,21 @@ class HazelcastPopulationModesIntegrationTest : AbstractBlackBoxTest() {
         assertThat(mapSize("bravo_hz_blotter")).isEqualTo(2)
         assertThat(mapSize("bravo_hz_lazy_blotter")).isZero()
         assertThat(lazyRepo.findAll()).hasSize(2)
+
+    }
+
+
+    @Test
+    fun `the map stores only the columns the Blotter shows`() {
+
+        createBravos(1)
+        restart()
+
+        assertThat(eagerRepo.findAll()).hasSize(1)
+
+        val rowDtoFields = BravoHzEagerBlotterRowDto::class.java.declaredFields.map { it.name }
+
+        assertThat(rowDtoFields).containsExactlyInAnyOrder("id", "dtoStringFromBravo")
 
     }
 

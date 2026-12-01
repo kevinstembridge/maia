@@ -1247,7 +1247,7 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
     }
 
 
-    val bravoHzLazyBlotterDef = blotter(bravoHzLazySearchableDtoDef) {
+    val bravoHzLazyBlotterDef = blotter(bravoHzLazySearchableDtoDef, disableRendering = true) {
         columnFromDto("id")
         columnFromDto("dtoStringFromBravo")
     }
@@ -1265,10 +1265,12 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
     ) {
         hazelcastEnabled(autoRefresh = true, population = HazelcastPopulationMode.EAGER)
         field("dtoStringFromBravo", "someString")
+        field("someInt")
     }
 
 
-    val bravoHzEagerBlotterDef = blotter(bravoHzEagerSearchableDtoDef) {
+    // someInt is on the Searchable DTO but not a column here, so the map must not store it (ADR-0008)
+    val bravoHzEagerBlotterDef = blotter(bravoHzEagerSearchableDtoDef, disableRendering = true) {
         columnFromDto("id")
         columnFromDto("dtoStringFromBravo")
     }

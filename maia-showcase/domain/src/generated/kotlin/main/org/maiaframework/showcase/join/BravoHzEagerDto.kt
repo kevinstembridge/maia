@@ -8,7 +8,8 @@ import java.util.UUID
 
 data class BravoHzEagerDto(
     val dtoStringFromBravo: String,
-    val id: UUID
+    val id: UUID,
+    val someInt: Int
 ) {
 
 

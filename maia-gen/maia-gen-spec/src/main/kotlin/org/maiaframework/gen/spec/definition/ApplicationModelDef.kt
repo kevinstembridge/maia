@@ -50,14 +50,17 @@ class ApplicationModelDef(
      */
     fun hazelcastBlotterDefFor(searchableDtoDef: SearchableDtoDef): BlotterDef {
 
-        return blotterDefs.singleOrNull {
-            val source = it.blotterSourceDef
-            source is BlotterHazelcastSourceDef && source.searchableDtoDef.fqcn == searchableDtoDef.fqcn
-        } ?: throw IllegalStateException(
+        return blotterDefs.singleOrNull { it.isHazelcastBlotterFor(searchableDtoDef) } ?: throw IllegalStateException(
             "The Hazelcast-backed Searchable DTO ${searchableDtoDef.dtoBaseName} needs exactly one Blotter, " +
                 "because its map stores that Blotter's row DTO (ADR-0008)."
         )
 
+    }
+
+
+    /** The row DTO a Hazelcast-backed Searchable DTO's map stores: that of its one Blotter (ADR-0008). */
+    fun hazelcastRowDtoDefFor(searchableDtoDef: SearchableDtoDef): SearchDtoDef {
+        return hazelcastBlotterDefFor(searchableDtoDef).searchDtoDef
     }
 
 

@@ -136,7 +136,7 @@ class DomainModuleGenerator(
 
         val hazelcastBlotterDtoDefs = this.applicationModelDef.allSearchableDtoDefs
             .filter { it.isHazelcastBacked }
-            .map { HazelcastBlotterMap(it.hazelcastMapName, this.applicationModelDef.hazelcastBlotterDefFor(it).searchDtoDef) }
+            .map { HazelcastBlotterMap(it.hazelcastMapName, this.applicationModelDef.hazelcastRowDtoDefFor(it)) }
 
         HazelcastEntityConfigRenderer(
             cacheableEntityDefs,
@@ -479,7 +479,7 @@ class DomainModuleGenerator(
         if (searchableDtoDef.isHazelcastBacked) {
 
             // the map stores the Blotter's row DTO, not the Searchable DTO (ADR-0008)
-            val rowDtoDef = this.applicationModelDef.hazelcastBlotterDefFor(searchableDtoDef).searchDtoDef
+            val rowDtoDef = this.applicationModelDef.hazelcastRowDtoDefFor(searchableDtoDef)
 
             HazelcastSerializerRenderer(
                 CacheName(rowDtoDef.uqcn.toString()),

@@ -1077,10 +1077,12 @@ abstract class AbstractSpec protected constructor(
 
         if (searchableDtoDef.isHazelcastBacked) {
 
-            val existing = this.blotterDefs.filter {
-                val source = it.blotterSourceDef
-                source is BlotterHazelcastSourceDef && source.searchableDtoDef === searchableDtoDef
+            require(withGeneratedDto.value) {
+                "The Blotter ${searchableDtoDef.dtoBaseName} over a Hazelcast-backed Searchable DTO must have a generated DTO, " +
+                    "because its map stores the Blotter's row DTO (ADR-0008); remove withGeneratedDto = FALSE."
             }
+
+            val existing = this.blotterDefs.filter { it.isHazelcastBlotterFor(searchableDtoDef) }
 
             require(existing.isEmpty()) {
                 "The Hazelcast-backed Searchable DTO ${searchableDtoDef.dtoBaseName} can have only one Blotter, " +

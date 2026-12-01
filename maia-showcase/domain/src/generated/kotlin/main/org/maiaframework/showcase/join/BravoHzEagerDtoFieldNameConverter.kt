@@ -16,6 +16,7 @@ class BravoHzEagerDtoFieldNameConverter : SearchFieldNameConverter {
         return when(fieldName) {
             "dtoStringFromBravo" -> "some_string"
             "id" -> "id"
+            "someInt" -> "some_int"
             else -> throw IllegalArgumentException("Unknown dtoFieldName [$fieldName]")
         }
 

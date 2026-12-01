@@ -5,6 +5,7 @@ import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
 import org.maiaframework.gen.spec.AbstractSpec
 import org.maiaframework.gen.spec.definition.flags.DataSourceType
+import org.maiaframework.gen.spec.definition.flags.WithGeneratedDto
 import org.maiaframework.gen.spec.definition.lang.FieldTypes
 
 
@@ -218,6 +219,22 @@ class HazelcastEnabledBlotterTest {
     }
 
 
+    private class NoGeneratedRowDtoSpec : ThingSpec() {
+
+        val thing = thingEntity()
+
+        val enabled = searchableDto(baseName = "ThingHz", entityDef = thing) {
+            hazelcastEnabled()
+            field("name")
+        }
+
+        val blotter = blotter(enabled, withGeneratedDto = WithGeneratedDto.FALSE) {
+            columnFromDto("name")
+        }
+
+    }
+
+
     private class TwoElasticsearchBlottersSpec : ThingSpec() {
 
         val thing = thingEntity()
@@ -405,6 +422,17 @@ class HazelcastEnabledBlotterTest {
             .isInstanceOf(IllegalArgumentException::class.java)
             .hasMessageContaining("ThingHz")
             .hasMessageContaining("one Blotter")
+
+    }
+
+
+    @Test
+    fun `a hazelcast blotter without a generated row dto is rejected`() {
+
+        assertThatThrownBy { NoGeneratedRowDtoSpec() }
+            .isInstanceOf(IllegalArgumentException::class.java)
+            .hasMessageContaining("ThingHz")
+            .hasMessageContaining("generated DTO")
 
     }
 

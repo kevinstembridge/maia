@@ -151,9 +151,7 @@ class ServiceLayerModuleGenerator(
                     EsDocBlotterRowDtoMapperRenderer(it).renderToDir(this.kotlinOutputDir)
                     ElasticSearchDtoSearchServiceRenderer(it.searchDtoDef, (blotterSourceDef).esDocDef).renderToDir(this.kotlinOutputDir)
                 }
-                is BlotterHazelcastSourceDef -> {
-                    HazelcastBlotterSearchServiceRenderer(it).renderToDir(this.kotlinOutputDir)
-                }
+                is BlotterHazelcastSourceDef -> HazelcastBlotterSearchServiceRenderer(it).renderToDir(this.kotlinOutputDir)
                 is BlotterSearchableDtoSourceDef -> SearchDtoSearchServiceRenderer(it.searchDtoDef).renderToDir(this.kotlinOutputDir)
             }
 

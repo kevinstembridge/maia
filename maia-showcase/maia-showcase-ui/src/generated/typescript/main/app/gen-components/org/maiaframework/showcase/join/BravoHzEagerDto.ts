@@ -5,4 +5,5 @@
 export interface BravoHzEagerDto {
     dtoStringFromBravo: string;
     id: string;
+    someInt: number;
 }

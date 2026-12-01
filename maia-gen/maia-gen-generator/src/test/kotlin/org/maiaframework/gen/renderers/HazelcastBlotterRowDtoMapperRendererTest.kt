@@ -3,7 +3,6 @@ package org.maiaframework.gen.renderers
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
-import org.maiaframework.gen.renderers.SearchableDtoEsTestSupport.singleKotlinFileIn
 import org.maiaframework.gen.spec.AbstractSpec
 import org.maiaframework.gen.spec.definition.AppKey
 import org.maiaframework.gen.spec.definition.BlotterHazelcastSourceDef
@@ -46,7 +45,7 @@ class HazelcastBlotterRowDtoMapperRendererTest {
         assertThat(spec.widgetHzBlotter.blotterSourceDef).isInstanceOf(BlotterHazelcastSourceDef::class.java)
 
         HazelcastBlotterRowDtoMapperRenderer(spec.widgetHzBlotter).renderToDir(dir)
-        val source = singleKotlinFileIn(dir)
+        val source = dir.walkTopDown().single { it.isFile && it.extension == "kt" }.readText()
 
         assertThat(source).contains("class WidgetHzBlotterRowDtoHazelcastRowMapper")
         assertThat(source).contains("@Component")

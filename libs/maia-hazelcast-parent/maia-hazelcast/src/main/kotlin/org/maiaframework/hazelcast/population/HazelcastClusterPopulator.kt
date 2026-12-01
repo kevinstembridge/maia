@@ -45,9 +45,9 @@ import java.util.concurrent.TimeUnit
  * replacement is published) and populates it again. A node that lost its lease notices at its next chunk or at
  * publication and fails without touching shared state.
  *
- * Start-up and the shape stamp. The stamp identifies the document shape of the DTO the node was generated with. At
+ * Start-up and the shape stamp. The stamp identifies the row shape of the row DTO the node was generated with. At
  * population time it is stored in the control map. [onStart] leaves an already populated map alone only if the
- * stored stamp equals the node's own; a different stamp means this node's documents differ from what is stored, so
+ * stored stamp equals the node's own; a different stamp means this node's rows differ from what is stored, so
  * the map (derived data) is rebuilt (eager) or marked unpopulated so the first fetch rebuilds it (lazy). Same-shape
  * restarts and joins never wipe or rebuild a populated map. [onStart] is idempotent: a repeated event on the same
  * node, or the start of the only node of a fresh cluster (whose map is empty, hence unstamped), follow the same rules.
@@ -220,7 +220,7 @@ class HazelcastClusterPopulator<K : Any, V : Any>(
 
         withStateLock {
             if (state.populated && !state.populating && state.shapeStamp != shapeStamp) {
-                logger.info("Hazelcast map $mapName was built with another document shape; it will be rebuilt by the first fetch")
+                logger.info("Hazelcast map $mapName was built with another row shape; it will be rebuilt by the first fetch")
                 state.populated = false
             }
         }

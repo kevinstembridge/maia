@@ -14,10 +14,12 @@ class BravoHzEagerDtoRowMapper : MaiaRowMapper<BravoHzEagerDto> {
 
         val dtoStringFromBravo = rsa.readString("dtoStringFromBravo")
         val id = rsa.readUuid("id")
+        val someInt = rsa.readInt("someInt")
 
         return BravoHzEagerDto(
             dtoStringFromBravo,
             id,
+            someInt,
         )
 
     }

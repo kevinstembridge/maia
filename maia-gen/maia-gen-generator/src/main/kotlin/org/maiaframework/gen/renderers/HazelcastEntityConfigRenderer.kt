@@ -9,7 +9,7 @@ import org.maiaframework.gen.spec.definition.lang.ClassFieldDef.Companion.aClass
 
 
 /** A Hazelcast-backed Blotter's map: its name, and the row DTO it stores. */
-class HazelcastBlotterMap(val mapName: String, val rowDtoDef: SearchDtoDef)
+data class HazelcastBlotterMap(val mapName: String, val rowDtoDef: SearchDtoDef)
 
 
 class HazelcastEntityConfigRenderer(

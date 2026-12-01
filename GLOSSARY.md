@@ -99,8 +99,12 @@ A read-model projection of one or more Entities, declared with `searchableDto()`
 _Avoid_: View, query model
 
 **Blotter**:
-The AG Grid table that displays a Searchable DTO.
+The AG Grid table that displays a Searchable DTO, one row per entry, with the columns declared on it.
 _Avoid_: Grid, table, list view
+
+**Blotter row DTO**:
+The DTO holding exactly the columns a Blotter displays, one per row, projected from its Searchable DTO. A Hazelcast-backed Blotter's map stores these.
+_Avoid_: Row model, grid row
 
 **Paginated blotter**:
 A Blotter that shows its results one page at a time, with controls to move between pages and choose the page size. The default mode.

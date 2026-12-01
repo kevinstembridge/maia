@@ -33,7 +33,8 @@ class BravoHzEagerDtoDao(private val jdbcOps: JdbcOps) {
         val sql = """
             select 
                 maia.bravo.some_string as dtoStringFromBravo,
-                maia.bravo.id as id
+                maia.bravo.id as id,
+                maia.bravo.some_int as someInt
             from maia.bravo
             where maia.bravo.id = :id
             """.trimIndent()
@@ -52,7 +53,8 @@ class BravoHzEagerDtoDao(private val jdbcOps: JdbcOps) {
         val sql = """
             select 
                 maia.bravo.some_string as dtoStringFromBravo,
-                maia.bravo.id as id
+                maia.bravo.id as id,
+                maia.bravo.some_int as someInt
             from maia.bravo
             where maia.bravo.id in (:ids)
             """.trimIndent()
@@ -67,7 +69,8 @@ class BravoHzEagerDtoDao(private val jdbcOps: JdbcOps) {
         val sql = """
             select 
                 maia.bravo.some_string as dtoStringFromBravo,
-                maia.bravo.id as id
+                maia.bravo.id as id,
+                maia.bravo.some_int as someInt
             from maia.bravo
             """.trimIndent()
 
@@ -92,7 +95,8 @@ class BravoHzEagerDtoDao(private val jdbcOps: JdbcOps) {
         val sqlForPage = """
             select
                 maia.bravo.some_string as dtoStringFromBravo,
-                maia.bravo.id as id
+                maia.bravo.id as id,
+                maia.bravo.some_int as someInt
             from maia.bravo
             $whereClause
             $orderByClause

@@ -14,7 +14,8 @@ object BravoHzEagerDtoMeta {
         return when(dtoFieldName) {
             "dtoStringFromBravo" -> "maia.bravo.some_string"
             "id" -> "maia.bravo.id"
-            else -> throw IllegalArgumentException("Unknown field name [$dtoFieldName]. Expected one of [dtoStringFromBravo, id]")
+            "someInt" -> "maia.bravo.some_int"
+            else -> throw IllegalArgumentException("Unknown field name [$dtoFieldName]. Expected one of [dtoStringFromBravo, id, someInt]")
         }
 
     }
@@ -25,7 +26,8 @@ object BravoHzEagerDtoMeta {
         return when(dtoFieldName) {
             "dtoStringFromBravo" -> JdbcCompatibleType.text
             "id" -> JdbcCompatibleType.uuid
-            else -> throw IllegalArgumentException("Unknown field name [$dtoFieldName]. Expected one of [dtoStringFromBravo, id]")
+            "someInt" -> JdbcCompatibleType.integer
+            else -> throw IllegalArgumentException("Unknown field name [$dtoFieldName]. Expected one of [dtoStringFromBravo, id, someInt]")
         }
 
     }

@@ -105,8 +105,8 @@ class DeltaHzDtoHazelcastRepo(
 
         const val MAX_ROWS = 10000
 
-        /** Identifies the document shape of DeltaHzBlotterRowDto: a hash of its field names and types. */
-        const val SHAPE_STAMP = "1441127ee6a96c90"
+        /** Identifies the row shape of DeltaHzBlotterRowDto: a hash of its field names and types. */
+        const val SHAPE_STAMP = "09b761ae8bfe9bc8"
 
         const val POPULATION_PROPERTY = "maia.hazelcast-blotter.population"
 

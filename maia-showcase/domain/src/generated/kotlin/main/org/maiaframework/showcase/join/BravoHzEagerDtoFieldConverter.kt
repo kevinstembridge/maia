@@ -18,6 +18,8 @@ class BravoHzEagerDtoFieldConverter : SearchFieldConverter {
                 return inputValue
             "id" -> // id
                 return inputValue
+            "some_int" -> // someInt
+                return inputValue
             else -> throw IllegalArgumentException("Unknown tableColumnPath [$tableColumnPath]")
         }
 

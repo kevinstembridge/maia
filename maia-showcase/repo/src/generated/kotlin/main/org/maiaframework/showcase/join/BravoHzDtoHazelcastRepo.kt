@@ -105,8 +105,8 @@ class BravoHzDtoHazelcastRepo(
 
         const val MAX_ROWS = 10000
 
-        /** Identifies the document shape of BravoHzBlotterRowDto: a hash of its field names and types. */
-        const val SHAPE_STAMP = "05905081618337b0"
+        /** Identifies the row shape of BravoHzBlotterRowDto: a hash of its field names and types. */
+        const val SHAPE_STAMP = "7ba01ebeb87e914b"
 
         const val POPULATION_PROPERTY = "maia.hazelcast-blotter.population"
 

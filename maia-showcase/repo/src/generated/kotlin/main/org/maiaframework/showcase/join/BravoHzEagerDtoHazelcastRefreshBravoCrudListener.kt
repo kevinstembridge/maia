@@ -37,7 +37,7 @@ class BravoHzEagerDtoHazelcastRefreshBravoCrudListener(
 
     override fun onBravoEntityUpdated(before: BravoEntity, after: BravoEntity) {
 
-        if (before.someString != after.someString) {
+        if (before.someInt != after.someInt || before.someString != after.someString) {
             this.collector.enlistRefresh(this.indexService, listOf(after.id))
         }
 

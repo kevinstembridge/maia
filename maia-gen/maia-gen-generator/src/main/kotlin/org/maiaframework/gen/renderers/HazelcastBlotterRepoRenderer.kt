@@ -15,7 +15,7 @@ import java.security.MessageDigest
  * row, keyed by the row id. The rich Searchable DTO is read from the database as before and projected to the row DTO by
  * the generated row mapper at write time, so the map holds exactly what the Blotter displays.
  * The repo is wiring: it hands the database reads (`findAllAsSequence`, `findByIds`), the map name,
- * `maxRows` and the document-shape stamp to a `HazelcastClusterPopulator` (libs/maia-hazelcast-parent/maia-hazelcast), which owns the whole
+ * `maxRows` and the row-shape stamp to a `HazelcastClusterPopulator` (libs/maia-hazelcast-parent/maia-hazelcast), which owns the whole
  * cluster population protocol (locks, staging, replay, publication, failure and take-over rules) and is tested once, in
  * the library. The repo fills the map from the database (eagerly at start or lazily on the first fetch, per the
  * population mode), keeps it in step through the after-commit refresh hooks, and is the target of the rebuild service.
@@ -110,7 +110,7 @@ class HazelcastBlotterRepoRenderer(
 
     /**
      * Application start, and any repeated context-refresh event on the same node: idempotent. Eager mode makes sure the
-     * map is populated, which is a no-op when it already is, by this node's document shape (a different shape stamp in
+     * map is populated, which is a no-op when it already is, by this node's row shape (a different shape stamp in
      * the map means it is rebuilt); lazy mode leaves it for the first fetch (a different shape stamp marks the map
      * unpopulated so that the first fetch rebuilds it). A same-shape join, restart or repeated event never wipes or
      * rebuilds a populated map. The only node of a fresh cluster finds an empty, unstamped map and so populates it
@@ -231,7 +231,7 @@ class HazelcastBlotterRepoRenderer(
             |
             |        const val MAX_ROWS = $maxRows
             |
-            |        /** Identifies the document shape of ${rowDtoDef.uqcn}: a hash of its field names and types. */
+            |        /** Identifies the row shape of ${rowDtoDef.uqcn}: a hash of its field names and types. */
             |        const val SHAPE_STAMP = "${shapeStamp()}"
             |
             |        const val POPULATION_PROPERTY = "maia.hazelcast-blotter.population"
@@ -248,10 +248,10 @@ class HazelcastBlotterRepoRenderer(
     }
 
 
-    /** A hash of the names, types and nullability of the fields of the stored DTO, including those of embedded entity refs. */
+    /** A hash of the stored DTO's name (the compact type name) and the names, types and nullability of its fields, including those of embedded entity refs. */
     private fun shapeStamp(): String {
 
-        val description = describe(rowDtoDef.dtoDef.allFieldsSorted)
+        val description = "${rowDtoDef.uqcn}|" + describe(rowDtoDef.dtoDef.allFieldsSorted)
 
         val digest = MessageDigest.getInstance("SHA-256").digest(description.toByteArray())
 

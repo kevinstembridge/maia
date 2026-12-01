@@ -41,6 +41,13 @@ class BlotterDef(
     val isClientSide get() = blotterSourceDef is BlotterHazelcastSourceDef
 
 
+    /** True when this is the Hazelcast-backed Blotter whose row DTO the given Searchable DTO's map stores (ADR-0008). */
+    fun isHazelcastBlotterFor(searchableDtoDef: SearchableDtoDef): Boolean {
+        val source = blotterSourceDef
+        return source is BlotterHazelcastSourceDef && source.searchableDtoDef.fqcn == searchableDtoDef.fqcn
+    }
+
+
     val angularDeleteDialogComponentNames
         get() = blotterSourceDef.deleteDialogComponentNames
 
@@ -62,13 +69,11 @@ class BlotterDef(
             }
             is BlotterHazelcastSourceDef -> {
 
-                val pkField = blotterSourceDef.searchableDtoDef.dtoRootEntityDef.primaryKeyFields.single()
-
-                if (provided.none { it.colId == pkField.classFieldName.value }) {
-
-                    fields.add(idBlotterColumnDefFor(pkField))
-
-                }
+                addIdColumnUnlessProvided(
+                    blotterSourceDef.searchableDtoDef.dtoRootEntityDef.primaryKeyFields.single(),
+                    provided,
+                    fields
+                )
 
             }
             is BlotterSearchableDtoSourceDef -> {
@@ -79,14 +84,11 @@ class BlotterDef(
 
                 } else if (blotterSourceDef.searchableDtoDef.dtoRootEntityDef.primaryKeyFields.size == 1) {
 
-                    val pkField = blotterSourceDef.searchableDtoDef.dtoRootEntityDef.primaryKeyFields.first()
-
-                    if (provided.none { it.colId == pkField.classFieldName.value }) {
-
-                        val blotterColumnDef = idBlotterColumnDefFor(pkField)
-                        fields.add(blotterColumnDef)
-
-                    }
+                    addIdColumnUnlessProvided(
+                        blotterSourceDef.searchableDtoDef.dtoRootEntityDef.primaryKeyFields.first(),
+                        provided,
+                        fields
+                    )
 
                 }
 
@@ -94,6 +96,21 @@ class BlotterDef(
         }
 
         return fields + provided
+
+    }
+
+
+    private fun addIdColumnUnlessProvided(
+        pkField: EntityFieldDef,
+        provided: List<AbstractBlotterColumnDef>,
+        fields: MutableList<AbstractBlotterColumnDef>
+    ) {
+
+        if (provided.none { it.colId == pkField.classFieldName.value }) {
+
+            fields.add(idBlotterColumnDefFor(pkField))
+
+        }
 
     }
 
