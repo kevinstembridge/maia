@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<p>Hello <span th:text="${name}">Name</span>,</p>
+<p>You have been invited to amy. Choose your password to get started:</p>
+<p><a th:href="${link}" th:text="${link}">link</a></p>
+<p>This link works once and stops working on <span th:text="${expires}">date</span>.</p>
+</body>
+</html>

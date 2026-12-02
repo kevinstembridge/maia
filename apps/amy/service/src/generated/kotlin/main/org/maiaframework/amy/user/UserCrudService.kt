@@ -17,6 +17,7 @@ class UserCrudService(
     private val amyProjectHistoryRepo: AmyProjectHistoryRepo,
     private val amyProjectRepo: AmyProjectRepo,
     private val entityRepo: UserRepo,
+    private val invitationRepo: InvitationRepo,
     private val maiaProblems: MaiaProblems,
     private val userGroupMembershipHistoryRepo: UserGroupMembershipHistoryRepo,
     private val userGroupMembershipRepo: UserGroupMembershipRepo

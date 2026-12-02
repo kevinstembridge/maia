@@ -210,6 +210,7 @@ class AdminAccessBlackBoxTest : AbstractBlackBoxTest() {
         val user = UserEntity.newInstance(
             authorities = listOf(),
             emailAddress = EmailAddress(email),
+            inviteExpiresTimestamp = null,
             encryptedPassword = this.passwordEncoder.encode(PASSWORD),
             name = name,
             state = UserState.ACTIVE

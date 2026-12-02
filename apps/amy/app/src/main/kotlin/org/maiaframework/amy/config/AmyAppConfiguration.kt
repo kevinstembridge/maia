@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.ComponentScan
 import org.springframework.context.annotation.Configuration
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcOperations
+import java.time.Clock
 import tools.jackson.databind.module.SimpleModule
 
 
@@ -13,6 +14,7 @@ import tools.jackson.databind.module.SimpleModule
 @ComponentScan(basePackages = [
     "org.maiaframework.http",
     "org.maiaframework.json",
+    "org.maiaframework.mail",
     "org.maiaframework.props",
     "org.maiaframework.webapp"
 ])
@@ -31,6 +33,14 @@ class AmyAppConfiguration {
     fun jdbcOps(jdbcOps: NamedParameterJdbcOperations): JdbcOps {
 
         return JdbcOps(jdbcOps)
+
+    }
+
+
+    @Bean
+    fun clock(): Clock {
+
+        return Clock.systemUTC()
 
     }
 

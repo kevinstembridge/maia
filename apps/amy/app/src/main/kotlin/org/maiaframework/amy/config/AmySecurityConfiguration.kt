@@ -10,7 +10,9 @@ import org.springframework.security.authentication.ProviderManager
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider
 import org.springframework.security.config.annotation.web.AuthorizeHttpRequestsDsl
 import org.springframework.security.core.userdetails.UserDetailsService
-import org.springframework.security.crypto.factory.PasswordEncoderFactories
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
+import org.springframework.security.crypto.password.DelegatingPasswordEncoder
+import org.springframework.security.crypto.password.Pbkdf2PasswordEncoder
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.security.web.util.matcher.DispatcherTypeRequestMatcher
 import org.springframework.security.web.util.matcher.RegexRequestMatcher.regexMatcher
@@ -20,7 +22,15 @@ import org.springframework.security.web.util.matcher.RegexRequestMatcher.regexMa
 class AmySecurityConfiguration {
 
 
-    private val passwordEncoder = PasswordEncoderFactories.createDelegatingPasswordEncoder()
+    // New passwords use PBKDF2: bcrypt, the framework default, refuses anything over 72 bytes and amy accepts up to 128
+    // characters. Existing bcrypt hashes still verify, because each stored hash names its own algorithm.
+    private val passwordEncoder: PasswordEncoder = DelegatingPasswordEncoder(
+        PBKDF2_ID,
+        mapOf(
+            PBKDF2_ID to Pbkdf2PasswordEncoder.defaultsForSpringSecurity_v5_8(),
+            "bcrypt" to BCryptPasswordEncoder()
+        )
+    )
 
 
     @Bean
@@ -61,6 +71,7 @@ class AmySecurityConfiguration {
         authorize(regexMatcher("/assets/.*"), permitAll)
         authorize(regexMatcher("/csrf"), permitAll)
         authorize(regexMatcher("/login"), permitAll)
+        authorize(regexMatcher("/set-password"), permitAll)
         authorize(regexMatcher("/actuator/health.*"), permitAll)
         authorize(regexMatcher("/.*\\.css$"), permitAll)
         authorize(regexMatcher("/.*\\.ico$"), permitAll)
@@ -70,12 +81,24 @@ class AmySecurityConfiguration {
         authorize(regexMatcher("/.*\\.woff.*$"), permitAll)
         authorize(regexMatcher(HttpMethod.GET, "/api/current_user"), permitAll)
         authorize(regexMatcher(HttpMethod.POST, "/api/login"), permitAll)
+        // The only account endpoints open to anyone: check a link and set a password with it. Both still need the CSRF
+        // token like login does. Every other account endpoint is under /admin/ and needs the system admin authority.
+        authorize(regexMatcher(HttpMethod.POST, "/api/amy/open/set-password(/check)?"), permitAll)
+        authorize(regexMatcher("/api/amy/admin/.*"), hasAuthority("AMY_SYSADMIN"))
         // The hand-written project endpoints admit any signed-in user; the project access service decides per project.
         authorize(regexMatcher("/api/amy/.*"), authenticated)
         // Everything else under /api is a system admin screen: the generated search, history, detail and foreign-key
         // endpoints carry no authority of their own, so deny by default here.
         authorize(regexMatcher("/api/.*"), hasAuthority("AMY_SYSADMIN"))
         authorize(access = authenticated)
+
+    }
+
+
+
+    private companion object {
+
+        const val PBKDF2_ID = "pbkdf2@SpringSecurity_v5_8"
 
     }
 
