@@ -1,0 +1,71 @@
+<section class="access" data-testid="access-section">
+
+    <h2>Access</h2>
+
+    @if (error()) {
+        <p class="alert" role="alert" data-testid="access-error">{{ error() }}</p>
+    }
+
+    @for (group of groups(); track group.id) {
+        <div class="group" data-testid="access-group" [attr.data-group-name]="group.name">
+
+            <div class="group-head">
+                <h3>{{ group.name }}</h3>
+
+                @if (group.editable) {
+                    <select [attr.aria-label]="'Authority of ' + group.name" [value]="group.authority"
+                            (change)="switchAuthority(group, $any($event.target).value)">
+                        <option value="VIEW" [selected]="group.authority === 'VIEW'">Can view</option>
+                        <option value="ADMIN" [selected]="group.authority === 'ADMIN'">Can administer</option>
+                    </select>
+                    <button mat-stroked-button color="warn" type="button" (click)="removeGroup(group)">Remove group {{ group.name }}</button>
+                } @else {
+                    <span class="authority">{{ group.authority === 'ADMIN' ? 'Can administer' : 'Can view' }}</span>
+                    <span class="managed" data-testid="managed-by-system-admin">managed by a system admin</span>
+                }
+            </div>
+
+            <ul class="members">
+                @for (member of group.members; track member.membershipId) {
+                    <li data-testid="access-member">
+                        <span>{{ member.name }}</span> <span class="email">{{ member.email }}</span>
+                        @if (group.editable) {
+                            <button mat-button type="button" (click)="removeMember(group, member.membershipId)">Remove {{ member.name }}</button>
+                        }
+                    </li>
+                } @empty {
+                    <li class="hint">No members yet.</li>
+                }
+            </ul>
+
+            @if (group.editable) {
+                <div class="add-member">
+                    <input type="search" placeholder="Add a user by name or email" [attr.aria-label]="'Search users for ' + group.name"
+                           (input)="onSearchInput(group.id, $any($event.target).value)"/>
+                    @if (searchGroup() === group.id && matches().length > 0) {
+                        <ul class="matches">
+                            @for (match of matches(); track match.id) {
+                                <li>
+                                    <button mat-button type="button" (click)="add(group, match)">Add {{ match.name }}</button>
+                                    <span class="email">{{ match.email }}</span>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+            }
+        </div>
+    }
+
+    <form class="new-group" (submit)="$event.preventDefault(); createGroup()">
+        <h3>New group</h3>
+        <input aria-label="New group name" placeholder="Group name" [value]="newGroupName()"
+               (input)="newGroupName.set($any($event.target).value)"/>
+        <select aria-label="New group authority" [value]="newGroupAuthority()" (change)="newGroupAuthority.set($any($event.target).value)">
+            <option value="VIEW">Can view</option>
+            <option value="ADMIN">Can administer</option>
+        </select>
+        <button mat-flat-button color="primary" type="submit" [disabled]="newGroupName().trim().length === 0">Create group</button>
+    </form>
+
+</section>

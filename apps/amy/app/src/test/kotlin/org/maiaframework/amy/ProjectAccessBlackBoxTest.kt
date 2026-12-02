@@ -93,6 +93,8 @@ class ProjectAccessBlackBoxTest : AbstractBlackBoxTest() {
 
 
     private fun handWrittenEndpoints(project: String, unknown: String) = listOf(
+        // First: "create" below makes every persona an admin of a project of their own, which changes who may search
+        Endpoint("user search", "GET", "/api/amy/users/search?q=zz", null, 200),
         Endpoint("jira projects", "GET", "/api/amy/jira-projects", null, 200),
         Endpoint("boards", "GET", "/api/amy/boards?projectKeys=LA", null, 200),
         Endpoint("columns", "GET", "/api/amy/boards/1/columns", null, 200),
@@ -106,6 +108,11 @@ class ProjectAccessBlackBoxTest : AbstractBlackBoxTest() {
         Endpoint("settings of an unknown project", "GET", "/api/amy/projects/$unknown", null, 404),
         Endpoint("update an unknown project", "PUT", "/api/amy/projects/$unknown", projectJson("Nothing $suffix"), 404),
         Endpoint("delete an unknown project", "DELETE", "/api/amy/projects/$unknown", null, 404),
+        Endpoint("access of project 1", "GET", "/api/amy/projects/$project/access", null, 200),
+        Endpoint("access of an unknown project", "GET", "/api/amy/projects/$unknown/access", null, 404),
+        Endpoint("create group on an unknown project", "POST", "/api/amy/projects/$unknown/groups", """{"name":"g","authority":"VIEW"}""", 404),
+        Endpoint("remove group on an unknown project", "DELETE", "/api/amy/projects/$unknown/groups/$unknown", null, 404),
+        Endpoint("add member on an unknown project", "POST", "/api/amy/projects/$unknown/groups/$unknown/members", """{"userId":"$unknown"}""", 404),
     )
 
 
@@ -123,13 +130,15 @@ class ProjectAccessBlackBoxTest : AbstractBlackBoxTest() {
         )
         // Who may see project 1's chart data; everyone else gets "not found"
         val mayView = setOf("system admin", "project admin", "viewer")
-        val adminScoped = setOf("settings of project 1", "update project 1")
+        val adminScoped = setOf("settings of project 1", "update project 1", "access of project 1")
         val mayAdmin = setOf("system admin", "project admin")
+        val mayAdminSomething = setOf("system admin", "project admin", "admin of another project")
 
         for ((who, session) in sessions) {
             for (endpoint in handWrittenEndpoints(this.project1, unknown)) {
                 val expected = when {
                     endpoint.name in projectScoped -> if (who in mayView) 200 else 404
+                    endpoint.name == "user search" -> if (who in mayAdminSomething) 200 else 403
                     endpoint.name in adminScoped -> if (who in mayAdmin) 200 else if (who == "viewer") 403 else 404
                     else -> endpoint.okStatus
                 }

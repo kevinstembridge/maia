@@ -95,6 +95,35 @@ export interface ChartData {
 }
 
 
+export type GroupAuthority = 'VIEW' | 'ADMIN';
+
+
+export interface AccessMember {
+    membershipId: string;
+    userId: string;
+    name: string;
+    email: string;
+}
+
+
+/** A group linked to the project. `editable` is false when only a system admin may change it. */
+export interface AccessGroup {
+    id: string;
+    name: string;
+    authority: GroupAuthority;
+    members: AccessMember[];
+    linkedToOtherProjects: boolean;
+    editable: boolean;
+}
+
+
+export interface UserMatch {
+    id: string;
+    name: string;
+    email: string;
+}
+
+
 /** The server's explanation of a refusal or a Jira failure: the `detail` of its problem response. */
 export function problemMessage(error: unknown, fallback: string): string {
 
@@ -151,6 +180,41 @@ export class AmyProjectApi {
 
     delete(projectId: string): Observable<void> {
         return this.http.delete<void>(`/api/amy/projects/${projectId}`);
+    }
+
+
+    access(projectId: string): Observable<AccessGroup[]> {
+        return this.http.get<AccessGroup[]>(`/api/amy/projects/${projectId}/access`);
+    }
+
+
+    createGroup(projectId: string, name: string, authority: GroupAuthority): Observable<AccessGroup> {
+        return this.http.post<AccessGroup>(`/api/amy/projects/${projectId}/groups`, {name, authority});
+    }
+
+
+    setGroupAuthority(projectId: string, groupId: string, authority: GroupAuthority): Observable<void> {
+        return this.http.put<void>(`/api/amy/projects/${projectId}/groups/${groupId}/authority`, {authority});
+    }
+
+
+    removeGroup(projectId: string, groupId: string): Observable<void> {
+        return this.http.delete<void>(`/api/amy/projects/${projectId}/groups/${groupId}`);
+    }
+
+
+    addMember(projectId: string, groupId: string, userId: string): Observable<void> {
+        return this.http.post<void>(`/api/amy/projects/${projectId}/groups/${groupId}/members`, {userId});
+    }
+
+
+    removeMember(projectId: string, groupId: string, membershipId: string): Observable<void> {
+        return this.http.delete<void>(`/api/amy/projects/${projectId}/groups/${groupId}/members/${membershipId}`);
+    }
+
+
+    searchUsers(query: string): Observable<UserMatch[]> {
+        return this.http.get<UserMatch[]>('/api/amy/users/search', {params: {q: query}});
     }
 
 

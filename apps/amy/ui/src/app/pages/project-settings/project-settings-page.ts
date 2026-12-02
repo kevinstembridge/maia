@@ -13,6 +13,7 @@ import {
     problemMessage,
     ScopeSummary
 } from '@app/services/amy-project-api';
+import {ProjectAccessSection} from './project-access-section';
 import {ProjectDataStore} from '@app/state/project-data-store';
 import {Observable} from 'rxjs';
 
@@ -25,7 +26,7 @@ import {Observable} from 'rxjs';
 @Component({
     selector: 'app-project-settings-page',
     imports: [
-        MatButtonModule, MatFormFieldModule, MatInputModule, MatProgressBarModule, MatSelectModule, RouterLink
+        MatButtonModule, MatFormFieldModule, MatInputModule, MatProgressBarModule, MatSelectModule, ProjectAccessSection, RouterLink
     ],
     templateUrl: './project-settings-page.html',
     styleUrl: './project-settings-page.scss',

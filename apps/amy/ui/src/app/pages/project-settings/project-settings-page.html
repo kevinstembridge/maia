@@ -111,6 +111,8 @@
                 </aside>
             </div>
 
+            <app-project-access-section [projectId]="projectId" />
+
             <div class="danger">
                 @if (confirmingDelete()) {
                     <div data-testid="delete-confirmation" role="alertdialog" aria-label="Confirm delete">
