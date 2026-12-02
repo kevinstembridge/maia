@@ -1,0 +1,5 @@
+# amy's charts use ag-charts-community
+
+amy's Angular app draws its ageing chart and cycle time scatterplot with `ag-charts-community`, the free edition of the charting library from the vendor of the AG Grid that Maia's UI already uses. No Angular charting library was a dependency anywhere in the repo before amy. It covers the two v1 charts: a scatter on a category axis (ageing, one position per board column) and a scatter on a time axis with percentile lines drawn as axis cross-lines (cycle time).
+
+Alternatives considered: ECharts (more flexible, but a new vendor and a new way of working next to AG Grid) and Google Charts (the repo already has `maia-google-charts`, a Kotlin builder for DataTable JSON, but it has no Angular side, and it would add a runtime loader). The community edition lacks the enterprise features such as annotations, so anything that needs them, a chart type we have not planned, is a reason to revisit this. The charts are Angular components registered in a list that builds the project dashboard, so replacing the library later touches the chart components and nothing else.
