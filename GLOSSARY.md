@@ -189,3 +189,49 @@ _Avoid_: Collection, table
 **Document count**:
 The number of documents in one Index, shown as "Docs" on the Elastic Indices dashboard.
 _Avoid_: Record count, row count
+
+### Amy
+
+**Amy project**:
+A named workspace in amy covering one or more Jira projects, with a Bound board, accessible only to the users in User groups linked to it. Its creator becomes its project admin.
+_Avoid_: Board, dashboard, workspace
+
+**Jira project**:
+A project in the connected Jira Cloud site, identified by its Jira project key.
+_Avoid_: Amy project (a different thing)
+
+**Jira project allowlist**:
+The set of Jira projects, maintained by the system admin, that an Amy project may cover.
+_Avoid_: Whitelist
+
+**User group**:
+A named set of users that carries authorities, and is linked to zero or more Amy projects. Its authorities apply only to the Amy projects it is linked to.
+_Avoid_: Team, role
+
+**Project admin**:
+A user who holds `AMY_PROJECT_ADMIN` on an Amy project through a User group linked to it.
+_Avoid_: Project owner
+
+**Bound board**:
+The Jira Kanban board an Amy project reads its columns from. It maps every Jira status to a board column.
+_Avoid_: Linked board
+
+**Start column** and **Done column**:
+The two bound board columns the project admin picks to define the Workflow stages.
+_Avoid_: Start status, done status
+
+**Workflow stage**:
+Where a bound board column sits relative to the Start column and Done column: not started (before the Start column), in progress (from the Start column up to the Done column) or done (the Done column and after).
+_Avoid_: Phase, status category
+
+**Age**:
+The elapsed calendar days since an issue's first-ever entry into its current board column.
+_Avoid_: Time in status
+
+**Cycle time**:
+The elapsed calendar days from an issue's first entry into the Start column or a later one to its most recent entry into the Done column or a later one.
+_Avoid_: Lead time, throughput time
+
+**System admin**:
+A user with the system-wide admin role, who maintains the Jira project allowlist, as distinct from a project admin.
+_Avoid_: Super admin, global admin
