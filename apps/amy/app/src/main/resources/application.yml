@@ -5,6 +5,11 @@ logging:
     org.springframework.boot.flyway: DEBUG
 
 
+maia:
+  problems:
+    type_prefix: "amy_"
+
+
 server:
   port: 3300
 
