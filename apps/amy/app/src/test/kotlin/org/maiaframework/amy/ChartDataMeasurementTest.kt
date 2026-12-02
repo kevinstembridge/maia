@@ -10,11 +10,7 @@ import org.maiaframework.amy.jira.JiraProjectAllowlistEntryRepo
 import org.maiaframework.amy.jira.fake.FakeJiraSites
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.mock.web.MockHttpSession
-import tools.jackson.databind.json.JsonMapper
-import java.io.ByteArrayOutputStream
-import java.nio.file.Files
 import java.nio.file.Path
-import java.util.zip.GZIPOutputStream
 
 
 /**
@@ -27,14 +23,11 @@ import java.util.zip.GZIPOutputStream
  * call, to show how the real Jira's response time would stack up, since amy's calls are sequential.
  */
 @Tag("measurement")
-class ChartDataMeasurementTest : AbstractBlackBoxTest() {
+class ChartDataMeasurementTest : AbstractChartDataMeasurementTest() {
 
 
     @Autowired
     private lateinit var allowlistRepo: JiraProjectAllowlistEntryRepo
-
-
-    private val mapper = JsonMapper.builder().build()
 
 
     private lateinit var session: MockHttpSession
@@ -53,12 +46,7 @@ class ChartDataMeasurementTest : AbstractBlackBoxTest() {
         }
 
         session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
-        val created = send(
-            "POST", "/api/amy/projects", session,
-            """{"name":"Measured project","jiraProjectKeys":["LA"],"jql":null,"boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
-        )
-        assertThat(created).hasStatus(201)
-        projectId = mapper.readTree(created.response.contentAsString).path("id").asString()
+        projectId = createProject(session, "LA", boardId = 1, startColumn = "In Progress", doneColumn = "Done")
 
     }
 
@@ -76,14 +64,15 @@ class ChartDataMeasurementTest : AbstractBlackBoxTest() {
     fun `chart data for 5000 issues is inside the payload and time budget`() {
 
         // Run 1 is cold (JIT warm-up, first connections); the rest are the steady state a user would see on a refresh
-        val runs = (1..RUNS).map { measure(it, delayMillis = 0) }
+        val runs = (1..RUNS).map { measureRun(it, delayMillis = 0) }
         val steady = runs.drop(1)
 
         // The same pull with a latency on every Jira call, to see what a real Jira's response time adds
-        val withLatency = measure(RUNS + 1, delayMillis = SIMULATED_JIRA_LATENCY_MILLIS)
+        val withLatency = measureRun(RUNS + 1, delayMillis = SIMULATED_JIRA_LATENCY_MILLIS)
 
         val first = runs.first()
-        report(runs, withLatency)
+        record(Path.of("build/measurements/chart-data.json"), runs, listOf(withLatency))
+        assertThat(first.issues).isEqualTo(ISSUES)
 
         // The budget is for a first load, so the cold run counts
         assertThat(first.compressedBytes).`as`("compressed payload").isLessThan(BUDGET_BYTES)
@@ -95,77 +84,13 @@ class ChartDataMeasurementTest : AbstractBlackBoxTest() {
     }
 
 
-    private fun measure(run: Int, delayMillis: Long): Measurement {
+    private fun measureRun(run: Int, delayMillis: Long): Measurement {
 
         fakeJira.responseDelayMillis = delayMillis
-        val callsBefore = fakeJira.requests.size
 
-        val started = System.nanoTime()
-        val result = send("GET", "/api/amy/projects/$projectId/chart-data", session)
-        val millis = (System.nanoTime() - started) / 1_000_000
-
-        assertThat(result).hasStatusOk()
-        val body = result.response.contentAsByteArray
-
-        val issues = mapper.readTree(body).path("issues").size()
-        assertThat(issues).isEqualTo(ISSUES)
-
-        return Measurement(run, delayMillis, millis, body.size.toLong(), gzipSize(body), fakeJira.requests.size - callsBefore, issues)
+        return measure(session, projectId, run, delayMillis) { fakeJira.requests.size }
 
     }
-
-
-    private fun gzipSize(body: ByteArray): Long {
-
-        val out = ByteArrayOutputStream()
-        GZIPOutputStream(out).use { it.write(body) }
-
-        return out.size().toLong()
-
-    }
-
-
-    private fun report(runs: List<Measurement>, withLatency: Measurement) {
-
-        val all = runs + withLatency
-        val lines = all.map {
-            "run ${it.run} (${it.delayMillis} ms per Jira call): ${it.millis} ms, ${it.rawBytes} bytes raw, " +
-                    "${it.compressedBytes} bytes gzip, ${it.jiraCalls} Jira calls, ${it.issues} issues"
-        }
-
-        println("MEASUREMENT chart data for $ISSUES generated issues")
-        lines.forEach { println("MEASUREMENT $it") }
-        println("MEASUREMENT budget: under ${BUDGET_MILLIS} ms and ${BUDGET_BYTES} bytes compressed")
-
-        val json = buildString {
-            appendLine("{")
-            appendLine("  \"issues\": $ISSUES,")
-            appendLine("  \"budgetMillis\": $BUDGET_MILLIS,")
-            appendLine("  \"budgetCompressedBytes\": $BUDGET_BYTES,")
-            appendLine("  \"runs\": [")
-            appendLine(all.joinToString(",\n") {
-                "    {\"run\": ${it.run}, \"delayPerJiraCallMillis\": ${it.delayMillis}, \"millis\": ${it.millis}, " +
-                        "\"rawBytes\": ${it.rawBytes}, \"compressedBytes\": ${it.compressedBytes}, \"jiraCalls\": ${it.jiraCalls}}"
-            })
-            appendLine("  ]")
-            appendLine("}")
-        }
-        val target = Path.of("build/measurements/chart-data.json")
-        Files.createDirectories(target.parent)
-        Files.writeString(target, json)
-
-    }
-
-
-    private data class Measurement(
-        val run: Int,
-        val delayMillis: Long,
-        val millis: Long,
-        val rawBytes: Long,
-        val compressedBytes: Long,
-        val jiraCalls: Int,
-        val issues: Int
-    )
 
 
     companion object {
@@ -175,10 +100,6 @@ class ChartDataMeasurementTest : AbstractBlackBoxTest() {
         const val RUNS = 4
 
         const val SIMULATED_JIRA_LATENCY_MILLIS = 150L
-
-        const val BUDGET_MILLIS = 30_000L
-
-        const val BUDGET_BYTES = 5L * 1024 * 1024
 
     }
 
