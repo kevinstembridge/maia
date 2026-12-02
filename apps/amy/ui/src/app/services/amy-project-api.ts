@@ -26,6 +26,8 @@ export interface AmyProjectSummary {
     id: string;
     name: string;
     jiraProjectKeys: string[];
+    /** Whether the signed-in user may administer the project (otherwise they may only view it). */
+    canAdmin: boolean;
 }
 
 

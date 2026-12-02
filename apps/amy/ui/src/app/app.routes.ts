@@ -1,6 +1,6 @@
 import {Routes} from '@angular/router';
 import {AuthGuard} from '@app/gen-components/org/maiaframework/amy/auth-guard';
-import {Authority} from '@app/gen-components/org/maiaframework/amy/Authority';
+import {signedInGuard} from '@app/guards/signed-in.guard';
 import {jiraProjectAllowlistEntryRoutes} from '@app/gen-components/org/maiaframework/amy/jira/jira-project-allowlist-entry-routes';
 import {amyProjectRoutes} from '@app/gen-components/org/maiaframework/amy/project/amy-project-routes';
 import {groupProjectLinkRoutes} from '@app/gen-components/org/maiaframework/amy/project/group-project-link-routes';
@@ -9,10 +9,7 @@ import {userGroupRoutes} from '@app/gen-components/org/maiaframework/amy/user/us
 import {userRoutes} from '@app/gen-components/org/maiaframework/amy/user/user-routes';
 
 
-// The guard lets a user through when they hold any one of the route's authorities.
-export const ANY_AMY_AUTHORITY = [Authority.AMY_SYSADMIN, Authority.AMY_PROJECT_VIEW, Authority.AMY_PROJECT_ADMIN];
-
-
+// The project pages need only a signed-in user: the server decides which projects each user may reach.
 export const routes: Routes = [
     {
         path: '',
@@ -28,8 +25,7 @@ export const routes: Routes = [
     },
     {
         path: 'projects',
-        canActivate: [AuthGuard],
-        data: {authorities: ANY_AMY_AUTHORITY},
+        canActivate: [signedInGuard],
         loadComponent: () =>
             import('./pages/projects/projects-page').then(
                 (m) => m.ProjectsPage,
@@ -37,8 +33,7 @@ export const routes: Routes = [
     },
     {
         path: 'projects/new',
-        canActivate: [AuthGuard],
-        data: {authorities: ANY_AMY_AUTHORITY},
+        canActivate: [signedInGuard],
         loadComponent: () =>
             import('./pages/project-create/project-create-page').then(
                 (m) => m.ProjectCreatePage,
@@ -46,8 +41,7 @@ export const routes: Routes = [
     },
     {
         path: 'projects/:id',
-        canActivate: [AuthGuard],
-        data: {authorities: ANY_AMY_AUTHORITY},
+        canActivate: [signedInGuard],
         loadComponent: () =>
             import('./pages/project-dashboard/project-dashboard-page').then(
                 (m) => m.ProjectDashboardPage,

@@ -296,7 +296,7 @@ class ChartDataBlackBoxTest : AbstractBlackBoxTest() {
 
 
     @Test
-    fun `a user without the system admin authority is refused`() {
+    fun `a user with no group linked to the project is told it does not exist`() {
 
         val viewer = org.maiaframework.amy.user.UserEntity.newInstance(
             authorities = listOf(org.maiaframework.domain.auth.Authority("AMY_PROJECT_VIEW")),
@@ -309,7 +309,7 @@ class ChartDataBlackBoxTest : AbstractBlackBoxTest() {
 
         val viewerSession = signedIn("chart-viewer@amy.test", "a-viewer-password-123")
 
-        assertThat(send("GET", "/api/amy/projects/$projectId/chart-data", viewerSession)).hasStatus(403)
+        assertThat(send("GET", "/api/amy/projects/$projectId/chart-data", viewerSession)).hasStatus(404)
 
     }
 

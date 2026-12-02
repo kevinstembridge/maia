@@ -194,7 +194,7 @@ class ProjectCreationBlackBoxTest : AbstractBlackBoxTest() {
 
 
     @Test
-    fun `a user without the system admin authority is refused`() {
+    fun `a user who is not a system admin can use the form and create a project`() {
 
         if (this.userRepo.findOneOrNullByEmailAddress(EmailAddress("viewer@amy.test")) == null) {
             this.userRepo.insert(
@@ -209,9 +209,9 @@ class ProjectCreationBlackBoxTest : AbstractBlackBoxTest() {
         }
         val session = signedIn("viewer@amy.test", "a-viewer-password-123")
 
-        assertThat(send("GET", "/api/amy/jira-projects", session)).hasStatus(403)
-        assertThat(send("GET", "/api/amy/projects", session)).hasStatus(403)
-        assertThat(send("POST", "/api/amy/projects", session, projectJson("Nope"))).hasStatus(403)
+        assertThat(send("GET", "/api/amy/jira-projects", session)).hasStatusOk()
+        assertThat(send("GET", "/api/amy/projects", session)).hasStatusOk()
+        assertThat(send("POST", "/api/amy/projects", session, projectJson("By an ordinary user"))).hasStatus(201)
 
     }
 

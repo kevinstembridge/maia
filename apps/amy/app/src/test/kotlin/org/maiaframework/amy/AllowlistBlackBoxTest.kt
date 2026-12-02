@@ -138,7 +138,7 @@ class AllowlistBlackBoxTest : AbstractBlackBoxTest() {
 
         val current = mockMvc.get().uri("/api/current_user").session(session).exchange()
 
-        assertThat(current.response.contentAsString).doesNotContain("AMY_SYSADMIN").contains("AMY_PROJECT_VIEW")
+        assertThat(current.response.contentAsString).doesNotContain("AMY_SYSADMIN").doesNotContain("AMY_PROJECT_VIEW")
 
     }
 

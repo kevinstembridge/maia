@@ -1,11 +1,28 @@
 <h2 mat-dialog-title>My permissions</h2>
 <mat-dialog-content data-testid="my-permissions">
     <p>{{ currentUserStore.currentUser()?.firstName }}</p>
-    <ul>
-        @for (authority of currentUserStore.currentUser()?.grantedAuthorities; track authority) {
-            <li>{{ authority }}</li>
-        }
-    </ul>
+    <h3>System</h3>
+    @if (currentUserStore.currentUser()?.grantedAuthorities?.length) {
+        <ul>
+            @for (authority of currentUserStore.currentUser()?.grantedAuthorities; track authority) {
+                <li>{{ authority }}</li>
+            }
+        </ul>
+    } @else {
+        <p>None</p>
+    }
+    <h3>Projects</h3>
+    @if (projects().length === 0) {
+        <p>No projects</p>
+    } @else {
+        <ul>
+            @for (project of projects(); track project.id) {
+                <li [attr.data-project-access]="project.canAdmin ? 'administer' : 'view'">
+                    {{ project.name }}: {{ project.canAdmin ? 'can administer' : 'can view' }}
+                </li>
+            }
+        </ul>
+    }
 </mat-dialog-content>
 <mat-dialog-actions>
     <button mat-button (click)="close()">Close</button>
