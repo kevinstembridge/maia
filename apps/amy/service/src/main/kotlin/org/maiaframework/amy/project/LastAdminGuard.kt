@@ -62,22 +62,44 @@ class LastAdminGuard(
     }
 
 
+    /**
+     * For changes whose exact effect is only known once applied (the generated Admin-screen updates, which can change
+     * authorities, members and links in one go): runs [change], then refuses it, rolling back the surrounding
+     * transaction, if any of [projects] was administered before and no longer is. A project that already had no
+     * administrator is left alone, so unrelated edits are never blocked by an old problem.
+     */
+    fun <T> keepingAdministered(projects: Collection<UUID>, change: () -> T): T {
+
+        val administered = projects.distinct().filter { isAdministered(it, Change()) }
+        val result = change()
+        administered.forEach { requireStillAdministered(it, Change()) }
+        return result
+
+    }
+
+
+    /** The projects the group is linked to. */
+    fun projectsOfGroup(groupId: UUID): List<UUID> = this.groupProjectLinkRepo.findByUserGroup(groupId).map { it.amyProject }.distinct()
+
+
     private class Change(val membership: UUID? = null, val groupOnProject: UUID? = null, val demotedGroup: UUID? = null)
 
 
-    private fun projectsOfGroup(groupId: UUID): List<UUID> = this.groupProjectLinkRepo.findByUserGroup(groupId).map { it.amyProject }.distinct()
+    private fun isAdministered(projectId: UUID, without: Change): Boolean {
 
-
-    private fun requireStillAdministered(projectId: UUID, without: Change) {
-
-        val survives = this.groupProjectLinkRepo.findByAmyProject(projectId).map { it.userGroup }.distinct().any { groupId ->
+        return this.groupProjectLinkRepo.findByAmyProject(projectId).map { it.userGroup }.distinct().any { groupId ->
             groupId != without.groupOnProject
                 && groupId != without.demotedGroup
                 && (this.userGroupRepo.findByPrimaryKeyOrNull(groupId)?.authorities?.any { it.value == ADMIN } == true)
                 && this.membershipRepo.findByUserGroup(groupId).any { it.id != without.membership }
         }
 
-        if (!survives) {
+    }
+
+
+    private fun requireStillAdministered(projectId: UUID, without: Change) {
+
+        if (!isAdministered(projectId, without)) {
             val name = this.amyProjectRepo.findByPrimaryKeyOrNull(projectId)?.name ?: "the project"
             throw LastAdminException(
                 "This would leave '$name' without an administrator. Add another administrator first: " +
