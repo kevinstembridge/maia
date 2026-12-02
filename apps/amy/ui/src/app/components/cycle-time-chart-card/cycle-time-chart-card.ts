@@ -24,6 +24,27 @@ ModuleRegistry.registerModules([AllCommunityModule]);
 const MILLIS_PER_DAY = 24 * 60 * 60 * 1000;
 
 
+const PERCENTILES = [50, 70, 85, 95];
+
+
+/** Percentile lines are drawn only from this many plotted points, so they are never shown for a handful of issues. */
+const MIN_POINTS_FOR_PERCENTILES = 5;
+
+
+interface PercentileLine {
+    percentile: number;
+    /** An actual observed cycle time, in days. */
+    days: number;
+}
+
+
+/** The nearest-rank percentile: with N values sorted ascending, the value at rank ceil(P / 100 x N). */
+function nearestRank(sortedAscending: number[], percentile: number): number {
+    const rank = Math.ceil((percentile / 100) * sortedAscending.length);
+    return sortedAscending[Math.max(rank, 1) - 1];
+}
+
+
 /**
  * Tick positions at local midnights, a day either side of the finishing dates and spaced so there are about six. (A
  * time axis is not used: the number axis with these ticks keeps the dates in the browser's time zone and is the same
@@ -42,11 +63,12 @@ function dayTicks(times: number[]): number[] {
     const step = Math.max(1, Math.ceil(days / 6));
 
     const ticks: number[] = [];
-    for (let d = 0; d <= days; d += step) {
+    // The last tick must reach the end, or the points after it would fall off the axis
+    for (let d = 0; ; d += step) {
         ticks.push(new Date(start.getFullYear(), start.getMonth(), start.getDate() + d).getTime());
-    }
-    if (ticks.length < 2) {
-        ticks.push(end.getTime());
+        if (d >= days) {
+            break;
+        }
     }
     return ticks;
 
@@ -93,13 +115,24 @@ export class CycleTimeChartCard implements OnDestroy {
     });
 
 
+    /** P50, P70, P85 and P95 of the plotted cycle times, or none when there are too few points. */
+    protected readonly percentileLines = computed((): PercentileLine[] => {
+        const days = this.points().map(p => p.cycleDays).sort((a, b) => a - b);
+        return days.length < MIN_POINTS_FOR_PERCENTILES ? [] : PERCENTILES.map(percentile => ({percentile, days: nearestRank(days, percentile)}));
+    });
+
+
+    /** Some points but too few for percentile lines (no points at all has its own empty state). */
+    protected readonly tooFewForPercentiles = computed(() => this.points().length > 0 && this.points().length < MIN_POINTS_FOR_PERCENTILES);
+
+
     /** Issues now done that never spent time in progress. Not plotted; a whole-project figure. */
     protected readonly neverInProgress = computed(() => this.data().neverInProgressCount);
 
 
     constructor() {
 
-        effect(() => this.draw(this.points()));
+        effect(() => this.draw(this.points(), this.percentileLines()));
 
     }
 
@@ -114,7 +147,7 @@ export class CycleTimeChartCard implements OnDestroy {
     }
 
 
-    private draw(points: CycleTimePoint[]): void {
+    private draw(points: CycleTimePoint[], lines: PercentileLine[]): void {
 
         const ticks = dayTicks(points.map(p => p.doneMs));
         // Headroom above the longest point, so a marker never sits on the plot's top edge where it cannot be hovered
@@ -164,6 +197,14 @@ export class CycleTimeChartCard implements OnDestroy {
                     min: 0,
                     max: maxDays,
                     title: {text: 'Cycle time (days)'},
+                    crossLines: lines.map(line => ({
+                        type: 'line' as const,
+                        value: line.days,
+                        stroke: '#b45309',
+                        strokeWidth: 1.5,
+                        lineDash: [6, 4],
+                        label: {text: `P${line.percentile}: ${line.days} days`, position: 'right' as const, fontSize: 11},
+                    })),
                 },
             },
         };
