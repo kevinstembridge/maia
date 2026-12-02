@@ -1,0 +1,18 @@
+import {Type} from '@angular/core';
+import {AgeingChartCard} from '@app/components/ageing-chart-card/ageing-chart-card';
+
+
+/** A chart card on the project dashboard. Every card component takes the project's chart data as its `data` input. */
+export interface DashboardCardDefinition {
+    id: string;
+    component: Type<unknown>;
+}
+
+
+/**
+ * The dashboard's cards, in display order. Adding a chart means writing its component and adding one entry here; the
+ * dashboard page itself does not change.
+ */
+export const DASHBOARD_CARDS: readonly DashboardCardDefinition[] = [
+    {id: 'ageing', component: AgeingChartCard},
+];

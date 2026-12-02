@@ -27,7 +27,7 @@
   margin: 1rem 0;
 }
 
-// One column, two on a large viewport (the Material "large" breakpoint); the ageing card spans both
+// One card per row, two columns (half width each) on a large viewport (the Material "large" breakpoint)
 .cards {
   display: grid;
   grid-template-columns: 1fr;
@@ -36,10 +36,6 @@
 
   @media (min-width: 1280px) {
     grid-template-columns: 1fr 1fr;
-  }
-
-  .wide {
-    grid-column: 1 / -1;
   }
 }
 

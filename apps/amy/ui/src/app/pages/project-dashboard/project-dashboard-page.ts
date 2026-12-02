@@ -1,3 +1,4 @@
+import {NgComponentOutlet} from '@angular/common';
 import {ChangeDetectionStrategy, Component, computed, effect, inject, untracked} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {MatButtonModule} from '@angular/material/button';
@@ -6,7 +7,7 @@ import {MatIconModule} from '@angular/material/icon';
 import {MatProgressBarModule} from '@angular/material/progress-bar';
 import {MatSelectModule} from '@angular/material/select';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
-import {AgeingChartCard} from '@app/components/ageing-chart-card/ageing-chart-card';
+import {DASHBOARD_CARDS} from './dashboard-cards';
 import {ProjectDataStore} from '@app/state/project-data-store';
 import {AmyProjectApi, AmyProjectSummary} from '@app/services/amy-project-api';
 import {catchError, map, of} from 'rxjs';
@@ -19,7 +20,7 @@ import {catchError, map, of} from 'rxjs';
 @Component({
     selector: 'app-project-dashboard-page',
     imports: [
-        AgeingChartCard, MatButtonModule, MatFormFieldModule, MatIconModule, MatProgressBarModule, MatSelectModule,
+        MatButtonModule, MatFormFieldModule, MatIconModule, MatProgressBarModule, MatSelectModule, NgComponentOutlet,
         RouterLink,
     ],
     templateUrl: './project-dashboard-page.html',
@@ -27,6 +28,9 @@ import {catchError, map, of} from 'rxjs';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProjectDashboardPage {
+
+
+    protected readonly cards = DASHBOARD_CARDS;
 
 
     private readonly route = inject(ActivatedRoute);
