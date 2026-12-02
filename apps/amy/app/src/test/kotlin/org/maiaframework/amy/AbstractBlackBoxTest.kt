@@ -152,6 +152,7 @@ abstract class AbstractBlackBoxTest {
             registry.add("amy.jira.base-url") { fakeJira.baseUrl }
             registry.add("amy.jira.email") { FakeJiraServer.DEFAULT_EMAIL }
             registry.add("amy.jira.token") { FakeJiraServer.DEFAULT_TOKEN }
+            registry.add("amy.jira.health-timeout") { "1s" }
         }
 
         const val ADMIN_EMAIL = "admin@amy.test"
