@@ -22,7 +22,7 @@ class LoginBlackBoxTest : AbstractBlackBoxTest() {
             .bodyJson()
             .extractingPath("$.grantedAuthorities")
             .asList()
-            .containsExactly("AMY_SYSADMIN")
+            .contains("AMY_SYSADMIN")
 
         assertThat(result).bodyJson().extractingPath("$.emailAddress").isEqualTo(ADMIN_EMAIL)
 

@@ -39,7 +39,7 @@ data class CreateAmyProjectRequest(
  */
 @RestController
 @RequestMapping("/api/amy")
-class AmyProjectEndpoint(private val service: AmyProjectService) {
+class AmyProjectEndpoint(private val service: AmyProjectService, private val chartDataService: ChartDataService) {
 
 
     @GetMapping("/jira-projects")
@@ -74,6 +74,10 @@ class AmyProjectEndpoint(private val service: AmyProjectService) {
     }
 
 
+    @GetMapping("/projects/{projectId}/chart-data")
+    fun chartData(@PathVariable projectId: UUID): ChartData = this.chartDataService.chartData(projectId)
+
+
     @GetMapping("/projects")
     fun myProjects(@AuthenticationPrincipal user: MaiaUserDetails): List<AmyProjectSummary> {
 
@@ -96,6 +100,18 @@ class AmyProjectExceptionHandler {
 
     @ExceptionHandler(AmyProjectConflictException::class)
     fun onConflict(e: AmyProjectConflictException): ProblemDetail = problem(HttpStatus.CONFLICT, "Already exists", e.message)
+
+
+    @ExceptionHandler(AmyProjectNotFoundException::class)
+    fun onNotFound(e: AmyProjectNotFoundException): ProblemDetail = problem(HttpStatus.NOT_FOUND, "Project not found", e.message)
+
+
+    @ExceptionHandler(NoAccessibleJiraProjectsException::class)
+    fun onNoAccessibleProjects(e: NoAccessibleJiraProjectsException): ProblemDetail = problem(HttpStatus.CONFLICT, "No accessible Jira projects", e.message)
+
+
+    @ExceptionHandler(BoardChangedException::class)
+    fun onBoardChanged(e: BoardChangedException): ProblemDetail = problem(HttpStatus.CONFLICT, "Board changed", e.message)
 
 
     @ExceptionHandler(JiraCredentialException::class)

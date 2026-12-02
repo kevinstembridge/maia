@@ -85,7 +85,7 @@ class AmyProjectService(
 
     fun scopeSummary(requestedKeys: List<String>, jql: String?, boardId: Long?): ScopeSummary {
 
-        val inScope = this.jira.searchIssues(scopeJql(checkedKeys(requestedKeys), jql)).map { it.id }.toSet()
+        val inScope = this.jira.searchIssues(ScopeJql.of(checkedKeys(requestedKeys), jql)).map { it.id }.toSet()
 
         val onBoard = boardId?.let { id ->
             this.jira.boardIssues(id).count { it.id in inScope }
@@ -169,21 +169,9 @@ class AmyProjectService(
     }
 
 
-    private fun scopeJql(keys: List<String>, jql: String?): String {
-
-        val projects = "project in (${keys.joinToString(", ") { "\"$it\"" }})"
-        val extra = jql?.replace(ORDER_BY, "")?.trim().orEmpty()
-
-        return if (extra.isEmpty()) projects else "$projects AND ($extra)"
-
-    }
-
-
     companion object {
 
         const val DEFAULT_START_COLUMN = "In Progress"
-
-        private val ORDER_BY = Regex("\\border\\s+by\\b.*$", RegexOption.IGNORE_CASE)
 
     }
 
@@ -223,6 +211,26 @@ class AmyProjectWriter(
         this.groupProjectLinkRepo.insert(GroupProjectLinkEntity.newInstance(amyProject = project.id, userGroup = group.id))
 
         logger.info("Created Amy project '{}' with admin group '{}'", project.name, adminGroupName)
+
+    }
+
+
+}
+
+
+/** The JQL that bounds an Amy project: its Jira projects, plus the optional JQL with any ORDER BY removed. */
+object ScopeJql {
+
+
+    private val ORDER_BY = Regex("\\border\\s+by\\b.*$", RegexOption.IGNORE_CASE)
+
+
+    fun of(keys: List<String>, jql: String?): String {
+
+        val projects = "project in (${keys.joinToString(", ") { "\"$it\"" }})"
+        val extra = jql?.replace(ORDER_BY, "")?.trim().orEmpty()
+
+        return if (extra.isEmpty()) projects else "$projects AND ($extra)"
 
     }
 
