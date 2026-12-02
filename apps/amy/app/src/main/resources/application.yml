@@ -1,0 +1,23 @@
+
+logging:
+  level:
+    org.flywaydb: DEBUG
+    org.springframework.boot.flyway: DEBUG
+
+
+server:
+  port: 3300
+
+
+spring:
+  datasource:
+    url: "jdbc:postgresql://localhost:5434/amy_db"
+    password: amy_app_password
+    username: amy_app
+  flyway:
+    user: amy_owner
+    password: amy_owner_password
+    default-schema: amy
+  mvc:
+    problemdetails:
+      enabled: true

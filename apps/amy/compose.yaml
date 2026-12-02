@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: postgres:18
+    restart: always
+    ports:
+      - "5434:5432"
+    volumes:
+      - amy_db:/var/lib/postgresql
+      - ./init/init-amy-db.sql:/docker-entrypoint-initdb.d/init-amy-db.sql:ro
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+volumes:
+  amy_db:
