@@ -123,4 +123,58 @@ class AccountInvitePlaywrightTest : AbstractPlaywrightTest() {
     }
 
 
+
+    @Test
+    fun `a system admin resends an invite so the old link dies and the new one works, then revokes one`() {
+
+        val email = "pw.resend.$suffix@amy.test"
+        loginPage.navigateToMe()
+        `sign in as the system admin`()
+        projectsPage.assertOnPage()
+        page.navigate(urlHelper.url("/user/invite"))
+        page.locator("#name").fill("Resend Person")
+        page.locator("#email").fill(email)
+        button("Send invite").click()
+        assertThat(page.locator("[data-page-id='user_blotter']")).isVisible()
+        val oldToken = tokenEmailedTo(email)
+
+        val row = page.locator(".ag-row:has(.ag-cell[col-id='emailAddress']:text-is('$email'))").first()
+        assertThat(page.getByTestId("resend-invite")).isHidden()
+        row.locator(".ag-cell[col-id='name']").click()
+        page.getByTestId("resend-invite").click()
+        assertThat(page.getByTestId("user-action-message")).containsText("Invite sent")
+        val newToken = tokenEmailedTo(email)
+        org.junit.jupiter.api.Assertions.assertNotEquals(oldToken, newToken)
+
+        // Revoke asks first; cancelling changes nothing
+        page.getByTestId("revoke-invite").click()
+        page.getByTestId("cancel-revoke").click()
+        assertThat(page.getByTestId("revoke-confirmation")).isHidden()
+        page.getByTestId("revoke-invite").click()
+        page.getByTestId("confirm-revoke").click()
+        assertThat(page.getByTestId("user-action-message")).containsText("Invite revoked")
+        assertThat(row).containsText(Pattern.compile("invited", Pattern.CASE_INSENSITIVE))
+
+        // Resend works again after a revoke (the refreshed grid has lost its selection)
+        row.locator(".ag-cell[col-id='name']").click()
+        page.getByTestId("resend-invite").click()
+        assertThat(page.getByTestId("user-action-message")).containsText("Invite sent")
+        val lastToken = tokenEmailedTo(email)
+
+        button("User menu").click()
+        menuItem("Sign out").click()
+
+        for (dead in listOf(oldToken, newToken)) {
+            page.navigate(urlHelper.url("/set-password?token=$dead"))
+            assertThat(page.getByTestId("invalid-link"))
+                .hasText("This link is no longer valid. Ask a system admin to send a new invite")
+        }
+
+        page.navigate(urlHelper.url("/set-password?token=$lastToken"))
+        assertThat(page.locator("[data-page-id='set_password_page']")).isVisible()
+        assertThat(page.locator("#email")).hasValue(email)
+
+    }
+
+
 }

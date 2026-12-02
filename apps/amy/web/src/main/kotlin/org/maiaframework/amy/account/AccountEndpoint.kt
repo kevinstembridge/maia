@@ -3,6 +3,7 @@ package org.maiaframework.amy.account
 import org.springframework.http.HttpStatus
 import org.springframework.http.ProblemDetail
 import org.springframework.web.bind.annotation.ExceptionHandler
+import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
@@ -42,6 +43,24 @@ class AccountAdminEndpoint(private val service: AccountService) {
     fun invite(@RequestBody request: InviteUserRequest): InvitedUser {
 
         return InvitedUser(this.service.invite(request.name ?: "", request.emailAddress ?: ""))
+
+    }
+
+
+    @PostMapping("/{id}/resend-invite")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun resendInvite(@PathVariable id: UUID) {
+
+        this.service.resendInvite(id)
+
+    }
+
+
+    @PostMapping("/{id}/revoke-invite")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun revokeInvite(@PathVariable id: UUID) {
+
+        this.service.revokeInvite(id)
 
     }
 
@@ -88,6 +107,10 @@ class AccountExceptionHandler {
 
     @ExceptionHandler(AmyAccountConflictException::class)
     fun onConflict(e: AmyAccountConflictException): ProblemDetail = problem(HttpStatus.CONFLICT, "Already exists", e.message)
+
+
+    @ExceptionHandler(AmyAccountNotFoundException::class)
+    fun onNotFound(e: AmyAccountNotFoundException): ProblemDetail = problem(HttpStatus.NOT_FOUND, "Not found", e.message)
 
 
     @ExceptionHandler(InvalidLinkException::class)

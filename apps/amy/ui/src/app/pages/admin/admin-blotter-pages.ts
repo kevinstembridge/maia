@@ -1,7 +1,11 @@
-import {ChangeDetectionStrategy, Component} from '@angular/core';
+import {HttpClient} from '@angular/common/http';
+import {ChangeDetectionStrategy, Component, computed, inject, signal, viewChild} from '@angular/core';
 import {MatButtonModule} from '@angular/material/button';
 import {RouterLink} from '@angular/router';
 import {GroupProjectLinkBlotter} from '@app/gen-components/org/maiaframework/amy/project/group-project-link-blotter';
+import {problemMessage} from '@app/services/amy-project-api';
+import {UserBlotterRowDto} from '@app/gen-components/org/maiaframework/amy/user/UserBlotterRowDto';
+import {UserState} from '@app/gen-components/org/maiaframework/amy/user/UserState';
 import {UserBlotter} from '@app/gen-components/org/maiaframework/amy/user/user-blotter';
 import {UserGroupMembershipBlotter} from '@app/gen-components/org/maiaframework/amy/user/user-group-membership-blotter';
 import {PageLayout} from '@maia/maia-ui';
@@ -37,15 +41,117 @@ export class AdminMembershipBlotterPage {}
 export class AdminLinkBlotterPage {}
 
 
-/** The generated, searchable Users blotter. Accounts are made by inviting, so there is no generated create button. */
+/**
+ * The generated, searchable Users blotter. Accounts are made by inviting, so there is no generated create button. The
+ * generator has no custom row actions, so Resend and Revoke act on the row last clicked and are offered only when that
+ * row is an invited user. Revoke asks for confirmation. No response or screen ever carries an invite link.
+ */
 @Component({
     selector: 'app-admin-user-blotter-page',
     imports: [PageLayout, UserBlotter, MatButtonModule, RouterLink],
     template: `
         <maia-page-layout pageTitle="Users" dataPageId="user_blotter">
-            <div class="flex"><a mat-flat-button color="primary" class="ms-auto" routerLink="/user/invite">Invite user</a></div>
-            <app-user-blotter></app-user-blotter>
+            <div class="flex gap-2">
+                @if (isInvited()) {
+                    <button mat-stroked-button type="button" data-testid="resend-invite" [disabled]="busy()" (click)="resend()">Resend invite</button>
+                    <button mat-stroked-button type="button" color="warn" data-testid="revoke-invite" [disabled]="busy()" (click)="confirming.set(true)">Revoke invite</button>
+                }
+                <a mat-flat-button color="primary" class="ms-auto" routerLink="/user/invite">Invite user</a>
+            </div>
+            @if (message()) {
+                <p role="status" data-testid="user-action-message">{{ message() }}</p>
+            }
+            @if (error()) {
+                <p role="alert" data-testid="user-action-error">{{ error() }}</p>
+            }
+            @if (confirming()) {
+                <div role="alertdialog" aria-label="Confirm revoke" data-testid="revoke-confirmation">
+                    <p>Revoke the invite for {{ selected()?.emailAddress }}? Their link will stop working. They stay invited and you can resend later.</p>
+                    <button mat-flat-button color="warn" type="button" data-testid="confirm-revoke" (click)="revoke()">Yes, revoke invite</button>
+                    <button mat-flat-button type="button" data-testid="cancel-revoke" (click)="confirming.set(false)">Cancel</button>
+                </div>
+            }
+            <div (click)="refreshSelection()" (keyup)="refreshSelection()">
+                <app-user-blotter></app-user-blotter>
+            </div>
         </maia-page-layout>`,
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AdminUserBlotterPage {}
+export class AdminUserBlotterPage {
+
+
+    private readonly http = inject(HttpClient);
+
+
+    private readonly blotter = viewChild(UserBlotter);
+
+
+    protected readonly selected = signal<UserBlotterRowDto | null>(null);
+
+
+    protected readonly isInvited = computed(() => this.selected()?.state === UserState.INVITED);
+
+
+    protected readonly confirming = signal(false);
+
+
+    protected readonly busy = signal(false);
+
+
+    protected readonly message = signal<string | null>(null);
+
+
+    protected readonly error = signal<string | null>(null);
+
+
+    protected refreshSelection(): void {
+
+        // The generated blotter keeps its grid private; the focused row is the only thing read from it
+        setTimeout(() => {
+            const api = this.blotter()?.['gridApi'];
+            const cell = api?.getFocusedCell();
+            const row = cell ? api?.getDisplayedRowAtIndex(cell.rowIndex)?.data : undefined;
+            this.selected.set(row ?? null);
+        });
+
+    }
+
+
+    protected resend(): void {
+        this.act('resend-invite', 'Invite sent.', 'The invite could not be sent.');
+    }
+
+
+    protected revoke(): void {
+        this.confirming.set(false);
+        this.act('revoke-invite', 'Invite revoked.', 'The invite could not be revoked.');
+    }
+
+
+    private act(action: string, done: string, failed: string): void {
+
+        const user = this.selected();
+        if (!user) {
+            return;
+        }
+
+        this.message.set(null);
+        this.error.set(null);
+        this.busy.set(true);
+
+        this.http.post(`/api/amy/admin/users/${user.id}/${action}`, {}).subscribe({
+            next: () => {
+                this.busy.set(false);
+                this.message.set(done);
+                this.blotter()?.reapplyFilters();
+            },
+            error: err => {
+                this.busy.set(false);
+                this.error.set(problemMessage(err, failed));
+            },
+        });
+
+    }
+
+
+}
