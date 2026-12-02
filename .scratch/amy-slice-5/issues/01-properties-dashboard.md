@@ -6,14 +6,14 @@ This ticket adds the four Maia authorities for properties and toggles (`MAIA_PRO
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The four Maia authorities are in amy's authorities and the generated authority type
-- [ ] The seeder ensures on every start the system administrators group, its authorities and the seeded admin's membership, is idempotent, and never removes anything added later; a database created before this slice is upgraded by the next start
-- [ ] The seeded group is linked to no project and does not count toward any project's last-admin rule
-- [ ] The Admin menu shows "Properties" only to a user holding the properties read authority; the route and the endpoints refuse everyone else, including a user who is not signed in
-- [ ] A user with read but not write can view but cannot override or remove a property (refused); with write they can, and the history shows the change
-- [ ] The Jira API token, the SendGrid API key and the database passwords are masked in the effective value, the environment value and the history
-- [ ] Every endpoint under the operations prefix needs a signed-in user and its Maia authority; no endpoint is left to the system-admin catch-all alone or open
-- [ ] Black-box tests: an endpoint-by-user table (seeded admin, an admin with only some Maia authorities, project admin, viewer, user with no group, anonymous), masking, and the seeder upgrading an existing admin; a Playwright test has the seeded admin open the dashboard from the menu and change and remove an override, and a user without the authority sees no item and is refused at the address
-- [ ] `./gradlew clean build -Dplaywright.headless=true` passes
+- [x] The four Maia authorities are in amy's authorities and the generated authority type
+- [x] The seeder ensures on every start the system administrators group, its authorities and the seeded admin's membership, is idempotent, and never removes anything added later; a database created before this slice is upgraded by the next start
+- [x] The seeded group is linked to no project and does not count toward any project's last-admin rule
+- [x] The Admin menu shows "Properties" only to a user holding the properties read authority; the route and the endpoints refuse everyone else, including a user who is not signed in
+- [x] A user with read but not write can view but cannot override or remove a property (refused); with write they can, and the history shows the change
+- [x] The Jira API token, the SendGrid API key and the database passwords are masked in the effective value, the environment value and the history
+- [x] Every endpoint under the operations prefix needs a signed-in user and its Maia authority; no endpoint is left to the system-admin catch-all alone or open
+- [x] Black-box tests: an endpoint-by-user table (seeded admin, an admin with only some Maia authorities, project admin, viewer, user with no group, anonymous), masking, and the seeder upgrading an existing admin; a Playwright test has the seeded admin open the dashboard from the menu and change and remove an override, and a user without the authority sees no item and is refused at the address
+- [x] `./gradlew clean build -Dplaywright.headless=true` passes

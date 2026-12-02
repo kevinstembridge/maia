@@ -6,11 +6,11 @@ An automated implementer cannot run it against a real Jira. They write it so the
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] A live measurement exists, excluded from the default build and run only with the live switch and the Jira environment variables set; with them unset it does nothing and fails nothing
-- [ ] It records issue count, raw and compressed bytes, cold and warm backend time, Jira call count and whether each budget was met, as numbers only, to a file under the build output
-- [ ] Nothing recorded or logged contains issue titles, project names, the token or the email address
-- [ ] The same measurement code runs against the fake Jira in the build's own tests, asserting the recorded numbers are present and consistent with the data served (not their values)
-- [ ] The design documents the command to run it for real, notes that the result is to be added there, and names the token's environment variable `AMY_JIRA_TOKEN`
-- [ ] `./gradlew clean build -Dplaywright.headless=true` passes
+- [x] A live measurement exists, excluded from the default build and run only with the live switch and the Jira environment variables set; with them unset it does nothing and fails nothing
+- [x] It records issue count, raw and compressed bytes, cold and warm backend time, Jira call count and whether each budget was met, as numbers only, to a file under the build output
+- [x] Nothing recorded or logged contains issue titles, project names, the token or the email address
+- [x] The same measurement code runs against the fake Jira in the build's own tests, asserting the recorded numbers are present and consistent with the data served (not their values)
+- [x] The design documents the command to run it for real, notes that the result is to be added there, and names the token's environment variable `AMY_JIRA_TOKEN`
+- [x] `./gradlew clean build -Dplaywright.headless=true` passes

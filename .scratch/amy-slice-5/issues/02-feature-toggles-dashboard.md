@@ -6,13 +6,13 @@ The Maia toggles starter and Angular library are added. The toggles repository n
 
 **Blocked by:** 01: Properties dashboard for the system admin (the Maia authorities, the seeded group and the operations URL rules).
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The Admin menu shows "Feature toggles" only to a user holding the toggles read authority; the route and endpoints refuse everyone else, including anonymous
-- [ ] A user with read but not write can view but cannot change a toggle; with write they can, and the history shows the change
-- [ ] With no toggles registered the page shows a friendly empty state
-- [ ] The toggles library works without breaking startup: either configured without Hazelcast, or with an embedded single-node Hazelcast with network joining off, and the choice is recorded in the design
-- [ ] The migration creates the toggles schema and tables in the final shape and matches the library's generated DDL (the schema diff task is clean)
-- [ ] The toggle history route is registered with an authority guard, and the "fetch for edit" endpoint requires the matching Maia authority
-- [ ] Black-box tests: an endpoint-by-user table for every toggles endpoint (seeded admin, an admin with only the properties authorities, project admin, viewer, user with no group, anonymous); a Playwright test has the seeded admin open the dashboard, change a toggle (the test registers one of its own) and see the change, and a user without the authority sees no item and is refused at the address
-- [ ] `./gradlew clean build -Dplaywright.headless=true` passes
+- [x] The Admin menu shows "Feature toggles" only to a user holding the toggles read authority; the route and endpoints refuse everyone else, including anonymous
+- [x] A user with read but not write can view but cannot change a toggle; with write they can, and the history shows the change
+- [x] With no toggles registered the page shows a friendly empty state
+- [x] The toggles library works without breaking startup: either configured without Hazelcast, or with an embedded single-node Hazelcast with network joining off, and the choice is recorded in the design
+- [x] The migration creates the toggles schema and tables in the final shape and matches the library's generated DDL (the schema diff task is clean)
+- [x] The toggle history route is registered with an authority guard, and the "fetch for edit" endpoint requires the matching Maia authority
+- [x] Black-box tests: an endpoint-by-user table for every toggles endpoint (seeded admin, an admin with only the properties authorities, project admin, viewer, user with no group, anonymous); a Playwright test has the seeded admin open the dashboard, change a toggle (the test registers one of its own) and see the change, and a user without the authority sees no item and is refused at the address
+- [x] `./gradlew clean build -Dplaywright.headless=true` passes

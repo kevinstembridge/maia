@@ -6,12 +6,12 @@ The fake Jira gains the account-identity call, checking the same Basic credentia
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The health endpoint includes a Jira component that is UP when Jira answers the identity call and DOWN otherwise, with the two distinct reasons
-- [ ] The probe makes one call, no retries, times out after a few seconds, and is cached for about a minute (a second probe inside the minute makes no Jira call)
-- [ ] An anonymous caller sees only the overall status; a signed-in system admin sees the Jira detail; no secret, email address or response body appears in either
-- [ ] Liveness and readiness stay UP when Jira is down; the overall health is DOWN
-- [ ] The fake Jira answers the identity call with credential checking and can be scripted to answer 401, answer 500 and hang
-- [ ] Black-box tests cover Jira answering, 401, 500, hanging and unreachable, for an anonymous caller and a system admin, and the cache; existing dashboard tests that rely on the credential error are unchanged and pass
-- [ ] `./gradlew clean build -Dplaywright.headless=true` passes
+- [x] The health endpoint includes a Jira component that is UP when Jira answers the identity call and DOWN otherwise, with the two distinct reasons
+- [x] The probe makes one call, no retries, times out after a few seconds, and is cached for about a minute (a second probe inside the minute makes no Jira call)
+- [x] An anonymous caller sees only the overall status; a signed-in system admin sees the Jira detail; no secret, email address or response body appears in either
+- [x] Liveness and readiness stay UP when Jira is down; the overall health is DOWN
+- [x] The fake Jira answers the identity call with credential checking and can be scripted to answer 401, answer 500 and hang
+- [x] Black-box tests cover Jira answering, 401, 500, hanging and unreachable, for an anonymous caller and a system admin, and the cache; existing dashboard tests that rely on the credential error are unchanged and pass
+- [x] `./gradlew clean build -Dplaywright.headless=true` passes
