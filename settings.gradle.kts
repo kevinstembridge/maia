@@ -3,6 +3,14 @@
 // the working directory, and therefore the default project name.
 rootProject.name = "maia"
 
+include("apps:amy:app")
+include("apps:amy:dao")
+include("apps:amy:domain")
+include("apps:amy:repo")
+include("apps:amy:service")
+include("apps:amy:spec")
+include("apps:amy:ui")
+include("apps:amy:web")
 include("libs:maia-common")
 include("libs:maia-coroutines")
 include("libs:maia-csv")
