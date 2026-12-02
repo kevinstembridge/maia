@@ -1,6 +1,10 @@
 package org.maiaframework.amy.account
 
+import org.maiaframework.amy.project.AmyAuthorities
+import org.maiaframework.amy.project.LastAdminGuard
 import org.maiaframework.amy.user.InvitationPurpose
+import org.maiaframework.amy.user.UserGroupMembershipRepo
+import org.maiaframework.amy.user.UserGroupRepo
 import org.maiaframework.amy.user.UserEntity
 import org.maiaframework.amy.user.UserEntityUpdater
 import org.maiaframework.amy.user.UserRepo
@@ -67,6 +71,10 @@ class AccountService(
     private val tokens: InvitationTokens,
     private val mailer: AccountMailer,
     private val passwordEncoder: PasswordEncoder,
+    private val lastAdminGuard: LastAdminGuard,
+    private val userSessions: UserSessions,
+    private val userGroupRepo: UserGroupRepo,
+    private val membershipRepo: UserGroupMembershipRepo,
     private val transactionTemplate: TransactionTemplate,
     private val clock: Clock
 ) {
@@ -140,6 +148,58 @@ class AccountService(
                 inviteExpiresTimestamp(null)
             })
         }
+
+    }
+
+
+    /**
+     * Deactivates an active or invited user: the state changes, every token dies and every session ends. The user is
+     * kept with their name and memberships. Refused for [actingUserId] themselves, for the last active system admin and
+     * for anyone whose deactivation would leave a project without an active administrator.
+     */
+    fun deactivate(userId: UUID, actingUserId: UUID) {
+
+        this.transactionTemplate.executeWithoutResult {
+
+            val user = this.userRepo.findByPrimaryKeyOrNull(userId) ?: throw AmyAccountNotFoundException("There is no such user.")
+
+            if (user.state == UserState.DEACTIVATED) throw AmyAccountRequestException("This user is already deactivated.")
+            if (user.id == actingUserId) throw AmyAccountConflictException("You cannot deactivate yourself.")
+
+            if (user.state == UserState.ACTIVE && activeSystemAdmins() == setOf(user.id)) {
+                throw AmyAccountConflictException(
+                    "This is the last active system admin. Make another active user a system admin first, then try again."
+                )
+            }
+
+            this.lastAdminGuard.beforeDeactivating(user.id)
+
+            this.tokens.invalidate(user.id)
+            this.userRepo.setFields(UserEntityUpdater.forPrimaryKey(user.id, user.version) {
+                state(UserState.DEACTIVATED)
+                inviteExpiresTimestamp(null)
+            })
+
+        }
+
+        this.userSessions.endAllSessionsOf(userId)
+
+    }
+
+
+    /** The ids of the active users holding AMY_SYSADMIN, directly or through a group. */
+    private fun activeSystemAdmins(): Set<UUID> {
+
+        val throughGroups = this.userGroupRepo.findAllAsSequence()
+            .filter { group -> group.authorities.any { it.value == AmyAuthorities.SYSADMIN } }
+            .flatMap { this.membershipRepo.findByUserGroup(it.id) }
+            .map { it.user }
+            .toSet()
+
+        return this.userRepo.findAllAsSequence()
+            .filter { it.state == UserState.ACTIVE && (it.id in throughGroups || it.authorities.any { a -> a.value == AmyAuthorities.SYSADMIN }) }
+            .map { it.id }
+            .toSet()
 
     }
 

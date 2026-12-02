@@ -1,7 +1,9 @@
 package org.maiaframework.amy.account
 
+import org.maiaframework.webapp.domain.auth.MaiaUserDetails
 import org.springframework.http.HttpStatus
 import org.springframework.http.ProblemDetail
+import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
@@ -61,6 +63,15 @@ class AccountAdminEndpoint(private val service: AccountService) {
     fun revokeInvite(@PathVariable id: UUID) {
 
         this.service.revokeInvite(id)
+
+    }
+
+
+    @PostMapping("/{id}/deactivate")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun deactivate(@PathVariable id: UUID, @AuthenticationPrincipal admin: MaiaUserDetails) {
+
+        this.service.deactivate(id, admin.userId)
 
     }
 

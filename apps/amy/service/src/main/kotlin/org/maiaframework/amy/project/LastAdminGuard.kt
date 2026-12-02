@@ -2,6 +2,8 @@ package org.maiaframework.amy.project
 
 import org.maiaframework.amy.user.UserGroupMembershipRepo
 import org.maiaframework.amy.user.UserGroupRepo
+import org.maiaframework.amy.user.UserRepo
+import org.maiaframework.amy.user.UserState
 import org.maiaframework.domain.auth.Authority
 import org.springframework.stereotype.Service
 import java.util.UUID
@@ -13,7 +15,7 @@ class LastAdminException(message: String) : RuntimeException(message)
 
 /**
  * The one place that enforces the last-admin rule: a project must always keep at least one group with AMY_PROJECT_ADMIN
- * that has at least one member (every member counts, whatever their account state, until slice 4).
+ * that has at least one ACTIVE member (an invited or deactivated member does not count).
  *
  * Every path that can remove administrative reach calls the matching `before...` function inside the transaction that
  * makes the change, and the call throws [LastAdminException] if the change would orphan a project. The project settings
@@ -24,7 +26,8 @@ class LastAdminGuard(
     private val membershipRepo: UserGroupMembershipRepo,
     private val userGroupRepo: UserGroupRepo,
     private val groupProjectLinkRepo: GroupProjectLinkRepo,
-    private val amyProjectRepo: AmyProjectRepo
+    private val amyProjectRepo: AmyProjectRepo,
+    private val userRepo: UserRepo
 ) {
 
 
@@ -33,6 +36,17 @@ class LastAdminGuard(
 
         val membership = this.membershipRepo.findByPrimaryKeyOrNull(membershipId) ?: return
         projectsOfGroup(membership.userGroup).forEach { requireStillAdministered(it, without = Change(membership = membershipId)) }
+
+    }
+
+
+    /** Call before deactivating the user: they stop counting as a member of every group they are in. */
+    fun beforeDeactivating(userId: UUID) {
+
+        this.membershipRepo.findByUser(userId)
+            .flatMap { projectsOfGroup(it.userGroup) }
+            .distinct()
+            .forEach { requireStillAdministered(it, without = Change(deactivatedUser = userId)) }
 
     }
 
@@ -72,7 +86,7 @@ class LastAdminGuard(
 
         val administered = projects.distinct().filter { isAdministered(it, Change()) }
         val result = change()
-        administered.forEach { requireStillAdministered(it, Change()) }
+        administered.forEach { requireAdministered(it, Change()) }
         return result
 
     }
@@ -82,7 +96,7 @@ class LastAdminGuard(
     fun projectsOfGroup(groupId: UUID): List<UUID> = this.groupProjectLinkRepo.findByUserGroup(groupId).map { it.amyProject }.distinct()
 
 
-    private class Change(val membership: UUID? = null, val groupOnProject: UUID? = null, val demotedGroup: UUID? = null)
+    private class Change(val membership: UUID? = null, val groupOnProject: UUID? = null, val demotedGroup: UUID? = null, val deactivatedUser: UUID? = null)
 
 
     private fun isAdministered(projectId: UUID, without: Change): Boolean {
@@ -91,13 +105,24 @@ class LastAdminGuard(
             groupId != without.groupOnProject
                 && groupId != without.demotedGroup
                 && (this.userGroupRepo.findByPrimaryKeyOrNull(groupId)?.authorities?.any { it.value == AmyAuthorities.PROJECT_ADMIN } == true)
-                && this.membershipRepo.findByUserGroup(groupId).any { it.id != without.membership }
+                && this.membershipRepo.findByUserGroup(groupId).any { it.id != without.membership && it.user != without.deactivatedUser && isActive(it.user) }
         }
 
     }
 
 
+    private fun isActive(userId: UUID): Boolean = this.userRepo.findByPrimaryKeyOrNull(userId)?.state == UserState.ACTIVE
+
+
+    /** Refuses only a change that takes a project from administered to not: an old problem never blocks an unrelated edit. */
     private fun requireStillAdministered(projectId: UUID, without: Change) {
+
+        if (isAdministered(projectId, Change())) requireAdministered(projectId, without)
+
+    }
+
+
+    private fun requireAdministered(projectId: UUID, without: Change) {
 
         if (!isAdministered(projectId, without)) {
             val name = this.amyProjectRepo.findByPrimaryKeyOrNull(projectId)?.name ?: "the project"
