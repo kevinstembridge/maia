@@ -137,12 +137,12 @@ class PropsDashboardBlackBoxTest : AbstractBlackBoxTest() {
             "spring.datasource.password" to "db-super-secret-$suffix",
         )
 
-        // The ones the test environment does not itself configure get an override, which is a secret value too
-        secrets.filterKeys { it != "amy.jira.token" }.forEach { (name, value) ->
-            assertThat(send("POST", "/api/ops/props/$name", seededAdmin, """{"propertyValue":"$value","comment":null,"reviewDate":null}""")).hasStatusOk()
-        }
-
         try {
+            // The ones the test environment does not itself configure get an override, which is a secret value too
+            secrets.filterKeys { it != "amy.jira.token" }.forEach { (name, value) ->
+                assertThat(send("POST", "/api/ops/props/$name", seededAdmin, """{"propertyValue":"$value","comment":null,"reviewDate":null}""")).hasStatusOk()
+            }
+
             val body = send("GET", "/api/ops/props", seededAdmin).response.contentAsString
             secrets.forEach { (name, value) ->
                 assertThat(body).describedAs("the list must not contain the value of $name").doesNotContain(value)
@@ -157,6 +157,32 @@ class PropsDashboardBlackBoxTest : AbstractBlackBoxTest() {
         } finally {
             secrets.keys.filter { it != "amy.jira.token" }.forEach { send("DELETE", "/api/ops/props/$it", seededAdmin) }
         }
+
+    }
+
+
+    @Test
+    fun `every property whose name looks secret is masked, and every known amy secret has such a name`() {
+
+        val fragments = listOf("password", "secret", "key", "token", "credential")
+        val looksSecret = { name: String -> fragments.any { name.contains(it, ignoreCase = true) } }
+
+        val properties = allProperties().toList()
+        assertThat(properties).isNotEmpty()
+
+        properties.filter { looksSecret(it["propertyName"].asString()) }.forEach {
+            val name = it["propertyName"].asString()
+            assertThat(it["isSensitive"].asBoolean()).describedAs("$name is flagged sensitive").isTrue()
+            listOf("effectiveValue", "environmentValue").forEach { field ->
+                assertThat(it[field].isNull || it[field].asString() == "******")
+                    .describedAs("$name $field is masked or absent, was ${it[field]}").isTrue()
+            }
+        }
+
+        // If amy ever takes a secret under a name without a masked fragment, this fails and the name must change
+        listOf(
+            "amy.jira.token", "amy.mail.sendgrid-api-key", "spring.datasource.password", "spring.flyway.password", "amy.admin.password"
+        ).forEach { assertThat(looksSecret(it)).describedAs("$it must contain a masked fragment").isTrue() }
 
     }
 

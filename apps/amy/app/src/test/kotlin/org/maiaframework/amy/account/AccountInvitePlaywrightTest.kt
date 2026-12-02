@@ -56,7 +56,7 @@ class AccountInvitePlaywrightTest : AbstractPlaywrightTest() {
         page.locator("#email").fill(email)
         button("Send invite").click()
         assertThat(page.locator("[data-page-id='user_blotter']")).isVisible()
-        assertThat(page.locator(".ag-row:has(.ag-cell[col-id='emailAddress']:text-is('$email'))").first()).containsText(Pattern.compile("invited", Pattern.CASE_INSENSITIVE))
+        assertThat(userRow(email)).containsText(Pattern.compile("invited", Pattern.CASE_INSENSITIVE))
 
         button("User menu").click()
         menuItem("Sign out").click()
@@ -135,7 +135,7 @@ class AccountInvitePlaywrightTest : AbstractPlaywrightTest() {
         button("Send invite").click()
         assertThat(page.locator("[data-page-id='user_blotter']")).isVisible()
 
-        val row = page.locator(".ag-row:has(.ag-cell[col-id='emailAddress']:text-is('$email'))").first()
+        val row = userRow(email)
         row.locator(".ag-cell[col-id='name']").click()
         assertThat(page.getByTestId("resend-invite")).isVisible()
         assertThat(page.getByTestId("invite-expired")).isHidden()
@@ -145,7 +145,7 @@ class AccountInvitePlaywrightTest : AbstractPlaywrightTest() {
         )
         page.navigate(urlHelper.url("/user-blotter"))
         assertThat(page.locator("[data-page-id='user_blotter']")).isVisible()
-        page.locator(".ag-row:has(.ag-cell[col-id='emailAddress']:text-is('$email'))").first()
+        userRow(email)
             .locator(".ag-cell[col-id='name']").click()
 
         assertThat(page.getByTestId("invite-expired")).containsText("has expired")
@@ -200,7 +200,7 @@ class AccountInvitePlaywrightTest : AbstractPlaywrightTest() {
         assertThat(page.locator("[data-page-id='user_blotter']")).isVisible()
         val oldToken = tokenEmailedTo(email)
 
-        val row = page.locator(".ag-row:has(.ag-cell[col-id='emailAddress']:text-is('$email'))").first()
+        val row = userRow(email)
         assertThat(page.getByTestId("resend-invite")).isHidden()
         row.locator(".ag-cell[col-id='name']").click()
         page.getByTestId("resend-invite").click()

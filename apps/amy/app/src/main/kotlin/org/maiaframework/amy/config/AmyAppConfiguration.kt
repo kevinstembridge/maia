@@ -4,6 +4,7 @@ import com.hazelcast.config.Config
 import org.maiaframework.jdbc.JdbcOps
 import org.maiaframework.json.StringTrimmingDeserializer
 import org.maiaframework.toggles.FeatureToggleProvider
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.ComponentScan
 import org.springframework.context.annotation.Configuration
@@ -63,12 +64,18 @@ class AmyAppConfiguration {
     @Bean
     fun amyHazelcastNodeConfig(
         amyHazelcastConfig: org.maiaframework.amy.hazelcast.HazelcastConfig,
-        togglesHazelcastConfig: org.maiaframework.toggles.hazelcast.HazelcastConfig
+        togglesHazelcastConfig: org.maiaframework.toggles.hazelcast.HazelcastConfig,
+        @Value("\${amy.hazelcast.port:5801}") port: Int
     ): Config {
 
         val config = Config()
         config.clusterName = "amy"
         config.setProperty("hazelcast.phone.home.enabled", "false")
+
+        config.setProperty("hazelcast.socket.bind.any", "false")
+        config.networkConfig.port = port
+        config.networkConfig.isPortAutoIncrement = false
+        config.networkConfig.interfaces.setEnabled(true).addInterface("127.0.0.1")
 
         val join = config.networkConfig.join
         join.multicastConfig.isEnabled = false

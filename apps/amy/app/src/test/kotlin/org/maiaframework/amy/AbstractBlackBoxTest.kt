@@ -153,6 +153,8 @@ abstract class AbstractBlackBoxTest {
             registry.add("amy.jira.email") { FakeJiraServer.DEFAULT_EMAIL }
             registry.add("amy.jira.token") { FakeJiraServer.DEFAULT_TOKEN }
             registry.add("amy.jira.health-timeout") { "1s" }
+            // The embedded Hazelcast node has no port auto-increment, and the test JVM caches several contexts, so each gets its own free port
+            registry.add("amy.hazelcast.port") { java.net.ServerSocket(0).use { it.localPort } }
         }
 
         const val ADMIN_EMAIL = "admin@amy.test"

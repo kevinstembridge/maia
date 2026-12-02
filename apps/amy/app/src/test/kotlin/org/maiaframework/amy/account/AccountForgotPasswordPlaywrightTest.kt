@@ -127,7 +127,7 @@ class AccountForgotPasswordPlaywrightTest : AbstractPlaywrightTest() {
         projectsPage.assertOnPage()
         page.navigate(urlHelper.url("/user-blotter"))
 
-        val row = page.locator(".ag-row:has(.ag-cell[col-id='emailAddress']:text-is('$email'))").first()
+        val row = userRow(email)
         assertThat(page.getByTestId("send-reset")).isHidden()
         row.locator(".ag-cell[col-id='name']").click()
         page.getByTestId("send-reset").click()
