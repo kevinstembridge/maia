@@ -38,7 +38,7 @@ class RecordedRequest(val method: String, val path: String, val query: String?, 
  * returns the complete history, filtered by `fieldIds`.
  */
 class FakeJiraServer(
-    val site: FakeJiraSite,
+    @Volatile var site: FakeJiraSite,
     private val email: String = DEFAULT_EMAIL,
     private val token: String = DEFAULT_TOKEN
 ) : AutoCloseable {
@@ -54,6 +54,11 @@ class FakeJiraServer(
 
 
     val requests = CopyOnWriteArrayList<RecordedRequest>()
+
+
+    /** Held before every answer, so a test can make two requests overlap. */
+    @Volatile
+    var responseDelayMillis = 0L
 
 
     /** When false the software board-issues endpoint answers 404, so a client must fall back to the agile one. */
@@ -124,6 +129,8 @@ class FakeJiraServer(
         val body = exchange.requestBody.readBytes().toString(StandardCharsets.UTF_8)
 
         requests.add(RecordedRequest(method, path, query, authorized))
+
+        if (responseDelayMillis > 0) Thread.sleep(responseDelayMillis)
 
         scriptedResponseFor(path)?.let { scripted ->
             scripted.headers.forEach { (name, value) -> exchange.responseHeaders.add(name, value) }
