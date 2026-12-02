@@ -9,6 +9,18 @@
 
     <div #chart class="chart" data-testid="cycle-time-chart"></div>
 
+    @if (percentileLines().length > 0) {
+        <ul class="percentiles" data-testid="percentiles" aria-label="Cycle time percentiles">
+            @for (line of percentileLines(); track line.percentile) {
+                <li [attr.data-percentile]="line.percentile" [attr.data-days]="line.days">P{{ line.percentile }}: {{ line.days }} days</li>
+            }
+        </ul>
+    } @else if (tooFewForPercentiles()) {
+        <p class="percentiles-note" data-testid="percentiles-note">
+            Percentile lines need at least 5 finished issues; there are {{ points().length }}.
+        </p>
+    }
+
     <p class="never-in-progress" data-testid="never-in-progress">
         <strong>{{ neverInProgress() }}</strong>
         {{ neverInProgress() === 1 ? 'issue was' : 'issues were' }} never in progress

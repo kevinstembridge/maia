@@ -37,3 +37,18 @@
 .empty {
   color: var(--mat-sys-on-surface-variant);
 }
+
+.percentiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+  color: #b45309;
+  font-weight: 500;
+}
+
+.percentiles-note {
+  color: var(--mat-sys-on-surface-variant);
+}

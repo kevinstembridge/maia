@@ -188,6 +188,60 @@ class ProjectDashboardPage(
     private fun cycleRowFor(key: String) = this.page.locator("[data-testid='cycle-time-points'] tbody tr[data-key='$key']")
 
 
+    /** The percentile values the card shows (P50, P70, ... in days), by percentile. */
+    fun percentileValues(): Map<Int, Double> {
+
+        this.page.getByTestId("cycle-time-card").waitFor()
+        return this.page.locator("[data-testid='percentiles'] li").all()
+            .associate { it.getAttribute("data-percentile").toInt() to it.getAttribute("data-days").toDouble() }
+
+    }
+
+
+    fun assertNoPercentiles() {
+
+        assertThat(this.page.getByTestId("percentiles")).hasCount(0)
+
+    }
+
+
+    fun assertPercentilesNoteShown(points: Int) {
+
+        assertThat(this.page.getByTestId("percentiles-note")).containsText("there are $points")
+
+    }
+
+
+    /** How many percentile lines are drawn on the canvas: runs of rows holding a long stretch of the line's colour. */
+    fun percentileLinesDrawn(): Int {
+
+        val canvas = this.page.locator("[data-testid='cycle-time-chart'] canvas").first()
+        canvas.scrollIntoViewIfNeeded()
+
+        return (canvas.evaluate(
+            """
+            (c) => {
+              const data = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+              const long = [];
+              for (let y = 0; y < c.height; y++) {
+                let n = 0;
+                for (let x = 0; x < c.width; x++) {
+                  const i = (y * c.width + x) * 4;
+                  // the amber of the lines, allowing for anti-aliasing; the markers are blue and the text grey
+                  if (data[i] > 140 && data[i] - data[i + 2] > 100 && data[i + 1] > 50 && data[i + 1] < 150 && data[i + 3] > 100) n++;
+                }
+                long.push(n > c.width / 5);
+              }
+              let runs = 0;
+              for (let y = 0; y < long.length; y++) if (long[y] && !(y > 0 && long[y - 1])) runs++;
+              return runs;
+            }
+            """.trimIndent()
+        ) as Number).toInt()
+
+    }
+
+
     fun assertNeverInProgressCount(count: Int) {
 
         assertThat(this.page.getByTestId("never-in-progress")).containsText("$count ")
@@ -338,12 +392,19 @@ class ProjectDashboardPage(
     /** Moves onto the marker whose tooltip is for [key]; returns where it is. */
     fun hoverPoint(key: String, chart: String = "ageing-chart"): Pair<Double, Double> {
 
-        // The library animates markers in, so they can be too faint to find for a moment after the canvas appears
+        // A hovered marker dims the others, so find them with the mouse away from the chart
+        this.page.mouse().move(0.0, 0.0)
+        this.page.waitForTimeout(300.0)
+
+        // The library animates markers in, so wait until the number found has stopped changing
         var centres = markerCentres(chart)
         var attempts = 0
-        while (centres.isEmpty() && attempts++ < 20) {
-            this.page.waitForTimeout(150.0)
-            centres = markerCentres(chart)
+        while (attempts++ < 20) {
+            this.page.waitForTimeout(200.0)
+            val again = markerCentres(chart)
+            val settled = again.isNotEmpty() && again.size == centres.size
+            centres = again
+            if (settled) break
         }
         org.assertj.core.api.Assertions.assertThat(centres).`as`("markers found on the canvas").isNotEmpty()
 

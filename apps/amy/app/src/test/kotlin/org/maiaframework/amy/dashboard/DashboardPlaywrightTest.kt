@@ -222,6 +222,48 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
             // EDG-2 and EDG-9 went straight to Done; the ageing card's own count is a different figure
             assertNeverInProgressCount(2)
             assertNotOnBoardCount(1)
+
+            // Three points are too few for percentile lines
+            assertNoPercentiles()
+            assertPercentilesNoteShown(3)
+            assertThat(percentileLinesDrawn()).isZero()
+        }
+
+    }
+
+
+    @Test
+    fun `with five or more finished issues the cycle time chart draws labelled percentile lines`() {
+
+        `allowlist only`("EDG", "LA")
+        fakeJira.site = FakeJiraSites.la()
+        val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
+        val created = send(
+            "POST", "/api/amy/projects", session,
+            """{"name":"LA flow","jiraProjectKeys":["LA"],"jql":null,"boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
+        )
+        assertThat(created.response.status).isEqualTo(201)
+        val laProject = mapper.readTree(created.response.contentAsString).path("id").asString()
+
+        try {
+            `sign in and open the dashboard`(projectCount = 2, openProject = laProject)
+
+            projectDashboardPage.apply {
+                assertCycleTimeChartIsShown()
+                assertThat(cycleTimeKeys()).hasSize(16)
+
+                // Nearest rank over the 16 plotted cycle times, sorted: P50 is the 8th, P70 the 12th, P85 the 14th, P95 the 16th
+                assertThat(percentileValues())
+                    .containsExactlyInAnyOrderEntriesOf(mapOf(50 to 19.4, 70 to 24.2, 85 to 29.5, 95 to 32.0))
+
+                assertThat(percentileLinesDrawn()).isEqualTo(4)
+
+                // The latest and the earliest finishers are both on the axis (the table lists points the chart could clip)
+                assertThat(tooltipFor("LA-77", "cycle-time-chart")).contains("LA-77")
+                assertThat(tooltipFor("LA-4", "cycle-time-chart")).contains("LA-4")
+            }
+        } finally {
+            fakeJira.site = FakeJiraSites.edgeCases()
         }
 
     }
