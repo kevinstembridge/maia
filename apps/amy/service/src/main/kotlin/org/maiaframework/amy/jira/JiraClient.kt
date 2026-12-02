@@ -43,6 +43,17 @@ class JiraClient(
     private val timeouts = HttpTimeouts(properties.connectTimeout, properties.responseTimeout)
 
 
+    /**
+     * Asks Jira who amy is signed in as: one cheap call, no retries and a short timeout, for the health check. Returns
+     * normally when Jira answers; throws [JiraCredentialException] on 401/403 and [JiraRequestException] otherwise.
+     */
+    fun myself() {
+
+        call("GET", "/rest/api/3/myself", emptyList(), null, HttpTimeouts(properties.healthTimeout, properties.healthTimeout), null)
+
+    }
+
+
     /** Every issue the JQL matches, following the paging token to the end. The JQL must be bounded (e.g. by project). */
     fun searchIssues(jql: String): List<JiraIssue> {
 
@@ -255,7 +266,14 @@ class JiraClient(
     }
 
 
-    private fun call(method: String, path: String, query: List<Pair<String, String>>, body: String?): JsonNode {
+    private fun call(
+        method: String,
+        path: String,
+        query: List<Pair<String, String>>,
+        body: String?,
+        callTimeouts: HttpTimeouts = timeouts,
+        callRetryPolicy: HttpRetryPolicy? = retryPolicy
+    ): JsonNode {
 
         check(properties.baseUrl.isNotBlank()) { "amy.jira.base-url is not set" }
 
@@ -263,7 +281,7 @@ class JiraClient(
         val uri = URI.create(properties.baseUrl.trimEnd('/') + path + if (queryString.isEmpty()) "" else "?$queryString")
 
         val result = try {
-            http.exchange(method, uri, headers(), body, timeouts, retryPolicy)
+            http.exchange(method, uri, headers(), body, callTimeouts, callRetryPolicy)
         } catch (e: UncheckedIOException) {
             throw JiraRequestException("Could not reach Jira at ${properties.baseUrl} (${e.cause?.javaClass?.simpleName})", e)
         }

@@ -23,6 +23,25 @@ amy:
     public-base-url: "http://localhost:3300"   # no trailing slash; the invite link is this plus /set-password?token=...
 
 
+management:
+  endpoint:
+    health:
+      # Anyone may probe the health endpoint and sees only the status; a signed-in system admin also sees the components.
+      show-details: when-authorized
+      show-components: when-authorized
+      roles: AMY_SYSADMIN
+      probes:
+        enabled: true
+      group:
+        # Container probes: a Jira outage must never restart amy or take it out of service, so Jira is left out.
+        liveness:
+          include: livenessState
+          show-details: never
+        readiness:
+          include: readinessState
+          show-details: never
+
+
 maia:
   problems:
     type_prefix: "amy_"
