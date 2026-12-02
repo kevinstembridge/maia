@@ -11,6 +11,7 @@ import tools.jackson.databind.module.SimpleModule
 
 @Configuration
 @ComponentScan(basePackages = [
+    "org.maiaframework.http",
     "org.maiaframework.json",
     "org.maiaframework.props",
     "org.maiaframework.webapp"

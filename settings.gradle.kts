@@ -5,6 +5,7 @@ rootProject.name = "maia"
 
 include("apps:amy:app")
 include("apps:amy:dao")
+include("apps:amy:fake-jira")
 include("apps:amy:domain")
 include("apps:amy:repo")
 include("apps:amy:service")

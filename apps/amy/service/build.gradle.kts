@@ -24,10 +24,18 @@ dependencies {
     implementation("org.maiaframework:maia-webapp-domain")
 
     implementation("org.maiaframework:maia-jdbc")
+    implementation(project(":libs:maia-http"))
+    implementation(project(":libs:maia-json"))
 
     implementation("org.springframework.boot:spring-boot")
     implementation("org.springframework.security:spring-security-core")
     implementation("org.springframework.security:spring-security-crypto")
+
+    testImplementation(project(":apps:amy:fake-jira"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testImplementation("org.assertj:assertj-core")
+    testImplementation("org.springframework.boot:spring-boot-starter-test")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
     maiagen(project(":maia-gen:maia-gen-generator"))
     maiagen(project(":apps:amy:spec"))
@@ -68,4 +76,10 @@ tasks.register<JavaExec>("maiaGeneration") {
 
 tasks.withType<KotlinCompile>() {
     dependsOn("maiaGeneration")
+}
+
+
+// The live-Jira smoke test only runs when asked for: ./gradlew :apps:amy:service:test -Pamy.jira.live=true
+tasks.withType<Test>().configureEach {
+    systemProperty("amy.jira.live", providers.gradleProperty("amy.jira.live").orElse("false").get())
 }

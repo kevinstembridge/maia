@@ -1,0 +1,2327 @@
+{
+  "projects": [
+    "LA"
+  ],
+  "statuses": [
+    {
+      "id": "10000",
+      "name": "Backlog"
+    },
+    {
+      "id": "10013",
+      "name": "Triage"
+    },
+    {
+      "id": "10011",
+      "name": "Feature Backlog"
+    },
+    {
+      "id": "10012",
+      "name": "Tech Backlog"
+    },
+    {
+      "id": "3",
+      "name": "In Progress"
+    },
+    {
+      "id": "10003",
+      "name": "Ready for Release"
+    },
+    {
+      "id": "10004",
+      "name": "Cleanup"
+    },
+    {
+      "id": "10002",
+      "name": "Done"
+    }
+  ],
+  "boards": [
+    {
+      "id": 1,
+      "name": "LA board",
+      "type": "kanban",
+      "projectKeys": [
+        "LA"
+      ],
+      "columns": [
+        {
+          "name": "Backlog",
+          "statusIds": []
+        },
+        {
+          "name": "Triage",
+          "statusIds": [
+            "10013",
+            "10000"
+          ]
+        },
+        {
+          "name": "Feature Backlog",
+          "statusIds": [
+            "10011"
+          ]
+        },
+        {
+          "name": "Tech Backlog",
+          "statusIds": [
+            "10012"
+          ]
+        },
+        {
+          "name": "In Progress",
+          "statusIds": [
+            "3"
+          ]
+        },
+        {
+          "name": "Ready for Release",
+          "statusIds": [
+            "10003"
+          ]
+        },
+        {
+          "name": "Cleanup",
+          "statusIds": [
+            "10004"
+          ]
+        },
+        {
+          "name": "Done",
+          "statusIds": [
+            "10002"
+          ]
+        }
+      ],
+      "excludedIssueTypes": [
+        "Epic"
+      ]
+    }
+  ],
+  "issues": [
+    {
+      "id": "10001",
+      "key": "LA-1",
+      "summary": "Sample bug 1",
+      "issueType": "Bug",
+      "statusId": "3",
+      "created": "2026-03-07T13:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-03-07T13:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-03-08T17:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "3"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10002",
+      "key": "LA-2",
+      "summary": "Sample story 2",
+      "issueType": "Story",
+      "statusId": "10004",
+      "created": "2026-03-08T17:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-03-08T17:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-03-12T17:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "10011"
+        },
+        {
+          "at": "2026-03-18T08:00:00Z",
+          "fromStatusId": "10011",
+          "toStatusId": "3"
+        },
+        {
+          "at": "2026-03-27T09:00:00Z",
+          "fromStatusId": "3",
+          "toStatusId": "10003"
+        },
+        {
+          "at": "2026-04-10T19:00:00Z",
+          "fromStatusId": "10003",
+          "toStatusId": "10004"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10003",
+      "key": "LA-3",
+      "summary": "Sample tech debt 3",
+      "issueType": "Tech Debt",
+      "statusId": "10012",
+      "created": "2026-03-11T10:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-03-11T10:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10000"
+        },
+        {
+          "at": "2026-03-20T12:00:00Z",
+          "fromStatusId": "10000",
+          "toStatusId": "10012"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10004",
+      "key": "LA-4",
+      "summary": "Sample task 4",
+      "issueType": "Task",
+      "statusId": "10002",
+      "created": "2026-03-15T13:00:00Z",
+      "resolved": "2026-04-26T09:00:00Z",
+      "transitions": [
+        {
+          "at": "2026-03-15T13:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-03-27T00:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "10012"
+        },
+        {
+          "at": "2026-04-04T13:00:00Z",
+          "fromStatusId": "10012",
+          "toStatusId": "3"
+        },
+        {
+          "at": "2026-04-09T03:00:00Z",
+          "fromStatusId": "3",
+          "toStatusId": "10003"
+        },
+        {
+          "at": "2026-04-20T20:00:00Z",
+          "fromStatusId": "10003",
+          "toStatusId": "10004"
+        },
+        {
+          "at": "2026-04-26T09:00:00Z",
+          "fromStatusId": "10004",
+          "toStatusId": "10002"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10005",
+      "key": "LA-5",
+      "summary": "Sample bug 5",
+      "issueType": "Bug",
+      "statusId": "10013",
+      "created": "2026-03-18T17:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-03-18T17:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10006",
+      "key": "LA-6",
+      "summary": "Sample epic 6",
+      "issueType": "Epic",
+      "statusId": "10002",
+      "created": "2026-03-22T11:00:00Z",
+      "resolved": "2026-04-28T18:00:00Z",
+      "transitions": [
+        {
+          "at": "2026-03-22T11:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-03-30T02:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "10012"
+        },
+        {
+          "at": "2026-04-02T13:00:00Z",
+          "fromStatusId": "10012",
+          "toStatusId": "3"
+        },
+        {
+          "at": "2026-04-06T21:00:00Z",
+          "fromStatusId": "3",
+          "toStatusId": "10003"
+        },
+        {
+          "at": "2026-04-20T12:00:00Z",
+          "fromStatusId": "10003",
+          "toStatusId": "10004"
+        },
+        {
+          "at": "2026-04-28T18:00:00Z",
+          "fromStatusId": "10004",
+          "toStatusId": "10002"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10007",
+      "key": "LA-7",
+      "summary": "Sample tech debt 7",
+      "issueType": "Tech Debt",
+      "statusId": "10003",
+      "created": "2026-03-24T12:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-03-24T12:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10000"
+        },
+        {
+          "at": "2026-03-26T15:00:00Z",
+          "fromStatusId": "10000",
+          "toStatusId": "10012"
+        },
+        {
+          "at": "2026-04-09T23:00:00Z",
+          "fromStatusId": "10012",
+          "toStatusId": "3"
+        },
+        {
+          "at": "2026-04-15T12:00:00Z",
+          "fromStatusId": "3",
+          "toStatusId": "10003"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10008",
+      "key": "LA-8",
+      "summary": "Sample task 8",
+      "issueType": "Task",
+      "statusId": "3",
+      "created": "2026-03-27T16:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-03-27T16:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-04-02T00:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "10012"
+        },
+        {
+          "at": "2026-04-10T04:00:00Z",
+          "fromStatusId": "10012",
+          "toStatusId": "3"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10009",
+      "key": "LA-9",
+      "summary": "Sample bug 9",
+      "issueType": "Bug",
+      "statusId": "10003",
+      "created": "2026-03-30T09:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-03-30T09:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-04-06T15:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "3"
+        },
+        {
+          "at": "2026-04-15T00:00:00Z",
+          "fromStatusId": "3",
+          "toStatusId": "10003"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10010",
+      "key": "LA-10",
+      "summary": "Sample story 10",
+      "issueType": "Story",
+      "statusId": "10011",
+      "created": "2026-04-03T15:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-04-03T15:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-04-12T18:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "10011"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10011",
+      "key": "LA-11",
+      "summary": "Sample tech debt 11",
+      "issueType": "Tech Debt",
+      "statusId": "10000",
+      "created": "2026-04-04T17:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-04-04T17:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10000"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10012",
+      "key": "LA-12",
+      "summary": "Sample epic 12",
+      "issueType": "Epic",
+      "statusId": "3",
+      "created": "2026-04-07T17:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-04-07T17:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-04-16T19:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "10012"
+        },
+        {
+          "at": "2026-04-29T15:00:00Z",
+          "fromStatusId": "10012",
+          "toStatusId": "3"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10013",
+      "key": "LA-13",
+      "summary": "Sample bug 13",
+      "issueType": "Bug",
+      "statusId": "10004",
+      "created": "2026-04-12T12:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-04-12T12:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-04-17T00:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "3"
+        },
+        {
+          "at": "2026-04-23T02:00:00Z",
+          "fromStatusId": "3",
+          "toStatusId": "10003"
+        },
+        {
+          "at": "2026-05-06T06:00:00Z",
+          "fromStatusId": "10003",
+          "toStatusId": "10004"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10014",
+      "key": "LA-14",
+      "summary": "Sample story 14",
+      "issueType": "Story",
+      "statusId": "10003",
+      "created": "2026-04-15T16:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-04-15T16:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-04-19T08:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "10011"
+        },
+        {
+          "at": "2026-05-03T14:00:00Z",
+          "fromStatusId": "10011",
+          "toStatusId": "3"
+        },
+        {
+          "at": "2026-05-11T00:00:00Z",
+          "fromStatusId": "3",
+          "toStatusId": "10003"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10015",
+      "key": "LA-15",
+      "summary": "Sample tech debt 15",
+      "issueType": "Tech Debt",
+      "statusId": "10000",
+      "created": "2026-04-17T15:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-04-17T15:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10000"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10016",
+      "key": "LA-16",
+      "summary": "Sample task 16",
+      "issueType": "Task",
+      "statusId": "10002",
+      "created": "2026-04-20T17:00:00Z",
+      "resolved": "2026-05-19T12:00:00Z",
+      "transitions": [
+        {
+          "at": "2026-04-20T17:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-04-22T20:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "10012"
+        },
+        {
+          "at": "2026-05-03T05:00:00Z",
+          "fromStatusId": "10012",
+          "toStatusId": "3"
+        },
+        {
+          "at": "2026-05-08T09:00:00Z",
+          "fromStatusId": "3",
+          "toStatusId": "10003"
+        },
+        {
+          "at": "2026-05-12T11:00:00Z",
+          "fromStatusId": "10003",
+          "toStatusId": "10004"
+        },
+        {
+          "at": "2026-05-19T12:00:00Z",
+          "fromStatusId": "10004",
+          "toStatusId": "10002"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10017",
+      "key": "LA-17",
+      "summary": "Sample bug 17",
+      "issueType": "Bug",
+      "statusId": "10004",
+      "created": "2026-04-23T11:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-04-23T11:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-04-24T14:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "3"
+        },
+        {
+          "at": "2026-04-29T05:00:00Z",
+          "fromStatusId": "3",
+          "toStatusId": "10003"
+        },
+        {
+          "at": "2026-05-12T15:00:00Z",
+          "fromStatusId": "10003",
+          "toStatusId": "10004"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10018",
+      "key": "LA-18",
+      "summary": "Sample epic 18",
+      "issueType": "Epic",
+      "statusId": "10003",
+      "created": "2026-04-25T15:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-04-25T15:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-05-01T00:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "10012"
+        },
+        {
+          "at": "2026-05-08T16:00:00Z",
+          "fromStatusId": "10012",
+          "toStatusId": "3"
+        },
+        {
+          "at": "2026-05-12T16:00:00Z",
+          "fromStatusId": "3",
+          "toStatusId": "10003"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10019",
+      "key": "LA-19",
+      "summary": "Sample tech debt 19",
+      "issueType": "Tech Debt",
+      "statusId": "10002",
+      "created": "2026-04-29T14:00:00Z",
+      "resolved": "2026-05-24T13:00:00Z",
+      "transitions": [
+        {
+          "at": "2026-04-29T14:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10000"
+        },
+        {
+          "at": "2026-05-01T08:00:00Z",
+          "fromStatusId": "10000",
+          "toStatusId": "10012"
+        },
+        {
+          "at": "2026-05-11T16:00:00Z",
+          "fromStatusId": "10012",
+          "toStatusId": "3"
+        },
+        {
+          "at": "2026-05-13T01:00:00Z",
+          "fromStatusId": "3",
+          "toStatusId": "10003"
+        },
+        {
+          "at": "2026-05-24T13:00:00Z",
+          "fromStatusId": "10003",
+          "toStatusId": "10002"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10020",
+      "key": "LA-20",
+      "summary": "Sample task 20",
+      "issueType": "Task",
+      "statusId": "10003",
+      "created": "2026-05-03T15:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-05-03T15:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-05-06T03:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "10012"
+        },
+        {
+          "at": "2026-05-12T13:00:00Z",
+          "fromStatusId": "10012",
+          "toStatusId": "3"
+        },
+        {
+          "at": "2026-05-23T06:00:00Z",
+          "fromStatusId": "3",
+          "toStatusId": "10003"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10021",
+      "key": "LA-21",
+      "summary": "Sample bug 21",
+      "issueType": "Bug",
+      "statusId": "10004",
+      "created": "2026-05-04T16:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-05-04T16:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-05-05T21:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "3"
+        },
+        {
+          "at": "2026-05-07T07:00:00Z",
+          "fromStatusId": "3",
+          "toStatusId": "10003"
+        },
+        {
+          "at": "2026-05-09T13:00:00Z",
+          "fromStatusId": "10003",
+          "toStatusId": "10004"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10022",
+      "key": "LA-22",
+      "summary": "Sample story 22",
+      "issueType": "Story",
+      "statusId": "10011",
+      "created": "2026-05-09T15:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-05-09T15:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-05-18T15:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "10011"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10023",
+      "key": "LA-23",
+      "summary": "Sample tech debt 23",
+      "issueType": "Tech Debt",
+      "statusId": "10000",
+      "created": "2026-05-12T17:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-05-12T17:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10000"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10024",
+      "key": "LA-24",
+      "summary": "Sample epic 24",
+      "issueType": "Epic",
+      "statusId": "10012",
+      "created": "2026-05-14T15:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-05-14T15:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-05-19T00:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "10012"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10025",
+      "key": "LA-25",
+      "summary": "Sample bug 25",
+      "issueType": "Bug",
+      "statusId": "10003",
+      "created": "2026-05-16T10:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-05-16T10:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-05-26T11:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "3"
+        },
+        {
+          "at": "2026-05-31T06:00:00Z",
+          "fromStatusId": "3",
+          "toStatusId": "10003"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10026",
+      "key": "LA-26",
+      "summary": "Sample story 26",
+      "issueType": "Story",
+      "statusId": "10013",
+      "created": "2026-05-20T16:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-05-20T16:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10027",
+      "key": "LA-27",
+      "summary": "Sample tech debt 27",
+      "issueType": "Tech Debt",
+      "statusId": "3",
+      "created": "2026-05-24T10:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-05-24T10:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10000"
+        },
+        {
+          "at": "2026-05-30T17:00:00Z",
+          "fromStatusId": "10000",
+          "toStatusId": "10012"
+        },
+        {
+          "at": "2026-06-12T12:00:00Z",
+          "fromStatusId": "10012",
+          "toStatusId": "3"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10028",
+      "key": "LA-28",
+      "summary": "Sample task 28",
+      "issueType": "Task",
+      "statusId": "10003",
+      "created": "2026-05-26T09:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-05-26T09:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-06-10T01:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "10012"
+        },
+        {
+          "at": "2026-06-11T14:00:00Z",
+          "fromStatusId": "10012",
+          "toStatusId": "3"
+        },
+        {
+          "at": "2026-06-23T05:00:00Z",
+          "fromStatusId": "3",
+          "toStatusId": "10003"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10029",
+      "key": "LA-29",
+      "summary": "Sample bug 29",
+      "issueType": "Bug",
+      "statusId": "10004",
+      "created": "2026-05-29T13:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-05-29T13:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-06-11T23:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "3"
+        },
+        {
+          "at": "2026-06-21T15:00:00Z",
+          "fromStatusId": "3",
+          "toStatusId": "10003"
+        },
+        {
+          "at": "2026-07-06T08:00:00Z",
+          "fromStatusId": "10003",
+          "toStatusId": "10004"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10030",
+      "key": "LA-30",
+      "summary": "Sample epic 30",
+      "issueType": "Epic",
+      "statusId": "10002",
+      "created": "2026-05-31T14:00:00Z",
+      "resolved": "2026-07-08T20:00:00Z",
+      "transitions": [
+        {
+          "at": "2026-05-31T14:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-06-04T21:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "10012"
+        },
+        {
+          "at": "2026-06-08T16:00:00Z",
+          "fromStatusId": "10012",
+          "toStatusId": "3"
+        },
+        {
+          "at": "2026-06-13T21:00:00Z",
+          "fromStatusId": "3",
+          "toStatusId": "10003"
+        },
+        {
+          "at": "2026-06-27T14:00:00Z",
+          "fromStatusId": "10003",
+          "toStatusId": "10004"
+        },
+        {
+          "at": "2026-07-08T20:00:00Z",
+          "fromStatusId": "10004",
+          "toStatusId": "10002"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10031",
+      "key": "LA-31",
+      "summary": "Sample tech debt 31",
+      "issueType": "Tech Debt",
+      "statusId": "3",
+      "created": "2026-06-05T12:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-06-05T12:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10000"
+        },
+        {
+          "at": "2026-06-11T23:00:00Z",
+          "fromStatusId": "10000",
+          "toStatusId": "10012"
+        },
+        {
+          "at": "2026-06-20T02:00:00Z",
+          "fromStatusId": "10012",
+          "toStatusId": "3"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10032",
+      "key": "LA-32",
+      "summary": "Sample task 32",
+      "issueType": "Task",
+      "statusId": "10004",
+      "created": "2026-06-06T12:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-06-06T12:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-06-12T02:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "10012"
+        },
+        {
+          "at": "2026-06-26T05:00:00Z",
+          "fromStatusId": "10012",
+          "toStatusId": "3"
+        },
+        {
+          "at": "2026-07-01T05:00:00Z",
+          "fromStatusId": "3",
+          "toStatusId": "10003"
+        },
+        {
+          "at": "2026-07-13T16:00:00Z",
+          "fromStatusId": "10003",
+          "toStatusId": "10004"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10033",
+      "key": "LA-33",
+      "summary": "Sample bug 33",
+      "issueType": "Bug",
+      "statusId": "10013",
+      "created": "2026-06-10T14:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-06-10T14:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10034",
+      "key": "LA-34",
+      "summary": "Sample story 34",
+      "issueType": "Story",
+      "statusId": "10013",
+      "created": "2026-06-13T17:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-06-13T17:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10035",
+      "key": "LA-35",
+      "summary": "Sample tech debt 35",
+      "issueType": "Tech Debt",
+      "statusId": "10003",
+      "created": "2026-06-15T09:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-06-15T09:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10000"
+        },
+        {
+          "at": "2026-06-24T05:00:00Z",
+          "fromStatusId": "10000",
+          "toStatusId": "10012"
+        },
+        {
+          "at": "2026-06-30T18:00:00Z",
+          "fromStatusId": "10012",
+          "toStatusId": "3"
+        },
+        {
+          "at": "2026-07-03T10:00:00Z",
+          "fromStatusId": "3",
+          "toStatusId": "10003"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10036",
+      "key": "LA-36",
+      "summary": "Sample epic 36",
+      "issueType": "Epic",
+      "statusId": "10012",
+      "created": "2026-06-19T12:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-06-19T12:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-06-25T04:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "10012"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10037",
+      "key": "LA-37",
+      "summary": "Sample bug 37",
+      "issueType": "Bug",
+      "statusId": "10004",
+      "created": "2026-06-21T12:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-06-21T12:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-07-01T20:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "3"
+        },
+        {
+          "at": "2026-07-08T21:00:00Z",
+          "fromStatusId": "3",
+          "toStatusId": "10003"
+        },
+        {
+          "at": "2026-07-14T01:00:00Z",
+          "fromStatusId": "10003",
+          "toStatusId": "10004"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10038",
+      "key": "LA-38",
+      "summary": "Sample story 38",
+      "issueType": "Story",
+      "statusId": "10002",
+      "created": "2026-06-24T17:00:00Z",
+      "resolved": "2026-07-28T12:00:00Z",
+      "transitions": [
+        {
+          "at": "2026-06-24T17:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-07-03T20:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "10011"
+        },
+        {
+          "at": "2026-07-16T12:00:00Z",
+          "fromStatusId": "10011",
+          "toStatusId": "3"
+        },
+        {
+          "at": "2026-07-18T21:00:00Z",
+          "fromStatusId": "3",
+          "toStatusId": "10003"
+        },
+        {
+          "at": "2026-07-20T21:00:00Z",
+          "fromStatusId": "10003",
+          "toStatusId": "10004"
+        },
+        {
+          "at": "2026-07-28T12:00:00Z",
+          "fromStatusId": "10004",
+          "toStatusId": "10002"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10039",
+      "key": "LA-39",
+      "summary": "Sample tech debt 39",
+      "issueType": "Tech Debt",
+      "statusId": "10012",
+      "created": "2026-06-29T11:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-06-29T11:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10000"
+        },
+        {
+          "at": "2026-07-04T07:00:00Z",
+          "fromStatusId": "10000",
+          "toStatusId": "10012"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10040",
+      "key": "LA-40",
+      "summary": "Sample task 40",
+      "issueType": "Task",
+      "statusId": "3",
+      "created": "2026-06-30T10:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-06-30T10:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-07-07T23:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "10012"
+        },
+        {
+          "at": "2026-07-08T23:00:00Z",
+          "fromStatusId": "10012",
+          "toStatusId": "3"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10041",
+      "key": "LA-41",
+      "summary": "Sample bug 41",
+      "issueType": "Bug",
+      "statusId": "10013",
+      "created": "2026-07-05T16:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-07-05T16:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10042",
+      "key": "LA-42",
+      "summary": "Sample epic 42",
+      "issueType": "Epic",
+      "statusId": "10002",
+      "created": "2026-07-06T09:00:00Z",
+      "resolved": "2026-08-10T10:00:00Z",
+      "transitions": [
+        {
+          "at": "2026-07-06T09:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-07-19T03:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "10012"
+        },
+        {
+          "at": "2026-07-28T23:00:00Z",
+          "fromStatusId": "10012",
+          "toStatusId": "3"
+        },
+        {
+          "at": "2026-08-03T18:00:00Z",
+          "fromStatusId": "3",
+          "toStatusId": "10003"
+        },
+        {
+          "at": "2026-08-06T06:00:00Z",
+          "fromStatusId": "10003",
+          "toStatusId": "10004"
+        },
+        {
+          "at": "2026-08-10T10:00:00Z",
+          "fromStatusId": "10004",
+          "toStatusId": "10002"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10043",
+      "key": "LA-43",
+      "summary": "Sample tech debt 43",
+      "issueType": "Tech Debt",
+      "statusId": "10012",
+      "created": "2026-07-10T16:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-07-10T16:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10000"
+        },
+        {
+          "at": "2026-07-23T18:00:00Z",
+          "fromStatusId": "10000",
+          "toStatusId": "10012"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10044",
+      "key": "LA-44",
+      "summary": "Sample task 44",
+      "issueType": "Task",
+      "statusId": "10004",
+      "created": "2026-07-12T15:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-07-12T15:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-07-26T07:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "10012"
+        },
+        {
+          "at": "2026-07-28T03:00:00Z",
+          "fromStatusId": "10012",
+          "toStatusId": "3"
+        },
+        {
+          "at": "2026-08-03T05:00:00Z",
+          "fromStatusId": "3",
+          "toStatusId": "10003"
+        },
+        {
+          "at": "2026-08-06T11:00:00Z",
+          "fromStatusId": "10003",
+          "toStatusId": "10004"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10045",
+      "key": "LA-45",
+      "summary": "Sample bug 45",
+      "issueType": "Bug",
+      "statusId": "10002",
+      "created": "2026-07-16T09:00:00Z",
+      "resolved": "2026-08-18T08:00:00Z",
+      "transitions": [
+        {
+          "at": "2026-07-16T09:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-07-29T23:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "3"
+        },
+        {
+          "at": "2026-08-04T01:00:00Z",
+          "fromStatusId": "3",
+          "toStatusId": "10003"
+        },
+        {
+          "at": "2026-08-08T18:00:00Z",
+          "fromStatusId": "10003",
+          "toStatusId": "10004"
+        },
+        {
+          "at": "2026-08-18T08:00:00Z",
+          "fromStatusId": "10004",
+          "toStatusId": "10002"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10046",
+      "key": "LA-46",
+      "summary": "Sample story 46",
+      "issueType": "Story",
+      "statusId": "10004",
+      "created": "2026-07-18T16:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-07-18T16:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-08-01T00:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "10011"
+        },
+        {
+          "at": "2026-08-13T08:00:00Z",
+          "fromStatusId": "10011",
+          "toStatusId": "3"
+        },
+        {
+          "at": "2026-08-18T03:00:00Z",
+          "fromStatusId": "3",
+          "toStatusId": "10003"
+        },
+        {
+          "at": "2026-08-20T19:00:00Z",
+          "fromStatusId": "10003",
+          "toStatusId": "10004"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10047",
+      "key": "LA-47",
+      "summary": "Sample tech debt 47",
+      "issueType": "Tech Debt",
+      "statusId": "10000",
+      "created": "2026-07-21T14:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-07-21T14:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10000"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10048",
+      "key": "LA-48",
+      "summary": "Sample epic 48",
+      "issueType": "Epic",
+      "statusId": "10003",
+      "created": "2026-07-26T09:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-07-26T09:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-08-02T17:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "10012"
+        },
+        {
+          "at": "2026-08-08T05:00:00Z",
+          "fromStatusId": "10012",
+          "toStatusId": "3"
+        },
+        {
+          "at": "2026-08-19T21:00:00Z",
+          "fromStatusId": "3",
+          "toStatusId": "10003"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10049",
+      "key": "LA-49",
+      "summary": "Sample bug 49",
+      "issueType": "Bug",
+      "statusId": "10002",
+      "created": "2026-07-27T10:00:00Z",
+      "resolved": "2026-08-31T09:00:00Z",
+      "transitions": [
+        {
+          "at": "2026-07-27T10:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-08-01T22:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "3"
+        },
+        {
+          "at": "2026-08-08T09:00:00Z",
+          "fromStatusId": "3",
+          "toStatusId": "10003"
+        },
+        {
+          "at": "2026-08-23T00:00:00Z",
+          "fromStatusId": "10003",
+          "toStatusId": "10004"
+        },
+        {
+          "at": "2026-08-31T09:00:00Z",
+          "fromStatusId": "10004",
+          "toStatusId": "10002"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10050",
+      "key": "LA-50",
+      "summary": "Sample story 50",
+      "issueType": "Story",
+      "statusId": "10003",
+      "created": "2026-08-01T17:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-08-01T17:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-08-03T06:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "10011"
+        },
+        {
+          "at": "2026-08-07T23:00:00Z",
+          "fromStatusId": "10011",
+          "toStatusId": "3"
+        },
+        {
+          "at": "2026-08-12T08:00:00Z",
+          "fromStatusId": "3",
+          "toStatusId": "10003"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10051",
+      "key": "LA-51",
+      "summary": "Sample tech debt 51",
+      "issueType": "Tech Debt",
+      "statusId": "10002",
+      "created": "2026-08-02T10:00:00Z",
+      "resolved": "2026-08-26T08:00:00Z",
+      "transitions": [
+        {
+          "at": "2026-08-02T10:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10000"
+        },
+        {
+          "at": "2026-08-14T10:00:00Z",
+          "fromStatusId": "10000",
+          "toStatusId": "10012"
+        },
+        {
+          "at": "2026-08-17T04:00:00Z",
+          "fromStatusId": "10012",
+          "toStatusId": "3"
+        },
+        {
+          "at": "2026-08-23T05:00:00Z",
+          "fromStatusId": "3",
+          "toStatusId": "10003"
+        },
+        {
+          "at": "2026-08-26T08:00:00Z",
+          "fromStatusId": "10003",
+          "toStatusId": "10002"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10052",
+      "key": "LA-52",
+      "summary": "Sample task 52",
+      "issueType": "Task",
+      "statusId": "3",
+      "created": "2026-08-06T14:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-08-06T14:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-08-21T02:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "10012"
+        },
+        {
+          "at": "2026-08-25T02:00:00Z",
+          "fromStatusId": "10012",
+          "toStatusId": "3"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10053",
+      "key": "LA-53",
+      "summary": "Sample bug 53",
+      "issueType": "Bug",
+      "statusId": "10003",
+      "created": "2026-08-10T09:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-08-10T09:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-08-12T19:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "3"
+        },
+        {
+          "at": "2026-08-15T12:00:00Z",
+          "fromStatusId": "3",
+          "toStatusId": "10003"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10054",
+      "key": "LA-54",
+      "summary": "Sample epic 54",
+      "issueType": "Epic",
+      "statusId": "10002",
+      "created": "2026-08-12T17:00:00Z",
+      "resolved": "2026-10-01T15:00:00Z",
+      "transitions": [
+        {
+          "at": "2026-08-12T17:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-08-27T13:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "10012"
+        },
+        {
+          "at": "2026-08-30T14:00:00Z",
+          "fromStatusId": "10012",
+          "toStatusId": "3"
+        },
+        {
+          "at": "2026-09-10T09:00:00Z",
+          "fromStatusId": "3",
+          "toStatusId": "10003"
+        },
+        {
+          "at": "2026-09-19T04:00:00Z",
+          "fromStatusId": "10003",
+          "toStatusId": "10004"
+        },
+        {
+          "at": "2026-10-01T15:00:00Z",
+          "fromStatusId": "10004",
+          "toStatusId": "10002"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10055",
+      "key": "LA-55",
+      "summary": "Sample tech debt 55",
+      "issueType": "Tech Debt",
+      "statusId": "10002",
+      "created": "2026-08-16T10:00:00Z",
+      "resolved": "2026-09-02T04:00:00Z",
+      "transitions": [
+        {
+          "at": "2026-08-16T10:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10000"
+        },
+        {
+          "at": "2026-08-24T10:00:00Z",
+          "fromStatusId": "10000",
+          "toStatusId": "10012"
+        },
+        {
+          "at": "2026-08-26T23:00:00Z",
+          "fromStatusId": "10012",
+          "toStatusId": "3"
+        },
+        {
+          "at": "2026-08-30T17:00:00Z",
+          "fromStatusId": "3",
+          "toStatusId": "10003"
+        },
+        {
+          "at": "2026-09-02T04:00:00Z",
+          "fromStatusId": "10003",
+          "toStatusId": "10002"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10056",
+      "key": "LA-56",
+      "summary": "Sample task 56",
+      "issueType": "Task",
+      "statusId": "10012",
+      "created": "2026-08-17T09:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-08-17T09:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-08-22T14:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "10012"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10057",
+      "key": "LA-57",
+      "summary": "Sample bug 57",
+      "issueType": "Bug",
+      "statusId": "3",
+      "created": "2026-08-22T12:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-08-22T12:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-09-02T19:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "3"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10058",
+      "key": "LA-58",
+      "summary": "Sample story 58",
+      "issueType": "Story",
+      "statusId": "10003",
+      "created": "2026-08-25T15:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-08-25T15:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-08-27T10:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "10011"
+        },
+        {
+          "at": "2026-09-01T04:00:00Z",
+          "fromStatusId": "10011",
+          "toStatusId": "3"
+        },
+        {
+          "at": "2026-09-08T22:00:00Z",
+          "fromStatusId": "3",
+          "toStatusId": "10003"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10059",
+      "key": "LA-59",
+      "summary": "Sample tech debt 59",
+      "issueType": "Tech Debt",
+      "statusId": "10012",
+      "created": "2026-08-26T11:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-08-26T11:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10000"
+        },
+        {
+          "at": "2026-09-04T23:00:00Z",
+          "fromStatusId": "10000",
+          "toStatusId": "10012"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10060",
+      "key": "LA-60",
+      "summary": "Sample epic 60",
+      "issueType": "Epic",
+      "statusId": "3",
+      "created": "2026-08-30T13:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-08-30T13:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-09-12T06:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "10012"
+        },
+        {
+          "at": "2026-09-26T09:00:00Z",
+          "fromStatusId": "10012",
+          "toStatusId": "3"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10061",
+      "key": "LA-61",
+      "summary": "Sample bug 61",
+      "issueType": "Bug",
+      "statusId": "10002",
+      "created": "2026-09-02T16:00:00Z",
+      "resolved": "2026-10-05T02:00:00Z",
+      "transitions": [
+        {
+          "at": "2026-09-02T16:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-09-10T22:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "3"
+        },
+        {
+          "at": "2026-09-24T15:00:00Z",
+          "fromStatusId": "3",
+          "toStatusId": "10003"
+        },
+        {
+          "at": "2026-10-02T06:00:00Z",
+          "fromStatusId": "10003",
+          "toStatusId": "10004"
+        },
+        {
+          "at": "2026-10-05T02:00:00Z",
+          "fromStatusId": "10004",
+          "toStatusId": "10002"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10062",
+      "key": "LA-62",
+      "summary": "Sample story 62",
+      "issueType": "Story",
+      "statusId": "10004",
+      "created": "2026-09-06T16:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-09-06T16:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-09-15T12:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "10011"
+        },
+        {
+          "at": "2026-09-21T07:00:00Z",
+          "fromStatusId": "10011",
+          "toStatusId": "3"
+        },
+        {
+          "at": "2026-09-28T08:00:00Z",
+          "fromStatusId": "3",
+          "toStatusId": "10003"
+        },
+        {
+          "at": "2026-10-10T04:00:00Z",
+          "fromStatusId": "10003",
+          "toStatusId": "10004"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10063",
+      "key": "LA-63",
+      "summary": "Sample tech debt 63",
+      "issueType": "Tech Debt",
+      "statusId": "3",
+      "created": "2026-09-08T13:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-09-08T13:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10000"
+        },
+        {
+          "at": "2026-09-22T20:00:00Z",
+          "fromStatusId": "10000",
+          "toStatusId": "10012"
+        },
+        {
+          "at": "2026-10-06T05:00:00Z",
+          "fromStatusId": "10012",
+          "toStatusId": "3"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10064",
+      "key": "LA-64",
+      "summary": "Sample task 64",
+      "issueType": "Task",
+      "statusId": "10012",
+      "created": "2026-09-10T16:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-09-10T16:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-09-24T10:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "10012"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10065",
+      "key": "LA-65",
+      "summary": "Sample bug 65",
+      "issueType": "Bug",
+      "statusId": "10002",
+      "created": "2026-09-14T10:00:00Z",
+      "resolved": "2026-10-21T02:00:00Z",
+      "transitions": [
+        {
+          "at": "2026-09-14T10:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-09-27T05:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "3"
+        },
+        {
+          "at": "2026-10-09T18:00:00Z",
+          "fromStatusId": "3",
+          "toStatusId": "10003"
+        },
+        {
+          "at": "2026-10-16T09:00:00Z",
+          "fromStatusId": "10003",
+          "toStatusId": "10004"
+        },
+        {
+          "at": "2026-10-21T02:00:00Z",
+          "fromStatusId": "10004",
+          "toStatusId": "10002"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10066",
+      "key": "LA-66",
+      "summary": "Sample epic 66",
+      "issueType": "Epic",
+      "statusId": "3",
+      "created": "2026-09-18T14:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-09-18T14:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-09-25T04:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "10012"
+        },
+        {
+          "at": "2026-10-02T19:00:00Z",
+          "fromStatusId": "10012",
+          "toStatusId": "3"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10067",
+      "key": "LA-67",
+      "summary": "Sample tech debt 67",
+      "issueType": "Tech Debt",
+      "statusId": "10000",
+      "created": "2026-09-21T12:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-09-21T12:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10000"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10068",
+      "key": "LA-68",
+      "summary": "Sample task 68",
+      "issueType": "Task",
+      "statusId": "10003",
+      "created": "2026-09-23T12:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-09-23T12:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-10-07T12:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "10012"
+        },
+        {
+          "at": "2026-10-13T22:00:00Z",
+          "fromStatusId": "10012",
+          "toStatusId": "3"
+        },
+        {
+          "at": "2026-10-25T05:00:00Z",
+          "fromStatusId": "3",
+          "toStatusId": "10003"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10069",
+      "key": "LA-69",
+      "summary": "Sample bug 69",
+      "issueType": "Bug",
+      "statusId": "3",
+      "created": "2026-09-26T11:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-09-26T11:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-10-06T02:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "3"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10070",
+      "key": "LA-70",
+      "summary": "Sample story 70",
+      "issueType": "Story",
+      "statusId": "10013",
+      "created": "2026-09-28T09:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-09-28T09:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10071",
+      "key": "LA-71",
+      "summary": "Sample tech debt 71",
+      "issueType": "Tech Debt",
+      "statusId": "10012",
+      "created": "2026-10-03T10:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-10-03T10:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10000"
+        },
+        {
+          "at": "2026-10-18T03:00:00Z",
+          "fromStatusId": "10000",
+          "toStatusId": "10012"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10072",
+      "key": "LA-72",
+      "summary": "Sample epic 72",
+      "issueType": "Epic",
+      "statusId": "10012",
+      "created": "2026-10-04T09:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-10-04T09:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-10-11T20:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "10012"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10073",
+      "key": "LA-73",
+      "summary": "Sample bug 73",
+      "issueType": "Bug",
+      "statusId": "10004",
+      "created": "2026-10-08T09:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-10-08T09:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-10-12T23:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "3"
+        },
+        {
+          "at": "2026-10-14T11:00:00Z",
+          "fromStatusId": "3",
+          "toStatusId": "10003"
+        },
+        {
+          "at": "2026-10-17T15:00:00Z",
+          "fromStatusId": "10003",
+          "toStatusId": "10004"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10074",
+      "key": "LA-74",
+      "summary": "Sample story 74",
+      "issueType": "Story",
+      "statusId": "10002",
+      "created": "2026-10-12T10:00:00Z",
+      "resolved": "2026-11-25T03:00:00Z",
+      "transitions": [
+        {
+          "at": "2026-10-12T10:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-10-27T05:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "10011"
+        },
+        {
+          "at": "2026-11-07T19:00:00Z",
+          "fromStatusId": "10011",
+          "toStatusId": "3"
+        },
+        {
+          "at": "2026-11-13T12:00:00Z",
+          "fromStatusId": "3",
+          "toStatusId": "10003"
+        },
+        {
+          "at": "2026-11-24T03:00:00Z",
+          "fromStatusId": "10003",
+          "toStatusId": "10004"
+        },
+        {
+          "at": "2026-11-25T03:00:00Z",
+          "fromStatusId": "10004",
+          "toStatusId": "10002"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10075",
+      "key": "LA-75",
+      "summary": "Sample tech debt 75",
+      "issueType": "Tech Debt",
+      "statusId": "3",
+      "created": "2026-10-14T16:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-10-14T16:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10000"
+        },
+        {
+          "at": "2026-10-29T05:00:00Z",
+          "fromStatusId": "10000",
+          "toStatusId": "10012"
+        },
+        {
+          "at": "2026-11-11T22:00:00Z",
+          "fromStatusId": "10012",
+          "toStatusId": "3"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10076",
+      "key": "LA-76",
+      "summary": "Sample task 76",
+      "issueType": "Task",
+      "statusId": "10012",
+      "created": "2026-10-18T10:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-10-18T10:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-10-28T11:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "10012"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "10077",
+      "key": "LA-77",
+      "summary": "Sample epic 77",
+      "issueType": "Epic",
+      "statusId": "10002",
+      "created": "2026-10-20T15:00:00Z",
+      "resolved": "2026-11-27T23:00:00Z",
+      "transitions": [
+        {
+          "at": "2026-10-20T15:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "10013"
+        },
+        {
+          "at": "2026-10-22T08:00:00Z",
+          "fromStatusId": "10013",
+          "toStatusId": "10012"
+        },
+        {
+          "at": "2026-11-06T01:00:00Z",
+          "fromStatusId": "10012",
+          "toStatusId": "3"
+        },
+        {
+          "at": "2026-11-10T06:00:00Z",
+          "fromStatusId": "3",
+          "toStatusId": "10003"
+        },
+        {
+          "at": "2026-11-16T15:00:00Z",
+          "fromStatusId": "10003",
+          "toStatusId": "10004"
+        },
+        {
+          "at": "2026-11-27T23:00:00Z",
+          "fromStatusId": "10004",
+          "toStatusId": "10002"
+        }
+      ],
+      "otherChangelogEntries": 0
+    }
+  ]
+}

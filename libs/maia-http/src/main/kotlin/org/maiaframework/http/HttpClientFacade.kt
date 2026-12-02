@@ -2,11 +2,15 @@ package org.maiaframework.http
 
 import tools.jackson.databind.JsonNode
 import org.maiaframework.json.JsonFacade
+import org.apache.hc.client5.http.fluent.Executor
 import org.apache.hc.client5.http.fluent.Request
+import org.apache.hc.client5.http.impl.classic.HttpClients
 import org.apache.hc.client5.http.fluent.Response
 import org.apache.hc.core5.http.ContentType
 import org.apache.hc.core5.http.Header
 import org.apache.hc.core5.http.NameValuePair
+import org.apache.hc.core5.http.io.entity.EntityUtils
+import org.apache.hc.core5.util.Timeout
 import org.springframework.stereotype.Component
 import java.io.IOException
 import java.io.UncheckedIOException
@@ -17,6 +21,77 @@ import java.nio.charset.Charset
 
 @Component
 class HttpClientFacade(private val jsonFacade: JsonFacade) {
+
+
+    // Apache's default client retries 429 and 503 on its own, sleeping for the whole Retry-After. exchange() does its
+    // own retrying (HttpRetryPolicy), so it uses a client with the built-in retries switched off.
+    private val exchangeExecutor: Executor by lazy {
+        Executor.newInstance(HttpClients.custom().disableAutomaticRetries().build())
+    }
+
+
+    /**
+     * Makes one request and returns whatever came back, whatever the status. Applies the connect and response timeouts
+     * and, when a [retryPolicy] is given, retries throttled answers. A network failure is thrown as
+     * [UncheckedIOException]. Header values are never logged here.
+     */
+    fun exchange(
+        method: String,
+        uri: URI,
+        headers: Map<String, String> = emptyMap(),
+        requestJson: String? = null,
+        timeouts: HttpTimeouts = HttpTimeouts(),
+        retryPolicy: HttpRetryPolicy? = null
+    ): HttpResult {
+
+        var attempt = 0
+
+        while (true) {
+
+            val result = exchangeOnce(method, uri, headers, requestJson, timeouts)
+
+            if (retryPolicy == null || result.status !in retryPolicy.retryOnStatuses || attempt >= retryPolicy.maxRetries) {
+                return result
+            }
+
+            val wait = retryPolicy.delayBeforeRetry(attempt, result.header("Retry-After")) ?: return result
+
+            retryPolicy.sleeper(wait)
+            attempt++
+
+        }
+
+    }
+
+
+    private fun exchangeOnce(
+        method: String,
+        uri: URI,
+        headers: Map<String, String>,
+        requestJson: String?,
+        timeouts: HttpTimeouts
+    ): HttpResult {
+
+        val request = Request.create(method, uri)
+            .connectTimeout(Timeout.ofMilliseconds(timeouts.connect.toMillis()))
+            .responseTimeout(Timeout.ofMilliseconds(timeouts.response.toMillis()))
+
+        headers.forEach { (name, value) -> request.addHeader(name, value) }
+        requestJson?.let { request.bodyString(it, ContentType.APPLICATION_JSON) }
+
+        try {
+
+            return exchangeExecutor.execute(request).handleResponse { httpResponse ->
+                val body = httpResponse.entity?.let { EntityUtils.toString(it, Charsets.UTF_8) } ?: ""
+                val responseHeaders = httpResponse.headers.associate { it.name.lowercase() to it.value }
+                HttpResult(httpResponse.code, httpResponse.reasonPhrase ?: "", responseHeaders, body)
+            }
+
+        } catch (e: IOException) {
+            throw UncheckedIOException(e)
+        }
+
+    }
 
 
     fun get(uri: URI) {
