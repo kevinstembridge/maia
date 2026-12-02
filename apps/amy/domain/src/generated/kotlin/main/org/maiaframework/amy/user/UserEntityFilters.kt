@@ -83,6 +83,14 @@ class UserEntityFilters {
         }
 
 
+    val inviteExpiresTimestamp: FieldFilter<Instant?> 
+        get() {
+
+            return FieldFilter("invite_expires_timestamp", Types.TIMESTAMP, this.sqlParamCounter) { value -> value?.let { Timestamp.from(it) } }
+
+        }
+
+
     val name: FieldFilter<String> 
         get() {
 

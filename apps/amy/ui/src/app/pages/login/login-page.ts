@@ -1,5 +1,5 @@
 import {ChangeDetectionStrategy, Component, inject, OnInit, signal} from '@angular/core';
-import {ActivatedRoute, Router} from '@angular/router';
+import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {AuthService} from '@app/gen-components/org/maiaframework/amy/auth-service';
 import {LoginRequestDto} from '@app/gen-components/org/maiaframework/amy/LoginRequestDto';
 import {CurrentUserStore} from '@app/gen-components/org/maiaframework/amy/current-user-store';
@@ -8,12 +8,15 @@ import {LoginForm} from '@app/gen-components/org/maiaframework/amy/login/login-f
 
 @Component({
     selector: 'app-login-page',
-    imports: [LoginForm],
+    imports: [LoginForm, RouterLink],
     templateUrl: './login-page.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './login-page.scss'
 })
 export class LoginPage implements OnInit {
+
+
+    passwordSet = signal(false);
 
 
     accountLocked = signal(false);
@@ -39,6 +42,7 @@ export class LoginPage implements OnInit {
 
     ngOnInit(): void {
 
+        this.passwordSet.set(this.route.snapshot.queryParams['password_set'] === '1');
         this.returnUrl = this.route.snapshot.queryParams['return_url'] || '/';
 
         if (this.currentUserStore.isLoggedIn()) {

@@ -4,12 +4,12 @@
 
 **Blocked by:** 01: Invite a person and let them set a password.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Resend is offered only for invited users, makes a new token, sends the email and kills every earlier link
-- [ ] Revoke invalidates all the user's invite tokens, keeps the user invited, and asks for confirmation
-- [ ] After revoke the old link shows the single "no longer valid" message; a later resend works
-- [ ] Resend and revoke are refused for active and deactivated users and for everyone who is not a system admin
-- [ ] A failed send on resend shows an error and the admin can retry
-- [ ] Black-box tests cover each case and each kind of user; a Playwright test covers resend (old link dead, new link works) and revoke
-- [ ] `./gradlew clean build -Dplaywright.headless=true` passes
+- [x] Resend is offered only for invited users, makes a new token, sends the email and kills every earlier link
+- [x] Revoke invalidates all the user's invite tokens, keeps the user invited, and asks for confirmation
+- [x] After revoke the old link shows the single "no longer valid" message; a later resend works
+- [x] Resend and revoke are refused for active and deactivated users and for everyone who is not a system admin
+- [x] A failed send on resend shows an error and the admin can retry
+- [x] Black-box tests cover each case and each kind of user; a Playwright test covers resend (old link dead, new link works) and revoke
+- [x] `./gradlew clean build -Dplaywright.headless=true` passes

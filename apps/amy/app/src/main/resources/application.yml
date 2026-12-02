@@ -13,6 +13,16 @@ amy:
     # The API token is a secret: set it only through the AMY_JIRA_TOKEN environment variable, never in a file.
 
 
+  mail:
+    # Invite and password-reset emails go out through SendGrid. The API key is a secret: set it only through the
+    # AMY_MAIL_SENDGRID_API_KEY environment variable. With no key, sending fails (the invite is still created and can be
+    # resent) unless the "dev" profile is active, which logs each email instead of sending it. The "dev" profile
+    # refuses to start when a key is set.
+    sendgrid-api-key: ""
+    from-address: ""            # e.g. amy@yourcompany.com
+    public-base-url: "http://localhost:3300"   # no trailing slash; the invite link is this plus /set-password?token=...
+
+
 maia:
   problems:
     type_prefix: "amy_"

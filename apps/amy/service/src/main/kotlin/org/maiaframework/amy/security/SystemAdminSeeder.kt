@@ -1,5 +1,7 @@
 package org.maiaframework.amy.security
 
+import org.maiaframework.amy.account.EmailAddresses
+import org.maiaframework.amy.account.PasswordPolicy
 import org.maiaframework.amy.project.AmyAuthorities
 import org.maiaframework.amy.user.UserEntity
 import org.maiaframework.amy.user.UserRepo
@@ -55,18 +57,19 @@ class SystemAdminSeeder(
             return
         }
 
-        if (this.password.length !in PASSWORD_LENGTH_RANGE) {
+        if (this.password.length !in PasswordPolicy.LENGTH_RANGE) {
             logger.warn(
                 "No users exist and no system admin was created: amy.admin.password must be " +
-                        "${PASSWORD_LENGTH_RANGE.first} to ${PASSWORD_LENGTH_RANGE.last} characters long"
+                        "${PasswordPolicy.MIN_LENGTH} to ${PasswordPolicy.MAX_LENGTH} characters long"
             )
             return
         }
 
         val admin = UserEntity.newInstance(
             authorities = listOf(Authority(AmyAuthorities.SYSADMIN)),
-            emailAddress = EmailAddress(this.email.trim()),
+            emailAddress = EmailAddress(EmailAddresses.normalise(this.email)),
             encryptedPassword = this.passwordEncoder.encode(this.password),
+            inviteExpiresTimestamp = null,
             name = this.name,
             state = UserState.ACTIVE
         )
@@ -74,13 +77,6 @@ class SystemAdminSeeder(
         this.userRepo.insert(admin)
 
         logger.info("Created the first system admin ${admin.emailAddress}")
-
-    }
-
-
-    companion object {
-
-        private val PASSWORD_LENGTH_RANGE = 12..128
 
     }
 

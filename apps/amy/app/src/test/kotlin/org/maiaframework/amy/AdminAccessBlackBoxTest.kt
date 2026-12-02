@@ -8,6 +8,7 @@ import org.maiaframework.amy.jira.JiraProjectAllowlistEntryRepo
 import org.maiaframework.amy.project.GroupProjectLinkEntity
 import org.maiaframework.amy.project.GroupProjectLinkRepo
 import org.maiaframework.amy.user.UserEntity
+import org.maiaframework.amy.user.UserEntityUpdater
 import org.maiaframework.amy.user.UserGroupEntity
 import org.maiaframework.amy.user.UserGroupMembershipEntity
 import org.maiaframework.amy.user.UserGroupMembershipRepo
@@ -104,6 +105,28 @@ class AdminAccessBlackBoxTest : AbstractBlackBoxTest() {
         assertThat(send("DELETE", "/api/user-group-membership/$membership", this.sysadmin)).hasStatus(200)
         // The spare group still has its member, so the link of the original admin group can go
         assertThat(send("DELETE", "/api/group-project-link/$link", this.sysadmin)).hasStatus(200)
+
+    }
+
+
+    @Test
+    fun `only active members count toward the last-admin rule`() {
+
+        val p = newProject("active-only")
+        val membership = this.membershipRepo.findByUserGroup(p.adminGroup).single().id
+        val spareGroup = group("spare-active", "AMY_PROJECT_ADMIN", p.id)
+        val invited = user("not-yet-active")
+        val record = this.userRepo.findByPrimaryKey(invited.id)
+        this.userRepo.setFields(UserEntityUpdater.forPrimaryKey(record.id, record.version) { state(UserState.INVITED) })
+        join(invited, spareGroup)
+
+        // An invited member of the spare administering group does not count
+        assertThat(send("DELETE", "/api/user-group-membership/$membership", this.sysadmin)).hasStatus(409)
+
+        // Once they have joined, they do
+        val joined = this.userRepo.findByPrimaryKey(invited.id)
+        this.userRepo.setFields(UserEntityUpdater.forPrimaryKey(joined.id, joined.version) { state(UserState.ACTIVE) })
+        assertThat(send("DELETE", "/api/user-group-membership/$membership", this.sysadmin)).hasStatus(200)
 
     }
 
@@ -210,6 +233,7 @@ class AdminAccessBlackBoxTest : AbstractBlackBoxTest() {
         val user = UserEntity.newInstance(
             authorities = listOf(),
             emailAddress = EmailAddress(email),
+            inviteExpiresTimestamp = null,
             encryptedPassword = this.passwordEncoder.encode(PASSWORD),
             name = name,
             state = UserState.ACTIVE

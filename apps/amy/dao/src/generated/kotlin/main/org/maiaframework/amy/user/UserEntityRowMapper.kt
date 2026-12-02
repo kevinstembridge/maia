@@ -19,6 +19,7 @@ class UserEntityRowMapper : MaiaRowMapper<UserEntity> {
         val emailAddress = rsa.readString("email_address") { EmailAddress(it) }
         val encryptedPassword = rsa.readStringOrNull("encrypted_password")
         val id = rsa.readUuid("id")
+        val inviteExpiresTimestamp = rsa.readInstantOrNull("invite_expires_timestamp")
         val name = rsa.readString("name")
         val state = rsa.readEnum("state", UserState::class.java)
         val version = rsa.readLong("version")
@@ -29,6 +30,7 @@ class UserEntityRowMapper : MaiaRowMapper<UserEntity> {
                 emailAddress,
                 encryptedPassword,
                 id,
+                inviteExpiresTimestamp,
                 name,
                 state,
                 version

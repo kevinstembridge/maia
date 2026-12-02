@@ -301,6 +301,7 @@ class ChartDataBlackBoxTest : AbstractBlackBoxTest() {
         val viewer = org.maiaframework.amy.user.UserEntity.newInstance(
             authorities = listOf(org.maiaframework.domain.auth.Authority("AMY_PROJECT_VIEW")),
             emailAddress = org.maiaframework.domain.contact.EmailAddress("chart-viewer@amy.test"),
+            inviteExpiresTimestamp = null,
             encryptedPassword = passwordEncoder.encode("a-viewer-password-123"),
             name = "Chart viewer",
             state = org.maiaframework.amy.user.UserState.ACTIVE

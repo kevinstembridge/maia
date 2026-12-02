@@ -1,5 +1,6 @@
 package org.maiaframework.amy.security
 
+import org.maiaframework.amy.account.EmailAddresses
 import org.maiaframework.amy.project.AmyAuthorities
 import org.maiaframework.amy.user.UserEntity
 import org.maiaframework.amy.user.UserGroupEntityFilters
@@ -35,7 +36,10 @@ class UserDetailsServiceImpl(
     @Throws(UsernameNotFoundException::class)
     override fun loadUserByUsername(username: String): UserDetails {
 
+        // Addresses are stored lower case, so the typed address is matched without regard to case or spaces; the exact
+        // text is tried first so an older, mixed-case address still signs in
         val userEntity = this.userRepo.findOneOrNullByEmailAddress(EmailAddress(username))
+            ?: this.userRepo.findOneOrNullByEmailAddress(EmailAddress(EmailAddresses.normalise(username)))
             ?: throw UsernameNotFoundException.fromUsername(username)
 
         val allGrantedAuthorities: SortedSet<GrantedAuthority> =

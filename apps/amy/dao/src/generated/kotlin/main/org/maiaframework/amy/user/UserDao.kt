@@ -19,6 +19,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
 import java.sql.PreparedStatement
 import java.sql.Types
+import java.time.Instant
 import java.util.UUID
 
 
@@ -46,6 +47,7 @@ class UserDao(
                 email_address,
                 encrypted_password,
                 id,
+                invite_expires_timestamp,
                 name,
                 state,
                 version
@@ -55,6 +57,7 @@ class UserDao(
                 :emailAddress,
                 :encryptedPassword,
                 :id,
+                :inviteExpiresTimestamp,
                 :name,
                 :state,
                 :version
@@ -66,6 +69,7 @@ class UserDao(
                 addValue("emailAddress", entity.emailAddress)
                 addValue("encryptedPassword", entity.encryptedPassword)
                 addValue("id", entity.id)
+                addValue("inviteExpiresTimestamp", entity.inviteExpiresTimestamp)
                 addValue("name", entity.name)
                 addValue("state", entity.state)
                 addValue("version", entity.version)
@@ -87,6 +91,7 @@ class UserDao(
                 email_address,
                 encrypted_password,
                 id,
+                invite_expires_timestamp,
                 name,
                 state,
                 version
@@ -96,6 +101,7 @@ class UserDao(
                 :emailAddress,
                 :encryptedPassword,
                 :id,
+                :inviteExpiresTimestamp,
                 :name,
                 :state,
                 :version
@@ -108,6 +114,7 @@ class UserDao(
                     addValue("emailAddress", entity.emailAddress)
                     addValue("encryptedPassword", entity.encryptedPassword)
                     addValue("id", entity.id)
+                    addValue("inviteExpiresTimestamp", entity.inviteExpiresTimestamp)
                     addValue("name", entity.name)
                     addValue("state", entity.state)
                     addValue("version", entity.version)
@@ -153,6 +160,7 @@ class UserDao(
         val createdTimestamp = entity.createdTimestamp
         val emailAddress = entity.emailAddress
         val encryptedPassword = entity.encryptedPassword
+        val inviteExpiresTimestamp = entity.inviteExpiresTimestamp
         val name = entity.name
         val state = entity.state
 
@@ -163,6 +171,7 @@ class UserDao(
                 emailAddress,
                 encryptedPassword,
                 id,
+                inviteExpiresTimestamp,
                 name,
                 state,
                 version)
@@ -419,6 +428,7 @@ class UserDao(
                 email_address,
                 encrypted_password,
                 id,
+                invite_expires_timestamp,
                 name,
                 state,
                 version
@@ -428,6 +438,7 @@ class UserDao(
                 :emailAddress,
                 :encryptedPassword,
                 :id,
+                :inviteExpiresTimestamp,
                 :name,
                 :state,
                 :version
@@ -436,6 +447,7 @@ class UserDao(
             do update set
                 authorities = :authorities,
                 encrypted_password = :encryptedPassword,
+                invite_expires_timestamp = :inviteExpiresTimestamp,
                 state = :state,
                 version = amy.user.version + 1
             returning *;
@@ -446,6 +458,7 @@ class UserDao(
                 addValue("emailAddress", upsertEntity.emailAddress)
                 addValue("encryptedPassword", upsertEntity.encryptedPassword)
                 addValue("id", upsertEntity.id)
+                addValue("inviteExpiresTimestamp", upsertEntity.inviteExpiresTimestamp)
                 addValue("name", upsertEntity.name)
                 addValue("state", upsertEntity.state)
                 addValue("version", upsertEntity.version)
@@ -520,6 +533,7 @@ class UserDao(
         when (field.classFieldName) {
             "authorities" -> sqlParams.addListOfStrings("authorities", field.value as List<Authority>) { it.value }
             "encryptedPassword" -> sqlParams.addValue("encryptedPassword", field.value as String?)
+            "inviteExpiresTimestamp" -> sqlParams.addValue("inviteExpiresTimestamp", field.value as Instant?)
             "state" -> sqlParams.addValue("state", field.value as UserState)
         }
 

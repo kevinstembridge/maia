@@ -4,14 +4,14 @@
 
 **Blocked by:** 03: Deactivate a user, and count only active members (the mechanism that ends a user's sessions).
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The login page links to a forgot-password page that always shows the same reply, for active, invited, deactivated and unknown addresses
-- [ ] Only active users receive an email; the link works once for an hour and replaces any older reset link
-- [ ] At most one reset email per user every five minutes, with the same reply inside the window
-- [ ] The reset link opens the set-password page with the same rules; success sends the person to login with the confirmation
-- [ ] After a reset the old password no longer works, the new one does, state, memberships and authorities are unchanged, and other sessions end
-- [ ] The system admin "Send reset link" works for active users only, ignores the window, and is refused for everyone but a system admin
-- [ ] The forgot-password endpoint is open to anyone with the cross-site protection login has and does not reveal whether an address has an account
-- [ ] Black-box tests cover each case (token expiry controlled through the clock the service reads) and an endpoint-by-user table across all account endpoints; a Playwright journey covers forgot password end to end
-- [ ] `./gradlew clean build -Dplaywright.headless=true` passes
+- [x] The login page links to a forgot-password page that always shows the same reply, for active, invited, deactivated and unknown addresses
+- [x] Only active users receive an email; the link works once for an hour and replaces any older reset link
+- [x] At most one reset email per user every five minutes, with the same reply inside the window
+- [x] The reset link opens the set-password page with the same rules; success sends the person to login with the confirmation
+- [x] After a reset the old password no longer works, the new one does, state, memberships and authorities are unchanged, and other sessions end
+- [x] The system admin "Send reset link" works for active users only, ignores the window, and is refused for everyone but a system admin
+- [x] The forgot-password endpoint is open to anyone with the cross-site protection login has and does not reveal whether an address has an account
+- [x] Black-box tests cover each case (token expiry controlled through the clock the service reads) and an endpoint-by-user table across all account endpoints; a Playwright journey covers forgot password end to end
+- [x] `./gradlew clean build -Dplaywright.headless=true` passes

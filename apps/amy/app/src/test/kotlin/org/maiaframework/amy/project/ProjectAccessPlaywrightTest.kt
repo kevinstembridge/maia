@@ -164,6 +164,7 @@ class ProjectAccessPlaywrightTest : AbstractPlaywrightTest() {
             UserEntity.newInstance(
                 authorities = listOf(),
                 emailAddress = EmailAddress(email),
+                inviteExpiresTimestamp = null,
                 encryptedPassword = passwordEncoder.encode(PASSWORD),
                 name = name,
                 state = UserState.ACTIVE

@@ -6,6 +6,11 @@ import {Routes} from '@angular/router';
 
 export const userRoutes: Routes = [
     {
+        path: 'user-blotter',
+        loadComponent: () =>
+            import('./user-blotter-page').then(m => m.UserBlotterPage),
+    },
+    {
         path: 'user/history/:id',
         loadComponent: () =>
             import('./user-history-blotter-page').then(m => m.UserHistoryBlotterPage),

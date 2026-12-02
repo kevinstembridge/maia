@@ -2,6 +2,9 @@ package org.maiaframework.amy
 
 import jakarta.servlet.http.Cookie
 import org.junit.jupiter.api.BeforeAll
+import org.maiaframework.mail.EmailAsserter
+import org.maiaframework.mail.SendGridApiStub
+import java.time.Instant
 import org.junit.jupiter.api.TestInstance
 import org.maiaframework.amy.jira.fake.FakeJiraServer
 import org.maiaframework.amy.jira.fake.FakeJiraSites
@@ -28,10 +31,12 @@ import org.testcontainers.junit.jupiter.Testcontainers
         "debug=false",
         "amy.admin.email=admin@amy.test",
         "amy.admin.password=correct-horse-battery-staple",
+        "amy.mail.from-address=amy@amy.test",
+        "amy.mail.public-base-url=http://amy.test",
     ],
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
 )
-@ActiveProfiles("test")
+@ActiveProfiles("test", "emailStub")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @Testcontainers
 abstract class AbstractBlackBoxTest {
@@ -44,11 +49,34 @@ abstract class AbstractBlackBoxTest {
     protected lateinit var mockMvc: MockMvcTester
 
 
+    @Autowired
+    protected lateinit var emailStub: SendGridApiStub
+
+
     @BeforeAll
     fun initMockMvc() {
         this.mockMvc = MockMvcTester.from(this.webAppContext) { builder: DefaultMockMvcBuilder ->
             builder.apply<DefaultMockMvcBuilder>(springSecurity()).build()
         }
+    }
+
+
+    /** The most recent email sent to [recipient]; the stub keeps every email of the test JVM, so tests use unique addresses. */
+    protected fun latestEmailTo(recipient: String): EmailAsserter? {
+
+        return this.emailStub.getEmailsSince(Instant.EPOCH)
+            .lastOrNull { email -> email.recipientEmailAddresses.any { it.value == recipient } }
+
+    }
+
+
+    /** The token in the link of the latest email sent to [recipient], as the person would get it by clicking it. */
+    protected fun tokenEmailedTo(recipient: String): String {
+
+        val body = latestEmailTo(recipient)?.body ?: throw AssertionError("No email was sent to $recipient")
+        return Regex("""/set-password\?token=([A-Za-z0-9_-]+)""").find(body)?.groupValues?.get(1)
+            ?: throw AssertionError("No set-password link in the email to $recipient")
+
     }
 
 

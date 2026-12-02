@@ -303,6 +303,37 @@ class ProjectAccessManagementBlackBoxTest : AbstractBlackBoxTest() {
     }
 
 
+    @Test
+    fun `an invited or deactivated member of a spare admin group does not count, an active one does`() {
+
+        val p = newProject("active-only")
+        val adminMembership = this.membershipRepo.findByUserGroup(p.adminGroup).single().id
+        val spare = group("ao-admins", "AMY_PROJECT_ADMIN", p.id)
+        val later = user("ao-later")
+        join(later, spare)
+        val remove = "/api/amy/projects/${p.id}/groups/${p.adminGroup}/members/$adminMembership"
+
+        for (state in listOf(UserState.INVITED, UserState.DEACTIVATED)) {
+            setState(later.id, state)
+            val refused = send("DELETE", remove, p.adminSession)
+            assertThat(refused).hasStatus(409)
+            assertThat(refused.response.contentAsString).contains("Add another administrator first")
+        }
+
+        setState(later.id, UserState.ACTIVE)
+        assertThat(send("DELETE", remove, p.adminSession)).hasStatus(204)
+
+    }
+
+
+    private fun setState(id: UUID, state: UserState) {
+
+        val user = this.userRepo.findByPrimaryKey(id)
+        this.userRepo.setFields(org.maiaframework.amy.user.UserEntityUpdater.forPrimaryKey(user.id, user.version) { state(state) })
+
+    }
+
+
     private class Person(val email: String, val id: UUID)
 
     private class TestProject(val id: String, val adminGroup: UUID, val admin: Person, val adminSession: MockHttpSession)
@@ -333,6 +364,7 @@ class ProjectAccessManagementBlackBoxTest : AbstractBlackBoxTest() {
         val user = UserEntity.newInstance(
             authorities = listOf(),
             emailAddress = EmailAddress(email),
+            inviteExpiresTimestamp = null,
             encryptedPassword = this.passwordEncoder.encode(PASSWORD),
             name = name,
             state = UserState.ACTIVE

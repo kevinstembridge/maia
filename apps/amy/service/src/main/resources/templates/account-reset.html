@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<p>Hello <span th:text="${name}">Name</span>,</p>
+<p>Use this link to choose a new password for amy:</p>
+<p><a th:href="${link}" th:text="${link}">link</a></p>
+<p>This link works once and stops working at <span th:text="${expires}">time</span>.</p>
+<p>If you did not ask for this, you can ignore this email.</p>
+</body>
+</html>

@@ -13,9 +13,9 @@ data class EmailAsserter(
     private val fromAddress: EmailAddress,
     private val ccAddress: List<EmailAddress>,
     private val bccAddress: List<EmailAddress>,
-    private val subject: String?,
+    val subject: String?,
     private val contentType: String?,
-    private val body: String?,
+    val body: String?,
     val timestamp: Instant,
     private val templateEngine: TemplateEngine
 ) {
