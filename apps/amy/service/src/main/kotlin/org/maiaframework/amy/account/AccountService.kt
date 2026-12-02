@@ -10,6 +10,9 @@ import org.maiaframework.amy.user.UserEntityUpdater
 import org.maiaframework.amy.user.UserRepo
 import org.maiaframework.amy.user.UserState
 import org.maiaframework.domain.contact.EmailAddress
+import org.maiaframework.jdbc.JdbcOps
+import org.maiaframework.jdbc.SqlParams
+import org.springframework.beans.factory.DisposableBean
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
 import org.springframework.transaction.support.TransactionTemplate
@@ -17,7 +20,10 @@ import org.maiaframework.common.logging.getLogger
 import java.time.Clock
 import java.time.Duration
 import java.util.UUID
-import java.util.concurrent.Executors
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.RejectedExecutionHandler
+import java.util.concurrent.ThreadPoolExecutor
+import java.util.concurrent.TimeUnit
 
 
 /** The caller asked for something amy refuses: a message the person can act on. Maps to HTTP 400. */
@@ -64,8 +70,8 @@ class InviteEmailFailedException(val userId: UUID, message: String) : RuntimeExc
 class ResetEmailFailedException : RuntimeException("The reset email could not be sent. Try again.")
 
 
-/** What the set-password page may show about a valid link: the account it sets up. */
-class LinkDetails(val emailAddress: String)
+/** What the set-password page may show about a valid link: the account it sets up. Also the reply of the check endpoint. */
+data class LinkDetails(val emailAddress: String)
 
 
 /**
@@ -83,22 +89,45 @@ class AccountService(
     private val userGroupRepo: UserGroupRepo,
     private val membershipRepo: UserGroupMembershipRepo,
     private val transactionTemplate: TransactionTemplate,
+    private val jdbcOps: JdbcOps,
     private val clock: Clock
-) {
+) : DisposableBean {
 
 
     private val logger = getLogger<AccountService>()
 
 
     // Reset emails from the open endpoint go out on this thread, so the reply takes the same time whether or not an
-    // email is sent. One thread keeps them in order.
-    private val emailSender = Executors.newSingleThreadExecutor { runnable ->
-        Thread(runnable, "amy-account-email").apply { isDaemon = true }
+    // email is sent. One thread keeps them in order; the queue is bounded, and a request that finds it full is dropped
+    // and logged (the person can ask again), so a flood of requests cannot grow memory without limit.
+    private val emailSender = ThreadPoolExecutor(
+        1, 1, 0L, TimeUnit.MILLISECONDS,
+        LinkedBlockingQueue(EMAIL_QUEUE_CAPACITY),
+        { runnable ->
+            Thread(runnable, "amy-account-email").apply {
+                isDaemon = true
+                setUncaughtExceptionHandler { _, e -> logger.error("The account email thread failed", e) }
+            }
+        },
+        RejectedExecutionHandler { _, _ -> logger.warn("The reset email queue is full; a reset email was dropped") }
+    )
+
+
+    /** Lets queued emails finish (briefly) and stops the email thread when the application shuts down. */
+    override fun destroy() {
+
+        this.emailSender.shutdown()
+
+        if (!this.emailSender.awaitTermination(10, TimeUnit.SECONDS)) {
+            this.logger.warn("Shutting down with reset emails still unsent")
+            this.emailSender.shutdownNow()
+        }
+
     }
 
 
     /**
-     * Test seam: returns when every email queued so far by [requestReset] has been handed to the mail sender (or has
+     * Test-only seam, not for production code: returns when every email queued so far by [requestReset] has been handed to the mail sender (or has
      * failed).
      */
     fun awaitQueuedEmails() {
@@ -112,11 +141,11 @@ class AccountService(
     fun invite(name: String, emailAddress: String): UUID {
 
         val cleanName = name.trim()
-        val email = emailAddress.trim().lowercase()
 
         if (cleanName.isEmpty()) throw AmyAccountRequestException("Enter a name.")
         if (cleanName.length > 200) throw AmyAccountRequestException("The name must be at most 200 characters.")
-        if (email.length > 320 || !EMAIL_PATTERN.matches(email)) throw AmyAccountRequestException("Enter a valid email address.")
+
+        val email = EmailAddresses.normalisedOrNull(emailAddress) ?: throw AmyAccountRequestException("Enter a valid email address.")
 
         val address = EmailAddress(email)
 
@@ -269,7 +298,8 @@ class AccountService(
 
             PasswordPolicy.violation(password, user.emailAddress.value, user.name)?.let { throw AmyAccountRequestException(it) }
 
-            this.tokens.markUsed(invitation)
+            // The atomic step: of two submissions of one token only one gets past here
+            if (!this.tokens.consume(invitation)) throw InvalidLinkException()
             this.tokens.invalidate(user.id)
 
             this.userRepo.setFields(UserEntityUpdater.forPrimaryKey(user.id, user.version) {
@@ -292,9 +322,9 @@ class AccountService(
      */
     fun requestReset(emailAddress: String) {
 
-        val email = emailAddress.trim().lowercase()
+        val email = EmailAddresses.normalisedOrNull(emailAddress)
 
-        val prepared = if (email.length > 320 || !EMAIL_PATTERN.matches(email)) {
+        val prepared = if (email == null) {
             null
         } else {
             this.transactionTemplate.execute {
@@ -304,6 +334,8 @@ class AccountService(
                 if (user == null || user.state != UserState.ACTIVE) {
                     null
                 } else {
+                    // Serialises concurrent requests for one user: the second waits here, then sees the first one's token
+                    this.jdbcOps.queryForInt("select 1 from amy.user where id = :id for update", SqlParams().addValue("id", user.id))
                     val last = this.tokens.latestIssuedTimestamp(user.id, InvitationPurpose.RESET)
                     if (last != null && last.plus(RESET_WINDOW).isAfter(this.clock.instant())) {
                         null
@@ -318,12 +350,9 @@ class AccountService(
         if (prepared != null) {
             val (user, issued) = prepared
             this.emailSender.execute {
-                try {
-                    if (!this.mailer.sendReset(user.name, user.emailAddress, issued.token, issued.expiresTimestamp)) {
-                        this.logger.warn("The reset email to {} was not sent", user.emailAddress)
-                    }
-                } catch (e: Exception) {
-                    this.logger.warn("The reset email to {} was not sent: {}", user.emailAddress, e.message)
+                // The mailer never throws; it logs the cause itself and reports false
+                if (!this.mailer.sendReset(user.name, user.emailAddress, issued.token, issued.expiresTimestamp)) {
+                    this.logger.warn("The reset email to {} was not sent", user.emailAddress)
                 }
             }
         }
@@ -387,7 +416,7 @@ class AccountService(
 
         val RESET_WINDOW: Duration = Duration.ofMinutes(5)
 
-        val EMAIL_PATTERN = Regex("""[^@\s]+@[^@\s]+\.[^@\s]+""")
+        const val EMAIL_QUEUE_CAPACITY = 100
 
     }
 

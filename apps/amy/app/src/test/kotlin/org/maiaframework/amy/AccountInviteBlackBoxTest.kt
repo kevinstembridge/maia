@@ -233,6 +233,72 @@ class AccountInviteBlackBoxTest : AbstractBlackBoxTest() {
 
 
     @Test
+    fun `two simultaneous submissions of one link cannot both succeed`() {
+
+        val pool = java.util.concurrent.Executors.newFixedThreadPool(2)
+
+        try {
+
+            repeat(5) { round ->
+
+                val email = "race$round.$suffix@amy.test"
+                assertThat(invite("Race Person", email)).hasStatus(201)
+                val token = tokenEmailedTo(email)
+
+                val start = java.util.concurrent.CountDownLatch(1)
+                val attempts = listOf("first-fine-password-123", "second-fine-password-123").map { password ->
+                    pool.submit<Int> {
+                        start.await()
+                        setPassword(token, password).response.status
+                    }
+                }
+                start.countDown()
+
+                val statuses = attempts.map { it.get() }.sorted()
+
+                assertThat(statuses).`as`("round $round").containsExactly(204, 410)
+
+                // Exactly one of the two passwords is the one that was stored
+                val stored = this.userRepo.findOneByEmailAddress(EmailAddress(email)).encryptedPassword
+                val matching = listOf("first-fine-password-123", "second-fine-password-123")
+                    .count { this.passwordEncoder.matches(it, stored) }
+                assertThat(matching).isEqualTo(1)
+
+            }
+
+        } finally {
+            pool.shutdownNow()
+        }
+
+    }
+
+
+    @Test
+    fun `sign-in answers for each state of an account, before and after the account flow`() {
+
+        val email = "states.$suffix@amy.test"
+        val password = "a-fine-password-123"
+
+        // Invited: locked, whatever the password
+        assertThat(invite("State Person", email)).hasStatus(201)
+        assertThat(login(email, password)).hasStatus(423)
+        assertThat(login(email, "wrong-password-entirely")).hasStatus(423)
+
+        // Active: the right password works, a wrong one is plainly refused
+        assertThat(setPassword(tokenEmailedTo(email), password)).hasStatus(204)
+        assertThat(login(email, password)).hasStatusOk()
+        assertThat(login(email, "wrong-password-entirely")).hasStatus(401)
+
+        // Deactivated: locked again
+        val id = this.userRepo.findOneByEmailAddress(EmailAddress(email)).id
+        assertThat(send("POST", "/api/amy/admin/users/$id/deactivate", this.sysadmin)).hasStatus(204)
+        assertThat(login(email, password)).hasStatus(423)
+        assertThat(login(email, "wrong-password-entirely")).hasStatus(423)
+
+    }
+
+
+    @Test
     fun `the open endpoints need the CSRF token like login does`() {
 
         val email = "csrf.$suffix@amy.test"

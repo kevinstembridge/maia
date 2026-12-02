@@ -44,7 +44,7 @@ export class AdminLinkBlotterPage {}
 /**
  * The generated, searchable Users blotter. Accounts are made by inviting, so there is no generated create button. The
  * generator has no custom row actions, so Resend, Revoke and Send reset link act on the row last clicked and are offered only when that
- * row is in a state they apply to. Revoke and Deactivate ask for confirmation. No response or screen ever carries an invite link.
+ * row is in a state they apply to. Revoke and Deactivate ask for confirmation. No response or screen ever carries a set-password link.
  */
 @Component({
     selector: 'app-admin-user-blotter-page',
@@ -64,6 +64,9 @@ export class AdminLinkBlotterPage {}
                 }
                 <a mat-flat-button color="primary" class="ms-auto" routerLink="/user/invite">Invite user</a>
             </div>
+            @if (inviteExpired()) {
+                <p role="status" data-testid="invite-expired">The invite for {{ selected()?.emailAddress }} has expired. Their link no longer works; resend the invite to send a new one.</p>
+            }
             @if (message()) {
                 <p role="status" data-testid="user-action-message">{{ message() }}</p>
             }
@@ -103,6 +106,15 @@ export class AdminUserBlotterPage {
 
 
     protected readonly isInvited = computed(() => this.selected()?.state === UserState.INVITED);
+
+
+    /** Derived when shown, never stored: an invite whose expiry has passed is not outstanding any more. */
+    protected readonly inviteExpired = computed(() => {
+        const row = this.selected();
+        return row?.state === UserState.INVITED
+            && !!row.inviteExpiresTimestamp
+            && new Date(row.inviteExpiresTimestamp).getTime() <= Date.now();
+    });
 
 
     protected readonly isActive = computed(() => this.selected()?.state === UserState.ACTIVE);

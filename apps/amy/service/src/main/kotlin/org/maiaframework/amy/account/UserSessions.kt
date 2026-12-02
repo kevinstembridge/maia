@@ -3,6 +3,7 @@ package org.maiaframework.amy.account
 import org.maiaframework.amy.user.UserRepo
 import org.maiaframework.amy.user.UserState
 import org.springframework.stereotype.Service
+import java.time.Clock
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
@@ -18,7 +19,7 @@ import java.util.concurrent.ConcurrentHashMap
  * Authorities stay as they were at sign-in, exactly as slice 3 accepted; this does not reload them.
  */
 @Service
-class UserSessions(private val userRepo: UserRepo) {
+class UserSessions(private val userRepo: UserRepo, private val clock: Clock) {
 
 
     private val endedAtMillis = ConcurrentHashMap<UUID, Long>()
@@ -27,16 +28,19 @@ class UserSessions(private val userRepo: UserRepo) {
     /** Every session the user has now stops working on its next request; a sign-in made afterwards works. */
     fun endAllSessionsOf(userId: UUID) {
 
-        this.endedAtMillis[userId] = System.currentTimeMillis()
+        this.endedAtMillis[userId] = this.clock.millis()
 
     }
 
 
-    /** True when a session created at [sessionCreatedMillis] for [userId] may carry on. */
+    /**
+     * True when a session created at [sessionCreatedMillis] for [userId] may carry on. A session created at or before
+     * the moment the user's sessions were ended counts as ended.
+     */
     fun isUsable(userId: UUID, sessionCreatedMillis: Long): Boolean {
 
         val endedAt = this.endedAtMillis[userId]
-        if (endedAt != null && sessionCreatedMillis < endedAt) return false
+        if (endedAt != null && sessionCreatedMillis <= endedAt) return false
 
         return this.userRepo.findByPrimaryKeyOrNull(userId)?.state == UserState.ACTIVE
 

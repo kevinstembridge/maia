@@ -1,5 +1,6 @@
 package org.maiaframework.amy.security
 
+import org.maiaframework.amy.account.EmailAddresses
 import org.maiaframework.amy.account.PasswordPolicy
 import org.maiaframework.amy.project.AmyAuthorities
 import org.maiaframework.amy.user.UserEntity
@@ -66,7 +67,7 @@ class SystemAdminSeeder(
 
         val admin = UserEntity.newInstance(
             authorities = listOf(Authority(AmyAuthorities.SYSADMIN)),
-            emailAddress = EmailAddress(this.email.trim()),
+            emailAddress = EmailAddress(EmailAddresses.normalise(this.email)),
             encryptedPassword = this.passwordEncoder.encode(this.password),
             inviteExpiresTimestamp = null,
             name = this.name,

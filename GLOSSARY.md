@@ -213,7 +213,7 @@ Whether a user can sign in: invited (no password yet), active (can sign in) or d
 _Avoid_: Account status
 
 **Invitation**:
-A single-use token, stored only as a hash, that lets an invited person (purpose invite, 7 days) or an active user (purpose reset, 1 hour) choose a password. Its link is only ever emailed, never shown.
+A single-use token, stored only as a hash, that lets an invited person (purpose invite, 7 days) or an active user (purpose reset, 1 hour) choose a password. The emailed link that carries it is called the set-password link, and is only ever emailed, never shown in a response or a screen. The one exception is the `dev` profile, which logs each email, link included, instead of sending it; it refuses to start beside a real mail key.
 _Avoid_: Invite link (as a stored thing)
 
 **Project admin**:
