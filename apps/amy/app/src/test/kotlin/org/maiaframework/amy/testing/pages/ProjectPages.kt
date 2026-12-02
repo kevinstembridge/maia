@@ -263,10 +263,19 @@ class ProjectDashboardPage(
     }
 
 
-    fun chooseIssueTypes(vararg types: String) {
+    fun chooseIssueTypes(vararg types: String) = chooseTypesIn("ageingIssueTypes", *types)
+
+
+    fun chooseCycleTimeIssueTypes(vararg types: String) = chooseTypesIn("cycleTimeIssueTypes", *types)
+
+
+    private fun chooseTypesIn(selectId: String, vararg types: String) {
 
         // Start from every type selected, then leave only the wanted ones
-        this.page.locator("mat-select#ageingIssueTypes").click()
+        // A lower card can start below the fold, and an open panel is closed by a scroll
+        this.page.locator("mat-select#$selectId").scrollIntoViewIfNeeded()
+        this.page.locator("mat-select#$selectId").click()
+        this.page.getByRole(AriaRole.OPTION).first().waitFor()
         val options = this.page.getByRole(AriaRole.OPTION)
         options.all().forEach { option ->
             val wanted = types.any { option.innerText().trim() == it }
@@ -274,6 +283,10 @@ class ProjectDashboardPage(
             if (wanted != selected) option.click()
         }
         this.page.keyboard().press("Escape")
+        // Let the panel go before anything opens it again
+        this.page.getByRole(AriaRole.OPTION).first().waitFor(
+            com.microsoft.playwright.Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.DETACHED)
+        )
 
     }
 
@@ -281,6 +294,67 @@ class ProjectDashboardPage(
     fun assertIssueTypesSelected(vararg types: String) {
 
         assertThat(this.page.locator("mat-select#ageingIssueTypes")).containsText(types.joinToString(", "))
+
+    }
+
+
+    fun assertCycleTimeIssueTypesSelected(vararg types: String) {
+
+        assertThat(this.page.locator("mat-select#cycleTimeIssueTypes")).containsText(types.joinToString(", "))
+
+    }
+
+
+    /** Types the dates as the browser's en-US locale reads them, for example "6/1/2026". */
+    fun chooseCycleTimeRange(from: String, to: String) {
+
+        typeDate("Finished from", from)
+        typeDate("Finished to", to)
+
+    }
+
+
+    /** Empties one end of the range, so only the other is chosen. */
+    fun clearCycleTimeRangeEnd(end: String) = typeDate("Finished $end", "")
+
+
+    fun clearCycleTimeRange() {
+
+        typeDate("Finished from", "")
+        typeDate("Finished to", "")
+
+    }
+
+
+    private fun typeDate(label: String, text: String) {
+
+        val input = this.page.getByLabel(label)
+        input.scrollIntoViewIfNeeded()
+        input.fill(text)
+        // The date is applied when the field's value is committed
+        input.press("Tab")
+
+    }
+
+
+    fun clickLastNinetyDays() {
+
+        this.page.getByTestId("reset-range").click()
+
+    }
+
+
+    fun cycleTimeRangeFrom(): String = this.page.getByLabel("Finished from").inputValue()
+
+
+    fun cycleTimeRangeTo(): String = this.page.getByLabel("Finished to").inputValue()
+
+
+    /** When each plotted issue finished, as the card holds it (ISO, UTC), by issue key. */
+    fun finishedAtByKey(): Map<String, String> {
+
+        this.page.getByTestId("cycle-time-card").waitFor()
+        return cycleRows().all().associate { it.getAttribute("data-key") to it.getAttribute("data-done") }
 
     }
 
