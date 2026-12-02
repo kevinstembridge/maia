@@ -46,7 +46,9 @@
             </div>
         } @else if (data(); as chartData) {
             <div class="cards">
-                <app-ageing-chart-card class="wide" [data]="chartData" />
+                @for (card of cards; track card.id) {
+                    <ng-container *ngComponentOutlet="card.component; inputs: {data: chartData}" />
+                }
             </div>
         } @else {
             <p data-testid="dashboard-loading">Loading from Jira…</p>

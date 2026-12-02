@@ -202,6 +202,28 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
 
     @Test
+    fun `a card takes half the dashboard width on a large viewport and the full width on a small one`() {
+
+        `sign in and open the dashboard`()
+        projectDashboardPage.assertChartIsShown()
+
+        val card = page.locator("[data-testid=ageing-card]")
+        val cards = page.locator(".cards")
+
+        page.setViewportSize(1600, 900)
+        page.waitForTimeout(300.0)
+        val largeCard = card.boundingBox().width
+        val largeRow = cards.boundingBox().width
+        assertThat(largeCard).isBetween(largeRow * 0.4, largeRow * 0.55)
+
+        page.setViewportSize(900, 900)
+        page.waitForTimeout(300.0)
+        assertThat(card.boundingBox().width).isGreaterThan(cards.boundingBox().width * 0.95)
+
+    }
+
+
+    @Test
     fun `a user without access sees the no access page and no data`() {
 
         if (userRepo.findOneOrNullByEmailAddress(EmailAddress("dash-viewer@amy.test")) == null) {
