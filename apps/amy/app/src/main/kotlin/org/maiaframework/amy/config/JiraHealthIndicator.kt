@@ -3,6 +3,8 @@ package org.maiaframework.amy.config
 import org.maiaframework.amy.jira.JiraClient
 import org.maiaframework.amy.jira.JiraCredentialException
 import org.maiaframework.amy.jira.JiraProperties
+import org.maiaframework.amy.jira.JiraRequestException
+import org.maiaframework.common.logging.getLogger
 import org.springframework.boot.health.contributor.AbstractHealthIndicator
 import org.springframework.boot.health.contributor.Health
 import org.springframework.stereotype.Component
@@ -57,8 +59,10 @@ class JiraHealthIndicator(
             jiraClient.myself()
             null
         } catch (e: JiraCredentialException) {
+            logFailure(e, e.status)
             CREDENTIALS_REJECTED
         } catch (e: Exception) {
+            logFailure(e, (e as? JiraRequestException)?.status)
             UNREACHABLE_OR_ERRORING
         }
 
@@ -66,6 +70,17 @@ class JiraHealthIndicator(
         return reason
 
     }
+
+
+    /** Only the exception class and the HTTP status: the message, URL, email and any body could carry a secret. */
+    private fun logFailure(e: Exception, status: Int?) {
+
+        logger.warn("Jira health check failed: {} (HTTP status {})", e.javaClass.simpleName, status ?: "none")
+
+    }
+
+
+    private val logger = getLogger<JiraHealthIndicator>()
 
 
     private companion object {

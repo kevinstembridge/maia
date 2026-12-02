@@ -298,9 +298,10 @@ class JiraClient(
                 throw JiraCredentialException(result.status, properties.email)
             }
             result.status == 429 -> throw JiraRequestException(
-                "Jira is throttling amy (HTTP 429 from $method $path) and the retries are used up"
+                "Jira is throttling amy (HTTP 429 from $method $path) and the retries are used up",
+                status = 429
             )
-            else -> throw JiraRequestException("Jira answered HTTP ${result.status} to $method $path")
+            else -> throw JiraRequestException("Jira answered HTTP ${result.status} to $method $path", status = result.status)
         }
 
     }

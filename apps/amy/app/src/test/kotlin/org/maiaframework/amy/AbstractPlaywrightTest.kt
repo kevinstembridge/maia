@@ -139,6 +139,23 @@ abstract class AbstractPlaywrightTest : AbstractBlackBoxTest() {
     }
 
 
+    /**
+     * The row of the Users grid for [email]. The grid pages its results and the shared test database holds many users,
+     * so a row cannot be assumed to be on the first page: this filters the grid by the address through its own Email
+     * filter first, which leaves that one row however many users exist.
+     */
+    protected fun userRow(email: String): Locator {
+
+        val filter = page.locator(".ag-header-cell[col-id='emailAddress'] .ag-floating-filter-input input")
+        filter.fill(email)
+
+        val row = page.locator(".ag-row:has(.ag-cell[col-id='emailAddress']:text-is('$email'))").first()
+        row.waitFor()
+        return row
+
+    }
+
+
     protected fun `assert that the signed-in toolbar is hidden`() {
 
         PlaywrightAssertions.assertThat(button("User menu")).isHidden()
