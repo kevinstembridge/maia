@@ -158,8 +158,9 @@ class AmyProjectExceptionHandler {
     fun onForbidden(e: AmyProjectForbiddenException): ProblemDetail = problem(HttpStatus.FORBIDDEN, "Not allowed", e.message)
 
 
+    /** The title is the whole explanation: the generated Admin delete dialogs show only the title. */
     @ExceptionHandler(LastAdminException::class)
-    fun onLastAdmin(e: LastAdminException): ProblemDetail = problem(HttpStatus.CONFLICT, "Project would have no administrator", e.message)
+    fun onLastAdmin(e: LastAdminException): ProblemDetail = problem(HttpStatus.CONFLICT, e.message ?: "Project would have no administrator", e.message)
 
 
     @ExceptionHandler(NoAccessibleJiraProjectsException::class)

@@ -6,7 +6,35 @@ import {amyProjectRoutes} from '@app/gen-components/org/maiaframework/amy/projec
 import {groupProjectLinkRoutes} from '@app/gen-components/org/maiaframework/amy/project/group-project-link-routes';
 import {userGroupMembershipRoutes} from '@app/gen-components/org/maiaframework/amy/user/user-group-membership-routes';
 import {userGroupRoutes} from '@app/gen-components/org/maiaframework/amy/user/user-group-routes';
+import {Authority} from '@app/gen-components/org/maiaframework/amy/Authority';
 import {userRoutes} from '@app/gen-components/org/maiaframework/amy/user/user-routes';
+
+
+const sysadminOnly = {authorities: [Authority.AMY_SYSADMIN]};
+
+
+const adminRoutes: Routes = [
+    {
+        path: 'user-group-membership-blotter',
+        data: sysadminOnly,
+        loadComponent: () => import('./pages/admin/admin-blotter-pages').then(m => m.AdminMembershipBlotterPage),
+    },
+    {
+        path: 'user-group-membership/create',
+        data: sysadminOnly,
+        loadComponent: () => import('./pages/admin/admin-membership-create-page').then(m => m.AdminMembershipCreatePage),
+    },
+    {
+        path: 'group-project-link-blotter',
+        data: sysadminOnly,
+        loadComponent: () => import('./pages/admin/admin-blotter-pages').then(m => m.AdminLinkBlotterPage),
+    },
+    {
+        path: 'group-project-link/create',
+        data: sysadminOnly,
+        loadComponent: () => import('./pages/admin/admin-link-create-page').then(m => m.AdminLinkCreatePage),
+    },
+];
 
 
 // The project pages need only a signed-in user: the server decides which projects each user may reach.
@@ -61,6 +89,9 @@ export const routes: Routes = [
         path: '',
         canActivateChild: [AuthGuard],
         children: [
+            // Hand-written: the generated blotters with an Add button, and the create pages the generator cannot make.
+            // Listed first so they win over the generated route of the same path.
+            ...adminRoutes,
             ...jiraProjectAllowlistEntryRoutes,
             ...amyProjectRoutes,
             ...groupProjectLinkRoutes,
