@@ -78,7 +78,7 @@ class ChartDataBlackBoxTest : AbstractBlackBoxTest() {
 
         val data = chartData(projectId)
 
-        assertThat(data.path("version").asInt()).isEqualTo(1)
+        assertThat(data.path("version").asInt()).isEqualTo(2)
         assertThat(data.path("startColumn").asString()).isEqualTo("Doing")
         assertThat(data.path("doneColumn").asString()).isEqualTo("Done")
         assertThat(names(data.path("columns"))).containsExactly("To Do", "Doing", "Review", "Done")
@@ -115,6 +115,45 @@ class ChartDataBlackBoxTest : AbstractBlackBoxTest() {
             assertThat(path("enteredDoneOrLaterAt").asString()).isEqualTo("2026-06-07T09:00:00Z")
             assertThat(path("enteredStartOrLaterAt").asString()).isEqualTo("2026-06-02T09:00:00Z")
         }
+
+    }
+
+
+    @Test
+    fun `a finished issue is flagged by whether it ever spent time in progress, and the never-in-progress ones are counted`() {
+
+        val data = chartData(projectId)
+
+        // Straight from To Do to Done
+        assertThat(issue(data, "EDG-2").path("everInProgress").asBoolean()).isFalse()
+
+        // Plain finished work, and one finished, reopened and finished again, both went through Doing
+        assertThat(issue(data, "EDG-7").path("everInProgress").asBoolean()).isTrue()
+        issue(data, "EDG-8").apply {
+            assertThat(path("everInProgress").asBoolean()).isTrue()
+            // Cycle time runs from the first entry into Doing to the latest finish
+            assertThat(path("enteredStartOrLaterAt").asString()).isEqualTo("2026-06-02T09:00:00Z")
+            assertThat(path("enteredDoneOrLaterAt").asString()).isEqualTo("2026-06-12T09:00:00Z")
+        }
+
+        // Straight to Done, sent back to To Do, straight to Done again: never in progress, whatever the number of finishes
+        issue(data, "EDG-9").apply {
+            assertThat(path("everInProgress").asBoolean()).isFalse()
+            assertThat(path("enteredDoneOrLaterAt").asString()).isEqualTo("2026-06-09T09:00:00Z")
+        }
+
+        // Finished, but the board filter hides it: still in progress at some point, so it counts for cycle time
+        issue(data, "EDG-10").apply {
+            assertThat(path("onBoard").asBoolean()).isFalse()
+            assertThat(path("everInProgress").asBoolean()).isTrue()
+            assertThat(path("enteredDoneOrLaterAt").asString()).isEqualTo("2026-06-11T09:00:00Z")
+        }
+
+        // Reopened and open again: not done now, so it is not a "never in progress" issue whatever its history
+        assertThat(issue(data, "EDG-1").path("enteredDoneOrLaterAt").isNull).isTrue()
+
+        // Only done-now issues are counted: EDG-2 and EDG-9
+        assertThat(data.path("neverInProgressCount").asInt()).isEqualTo(2)
 
     }
 

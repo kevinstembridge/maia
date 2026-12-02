@@ -121,7 +121,7 @@ class JiraClientTest {
 
         val edgeIssues = client(fake(FakeJiraSites.edgeCases())).boardIssues(2)
         // the epic is filtered out and the Parked issue's status is mapped to no column
-        assertThat(edgeIssues.map { it.key }).containsExactlyInAnyOrder("EDG-1", "EDG-2", "EDG-3", "EDG-5", "EDG-7")
+        assertThat(edgeIssues.map { it.key }).containsExactlyInAnyOrder("EDG-1", "EDG-2", "EDG-3", "EDG-5", "EDG-7", "EDG-8", "EDG-9")
 
     }
 

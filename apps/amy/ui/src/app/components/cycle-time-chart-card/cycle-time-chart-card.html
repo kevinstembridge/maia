@@ -1,0 +1,31 @@
+<section class="card" data-testid="cycle-time-card">
+    <header class="card-header">
+        <h2>Cycle time</h2>
+    </header>
+
+    @if (points().length === 0) {
+        <p class="empty" data-testid="cycle-time-empty">No finished issues to show yet.</p>
+    }
+
+    <div #chart class="chart" data-testid="cycle-time-chart"></div>
+
+    <p class="never-in-progress" data-testid="never-in-progress">
+        <strong>{{ neverInProgress() }}</strong>
+        {{ neverInProgress() === 1 ? 'issue was' : 'issues were' }} never in progress
+    </p>
+
+    <!-- The same points as a table: it is what screen readers get, and what the tests read, since a canvas has no text -->
+    <table class="sr-only" data-testid="cycle-time-points" aria-label="Issues plotted in the cycle time chart">
+        <thead>
+        <tr><th>Issue</th><th>Finished</th><th>Cycle time (days)</th></tr>
+        </thead>
+        <tbody>
+            @for (point of points(); track point.key) {
+                <tr [attr.data-key]="point.key" [attr.data-days]="point.cycleDays"
+                    [attr.data-done]="point.doneAt.toISOString()">
+                    <td>{{ point.key }}</td><td>{{ formatDate(point.doneAt) }}</td><td>{{ point.cycleDays }}</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</section>

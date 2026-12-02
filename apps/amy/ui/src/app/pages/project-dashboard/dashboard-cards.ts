@@ -1,5 +1,6 @@
 import {Type} from '@angular/core';
 import {AgeingChartCard} from '@app/components/ageing-chart-card/ageing-chart-card';
+import {CycleTimeChartCard} from '@app/components/cycle-time-chart-card/cycle-time-chart-card';
 
 
 /** A chart card on the project dashboard. Every card component takes the project's chart data as its `data` input. */
@@ -15,4 +16,5 @@ export interface DashboardCardDefinition {
  */
 export const DASHBOARD_CARDS: readonly DashboardCardDefinition[] = [
     {id: 'ageing', component: AgeingChartCard},
+    {id: 'cycle-time', component: CycleTimeChartCard},
 ];

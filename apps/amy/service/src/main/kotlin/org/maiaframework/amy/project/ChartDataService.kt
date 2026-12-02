@@ -120,6 +120,7 @@ class ChartDataService(
             issues = chartIssues,
             unmappedIssueCount = chartIssues.count { it.column == null },
             excludedByBoardCount = chartIssues.count { !it.onBoard },
+            neverInProgressCount = chartIssues.count { it.enteredDoneOrLaterAt != null && !it.everInProgress },
             disallowedJiraProjectKeys = disallowed
         )
 
@@ -186,7 +187,8 @@ class ChartDataService(
             onBoard = onBoard,
             enteredCurrentColumnAt = enteredCurrent,
             enteredStartOrLaterAt = enteredStart,
-            enteredDoneOrLaterAt = enteredDone
+            enteredDoneOrLaterAt = enteredDone,
+            everInProgress = timeline.any { (_, column) -> column != null && column >= startIndex && column < doneIndex }
         )
 
     }

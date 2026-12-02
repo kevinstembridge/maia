@@ -149,6 +149,59 @@ class ProjectDashboardPage(
     private fun rowFor(key: String) = this.page.locator("[data-testid='ageing-points'] tbody tr[data-key='$key']")
 
 
+    // ---- the cycle time card -------------------------------------------------------------------------------------
+
+
+    fun assertCycleTimeChartIsShown() {
+
+        assertThat(this.page.locator("[data-testid='cycle-time-chart'] canvas").first()).isVisible()
+
+    }
+
+
+    private fun cycleRows() = this.page.locator("[data-testid='cycle-time-points'] tbody tr")
+
+
+    fun cycleTimeKeys(): List<String> {
+
+        this.page.getByTestId("cycle-time-card").waitFor()
+        return cycleRows().all().map { it.getAttribute("data-key") }
+
+    }
+
+
+    fun assertCycleTimeKeys(vararg keys: String) {
+
+        assertThat(cycleRows()).hasCount(keys.size)
+        org.assertj.core.api.Assertions.assertThat(cycleTimeKeys()).containsExactlyInAnyOrder(*keys)
+
+    }
+
+
+    fun cycleDaysOf(key: String): Double = cycleRowFor(key).getAttribute("data-days").toDouble()
+
+
+    /** The instant the issue finished, as the card holds it (ISO, UTC). */
+    fun finishedAtOf(key: String): String = cycleRowFor(key).getAttribute("data-done")
+
+
+    private fun cycleRowFor(key: String) = this.page.locator("[data-testid='cycle-time-points'] tbody tr[data-key='$key']")
+
+
+    fun assertNeverInProgressCount(count: Int) {
+
+        assertThat(this.page.getByTestId("never-in-progress")).containsText("$count ")
+
+    }
+
+
+    fun assertCycleTimeEmptyStateShown() {
+
+        assertThat(this.page.getByTestId("cycle-time-empty")).isVisible()
+
+    }
+
+
     fun assertNotOnBoardCount(count: Int) {
 
         assertThat(this.page.getByTestId("not-on-board")).containsText("$count ")
@@ -234,7 +287,10 @@ class ProjectDashboardPage(
 
     private fun tooltipText(): String? {
 
-        return this.page.evaluate("() => document.querySelector('.ag-charts-tooltip-content')?.textContent ?? null") as String?
+        return this.page.evaluate(
+            // Every chart on the page has its own tooltip element; the one in use is the one with text
+            "() => [...document.querySelectorAll('.ag-charts-tooltip-content')].map(e => e.textContent ?? '').find(t => t.trim() !== '') ?? null"
+        ) as String?
 
     }
 
@@ -244,9 +300,11 @@ class ProjectDashboardPage(
      * markers by their outline colour (the library's default for the first series) and groups the pixels into
      * markers.
      */
-    private fun markerCentres(): List<Pair<Double, Double>> {
+    private fun markerCentres(chart: String): List<Pair<Double, Double>> {
 
-        val canvas = this.page.locator("[data-testid='ageing-chart'] canvas").first()
+        val canvas = this.page.locator("[data-testid='$chart'] canvas").first()
+        // The mouse can only hover what is on screen, and a lower card may start below the fold
+        canvas.scrollIntoViewIfNeeded()
         val box = canvas.boundingBox()
 
         val flat = canvas.evaluate(
@@ -278,33 +336,43 @@ class ProjectDashboardPage(
 
 
     /** Moves onto the marker whose tooltip is for [key]; returns where it is. */
-    fun hoverPoint(key: String): Pair<Double, Double> {
+    fun hoverPoint(key: String, chart: String = "ageing-chart"): Pair<Double, Double> {
 
-        val centres = markerCentres()
+        // The library animates markers in, so they can be too faint to find for a moment after the canvas appears
+        var centres = markerCentres(chart)
+        var attempts = 0
+        while (centres.isEmpty() && attempts++ < 20) {
+            this.page.waitForTimeout(150.0)
+            centres = markerCentres(chart)
+        }
         org.assertj.core.api.Assertions.assertThat(centres).`as`("markers found on the canvas").isNotEmpty()
+
+        val seen = mutableListOf<String>()
 
         centres.forEach { (x, y) ->
             this.page.mouse().move(x, y)
-            this.page.waitForTimeout(60.0)
-            if (tooltipText()?.contains(key) == true) return x to y
+            this.page.waitForTimeout(150.0)
+            val text = tooltipText()
+            seen.add("($x, $y) -> $text")
+            if (text?.contains(key) == true) return x to y
         }
 
-        error("No marker for $key found on the chart")
+        error("No marker for $key found on the chart. Hovered: $seen")
 
     }
 
 
-    fun tooltipFor(key: String): String {
+    fun tooltipFor(key: String, chart: String = "ageing-chart"): String {
 
-        hoverPoint(key)
+        hoverPoint(key, chart)
         return tooltipText()!!
 
     }
 
 
-    fun clickPointAndGetNewTab(key: String): Page {
+    fun clickPointAndGetNewTab(key: String, chart: String = "ageing-chart"): Page {
 
-        val (x, y) = hoverPoint(key)
+        val (x, y) = hoverPoint(key, chart)
         this.page.mouse().click(x, y)
         this.page.waitForTimeout(300.0)
 

@@ -202,6 +202,85 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
 
     @Test
+    fun `the cycle time chart plots finished issues that were in progress, and counts the ones that never were`() {
+
+        `sign in and open the dashboard`()
+
+        projectDashboardPage.apply {
+            assertCycleTimeChartIsShown()
+
+            // Finished and in progress at some point: plain (EDG-7), reopened and finished again (EDG-8), and a finished
+            // Epic the board filter hides (EDG-10). Open issues and the two that went straight to Done are not plotted
+            assertCycleTimeKeys("EDG-7", "EDG-8", "EDG-10")
+
+            // First entry into Doing to the latest entry into Done
+            assertThat(cycleDaysOf("EDG-7")).isEqualTo(5.0)
+            assertThat(cycleDaysOf("EDG-8")).isEqualTo(10.0)
+            assertThat(cycleDaysOf("EDG-10")).isEqualTo(8.0)
+            assertThat(finishedAtOf("EDG-8")).isEqualTo("2026-06-12T09:00:00.000Z")
+
+            // EDG-2 and EDG-9 went straight to Done; the ageing card's own count is a different figure
+            assertNeverInProgressCount(2)
+            assertNotOnBoardCount(1)
+        }
+
+    }
+
+
+    @Test
+    fun `hovering a cycle time point shows the issue, summary, days and finishing date, and clicking opens it in Jira`() {
+
+        `sign in and open the dashboard`()
+
+        projectDashboardPage.apply {
+            assertCycleTimeChartIsShown()
+
+            val tooltip = tooltipFor("EDG-8", "cycle-time-chart")
+            assertThat(tooltip).contains("EDG-8").contains("reopened and finished again").contains("Cycle time (days)")
+                .contains("10").contains("Finished")
+
+            val tab = clickPointAndGetNewTab("EDG-8", "cycle-time-chart")
+            assertThat(tab.url()).endsWith("/browse/EDG-8")
+        }
+
+    }
+
+
+    @Test
+    fun `a project with no finished issues shows an empty cycle time chart and an explanation`() {
+
+        val onlyOpen = createProject("Only open", jql = "issuetype = Story")
+
+        `sign in and open the dashboard`(projectCount = 2, openProject = onlyOpen)
+
+        projectDashboardPage.apply {
+            assertCycleTimeEmptyStateShown()
+            assertCycleTimeKeys()
+            assertNeverInProgressCount(0)
+        }
+
+    }
+
+
+    @Test
+    fun `refreshing updates both charts from one fetch`() {
+
+        `sign in and open the dashboard`()
+        val before = searches()
+
+        projectDashboardPage.apply {
+            assertCycleTimeKeys("EDG-7", "EDG-8", "EDG-10")
+            clickRefresh()
+            assertPlottedKeys("EDG-1", "EDG-3", "EDG-5")
+            assertCycleTimeKeys("EDG-7", "EDG-8", "EDG-10")
+        }
+
+        assertThat(searches() - before).isEqualTo(1)
+
+    }
+
+
+    @Test
     fun `a card takes half the dashboard width on a large viewport and the full width on a small one`() {
 
         `sign in and open the dashboard`()
@@ -249,7 +328,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
     }
 
 
-    private fun `sign in and open the dashboard`(projectCount: Int = 1) {
+    private fun `sign in and open the dashboard`(projectCount: Int = 1, openProject: String = projectId) {
 
         projectsPage.tryToNavigateToMe()
         loginPage.assertOnPage()
@@ -257,22 +336,23 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
         // Signing in lands on Projects, which goes straight to a lone project; with several, open this one
         if (projectCount == 1) {
-            page.waitForURL("**/projects/$projectId")
+            page.waitForURL("**/projects/$openProject")
         } else {
             page.waitForURL("**/projects")
-            page.navigate(urlHelper.url("/projects/$projectId"))
+            page.navigate(urlHelper.url("/projects/$openProject"))
         }
         projectDashboardPage.assertOnPage()
 
     }
 
 
-    private fun createProject(name: String): String {
+    private fun createProject(name: String, jql: String? = null): String {
 
         val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
+        val jqlJson = jql?.let { "\"$it\"" } ?: "null"
         val result = send(
             "POST", "/api/amy/projects", session,
-            """{"name":"$name","jiraProjectKeys":["EDG"],"jql":null,"boardId":2,"startColumn":"Doing","doneColumn":"Done"}"""
+            """{"name":"$name","jiraProjectKeys":["EDG"],"jql":$jqlJson,"boardId":2,"startColumn":"Doing","doneColumn":"Done"}"""
         )
         assertThat(result.response.status).isEqualTo(201)
 
