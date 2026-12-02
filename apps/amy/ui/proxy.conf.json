@@ -1,0 +1,15 @@
+{
+    "/api": {
+        "target": "http://localhost:3300",
+        "secure": false,
+        "changeOrigin": true
+    },
+    "/csrf": {
+        "target": "http://localhost:3300",
+        "secure": false
+    },
+    "/logout": {
+        "target": "http://localhost:3300",
+        "secure": false
+    }
+}

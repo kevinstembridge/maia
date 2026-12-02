@@ -1,0 +1,29 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+main {
+  flex: 1;
+  overflow: auto;
+}
+
+.toolbar-title {
+  font-size: 1.25rem;
+  font-weight: 500;
+  margin-left: 8px;
+
+  @media (min-width: 768px) {
+    margin-left: 0;
+  }
+}
+
+.toolbar-spacer {
+  flex: 1;
+}
+
+.toolbar-user {
+  font-size: 0.875rem;
+  margin-right: 4px;
+}

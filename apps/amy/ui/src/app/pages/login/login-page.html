@@ -1,0 +1,17 @@
+<section class="centered-page" data-page-id="login_page">
+    <div class="login-card">
+        <h1 class="login-heading">Sign in</h1>
+
+        @if (accountLocked()) {
+            <div class="alert-block">
+                <p class="alert alert-warning" role="alert">This account cannot sign in. Ask a system admin for help.</p>
+            </div>
+        }
+        @if (badCredentials()) {
+            <div class="alert-block">
+                <p class="alert alert-error" role="alert">Incorrect email address or password.</p>
+            </div>
+        }
+        <app-login-form (onFormSubmission)="handleFormSubmission($event)" />
+    </div>
+</section>

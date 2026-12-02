@@ -1,0 +1,40 @@
+<form novalidate (submit)="onSubmit($event)">
+        <mat-form-field appearance="outline">
+            <input
+                [formField]="dialogForm.emailAddress"
+                id="emailAddress"
+                placeholder="Email Address..."
+                type="text"
+                autocomplete="username"
+                matInput
+            />
+
+            @if (dialogForm.emailAddress().touched() && dialogForm.emailAddress().invalid()) {
+                @for (error of dialogForm.emailAddress().errors(); track error) {
+                    <mat-error>{{ error.message }}</mat-error>
+                }
+            }
+
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+            <input
+                [formField]="dialogForm.password"
+                id="password"
+                placeholder="Password..."
+                [type]="passwordPasswordVisible() ? 'text' : 'password'"
+                autocomplete="current-password"
+                matInput
+            />
+            <button mat-icon-button matSuffix type="button" (click)="passwordPasswordVisible.set(!passwordPasswordVisible())" [attr.aria-label]="passwordPasswordVisible() ? 'Hide password' : 'Show password'">
+                <mat-icon>{{ passwordPasswordVisible() ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+
+            @if (dialogForm.password().touched() && dialogForm.password().invalid()) {
+                @for (error of dialogForm.password().errors(); track error) {
+                    <mat-error>{{ error.message }}</mat-error>
+                }
+            }
+
+        </mat-form-field>
+    <button mat-flat-button color="primary" type="submit" name="submitLoginFormBtn">Log in</button>
+</form>

@@ -3,8 +3,10 @@ package org.maiaframework.amy
 import org.maiaframework.domain.persist.SchemaName
 import org.maiaframework.gen.spec.AbstractSpec
 import org.maiaframework.gen.spec.definition.AppKey
+import org.maiaframework.gen.spec.definition.HtmlInputType
 import org.maiaframework.gen.spec.definition.ReferencedEntity
 import org.maiaframework.gen.spec.definition.ValueClassDefs
+import org.maiaframework.gen.spec.definition.flags.FormPurpose
 import org.maiaframework.gen.spec.definition.flags.IsEditableByUser
 import org.maiaframework.gen.spec.definition.lang.FieldTypes
 
@@ -107,6 +109,41 @@ class AmySpec : AbstractSpec(appKey = AppKey("amy"), defaultSchemaName = SchemaN
         leftEntity = ReferencedEntity("userGroup", "User Group", userGroupEntityDef, IsEditableByUser.TRUE),
         rightEntity = ReferencedEntity("user", "User", userEntityDef, IsEditableByUser.TRUE),
     )
+
+
+    val loginRequestDtoDef = requestDto(
+        "org.maiaframework.amy.login",
+        "Login",
+        requestMappingPath = "/api/login",
+        withGeneratedEndpoint = false
+    ) {
+        field("emailAddress", FieldTypes.string) {
+            withEmailConstraint()
+        }
+        field("password", FieldTypes.string) {
+            masked()
+        }
+    }
+
+
+    val loginFormDef = angularForm(loginRequestDtoDef) {
+        delegateFormSubmission()
+        formPurpose(FormPurpose.submit)
+        field("emailAddress") {
+            withLabel("Email Address")
+            withoutSeparateFieldLabel()
+            withPlaceholder("Email Address...")
+            withHtmlAutocompleteAttribute("username")
+        }
+        field("password") {
+            withLabel("Password")
+            withoutSeparateFieldLabel()
+            withPlaceholder("Password...")
+            withHtmlAutocompleteAttribute("current-password")
+            withHtmlInputType(HtmlInputType.password)
+        }
+        submitButtonText("Log in")
+    }
 
 
 }

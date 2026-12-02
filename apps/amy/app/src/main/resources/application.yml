@@ -26,3 +26,6 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  web:
+    resources:
+      static-locations: classpath:/static/browser
