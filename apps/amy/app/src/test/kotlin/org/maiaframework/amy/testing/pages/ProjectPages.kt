@@ -530,6 +530,76 @@ class ProjectSettingsPage(
 ) {
 
 
+    private fun group(name: String) = this.page.locator("[data-testid='access-group'][data-group-name='$name']")
+
+
+    fun createGroup(name: String, administer: Boolean = false) {
+
+        this.page.getByLabel("New group name").fill(name)
+        if (administer) this.page.getByLabel("New group authority").selectOption("ADMIN")
+        this.page.getByRole(AriaRole.BUTTON, Page.GetByRoleOptions().setName("Create group")).click()
+        assertThat(group(name)).isVisible()
+
+    }
+
+
+    fun searchAndAddUser(groupName: String, query: String, userName: String) {
+
+        group(groupName).getByLabel("Search users for $groupName").fill(query)
+        group(groupName).getByRole(AriaRole.BUTTON, com.microsoft.playwright.Locator.GetByRoleOptions().setName("Add $userName")).click()
+
+    }
+
+
+    fun assertMember(groupName: String, userName: String) {
+
+        assertThat(group(groupName).getByTestId("access-member").filter(com.microsoft.playwright.Locator.FilterOptions().setHasText(userName))).isVisible()
+
+    }
+
+
+    fun assertNoMember(groupName: String, userName: String) {
+
+        assertThat(group(groupName).getByTestId("access-member").filter(com.microsoft.playwright.Locator.FilterOptions().setHasText(userName))).hasCount(0)
+
+    }
+
+
+    fun removeMember(groupName: String, userName: String) {
+
+        group(groupName).getByRole(AriaRole.BUTTON, com.microsoft.playwright.Locator.GetByRoleOptions().setName("Remove $userName")).click()
+
+    }
+
+
+    fun setGroupAuthority(groupName: String, label: String) {
+
+        group(groupName).getByLabel("Authority of $groupName").selectOption(com.microsoft.playwright.options.SelectOption().setLabel(label))
+
+    }
+
+
+    fun assertGroupIsManagedBySystemAdmin(groupName: String) {
+
+        assertThat(group(groupName).getByTestId("managed-by-system-admin")).containsText("managed by a system admin")
+
+    }
+
+
+    fun assertGroupIsEditable(groupName: String) {
+
+        assertThat(group(groupName).getByLabel("Authority of $groupName")).isVisible()
+
+    }
+
+
+    fun assertAccessError(text: String) {
+
+        assertThat(this.page.getByTestId("access-error")).containsText(text)
+
+    }
+
+
     fun assertNameIs(name: String) {
 
         assertThat(this.page.locator("input#name")).hasValue(name)

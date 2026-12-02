@@ -158,6 +158,10 @@ class AmyProjectExceptionHandler {
     fun onForbidden(e: AmyProjectForbiddenException): ProblemDetail = problem(HttpStatus.FORBIDDEN, "Not allowed", e.message)
 
 
+    @ExceptionHandler(LastAdminException::class)
+    fun onLastAdmin(e: LastAdminException): ProblemDetail = problem(HttpStatus.CONFLICT, "Project would have no administrator", e.message)
+
+
     @ExceptionHandler(NoAccessibleJiraProjectsException::class)
     fun onNoAccessibleProjects(e: NoAccessibleJiraProjectsException): ProblemDetail = problem(HttpStatus.CONFLICT, "No accessible Jira projects", e.message)
 
