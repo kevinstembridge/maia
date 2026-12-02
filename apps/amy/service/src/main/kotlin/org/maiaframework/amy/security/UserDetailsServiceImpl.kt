@@ -1,0 +1,84 @@
+package org.maiaframework.amy.security
+
+import org.maiaframework.amy.user.UserEntity
+import org.maiaframework.amy.user.UserGroupEntityFilters
+import org.maiaframework.amy.user.UserGroupMembershipRepo
+import org.maiaframework.amy.user.UserGroupRepo
+import org.maiaframework.amy.user.UserRepo
+import org.maiaframework.amy.user.UserState
+import org.maiaframework.domain.contact.EmailAddress
+import org.maiaframework.webapp.domain.auth.MaiaUserDetails
+import org.springframework.security.core.GrantedAuthority
+import org.springframework.security.core.authority.SimpleGrantedAuthority
+import org.springframework.security.core.userdetails.UserDetails
+import org.springframework.security.core.userdetails.UserDetailsService
+import org.springframework.security.core.userdetails.UsernameNotFoundException
+import org.springframework.stereotype.Service
+import java.util.SortedSet
+
+
+/**
+ * Loads an amy [UserEntity] for Spring Security. The granted authorities are the user's own authorities unioned with
+ * those of every user group the user belongs to. Only ACTIVE users can sign in: invited and deactivated users load as
+ * locked, so the login endpoint answers 423 without ever checking a password.
+ */
+@Service
+class UserDetailsServiceImpl(
+    private val userRepo: UserRepo,
+    private val userGroupMembershipRepo: UserGroupMembershipRepo,
+    private val userGroupRepo: UserGroupRepo
+) : UserDetailsService {
+
+
+    @Throws(UsernameNotFoundException::class)
+    override fun loadUserByUsername(username: String): UserDetails {
+
+        val userEntity = this.userRepo.findOneOrNullByEmailAddress(EmailAddress(username))
+            ?: throw UsernameNotFoundException.fromUsername(username)
+
+        val allGrantedAuthorities: SortedSet<GrantedAuthority> =
+            (userAuthorities(userEntity) + userGroupAuthorities(userEntity))
+                .toSortedSet(Comparator.comparing { it.authority ?: "" })
+
+        return MaiaUserDetails(
+            userEntity.emailAddress.value,
+            userEntity.encryptedPassword ?: "",
+            enabled = true,
+            accountNonExpired = true,
+            credentialsNonExpired = true,
+            accountNonLocked = userEntity.state == UserState.ACTIVE,
+            grantedAuthorities = allGrantedAuthorities,
+            userId = userEntity.id,
+            firstName = userEntity.name,
+            lastName = null
+        )
+
+    }
+
+
+    private fun userAuthorities(userEntity: UserEntity): Set<GrantedAuthority> {
+
+        return userEntity.authorities.map { SimpleGrantedAuthority(it.value) }.toSet()
+
+    }
+
+
+    private fun userGroupAuthorities(userEntity: UserEntity): Set<GrantedAuthority> {
+
+        val userGroupIds = this.userGroupMembershipRepo.findByUser(userEntity.id).map { it.userGroup }
+
+        if (userGroupIds.isEmpty()) {
+            return emptySet()
+        }
+
+        val filter = UserGroupEntityFilters().id `in` userGroupIds
+
+        return this.userGroupRepo.findAllBy(filter)
+            .flatMap { it.authorities }
+            .map { SimpleGrantedAuthority(it.value) }
+            .toSet()
+
+    }
+
+
+}

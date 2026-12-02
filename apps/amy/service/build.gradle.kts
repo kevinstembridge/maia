@@ -25,6 +25,10 @@ dependencies {
 
     implementation("org.maiaframework:maia-jdbc")
 
+    implementation("org.springframework.boot:spring-boot")
+    implementation("org.springframework.security:spring-security-core")
+    implementation("org.springframework.security:spring-security-crypto")
+
     maiagen(project(":maia-gen:maia-gen-generator"))
     maiagen(project(":apps:amy:spec"))
 
