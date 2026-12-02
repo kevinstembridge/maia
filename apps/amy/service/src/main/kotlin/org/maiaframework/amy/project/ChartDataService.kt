@@ -77,7 +77,7 @@ class ChartDataService(
     private fun fetch(projectId: UUID): ChartData {
 
         val project = this.amyProjectRepo.findByPrimaryKeyOrNull(projectId)
-            ?: throw AmyProjectNotFoundException("There is no such project.")
+            ?: throw AmyProjectNotFoundException(ProjectAccessService.NOT_FOUND_MESSAGE)
 
         val allowed = this.allowlistRepo.findAllAsSequence().map { it.jiraProjectKey }.toSet()
         val keys = project.jiraProjectKeys.filter { it in allowed }

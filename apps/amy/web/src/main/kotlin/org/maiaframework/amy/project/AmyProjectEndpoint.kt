@@ -34,12 +34,16 @@ data class CreateAmyProjectRequest(
 
 
 /**
- * The create-project page and the Projects list. Reached through the catch-all rule for the `/api` paths in the security configuration,
- * which for now admits system admins only; the per-project access service arrives in a later slice.
+ * The create-project page, the Projects list and the chart data. Any signed-in user may reach these paths; the
+ * project access service decides, per project, who may see the chart data.
  */
 @RestController
 @RequestMapping("/api/amy")
-class AmyProjectEndpoint(private val service: AmyProjectService, private val chartDataService: ChartDataService) {
+class AmyProjectEndpoint(
+    private val service: AmyProjectService,
+    private val chartDataService: ChartDataService,
+    private val projectAccessService: ProjectAccessService
+) {
 
 
     @GetMapping("/jira-projects")
@@ -75,16 +79,23 @@ class AmyProjectEndpoint(private val service: AmyProjectService, private val cha
 
 
     @GetMapping("/projects/{projectId}/chart-data")
-    fun chartData(@PathVariable projectId: UUID): ChartData = this.chartDataService.chartData(projectId)
+    fun chartData(@PathVariable projectId: UUID, @AuthenticationPrincipal user: MaiaUserDetails): ChartData {
+
+        this.projectAccessService.requireView(user.userId, isSystemAdmin(user), projectId)
+        return this.chartDataService.chartData(projectId)
+
+    }
 
 
     @GetMapping("/projects")
     fun myProjects(@AuthenticationPrincipal user: MaiaUserDetails): List<AmyProjectSummary> {
 
-        val isSystemAdmin = user.authorities.any { it.authority == "AMY_SYSADMIN" }
-        return this.service.projectsFor(user.userId, isSystemAdmin)
+        return this.service.projectsFor(user.userId, isSystemAdmin(user))
 
     }
+
+
+    private fun isSystemAdmin(user: MaiaUserDetails) = user.authorities.any { it.authority == "AMY_SYSADMIN" }
 
 
 }

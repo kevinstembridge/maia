@@ -46,7 +46,8 @@ export const ProjectDataStore = signalStore(
             }));
         };
 
-        const isForbidden = (error: unknown) => error instanceof HttpErrorResponse && error.status === 403;
+        // The server answers 404 for a project the user has no group for, exactly as for one that does not exist
+        const isForbidden = (error: unknown) => error instanceof HttpErrorResponse && (error.status === 403 || error.status === 404);
 
         const dropForbidden = (id: string) => {
             patchState(store, state => ({projects: {...state.projects, [id]: {...EMPTY, noAccess: true}}}));

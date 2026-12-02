@@ -46,4 +46,29 @@ class ProjectsPage(
     }
 
 
+    /** The friendly page for a user who reaches no project: New project, and who to ask for access. */
+    fun assertShowsFriendlyEmptyPage() {
+
+        assertThat(this.page.getByTestId("no-projects")).containsText("ask a system admin to add you to a group")
+        assertThat(this.page.getByTestId("new-project")).isVisible()
+
+    }
+
+
+    /** The row for a project, which says whether the user may administer it. */
+    fun assertListsProject(name: String, canAdmin: Boolean) {
+
+        val row = this.page.locator("[data-testid=project-row]", Page.LocatorOptions().setHasText(name))
+        assertThat(row).hasAttribute("data-can-admin", canAdmin.toString())
+
+    }
+
+
+    fun assertListsProjects(count: Int) {
+
+        assertThat(this.page.getByTestId("project-row")).hasCount(count)
+
+    }
+
+
 }

@@ -29,7 +29,7 @@ data class BoardColumns(val columns: List<String>, val defaultStartColumn: Strin
 data class ScopeSummary(val issuesInScope: Int, val issuesOnBoard: Int?)
 
 
-data class AmyProjectSummary(val id: UUID, val name: String, val jiraProjectKeys: List<String>)
+data class AmyProjectSummary(val id: UUID, val name: String, val jiraProjectKeys: List<String>, val canAdmin: Boolean)
 
 
 data class NewAmyProject(
@@ -53,8 +53,7 @@ class AmyProjectService(
     private val allowlistRepo: JiraProjectAllowlistEntryRepo,
     private val amyProjectRepo: AmyProjectRepo,
     private val writer: AmyProjectWriter,
-    private val groupProjectLinkRepo: GroupProjectLinkRepo,
-    private val userGroupMembershipRepo: UserGroupMembershipRepo
+    private val projectAccessService: ProjectAccessService
 ) {
 
 
@@ -132,23 +131,24 @@ class AmyProjectService(
 
         this.writer.save(entity, "$name admins")
 
-        return AmyProjectSummary(entity.id, entity.name, entity.jiraProjectKeys)
+        return AmyProjectSummary(entity.id, entity.name, entity.jiraProjectKeys, canAdmin = true)
 
     }
 
 
-    /** A system admin may open any project; everyone else sees the projects linked to the groups they belong to. */
+    /** A system admin may open and administer any project; everyone else sees the projects their linked groups give access to. */
     fun projectsFor(userId: UUID, isSystemAdmin: Boolean): List<AmyProjectSummary> {
 
-        val projects = if (isSystemAdmin) {
-            this.amyProjectRepo.findAllAsSequence().toList()
-        } else {
-            val groupIds = this.userGroupMembershipRepo.findByUser(userId).map { it.userGroup }
-            val projectIds = groupIds.flatMap { this.groupProjectLinkRepo.findByUserGroup(it) }.map { it.amyProject }.toSet()
-            projectIds.mapNotNull { this.amyProjectRepo.findByPrimaryKeyOrNull(it) }
+        if (isSystemAdmin) {
+            return this.amyProjectRepo.findAllAsSequence().toList().sortedBy { it.name.lowercase() }
+                .map { AmyProjectSummary(it.id, it.name, it.jiraProjectKeys, canAdmin = true) }
         }
 
-        return projects.sortedBy { it.name.lowercase() }.map { AmyProjectSummary(it.id, it.name, it.jiraProjectKeys) }
+        return this.projectAccessService.accessByProject(userId).mapNotNull { (projectId, access) ->
+            this.amyProjectRepo.findByPrimaryKeyOrNull(projectId)?.let {
+                AmyProjectSummary(it.id, it.name, it.jiraProjectKeys, access.canAdmin)
+            }
+        }.sortedBy { it.name.lowercase() }
 
     }
 
