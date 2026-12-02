@@ -114,6 +114,8 @@ export interface AccessGroup {
     members: AccessMember[];
     linkedToOtherProjects: boolean;
     editable: boolean;
+    /** The group carries the system admin authority, so its members can administer every project (read-only for project admins). */
+    systemAdminGroup?: boolean;
 }
 
 

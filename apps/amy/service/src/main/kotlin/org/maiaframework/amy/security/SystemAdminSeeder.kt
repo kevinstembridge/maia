@@ -1,5 +1,6 @@
 package org.maiaframework.amy.security
 
+import org.maiaframework.amy.project.AmyAuthorities
 import org.maiaframework.amy.user.UserEntity
 import org.maiaframework.amy.user.UserRepo
 import org.maiaframework.amy.user.UserState
@@ -63,7 +64,7 @@ class SystemAdminSeeder(
         }
 
         val admin = UserEntity.newInstance(
-            authorities = listOf(Authority(AMY_SYSADMIN)),
+            authorities = listOf(Authority(AmyAuthorities.SYSADMIN)),
             emailAddress = EmailAddress(this.email.trim()),
             encryptedPassword = this.passwordEncoder.encode(this.password),
             name = this.name,
@@ -78,8 +79,6 @@ class SystemAdminSeeder(
 
 
     companion object {
-
-        const val AMY_SYSADMIN = "AMY_SYSADMIN"
 
         private val PASSWORD_LENGTH_RANGE = 12..128
 

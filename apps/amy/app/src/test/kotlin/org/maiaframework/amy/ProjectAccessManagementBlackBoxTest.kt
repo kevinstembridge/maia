@@ -205,6 +205,27 @@ class ProjectAccessManagementBlackBoxTest : AbstractBlackBoxTest() {
 
 
     @Test
+    fun `a group carrying the system admin authority is flagged as such and read-only for a project admin`() {
+
+        val p = newProject("sysflag")
+        val boss = group("sf-boss", "AMY_SYSADMIN", p.id)
+        join(user("sf-member"), boss)
+
+        fun listed(session: MockHttpSession) = mapper.readTree(send("GET", "/api/amy/projects/${p.id}/access", session).response.contentAsString)
+
+        val forProjectAdmin = listed(p.adminSession).first { it.path("id").asString() == boss.toString() }
+        assertThat(forProjectAdmin.path("systemAdminGroup").asBoolean()).isTrue()
+        assertThat(forProjectAdmin.path("editable").asBoolean()).isFalse()
+
+        val ordinary = listed(p.adminSession).first { it.path("id").asString() == p.adminGroup.toString() }
+        assertThat(ordinary.path("systemAdminGroup").asBoolean()).isFalse()
+
+        assertThat(listed(this.sysadmin).first { it.path("id").asString() == boss.toString() }.path("systemAdminGroup").asBoolean()).isTrue()
+
+    }
+
+
+    @Test
     fun `a project admin cannot grant the system admin authority or create users`() {
 
         val p = newProject("escalate")

@@ -52,8 +52,8 @@ class ProjectAccessService(
         this.membershipRepo.findByUser(userId).map { it.userGroup }.distinct().forEach { groupId ->
             val authorities = this.userGroupRepo.findByPrimaryKeyOrNull(groupId)?.authorities?.map { it.value } ?: emptyList()
             val access = when {
-                "AMY_PROJECT_ADMIN" in authorities -> ProjectAccess.ADMIN
-                "AMY_PROJECT_VIEW" in authorities -> ProjectAccess.VIEW
+                AmyAuthorities.PROJECT_ADMIN in authorities -> ProjectAccess.ADMIN
+                AmyAuthorities.PROJECT_VIEW in authorities -> ProjectAccess.VIEW
                 else -> ProjectAccess.NONE
             }
 

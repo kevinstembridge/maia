@@ -56,7 +56,7 @@ class LastAdminGuard(
     /** Call before saving [newAuthorities] on the group. */
     fun beforeChangingAuthorities(groupId: UUID, newAuthorities: List<Authority>) {
 
-        if (newAuthorities.any { it.value == ADMIN }) return
+        if (newAuthorities.any { it.value == AmyAuthorities.PROJECT_ADMIN }) return
         projectsOfGroup(groupId).forEach { requireStillAdministered(it, without = Change(demotedGroup = groupId)) }
 
     }
@@ -90,7 +90,7 @@ class LastAdminGuard(
         return this.groupProjectLinkRepo.findByAmyProject(projectId).map { it.userGroup }.distinct().any { groupId ->
             groupId != without.groupOnProject
                 && groupId != without.demotedGroup
-                && (this.userGroupRepo.findByPrimaryKeyOrNull(groupId)?.authorities?.any { it.value == ADMIN } == true)
+                && (this.userGroupRepo.findByPrimaryKeyOrNull(groupId)?.authorities?.any { it.value == AmyAuthorities.PROJECT_ADMIN } == true)
                 && this.membershipRepo.findByUserGroup(groupId).any { it.id != without.membership }
         }
 
@@ -106,13 +106,6 @@ class LastAdminGuard(
                     "put a user in a group that can administer the project, then try again."
             )
         }
-
-    }
-
-
-    companion object {
-
-        private const val ADMIN = "AMY_PROJECT_ADMIN"
 
     }
 

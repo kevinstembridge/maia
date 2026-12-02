@@ -2,6 +2,8 @@ package org.maiaframework.amy.project
 
 import org.aopalliance.intercept.MethodInterceptor
 import org.aopalliance.intercept.MethodInvocation
+import org.maiaframework.amy.user.UserGroupCrudService
+import org.maiaframework.amy.user.UserGroupMembershipCrudService
 import org.maiaframework.amy.user.UserGroupMembershipRepo
 import org.springframework.aop.Advisor
 import org.springframework.aop.support.DefaultPointcutAdvisor
@@ -23,6 +25,9 @@ import java.util.UUID
  *
  * Each advised call runs in a transaction (it joins the service's own), and is rolled back if it would leave a project
  * without an administrator. Creates are not advised: adding a member, link or group never removes administrative reach.
+ *
+ * It fails closed: an advised call whose target or id cannot be understood is refused rather than let through, so a
+ * generated change in shape shows up as an error instead of a silently unguarded path.
  */
 @Configuration(proxyBeanMethods = false)
 class AdminOperationsLastAdminAdvice {
@@ -39,7 +44,7 @@ class AdminOperationsLastAdminAdvice {
 
         val pointcut = object : StaticMethodMatcherPointcut() {
             override fun matches(method: Method, targetClass: Class<*>): Boolean {
-                return targetClass.simpleName in ADVISED_SERVICES && (method.name == "delete" || method.name.startsWith("update"))
+                return ADVISED_SERVICES.any { it.isAssignableFrom(targetClass) } && (method.name == "delete" || method.name.startsWith("update"))
             }
         }
 
@@ -58,12 +63,15 @@ class AdminOperationsLastAdminAdvice {
         transactionManager: PlatformTransactionManager
     ): Any? {
 
-        val id = idOf(invocation.arguments.firstOrNull()) ?: return invocation.proceed()
+        val target = invocation.getThis()
+        val id = idOf(invocation.arguments.firstOrNull())
+            ?: throw IllegalStateException("Cannot tell which record ${invocation.method.name} changes, so the last-admin rule cannot be checked: refused")
 
-        val projects: List<UUID> = when (invocation.getThis()!!.javaClass.name.substringAfterLast('.').substringBefore("\$\$")) {
-            "UserGroupCrudService" -> guard.projectsOfGroup(id)
-            "UserGroupMembershipCrudService" -> membershipRepo.findByPrimaryKeyOrNull(id)?.let { guard.projectsOfGroup(it.userGroup) } ?: emptyList()
-            else -> listOfNotNull(linkRepo.findByPrimaryKeyOrNull(id)?.amyProject)
+        val projects: List<UUID> = when (target) {
+            is UserGroupCrudService -> guard.projectsOfGroup(id)
+            is UserGroupMembershipCrudService -> membershipRepo.findByPrimaryKeyOrNull(id)?.let { guard.projectsOfGroup(it.userGroup) } ?: emptyList()
+            is GroupProjectLinkCrudService -> listOfNotNull(linkRepo.findByPrimaryKeyOrNull(id)?.amyProject)
+            else -> throw IllegalStateException("No last-admin check for ${target?.javaClass?.name}: refused")
         }
 
         return TransactionTemplate(transactionManager).execute { guard.keepingAdministered(projects) { invocation.proceed() } }
@@ -85,7 +93,7 @@ class AdminOperationsLastAdminAdvice {
 
     companion object {
 
-        private val ADVISED_SERVICES = setOf("UserGroupCrudService", "UserGroupMembershipCrudService", "GroupProjectLinkCrudService")
+        private val ADVISED_SERVICES = listOf(UserGroupCrudService::class.java, UserGroupMembershipCrudService::class.java, GroupProjectLinkCrudService::class.java)
 
     }
 

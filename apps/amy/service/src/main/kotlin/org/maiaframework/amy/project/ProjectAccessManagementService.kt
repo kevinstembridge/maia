@@ -14,20 +14,25 @@ import java.util.UUID
 
 
 /** What a project group may do for the project. [ADMIN] includes view. */
-enum class GroupAuthority(val authority: String) { VIEW("AMY_PROJECT_VIEW"), ADMIN("AMY_PROJECT_ADMIN") }
+enum class GroupAuthority(val authority: String) { VIEW(AmyAuthorities.PROJECT_VIEW), ADMIN(AmyAuthorities.PROJECT_ADMIN) }
 
 
 data class AccessMember(val membershipId: UUID, val userId: UUID, val name: String, val email: String)
 
 
-/** A group linked to the project. [editable] is false for a project admin when the group is managed by a system admin. */
+/**
+ * A group linked to the project. [editable] is false for a project admin when the group is managed by a system admin.
+ * [systemAdminGroup] says the group carries AMY_SYSADMIN, whatever [authority] shows for the project: such a group is
+ * read-only for project admins, and its members can administer every project.
+ */
 data class AccessGroup(
     val id: UUID,
     val name: String,
     val authority: GroupAuthority,
     val members: List<AccessMember>,
     val linkedToOtherProjects: Boolean,
-    val editable: Boolean
+    val editable: Boolean,
+    val systemAdminGroup: Boolean = false
 )
 
 
@@ -63,12 +68,13 @@ class ProjectAccessManagementService(
                 AccessGroup(
                     id = group.id,
                     name = group.name,
-                    authority = if (group.authorities.any { it.value == GroupAuthority.ADMIN.authority }) GroupAuthority.ADMIN else GroupAuthority.VIEW,
+                    authority = if (group.authorities.any { it.value == AmyAuthorities.PROJECT_ADMIN }) GroupAuthority.ADMIN else GroupAuthority.VIEW,
                     members = this.membershipRepo.findByUserGroup(group.id).mapNotNull { m ->
                         this.userRepo.findByPrimaryKeyOrNull(m.user)?.let { AccessMember(m.id, it.id, it.name, it.emailAddress.value) }
                     }.sortedBy { it.name.lowercase() },
                     linkedToOtherProjects = shared,
-                    editable = isSystemAdmin || canProjectAdminEdit(group, shared)
+                    editable = isSystemAdmin || canProjectAdminEdit(group, shared),
+                    systemAdminGroup = group.authorities.any { it.value == AmyAuthorities.SYSADMIN }
                 )
             }
             .sortedBy { it.name.lowercase() }
@@ -206,7 +212,7 @@ class ProjectAccessManagementService(
 
     private fun canProjectAdminEdit(group: UserGroupEntity, shared: Boolean): Boolean {
 
-        return !shared && group.authorities.none { it.value == "AMY_SYSADMIN" }
+        return !shared && group.authorities.none { it.value == AmyAuthorities.SYSADMIN }
 
     }
 

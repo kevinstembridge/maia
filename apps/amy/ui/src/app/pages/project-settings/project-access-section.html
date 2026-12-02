@@ -23,6 +23,10 @@
                     <span class="authority">{{ group.authority === 'ADMIN' ? 'Can administer' : 'Can view' }}</span>
                     <span class="managed" data-testid="managed-by-system-admin">managed by a system admin</span>
                 }
+
+                @if (group.systemAdminGroup) {
+                    <span class="managed" data-testid="system-admin-group">carries system admin: members can administer every project</span>
+                }
             </div>
 
             <ul class="members">

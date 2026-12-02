@@ -83,7 +83,7 @@ class AmyProjectEndpoint(
     @GetMapping("/projects/{projectId}/chart-data")
     fun chartData(@PathVariable projectId: UUID, @AuthenticationPrincipal user: MaiaUserDetails): ChartData {
 
-        this.projectAccessService.requireView(user.userId, isSystemAdmin(user), projectId)
+        this.projectAccessService.requireView(user.userId, user.isSystemAdmin(), projectId)
         return this.chartDataService.chartData(projectId)
 
     }
@@ -92,7 +92,7 @@ class AmyProjectEndpoint(
     @GetMapping("/projects/{projectId}")
     fun details(@PathVariable projectId: UUID, @AuthenticationPrincipal user: MaiaUserDetails): AmyProjectDetails {
 
-        this.projectAccessService.requireAdmin(user.userId, isSystemAdmin(user), projectId)
+        this.projectAccessService.requireAdmin(user.userId, user.isSystemAdmin(), projectId)
         return this.service.details(projectId)
 
     }
@@ -105,7 +105,7 @@ class AmyProjectEndpoint(
         @AuthenticationPrincipal user: MaiaUserDetails
     ): AmyProjectSummary {
 
-        this.projectAccessService.requireAdmin(user.userId, isSystemAdmin(user), projectId)
+        this.projectAccessService.requireAdmin(user.userId, user.isSystemAdmin(), projectId)
         return this.service.update(
             projectId,
             NewAmyProject(request.name, request.jiraProjectKeys, request.jql, request.boardId, request.startColumn, request.doneColumn)
@@ -118,7 +118,7 @@ class AmyProjectEndpoint(
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun delete(@PathVariable projectId: UUID, @AuthenticationPrincipal user: MaiaUserDetails) {
 
-        this.projectAccessService.requireAdmin(user.userId, isSystemAdmin(user), projectId)
+        this.projectAccessService.requireAdmin(user.userId, user.isSystemAdmin(), projectId)
         this.service.delete(projectId)
 
     }
@@ -127,12 +127,9 @@ class AmyProjectEndpoint(
     @GetMapping("/projects")
     fun myProjects(@AuthenticationPrincipal user: MaiaUserDetails): List<AmyProjectSummary> {
 
-        return this.service.projectsFor(user.userId, isSystemAdmin(user))
+        return this.service.projectsFor(user.userId, user.isSystemAdmin())
 
     }
-
-
-    private fun isSystemAdmin(user: MaiaUserDetails) = user.authorities.any { it.authority == "AMY_SYSADMIN" }
 
 
 }
