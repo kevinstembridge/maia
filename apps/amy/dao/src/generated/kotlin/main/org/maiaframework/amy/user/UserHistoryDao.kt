@@ -37,6 +37,7 @@ class UserHistoryDao(
                 email_address,
                 encrypted_password,
                 id,
+                invite_expires_timestamp,
                 name,
                 state,
                 version
@@ -47,6 +48,7 @@ class UserHistoryDao(
                 :emailAddress,
                 :encryptedPassword,
                 :id,
+                :inviteExpiresTimestamp,
                 :name,
                 :state,
                 :version
@@ -59,6 +61,7 @@ class UserHistoryDao(
                 addValue("emailAddress", entity.emailAddress)
                 addValue("encryptedPassword", entity.encryptedPassword)
                 addValue("id", entity.id)
+                addValue("inviteExpiresTimestamp", entity.inviteExpiresTimestamp)
                 addValue("name", entity.name)
                 addValue("state", entity.state)
                 addValue("version", entity.version)
@@ -79,6 +82,7 @@ class UserHistoryDao(
                 email_address,
                 encrypted_password,
                 id,
+                invite_expires_timestamp,
                 name,
                 state,
                 version
@@ -89,6 +93,7 @@ class UserHistoryDao(
                 :emailAddress,
                 :encryptedPassword,
                 :id,
+                :inviteExpiresTimestamp,
                 :name,
                 :state,
                 :version
@@ -102,6 +107,7 @@ class UserHistoryDao(
                     addValue("emailAddress", entity.emailAddress)
                     addValue("encryptedPassword", entity.encryptedPassword)
                     addValue("id", entity.id)
+                    addValue("inviteExpiresTimestamp", entity.inviteExpiresTimestamp)
                     addValue("name", entity.name)
                     addValue("state", entity.state)
                     addValue("version", entity.version)

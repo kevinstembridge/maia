@@ -263,6 +263,7 @@ class ProjectSettingsBlackBoxTest : AbstractBlackBoxTest() {
         val entity = UserEntity.newInstance(
             authorities = listOf(),
             emailAddress = EmailAddress(email),
+            inviteExpiresTimestamp = null,
             encryptedPassword = this.passwordEncoder.encode(PASSWORD),
             name = name,
             state = UserState.ACTIVE

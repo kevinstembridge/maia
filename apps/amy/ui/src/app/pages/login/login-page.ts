@@ -16,6 +16,9 @@ import {LoginForm} from '@app/gen-components/org/maiaframework/amy/login/login-f
 export class LoginPage implements OnInit {
 
 
+    passwordSet = signal(false);
+
+
     accountLocked = signal(false);
 
 
@@ -39,6 +42,7 @@ export class LoginPage implements OnInit {
 
     ngOnInit(): void {
 
+        this.passwordSet.set(this.route.snapshot.queryParams['password_set'] === '1');
         this.returnUrl = this.route.snapshot.queryParams['return_url'] || '/';
 
         if (this.currentUserStore.isLoggedIn()) {

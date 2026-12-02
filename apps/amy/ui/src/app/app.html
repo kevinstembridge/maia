@@ -17,6 +17,10 @@
             @if (isSystemAdmin()) {
                 <mat-divider />
                 <div class="menu-section-title" data-testid="admin-menu-section">Admin</div>
+                <button mat-menu-item routerLink="/user-blotter">
+                    <mat-icon>person</mat-icon>
+                    <span>Users</span>
+                </button>
                 <button mat-menu-item routerLink="/jira-project-allowlist-entry-blotter">
                     <mat-icon>checklist</mat-icon>
                     <span>Jira projects</span>

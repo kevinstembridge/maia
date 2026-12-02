@@ -2,6 +2,7 @@ import {ChangeDetectionStrategy, Component} from '@angular/core';
 import {MatButtonModule} from '@angular/material/button';
 import {RouterLink} from '@angular/router';
 import {GroupProjectLinkBlotter} from '@app/gen-components/org/maiaframework/amy/project/group-project-link-blotter';
+import {UserBlotter} from '@app/gen-components/org/maiaframework/amy/user/user-blotter';
 import {UserGroupMembershipBlotter} from '@app/gen-components/org/maiaframework/amy/user/user-group-membership-blotter';
 import {PageLayout} from '@maia/maia-ui';
 
@@ -34,3 +35,17 @@ export class AdminMembershipBlotterPage {}
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminLinkBlotterPage {}
+
+
+/** The generated, searchable Users blotter. Accounts are made by inviting, so there is no generated create button. */
+@Component({
+    selector: 'app-admin-user-blotter-page',
+    imports: [PageLayout, UserBlotter, MatButtonModule, RouterLink],
+    template: `
+        <maia-page-layout pageTitle="Users" dataPageId="user_blotter">
+            <div class="flex"><a mat-flat-button color="primary" class="ms-auto" routerLink="/user/invite">Invite user</a></div>
+            <app-user-blotter></app-user-blotter>
+        </maia-page-layout>`,
+    changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class AdminUserBlotterPage {}

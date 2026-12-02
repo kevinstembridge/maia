@@ -208,6 +208,14 @@ _Avoid_: Whitelist
 A named set of users that carries authorities, and is linked to zero or more Amy projects. Its authorities apply only to the Amy projects it is linked to.
 _Avoid_: Team, role
 
+**User state**:
+Whether a user can sign in: invited (no password yet), active (can sign in) or deactivated (cannot sign in; users are never deleted).
+_Avoid_: Account status
+
+**Invitation**:
+A single-use token, stored only as a hash, that lets an invited person (purpose invite, 7 days) or an active user (purpose reset, 1 hour) choose a password. Its link is only ever emailed, never shown.
+_Avoid_: Invite link (as a stored thing)
+
 **Project admin**:
 A user who holds `AMY_PROJECT_ADMIN` on an Amy project through a User group linked to it.
 _Avoid_: Project owner

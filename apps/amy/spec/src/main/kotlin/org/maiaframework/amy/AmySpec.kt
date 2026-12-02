@@ -49,6 +49,7 @@ class AmySpec : AbstractSpec(appKey = AppKey("amy"), defaultSchemaName = SchemaN
 
 
     val userStateEnumDef = enumDef("org.maiaframework.amy.user.UserState") {
+        withTypescript()
         value("INVITED") {
             displayName = "Invited"
             description = "The account exists but its owner has not yet set a password."
@@ -89,7 +90,84 @@ class AmySpec : AbstractSpec(appKey = AppKey("amy"), defaultSchemaName = SchemaN
         field("authorities", fieldListOf(ValueClassDefs.authority)) {
             modifiableBySystem()
         }
+        // When the user's outstanding invite stops working; null once it is used, revoked or replaced by nothing.
+        // Denormalised from the invitation table so the Users screen can list it without a join.
+        field("inviteExpiresTimestamp", FieldTypes.instant) {
+            nullable()
+            modifiableBySystem()
+        }
     }
+
+
+    val invitationPurposeEnumDef = enumDef("org.maiaframework.amy.user.InvitationPurpose") {
+        withTypescript()
+        value("INVITE") {
+            displayName = "Invite"
+            description = "A link that lets an invited person choose a password."
+        }
+        value("RESET") {
+            displayName = "Reset"
+            description = "A link that lets an active user choose a new password."
+        }
+    }
+
+
+    /**
+     * A single-use token for setting a password. Only the SHA-256 hash of the token is stored, never the token. No
+     * history is kept. Written by the hand-written account service only.
+     */
+    val invitationEntityDef = entity(
+        "org.maiaframework.amy.user",
+        "Invitation",
+        recordVersionHistory = false,
+    ) {
+        foreignKey("user", userEntityDef, fieldDisplayName = "User")
+        field("purpose", FieldTypes.enum(invitationPurposeEnumDef))
+        field("tokenHash", FieldTypes.string) {
+            unique()
+            lengthConstraint(max = 64)
+        }
+        field("expiresTimestamp", FieldTypes.instant)
+        field("usedTimestamp", FieldTypes.instant) {
+            nullable()
+            modifiableBySystem()
+        }
+    }
+
+
+    val userSearchableDtoDef = searchableDto(
+        "org.maiaframework.amy.user",
+        "User",
+        entityDef = userEntityDef,
+        withGeneratedEndpoint = WithGeneratedEndpoint.TRUE,
+        withGeneratedDto = WithGeneratedDto.TRUE
+    ) {
+        withPreAuthorize(sysadminOnly)
+        field("id")
+        field("name")
+        field("emailAddress")
+        field("state")
+        field("inviteExpiresTimestamp")
+        field("createdTimestamp")
+    }
+
+
+    // No generated create, edit or delete: accounts are made and changed only through the hand-written account service.
+    val userBlotterDef = blotter(
+        userSearchableDtoDef,
+        withGeneratedDto = WithGeneratedDto.TRUE,
+        withGeneratedEndpoint = WithGeneratedEndpoint.TRUE,
+        withGeneratedFindAllFunction = WithGeneratedFindAllFunction.TRUE,
+    ) {
+        columnFromDto("name") { header("Name") }
+        columnFromDto("emailAddress") { header("Email") }
+        columnFromDto("state") { header("State") }
+        columnFromDto("inviteExpiresTimestamp") { header("Invite expires") }
+        columnFromDto("createdTimestamp") { header("Created") }
+    }
+
+
+    val userBlotterPageDef = blotterPage(userBlotterDef)
 
 
     val userGroupEntityDef = entity(

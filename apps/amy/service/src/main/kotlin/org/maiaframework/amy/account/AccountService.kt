@@ -1,0 +1,173 @@
+package org.maiaframework.amy.account
+
+import org.maiaframework.amy.user.InvitationPurpose
+import org.maiaframework.amy.user.UserEntity
+import org.maiaframework.amy.user.UserEntityUpdater
+import org.maiaframework.amy.user.UserRepo
+import org.maiaframework.amy.user.UserState
+import org.maiaframework.domain.contact.EmailAddress
+import org.springframework.security.crypto.password.PasswordEncoder
+import org.springframework.stereotype.Service
+import org.springframework.transaction.support.TransactionTemplate
+import java.time.Clock
+import java.util.UUID
+
+
+/** The caller asked for something amy refuses: a message the person can act on. Maps to HTTP 400. */
+class AmyAccountRequestException(message: String) : RuntimeException(message)
+
+
+/** The request clashes with an existing account. Maps to HTTP 409. */
+class AmyAccountConflictException(message: String) : RuntimeException(message)
+
+
+/** The link is expired, used, replaced or unknown. All four look the same to the caller. Maps to HTTP 410. */
+class InvalidLinkException : RuntimeException(MESSAGE) {
+
+    companion object {
+        const val MESSAGE = "This link is no longer valid. Ask a system admin to send a new invite"
+    }
+
+}
+
+
+/** The user was created but the invite email could not be sent. Maps to HTTP 502; the user stays invited. */
+class InviteEmailFailedException(val userId: UUID) : RuntimeException(
+    "The user was created, but the invite email could not be sent. The invite can be resent."
+)
+
+
+/** What the set-password page may show about a valid link: the account it sets up. */
+class LinkDetails(val emailAddress: String)
+
+
+/**
+ * Every account operation. Endpoints are thin. State changes run in one transaction; emails go out after it commits,
+ * so a failed send never undoes an account.
+ */
+@Service
+class AccountService(
+    private val userRepo: UserRepo,
+    private val tokens: InvitationTokens,
+    private val mailer: AccountMailer,
+    private val passwordEncoder: PasswordEncoder,
+    private val transactionTemplate: TransactionTemplate,
+    private val clock: Clock
+) {
+
+
+    /** Creates an invited user (no authorities, no memberships) and emails the invite. Returns the new user's id. */
+    fun invite(name: String, emailAddress: String): UUID {
+
+        val cleanName = name.trim()
+        val email = emailAddress.trim().lowercase()
+
+        if (cleanName.isEmpty()) throw AmyAccountRequestException("Enter a name.")
+        if (cleanName.length > 200) throw AmyAccountRequestException("The name must be at most 200 characters.")
+        if (email.length > 320 || !EMAIL_PATTERN.matches(email)) throw AmyAccountRequestException("Enter a valid email address.")
+
+        val address = EmailAddress(email)
+
+        val created = this.transactionTemplate.execute {
+
+            if (this.userRepo.existsByEmailAddress(address)) {
+                throw AmyAccountConflictException("A user with the email address $email already exists.")
+            }
+
+            val user = UserEntity.newInstance(
+                authorities = emptyList(),
+                emailAddress = address,
+                encryptedPassword = null,
+                inviteExpiresTimestamp = null,
+                name = cleanName,
+                state = UserState.INVITED
+            )
+            this.userRepo.insert(user)
+
+            user.id to issueInvite(user.id)
+
+        }!!
+
+        val (userId, issued) = created
+
+        if (!this.mailer.sendInvite(cleanName, address, issued.token, issued.expiresTimestamp)) {
+            throw InviteEmailFailedException(userId)
+        }
+
+        return userId
+
+    }
+
+
+    /** Checks the link before the set-password page shows anything. */
+    fun checkLink(token: String): LinkDetails {
+
+        val (_, user) = openLink(token)
+        return LinkDetails(user.emailAddress.value)
+
+    }
+
+
+    /**
+     * Stores the new password, uses the token up and (for an invite) activates the user. Nobody is signed in by this.
+     */
+    fun setPassword(token: String, password: String) {
+
+        this.transactionTemplate.executeWithoutResult {
+
+            val (invitation, user) = openLink(token)
+
+            PasswordPolicy.violation(password, user.emailAddress.value, user.name)?.let { throw AmyAccountRequestException(it) }
+
+            this.tokens.markUsed(invitation)
+            this.tokens.invalidate(user.id)
+
+            this.userRepo.setFields(UserEntityUpdater.forPrimaryKey(user.id, user.version) {
+                encryptedPassword(passwordEncoder.encode(password))
+                state(UserState.ACTIVE)
+                inviteExpiresTimestamp(null)
+            })
+
+        }
+
+    }
+
+
+    /** Issues an invite token for the user and records when it expires on the user. Call inside a transaction. */
+    internal fun issueInvite(userId: UUID): IssuedToken {
+
+        val issued = this.tokens.issue(userId, InvitationPurpose.INVITE)
+        val user = this.userRepo.findByPrimaryKey(userId)
+        this.userRepo.setFields(UserEntityUpdater.forPrimaryKey(user.id, user.version) {
+            inviteExpiresTimestamp(issued.expiresTimestamp)
+        })
+        return issued
+
+    }
+
+
+    private fun openLink(token: String): Pair<org.maiaframework.amy.user.InvitationEntity, UserEntity> {
+
+        val invitation = this.tokens.findValid(token) ?: throw InvalidLinkException()
+        val user = this.userRepo.findByPrimaryKeyOrNull(invitation.user) ?: throw InvalidLinkException()
+
+        val usable = when (invitation.purpose) {
+            InvitationPurpose.INVITE -> user.state == UserState.INVITED
+            InvitationPurpose.RESET -> user.state == UserState.ACTIVE
+        }
+
+        if (!usable) throw InvalidLinkException()
+
+        return invitation to user
+
+    }
+
+
+    private companion object {
+
+        val EMAIL_PATTERN = Regex("""[^@\s]+@[^@\s]+\.[^@\s]+""")
+
+    }
+
+
+}

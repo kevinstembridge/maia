@@ -32,6 +32,8 @@ class UserHistoryEntityFieldConverter : EntityFieldConverter {
                 return inputValue
             "id" -> // id
                 return (inputValue as UUID).toString()
+            "invite_expires_timestamp" -> // inviteExpiresTimestamp
+                return inputValue
             "name" -> // name
                 return inputValue
             "state" -> // state

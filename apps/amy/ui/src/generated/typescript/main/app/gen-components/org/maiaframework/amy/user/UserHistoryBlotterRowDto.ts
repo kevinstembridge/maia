@@ -7,6 +7,7 @@ export interface UserHistoryBlotterRowDto {
     changeType: string;
     emailAddress: string;
     encryptedPassword?: string;
+    inviteExpiresTimestamp?: string;
     name: string;
     state: string;
     version: number;
