@@ -86,7 +86,7 @@ tasks.processResources {
 // It writes build/measurements/chart-data.json and prints the numbers.
 tasks.test {
     useJUnitPlatform {
-        excludeTags("measurement")
+        excludeTags("measurement", "live-measurement")
     }
 }
 
@@ -103,5 +103,25 @@ val measureChartData by tasks.registering(Test::class) {
         showStandardStreams = true
     }
     // Always run: the numbers are the point, so a cached result is no use
+    outputs.upToDateWhen { false }
+}
+
+
+// The same measurement against a real Jira site, opt-in. Needs AMY_JIRA_BASE_URL, AMY_JIRA_EMAIL and AMY_JIRA_TOKEN in the
+// environment (optionally AMY_JIRA_PROJECT, AMY_JIRA_BOARD_ID) and -Pamy.jira.live=true; without them it skips:
+//   ./gradlew :apps:amy:app:measureLiveChartData -Pamy.jira.live=true
+// It writes numbers only to build/measurements/chart-data-live.json.
+val measureLiveChartData by tasks.registering(Test::class) {
+    group = "verification"
+    description = "Measures the chart-data payload and backend time against a real Jira project (needs -Pamy.jira.live=true)"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform {
+        includeTags("live-measurement")
+    }
+    systemProperty("amy.jira.live", providers.gradleProperty("amy.jira.live").orElse("false").get())
+    testLogging {
+        showStandardStreams = true
+    }
     outputs.upToDateWhen { false }
 }
