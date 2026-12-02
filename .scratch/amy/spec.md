@@ -190,6 +190,12 @@ A chart is an Angular card component plus one entry in the list that builds the 
 
 What these numbers do and do not say. The fake Jira is on loopback, so the first two time rows are amy's own work (paging, parsing, deriving each issue's stage, serializing). The 150 ms row adds an assumed latency to each of the 46 sequential calls: it is a projection, not a measurement of the real site, and it scales linearly (every 100 ms of real per-call latency adds about 4.6 s). The real Jira's page-size limits for the search and board endpoints are assumed to allow 500 issues a page, as configured, and the issues and histories are synthetic. The raw response is already under 5 MB, so the budget holds even without compression; the app does not yet switch response compression on (Spring's `server.compression.enabled`), which is a one-line change if the dashboard is ever served over a slow link. What is not measured: the time the browser takes to turn about 3,000 plotted points into a chart, and a real large Jira project (slice 5, section 11.1). The budget is not exceeded, so no question about incremental refresh or paging is raised; the decision in ADR-0009 stands.
 
+**Real result (slice 5, ticket 04): not yet measured.** `LiveChartDataMeasurementTest` runs the same chart-data path against a real Jira project, configured by the environment, and is skipped unless the live switch and the Jira environment are set; the default build never runs it. A person with a large project runs
+
+    AMY_JIRA_BASE_URL=https://<site>.atlassian.net AMY_JIRA_EMAIL=<email> AMY_JIRA_TOKEN=<token> AMY_JIRA_PROJECT=<key> ./gradlew :apps:amy:app:measureLiveChartData -Pamy.jira.live=true
+
+(`AMY_JIRA_PROJECT` is the project key, default `LA`; `AMY_JIRA_BOARD_ID` optionally names the board, default the project's first board; Jira is only read). It creates the allowlist entry and an Amy project in the test database and writes numbers only (issue count, raw and gzip bytes, cold and warm backend time, whether the 30 s and 5 MB budgets were met; the Jira call count is not visible against a real site and is recorded as null) to `apps/amy/app/build/measurements/chart-data-live.json`, never titles, project names, the token or the email address. Add those numbers to the table above as a "real project" column or row, with the issue count and the date. The same measurement code runs against a small generated site in the normal build (`ChartDataMeasurementSmokeTest`) so it stays working.
+
 ### 11.2 Configuration reference
 
 Names are suggestions; the build may adjust them.
@@ -198,7 +204,7 @@ Names are suggestions; the build may adjust them.
 |---|---|---|
 | Jira base URL | Spring property (for example `amy.jira.base-url`) | `https://mahanaroad.atlassian.net` today |
 | Jira account email | Spring property | the account the token belongs to |
-| Jira API token | environment secret (for example `AMY_JIRA_API_TOKEN`) | never in the database, UI, logs or repo. The token the project was prototyped with expires 2/12/27; rotation is replace the secret and restart. amy does not track expiry |
+| Jira API token | environment secret (for example `AMY_JIRA_TOKEN`) | never in the database, UI, logs or repo. The token the project was prototyped with expires 2/12/27; rotation is replace the secret and restart. amy does not track expiry |
 | SendGrid API key | environment secret | |
 | From-address, public base URL | Spring properties | the base URL builds invite and reset links |
 | PostgreSQL connection | Spring properties | |
@@ -226,7 +232,7 @@ One Spring Boot jar, a PostgreSQL database, the built Angular assets served by t
 - Any further backend persistence beyond section 4. Nothing specific is reserved.
 - Label and component filters (v1 has the issue-type multi-select and the completion-date range).
 - The Jira facts listed under "To confirm during slice 1" in section 3.
-- Real payload size on a large project (slice 5 measures it).
+- Real payload size on a large project: run `measureLiveChartData` (see "Real result" in section 11.1) and add the numbers there. Not yet run against a real site.
 
 **Assumptions the tickets did not state explicitly; confirm in slice 1 or 3**
 

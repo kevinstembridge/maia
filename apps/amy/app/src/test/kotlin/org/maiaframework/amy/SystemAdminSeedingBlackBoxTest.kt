@@ -10,7 +10,11 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.system.CapturedOutput
 import org.springframework.boot.test.system.OutputCaptureExtension
 import org.springframework.security.crypto.password.PasswordEncoder
+import org.maiaframework.amy.user.UserGroupMembershipRepo
+import org.maiaframework.amy.user.UserGroupRepo
+import org.maiaframework.amy.user.UserGroupEntityUpdater
 import org.maiaframework.amy.user.UserRepo
+import org.maiaframework.domain.auth.Authority
 
 
 /**
@@ -45,6 +49,18 @@ class SystemAdminSeedingBlackBoxTest : AbstractBlackBoxTest() {
     private lateinit var jdbcTemplate: org.springframework.jdbc.core.JdbcTemplate
 
 
+    @Autowired
+    private lateinit var userGroupRepo: UserGroupRepo
+
+
+    @Autowired
+    private lateinit var linkRepo: org.maiaframework.amy.project.GroupProjectLinkRepo
+
+
+    @Autowired
+    private lateinit var membershipRepo: UserGroupMembershipRepo
+
+
     @AfterEach
     fun restoreConfiguredAdmin() {
 
@@ -59,7 +75,7 @@ class SystemAdminSeedingBlackBoxTest : AbstractBlackBoxTest() {
 
         emptyUserTables()
 
-        SystemAdminSeeder(userRepo, passwordEncoder, email = "", password = "", name = "x").seed()
+        SystemAdminSeeder(userRepo, passwordEncoder, userGroupRepo, membershipRepo, email = "", password = "", name = "x").seed()
 
         assertThat(userCount()).isZero()
         assertThat(output.all).contains("amy.admin.password").contains("no default password")
@@ -72,7 +88,7 @@ class SystemAdminSeedingBlackBoxTest : AbstractBlackBoxTest() {
 
         emptyUserTables()
 
-        SystemAdminSeeder(userRepo, passwordEncoder, email = "a@amy.test", password = "short", name = "x").seed()
+        SystemAdminSeeder(userRepo, passwordEncoder, userGroupRepo, membershipRepo, email = "a@amy.test", password = "short", name = "x").seed()
 
         assertThat(userCount()).isZero()
         assertThat(output.all).contains("12 to 128 characters")
@@ -86,7 +102,7 @@ class SystemAdminSeedingBlackBoxTest : AbstractBlackBoxTest() {
         val hashBefore = jdbcTemplate.queryForList("select encrypted_password from amy.user", String::class.java)
 
         seeder.seed()
-        SystemAdminSeeder(userRepo, passwordEncoder, ADMIN_EMAIL, "a-completely-different-password", "x").seed()
+        SystemAdminSeeder(userRepo, passwordEncoder, userGroupRepo, membershipRepo, ADMIN_EMAIL, "a-completely-different-password", "x").seed()
 
         val hashAfter = jdbcTemplate.queryForList("select encrypted_password from amy.user", String::class.java)
 
@@ -102,7 +118,7 @@ class SystemAdminSeedingBlackBoxTest : AbstractBlackBoxTest() {
 
         emptyUserTables()
 
-        SystemAdminSeeder(userRepo, passwordEncoder, "  Boss.Person@Amy.Test ", "a-long-enough-password", "Boss").seed()
+        SystemAdminSeeder(userRepo, passwordEncoder, userGroupRepo, membershipRepo, "  Boss.Person@Amy.Test ", "a-long-enough-password", "Boss").seed()
 
         assertThat(jdbcTemplate.queryForList("select email_address from amy.user", String::class.java))
             .containsExactly("boss.person@amy.test")
@@ -128,6 +144,90 @@ class SystemAdminSeedingBlackBoxTest : AbstractBlackBoxTest() {
         )
 
         assertThat(historyRows).isEqualTo(1)
+
+    }
+
+
+    @Test
+    fun `the system administrators group holds the admin authorities, has the admin as a member and is linked to no project`() {
+
+        val group = systemAdministrators()
+
+        assertThat(group.authorities.map { it.value })
+            .containsExactlyInAnyOrder("AMY_SYSADMIN", "MAIA_PROPS_READ", "MAIA_PROPS_WRITE", "MAIA_TOGGLES_READ", "MAIA_TOGGLES_WRITE")
+        assertThat(memberEmails(group)).containsExactly(ADMIN_EMAIL)
+        assertThat(linkRepo.findByUserGroup(group.id)).isEmpty()
+
+    }
+
+
+    @Test
+    fun `an admin created before the group existed is brought up to date on the next start and keeps their own authority`() {
+
+        // The state of a database from before this slice: the admin, with AMY_SYSADMIN on the user, and no group
+        jdbcOps.update("truncate table amy.user_group_membership_history, amy.user_group_membership, amy.user_group_history, amy.user_group cascade")
+        assertThat(userGroupRepo.findOneOrNullByName(SystemAdminSeeder.GROUP_NAME)).isNull()
+
+        seeder.seed()
+
+        val group = systemAdministrators()
+        assertThat(group.authorities.map { it.value }).contains("MAIA_PROPS_READ", "MAIA_TOGGLES_WRITE", "AMY_SYSADMIN")
+        assertThat(memberEmails(group)).containsExactly(ADMIN_EMAIL)
+        assertThat(userRepo.findOneOrNullByEmailAddress(org.maiaframework.domain.contact.EmailAddress(ADMIN_EMAIL))!!.authorities.map { it.value })
+            .containsExactly("AMY_SYSADMIN")
+        assertThat(signedInAuthorities(signedIn(ADMIN_EMAIL, ADMIN_PASSWORD))).contains("MAIA_PROPS_READ", "AMY_SYSADMIN")
+
+    }
+
+
+    @Test
+    fun `seeding again changes nothing, adds back a missing authority and never removes one another admin added`() {
+
+        val before = systemAdministrators()
+        seeder.seed()
+        seeder.seed()
+        val after = systemAdministrators()
+
+        assertThat(userGroupRepo.findAllAsSequence().count { it.name == SystemAdminSeeder.GROUP_NAME }).isEqualTo(1)
+        assertThat(membershipRepo.findByUserGroup(after.id)).hasSize(1)
+        assertThat(after.version).isEqualTo(before.version)
+
+        userGroupRepo.setFields(UserGroupEntityUpdater.forPrimaryKey(after.id, after.version) {
+            authorities(listOf(Authority("MAIA_PROPS_READ"), Authority("SOMETHING_ELSE")))
+        })
+        seeder.seed()
+
+        assertThat(systemAdministrators().authorities.map { it.value })
+            .containsExactlyInAnyOrder("MAIA_PROPS_READ", "SOMETHING_ELSE", "AMY_SYSADMIN", "MAIA_PROPS_WRITE", "MAIA_TOGGLES_READ", "MAIA_TOGGLES_WRITE")
+
+    }
+
+
+    @Test
+    fun `the configured address is matched however it is written`() {
+
+        jdbcOps.update("truncate table amy.user_group_membership_history, amy.user_group_membership, amy.user_group_history, amy.user_group cascade")
+
+        SystemAdminSeeder(userRepo, passwordEncoder, userGroupRepo, membershipRepo, "  Admin@Amy.Test ", "x", "x").seed()
+
+        assertThat(memberEmails(systemAdministrators())).containsExactly(ADMIN_EMAIL)
+
+    }
+
+
+    private fun systemAdministrators() = userGroupRepo.findOneOrNullByName(SystemAdminSeeder.GROUP_NAME)!!
+
+
+    private fun memberEmails(group: org.maiaframework.amy.user.UserGroupEntity) =
+        membershipRepo.findByUserGroup(group.id).map { userRepo.findByPrimaryKey(it.user).emailAddress.value }
+
+
+    private fun signedInAuthorities(session: org.springframework.mock.web.MockHttpSession): List<String> {
+
+        val reply = send("GET", "/api/current_user", session)
+        val authorities = tools.jackson.databind.json.JsonMapper.builder().build()
+            .readTree(reply.response.contentAsString).path("grantedAuthorities")
+        return (0 until authorities.size()).map { authorities[it].asString() }
 
     }
 

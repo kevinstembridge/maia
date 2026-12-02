@@ -89,6 +89,18 @@ class AmySecurityConfiguration {
         authorize(regexMatcher("/api/amy/admin/.*"), hasAuthority("AMY_SYSADMIN"))
         // The hand-written project endpoints admit any signed-in user; the project access service decides per project.
         authorize(regexMatcher("/api/amy/.*"), authenticated)
+        // Maia's operations API (properties, feature toggles). Each endpoint also checks its own authority, but the
+        // generated-style catch-all below would otherwise turn away a user holding only a Maia authority, and an
+        // endpoint without a check of its own must not be left open. So each area is gated by its authority here, and
+        // anything else under the prefix needs at least one Maia authority.
+        authorize(regexMatcher(HttpMethod.GET, "/api/ops/props(/.*)?"), hasAuthority("MAIA_PROPS_READ"))
+        authorize(regexMatcher("/api/ops/props(/.*)?"), hasAuthority("MAIA_PROPS_WRITE"))
+        authorize(regexMatcher(HttpMethod.GET, "/api/ops/toggles(/.*)?"), hasAuthority("MAIA_TOGGLES_READ"))
+        authorize(regexMatcher("/api/ops/toggles(/.*)?"), hasAuthority("MAIA_TOGGLES_WRITE"))
+        authorize(
+            regexMatcher("/api/ops/.*"),
+            hasAnyAuthority("MAIA_PROPS_READ", "MAIA_PROPS_WRITE", "MAIA_TOGGLES_READ", "MAIA_TOGGLES_WRITE")
+        )
         // Everything else under /api is a system admin screen: the generated search, history, detail and foreign-key
         // endpoints carry no authority of their own, so deny by default here.
         authorize(regexMatcher("/api/.*"), hasAuthority("AMY_SYSADMIN"))

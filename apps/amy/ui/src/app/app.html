@@ -14,9 +14,11 @@
                     <span>Project settings</span>
                 </button>
             }
-            @if (isSystemAdmin()) {
+            @if (isSystemAdmin() || canViewProperties()) {
                 <mat-divider />
                 <div class="menu-section-title" data-testid="admin-menu-section">Admin</div>
+            }
+            @if (isSystemAdmin()) {
                 <button mat-menu-item routerLink="/user-blotter">
                     <mat-icon>person</mat-icon>
                     <span>Users</span>
@@ -36,6 +38,12 @@
                 <button mat-menu-item routerLink="/group-project-link-blotter">
                     <mat-icon>link</mat-icon>
                     <span>Project links</span>
+                </button>
+            }
+            @if (canViewProperties()) {
+                <button mat-menu-item routerLink="/properties">
+                    <mat-icon>tune</mat-icon>
+                    <span>Properties</span>
                 </button>
             }
         </mat-menu>

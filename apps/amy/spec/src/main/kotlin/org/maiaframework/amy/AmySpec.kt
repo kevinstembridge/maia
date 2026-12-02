@@ -39,6 +39,28 @@ class AmySpec : AbstractSpec(appKey = AppKey("amy"), defaultSchemaName = SchemaN
     }
 
 
+    // Maia's own operations screens (the properties and feature toggles dashboards) gate on these. They are declared
+    // here so the generated Kotlin and TypeScript authority types know them; the system administrators group holds them.
+    val maiaPropsReadAuthority = authority("MAIA_PROPS_READ") {
+        description = "View the properties dashboard: every property, its value, source and history."
+    }
+
+
+    val maiaPropsWriteAuthority = authority("MAIA_PROPS_WRITE") {
+        description = "Set and remove property overrides."
+    }
+
+
+    val maiaTogglesReadAuthority = authority("MAIA_TOGGLES_READ") {
+        description = "View the feature toggles dashboard: each toggle, its state, strategies and history."
+    }
+
+
+    val maiaTogglesWriteAuthority = authority("MAIA_TOGGLES_WRITE") {
+        description = "Change the activation of a feature toggle."
+    }
+
+
     // Declared before the screens that use it: properties initialise in order.
     private val sysadminOnly = "hasAuthority('AMY_SYSADMIN')"
 

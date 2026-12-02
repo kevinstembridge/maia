@@ -46,6 +46,12 @@ export class App {
     );
 
 
+    // The Properties item follows the Maia properties read authority, which a system admin gets from the seeded group.
+    protected readonly canViewProperties = computed(() =>
+        this.currentUser()?.grantedAuthorities.includes(Authority.MAIA_PROPS_READ) ?? false
+    );
+
+
     private readonly projectApi = inject(AmyProjectApi);
 
 

@@ -17,10 +17,14 @@
     "paths": {
         "@app/*": [
             "./src/app/*",
-            "./src/generated/typescript/main/app/*"
+            "./src/generated/typescript/main/app/*",
+            "./maia-libs/maia-props/src/generated/typescript/main/app/*"
         ],
         "@maia/maia-ui": [
             "./maia-libs/maia-ui/src/public-api.ts"
+        ],
+        "@maia/maia-props": [
+            "./maia-libs/maia-props/src/public-api.ts"
         ],
         "@angular/core": ["./node_modules/@angular/core"],
         "@angular/common": ["./node_modules/@angular/common"]

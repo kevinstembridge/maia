@@ -22,7 +22,11 @@ import java.util.concurrent.Executors
 class ScriptedResponse(
     val status: Int,
     val headers: Map<String, String> = emptyMap(),
-    val body: String = ""
+    val body: String = "",
+    /** Hold the answer this long first, to make a client time out. */
+    val hangMillis: Long = 0,
+    /** Close the connection without answering at all, like a network failure. */
+    val dropConnection: Boolean = false
 )
 
 
@@ -133,6 +137,8 @@ class FakeJiraServer(
         if (responseDelayMillis > 0) Thread.sleep(responseDelayMillis)
 
         scriptedResponseFor(path)?.let { scripted ->
+            if (scripted.hangMillis > 0) Thread.sleep(scripted.hangMillis)
+            if (scripted.dropConnection) return
             scripted.headers.forEach { (name, value) -> exchange.responseHeaders.add(name, value) }
             respondRaw(exchange, scripted.status, scripted.body)
             return
@@ -146,6 +152,7 @@ class FakeJiraServer(
         val params = parseQuery(query)
 
         when {
+            method == "GET" && path == "/rest/api/3/myself" -> respond(exchange, 200, mapOf("accountId" to "fake-account", "displayName" to "Amy"))
             method == "GET" && path == "/rest/api/3/search/jql" -> respond(exchange, 200, search(params))
             method == "POST" && path == "/rest/api/3/changelog/bulkfetch" -> respond(exchange, 200, bulkChangelog(mapper.readTree(body)))
             method == "GET" && path == "/rest/agile/1.0/board" -> respond(exchange, 200, boards(params))

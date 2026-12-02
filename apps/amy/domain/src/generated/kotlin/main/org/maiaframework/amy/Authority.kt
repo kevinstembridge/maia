@@ -20,7 +20,27 @@ enum class Authority(val displayName: String) {
     /**
      * Global administration: users, user groups, the Jira project allowlist and any Amy project.
      */
-    AMY_SYSADMIN("AMY_SYSADMIN");
+    AMY_SYSADMIN("AMY_SYSADMIN"),
+
+    /**
+     * View the properties dashboard: every property, its value, source and history.
+     */
+    MAIA_PROPS_READ("MAIA_PROPS_READ"),
+
+    /**
+     * Set and remove property overrides.
+     */
+    MAIA_PROPS_WRITE("MAIA_PROPS_WRITE"),
+
+    /**
+     * View the feature toggles dashboard: each toggle, its state, strategies and history.
+     */
+    MAIA_TOGGLES_READ("MAIA_TOGGLES_READ"),
+
+    /**
+     * Change the activation of a feature toggle.
+     */
+    MAIA_TOGGLES_WRITE("MAIA_TOGGLES_WRITE");
 
 
     object Values {
@@ -28,6 +48,10 @@ enum class Authority(val displayName: String) {
         const val AMY_PROJECT_ADMIN = "AMY_PROJECT_ADMIN"
         const val AMY_PROJECT_VIEW = "AMY_PROJECT_VIEW"
         const val AMY_SYSADMIN = "AMY_SYSADMIN"
+        const val MAIA_PROPS_READ = "MAIA_PROPS_READ"
+        const val MAIA_PROPS_WRITE = "MAIA_PROPS_WRITE"
+        const val MAIA_TOGGLES_READ = "MAIA_TOGGLES_READ"
+        const val MAIA_TOGGLES_WRITE = "MAIA_TOGGLES_WRITE"
 
     }
 

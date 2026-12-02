@@ -12,6 +12,17 @@ object AmyAuthorities {
 
     const val SYSADMIN = "AMY_SYSADMIN"
 
+    const val MAIA_PROPS_READ = "MAIA_PROPS_READ"
+
+    const val MAIA_PROPS_WRITE = "MAIA_PROPS_WRITE"
+
+    const val MAIA_TOGGLES_READ = "MAIA_TOGGLES_READ"
+
+    const val MAIA_TOGGLES_WRITE = "MAIA_TOGGLES_WRITE"
+
+    /** What the seeded system administrators group holds, besides AMY_SYSADMIN. */
+    val MAIA_AUTHORITIES = listOf(MAIA_PROPS_READ, MAIA_PROPS_WRITE, MAIA_TOGGLES_READ, MAIA_TOGGLES_WRITE)
+
     /** Granted per project by group links, so never carried by the session. */
     val PROJECT_AUTHORITIES = setOf(PROJECT_VIEW, PROJECT_ADMIN)
 
