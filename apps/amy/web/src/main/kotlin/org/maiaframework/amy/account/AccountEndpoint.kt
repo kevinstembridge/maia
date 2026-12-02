@@ -34,9 +34,6 @@ data class LinkRequest(val token: String? = null)
 data class SetPasswordRequest(val token: String? = null, val password: String? = null)
 
 
-data class LinkDetailsResponse(val emailAddress: String)
-
-
 /**
  * System admin account endpoints. The security configuration admits only AMY_SYSADMIN under /api/amy/admin/, so a
  * project admin or any other signed-in user never reaches these. No response ever carries a token or a link.
@@ -104,9 +101,9 @@ class SetPasswordEndpoint(private val service: AccountService) {
 
 
     @PostMapping("/check")
-    fun check(@RequestBody request: LinkRequest): LinkDetailsResponse {
+    fun check(@RequestBody request: LinkRequest): LinkDetails {
 
-        return LinkDetailsResponse(this.service.checkLink(request.token ?: "").emailAddress)
+        return this.service.checkLink(request.token ?: "")
 
     }
 

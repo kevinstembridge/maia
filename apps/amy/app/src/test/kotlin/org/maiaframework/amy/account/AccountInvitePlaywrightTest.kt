@@ -14,6 +14,9 @@ import java.util.regex.Pattern
 class AccountInvitePlaywrightTest : AbstractPlaywrightTest() {
 
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private lateinit var jdbcTemplate: org.springframework.jdbc.core.JdbcTemplate
+
     private val suffix = UUID.randomUUID().toString().take(8)
 
 
@@ -87,6 +90,65 @@ class AccountInvitePlaywrightTest : AbstractPlaywrightTest() {
 
         loginPage.submitForm(email, "a good long password")
         projectsPage.assertOnPage()
+
+    }
+
+
+    @Test
+    fun `an expired link shows the one invalid-link message`() {
+
+        val email = "pw.expired.$suffix@amy.test"
+        loginPage.navigateToMe()
+        `sign in as the system admin`()
+        projectsPage.assertOnPage()
+        page.navigate(urlHelper.url("/user/invite"))
+        page.locator("#name").fill("Expired Link")
+        page.locator("#email").fill(email)
+        button("Send invite").click()
+        assertThat(page.locator("[data-page-id='user_blotter']")).isVisible()
+        button("User menu").click()
+        menuItem("Sign out").click()
+
+        val token = tokenEmailedTo(email)
+        jdbcTemplate.update(
+            "update amy.invitation set expires_timestamp = now() - interval '1 second' where token_hash = ?",
+            org.maiaframework.amy.account.InvitationTokens.hash(token)
+        )
+
+        page.navigate(urlHelper.url("/set-password?token=$token"))
+        assertThat(page.getByTestId("invalid-link"))
+            .hasText("This link is no longer valid. Ask a system admin to send a new invite")
+
+    }
+
+
+    @Test
+    fun `the Users screen says an invite has expired once its expiry is past`() {
+
+        val email = "pw.lapsed.$suffix@amy.test"
+        loginPage.navigateToMe()
+        `sign in as the system admin`()
+        projectsPage.assertOnPage()
+        page.navigate(urlHelper.url("/user/invite"))
+        page.locator("#name").fill("Lapsed Invite")
+        page.locator("#email").fill(email)
+        button("Send invite").click()
+        assertThat(page.locator("[data-page-id='user_blotter']")).isVisible()
+
+        val row = page.locator(".ag-row:has(.ag-cell[col-id='emailAddress']:text-is('$email'))").first()
+        row.locator(".ag-cell[col-id='name']").click()
+        assertThat(page.getByTestId("resend-invite")).isVisible()
+        assertThat(page.getByTestId("invite-expired")).isHidden()
+
+        jdbcTemplate.update(
+            "update amy.user set invite_expires_timestamp = now() - interval '1 hour' where email_address = ?", email
+        )
+        page.navigate(urlHelper.url("/user-blotter"))
+        assertThat(page.locator("[data-page-id='user_blotter']")).isVisible()
+        page.locator(".ag-row:has(.ag-cell[col-id='emailAddress']:text-is('$email'))").first()
+            .locator(".ag-cell[col-id='name']").click()
+
+        assertThat(page.getByTestId("invite-expired")).containsText("has expired")
 
     }
 

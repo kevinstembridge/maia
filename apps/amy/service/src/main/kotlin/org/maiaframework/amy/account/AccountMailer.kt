@@ -76,7 +76,7 @@ class AccountMailer(
             return true
 
         } catch (e: Exception) {
-            this.logger.error("Could not send the '{}' email to {}: {}", subject, to, e.message)
+            this.logger.error("Could not send the '{}' email to {}", subject, to, e)
             return false
         }
 

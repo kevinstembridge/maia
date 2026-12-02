@@ -5,6 +5,8 @@ import org.maiaframework.amy.user.InvitationEntityFilters
 import org.maiaframework.amy.user.InvitationEntityUpdater
 import org.maiaframework.amy.user.InvitationPurpose
 import org.maiaframework.amy.user.InvitationRepo
+import org.maiaframework.jdbc.JdbcOps
+import org.maiaframework.jdbc.SqlParams
 import org.springframework.stereotype.Service
 import java.security.MessageDigest
 import java.security.SecureRandom
@@ -27,6 +29,7 @@ class IssuedToken(val token: String, val expiresTimestamp: Instant)
 @Service
 class InvitationTokens(
     private val invitationRepo: InvitationRepo,
+    private val jdbcOps: JdbcOps,
     private val clock: Clock
 ) {
 
@@ -84,6 +87,25 @@ class InvitationTokens(
     fun markUsed(invitation: InvitationEntity) {
 
         this.invitationRepo.setFields(InvitationEntityUpdater.forPrimaryKey(invitation.id) { usedTimestamp(clock.instant()) })
+
+    }
+
+
+    /**
+     * Uses the token up, atomically: a conditional update that only succeeds while the token is still unused, so of two
+     * simultaneous submissions of one token exactly one gets true. The loser waits on the row lock until the winner
+     * commits, then matches nothing. Call inside the transaction that changes the user, so a refusal rolls it back.
+     */
+    fun consume(invitation: InvitationEntity): Boolean {
+
+        val params = SqlParams()
+            .addValue("id", invitation.id)
+            .addValue("usedTimestamp", this.clock.instant())
+
+        return this.jdbcOps.update(
+            "update amy.invitation set used_timestamp = :usedTimestamp where id = :id and used_timestamp is null",
+            params
+        ) == 1
 
     }
 

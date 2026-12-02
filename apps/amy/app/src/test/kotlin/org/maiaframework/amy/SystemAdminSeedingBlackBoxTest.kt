@@ -30,6 +30,10 @@ class SystemAdminSeedingBlackBoxTest : AbstractBlackBoxTest() {
 
 
     @Autowired
+    private lateinit var accountService: org.maiaframework.amy.account.AccountService
+
+
+    @Autowired
     private lateinit var passwordEncoder: PasswordEncoder
 
 
@@ -89,6 +93,29 @@ class SystemAdminSeedingBlackBoxTest : AbstractBlackBoxTest() {
         assertThat(userCount()).isEqualTo(1)
         assertThat(hashAfter).isEqualTo(hashBefore)
         assertThat(login(ADMIN_EMAIL, ADMIN_PASSWORD)).hasStatusOk()
+
+    }
+
+
+    @Test
+    fun `a mixed-case configured address is stored lower case and the admin can sign in and ask for a reset`() {
+
+        emptyUserTables()
+
+        SystemAdminSeeder(userRepo, passwordEncoder, "  Boss.Person@Amy.Test ", "a-long-enough-password", "Boss").seed()
+
+        assertThat(jdbcTemplate.queryForList("select email_address from amy.user", String::class.java))
+            .containsExactly("boss.person@amy.test")
+        assertThat(login("boss.person@amy.test", "a-long-enough-password")).hasStatusOk()
+        assertThat(login("Boss.Person@Amy.Test", "a-long-enough-password")).hasStatusOk()
+
+        val reply = send(
+            "POST", "/api/amy/open/forgot-password", org.springframework.mock.web.MockHttpSession(),
+            """{"emailAddress":"Boss.Person@Amy.Test"}"""
+        )
+        assertThat(reply).hasStatusOk()
+        accountService.awaitQueuedEmails()
+        assertThat(latestEmailTo("boss.person@amy.test")).isNotNull()
 
     }
 

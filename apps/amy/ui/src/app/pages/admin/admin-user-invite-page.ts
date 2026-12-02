@@ -6,7 +6,7 @@ import {problemMessage} from '@app/services/amy-project-api';
 
 
 /**
- * System admin: invite a person by name and email address. The invite link is only ever emailed to the person; nothing
+ * System admin: invite a person by name and email address. The set-password link is only ever emailed to the person; nothing
  * here, and no response, carries it.
  */
 @Component({
