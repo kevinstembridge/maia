@@ -262,6 +262,102 @@
         }
       ],
       "otherChangelogEntries": 0
+    },
+    {
+      "id": "20008",
+      "key": "EDG-8",
+      "summary": "Finished, reopened and finished again: cycle time runs to the latest finish",
+      "issueType": "Task",
+      "statusId": "20005",
+      "created": "2026-06-01T09:00:00Z",
+      "resolved": "2026-06-12T09:00:00Z",
+      "transitions": [
+        {
+          "at": "2026-06-01T09:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "20001"
+        },
+        {
+          "at": "2026-06-02T09:00:00Z",
+          "fromStatusId": "20001",
+          "toStatusId": "20002"
+        },
+        {
+          "at": "2026-06-06T09:00:00Z",
+          "fromStatusId": "20002",
+          "toStatusId": "20005"
+        },
+        {
+          "at": "2026-06-08T09:00:00Z",
+          "fromStatusId": "20005",
+          "toStatusId": "20002"
+        },
+        {
+          "at": "2026-06-12T09:00:00Z",
+          "fromStatusId": "20002",
+          "toStatusId": "20005"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "20009",
+      "key": "EDG-9",
+      "summary": "Never in progress: straight to Done, sent back to To Do, straight to Done again",
+      "issueType": "Bug",
+      "statusId": "20005",
+      "created": "2026-06-01T09:00:00Z",
+      "resolved": "2026-06-09T09:00:00Z",
+      "transitions": [
+        {
+          "at": "2026-06-01T09:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "20001"
+        },
+        {
+          "at": "2026-06-03T09:00:00Z",
+          "fromStatusId": "20001",
+          "toStatusId": "20005"
+        },
+        {
+          "at": "2026-06-05T09:00:00Z",
+          "fromStatusId": "20005",
+          "toStatusId": "20001"
+        },
+        {
+          "at": "2026-06-09T09:00:00Z",
+          "fromStatusId": "20001",
+          "toStatusId": "20005"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "20010",
+      "key": "EDG-10",
+      "summary": "Finished Epic: hidden by the board filter but still in the cycle time chart",
+      "issueType": "Epic",
+      "statusId": "20005",
+      "created": "2026-06-01T09:00:00Z",
+      "resolved": "2026-06-11T09:00:00Z",
+      "transitions": [
+        {
+          "at": "2026-06-01T09:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "20001"
+        },
+        {
+          "at": "2026-06-03T09:00:00Z",
+          "fromStatusId": "20001",
+          "toStatusId": "20002"
+        },
+        {
+          "at": "2026-06-11T09:00:00Z",
+          "fromStatusId": "20002",
+          "toStatusId": "20005"
+        }
+      ],
+      "otherChangelogEntries": 0
     }
   ]
 }

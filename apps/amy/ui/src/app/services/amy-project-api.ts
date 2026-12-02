@@ -55,6 +55,8 @@ export interface ChartIssue {
     enteredCurrentColumnAt: string | null;
     enteredStartOrLaterAt: string | null;
     enteredDoneOrLaterAt: string | null;
+    /** Whether the issue was ever in a column from Start up to, but not including, Done. */
+    everInProgress: boolean;
 }
 
 
@@ -70,6 +72,8 @@ export interface ChartData {
     issues: ChartIssue[];
     unmappedIssueCount: number;
     excludedByBoardCount: number;
+    /** Issues now done that never spent time in progress. */
+    neverInProgressCount: number;
     disallowedJiraProjectKeys: string[];
 }
 
