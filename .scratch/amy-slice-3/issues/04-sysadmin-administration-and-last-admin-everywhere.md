@@ -4,14 +4,14 @@
 
 **Blocked by:** 03: Project settings: manage who has access.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The Admin group memberships and project links screens each have a create page; a system admin can add a user to any group and link any group to any project
-- [ ] Deleting a membership, deleting or unlinking a group's project link, deleting a group, or removing `AMY_PROJECT_ADMIN` from a group is refused if it would leave a project without an admin group that has a member, whichever path is used (the project settings page or the Admin screens), with an explanation
-- [ ] The same operations are allowed when another admin group with a member exists
-- [ ] Only a system admin can give a group `AMY_SYSADMIN`; a project admin cannot, through any path
-- [ ] The generated administration endpoints are still refused to users who are not system admins
-- [ ] A system admin can edit a group linked to several projects from the project settings page
-- [ ] Black-box tests check the last-admin rule through each Admin-screen operation as a system admin and the refusal for everyone else; a Playwright test has a system admin add a membership and a link from the Admin screens and meet a last-admin refusal
-- [ ] No generated file is edited by hand and the build's regeneration leaves a clean working tree
-- [ ] `./gradlew clean build -Dplaywright.headless=true` passes
+- [x] The Admin group memberships and project links screens each have a create page; a system admin can add a user to any group and link any group to any project
+- [x] Deleting a membership, deleting or unlinking a group's project link, deleting a group, or removing `AMY_PROJECT_ADMIN` from a group is refused if it would leave a project without an admin group that has a member, whichever path is used (the project settings page or the Admin screens), with an explanation
+- [x] The same operations are allowed when another admin group with a member exists
+- [x] Only a system admin can give a group `AMY_SYSADMIN`; a project admin cannot, through any path
+- [x] The generated administration endpoints are still refused to users who are not system admins
+- [x] A system admin can edit a group linked to several projects from the project settings page
+- [x] Black-box tests check the last-admin rule through each Admin-screen operation as a system admin and the refusal for everyone else; a Playwright test has a system admin add a membership and a link from the Admin screens and meet a last-admin refusal
+- [x] No generated file is edited by hand and the build's regeneration leaves a clean working tree
+- [x] `./gradlew clean build -Dplaywright.headless=true` passes
