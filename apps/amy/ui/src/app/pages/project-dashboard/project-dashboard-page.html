@@ -1,0 +1,57 @@
+<section class="page-content" data-page-id="project_dashboard">
+
+    @if (entry().noAccess) {
+        <div class="no-access" data-testid="no-access">
+            <h1>No access</h1>
+            <p>You don't have access to this project.</p>
+            <a mat-flat-button routerLink="/projects">Back to projects</a>
+        </div>
+    } @else {
+        <header class="dashboard-header">
+            <h1 data-testid="project-name">{{ data()?.projectName ?? '' }}</h1>
+
+            <mat-form-field class="switcher" subscriptSizing="dynamic">
+                <mat-label>Project</mat-label>
+                <mat-select id="projectSwitcher" [value]="projectId()" (selectionChange)="onProjectChosen($event.value)">
+                    @for (project of projects(); track project.id) {
+                        <mat-option [value]="project.id">{{ project.name }}</mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>
+
+            <span class="as-of" data-testid="as-of">
+                @if (asOf()) { As of {{ asOf() }} }
+            </span>
+
+            <button mat-stroked-button type="button" (click)="refresh()" [disabled]="entry().refreshing || entry().loading"
+                    data-testid="refresh">
+                <mat-icon>refresh</mat-icon> Refresh
+            </button>
+        </header>
+
+        @if (entry().refreshing) {
+            <mat-progress-bar mode="indeterminate" data-testid="refreshing" />
+        }
+
+        @if (entry().refreshError) {
+            <p class="alert" role="alert" data-testid="refresh-error">
+                {{ entry().refreshError }} The data shown is from {{ asOf() }}.
+            </p>
+        }
+
+        @if (entry().loadError) {
+            <div class="alert" role="alert" data-testid="load-error">
+                <p>{{ entry().loadError }}</p>
+                <button mat-flat-button type="button" (click)="retry()" data-testid="retry">Retry</button>
+            </div>
+        } @else if (data(); as chartData) {
+            <div class="cards">
+                <app-ageing-chart-card class="wide" [data]="chartData" />
+            </div>
+        } @else {
+            <p data-testid="dashboard-loading">Loading from Jira…</p>
+            <mat-progress-bar mode="indeterminate" />
+        }
+    }
+
+</section>

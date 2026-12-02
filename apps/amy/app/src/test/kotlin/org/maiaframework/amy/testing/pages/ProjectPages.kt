@@ -98,9 +98,217 @@ class ProjectDashboardPage(
 ) {
 
 
+    private val popups = java.util.concurrent.CopyOnWriteArrayList<Page>()
+
+
+    init {
+        page.onPopup { popups.add(it) }
+    }
+
+
     fun assertShowsProject(name: String) {
 
         assertThat(this.page.getByTestId("project-name")).hasText(name)
+
+    }
+
+
+    fun assertChartIsShown() {
+
+        assertThat(this.page.locator("[data-testid='ageing-chart'] canvas").first()).isVisible()
+
+    }
+
+
+    private fun rows() = this.page.locator("[data-testid='ageing-points'] tbody tr")
+
+
+    /** The plotted issue keys, in the order the card lists them. */
+    fun plottedKeys(): List<String> {
+
+        this.page.getByTestId("ageing-card").waitFor()
+        return rows().all().map { it.getAttribute("data-key") }
+
+    }
+
+
+    fun assertPlottedKeys(vararg keys: String) {
+
+        assertThat(rows()).hasCount(keys.size)
+        org.assertj.core.api.Assertions.assertThat(plottedKeys()).containsExactlyInAnyOrder(*keys)
+
+    }
+
+
+    fun columnOf(key: String): String = rowFor(key).getAttribute("data-column")
+
+
+    fun daysOf(key: String): Double = rowFor(key).getAttribute("data-days").toDouble()
+
+
+    private fun rowFor(key: String) = this.page.locator("[data-testid='ageing-points'] tbody tr[data-key='$key']")
+
+
+    fun assertNotOnBoardCount(count: Int) {
+
+        assertThat(this.page.getByTestId("not-on-board")).containsText("$count ")
+
+    }
+
+
+    fun chooseIssueTypes(vararg types: String) {
+
+        // Start from every type selected, then leave only the wanted ones
+        this.page.locator("mat-select#ageingIssueTypes").click()
+        val options = this.page.getByRole(AriaRole.OPTION)
+        options.all().forEach { option ->
+            val wanted = types.any { option.innerText().trim() == it }
+            val selected = option.getAttribute("aria-selected") == "true"
+            if (wanted != selected) option.click()
+        }
+        this.page.keyboard().press("Escape")
+
+    }
+
+
+    fun assertIssueTypesSelected(vararg types: String) {
+
+        assertThat(this.page.locator("mat-select#ageingIssueTypes")).containsText(types.joinToString(", "))
+
+    }
+
+
+    fun switchToProject(name: String) {
+
+        this.page.locator("mat-select#projectSwitcher").click()
+        this.page.getByRole(AriaRole.OPTION, Page.GetByRoleOptions().setName(name).setExact(true)).click()
+
+    }
+
+
+    fun clickRefresh() {
+
+        this.page.getByTestId("refresh").click()
+
+    }
+
+
+    fun assertRefreshBanner(text: String) {
+
+        assertThat(this.page.getByTestId("refresh-error")).containsText(text)
+
+    }
+
+
+    fun assertNoRefreshBanner() {
+
+        assertThat(this.page.getByTestId("refresh-error")).hasCount(0)
+
+    }
+
+
+    fun assertLoadErrorShown(text: String) {
+
+        assertThat(this.page.getByTestId("load-error")).containsText(text)
+
+    }
+
+
+    fun clickRetry() {
+
+        this.page.getByTestId("retry").click()
+
+    }
+
+
+    fun assertNoAccess() {
+
+        assertThat(this.page.getByTestId("no-access")).isVisible()
+        assertThat(this.page.getByTestId("ageing-card")).hasCount(0)
+
+    }
+
+
+    // ---- the canvas ----------------------------------------------------------------------------------------------
+
+
+    private fun tooltipText(): String? {
+
+        return this.page.evaluate("() => document.querySelector('.ag-charts-tooltip-content')?.textContent ?? null") as String?
+
+    }
+
+
+    /**
+     * The page pixel at the centre of each marker. The chart is a canvas with nothing to query, so this finds the
+     * markers by their outline colour (the library's default for the first series) and groups the pixels into
+     * markers.
+     */
+    private fun markerCentres(): List<Pair<Double, Double>> {
+
+        val canvas = this.page.locator("[data-testid='ageing-chart'] canvas").first()
+        val box = canvas.boundingBox()
+
+        val flat = canvas.evaluate(
+            """
+            (c) => {
+              const ctx = c.getContext('2d');
+              const scale = c.width / c.getBoundingClientRect().width;
+              const data = ctx.getImageData(0, 0, c.width, c.height).data;
+              const clusters = [];
+              for (let y = 0; y < c.height; y++) {
+                for (let x = 0; x < c.width; x++) {
+                  const i = (y * c.width + x) * 4;
+                  if (Math.abs(data[i] - 43) < 8 && Math.abs(data[i + 1] - 92) < 8 && Math.abs(data[i + 2] - 149) < 8 && data[i + 3] > 200) {
+                    const near = 8 * scale;
+                    const hit = clusters.find(k => x >= k.x0 - near && x <= k.x1 + near && y >= k.y0 - near && y <= k.y1 + near);
+                    if (hit) { hit.x0 = Math.min(hit.x0, x); hit.x1 = Math.max(hit.x1, x); hit.y0 = Math.min(hit.y0, y); hit.y1 = Math.max(hit.y1, y); }
+                    else clusters.push({x0: x, x1: x, y0: y, y1: y});
+                  }
+                }
+              }
+              return clusters.flatMap(k => [((k.x0 + k.x1) / 2) / scale, ((k.y0 + k.y1) / 2) / scale]);
+            }
+            """.trimIndent()
+        ) as List<*>
+
+        return flat.chunked(2).map { (x, y) -> (box.x + (x as Number).toDouble()) to (box.y + (y as Number).toDouble()) }
+
+    }
+
+
+    /** Moves onto the marker whose tooltip is for [key]; returns where it is. */
+    fun hoverPoint(key: String): Pair<Double, Double> {
+
+        val centres = markerCentres()
+        org.assertj.core.api.Assertions.assertThat(centres).`as`("markers found on the canvas").isNotEmpty()
+
+        centres.forEach { (x, y) ->
+            this.page.mouse().move(x, y)
+            this.page.waitForTimeout(60.0)
+            if (tooltipText()?.contains(key) == true) return x to y
+        }
+
+        error("No marker for $key found on the chart")
+
+    }
+
+
+    fun tooltipFor(key: String): String {
+
+        hoverPoint(key)
+        return tooltipText()!!
+
+    }
+
+
+    fun clickPointAndGetNewTab(key: String): Page {
+
+        val (x, y) = hoverPoint(key)
+        this.page.mouse().click(x, y)
+        this.page.waitForTimeout(300.0)
+
+        return popups.lastOrNull() ?: error("Clicking $key's marker opened no tab")
 
     }
 
