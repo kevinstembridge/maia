@@ -52,6 +52,12 @@ export class App {
     );
 
 
+    // The Feature toggles item follows the Maia toggles read authority, which a system admin gets from the seeded group.
+    protected readonly canViewToggles = computed(() =>
+        this.currentUser()?.grantedAuthorities.includes(Authority.MAIA_TOGGLES_READ) ?? false
+    );
+
+
     private readonly projectApi = inject(AmyProjectApi);
 
 
