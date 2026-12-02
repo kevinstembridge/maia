@@ -8,9 +8,11 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.ProblemDetail
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.web.bind.annotation.ExceptionHandler
+import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
@@ -34,12 +36,16 @@ data class CreateAmyProjectRequest(
 
 
 /**
- * The create-project page and the Projects list. Reached through the catch-all rule for the `/api` paths in the security configuration,
- * which for now admits system admins only; the per-project access service arrives in a later slice.
+ * The create-project page, the Projects list, the chart data and the project settings (details, delete). Any signed-in user may reach these paths; the
+ * project access service decides, per project, who may see the chart data.
  */
 @RestController
 @RequestMapping("/api/amy")
-class AmyProjectEndpoint(private val service: AmyProjectService, private val chartDataService: ChartDataService) {
+class AmyProjectEndpoint(
+    private val service: AmyProjectService,
+    private val chartDataService: ChartDataService,
+    private val projectAccessService: ProjectAccessService
+) {
 
 
     @GetMapping("/jira-projects")
@@ -75,14 +81,53 @@ class AmyProjectEndpoint(private val service: AmyProjectService, private val cha
 
 
     @GetMapping("/projects/{projectId}/chart-data")
-    fun chartData(@PathVariable projectId: UUID): ChartData = this.chartDataService.chartData(projectId)
+    fun chartData(@PathVariable projectId: UUID, @AuthenticationPrincipal user: MaiaUserDetails): ChartData {
+
+        this.projectAccessService.requireView(user.userId, user.isSystemAdmin(), projectId)
+        return this.chartDataService.chartData(projectId)
+
+    }
+
+
+    @GetMapping("/projects/{projectId}")
+    fun details(@PathVariable projectId: UUID, @AuthenticationPrincipal user: MaiaUserDetails): AmyProjectDetails {
+
+        this.projectAccessService.requireAdmin(user.userId, user.isSystemAdmin(), projectId)
+        return this.service.details(projectId)
+
+    }
+
+
+    @PutMapping("/projects/{projectId}")
+    fun update(
+        @PathVariable projectId: UUID,
+        @RequestBody request: CreateAmyProjectRequest,
+        @AuthenticationPrincipal user: MaiaUserDetails
+    ): AmyProjectSummary {
+
+        this.projectAccessService.requireAdmin(user.userId, user.isSystemAdmin(), projectId)
+        return this.service.update(
+            projectId,
+            NewAmyProject(request.name, request.jiraProjectKeys, request.jql, request.boardId, request.startColumn, request.doneColumn)
+        )
+
+    }
+
+
+    @DeleteMapping("/projects/{projectId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun delete(@PathVariable projectId: UUID, @AuthenticationPrincipal user: MaiaUserDetails) {
+
+        this.projectAccessService.requireAdmin(user.userId, user.isSystemAdmin(), projectId)
+        this.service.delete(projectId)
+
+    }
 
 
     @GetMapping("/projects")
     fun myProjects(@AuthenticationPrincipal user: MaiaUserDetails): List<AmyProjectSummary> {
 
-        val isSystemAdmin = user.authorities.any { it.authority == "AMY_SYSADMIN" }
-        return this.service.projectsFor(user.userId, isSystemAdmin)
+        return this.service.projectsFor(user.userId, user.isSystemAdmin())
 
     }
 
@@ -104,6 +149,15 @@ class AmyProjectExceptionHandler {
 
     @ExceptionHandler(AmyProjectNotFoundException::class)
     fun onNotFound(e: AmyProjectNotFoundException): ProblemDetail = problem(HttpStatus.NOT_FOUND, "Project not found", e.message)
+
+
+    @ExceptionHandler(AmyProjectForbiddenException::class)
+    fun onForbidden(e: AmyProjectForbiddenException): ProblemDetail = problem(HttpStatus.FORBIDDEN, "Not allowed", e.message)
+
+
+    /** The title is the whole explanation: the generated Admin delete dialogs show only the title. */
+    @ExceptionHandler(LastAdminException::class)
+    fun onLastAdmin(e: LastAdminException): ProblemDetail = problem(HttpStatus.CONFLICT, e.message ?: "Project would have no administrator", e.message)
 
 
     @ExceptionHandler(NoAccessibleJiraProjectsException::class)

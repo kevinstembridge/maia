@@ -1,0 +1,130 @@
+<section class="page-content" data-page-id="project_settings">
+
+    @if (noAccess()) {
+        <div class="no-access" data-testid="no-access">
+            <h1>No access</h1>
+            <p>You don't have access to this project.</p>
+            <a mat-flat-button routerLink="/projects">Back to projects</a>
+        </div>
+    } @else {
+        <a class="back" mat-button [routerLink]="['/projects', projectId]" data-testid="back-to-dashboard">Back to dashboard</a>
+
+        <h1>Project settings</h1>
+
+        @if (loading() > 0) {
+            <mat-progress-bar mode="indeterminate" />
+        }
+
+        @if (error()) {
+            <p class="alert" role="alert" data-testid="settings-error">{{ error() }}</p>
+        }
+
+        @if (ready()) {
+            <h2>Details</h2>
+
+            <div class="layout">
+                <form class="form" (submit)="$event.preventDefault(); onSave()">
+
+                    <mat-form-field>
+                        <mat-label>Name</mat-label>
+                        <input matInput id="name" name="name" [value]="name()" (input)="onNameInput($any($event.target).value)"/>
+                    </mat-form-field>
+
+                    <mat-form-field>
+                        <mat-label>Jira projects</mat-label>
+                        <mat-select id="jiraProjectKeys" multiple
+                                    [value]="jiraProjectKeys()" (selectionChange)="onKeysChanged($event.value)">
+                            @for (key of allowedKeys(); track key) {
+                                <mat-option [value]="key">{{ key }}</mat-option>
+                            }
+                        </mat-select>
+                    </mat-form-field>
+
+                    @if (disallowedKeys().length > 0) {
+                        <p class="notice" data-testid="disallowed-keys">
+                            No longer allowed: {{ disallowedKeys().join(', ') }}. Saving removes them from the project.
+                        </p>
+                    }
+
+                    <mat-form-field>
+                        <mat-label>JQL (optional)</mat-label>
+                        <textarea matInput id="jql" rows="2"
+                                  [value]="jql()" (change)="onJqlChanged($any($event.target).value)"></textarea>
+                    </mat-form-field>
+
+                    <mat-form-field>
+                        <mat-label>Board</mat-label>
+                        <mat-select id="boardId" [disabled]="boards().length === 0"
+                                    [value]="boardId()" (selectionChange)="onBoardChanged($event.value)">
+                            @for (board of boards(); track board.id) {
+                                <mat-option [value]="board.id">{{ board.name }}</mat-option>
+                            }
+                        </mat-select>
+                    </mat-form-field>
+
+                    @if (startMissing() || doneMissing()) {
+                        <p class="notice" data-testid="columns-missing">
+                            @if (startMissing()) { The Start column '{{ startColumn() }}' is no longer on the board. }
+                            @if (doneMissing()) { The Done column '{{ doneColumn() }}' is no longer on the board. }
+                            Choose again.
+                        </p>
+                    }
+
+                    <mat-form-field [class.highlight-missing]="startMissing()" [attr.data-missing]="startMissing()">
+                        <mat-label>Start column</mat-label>
+                        <mat-select id="startColumn" [disabled]="boardColumns() === null"
+                                    [value]="startMissing() ? null : startColumn()" (selectionChange)="onStartChanged($event.value)">
+                            @for (column of columnNames(); track column) {
+                                <mat-option [value]="column">{{ column }}</mat-option>
+                            }
+                        </mat-select>
+                    </mat-form-field>
+
+                    <mat-form-field [class.highlight-missing]="doneMissing()" [attr.data-missing]="doneMissing()">
+                        <mat-label>Done column</mat-label>
+                        <mat-select id="doneColumn" [disabled]="boardColumns() === null"
+                                    [value]="doneMissing() ? null : doneColumn()" (selectionChange)="onDoneChanged($event.value)">
+                            @for (column of doneOptions(); track column) {
+                                <mat-option [value]="column">{{ column }}</mat-option>
+                            }
+                        </mat-select>
+                    </mat-form-field>
+
+                    <div class="actions">
+                        <button mat-flat-button color="primary" type="submit" [disabled]="!canSave()">Save</button>
+                        @if (saved()) {
+                            <span data-testid="saved" role="status">Saved</span>
+                        }
+                    </div>
+                </form>
+
+                <aside class="summary" data-testid="scope-summary">
+                    <h2>In scope</h2>
+                    @if (summary(); as s) {
+                        <p><strong data-testid="issues-in-scope">{{ s.issuesInScope }}</strong> issues match the Jira projects and JQL</p>
+                        @if (s.issuesOnBoard !== null) {
+                            <p><strong data-testid="issues-on-board">{{ s.issuesOnBoard }}</strong> of them are returned by the board</p>
+                        }
+                    } @else {
+                        <p class="hint">Choose Jira projects to see how many issues are in scope.</p>
+                    }
+                </aside>
+            </div>
+
+            <app-project-access-section [projectId]="projectId" />
+
+            <div class="danger">
+                @if (confirmingDelete()) {
+                    <div data-testid="delete-confirmation" role="alertdialog" aria-label="Confirm delete">
+                        <p>Delete this project? Its links and the groups linked only to it are deleted too. This cannot be undone.</p>
+                        <button mat-flat-button color="warn" type="button" (click)="confirmDelete()" data-testid="confirm-delete">Yes, delete project</button>
+                        <button mat-button type="button" (click)="cancelDelete()">Cancel</button>
+                    </div>
+                } @else {
+                    <button mat-stroked-button color="warn" type="button" (click)="askToDelete()" data-testid="delete-project">Delete project</button>
+                }
+            </div>
+        }
+    }
+
+</section>

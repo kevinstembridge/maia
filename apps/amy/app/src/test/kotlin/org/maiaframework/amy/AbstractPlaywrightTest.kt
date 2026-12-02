@@ -15,6 +15,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.maiaframework.amy.testing.pages.LoginPage
 import org.maiaframework.amy.testing.pages.ProjectCreatePage
 import org.maiaframework.amy.testing.pages.ProjectDashboardPage
+import org.maiaframework.amy.testing.pages.ProjectSettingsPage
 import org.maiaframework.amy.testing.pages.ProjectsPage
 import org.maiaframework.webtesting.UrlHelper
 import org.springframework.beans.factory.annotation.Autowired
@@ -49,6 +50,9 @@ abstract class AbstractPlaywrightTest : AbstractBlackBoxTest() {
     protected lateinit var projectDashboardPage: ProjectDashboardPage
 
 
+    protected lateinit var projectSettingsPage: ProjectSettingsPage
+
+
     @Autowired
     private lateinit var jdbcTemplate: org.springframework.jdbc.core.JdbcTemplate
 
@@ -72,6 +76,7 @@ abstract class AbstractPlaywrightTest : AbstractBlackBoxTest() {
         projectsPage = ProjectsPage(page, urlHelper)
         projectCreatePage = ProjectCreatePage(page, urlHelper)
         projectDashboardPage = ProjectDashboardPage(page, urlHelper)
+        projectSettingsPage = ProjectSettingsPage(page, urlHelper)
 
     }
 

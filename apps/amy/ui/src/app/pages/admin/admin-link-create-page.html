@@ -1,0 +1,31 @@
+<section class="page-content" data-page-id="group_project_link_create">
+    <h1>Link a group to a project</h1>
+
+    @if (error()) {
+        <p class="alert" role="alert" data-testid="create-error">{{ error() }}</p>
+    }
+
+    <form class="form" (submit)="$event.preventDefault(); save()">
+
+        <label for="group">Group</label>
+        <select id="group" name="group" (change)="groupId.set($any($event.target).value)">
+            <option value="">Choose a group</option>
+            @for (group of groups(); track group.id) {
+                <option [value]="group.id">{{ group.name }}</option>
+            }
+        </select>
+
+        <label for="project">Amy project</label>
+        <select id="project" name="project" (change)="projectId.set($any($event.target).value)">
+            <option value="">Choose a project</option>
+            @for (project of projects(); track project.id) {
+                <option [value]="project.id">{{ project.name }}</option>
+            }
+        </select>
+
+        <div class="actions">
+            <button mat-flat-button color="primary" type="submit" [disabled]="!projectId() || !groupId()">Submit</button>
+            <button mat-flat-button type="button" (click)="cancel()">Cancel</button>
+        </div>
+    </form>
+</section>

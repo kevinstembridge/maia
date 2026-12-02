@@ -1,0 +1,303 @@
+package org.maiaframework.amy
+
+import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.BeforeAll
+import org.junit.jupiter.api.Test
+import org.maiaframework.amy.jira.JiraProjectAllowlistEntryEntity
+import org.maiaframework.amy.jira.JiraProjectAllowlistEntryRepo
+import org.maiaframework.amy.project.GroupProjectLinkEntity
+import org.maiaframework.amy.project.GroupProjectLinkRepo
+import org.maiaframework.amy.user.UserEntity
+import org.maiaframework.amy.user.UserGroupEntity
+import org.maiaframework.amy.user.UserGroupMembershipEntity
+import org.maiaframework.amy.user.UserGroupMembershipRepo
+import org.maiaframework.amy.user.UserGroupRepo
+import org.maiaframework.amy.user.UserRepo
+import org.maiaframework.amy.user.UserState
+import org.maiaframework.domain.auth.Authority
+import org.maiaframework.domain.contact.EmailAddress
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.mock.web.MockHttpSession
+import org.springframework.security.crypto.password.PasswordEncoder
+import tools.jackson.databind.json.JsonMapper
+import java.util.UUID
+
+
+/** Reading, changing and deleting a project's details through the HTTP API, as different kinds of user. */
+class ProjectSettingsBlackBoxTest : AbstractBlackBoxTest() {
+
+
+    @Autowired
+    private lateinit var allowlistRepo: JiraProjectAllowlistEntryRepo
+
+    @Autowired
+    private lateinit var userRepo: UserRepo
+
+    @Autowired
+    private lateinit var userGroupRepo: UserGroupRepo
+
+    @Autowired
+    private lateinit var membershipRepo: UserGroupMembershipRepo
+
+    @Autowired
+    private lateinit var linkRepo: GroupProjectLinkRepo
+
+    @Autowired
+    private lateinit var passwordEncoder: PasswordEncoder
+
+    @Autowired
+    private lateinit var jdbcTemplate: JdbcTemplate
+
+    private val mapper = JsonMapper.builder().build()
+
+    private val suffix = UUID.randomUUID().toString().take(8)
+
+
+    @BeforeAll
+    fun allowlistLa() {
+
+        if (this.allowlistRepo.findAllAsSequence().none { it.jiraProjectKey == "LA" }) {
+            this.allowlistRepo.insert(JiraProjectAllowlistEntryEntity.newInstance(jiraProjectKey = "LA"))
+        }
+
+    }
+
+
+    @Test
+    fun `a project admin reads the stored details`() {
+
+        val (admin, project) = newProjectWithAdmin("read")
+
+        val details = send("GET", "/api/amy/projects/$project", admin)
+
+        assertThat(details).hasStatusOk()
+        val tree = mapper.readTree(details.response.contentAsString)
+        assertThat(tree.path("name").asString()).isEqualTo("Settings read $suffix")
+        assertThat(strings(tree.path("jiraProjectKeys"))).containsExactly("LA")
+        assertThat(tree.path("disallowedJiraProjectKeys")).isEmpty()
+        assertThat(tree.path("jql").asString()).isEqualTo("issuetype = Bug")
+        assertThat(tree.path("boardId").asLong()).isEqualTo(1L)
+        assertThat(tree.path("startColumn").asString()).isEqualTo("In Progress")
+        assertThat(tree.path("doneColumn").asString()).isEqualTo("Done")
+
+    }
+
+
+    @Test
+    fun `keys that have left the allowlist are listed as not allowed`() {
+
+        val (admin, project) = newProjectWithAdmin("gone-key")
+        this.jdbcTemplate.update("update amy.amy_project set jira_project_keys = array['LA','OLD'] where id = ?::uuid", project)
+
+        val tree = mapper.readTree(send("GET", "/api/amy/projects/$project", admin).response.contentAsString)
+
+        assertThat(strings(tree.path("jiraProjectKeys"))).containsExactly("LA")
+        assertThat(strings(tree.path("disallowedJiraProjectKeys"))).containsExactly("OLD")
+
+    }
+
+
+    @Test
+    fun `saving changes the project and the dashboard reflects it`() {
+
+        val (admin, project) = newProjectWithAdmin("edit")
+
+        val saved = send("PUT", "/api/amy/projects/$project", admin, projectJson("Renamed $suffix", jql = "issuetype = Story", start = "Triage"))
+        assertThat(saved).hasStatusOk()
+
+        val tree = mapper.readTree(send("GET", "/api/amy/projects/$project/chart-data", admin).response.contentAsString)
+        assertThat(tree.path("projectName").asString()).isEqualTo("Renamed $suffix")
+        assertThat(tree.path("startColumn").asString()).isEqualTo("Triage")
+
+        val details = mapper.readTree(send("GET", "/api/amy/projects/$project", admin).response.contentAsString)
+        assertThat(details.path("jql").asString()).isEqualTo("issuetype = Story")
+
+    }
+
+
+    @Test
+    fun `invalid changes are refused with a message and change nothing`() {
+
+        val (admin, project) = newProjectWithAdmin("invalid")
+
+        val refusals = mapOf(
+            projectJson("Settings invalid $suffix", keys = """["NOPE"]""") to "allowlist",
+            projectJson("Settings invalid $suffix", board = 999) to "board",
+            projectJson("Settings invalid $suffix", start = "Nowhere") to "Start column",
+            projectJson("Settings invalid $suffix", done = "Nowhere") to "Done column",
+            projectJson("Settings invalid $suffix", start = "Done", done = "In Progress") to "before the Done",
+        )
+
+        refusals.forEach { (body, message) ->
+            val result = send("PUT", "/api/amy/projects/$project", admin, body)
+            assertThat(result.response.status).describedAs(body).isEqualTo(400)
+            assertThat(result.response.contentAsString).describedAs(body).contains(message)
+        }
+
+        val details = mapper.readTree(send("GET", "/api/amy/projects/$project", admin).response.contentAsString)
+        assertThat(details.path("name").asString()).isEqualTo("Settings invalid $suffix")
+
+    }
+
+
+    @Test
+    fun `a duplicate project name is refused as it is on creation`() {
+
+        val (admin, project) = newProjectWithAdmin("dupe")
+        newProjectWithAdmin("dupe-other")
+
+        val result = send("PUT", "/api/amy/projects/$project", admin, projectJson("Settings dupe-other $suffix"))
+
+        assertThat(result.response.status).isEqualTo(409)
+        // Saving under its own name is not a duplicate
+        assertThat(send("PUT", "/api/amy/projects/$project", admin, projectJson("Settings dupe $suffix"))).hasStatusOk()
+
+    }
+
+
+    @Test
+    fun `a viewer, a user with no group and an unknown id are refused`() {
+
+        val (_, project) = newProjectWithAdmin("refuse")
+        val viewer = signedIn(user("viewer-refuse", "AMY_PROJECT_VIEW", project))
+        val outsider = signedIn(user("outsider-refuse", null, null))
+
+        for (verb in listOf("GET" to null, "PUT" to projectJson("Hijack $suffix"), "DELETE" to null)) {
+            assertThat(send(verb.first, "/api/amy/projects/$project", viewer, verb.second).response.status).describedAs("viewer ${verb.first}").isEqualTo(403)
+            assertThat(send(verb.first, "/api/amy/projects/$project", outsider, verb.second).response.status).describedAs("outsider ${verb.first}").isEqualTo(404)
+            assertThat(send(verb.first, "/api/amy/projects/${UUID.randomUUID()}", outsider, verb.second).response.status).isEqualTo(404)
+        }
+
+        assertThat(count("select count(*) from amy.amy_project where id = ?::uuid", project)).isEqualTo(1)
+
+    }
+
+
+    @Test
+    fun `deleting a project removes it, its links, and the groups linked only to it, but keeps shared groups`() {
+
+        val (admin, project) = newProjectWithAdmin("delete")
+        val other = createProject(signedIn(ADMIN_EMAIL, ADMIN_PASSWORD), "Settings delete-other $suffix")
+
+        val exclusive = group("exclusive", "AMY_PROJECT_VIEW", project)
+        val shared = group("shared", "AMY_PROJECT_VIEW", project)
+        this.linkRepo.insert(GroupProjectLinkEntity.newInstance(amyProject = UUID.fromString(other), userGroup = shared))
+        val member = user("member-delete", null, null)
+        this.membershipRepo.insert(UserGroupMembershipEntity.newInstance(user = member.id, userGroup = exclusive))
+        this.membershipRepo.insert(UserGroupMembershipEntity.newInstance(user = member.id, userGroup = shared))
+
+        val deleted = send("DELETE", "/api/amy/projects/$project", admin)
+
+        assertThat(deleted.response.status).isEqualTo(204)
+        assertThat(count("select count(*) from amy.amy_project where id = ?::uuid", project)).isZero()
+        assertThat(count("select count(*) from amy.group_project_link where amy_project_id = ?::uuid", project)).isZero()
+        assertThat(count("select count(*) from amy.user_group where id = ?", exclusive)).isZero()
+        assertThat(count("select count(*) from amy.user_group_membership where user_group_id = ?", exclusive)).isZero()
+        // The creator's own admin group was linked only to this project too
+        assertThat(count("select count(*) from amy.user_group where name = ?", "Settings delete $suffix admins")).isZero()
+        // The shared group stays, linked to the other project only, with its membership
+        assertThat(count("select count(*) from amy.user_group where id = ?", shared)).isEqualTo(1)
+        assertThat(count("select count(*) from amy.group_project_link where user_group_id = ?", shared)).isEqualTo(1)
+        assertThat(count("select count(*) from amy.user_group_membership where user_group_id = ?", shared)).isEqualTo(1)
+        assertThat(count("select count(*) from amy.amy_project where id = ?::uuid", other)).isEqualTo(1)
+
+        // Other users' access is unaffected, and the project is gone for everyone
+        assertThat(send("GET", "/api/amy/projects/$project/chart-data", admin).response.status).isEqualTo(404)
+
+    }
+
+
+    private fun strings(node: tools.jackson.databind.JsonNode): List<String> = mutableListOf<String>().also { list -> node.forEach { list.add(it.asString()) } }
+
+
+    private fun count(sql: String, arg: Any): Int = this.jdbcTemplate.queryForObject(sql, Int::class.java, arg)!!
+
+
+    private fun newProjectWithAdmin(name: String): Pair<MockHttpSession, String> {
+
+        val admin = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
+        val project = createProject(admin, "Settings $name $suffix")
+        val projectAdmin = user("admin-$name", null, null)
+        val group = this.userGroupRepo.findOneByName("Settings $name $suffix admins")
+        this.membershipRepo.insert(UserGroupMembershipEntity.newInstance(user = projectAdmin.id, userGroup = group.id))
+
+        return signedIn(projectAdmin) to project
+
+    }
+
+
+    private fun createProject(session: MockHttpSession, name: String): String {
+
+        val result = send("POST", "/api/amy/projects", session, projectJson(name))
+        assertThat(result).hasStatus(201)
+        return mapper.readTree(result.response.contentAsString).path("id").asString()
+
+    }
+
+
+    private fun projectJson(
+        name: String,
+        keys: String = """["LA"]""",
+        jql: String? = "issuetype = Bug",
+        board: Long = 1,
+        start: String = "In Progress",
+        done: String = "Done"
+    ): String {
+
+        val jqlJson = jql?.let { "\"$it\"" } ?: "null"
+        return """{"name":"$name","jiraProjectKeys":$keys,"jql":$jqlJson,"boardId":$board,"startColumn":"$start","doneColumn":"$done"}"""
+
+    }
+
+
+    private class Login(val email: String, val id: UUID)
+
+
+    private fun signedIn(login: Login): MockHttpSession = signedIn(login.email, PASSWORD)
+
+
+    private fun user(name: String, authority: String?, projectId: String?): Login {
+
+        val email = "$name-$suffix@amy.test"
+        val entity = UserEntity.newInstance(
+            authorities = listOf(),
+            emailAddress = EmailAddress(email),
+            encryptedPassword = this.passwordEncoder.encode(PASSWORD),
+            name = name,
+            state = UserState.ACTIVE
+        )
+        this.userRepo.insert(entity)
+
+        if (authority != null && projectId != null) {
+            val group = group("$name-group", authority, projectId)
+            this.membershipRepo.insert(UserGroupMembershipEntity.newInstance(user = entity.id, userGroup = group))
+        }
+
+        return Login(email, entity.id)
+
+    }
+
+
+    private fun group(name: String, authority: String, projectId: String): UUID {
+
+        val group = UserGroupEntity.newInstance(
+            authorities = listOf(Authority(authority)),
+            description = name,
+            name = "$name $suffix ${UUID.randomUUID().toString().take(4)}"
+        )
+        this.userGroupRepo.insert(group)
+        this.linkRepo.insert(GroupProjectLinkEntity.newInstance(amyProject = UUID.fromString(projectId), userGroup = group.id))
+        return group.id
+
+    }
+
+
+    companion object {
+
+        const val PASSWORD = "a-settings-password-123"
+
+    }
+
+
+}

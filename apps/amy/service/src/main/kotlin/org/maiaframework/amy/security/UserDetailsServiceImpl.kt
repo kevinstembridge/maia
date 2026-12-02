@@ -1,5 +1,6 @@
 package org.maiaframework.amy.security
 
+import org.maiaframework.amy.project.AmyAuthorities
 import org.maiaframework.amy.user.UserEntity
 import org.maiaframework.amy.user.UserGroupEntityFilters
 import org.maiaframework.amy.user.UserGroupMembershipRepo
@@ -19,7 +20,8 @@ import java.util.SortedSet
 
 /**
  * Loads an amy [UserEntity] for Spring Security. The granted authorities are the user's own authorities unioned with
- * those of every user group the user belongs to. Only ACTIVE users can sign in: invited and deactivated users load as
+ * those of every user group the user belongs to, less AMY_PROJECT_VIEW and AMY_PROJECT_ADMIN, which the project access
+ * service applies per project (ADR-0011). Only ACTIVE users can sign in: invited and deactivated users load as
  * locked, so the login endpoint answers 423 without ever checking a password.
  */
 @Service
@@ -38,6 +40,7 @@ class UserDetailsServiceImpl(
 
         val allGrantedAuthorities: SortedSet<GrantedAuthority> =
             (userAuthorities(userEntity) + userGroupAuthorities(userEntity))
+                .filter { it.authority !in PROJECT_AUTHORITIES }
                 .toSortedSet(Comparator.comparing { it.authority ?: "" })
 
         return MaiaUserDetails(
@@ -54,6 +57,10 @@ class UserDetailsServiceImpl(
         )
 
     }
+
+
+    // Project authorities apply only to the projects a group is linked to, so the session never carries them
+    private val PROJECT_AUTHORITIES = AmyAuthorities.PROJECT_AUTHORITIES
 
 
     private fun userAuthorities(userEntity: UserEntity): Set<GrantedAuthority> {

@@ -4,15 +4,15 @@
 
 **Blocked by:** 01: Project access service and project-scoped access.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The "Project settings" menu item shows only while a project is open and the user may administer it; viewers never see it
-- [ ] The settings page and its endpoints require admin or system admin; a viewer, a user with no group and an unknown id are refused through the access service
-- [ ] The Details form is pre-filled with the stored name, Jira projects, JQL, board, Start and Done columns, and shows the live issue-count summary
-- [ ] Changing the name, Jira projects, JQL, board or columns and saving updates the project, and the dashboard reflects it
-- [ ] A stored column that is gone from the board shows the banner and highlighted dropdown; keys removed from the allowlist are listed as no longer allowed
-- [ ] Invalid changes (a key off the allowlist, a missing board or column, Done not after Start) are refused with a clear message
-- [ ] A duplicate project name is refused as it is on creation
-- [ ] Delete project asks for confirmation, then removes the project, its links, the groups linked only to it and their memberships; groups shared with other projects remain
-- [ ] Black-box tests cover who may read, update and delete; Playwright tests cover editing details and deleting a project as a project admin who is not a system admin
-- [ ] `./gradlew clean build -Dplaywright.headless=true` passes
+- [x] The "Project settings" menu item shows only while a project is open and the user may administer it; viewers never see it
+- [x] The settings page and its endpoints require admin or system admin; a viewer, a user with no group and an unknown id are refused through the access service
+- [x] The Details form is pre-filled with the stored name, Jira projects, JQL, board, Start and Done columns, and shows the live issue-count summary
+- [x] Changing the name, Jira projects, JQL, board or columns and saving updates the project, and the dashboard reflects it
+- [x] A stored column that is gone from the board shows the banner and highlighted dropdown; keys removed from the allowlist are listed as no longer allowed
+- [x] Invalid changes (a key off the allowlist, a missing board or column, Done not after Start) are refused with a clear message
+- [x] A duplicate project name is refused as it is on creation
+- [x] Delete project asks for confirmation, then removes the project, its links, the groups linked only to it and their memberships; groups shared with other projects remain
+- [x] Black-box tests cover who may read, update and delete; Playwright tests cover editing details and deleting a project as a project admin who is not a system admin
+- [x] `./gradlew clean build -Dplaywright.headless=true` passes

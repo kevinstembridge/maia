@@ -25,13 +25,21 @@
         }
 
         @if (projects().length === 0) {
-            <p>There are no projects yet.</p>
+            <div class="explanation" data-testid="no-projects">
+                @if (isSystemAdmin()) {
+                    <p>There are no projects yet.</p>
+                } @else {
+                    <p>You are not part of any project yet.</p>
+                    <p>Create a new project, or ask a system admin to add you to a group.</p>
+                }
+            </div>
         } @else {
             <ul class="project-list">
                 @for (project of projects(); track project.id) {
-                    <li>
+                    <li data-testid="project-row" [attr.data-can-admin]="project.canAdmin">
                         <a [routerLink]="['/projects', project.id]">{{ project.name }}</a>
                         <span class="keys">{{ project.jiraProjectKeys.join(', ') }}</span>
+                        <span class="access">{{ project.canAdmin ? 'Admin' : 'View' }}</span>
                     </li>
                 }
             </ul>

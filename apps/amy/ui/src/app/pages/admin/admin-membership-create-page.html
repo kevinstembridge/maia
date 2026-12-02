@@ -1,0 +1,36 @@
+<section class="page-content" data-page-id="user_group_membership_create">
+    <h1>Add a user to a group</h1>
+
+    @if (error()) {
+        <p class="alert" role="alert" data-testid="create-error">{{ error() }}</p>
+    }
+
+    <form class="form" (submit)="$event.preventDefault(); save()">
+
+        <label for="group">Group</label>
+        <select id="group" name="group" (change)="groupId.set($any($event.target).value)">
+            <option value="">Choose a group</option>
+            @for (group of groups(); track group.id) {
+                <option [value]="group.id">{{ group.name }}</option>
+            }
+        </select>
+
+        <label for="user-search">User</label>
+        <input id="user-search" type="search" placeholder="Search by name or email" (input)="onSearch($any($event.target).value)"/>
+        @if (user(); as chosen) {
+            <p data-testid="chosen-user">{{ chosen.name }} <span class="email">{{ chosen.email }}</span></p>
+        }
+        @if (matches().length > 0) {
+            <ul class="matches">
+                @for (match of matches(); track match.id) {
+                    <li><button mat-button type="button" (click)="choose(match)">Choose {{ match.name }}</button> <span class="email">{{ match.email }}</span></li>
+                }
+            </ul>
+        }
+
+        <div class="actions">
+            <button mat-flat-button color="primary" type="submit" [disabled]="!user() || !groupId()">Submit</button>
+            <button mat-flat-button type="button" (click)="cancel()">Cancel</button>
+        </div>
+    </form>
+</section>

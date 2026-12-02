@@ -1,18 +1,43 @@
 import {Routes} from '@angular/router';
 import {AuthGuard} from '@app/gen-components/org/maiaframework/amy/auth-guard';
-import {Authority} from '@app/gen-components/org/maiaframework/amy/Authority';
+import {signedInGuard} from '@app/guards/signed-in.guard';
 import {jiraProjectAllowlistEntryRoutes} from '@app/gen-components/org/maiaframework/amy/jira/jira-project-allowlist-entry-routes';
 import {amyProjectRoutes} from '@app/gen-components/org/maiaframework/amy/project/amy-project-routes';
 import {groupProjectLinkRoutes} from '@app/gen-components/org/maiaframework/amy/project/group-project-link-routes';
 import {userGroupMembershipRoutes} from '@app/gen-components/org/maiaframework/amy/user/user-group-membership-routes';
 import {userGroupRoutes} from '@app/gen-components/org/maiaframework/amy/user/user-group-routes';
+import {Authority} from '@app/gen-components/org/maiaframework/amy/Authority';
 import {userRoutes} from '@app/gen-components/org/maiaframework/amy/user/user-routes';
 
 
-// The guard lets a user through when they hold any one of the route's authorities.
-export const ANY_AMY_AUTHORITY = [Authority.AMY_SYSADMIN, Authority.AMY_PROJECT_VIEW, Authority.AMY_PROJECT_ADMIN];
+const sysadminOnly = {authorities: [Authority.AMY_SYSADMIN]};
 
 
+const adminRoutes: Routes = [
+    {
+        path: 'user-group-membership-blotter',
+        data: sysadminOnly,
+        loadComponent: () => import('./pages/admin/admin-blotter-pages').then(m => m.AdminMembershipBlotterPage),
+    },
+    {
+        path: 'user-group-membership/create',
+        data: sysadminOnly,
+        loadComponent: () => import('./pages/admin/admin-membership-create-page').then(m => m.AdminMembershipCreatePage),
+    },
+    {
+        path: 'group-project-link-blotter',
+        data: sysadminOnly,
+        loadComponent: () => import('./pages/admin/admin-blotter-pages').then(m => m.AdminLinkBlotterPage),
+    },
+    {
+        path: 'group-project-link/create',
+        data: sysadminOnly,
+        loadComponent: () => import('./pages/admin/admin-link-create-page').then(m => m.AdminLinkCreatePage),
+    },
+];
+
+
+// The project pages need only a signed-in user: the server decides which projects each user may reach.
 export const routes: Routes = [
     {
         path: '',
@@ -28,8 +53,7 @@ export const routes: Routes = [
     },
     {
         path: 'projects',
-        canActivate: [AuthGuard],
-        data: {authorities: ANY_AMY_AUTHORITY},
+        canActivate: [signedInGuard],
         loadComponent: () =>
             import('./pages/projects/projects-page').then(
                 (m) => m.ProjectsPage,
@@ -37,17 +61,23 @@ export const routes: Routes = [
     },
     {
         path: 'projects/new',
-        canActivate: [AuthGuard],
-        data: {authorities: ANY_AMY_AUTHORITY},
+        canActivate: [signedInGuard],
         loadComponent: () =>
             import('./pages/project-create/project-create-page').then(
                 (m) => m.ProjectCreatePage,
             ),
     },
     {
+        path: 'projects/:id/settings',
+        canActivate: [signedInGuard],
+        loadComponent: () =>
+            import('./pages/project-settings/project-settings-page').then(
+                (m) => m.ProjectSettingsPage,
+            ),
+    },
+    {
         path: 'projects/:id',
-        canActivate: [AuthGuard],
-        data: {authorities: ANY_AMY_AUTHORITY},
+        canActivate: [signedInGuard],
         loadComponent: () =>
             import('./pages/project-dashboard/project-dashboard-page').then(
                 (m) => m.ProjectDashboardPage,
@@ -59,6 +89,9 @@ export const routes: Routes = [
         path: '',
         canActivateChild: [AuthGuard],
         children: [
+            // Hand-written: the generated blotters with an Add button, and the create pages the generator cannot make.
+            // Listed first so they win over the generated route of the same path.
+            ...adminRoutes,
             ...jiraProjectAllowlistEntryRoutes,
             ...amyProjectRoutes,
             ...groupProjectLinkRoutes,
