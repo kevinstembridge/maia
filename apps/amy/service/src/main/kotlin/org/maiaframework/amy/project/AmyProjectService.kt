@@ -317,7 +317,7 @@ class AmyProjectWriter(
         this.amyProjectRepo.insert(project)
 
         val group = UserGroupEntity.newInstance(
-            authorities = listOf(Authority("AMY_PROJECT_ADMIN")),
+            authorities = listOf(Authority(AmyAuthorities.PROJECT_ADMIN)),
             description = "Administrators of the project '${project.name}'",
             name = adminGroupName
         )

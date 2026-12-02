@@ -158,6 +158,82 @@ class ProjectAccessBlackBoxTest : AbstractBlackBoxTest() {
     }
 
 
+    private class Throwaway(val project: String, val group: UUID, val membership: UUID)
+
+
+    /** A project of its own, with a group (holding one member) on it, so each mutating call has something real to act on. */
+    private fun throwaway(who: String, persona: Persona?, spareMember: Persona): Throwaway {
+
+        val project = createProject(this.sysadmin, "Throwaway ${UUID.randomUUID().toString().take(8)} $suffix")
+        val target = group("target", "AMY_PROJECT_VIEW", project)
+        val membership = join(spareMember, target)
+        val authority = when (who) {
+            "project admin" -> "AMY_PROJECT_ADMIN"
+            "viewer" -> "AMY_PROJECT_VIEW"
+            else -> null
+        }
+        if (persona != null && authority != null) join(persona, group("role", authority, project))
+        return Throwaway(project, target, membership)
+
+    }
+
+
+    @Test
+    fun `the project settings and access changes are refused to anyone who may not administer the project, and applied for those who may`() {
+
+        val spare = persona("spare-member", null, null)
+        val newcomer = persona("extra-person", null, null)
+        val people = linkedMapOf<String, Pair<MockHttpSession, Persona?>>(
+            "system admin" to (this.sysadmin to null),
+            "project admin" to (signedIn(this.projectAdmin) to this.projectAdmin),
+            "viewer" to (signedIn(this.viewer) to this.viewer),
+            "admin of another project" to (signedIn(this.otherAdmin) to null),
+            "user with no group" to (signedIn(this.noGroup) to null),
+        )
+
+        class Case(val name: String, val method: String, val body: () -> String?, val ok: Int, val uri: (Throwaway) -> String)
+
+        val cases = listOf(
+            Case("set group authority", "PUT", { """{"authority":"ADMIN"}""" }, 200) { "/api/amy/projects/${it.project}/groups/${it.group}/authority" },
+            Case("remove member", "DELETE", { null }, 204) { "/api/amy/projects/${it.project}/groups/${it.group}/members/${it.membership}" },
+            Case("create group", "POST", { """{"name":"New group ${UUID.randomUUID()}","authority":"VIEW"}""" }, 201) { "/api/amy/projects/${it.project}/groups" },
+            Case("add member", "POST", { """{"userId":"${newcomer.id}"}""" }, 201) { "/api/amy/projects/${it.project}/groups/${it.group}/members" },
+            Case("remove group", "DELETE", { null }, 204) { "/api/amy/projects/${it.project}/groups/${it.group}" },
+            Case("delete project", "DELETE", { null }, 204) { "/api/amy/projects/${it.project}" },
+            Case("read settings", "GET", { null }, 200) { "/api/amy/projects/${it.project}" },
+            Case("save settings", "PUT", { projectJson("Renamed $suffix ${UUID.randomUUID().toString().take(6)}") }, 200) { "/api/amy/projects/${it.project}" },
+        )
+
+        for (case in cases) {
+            for ((who, entry) in people) {
+                val (session, persona) = entry
+                val t = throwaway(who, persona, spare)
+                val expected = when (who) {
+                    "system admin", "project admin" -> case.ok
+                    "viewer" -> 403
+                    else -> 404
+                }
+                val result = send(case.method, case.uri(t), session, case.body())
+                assertThat(result.response.status).describedAs("$who: ${case.name}").isEqualTo(expected)
+                if (expected != case.ok) {
+                    // A refused call changed nothing: the project, its group and its member are all still there
+                    val access = mapper.readTree(send("GET", "/api/amy/projects/${t.project}/access", this.sysadmin).response.contentAsString)
+                    val target = access.firstOrNull { it.path("id").asString() == t.group.toString() }
+                    assertThat(target).describedAs("$who: ${case.name} left the group alone").isNotNull
+                    assertThat(target!!.path("members")).hasSize(1)
+                    assertThat(target.path("authority").asString()).isEqualTo("VIEW")
+                }
+            }
+
+            val t = throwaway("anonymous", null, spare)
+            val anonymous = send(case.method, case.uri(t), MockHttpSession(), case.body())
+            assertThat(anonymous.response.status).describedAs("anonymous: ${case.name}").isIn(401, 403)
+            assertThat(send("GET", "/api/amy/projects/${t.project}", this.sysadmin)).hasStatusOk()
+        }
+
+    }
+
+
     @Test
     fun `a project the user has no group for looks exactly like one that does not exist`() {
 

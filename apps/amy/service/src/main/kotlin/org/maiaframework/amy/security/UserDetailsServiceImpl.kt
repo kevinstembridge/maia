@@ -1,5 +1,6 @@
 package org.maiaframework.amy.security
 
+import org.maiaframework.amy.project.AmyAuthorities
 import org.maiaframework.amy.user.UserEntity
 import org.maiaframework.amy.user.UserGroupEntityFilters
 import org.maiaframework.amy.user.UserGroupMembershipRepo
@@ -59,7 +60,7 @@ class UserDetailsServiceImpl(
 
 
     // Project authorities apply only to the projects a group is linked to, so the session never carries them
-    private val PROJECT_AUTHORITIES = setOf("AMY_PROJECT_VIEW", "AMY_PROJECT_ADMIN")
+    private val PROJECT_AUTHORITIES = AmyAuthorities.PROJECT_AUTHORITIES
 
 
     private fun userAuthorities(userEntity: UserEntity): Set<GrantedAuthority> {

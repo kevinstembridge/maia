@@ -40,8 +40,8 @@ class ProjectAccessEndpoint(
     @GetMapping("/projects/{projectId}/access")
     fun access(@PathVariable projectId: UUID, @AuthenticationPrincipal user: MaiaUserDetails): List<AccessGroup> {
 
-        this.projectAccessService.requireAdmin(user.userId, isSystemAdmin(user), projectId)
-        return this.service.access(projectId, isSystemAdmin(user))
+        this.projectAccessService.requireAdmin(user.userId, user.isSystemAdmin(), projectId)
+        return this.service.access(projectId, user.isSystemAdmin())
 
     }
 
@@ -50,7 +50,7 @@ class ProjectAccessEndpoint(
     @ResponseStatus(HttpStatus.CREATED)
     fun createGroup(@PathVariable projectId: UUID, @RequestBody request: CreateGroupRequest, @AuthenticationPrincipal user: MaiaUserDetails): AccessGroup {
 
-        this.projectAccessService.requireAdmin(user.userId, isSystemAdmin(user), projectId)
+        this.projectAccessService.requireAdmin(user.userId, user.isSystemAdmin(), projectId)
         return this.service.createGroup(projectId, request.name, authorityOf(request.authority))
 
     }
@@ -64,8 +64,8 @@ class ProjectAccessEndpoint(
         @AuthenticationPrincipal user: MaiaUserDetails
     ) {
 
-        this.projectAccessService.requireAdmin(user.userId, isSystemAdmin(user), projectId)
-        this.service.setAuthority(projectId, groupId, authorityOf(request.authority), isSystemAdmin(user))
+        this.projectAccessService.requireAdmin(user.userId, user.isSystemAdmin(), projectId)
+        this.service.setAuthority(projectId, groupId, authorityOf(request.authority), user.isSystemAdmin())
 
     }
 
@@ -74,8 +74,8 @@ class ProjectAccessEndpoint(
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun removeGroup(@PathVariable projectId: UUID, @PathVariable groupId: UUID, @AuthenticationPrincipal user: MaiaUserDetails) {
 
-        this.projectAccessService.requireAdmin(user.userId, isSystemAdmin(user), projectId)
-        this.service.removeGroup(projectId, groupId, isSystemAdmin(user))
+        this.projectAccessService.requireAdmin(user.userId, user.isSystemAdmin(), projectId)
+        this.service.removeGroup(projectId, groupId, user.isSystemAdmin())
 
     }
 
@@ -89,9 +89,9 @@ class ProjectAccessEndpoint(
         @AuthenticationPrincipal user: MaiaUserDetails
     ) {
 
-        this.projectAccessService.requireAdmin(user.userId, isSystemAdmin(user), projectId)
+        this.projectAccessService.requireAdmin(user.userId, user.isSystemAdmin(), projectId)
         val userId = request.userId ?: throw AmyProjectRequestException("Choose a user to add.")
-        this.service.addMember(projectId, groupId, userId, isSystemAdmin(user))
+        this.service.addMember(projectId, groupId, userId, user.isSystemAdmin())
 
     }
 
@@ -105,8 +105,8 @@ class ProjectAccessEndpoint(
         @AuthenticationPrincipal user: MaiaUserDetails
     ) {
 
-        this.projectAccessService.requireAdmin(user.userId, isSystemAdmin(user), projectId)
-        this.service.removeMember(projectId, groupId, membershipId, isSystemAdmin(user))
+        this.projectAccessService.requireAdmin(user.userId, user.isSystemAdmin(), projectId)
+        this.service.removeMember(projectId, groupId, membershipId, user.isSystemAdmin())
 
     }
 
@@ -115,7 +115,7 @@ class ProjectAccessEndpoint(
     @GetMapping("/users/search")
     fun searchUsers(@RequestParam q: String, @AuthenticationPrincipal user: MaiaUserDetails): List<UserMatch> {
 
-        return this.service.searchUsers(user.userId, isSystemAdmin(user), q)
+        return this.service.searchUsers(user.userId, user.isSystemAdmin(), q)
 
     }
 
@@ -127,9 +127,6 @@ class ProjectAccessEndpoint(
             ?: throw AmyProjectRequestException("A group can only be given view or administer access to a project.")
 
     }
-
-
-    private fun isSystemAdmin(user: MaiaUserDetails) = user.authorities.any { it.authority == "AMY_SYSADMIN" }
 
 
 }
