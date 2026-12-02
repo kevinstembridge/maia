@@ -95,6 +95,10 @@ class AmySecurityConfiguration {
         // anything else under the prefix needs at least one Maia authority.
         authorize(regexMatcher(HttpMethod.GET, "/api/ops/props(/.*)?"), hasAuthority("MAIA_PROPS_READ"))
         authorize(regexMatcher("/api/ops/props(/.*)?"), hasAuthority("MAIA_PROPS_WRITE"))
+        // The library leaves "fetch for edit" without an authority check of its own; it feeds the edit form, so it needs write.
+        authorize(regexMatcher(HttpMethod.GET, "/api/ops/toggles/feature-toggle/fetch-for-edit/.*"), hasAuthority("MAIA_TOGGLES_WRITE"))
+        // The history grid searches and counts by POST, but only reads
+        authorize(regexMatcher(HttpMethod.POST, "/api/ops/toggles/feature-toggle/[^/]+/history/(search|count)"), hasAuthority("MAIA_TOGGLES_READ"))
         authorize(regexMatcher(HttpMethod.GET, "/api/ops/toggles(/.*)?"), hasAuthority("MAIA_TOGGLES_READ"))
         authorize(regexMatcher("/api/ops/toggles(/.*)?"), hasAuthority("MAIA_TOGGLES_WRITE"))
         authorize(

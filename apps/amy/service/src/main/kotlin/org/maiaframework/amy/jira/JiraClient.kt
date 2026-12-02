@@ -5,6 +5,7 @@ import org.maiaframework.http.HttpClientFacade
 import org.maiaframework.http.HttpRetryPolicy
 import org.maiaframework.http.HttpTimeouts
 import org.maiaframework.json.JsonFacade
+import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Component
 import tools.jackson.databind.JsonNode
 import java.io.UncheckedIOException
@@ -23,7 +24,8 @@ import java.util.Base64
 @Component
 class JiraClient(
     private val http: HttpClientFacade,
-    private val json: JsonFacade,
+    // The toggles library registers a JsonFacade of its own, so name the application one
+    @Qualifier("jsonFacade") private val json: JsonFacade,
     private val properties: JiraProperties,
     retrySleeper: (Duration) -> Unit = { Thread.sleep(it.toMillis()) }
 ) {

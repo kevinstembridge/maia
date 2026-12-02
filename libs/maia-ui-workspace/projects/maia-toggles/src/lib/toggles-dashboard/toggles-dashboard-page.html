@@ -59,6 +59,12 @@
     <mat-progress-spinner mode="indeterminate" diameter="32" />
 } @else if (store.error()) {
     <p>{{store.error()}} <button mat-button (click)="store.retryFetch()">Retry</button></p>
+} @else if (store.toggles().length === 0) {
+    <div class="toggles-empty-state" data-testid="toggles-empty-state">
+        <mat-icon>toggle_off</mat-icon>
+        <p class="toggles-empty-title">No feature toggles yet</p>
+        <p>Toggles appear here once the application registers its first feature. Until then there is nothing to switch on or off.</p>
+    </div>
 } @else {
     <div class="toggles-card-list" data-testid="toggles-dashboard-card-list">
         @for (toggle of store.visibleToggles(); track toggle.id) {
