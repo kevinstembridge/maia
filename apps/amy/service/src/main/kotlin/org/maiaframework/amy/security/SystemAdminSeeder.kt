@@ -3,6 +3,7 @@ package org.maiaframework.amy.security
 import org.maiaframework.amy.account.EmailAddresses
 import org.maiaframework.amy.account.PasswordPolicy
 import org.maiaframework.amy.project.AmyAuthorities
+import org.maiaframework.amy.project.GroupProjectLinkRepo
 import org.maiaframework.amy.user.UserEntity
 import org.maiaframework.amy.user.UserGroupEntity
 import org.maiaframework.amy.user.UserGroupEntityUpdater
@@ -32,7 +33,8 @@ import org.springframework.stereotype.Component
  * AMY_SYSADMIN and the four Maia authorities (missing ones are added, nothing another admin added is ever removed),
  * and the admin, found by the configured address, is a member of it. So an amy deployed before the group existed is
  * brought up to date by its next start. The admin keeps their own AMY_SYSADMIN. The group is linked to no project, so
- * it never counts toward any project's last-admin rule.
+ * it never counts toward any project's last-admin rule. A pre-existing group of that name that is linked to a
+ * project is refused: an error is logged and it is left exactly as it is.
  */
 @Component
 class SystemAdminSeeder(
@@ -40,6 +42,7 @@ class SystemAdminSeeder(
     private val passwordEncoder: PasswordEncoder,
     private val userGroupRepo: UserGroupRepo,
     private val userGroupMembershipRepo: UserGroupMembershipRepo,
+    private val groupProjectLinkRepo: GroupProjectLinkRepo,
     @Value("\${amy.admin.email:}") private val email: String,
     @Value("\${amy.admin.password:}") private val password: String,
     @Value("\${amy.admin.name:System Administrator}") private val name: String
@@ -119,6 +122,15 @@ class SystemAdminSeeder(
                 logger.info("Created the '$GROUP_NAME' group")
             }
         } else {
+            // Group names are unique, so a group already holding this name is adopted, but only while no project uses
+            // it: a project admin can edit the members of a linked group, which would let them become system admin.
+            if (this.groupProjectLinkRepo.findByUserGroup(existing.id).isNotEmpty()) {
+                logger.error(
+                    "The '$GROUP_NAME' group is linked to a project, so it is not maintained: unlink it or rename it. " +
+                            "Nothing was added to it and the system admin was not made a member"
+                )
+                return
+            }
             val missing = required.filter { r -> existing.authorities.none { it.value == r } }
             if (missing.isNotEmpty()) {
                 this.userGroupRepo.setFields(UserGroupEntityUpdater.forPrimaryKey(existing.id, existing.version) {

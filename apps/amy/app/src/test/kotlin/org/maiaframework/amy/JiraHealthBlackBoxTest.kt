@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.mock.web.MockHttpSession
 
 
+@org.junit.jupiter.api.extension.ExtendWith(org.springframework.boot.test.system.OutputCaptureExtension::class)
 class JiraHealthBlackBoxTest : AbstractBlackBoxTest() {
 
 
@@ -109,6 +110,27 @@ class JiraHealthBlackBoxTest : AbstractBlackBoxTest() {
             assertNoSecrets(anonBody + adminBody)
 
         }
+
+    }
+
+
+    @Test
+    fun `a failed probe is logged at warn with the exception class and HTTP status and nothing Jira said`(output: org.springframework.boot.test.system.CapturedOutput) {
+
+        fakeJira.script(identity, ScriptedResponse(500, body = RESPONSE_BODY_MARKER))
+        probe()
+
+        val line = output.all.lines().single { it.contains("Jira health check failed") }
+        assertThat(line).contains("WARN").contains("JiraRequestException").contains("HTTP status 500")
+        assertThat(line).doesNotContain(RESPONSE_BODY_MARKER).doesNotContain(FakeJiraServer.DEFAULT_TOKEN)
+            .doesNotContain(FakeJiraServer.DEFAULT_EMAIL).doesNotContain(fakeJira.baseUrl)
+
+        jiraHealth.clearCache()
+        fakeJira.script(identity, ScriptedResponse(401, body = RESPONSE_BODY_MARKER))
+        probe()
+
+        assertThat(output.all.lines().filter { it.contains("Jira health check failed") }.last())
+            .contains("JiraCredentialException").contains("HTTP status 401").doesNotContain(FakeJiraServer.DEFAULT_EMAIL)
 
     }
 

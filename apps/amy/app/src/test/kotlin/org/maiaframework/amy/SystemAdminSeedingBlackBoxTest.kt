@@ -58,6 +58,10 @@ class SystemAdminSeedingBlackBoxTest : AbstractBlackBoxTest() {
 
 
     @Autowired
+    private lateinit var allowlistRepo: org.maiaframework.amy.jira.JiraProjectAllowlistEntryRepo
+
+
+    @Autowired
     private lateinit var membershipRepo: UserGroupMembershipRepo
 
 
@@ -75,7 +79,7 @@ class SystemAdminSeedingBlackBoxTest : AbstractBlackBoxTest() {
 
         emptyUserTables()
 
-        SystemAdminSeeder(userRepo, passwordEncoder, userGroupRepo, membershipRepo, email = "", password = "", name = "x").seed()
+        SystemAdminSeeder(userRepo, passwordEncoder, userGroupRepo, membershipRepo, linkRepo, email = "", password = "", name = "x").seed()
 
         assertThat(userCount()).isZero()
         assertThat(output.all).contains("amy.admin.password").contains("no default password")
@@ -88,7 +92,7 @@ class SystemAdminSeedingBlackBoxTest : AbstractBlackBoxTest() {
 
         emptyUserTables()
 
-        SystemAdminSeeder(userRepo, passwordEncoder, userGroupRepo, membershipRepo, email = "a@amy.test", password = "short", name = "x").seed()
+        SystemAdminSeeder(userRepo, passwordEncoder, userGroupRepo, membershipRepo, linkRepo, email = "a@amy.test", password = "short", name = "x").seed()
 
         assertThat(userCount()).isZero()
         assertThat(output.all).contains("12 to 128 characters")
@@ -102,7 +106,7 @@ class SystemAdminSeedingBlackBoxTest : AbstractBlackBoxTest() {
         val hashBefore = jdbcTemplate.queryForList("select encrypted_password from amy.user", String::class.java)
 
         seeder.seed()
-        SystemAdminSeeder(userRepo, passwordEncoder, userGroupRepo, membershipRepo, ADMIN_EMAIL, "a-completely-different-password", "x").seed()
+        SystemAdminSeeder(userRepo, passwordEncoder, userGroupRepo, membershipRepo, linkRepo, ADMIN_EMAIL, "a-completely-different-password", "x").seed()
 
         val hashAfter = jdbcTemplate.queryForList("select encrypted_password from amy.user", String::class.java)
 
@@ -118,7 +122,7 @@ class SystemAdminSeedingBlackBoxTest : AbstractBlackBoxTest() {
 
         emptyUserTables()
 
-        SystemAdminSeeder(userRepo, passwordEncoder, userGroupRepo, membershipRepo, "  Boss.Person@Amy.Test ", "a-long-enough-password", "Boss").seed()
+        SystemAdminSeeder(userRepo, passwordEncoder, userGroupRepo, membershipRepo, linkRepo, "  Boss.Person@Amy.Test ", "a-long-enough-password", "Boss").seed()
 
         assertThat(jdbcTemplate.queryForList("select email_address from amy.user", String::class.java))
             .containsExactly("boss.person@amy.test")
@@ -208,9 +212,41 @@ class SystemAdminSeedingBlackBoxTest : AbstractBlackBoxTest() {
 
         jdbcOps.update("truncate table amy.user_group_membership_history, amy.user_group_membership, amy.user_group_history, amy.user_group cascade")
 
-        SystemAdminSeeder(userRepo, passwordEncoder, userGroupRepo, membershipRepo, "  Admin@Amy.Test ", "x", "x").seed()
+        SystemAdminSeeder(userRepo, passwordEncoder, userGroupRepo, membershipRepo, linkRepo, "  Admin@Amy.Test ", "x", "x").seed()
 
         assertThat(memberEmails(systemAdministrators())).containsExactly(ADMIN_EMAIL)
+
+    }
+
+
+    @Test
+    fun `a system administrators group linked to a project is left alone and the log says why`(output: CapturedOutput) {
+
+        if (allowlistRepo.findAllAsSequence().none { it.jiraProjectKey == "LA" }) {
+            allowlistRepo.insert(org.maiaframework.amy.jira.JiraProjectAllowlistEntryEntity.newInstance(jiraProjectKey = "LA"))
+        }
+
+        // Linked to a project, the group would let that project's admins edit its members, so it must not be maintained
+        val created = send(
+            "POST", "/api/amy/projects", signedIn(ADMIN_EMAIL, ADMIN_PASSWORD),
+            """{"name":"Linked seed ${System.nanoTime()}","jiraProjectKeys":["LA"],"jql":"issuetype = Bug","boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
+        )
+        assertThat(created.response.status).describedAs(created.response.contentAsString).isEqualTo(201)
+        val project = tools.jackson.databind.json.JsonMapper.builder().build().readTree(created.response.contentAsString).path("id").asString()
+
+        jdbcOps.update("truncate table amy.user_group_membership_history, amy.user_group_membership, amy.user_group_history, amy.user_group cascade")
+        val preExisting = org.maiaframework.amy.user.UserGroupEntity.newInstance(
+            authorities = listOf(Authority("AMY_PROJECT_VIEW")), description = "pre-created", name = SystemAdminSeeder.GROUP_NAME
+        )
+        userGroupRepo.insert(preExisting)
+        linkRepo.insert(org.maiaframework.amy.project.GroupProjectLinkEntity.newInstance(amyProject = java.util.UUID.fromString(project), userGroup = preExisting.id))
+
+        seeder.seed()
+
+        val group = systemAdministrators()
+        assertThat(group.authorities.map { it.value }).containsExactly("AMY_PROJECT_VIEW")
+        assertThat(membershipRepo.findByUserGroup(group.id)).isEmpty()
+        assertThat(output.all).contains("is linked to a project").contains(SystemAdminSeeder.GROUP_NAME)
 
     }
 

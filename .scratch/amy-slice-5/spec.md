@@ -1,6 +1,6 @@
 # Slice 5: operations
 
-**Status:** ready-for-agent
+**Status:** done
 
 Source of truth: `.scratch/amy/spec.md` (sections 4, 9, 10, 11 and 12). This is slice 5 of section 11.1 of that spec. It builds on slices 1 to 4, which are merged.
 

@@ -62,7 +62,7 @@ class AccountDeactivationPlaywrightTest : AbstractPlaywrightTest() {
         page.navigate(urlHelper.url("/user-blotter"))
         assertThat(page.locator("[data-page-id='user_blotter']")).isVisible()
 
-        val row = page.locator(".ag-row:has(.ag-cell[col-id='emailAddress']:text-is('$leaver'))").first()
+        val row = userRow(leaver)
         assertThat(page.getByTestId("deactivate-user")).isHidden()
         row.locator(".ag-cell[col-id='name']").click()
 
@@ -104,7 +104,7 @@ class AccountDeactivationPlaywrightTest : AbstractPlaywrightTest() {
         projectsPage.assertOnPage()
         page.navigate(urlHelper.url("/user-blotter"))
 
-        page.locator(".ag-row:has(.ag-cell[col-id='emailAddress']:text-is('$admin'))").first().locator(".ag-cell[col-id='name']").click()
+        userRow(admin).locator(".ag-cell[col-id='name']").click()
         page.getByTestId("deactivate-user").click()
         page.getByTestId("confirm-deactivate").click()
 

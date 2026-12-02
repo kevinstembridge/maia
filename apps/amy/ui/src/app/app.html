@@ -14,7 +14,7 @@
                     <span>Project settings</span>
                 </button>
             }
-            @if (isSystemAdmin() || canViewProperties()) {
+            @if (isSystemAdmin() || canViewProperties() || canViewToggles()) {
                 <mat-divider />
                 <div class="menu-section-title" data-testid="admin-menu-section">Admin</div>
             }
@@ -44,6 +44,12 @@
                 <button mat-menu-item routerLink="/properties">
                     <mat-icon>tune</mat-icon>
                     <span>Properties</span>
+                </button>
+            }
+            @if (canViewToggles()) {
+                <button mat-menu-item routerLink="/toggles">
+                    <mat-icon>toggle_on</mat-icon>
+                    <span>Feature toggles</span>
                 </button>
             }
         </mat-menu>

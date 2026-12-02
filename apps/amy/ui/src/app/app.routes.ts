@@ -6,6 +6,7 @@ import {amyProjectRoutes} from '@app/gen-components/org/maiaframework/amy/projec
 import {groupProjectLinkRoutes} from '@app/gen-components/org/maiaframework/amy/project/group-project-link-routes';
 import {userGroupMembershipRoutes} from '@app/gen-components/org/maiaframework/amy/user/user-group-membership-routes';
 import {userGroupRoutes} from '@app/gen-components/org/maiaframework/amy/user/user-group-routes';
+import {featureToggleRoutes} from '@app/gen-components/org/maiaframework/toggles/feature-toggle-routes';
 import {Authority} from '@app/gen-components/org/maiaframework/amy/Authority';
 import {userRoutes} from '@app/gen-components/org/maiaframework/amy/user/user-routes';
 
@@ -120,6 +121,16 @@ export const routes: Routes = [
             ),
     },
     {
+        // Maia's feature toggles dashboard: guarded by the toggles read authority, and so are the endpoints behind it.
+        path: 'toggles',
+        canActivate: [AuthGuard],
+        data: {authorities: [Authority.MAIA_TOGGLES_READ]},
+        loadComponent: () =>
+            import('./pages/toggles/toggles-page').then(
+                (m) => m.TogglesPage,
+            ),
+    },
+    {
         // The generated system admin screens. Each generated route names the authority it needs; the guard turns away
         // anyone not signed in (to the login page) or without it (to the home page).
         path: '',
@@ -134,6 +145,8 @@ export const routes: Routes = [
             ...userGroupMembershipRoutes,
             ...userGroupRoutes,
             ...userRoutes,
+            // The toggle history page the dashboard links to; the route names MAIA_TOGGLES_READ and the guard enforces it.
+            ...featureToggleRoutes,
         ],
     },
     {
