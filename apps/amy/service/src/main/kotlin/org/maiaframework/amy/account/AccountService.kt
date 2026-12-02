@@ -31,10 +31,26 @@ class InvalidLinkException : RuntimeException(MESSAGE) {
 }
 
 
-/** The user was created but the invite email could not be sent. Maps to HTTP 502; the user stays invited. */
-class InviteEmailFailedException(val userId: UUID) : RuntimeException(
-    "The user was created, but the invite email could not be sent. The invite can be resent."
-)
+/** There is no such user. Maps to HTTP 404. */
+class AmyAccountNotFoundException(message: String) : RuntimeException(message)
+
+
+/** The invite email could not be sent. Maps to HTTP 502; the user stays invited. */
+class InviteEmailFailedException(val userId: UUID, message: String) : RuntimeException(message) {
+
+    companion object {
+
+        fun forNewUser(userId: UUID) = InviteEmailFailedException(
+            userId, "The user was created, but the invite email could not be sent. The invite can be resent."
+        )
+
+        fun forResend(userId: UUID) = InviteEmailFailedException(
+            userId, "The invite email could not be sent. The earlier links no longer work; try again."
+        )
+
+    }
+
+}
 
 
 /** What the set-password page may show about a valid link: the account it sets up. */
@@ -91,10 +107,52 @@ class AccountService(
         val (userId, issued) = created
 
         if (!this.mailer.sendInvite(cleanName, address, issued.token, issued.expiresTimestamp)) {
-            throw InviteEmailFailedException(userId)
+            throw InviteEmailFailedException.forNewUser(userId)
         }
 
         return userId
+
+    }
+
+
+    /** Sends an invited user a new invite; every earlier link stops working. A failed send can simply be retried. */
+    fun resendInvite(userId: UUID) {
+
+        val (user, issued) = this.transactionTemplate.execute {
+            val user = invitedUser(userId)
+            user to issueInvite(userId)
+        }!!
+
+        if (!this.mailer.sendInvite(user.name, user.emailAddress, issued.token, issued.expiresTimestamp)) {
+            throw InviteEmailFailedException.forResend(userId)
+        }
+
+    }
+
+
+    /** Kills every invite link of an invited user. The user stays invited, so a later resend works. */
+    fun revokeInvite(userId: UUID) {
+
+        this.transactionTemplate.executeWithoutResult {
+            val user = invitedUser(userId)
+            this.tokens.invalidate(userId)
+            this.userRepo.setFields(UserEntityUpdater.forPrimaryKey(user.id, user.version) {
+                inviteExpiresTimestamp(null)
+            })
+        }
+
+    }
+
+
+    private fun invitedUser(userId: UUID): UserEntity {
+
+        val user = this.userRepo.findByPrimaryKeyOrNull(userId) ?: throw AmyAccountNotFoundException("There is no such user.")
+
+        if (user.state != UserState.INVITED) {
+            throw AmyAccountRequestException("An invite can only be resent or revoked for a user who is still invited.")
+        }
+
+        return user
 
     }
 
