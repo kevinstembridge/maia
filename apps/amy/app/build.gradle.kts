@@ -7,6 +7,7 @@ dependencies {
 
     implementation(platform(project(":maia-platform")))
 
+    implementation(project(":libs:maia-http"))
     implementation(project(":libs:maia-jdbc"))
     implementation(project(":libs:maia-problem-parent:maia-problem-starter"))
     implementation(project(":libs:maia-props-parent:maia-props-starter"))

@@ -5,6 +5,14 @@ logging:
     org.springframework.boot.flyway: DEBUG
 
 
+amy:
+  jira:
+    # The Jira Cloud site amy reads, and the account whose API token it uses (read-only access is enough).
+    base-url: ""   # e.g. https://yourcompany.atlassian.net
+    email: ""
+    # The API token is a secret: set it only through the AMY_JIRA_TOKEN environment variable, never in a file.
+
+
 maia:
   problems:
     type_prefix: "amy_"

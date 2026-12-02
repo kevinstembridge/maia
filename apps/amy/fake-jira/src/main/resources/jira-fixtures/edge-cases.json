@@ -1,0 +1,267 @@
+{
+  "projects": [
+    "EDG"
+  ],
+  "statuses": [
+    {
+      "id": "20001",
+      "name": "To Do"
+    },
+    {
+      "id": "20002",
+      "name": "In Progress"
+    },
+    {
+      "id": "20003",
+      "name": "In Review"
+    },
+    {
+      "id": "20004",
+      "name": "QA"
+    },
+    {
+      "id": "20005",
+      "name": "Done"
+    },
+    {
+      "id": "20006",
+      "name": "Parked"
+    }
+  ],
+  "boards": [
+    {
+      "id": 2,
+      "name": "Edge board",
+      "type": "kanban",
+      "projectKeys": [
+        "EDG"
+      ],
+      "columns": [
+        {
+          "name": "To Do",
+          "statusIds": [
+            "20001"
+          ]
+        },
+        {
+          "name": "Doing",
+          "statusIds": [
+            "20002"
+          ]
+        },
+        {
+          "name": "Review",
+          "statusIds": [
+            "20003",
+            "20004"
+          ]
+        },
+        {
+          "name": "Done",
+          "statusIds": [
+            "20005"
+          ]
+        }
+      ],
+      "excludedIssueTypes": [
+        "Epic"
+      ]
+    }
+  ],
+  "issues": [
+    {
+      "id": "20001",
+      "key": "EDG-1",
+      "summary": "Reopened: In Progress, Done, then In Progress again",
+      "issueType": "Task",
+      "statusId": "20002",
+      "created": "2026-06-01T09:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-06-01T09:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "20001"
+        },
+        {
+          "at": "2026-06-02T09:00:00Z",
+          "fromStatusId": "20001",
+          "toStatusId": "20002"
+        },
+        {
+          "at": "2026-06-06T09:00:00Z",
+          "fromStatusId": "20002",
+          "toStatusId": "20005"
+        },
+        {
+          "at": "2026-06-10T09:00:00Z",
+          "fromStatusId": "20005",
+          "toStatusId": "20002"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "20002",
+      "key": "EDG-2",
+      "summary": "Skips in progress: To Do straight to Done",
+      "issueType": "Task",
+      "statusId": "20005",
+      "created": "2026-06-01T09:00:00Z",
+      "resolved": "2026-06-04T09:00:00Z",
+      "transitions": [
+        {
+          "at": "2026-06-01T09:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "20001"
+        },
+        {
+          "at": "2026-06-04T09:00:00Z",
+          "fromStatusId": "20001",
+          "toStatusId": "20005"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "20003",
+      "key": "EDG-3",
+      "summary": "Column with several statuses: In Review then QA",
+      "issueType": "Bug",
+      "statusId": "20004",
+      "created": "2026-06-01T09:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-06-01T09:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "20001"
+        },
+        {
+          "at": "2026-06-03T09:00:00Z",
+          "fromStatusId": "20001",
+          "toStatusId": "20002"
+        },
+        {
+          "at": "2026-06-05T09:00:00Z",
+          "fromStatusId": "20002",
+          "toStatusId": "20003"
+        },
+        {
+          "at": "2026-06-07T09:00:00Z",
+          "fromStatusId": "20003",
+          "toStatusId": "20004"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "20004",
+      "key": "EDG-4",
+      "summary": "Status mapped to no column: Parked",
+      "issueType": "Task",
+      "statusId": "20006",
+      "created": "2026-06-01T09:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-06-01T09:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "20001"
+        },
+        {
+          "at": "2026-06-03T09:00:00Z",
+          "fromStatusId": "20001",
+          "toStatusId": "20002"
+        },
+        {
+          "at": "2026-06-05T09:00:00Z",
+          "fromStatusId": "20002",
+          "toStatusId": "20006"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "20005",
+      "key": "EDG-5",
+      "summary": "Capped changelog: 60 later label edits push the early transitions out of expand=changelog",
+      "issueType": "Story",
+      "statusId": "20003",
+      "created": "2026-06-01T09:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-06-01T09:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "20001"
+        },
+        {
+          "at": "2026-06-02T09:00:00Z",
+          "fromStatusId": "20001",
+          "toStatusId": "20002"
+        },
+        {
+          "at": "2026-06-04T09:00:00Z",
+          "fromStatusId": "20002",
+          "toStatusId": "20003"
+        }
+      ],
+      "otherChangelogEntries": 60
+    },
+    {
+      "id": "20006",
+      "key": "EDG-6",
+      "summary": "Epic: dropped by the board filter",
+      "issueType": "Epic",
+      "statusId": "20002",
+      "created": "2026-06-01T09:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-06-01T09:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "20001"
+        },
+        {
+          "at": "2026-06-02T09:00:00Z",
+          "fromStatusId": "20001",
+          "toStatusId": "20002"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "20007",
+      "key": "EDG-7",
+      "summary": "Plain finished work",
+      "issueType": "Task",
+      "statusId": "20005",
+      "created": "2026-06-01T09:00:00Z",
+      "resolved": "2026-06-07T09:00:00Z",
+      "transitions": [
+        {
+          "at": "2026-06-01T09:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "20001"
+        },
+        {
+          "at": "2026-06-02T09:00:00Z",
+          "fromStatusId": "20001",
+          "toStatusId": "20002"
+        },
+        {
+          "at": "2026-06-05T09:00:00Z",
+          "fromStatusId": "20002",
+          "toStatusId": "20003"
+        },
+        {
+          "at": "2026-06-07T09:00:00Z",
+          "fromStatusId": "20003",
+          "toStatusId": "20005"
+        }
+      ],
+      "otherChangelogEntries": 0
+    }
+  ]
+}
