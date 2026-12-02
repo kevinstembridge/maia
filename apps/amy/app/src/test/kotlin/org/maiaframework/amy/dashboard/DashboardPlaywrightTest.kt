@@ -1,0 +1,269 @@
+package org.maiaframework.amy.dashboard
+
+import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.AfterAll
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeAll
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.maiaframework.amy.AbstractPlaywrightTest
+import org.maiaframework.amy.jira.fake.FakeJiraSites
+import org.maiaframework.amy.jira.fake.ScriptedResponse
+import org.maiaframework.amy.user.UserEntity
+import org.maiaframework.amy.user.UserRepo
+import org.maiaframework.amy.user.UserState
+import org.maiaframework.domain.auth.Authority
+import org.maiaframework.domain.contact.EmailAddress
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.security.crypto.password.PasswordEncoder
+import tools.jackson.databind.json.JsonMapper
+import java.time.Duration
+import java.time.Instant
+
+
+/** The project dashboard and its ageing chart, against the fake Jira's edge-case board. */
+class DashboardPlaywrightTest : AbstractPlaywrightTest() {
+
+
+    @Autowired
+    private lateinit var userRepo: UserRepo
+
+
+    @Autowired
+    private lateinit var passwordEncoder: PasswordEncoder
+
+
+    private val mapper = JsonMapper.builder().build()
+
+
+    private lateinit var projectId: String
+
+
+    private fun searches() = fakeJira.requestsTo("/rest/api/3/search/jql").size
+
+
+    @BeforeAll
+    fun useTheEdgeSite() {
+
+        fakeJira.site = FakeJiraSites.edgeCases()
+
+    }
+
+
+    @AfterAll
+    fun restoreTheLaSite() {
+
+        fakeJira.site = FakeJiraSites.la()
+
+    }
+
+
+    @BeforeEach
+    fun createAProject() {
+
+        `allowlist only`("EDG")
+        projectId = createProject("Edge one")
+
+    }
+
+
+    @AfterEach
+    fun signOutAndReset() {
+
+        fakeJira.clearScripts()
+        if (button("User menu").count() > 0) {
+            button("User menu").click()
+            menuItem("Sign out").click()
+            loginPage.assertOnPage()
+        }
+
+    }
+
+
+    @Test
+    fun `the dashboard plots the open issues by column with their days in it`() {
+
+        `sign in and open the dashboard`()
+
+        projectDashboardPage.apply {
+            assertShowsProject("Edge one")
+            assertChartIsShown()
+
+            // Open, on the board, before Done: Done issues, the unmapped one and the board-filtered epic are left out
+            assertPlottedKeys("EDG-1", "EDG-3", "EDG-5")
+            assertThat(columnOf("EDG-1")).isEqualTo("Doing")
+            assertThat(columnOf("EDG-3")).isEqualTo("Review")
+            assertThat(columnOf("EDG-5")).isEqualTo("Review")
+
+            // Days since the first entry into the current column (EDG-1 first entered Doing on 2 June, though reopened later)
+            assertThat(daysOf("EDG-1")).isCloseTo(daysSince("2026-06-02T09:00:00Z"), org.assertj.core.data.Offset.offset(1.0))
+            assertThat(daysOf("EDG-3")).isCloseTo(daysSince("2026-06-05T09:00:00Z"), org.assertj.core.data.Offset.offset(1.0))
+
+            assertNotOnBoardCount(1)
+        }
+
+    }
+
+
+    @Test
+    fun `hovering a point shows the issue, its summary and days, and clicking opens it in Jira`() {
+
+        `sign in and open the dashboard`()
+
+        projectDashboardPage.apply {
+            assertChartIsShown()
+
+            val tooltip = tooltipFor("EDG-1")
+            assertThat(tooltip).contains("EDG-1").contains("Reopened").contains("Days in column")
+
+            val tab = clickPointAndGetNewTab("EDG-1")
+            assertThat(tab.url()).endsWith("/browse/EDG-1")
+        }
+
+    }
+
+
+    @Test
+    fun `reopening a project reuses the loaded data, and the issue type filter works in the browser and resets per project`() {
+
+        createProject("Edge two")
+        val before = searches()
+
+        `sign in and open the dashboard`(projectCount = 2)
+
+        projectDashboardPage.apply {
+            assertPlottedKeys("EDG-1", "EDG-3", "EDG-5")
+            assertThat(searches() - before).isEqualTo(1)
+
+            // The filter changes the points without a Jira call, and does not change the not-on-board count
+            chooseIssueTypes("Bug")
+            assertPlottedKeys("EDG-3")
+            assertNotOnBoardCount(1)
+            assertThat(searches() - before).isEqualTo(1)
+
+            // Another project fetches once; its filter starts with every type
+            switchToProject("Edge two")
+            assertShowsProject("Edge two")
+            assertPlottedKeys("EDG-1", "EDG-3", "EDG-5")
+            assertThat(searches() - before).isEqualTo(2)
+
+            // Back to the first project: no new Jira call
+            switchToProject("Edge one")
+            assertShowsProject("Edge one")
+            assertPlottedKeys("EDG-1", "EDG-3", "EDG-5")
+            assertThat(searches() - before).isEqualTo(2)
+        }
+
+    }
+
+
+    @Test
+    fun `refresh pulls again, and a failed refresh keeps the old data under a banner`() {
+
+        `sign in and open the dashboard`()
+        val before = searches()
+
+        projectDashboardPage.apply {
+            assertPlottedKeys("EDG-1", "EDG-3", "EDG-5")
+
+            clickRefresh()
+            assertPlottedKeys("EDG-1", "EDG-3", "EDG-5")
+            org.awaitility.Awaitility.await().until { searches() - before == 1 }
+
+            // Jira rejects amy's credentials during the next refresh: the old chart stays, with the clear message
+            fakeJira.script("/rest/agile/1.0/board/2/configuration", ScriptedResponse(401, body = "{}"))
+            clickRefresh()
+            assertRefreshBanner("can't sign in to Jira")
+            assertPlottedKeys("EDG-1", "EDG-3", "EDG-5")
+
+            // The next refresh works and the banner goes
+            clickRefresh()
+            assertNoRefreshBanner()
+            assertPlottedKeys("EDG-1", "EDG-3", "EDG-5")
+        }
+
+    }
+
+
+    @Test
+    fun `a failed first load shows the error and a retry that works`() {
+
+        fakeJira.script("/rest/agile/1.0/board/2/configuration", ScriptedResponse(401, body = "{}"))
+
+        `sign in and open the dashboard`()
+
+        projectDashboardPage.apply {
+            assertLoadErrorShown("can't sign in to Jira")
+            clickRetry()
+            assertPlottedKeys("EDG-1", "EDG-3", "EDG-5")
+        }
+
+    }
+
+
+    @Test
+    fun `a user without access sees the no access page and no data`() {
+
+        if (userRepo.findOneOrNullByEmailAddress(EmailAddress("dash-viewer@amy.test")) == null) {
+            userRepo.insert(
+                UserEntity.newInstance(
+                    authorities = listOf(Authority("AMY_PROJECT_VIEW")),
+                    emailAddress = EmailAddress("dash-viewer@amy.test"),
+                    encryptedPassword = passwordEncoder.encode("a-viewer-password-123"),
+                    name = "Dashboard viewer",
+                    state = UserState.ACTIVE
+                )
+            )
+        }
+
+        projectsPage.tryToNavigateToMe()
+        loginPage.assertOnPage()
+        loginPage.submitForm("dash-viewer@amy.test", "a-viewer-password-123")
+        page.waitForURL("**/projects")
+
+        page.navigate(urlHelper.url("/projects/$projectId"))
+        projectDashboardPage.assertNoAccess()
+
+    }
+
+
+    private fun `sign in and open the dashboard`(projectCount: Int = 1) {
+
+        projectsPage.tryToNavigateToMe()
+        loginPage.assertOnPage()
+        `sign in as the system admin`()
+
+        // Signing in lands on Projects, which goes straight to a lone project; with several, open this one
+        if (projectCount == 1) {
+            page.waitForURL("**/projects/$projectId")
+        } else {
+            page.waitForURL("**/projects")
+            page.navigate(urlHelper.url("/projects/$projectId"))
+        }
+        projectDashboardPage.assertOnPage()
+
+    }
+
+
+    private fun createProject(name: String): String {
+
+        val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
+        val result = send(
+            "POST", "/api/amy/projects", session,
+            """{"name":"$name","jiraProjectKeys":["EDG"],"jql":null,"boardId":2,"startColumn":"Doing","doneColumn":"Done"}"""
+        )
+        assertThat(result.response.status).isEqualTo(201)
+
+        return mapper.readTree(result.response.contentAsString).path("id").asString()
+
+    }
+
+
+    private fun daysSince(timestamp: String): Double {
+
+        return Duration.between(Instant.parse(timestamp), Instant.now()).toMillis() / 86_400_000.0
+
+    }
+
+
+}

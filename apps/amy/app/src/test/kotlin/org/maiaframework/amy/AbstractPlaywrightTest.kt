@@ -76,11 +76,11 @@ abstract class AbstractPlaywrightTest : AbstractBlackBoxTest() {
     }
 
 
-    /** The database is shared by every test class, so each journey starts with no Amy projects. */
+    /** The database is shared by every test class, so each journey starts with no Amy projects (and so none of their admin groups). */
     @BeforeEach
     fun `start with no Amy projects`() {
 
-        jdbcTemplate.update("truncate table amy.amy_project cascade")
+        jdbcTemplate.update("truncate table amy.amy_project, amy.user_group cascade")
 
     }
 

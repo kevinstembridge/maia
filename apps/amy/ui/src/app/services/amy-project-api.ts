@@ -39,6 +39,41 @@ export interface NewAmyProject {
 }
 
 
+export interface ChartColumn {
+    name: string;
+    hasStatuses: boolean;
+}
+
+
+export interface ChartIssue {
+    key: string;
+    summary: string;
+    issueType: string;
+    url: string;
+    column: string | null;
+    onBoard: boolean;
+    enteredCurrentColumnAt: string | null;
+    enteredStartOrLaterAt: string | null;
+    enteredDoneOrLaterAt: string | null;
+}
+
+
+/** What the charts are drawn from; mirrors the backend's versioned chart data. */
+export interface ChartData {
+    version: number;
+    projectId: string;
+    projectName: string;
+    fetchedAt: string;
+    columns: ChartColumn[];
+    startColumn: string;
+    doneColumn: string;
+    issues: ChartIssue[];
+    unmappedIssueCount: number;
+    excludedByBoardCount: number;
+    disallowedJiraProjectKeys: string[];
+}
+
+
 /** The server's explanation of a refusal or a Jira failure: the `detail` of its problem response. */
 export function problemMessage(error: unknown, fallback: string): string {
 
@@ -80,6 +115,11 @@ export class AmyProjectApi {
 
     create(project: NewAmyProject): Observable<AmyProjectSummary> {
         return this.http.post<AmyProjectSummary>('/api/amy/projects', project);
+    }
+
+
+    chartData(projectId: string): Observable<ChartData> {
+        return this.http.get<ChartData>(`/api/amy/projects/${projectId}/chart-data`);
     }
 
 

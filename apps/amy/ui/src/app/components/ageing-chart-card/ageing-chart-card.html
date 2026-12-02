@@ -1,0 +1,35 @@
+<section class="card" data-testid="ageing-card">
+    <header class="card-header">
+        <h2>Ageing</h2>
+        <mat-form-field class="type-filter" subscriptSizing="dynamic">
+            <mat-label>Issue types</mat-label>
+            <mat-select id="ageingIssueTypes" multiple
+                        [value]="selectedTypes() ?? issueTypes()"
+                        (selectionChange)="onTypesChanged($event.value)">
+                @for (type of issueTypes(); track type) {
+                    <mat-option [value]="type">{{ type }}</mat-option>
+                }
+            </mat-select>
+        </mat-form-field>
+    </header>
+
+    <div #chart class="chart" data-testid="ageing-chart"></div>
+
+    <p class="not-on-board" data-testid="not-on-board">
+        <strong>{{ notOnBoard() }}</strong> {{ notOnBoard() === 1 ? 'issue is' : 'issues are' }} not on the board
+    </p>
+
+    <!-- The same points as a table: it is what screen readers get, and what the tests read, since a canvas has no text -->
+    <table class="sr-only" data-testid="ageing-points" aria-label="Issues plotted in the ageing chart">
+        <thead>
+        <tr><th>Issue</th><th>Column</th><th>Days in column</th></tr>
+        </thead>
+        <tbody>
+            @for (point of points(); track point.key) {
+                <tr [attr.data-key]="point.key" [attr.data-column]="point.column" [attr.data-days]="point.age">
+                    <td>{{ point.key }}</td><td>{{ point.column }}</td><td>{{ point.age }}</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</section>

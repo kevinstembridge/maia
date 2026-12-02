@@ -1,43 +1,96 @@
-import {ChangeDetectionStrategy, Component, inject, OnInit, signal} from '@angular/core';
-import {ActivatedRoute, RouterLink} from '@angular/router';
+import {ChangeDetectionStrategy, Component, computed, effect, inject, untracked} from '@angular/core';
+import {toSignal} from '@angular/core/rxjs-interop';
+import {MatButtonModule} from '@angular/material/button';
+import {MatFormFieldModule} from '@angular/material/form-field';
+import {MatIconModule} from '@angular/material/icon';
+import {MatProgressBarModule} from '@angular/material/progress-bar';
+import {MatSelectModule} from '@angular/material/select';
+import {ActivatedRoute, Router, RouterLink} from '@angular/router';
+import {AgeingChartCard} from '@app/components/ageing-chart-card/ageing-chart-card';
+import {ProjectDataStore} from '@app/state/project-data-store';
 import {AmyProjectApi, AmyProjectSummary} from '@app/services/amy-project-api';
+import {catchError, map, of} from 'rxjs';
 
 
-/** The project's dashboard route. The charts arrive with the dashboard ticket; for now it names the project. */
+/**
+ * A project's dashboard: a header (name, project switcher, "as of" time, refresh) over the chart cards. The data lives
+ * in [ProjectDataStore], so coming back to a project in the same session does not call Jira again.
+ */
 @Component({
     selector: 'app-project-dashboard-page',
-    imports: [RouterLink],
-    template: `
-        <section class="page-content" data-page-id="project_dashboard">
-            @if (project(); as p) {
-                <h1 data-testid="project-name">{{ p.name }}</h1>
-                <p>Jira projects: {{ p.jiraProjectKeys.join(', ') }}</p>
-            } @else {
-                <h1>Project</h1>
-                <p>This project could not be found. <a routerLink="/projects">Back to projects</a></p>
-            }
-        </section>
-    `,
+    imports: [
+        AgeingChartCard, MatButtonModule, MatFormFieldModule, MatIconModule, MatProgressBarModule, MatSelectModule,
+        RouterLink,
+    ],
+    templateUrl: './project-dashboard-page.html',
+    styleUrl: './project-dashboard-page.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ProjectDashboardPage implements OnInit {
-
-
-    private readonly api = inject(AmyProjectApi);
+export class ProjectDashboardPage {
 
 
     private readonly route = inject(ActivatedRoute);
 
 
-    protected readonly project = signal<AmyProjectSummary | null>(null);
+    private readonly router = inject(Router);
 
 
-    ngOnInit(): void {
+    private readonly store = inject(ProjectDataStore);
 
-        const id = this.route.snapshot.paramMap.get('id');
 
-        this.api.myProjects().subscribe(projects => this.project.set(projects.find(p => p.id === id) ?? null));
+    private readonly api = inject(AmyProjectApi);
 
+
+    protected readonly projectId = toSignal(
+        this.route.paramMap.pipe(map(params => params.get('id') ?? '')),
+        {initialValue: this.route.snapshot.paramMap.get('id') ?? ''},
+    );
+
+
+    /** For the switcher. Failing to list the projects only costs the switcher, never the dashboard. */
+    protected readonly projects = toSignal(
+        this.api.myProjects().pipe(catchError(() => of([] as AmyProjectSummary[]))),
+        {initialValue: [] as AmyProjectSummary[]},
+    );
+
+
+    protected readonly entry = computed(() => this.store.projects()[this.projectId()] ?? this.store.entry(this.projectId()));
+
+
+    protected readonly data = computed(() => this.entry().data);
+
+
+    protected readonly asOf = computed(() => {
+        const fetchedAt = this.data()?.fetchedAt;
+        return fetchedAt ? new Date(fetchedAt).toLocaleString() : '';
+    });
+
+
+    constructor() {
+
+        effect(() => {
+            const id = this.projectId();
+            if (id) {
+                // Only a change of project opens one; the store's own updates must not re-trigger a fetch
+                untracked(() => this.store.open(id));
+            }
+        });
+
+    }
+
+
+    protected onProjectChosen(id: string): void {
+        this.router.navigate(['/projects', id]);
+    }
+
+
+    protected refresh(): void {
+        this.store.refresh(this.projectId());
+    }
+
+
+    protected retry(): void {
+        this.store.retry(this.projectId());
     }
 
 
