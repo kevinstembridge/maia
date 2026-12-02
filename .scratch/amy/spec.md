@@ -163,7 +163,7 @@ A chart is an Angular card component plus one entry in the list that builds the 
 - **Playwright:** the first slice has one journey against the same stub: the seeded system admin signs in, an Amy project with a bound board exists, and the ageing chart shows points. Later slices extend it.
 - **Email:** the `emailStub` profile, extended with a helper that exposes the message body so a journey can follow an invite link.
 - **Live Jira:** an opt-in smoke test (`LiveJiraSmokeTest`) that never runs in the default build (`./gradlew clean build -Dplaywright.headless=true`). Run it with `AMY_JIRA_BASE_URL`, `AMY_JIRA_EMAIL` and `AMY_JIRA_TOKEN` set and `./gradlew :apps:amy:service:test --tests '*LiveJiraSmokeTest' -Pamy.jira.live=true`.
-- **Payload:** a generated fixture of 5,000 issues with realistic histories, served by the stub, measures the DTO size and the backend time (build slice 1 and slice 5, section 11.1).
+- **Payload:** a generated site of 5,000 issues with realistic histories (`LargeSiteGenerator` in the fake-jira module: the `LA` board and status ids, several column changes per issue including the odd move backwards and skipped column, about 60% finished and 40% open, a mix of issue types with a few epics, summaries of a believable length, and some long changelogs; seeded, so the same seed always gives the same site) is served by the fake, and the chart-data endpoint is run against it. The measurement is a tagged test kept out of the default build; run it with `./gradlew :apps:amy:app:measureChartData`, which prints the numbers and writes `apps/amy/app/build/measurements/chart-data.json`. The results are in section 11.1.
 
 ## 11. Build slices and configuration
 
@@ -176,6 +176,19 @@ A chart is an Angular card component plus one entry in the list that builds the 
 5. **Operations:** the Props and toggles dashboards, the Jira health indicator, and the payload measurement against a real large Jira project.
 
 **Payload budget:** for 5,000 issues, a first load under 30 seconds and a payload under 5 MB compressed. If either is exceeded, incremental refresh or paging is revisited as a new decision (ADR-0009).
+
+**Measured (slice 1, ticket 09): the budget is met with a wide margin.** For a generated project of 5,000 issues (about 60% of them finished), measured through the real endpoint, the real Jira client and a fake Jira over loopback HTTP, on a 16-thread desktop (Intel i5-12600K):
+
+| Measure | Result | Budget |
+|---|---|---|
+| Response size, raw JSON | 1,765,690 bytes (about 1.7 MB) | |
+| Response size, gzip | 141,779 bytes (about 138 KB) | under 5 MB compressed |
+| Backend time, first load (cold JVM), no Jira latency | 1.4 s | under 30 s |
+| Backend time, repeat loads (steady state), no Jira latency | 0.87 to 0.88 s | |
+| Backend time with 150 ms added to every Jira call | 8.1 s | under 30 s |
+| Jira calls for one load | 46, all sequential | |
+
+What these numbers do and do not say. The fake Jira is on loopback, so the first two time rows are amy's own work (paging, parsing, deriving each issue's stage, serializing). The 150 ms row adds an assumed latency to each of the 46 sequential calls: it is a projection, not a measurement of the real site, and it scales linearly (every 100 ms of real per-call latency adds about 4.6 s). The real Jira's page-size limits for the search and board endpoints are assumed to allow 500 issues a page, as configured, and the issues and histories are synthetic. The raw response is already under 5 MB, so the budget holds even without compression; the app does not yet switch response compression on (Spring's `server.compression.enabled`), which is a one-line change if the dashboard is ever served over a slow link. What is not measured: the time the browser takes to turn about 3,000 plotted points into a chart, and a real large Jira project (slice 5, section 11.1). The budget is not exceeded, so no question about incremental refresh or paging is raised; the decision in ADR-0009 stands.
 
 ### 11.2 Configuration reference
 

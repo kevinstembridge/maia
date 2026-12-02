@@ -78,3 +78,29 @@ tasks.withType<Test>().configureEach {
 tasks.processResources {
     dependsOn(":apps:amy:ui:buildAngularApp")
 }
+
+
+// The 5,000-issue payload and time measurement is slow and not a pass/fail gate for ordinary builds. Run it on demand:
+//   ./gradlew :apps:amy:app:measureChartData
+// It writes build/measurements/chart-data.json and prints the numbers.
+tasks.test {
+    useJUnitPlatform {
+        excludeTags("measurement")
+    }
+}
+
+
+val measureChartData by tasks.registering(Test::class) {
+    group = "verification"
+    description = "Measures the chart-data payload and backend time for a generated 5,000-issue Jira project"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform {
+        includeTags("measurement")
+    }
+    testLogging {
+        showStandardStreams = true
+    }
+    // Always run: the numbers are the point, so a cached result is no use
+    outputs.upToDateWhen { false }
+}
