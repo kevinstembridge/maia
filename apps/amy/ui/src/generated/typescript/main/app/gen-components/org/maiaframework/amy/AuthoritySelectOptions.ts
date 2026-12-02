@@ -20,5 +20,25 @@ export const AuthoritySelectOptions = [
         displayName: 'AMY_PROJECT_ADMIN',
         description: 'Administer the Amy projects linked to the holder\'s user groups.'
     },
+    {
+        name: Authority.MAIA_PROPS_READ,
+        displayName: 'MAIA_PROPS_READ',
+        description: 'View the properties dashboard: every property, its value, source and history.'
+    },
+    {
+        name: Authority.MAIA_PROPS_WRITE,
+        displayName: 'MAIA_PROPS_WRITE',
+        description: 'Set and remove property overrides.'
+    },
+    {
+        name: Authority.MAIA_TOGGLES_READ,
+        displayName: 'MAIA_TOGGLES_READ',
+        description: 'View the feature toggles dashboard: each toggle, its state, strategies and history.'
+    },
+    {
+        name: Authority.MAIA_TOGGLES_WRITE,
+        displayName: 'MAIA_TOGGLES_WRITE',
+        description: 'Change the activation of a feature toggle.'
+    },
 ];
 

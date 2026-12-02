@@ -58,6 +58,10 @@ abstract class AbstractPlaywrightTest : AbstractBlackBoxTest() {
 
 
     @Autowired
+    private lateinit var systemAdminSeeder: org.maiaframework.amy.security.SystemAdminSeeder
+
+
+    @Autowired
     private lateinit var env: Environment
 
 
@@ -86,6 +90,8 @@ abstract class AbstractPlaywrightTest : AbstractBlackBoxTest() {
     fun `start with no Amy projects`() {
 
         jdbcTemplate.update("truncate table amy.amy_project, amy.user_group cascade")
+        // The truncate took the seeded system administrators group with it; a start puts it back
+        systemAdminSeeder.seed()
 
     }
 

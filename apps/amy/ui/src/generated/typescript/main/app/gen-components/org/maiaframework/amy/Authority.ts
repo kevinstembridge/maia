@@ -17,4 +17,20 @@ export enum Authority {
     AMY_SYSADMIN = 'AMY_SYSADMIN',
 
 
+    // View the properties dashboard: every property, its value, source and history.
+    MAIA_PROPS_READ = 'MAIA_PROPS_READ',
+
+
+    // Set and remove property overrides.
+    MAIA_PROPS_WRITE = 'MAIA_PROPS_WRITE',
+
+
+    // View the feature toggles dashboard: each toggle, its state, strategies and history.
+    MAIA_TOGGLES_READ = 'MAIA_TOGGLES_READ',
+
+
+    // Change the activation of a feature toggle.
+    MAIA_TOGGLES_WRITE = 'MAIA_TOGGLES_WRITE',
+
+
 }
