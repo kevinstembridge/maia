@@ -1,5 +1,5 @@
 import {ChangeDetectionStrategy, Component, inject, OnInit, signal} from '@angular/core';
-import {ActivatedRoute, Router} from '@angular/router';
+import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {AuthService} from '@app/gen-components/org/maiaframework/amy/auth-service';
 import {LoginRequestDto} from '@app/gen-components/org/maiaframework/amy/LoginRequestDto';
 import {CurrentUserStore} from '@app/gen-components/org/maiaframework/amy/current-user-store';
@@ -8,7 +8,7 @@ import {LoginForm} from '@app/gen-components/org/maiaframework/amy/login/login-f
 
 @Component({
     selector: 'app-login-page',
-    imports: [LoginForm],
+    imports: [LoginForm, RouterLink],
     templateUrl: './login-page.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './login-page.scss'

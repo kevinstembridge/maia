@@ -43,8 +43,8 @@ export class AdminLinkBlotterPage {}
 
 /**
  * The generated, searchable Users blotter. Accounts are made by inviting, so there is no generated create button. The
- * generator has no custom row actions, so Resend and Revoke act on the row last clicked and are offered only when that
- * row is an invited user. Revoke and Deactivate ask for confirmation. No response or screen ever carries an invite link.
+ * generator has no custom row actions, so Resend, Revoke and Send reset link act on the row last clicked and are offered only when that
+ * row is in a state they apply to. Revoke and Deactivate ask for confirmation. No response or screen ever carries an invite link.
  */
 @Component({
     selector: 'app-admin-user-blotter-page',
@@ -55,6 +55,9 @@ export class AdminLinkBlotterPage {}
                 @if (isInvited()) {
                     <button mat-stroked-button type="button" data-testid="resend-invite" [disabled]="busy()" (click)="resend()">Resend invite</button>
                     <button mat-stroked-button type="button" color="warn" data-testid="revoke-invite" [disabled]="busy()" (click)="confirming.set('revoke')">Revoke invite</button>
+                }
+                @if (isActive()) {
+                    <button mat-stroked-button type="button" data-testid="send-reset" [disabled]="busy()" (click)="sendReset()">Send reset link</button>
                 }
                 @if (canDeactivate()) {
                     <button mat-stroked-button type="button" color="warn" data-testid="deactivate-user" [disabled]="busy()" (click)="confirming.set('deactivate')">Deactivate</button>
@@ -102,6 +105,9 @@ export class AdminUserBlotterPage {
     protected readonly isInvited = computed(() => this.selected()?.state === UserState.INVITED);
 
 
+    protected readonly isActive = computed(() => this.selected()?.state === UserState.ACTIVE);
+
+
     protected readonly canDeactivate = computed(() => {
         const state = this.selected()?.state;
         return state === UserState.ACTIVE || state === UserState.INVITED;
@@ -141,6 +147,11 @@ export class AdminUserBlotterPage {
     protected revoke(): void {
         this.confirming.set(null);
         this.act('revoke-invite', 'Invite revoked.', 'The invite could not be revoked.');
+    }
+
+
+    protected sendReset(): void {
+        this.act('send-reset', 'Reset link sent.', 'The reset link could not be sent.');
     }
 
 

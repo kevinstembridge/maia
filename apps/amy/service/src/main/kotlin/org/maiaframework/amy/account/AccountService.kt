@@ -13,8 +13,11 @@ import org.maiaframework.domain.contact.EmailAddress
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
 import org.springframework.transaction.support.TransactionTemplate
+import org.maiaframework.common.logging.getLogger
 import java.time.Clock
+import java.time.Duration
 import java.util.UUID
+import java.util.concurrent.Executors
 
 
 /** The caller asked for something amy refuses: a message the person can act on. Maps to HTTP 400. */
@@ -57,6 +60,10 @@ class InviteEmailFailedException(val userId: UUID, message: String) : RuntimeExc
 }
 
 
+/** The reset email could not be sent (system admin action only). Maps to HTTP 502. */
+class ResetEmailFailedException : RuntimeException("The reset email could not be sent. Try again.")
+
+
 /** What the set-password page may show about a valid link: the account it sets up. */
 class LinkDetails(val emailAddress: String)
 
@@ -78,6 +85,27 @@ class AccountService(
     private val transactionTemplate: TransactionTemplate,
     private val clock: Clock
 ) {
+
+
+    private val logger = getLogger<AccountService>()
+
+
+    // Reset emails from the open endpoint go out on this thread, so the reply takes the same time whether or not an
+    // email is sent. One thread keeps them in order.
+    private val emailSender = Executors.newSingleThreadExecutor { runnable ->
+        Thread(runnable, "amy-account-email").apply { isDaemon = true }
+    }
+
+
+    /**
+     * Test seam: returns when every email queued so far by [requestReset] has been handed to the mail sender (or has
+     * failed).
+     */
+    fun awaitQueuedEmails() {
+
+        this.emailSender.submit { }.get()
+
+    }
 
 
     /** Creates an invited user (no authorities, no memberships) and emails the invite. Returns the new user's id. */
@@ -231,9 +259,13 @@ class AccountService(
      */
     fun setPassword(token: String, password: String) {
 
+        var resetUserId: UUID? = null
+
         this.transactionTemplate.executeWithoutResult {
 
             val (invitation, user) = openLink(token)
+
+            if (invitation.purpose == InvitationPurpose.RESET) resetUserId = user.id
 
             PasswordPolicy.violation(password, user.emailAddress.value, user.name)?.let { throw AmyAccountRequestException(it) }
 
@@ -246,6 +278,76 @@ class AccountService(
                 inviteExpiresTimestamp(null)
             })
 
+        }
+
+        // After the commit, so a session cannot be re-created against the old password in between
+        resetUserId?.let { this.userSessions.endAllSessionsOf(it) }
+
+    }
+
+
+    /**
+     * The forgotten-password request. Never reveals anything: it returns normally for every address. An email goes
+     * only to an ACTIVE user who has not been sent a reset within [RESET_WINDOW]; the earlier reset links die.
+     */
+    fun requestReset(emailAddress: String) {
+
+        val email = emailAddress.trim().lowercase()
+
+        val prepared = if (email.length > 320 || !EMAIL_PATTERN.matches(email)) {
+            null
+        } else {
+            this.transactionTemplate.execute {
+
+                val user = this.userRepo.findOneOrNullByEmailAddress(EmailAddress(email))
+
+                if (user == null || user.state != UserState.ACTIVE) {
+                    null
+                } else {
+                    val last = this.tokens.latestIssuedTimestamp(user.id, InvitationPurpose.RESET)
+                    if (last != null && last.plus(RESET_WINDOW).isAfter(this.clock.instant())) {
+                        null
+                    } else {
+                        user to this.tokens.issue(user.id, InvitationPurpose.RESET)
+                    }
+                }
+
+            }
+        }
+
+        if (prepared != null) {
+            val (user, issued) = prepared
+            this.emailSender.execute {
+                try {
+                    if (!this.mailer.sendReset(user.name, user.emailAddress, issued.token, issued.expiresTimestamp)) {
+                        this.logger.warn("The reset email to {} was not sent", user.emailAddress)
+                    }
+                } catch (e: Exception) {
+                    this.logger.warn("The reset email to {} was not sent: {}", user.emailAddress, e.message)
+                }
+            }
+        }
+
+    }
+
+
+    /** The system admin's "Send reset link": for an ACTIVE user only, ignores the five-minute window. */
+    fun sendReset(userId: UUID) {
+
+        val (user, issued) = this.transactionTemplate.execute {
+
+            val user = this.userRepo.findByPrimaryKeyOrNull(userId) ?: throw AmyAccountNotFoundException("There is no such user.")
+
+            if (user.state != UserState.ACTIVE) {
+                throw AmyAccountRequestException("A reset link can only be sent to an active user.")
+            }
+
+            user to this.tokens.issue(user.id, InvitationPurpose.RESET)
+
+        }!!
+
+        if (!this.mailer.sendReset(user.name, user.emailAddress, issued.token, issued.expiresTimestamp)) {
+            throw ResetEmailFailedException()
         }
 
     }
@@ -282,6 +384,8 @@ class AccountService(
 
 
     private companion object {
+
+        val RESET_WINDOW: Duration = Duration.ofMinutes(5)
 
         val EMAIL_PATTERN = Regex("""[^@\s]+@[^@\s]+\.[^@\s]+""")
 

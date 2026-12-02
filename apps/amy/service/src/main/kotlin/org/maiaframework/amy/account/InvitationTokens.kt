@@ -70,6 +70,17 @@ class InvitationTokens(
     }
 
 
+    /** When the latest token of this purpose was issued for the user, whether used or not; null when none ever was. */
+    fun latestIssuedTimestamp(userId: UUID, purpose: InvitationPurpose): Instant? {
+
+        val filters = InvitationEntityFilters()
+
+        return this.invitationRepo.findAllBy(filters.and(filters.user `eq` userId, filters.purpose `eq` purpose))
+            .maxOfOrNull { it.createdTimestamp }
+
+    }
+
+
     fun markUsed(invitation: InvitationEntity) {
 
         this.invitationRepo.setFields(InvitationEntityUpdater.forPrimaryKey(invitation.id) { usedTimestamp(clock.instant()) })
