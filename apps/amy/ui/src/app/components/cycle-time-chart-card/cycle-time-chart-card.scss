@@ -52,3 +52,19 @@
 .percentiles-note {
   color: var(--mat-sys-on-surface-variant);
 }
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.5rem 0;
+}
+
+.type-filter {
+  min-width: 12rem;
+}
+
+.range-filter {
+  min-width: 16rem;
+}

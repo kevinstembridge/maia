@@ -208,6 +208,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
         projectDashboardPage.apply {
             assertCycleTimeChartIsShown()
+            showAllFinished()
 
             // Finished and in progress at some point: plain (EDG-7), reopened and finished again (EDG-8), and a finished
             // Epic the board filter hides (EDG-10). Open issues and the two that went straight to Done are not plotted
@@ -250,6 +251,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
             projectDashboardPage.apply {
                 assertCycleTimeChartIsShown()
+                showAllFinished()
                 assertThat(cycleTimeKeys()).hasSize(16)
 
                 // Nearest rank over the 16 plotted cycle times, sorted: P50 is the 8th, P70 the 12th, P85 the 14th, P95 the 16th
@@ -257,6 +259,13 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
                     .containsExactlyInAnyOrderEntriesOf(mapOf(50 to 19.4, 70 to 24.2, 85 to 29.5, 95 to 32.0))
 
                 assertThat(percentileLinesDrawn()).isEqualTo(4)
+
+                // The lines follow the filters: Bugs alone are four finished issues, too few for lines
+                chooseCycleTimeIssueTypes("Bug")
+                assertCycleTimeKeys("LA-45", "LA-49", "LA-61", "LA-65")
+                assertNoPercentiles()
+                assertPercentilesNoteShown(4)
+                chooseCycleTimeIssueTypes("Bug", "Epic", "Story", "Task", "Tech Debt")
 
                 // The latest and the earliest finishers are both on the axis (the table lists points the chart could clip)
                 assertThat(tooltipFor("LA-77", "cycle-time-chart")).contains("LA-77")
@@ -276,6 +285,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
         projectDashboardPage.apply {
             assertCycleTimeChartIsShown()
+            showAllFinished()
 
             val tooltip = tooltipFor("EDG-8", "cycle-time-chart")
             assertThat(tooltip).contains("EDG-8").contains("reopened and finished again").contains("Cycle time (days)")
@@ -311,6 +321,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
         val before = searches()
 
         projectDashboardPage.apply {
+            showAllFinished()
             assertCycleTimeKeys("EDG-7", "EDG-8", "EDG-10")
             clickRefresh()
             assertPlottedKeys("EDG-1", "EDG-3", "EDG-5")
@@ -318,6 +329,151 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
         }
 
         assertThat(searches() - before).isEqualTo(1)
+
+    }
+
+
+    @Test
+    fun `the cycle time card filters by issue type and by completion date in the browser, without a Jira call`() {
+
+        `sign in and open the dashboard`()
+        val before = searches()
+
+        projectDashboardPage.apply {
+            assertCycleTimeChartIsShown()
+            showAllFinished()
+            assertCycleTimeKeys("EDG-7", "EDG-8", "EDG-10")
+
+            // Only the types among the finished issues are offered, all selected to begin with
+            assertCycleTimeIssueTypesSelected("Epic", "Task")
+
+            chooseCycleTimeIssueTypes("Task")
+            assertCycleTimeKeys("EDG-7", "EDG-8")
+
+            // The ageing card has its own filter, which this did not touch
+            assertPlottedKeys("EDG-1", "EDG-3", "EDG-5")
+
+            // EDG-7 finished on 7 June; the others on the 11th and 12th
+            chooseCycleTimeIssueTypes("Task", "Epic")
+            chooseCycleTimeRange("6/1/2026", "6/9/2026")
+            assertCycleTimeKeys("EDG-7")
+
+            // Whole days: a range ending on the day an issue finished still holds it
+            chooseCycleTimeRange("6/1/2026", "6/13/2026")
+            assertCycleTimeKeys("EDG-7", "EDG-8", "EDG-10")
+
+            // A range holding no finished issue is an empty chart with an explanation, not a fault
+            chooseCycleTimeRange("1/1/2026", "1/31/2026")
+            assertCycleTimeEmptyStateShown()
+
+            // Neither filter changes the count of issues that were never in progress
+            assertNeverInProgressCount(2)
+        }
+
+        assertThat(searches()).isEqualTo(before)
+
+    }
+
+
+    @Test
+    fun `a half-entered range leaves the chart as it was, and clearing the range returns to the default`() {
+
+        `sign in and open the dashboard`()
+
+        projectDashboardPage.apply {
+            assertCycleTimeChartIsShown()
+            val defaultFrom = cycleTimeRangeFrom()
+            val defaultTo = cycleTimeRangeTo()
+
+            chooseCycleTimeRange("6/1/2026", "6/9/2026")
+            assertCycleTimeKeys("EDG-7")
+
+            // Only one end left: nothing changes
+            clearCycleTimeRangeEnd("to")
+            assertCycleTimeKeys("EDG-7")
+
+            // Both ends cleared: the default range is back
+            chooseCycleTimeRange("6/1/2026", "6/9/2026")
+            clearCycleTimeRange()
+            assertThat(cycleTimeRangeFrom()).isEqualTo(defaultFrom)
+            assertThat(cycleTimeRangeTo()).isEqualTo(defaultTo)
+
+            chooseCycleTimeRange("6/1/2026", "6/9/2026")
+            clickLastNinetyDays()
+            assertThat(cycleTimeRangeFrom()).isEqualTo(defaultFrom)
+            assertThat(cycleTimeRangeTo()).isEqualTo(defaultTo)
+        }
+
+    }
+
+
+    @Test
+    fun `the cycle time filters survive a refresh and reset when another project is opened`() {
+
+        createProject("Edge two")
+
+        `sign in and open the dashboard`(projectCount = 2)
+
+        projectDashboardPage.apply {
+            assertCycleTimeChartIsShown()
+            val defaultFrom = cycleTimeRangeFrom()
+
+            showAllFinished()
+            chooseCycleTimeIssueTypes("Task")
+            assertCycleTimeKeys("EDG-7", "EDG-8")
+
+            clickRefresh()
+            assertCycleTimeKeys("EDG-7", "EDG-8")
+            assertCycleTimeIssueTypesSelected("Task")
+            assertThat(cycleTimeRangeFrom()).isEqualTo("1/1/2020")
+
+            switchToProject("Edge two")
+            assertShowsProject("Edge two")
+            assertCycleTimeIssueTypesSelected("Epic", "Task")
+            assertThat(cycleTimeRangeFrom()).isEqualTo(defaultFrom)
+        }
+
+    }
+
+
+    @Test
+    fun `the cycle time chart starts on the last 90 days, and the range can be widened and put back`() {
+
+        `allowlist only`("EDG", "LA")
+        fakeJira.site = FakeJiraSites.large(400, now = Instant.now())
+        val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
+        val created = send(
+            "POST", "/api/amy/projects", session,
+            """{"name":"Recent flow","jiraProjectKeys":["LA"],"jql":null,"boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
+        )
+        assertThat(created.response.status).isEqualTo(201)
+        val recent = mapper.readTree(created.response.contentAsString).path("id").asString()
+
+        try {
+            `sign in and open the dashboard`(projectCount = 2, openProject = recent)
+
+            projectDashboardPage.apply {
+                assertCycleTimeChartIsShown()
+
+                // By default only what finished in the last 90 days (a day's slack for the browser's time zone)
+                val cutoff = Instant.now().minus(Duration.ofDays(91))
+                val byDefault = finishedAtByKey()
+                assertThat(byDefault).isNotEmpty()
+                assertThat(byDefault.values).allSatisfy { assertThat(Instant.parse(it)).isAfter(cutoff) }
+
+                // Wider: the older finishers come in
+                chooseCycleTimeRange("1/1/2020", "12/31/2035")
+                val widened = finishedAtByKey()
+                assertThat(widened.size).isGreaterThan(byDefault.size)
+                assertThat(widened.keys).containsAll(byDefault.keys)
+
+                // Back to the default
+                clickLastNinetyDays()
+                assertThat(finishedAtByKey()).isEqualTo(byDefault)
+            }
+        } finally {
+            fakeJira.site = FakeJiraSites.edgeCases()
+        }
 
     }
 
@@ -399,6 +555,14 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
         assertThat(result.response.status).isEqualTo(201)
 
         return mapper.readTree(result.response.contentAsString).path("id").asString()
+
+    }
+
+
+    /** The fixtures' dates are fixed, so the tests choose a range that holds them rather than rely on today's date. */
+    private fun showAllFinished() {
+
+        projectDashboardPage.chooseCycleTimeRange("1/1/2020", "12/31/2035")
 
     }
 

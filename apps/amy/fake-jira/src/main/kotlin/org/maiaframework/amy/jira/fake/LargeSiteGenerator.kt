@@ -21,12 +21,18 @@ object LargeSiteGenerator {
     private const val DEFAULT_SEED = 20260601L
 
 
+    private val DEFAULT_NOW: Instant = Instant.parse("2026-11-01T00:00:00Z")
 
-    fun generate(issueCount: Int = 5_000, seed: Long = DEFAULT_SEED): FakeJiraSite {
+
+
+    /**
+     * [now] is the end of the generated history: issues are created over the 540 days before it. The default is a
+     * fixed date, so the same seed always gives the same site; pass the current time for dates relative to today.
+     */
+    fun generate(issueCount: Int = 5_000, seed: Long = DEFAULT_SEED, now: Instant = DEFAULT_NOW): FakeJiraSite {
 
         val base = FakeJiraSites.la()
         val random = Random(seed)
-        val now = Instant.parse("2026-11-01T00:00:00Z")
 
         val issues = (1..issueCount).map { number -> issue(number, random, now) }
 

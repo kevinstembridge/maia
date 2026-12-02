@@ -17,7 +17,8 @@ object FakeJiraSites {
 
 
     /** A large generated `LA`-shaped site (see [LargeSiteGenerator]), for measuring payload and time, not for ordinary tests. */
-    fun large(issueCount: Int = 5_000, seed: Long = 20260601L): FakeJiraSite = LargeSiteGenerator.generate(issueCount, seed)
+    fun large(issueCount: Int = 5_000, seed: Long = 20260601L, now: java.time.Instant? = null): FakeJiraSite =
+        if (now == null) LargeSiteGenerator.generate(issueCount, seed) else LargeSiteGenerator.generate(issueCount, seed, now)
 
 
     private fun load(resource: String): FakeJiraSite {
