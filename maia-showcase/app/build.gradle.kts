@@ -61,7 +61,7 @@ dependencies {
 }
 
 
-val playwrightHeadless = providers.gradleProperty("playwright.headless").orElse("false")
+val playwrightHeadless = providers.gradleProperty("playwright.headless").orElse(providers.systemProperty("playwright.headless")).orElse("false")
 
 
 // Playwright ships browser builds for specific Ubuntu releases only. On a newer Ubuntu it refuses to install
