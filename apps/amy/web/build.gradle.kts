@@ -15,6 +15,7 @@ dependencies {
 
     implementation(project(":libs:maia-webapp:maia-webapp-web"))
     implementation(project(":apps:amy:service"))
+    implementation("org.springframework.security:spring-security-core")
 
     implementation("org.maiaframework:maia-common")
     implementation("org.maiaframework:maia-domain")

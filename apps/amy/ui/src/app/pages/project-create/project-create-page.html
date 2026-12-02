@@ -1,0 +1,84 @@
+<section class="page-content" data-page-id="project_create">
+    <h1>New project</h1>
+
+    @if (loading() > 0) {
+        <mat-progress-bar mode="indeterminate" />
+    }
+
+    @if (error()) {
+        <p class="alert" role="alert" data-testid="create-error">{{ error() }}</p>
+    }
+
+    <div class="layout">
+        <form class="form" (submit)="$event.preventDefault(); onSave()">
+
+            <mat-form-field>
+                <mat-label>Name</mat-label>
+                <input matInput id="name" name="name" [value]="name()" (input)="onNameInput($any($event.target).value)"/>
+            </mat-form-field>
+
+            <mat-form-field>
+                <mat-label>Jira projects</mat-label>
+                <mat-select id="jiraProjectKeys" multiple [disabled]="!keysEnabled()"
+                            [value]="jiraProjectKeys()" (selectionChange)="onKeysChanged($event.value)">
+                    @for (key of allowedKeys(); track key) {
+                        <mat-option [value]="key">{{ key }}</mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>
+
+            <mat-form-field>
+                <mat-label>JQL (optional)</mat-label>
+                <textarea matInput id="jql" rows="2" [disabled]="!boardEnabled()"
+                          [value]="jql()" (change)="onJqlChanged($any($event.target).value)"></textarea>
+            </mat-form-field>
+
+            <mat-form-field>
+                <mat-label>Board</mat-label>
+                <mat-select id="boardId" [disabled]="!boardEnabled() || boards().length === 0"
+                            [value]="boardId()" (selectionChange)="onBoardChanged($event.value)">
+                    @for (board of boards(); track board.id) {
+                        <mat-option [value]="board.id">{{ board.name }}</mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>
+
+            <mat-form-field>
+                <mat-label>Start column</mat-label>
+                <mat-select id="startColumn" [disabled]="!columnsEnabled()"
+                            [value]="startColumn()" (selectionChange)="onStartChanged($event.value)">
+                    @for (column of boardColumns()?.columns ?? []; track column) {
+                        <mat-option [value]="column">{{ column }}</mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>
+
+            <mat-form-field>
+                <mat-label>Done column</mat-label>
+                <mat-select id="doneColumn" [disabled]="!columnsEnabled()"
+                            [value]="doneColumn()" (selectionChange)="doneColumn.set($event.value)">
+                    @for (column of doneOptions(); track column) {
+                        <mat-option [value]="column">{{ column }}</mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>
+
+            <div class="actions">
+                <button mat-flat-button color="primary" type="submit" [disabled]="!canSave()">Save</button>
+                <a mat-button routerLink="/projects">Cancel</a>
+            </div>
+        </form>
+
+        <aside class="summary" data-testid="scope-summary">
+            <h2>In scope</h2>
+            @if (summary(); as s) {
+                <p><strong data-testid="issues-in-scope">{{ s.issuesInScope }}</strong> issues match the Jira projects and JQL</p>
+                @if (s.issuesOnBoard !== null) {
+                    <p><strong data-testid="issues-on-board">{{ s.issuesOnBoard }}</strong> of them are returned by the board</p>
+                }
+            } @else {
+                <p class="hint">Choose Jira projects to see how many issues are in scope.</p>
+            }
+        </aside>
+    </div>
+</section>

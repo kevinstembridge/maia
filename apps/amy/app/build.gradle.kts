@@ -33,6 +33,7 @@ dependencies {
     testImplementation(project(":libs:maia-web-testing"))
     testImplementation(project(":apps:amy:domain"))
     testImplementation(project(":apps:amy:repo"))
+    testImplementation(project(":apps:amy:fake-jira"))
 
     testImplementation("org.springframework.boot:spring-boot-starter-actuator-test")
     testImplementation("org.springframework.boot:spring-boot-starter-flyway-test")
