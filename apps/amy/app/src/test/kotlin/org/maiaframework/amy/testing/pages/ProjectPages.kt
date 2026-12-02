@@ -425,8 +425,9 @@ class ProjectDashboardPage(
 
     /**
      * The page pixel at the centre of each marker. The chart is a canvas with nothing to query, so this finds the
-     * markers by their outline colour (the library's default for the first series) and groups the pixels into
-     * markers.
+     * markers by their blue (the library's default for the first series) and groups the pixels into markers. The
+     * match is by hue, not an exact colour: a lone marker's anti-aliased outline never reaches the exact outline
+     * colour at some subpixel positions, which moves with the data's ages as the days pass.
      */
     private fun markerCentres(chart: String): List<Pair<Double, Double>> {
 
@@ -445,7 +446,7 @@ class ProjectDashboardPage(
               for (let y = 0; y < c.height; y++) {
                 for (let x = 0; x < c.width; x++) {
                   const i = (y * c.width + x) * 4;
-                  if (Math.abs(data[i] - 43) < 8 && Math.abs(data[i + 1] - 92) < 8 && Math.abs(data[i + 2] - 149) < 8 && data[i + 3] > 200) {
+                  if (data[i + 2] - data[i] > 60 && data[i + 2] - data[i + 1] > 25 && data[i + 3] > 200) {
                     const near = 8 * scale;
                     const hit = clusters.find(k => x >= k.x0 - near && x <= k.x1 + near && y >= k.y0 - near && y <= k.y1 + near);
                     if (hit) { hit.x0 = Math.min(hit.x0, x); hit.x1 = Math.max(hit.x1, x); hit.y0 = Math.min(hit.y0, y); hit.y1 = Math.max(hit.y1, y); }
