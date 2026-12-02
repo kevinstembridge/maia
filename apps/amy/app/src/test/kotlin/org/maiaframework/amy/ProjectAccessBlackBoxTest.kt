@@ -101,6 +101,11 @@ class ProjectAccessBlackBoxTest : AbstractBlackBoxTest() {
         Endpoint("create", "POST", "/api/amy/projects", null, 201),
         Endpoint("chart data of project 1", "GET", "/api/amy/projects/$project/chart-data", null, 200),
         Endpoint("chart data of an unknown project", "GET", "/api/amy/projects/$unknown/chart-data", null, 404),
+        Endpoint("settings of project 1", "GET", "/api/amy/projects/$project", null, 200),
+        Endpoint("update project 1", "PUT", "/api/amy/projects/$project", projectJson("Access one $suffix"), 200),
+        Endpoint("settings of an unknown project", "GET", "/api/amy/projects/$unknown", null, 404),
+        Endpoint("update an unknown project", "PUT", "/api/amy/projects/$unknown", projectJson("Nothing $suffix"), 404),
+        Endpoint("delete an unknown project", "DELETE", "/api/amy/projects/$unknown", null, 404),
     )
 
 
@@ -118,11 +123,14 @@ class ProjectAccessBlackBoxTest : AbstractBlackBoxTest() {
         )
         // Who may see project 1's chart data; everyone else gets "not found"
         val mayView = setOf("system admin", "project admin", "viewer")
+        val adminScoped = setOf("settings of project 1", "update project 1")
+        val mayAdmin = setOf("system admin", "project admin")
 
         for ((who, session) in sessions) {
             for (endpoint in handWrittenEndpoints(this.project1, unknown)) {
                 val expected = when {
                     endpoint.name in projectScoped -> if (who in mayView) 200 else 404
+                    endpoint.name in adminScoped -> if (who in mayAdmin) 200 else if (who == "viewer") 403 else 404
                     else -> endpoint.okStatus
                 }
                 val result = send(endpoint.method, endpoint.uri, session, endpoint.body ?: createBody(endpoint))

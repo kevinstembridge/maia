@@ -12,6 +12,7 @@ import org.maiaframework.common.logging.getLogger
 import org.maiaframework.domain.auth.Authority
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import java.time.Instant
 import java.util.UUID
 
 
@@ -30,6 +31,19 @@ data class ScopeSummary(val issuesInScope: Int, val issuesOnBoard: Int?)
 
 
 data class AmyProjectSummary(val id: UUID, val name: String, val jiraProjectKeys: List<String>, val canAdmin: Boolean)
+
+
+/** A project as stored, for the settings page. Keys that have left the allowlist are listed apart so the page can say so. */
+data class AmyProjectDetails(
+    val id: UUID,
+    val name: String,
+    val jiraProjectKeys: List<String>,
+    val disallowedJiraProjectKeys: List<String>,
+    val jql: String?,
+    val boardId: Long,
+    val startColumn: String,
+    val doneColumn: String
+)
 
 
 data class NewAmyProject(
@@ -102,9 +116,82 @@ class AmyProjectService(
      */
     fun create(request: NewAmyProject, creator: UUID): AmyProjectSummary {
 
+        val valid = validated(request, existingId = null)
+
+        val entity = AmyProjectEntity.newInstance(
+            boardId = valid.boardId,
+            createdBy = creator,
+            doneColumn = valid.doneColumn,
+            jiraProjectKeys = valid.jiraProjectKeys,
+            jql = valid.jql,
+            name = valid.name,
+            startColumn = valid.startColumn
+        )
+
+        this.writer.save(entity, "${valid.name} admins")
+
+        return AmyProjectSummary(entity.id, entity.name, entity.jiraProjectKeys, canAdmin = true)
+
+    }
+
+
+    /** The project as stored, with the keys that have left the allowlist listed apart. */
+    fun details(projectId: UUID): AmyProjectDetails {
+
+        val project = findProject(projectId)
+        val allowed = allowlistedKeys().toSet()
+
+        return AmyProjectDetails(
+            id = project.id,
+            name = project.name,
+            jiraProjectKeys = project.jiraProjectKeys.filter { it in allowed },
+            disallowedJiraProjectKeys = project.jiraProjectKeys.filter { it !in allowed },
+            jql = project.jql,
+            boardId = project.boardId,
+            startColumn = project.startColumn,
+            doneColumn = project.doneColumn
+        )
+
+    }
+
+
+    /** Saves changed details after the same checks as creation. Keys no longer on the allowlist must be dropped to save. */
+    fun update(projectId: UUID, request: NewAmyProject): AmyProjectSummary {
+
+        val project = findProject(projectId)
+        val valid = validated(request, existingId = projectId)
+
+        this.writer.update(project, valid)
+
+        return AmyProjectSummary(project.id, valid.name, valid.jiraProjectKeys, canAdmin = true)
+
+    }
+
+
+    /** Deletes the project, its links, and the groups linked only to it with their memberships. */
+    fun delete(projectId: UUID) {
+
+        findProject(projectId)
+        this.writer.delete(projectId)
+
+    }
+
+
+    private fun findProject(projectId: UUID): AmyProjectEntity {
+
+        return this.amyProjectRepo.findByPrimaryKeyOrNull(projectId)
+            ?: throw AmyProjectNotFoundException(ProjectAccessService.NOT_FOUND_MESSAGE)
+
+    }
+
+
+    /** Everything Jira has to confirm, and every rule a saved project must meet, whether it is new or being edited. */
+    private fun validated(request: NewAmyProject, existingId: UUID?): NewAmyProject {
+
         val name = request.name.trim()
         if (name.isEmpty()) throw AmyProjectRequestException("Give the project a name.")
-        if (this.amyProjectRepo.existsByName(name)) throw AmyProjectConflictException("A project named '$name' already exists.")
+        val sameName = this.amyProjectRepo.findOneOrNullByName(name)
+        if (sameName != null && sameName.id != existingId) throw AmyProjectConflictException("A project named '$name' already exists.")
 
         val keys = checkedKeys(request.jiraProjectKeys)
 
@@ -119,19 +206,7 @@ class AmyProjectService(
         if (done < 0) throw AmyProjectRequestException("The Done column '${request.doneColumn}' is not a column of the board.")
         if (start >= done) throw AmyProjectRequestException("The Start column must come before the Done column.")
 
-        val entity = AmyProjectEntity.newInstance(
-            boardId = request.boardId,
-            createdBy = creator,
-            doneColumn = request.doneColumn,
-            jiraProjectKeys = keys,
-            jql = request.jql?.trim()?.ifEmpty { null },
-            name = name,
-            startColumn = request.startColumn
-        )
-
-        this.writer.save(entity, "$name admins")
-
-        return AmyProjectSummary(entity.id, entity.name, entity.jiraProjectKeys, canAdmin = true)
+        return NewAmyProject(name, keys, request.jql?.trim()?.ifEmpty { null }, request.boardId, request.startColumn, request.doneColumn)
 
     }
 
@@ -190,6 +265,46 @@ class AmyProjectWriter(
 
 
     private val logger = getLogger<AmyProjectWriter>()
+
+
+    @Transactional
+    fun update(project: AmyProjectEntity, details: NewAmyProject) {
+
+        this.amyProjectRepo.setFields(AmyProjectEntityUpdater.forPrimaryKey(project.id, project.version) {
+            name(details.name)
+            jiraProjectKeys(details.jiraProjectKeys)
+            jql(details.jql)
+            boardId(details.boardId)
+            startColumn(details.startColumn)
+            doneColumn(details.doneColumn)
+            lastModifiedTimestamp(Instant.now())
+        })
+
+        logger.info("Updated Amy project '{}'", details.name)
+
+    }
+
+
+    /** Removes the project and its links; a linked group goes too (with its memberships) unless another project also uses it. */
+    @Transactional
+    fun delete(projectId: UUID) {
+
+        val links = this.groupProjectLinkRepo.findByAmyProject(projectId)
+
+        links.forEach { this.groupProjectLinkRepo.deleteByPrimaryKey(it.id) }
+
+        links.map { it.userGroup }.distinct()
+            .filter { !this.groupProjectLinkRepo.existsByUserGroup(it) }
+            .forEach { groupId ->
+                this.userGroupMembershipRepo.findByUserGroup(groupId).forEach { this.userGroupMembershipRepo.deleteByPrimaryKey(it.id) }
+                this.userGroupRepo.deleteByPrimaryKey(groupId)
+            }
+
+        this.amyProjectRepo.deleteByPrimaryKey(projectId)
+
+        logger.info("Deleted Amy project {}", projectId)
+
+    }
 
 
     @Transactional

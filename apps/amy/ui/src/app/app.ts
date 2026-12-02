@@ -1,5 +1,5 @@
-import {ChangeDetectionStrategy, Component, computed, effect, inject} from '@angular/core';
-import {Router, RouterLink, RouterOutlet} from '@angular/router';
+import {ChangeDetectionStrategy, Component, computed, effect, inject, signal} from '@angular/core';
+import {NavigationEnd, Router, RouterLink, RouterOutlet} from '@angular/router';
 import {MatToolbarModule} from '@angular/material/toolbar';
 import {MatButtonModule} from '@angular/material/button';
 import {MatDialog} from '@angular/material/dialog';
@@ -9,6 +9,7 @@ import {MatMenu, MatMenuItem, MatMenuTrigger} from '@angular/material/menu';
 import {Authority} from '@app/gen-components/org/maiaframework/amy/Authority';
 import {CurrentUserStore} from '@app/gen-components/org/maiaframework/amy/current-user-store';
 import {AuthService} from '@app/gen-components/org/maiaframework/amy/auth-service';
+import {AmyProjectApi, AmyProjectSummary} from './services/amy-project-api';
 import {MyPermissionsDialog} from './components/my-permissions-dialog/my-permissions-dialog';
 
 @Component({
@@ -45,10 +46,40 @@ export class App {
     );
 
 
+    private readonly projectApi = inject(AmyProjectApi);
+
+
+    private readonly openProjectId = signal<string | null>(null);
+
+
+    private readonly myProjects = signal<AmyProjectSummary[]>([]);
+
+
+    /** The id of the open project while the user may administer it, otherwise null: that is when "Project settings" shows. */
+    protected readonly settingsProjectId = computed(() => {
+        const id = this.openProjectId();
+        return id && this.isLoggedIn() && this.myProjects().some(p => p.id === id && p.canAdmin) ? id : null;
+    });
+
+
     private wasLoggedIn = false;
 
 
     constructor() {
+
+        // Which project is open is read from the address; whether the user may administer it comes from the Projects list
+        this.router.events.subscribe(event => {
+            if (event instanceof NavigationEnd) {
+                const id = /^\/projects\/([0-9a-f-]{36})(\/|$|\?)/.exec(event.urlAfterRedirects)?.[1] ?? null;
+                this.openProjectId.set(id);
+                if (id && this.isLoggedIn()) {
+                    this.projectApi.myProjects().subscribe({
+                        next: projects => this.myProjects.set(projects),
+                        error: () => this.myProjects.set([]),
+                    });
+                }
+            }
+        });
 
         // Signing out leaves the user on the page they were looking at, and the generated sign-out only navigates to
         // "/", which redirects straight back to that page, so go to the login page when the session ends.

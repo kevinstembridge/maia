@@ -487,7 +487,13 @@ class AmyProjectDao(
             )
             on conflict (name)
             do update set
+                board_id = :boardId,
+                done_column = :doneColumn,
+                jira_project_keys = :jiraProjectKeys,
+                jql = :jql,
                 last_modified_timestamp = :lastModifiedTimestamp,
+                name = :name,
+                start_column = :startColumn,
                 version = amy.amy_project.version + 1
             returning *;
             """.trimIndent(),
@@ -572,7 +578,13 @@ class AmyProjectDao(
     private fun addField(field: FieldUpdate, sqlParams: SqlParams) {
 
         when (field.classFieldName) {
+            "boardId" -> sqlParams.addValue("boardId", field.value as Long)
+            "doneColumn" -> sqlParams.addValue("doneColumn", field.value as String)
+            "jiraProjectKeys" -> sqlParams.addListOfStrings("jiraProjectKeys", field.value as List<String>)
+            "jql" -> sqlParams.addValue("jql", field.value as String?)
             "lastModifiedTimestamp" -> sqlParams.addValue("lastModifiedTimestamp", field.value as Instant)
+            "name" -> sqlParams.addValue("name", field.value as String)
+            "startColumn" -> sqlParams.addValue("startColumn", field.value as String)
         }
 
     }

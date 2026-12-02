@@ -40,6 +40,48 @@ data class AmyProjectEntityUpdater(
         }
 
 
+        fun name(name: String) {
+
+            this.fields.add(FieldUpdate("name", "name", name))
+
+        }
+
+
+        fun jiraProjectKeys(jiraProjectKeys: List<String>) {
+
+            this.fields.add(FieldUpdate("jiraProjectKeys", "jira_project_keys", jiraProjectKeys))
+
+        }
+
+
+        fun jql(jql: String?) {
+
+            this.fields.add(FieldUpdate("jql", "jql", jql))
+
+        }
+
+
+        fun boardId(boardId: Long) {
+
+            this.fields.add(FieldUpdate("boardId", "board_id", boardId))
+
+        }
+
+
+        fun startColumn(startColumn: String) {
+
+            this.fields.add(FieldUpdate("startColumn", "start_column", startColumn))
+
+        }
+
+
+        fun doneColumn(doneColumn: String) {
+
+            this.fields.add(FieldUpdate("doneColumn", "done_column", doneColumn))
+
+        }
+
+
         fun lastModifiedTimestamp(lastModifiedTimestamp: Instant) {
 
             this.fields.add(FieldUpdate("lastModifiedTimestamp", "last_modified_timestamp", lastModifiedTimestamp))

@@ -41,6 +41,21 @@ export interface NewAmyProject {
 }
 
 
+/** A project as stored, for the settings page. */
+export interface AmyProjectDetails {
+    id: string;
+    name: string;
+    /** The stored keys that are still on the allowlist. */
+    jiraProjectKeys: string[];
+    /** The stored keys that have left the allowlist; saving drops them. */
+    disallowedJiraProjectKeys: string[];
+    jql: string | null;
+    boardId: number;
+    startColumn: string;
+    doneColumn: string;
+}
+
+
 export interface ChartColumn {
     name: string;
     hasStatuses: boolean;
@@ -121,6 +136,21 @@ export class AmyProjectApi {
 
     create(project: NewAmyProject): Observable<AmyProjectSummary> {
         return this.http.post<AmyProjectSummary>('/api/amy/projects', project);
+    }
+
+
+    details(projectId: string): Observable<AmyProjectDetails> {
+        return this.http.get<AmyProjectDetails>(`/api/amy/projects/${projectId}`);
+    }
+
+
+    update(projectId: string, project: NewAmyProject): Observable<AmyProjectSummary> {
+        return this.http.put<AmyProjectSummary>(`/api/amy/projects/${projectId}`, project);
+    }
+
+
+    delete(projectId: string): Observable<void> {
+        return this.http.delete<void>(`/api/amy/projects/${projectId}`);
     }
 
 

@@ -8,6 +8,12 @@
                 <mat-icon>insights</mat-icon>
                 <span>Projects</span>
             </button>
+            @if (settingsProjectId(); as projectId) {
+                <button mat-menu-item [routerLink]="['/projects', projectId, 'settings']">
+                    <mat-icon>settings</mat-icon>
+                    <span>Project settings</span>
+                </button>
+            }
             @if (isSystemAdmin()) {
                 <mat-divider />
                 <div class="menu-section-title" data-testid="admin-menu-section">Admin</div>

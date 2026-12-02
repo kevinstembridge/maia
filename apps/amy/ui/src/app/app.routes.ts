@@ -40,6 +40,14 @@ export const routes: Routes = [
             ),
     },
     {
+        path: 'projects/:id/settings',
+        canActivate: [signedInGuard],
+        loadComponent: () =>
+            import('./pages/project-settings/project-settings-page').then(
+                (m) => m.ProjectSettingsPage,
+            ),
+    },
+    {
         path: 'projects/:id',
         canActivate: [signedInGuard],
         loadComponent: () =>
