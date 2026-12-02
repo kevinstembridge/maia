@@ -112,7 +112,7 @@ class SystemAdminSeedingBlackBoxTest : AbstractBlackBoxTest() {
 
         jdbcOps.update(
             "truncate table amy.user_group_membership_history, amy.user_group_membership, amy.user_group_history, " +
-                    "amy.user_group, amy.user_history, amy.user"
+                    "amy.user_group, amy.user_history, amy.user cascade"
         )
 
     }

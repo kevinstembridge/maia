@@ -40,6 +40,20 @@ data class UserGroupEntityUpdater(
         }
 
 
+        fun name(name: String) {
+
+            this.fields.add(FieldUpdate("name", "name", name))
+
+        }
+
+
+        fun description(description: String?) {
+
+            this.fields.add(FieldUpdate("description", "description", description))
+
+        }
+
+
         fun authorities(authorities: List<Authority>) {
 
             this.fields.add(FieldUpdate("authorities", "authorities", authorities))

@@ -27,10 +27,10 @@ export class UserGroupHistoryBlotter implements OnInit {
 
     public columnDefs: ColDef[] = [
         { field: 'id', headerName: 'ID', cellDataType: 'text', hide: true },
-        { field: 'authorities', headerName: 'authorities', cellDataType: 'text' },
+        { field: 'authorities', headerName: 'Authorities', cellDataType: 'text' },
         { field: 'changeType', headerName: 'Change Type', cellDataType: 'text' },
-        { field: 'description', headerName: 'description', cellDataType: 'text' },
-        { field: 'name', headerName: 'name', cellDataType: 'text' },
+        { field: 'description', headerName: 'Description', cellDataType: 'text' },
+        { field: 'name', headerName: 'Name', cellDataType: 'text' },
         { field: 'version', headerName: 'Version', cellDataType: 'number' },
     ];
 
