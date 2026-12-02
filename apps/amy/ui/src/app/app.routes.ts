@@ -109,6 +109,17 @@ export const routes: Routes = [
             ),
     },
     {
+        // Maia's properties dashboard: the route is guarded by the properties read authority, not by AMY_SYSADMIN, and the
+        // endpoints behind it check the same authority.
+        path: 'properties',
+        canActivate: [AuthGuard],
+        data: {authorities: [Authority.MAIA_PROPS_READ]},
+        loadComponent: () =>
+            import('./pages/properties/properties-page').then(
+                (m) => m.PropertiesPage,
+            ),
+    },
+    {
         // The generated system admin screens. Each generated route names the authority it needs; the guard turns away
         // anyone not signed in (to the login page) or without it (to the home page).
         path: '',
