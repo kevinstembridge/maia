@@ -1,0 +1,38 @@
+<mat-toolbar color="primary" role="banner">
+    @if (isLoggedIn()) {
+        <button matIconButton [matMenuTriggerFor]="mainMenu" aria-label="Main menu">
+            <mat-icon>menu</mat-icon>
+        </button>
+        <mat-menu #mainMenu="matMenu">
+            <button mat-menu-item routerLink="/projects">
+                <mat-icon>insights</mat-icon>
+                <span>Projects</span>
+            </button>
+        </mat-menu>
+    }
+
+    <span class="toolbar-title">amy</span>
+
+    <span class="toolbar-spacer" aria-hidden="true"></span>
+
+    @if (isLoggedIn()) {
+        <span class="toolbar-user">{{ currentUser()?.firstName }}</span>
+        <button matIconButton [matMenuTriggerFor]="userMenu" aria-label="User menu">
+            <mat-icon>account_circle</mat-icon>
+        </button>
+        <mat-menu #userMenu="matMenu">
+            <button mat-menu-item (click)="openMyPermissions()">
+                <mat-icon>lock</mat-icon>
+                <span>My permissions</span>
+            </button>
+            <button mat-menu-item (click)="signOut()">
+                <mat-icon>logout</mat-icon>
+                <span>Sign out</span>
+            </button>
+        </mat-menu>
+    }
+</mat-toolbar>
+
+<main>
+    <router-outlet />
+</main>
