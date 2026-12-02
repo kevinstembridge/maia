@@ -22,6 +22,12 @@ data class InviteUserRequest(val name: String? = null, val emailAddress: String?
 data class InvitedUser(val id: UUID)
 
 
+data class ForgotPasswordRequest(val emailAddress: String? = null)
+
+
+data class ForgotPasswordResponse(val message: String)
+
+
 data class LinkRequest(val token: String? = null)
 
 
@@ -67,6 +73,15 @@ class AccountAdminEndpoint(private val service: AccountService) {
     }
 
 
+    @PostMapping("/{id}/send-reset")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun sendReset(@PathVariable id: UUID) {
+
+        this.service.sendReset(id)
+
+    }
+
+
     @PostMapping("/{id}/deactivate")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun deactivate(@PathVariable id: UUID, @AuthenticationPrincipal admin: MaiaUserDetails) {
@@ -108,6 +123,29 @@ class SetPasswordEndpoint(private val service: AccountService) {
 }
 
 
+/** The forgotten-password endpoint: open, CSRF-protected, and the same 200 answer for every address. */
+@RestController
+@RequestMapping("/api/amy/open/forgot-password")
+class ForgotPasswordEndpoint(private val service: AccountService) {
+
+
+    @PostMapping
+    fun request(@RequestBody request: ForgotPasswordRequest): ForgotPasswordResponse {
+
+        this.service.requestReset(request.emailAddress ?: "")
+        return ForgotPasswordResponse(MESSAGE)
+
+    }
+
+
+    companion object {
+        const val MESSAGE = "If that address has an account, we've sent a link"
+    }
+
+
+}
+
+
 @RestControllerAdvice
 class AccountExceptionHandler {
 
@@ -130,6 +168,10 @@ class AccountExceptionHandler {
 
     @ExceptionHandler(InviteEmailFailedException::class)
     fun onSendFailed(e: InviteEmailFailedException): ProblemDetail = problem(HttpStatus.BAD_GATEWAY, "Invite email not sent", e.message)
+
+
+    @ExceptionHandler(ResetEmailFailedException::class)
+    fun onResetSendFailed(e: ResetEmailFailedException): ProblemDetail = problem(HttpStatus.BAD_GATEWAY, "Reset email not sent", e.message)
 
 
     private fun problem(status: HttpStatus, title: String, detail: String?): ProblemDetail {
