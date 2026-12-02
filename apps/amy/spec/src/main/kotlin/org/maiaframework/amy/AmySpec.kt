@@ -288,27 +288,33 @@ class AmySpec : AbstractSpec(appKey = AppKey("amy"), defaultSchemaName = SchemaN
     ) {
         refDtoFieldNames("name")
         field("name", FieldTypes.string) {
+            modifiableBySystem()
             fieldDisplayName("Name")
             unique()
             lengthConstraint(min = 1, max = 200)
         }
         foreignKey("createdBy", userEntityDef, fieldDisplayName = "Created By")
         field("jiraProjectKeys", fieldListOf(FieldTypes.string)) {
+            modifiableBySystem()
             fieldDisplayName("Jira Project Keys")
         }
         field("jql", FieldTypes.string) {
+            modifiableBySystem()
             fieldDisplayName("JQL")
             nullable()
             lengthConstraint(max = 4000)
         }
         field("boardId", FieldTypes.long) {
+            modifiableBySystem()
             fieldDisplayName("Board Id")
         }
         field("startColumn", FieldTypes.string) {
+            modifiableBySystem()
             fieldDisplayName("Start Column")
             lengthConstraint(max = 200)
         }
         field("doneColumn", FieldTypes.string) {
+            modifiableBySystem()
             fieldDisplayName("Done Column")
             lengthConstraint(max = 200)
         }

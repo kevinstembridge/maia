@@ -517,3 +517,154 @@ class ProjectDashboardPage(
 
 
 }
+
+
+class ProjectSettingsPage(
+    private val page: Page,
+    urlHelper: UrlHelper
+) : AbstractPage(
+    page,
+    urlHelper,
+    "/projects",
+    "project_settings"
+) {
+
+
+    fun assertNameIs(name: String) {
+
+        assertThat(this.page.locator("input#name")).hasValue(name)
+
+    }
+
+
+    fun fillName(name: String) {
+
+        this.page.locator("input#name").fill(name)
+
+    }
+
+
+    fun fillJql(jql: String) {
+
+        val field = this.page.locator("textarea#jql")
+        field.fill(jql)
+        field.press("Tab")
+
+    }
+
+
+    fun assertIssuesInScope(count: Int) {
+
+        assertThat(this.page.getByTestId("issues-in-scope")).hasText(count.toString())
+
+    }
+
+
+    fun assertBoardIs(name: String) {
+
+        assertThat(this.page.locator("mat-select#boardId")).containsText(name)
+
+    }
+
+
+    fun assertStartColumnIs(name: String) {
+
+        assertThat(this.page.locator("mat-select#startColumn")).containsText(name)
+
+    }
+
+
+    fun assertDoneColumnIs(name: String) {
+
+        assertThat(this.page.locator("mat-select#doneColumn")).containsText(name)
+
+    }
+
+
+    fun chooseStartColumn(name: String) {
+
+        this.page.locator("mat-select#startColumn").click()
+        this.page.getByRole(AriaRole.OPTION, Page.GetByRoleOptions().setName(name).setExact(true)).click()
+
+    }
+
+
+    fun assertStartColumnFlaggedAsMissing(name: String) {
+
+        assertThat(this.page.getByTestId("columns-missing")).containsText(name)
+        assertThat(this.page.locator("mat-form-field[data-missing='true'] mat-select#startColumn")).isVisible()
+
+    }
+
+
+    fun assertDisallowedKeys(text: String) {
+
+        assertThat(this.page.getByTestId("disallowed-keys")).containsText(text)
+
+    }
+
+
+    fun clickSave() {
+
+        this.page.getByRole(AriaRole.BUTTON, Page.GetByRoleOptions().setName("Save")).click()
+
+    }
+
+
+    fun assertSaved() {
+
+        assertThat(this.page.getByTestId("saved")).isVisible()
+
+    }
+
+
+    fun assertError(text: String) {
+
+        assertThat(this.page.getByTestId("settings-error")).containsText(text)
+
+    }
+
+
+    fun clickBackToDashboard() {
+
+        this.page.getByTestId("back-to-dashboard").click()
+
+    }
+
+
+    fun clickDeleteProject() {
+
+        this.page.getByTestId("delete-project").click()
+
+    }
+
+
+    fun assertAsksToConfirmDelete() {
+
+        assertThat(this.page.getByTestId("delete-confirmation")).isVisible()
+
+    }
+
+
+    fun cancelDelete() {
+
+        this.page.getByTestId("delete-confirmation").getByRole(AriaRole.BUTTON, com.microsoft.playwright.Locator.GetByRoleOptions().setName("Cancel")).click()
+
+    }
+
+
+    fun confirmDelete() {
+
+        this.page.getByTestId("confirm-delete").click()
+
+    }
+
+
+    fun assertNoAccess() {
+
+        assertThat(this.page.getByTestId("no-access")).isVisible()
+
+    }
+
+
+}

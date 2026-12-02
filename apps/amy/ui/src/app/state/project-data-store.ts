@@ -69,6 +69,14 @@ export const ProjectDataStore = signalStore(
 
         return {
 
+            /** Drops what is held for a project (its details changed or it was deleted), so the next visit fetches afresh. */
+            forget(id: string): void {
+                patchState(store, state => {
+                    const {[id]: _dropped, ...rest} = state.projects;
+                    return {projects: rest};
+                });
+            },
+
             entry(id: string): ProjectEntry {
                 return store.projects()[id] ?? EMPTY;
             },

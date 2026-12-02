@@ -1,0 +1,247 @@
+package org.maiaframework.amy.project
+
+import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
+import org.assertj.core.api.Assertions
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Test
+import org.maiaframework.amy.AbstractPlaywrightTest
+import org.maiaframework.amy.user.UserEntity
+import org.maiaframework.amy.user.UserGroupEntity
+import org.maiaframework.amy.user.UserGroupMembershipEntity
+import org.maiaframework.amy.user.UserGroupMembershipRepo
+import org.maiaframework.amy.user.UserGroupRepo
+import org.maiaframework.amy.user.UserRepo
+import org.maiaframework.amy.user.UserState
+import org.maiaframework.domain.auth.Authority
+import org.maiaframework.domain.contact.EmailAddress
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.security.crypto.password.PasswordEncoder
+import tools.jackson.databind.json.JsonMapper
+import java.util.UUID
+
+
+/** A project admin who is not a system admin edits and deletes a project from its settings page. */
+class ProjectSettingsPlaywrightTest : AbstractPlaywrightTest() {
+
+
+    @Autowired
+    private lateinit var userRepo: UserRepo
+
+    @Autowired
+    private lateinit var userGroupRepo: UserGroupRepo
+
+    @Autowired
+    private lateinit var membershipRepo: UserGroupMembershipRepo
+
+    @Autowired
+    private lateinit var linkRepo: GroupProjectLinkRepo
+
+    @Autowired
+    private lateinit var passwordEncoder: PasswordEncoder
+
+    @Autowired
+    private lateinit var jdbc: JdbcTemplate
+
+    private val mapper = JsonMapper.builder().build()
+
+
+    @AfterEach
+    fun signOut() {
+
+        button("User menu").click()
+        menuItem("Sign out").click()
+        loginPage.assertOnPage()
+
+    }
+
+
+    @Test
+    fun `a project admin edits the details and the dashboard reflects them`() {
+
+        `allowlist only`("LA")
+        val project = createProject("Editable")
+        val admin = user("editor")
+        join(admin, "AMY_PROJECT_ADMIN", project)
+
+        signIn(admin)
+        projectDashboardPage.assertOnPage()
+
+        openSettings()
+        projectSettingsPage.assertOnPage()
+        projectSettingsPage.assertNameIs("Editable")
+        projectSettingsPage.assertBoardIs("LA board")
+        projectSettingsPage.assertStartColumnIs("In Progress")
+        projectSettingsPage.assertDoneColumnIs("Done")
+        projectSettingsPage.assertIssuesInScope(77)
+
+        projectSettingsPage.fillName("Edited name")
+        projectSettingsPage.fillJql("issuetype = Bug")
+        projectSettingsPage.assertIssuesInScope(19)
+        projectSettingsPage.clickSave()
+        projectSettingsPage.assertSaved()
+
+        projectSettingsPage.clickBackToDashboard()
+        projectDashboardPage.assertOnPage()
+        projectDashboardPage.assertShowsProject("Edited name")
+
+    }
+
+
+    @Test
+    fun `a viewer never sees the settings item and is shown no access at its address`() {
+
+        `allowlist only`("LA")
+        val project = createProject("Viewed")
+        val viewer = user("viewer")
+        join(viewer, "AMY_PROJECT_VIEW", project)
+
+        signIn(viewer)
+        projectDashboardPage.assertOnPage()
+
+        button("Main menu").click()
+        menuItem("Projects").waitFor()
+        assertThat(page.getByRole(com.microsoft.playwright.options.AriaRole.MENUITEM,
+            com.microsoft.playwright.Page.GetByRoleOptions().setName("Project settings"))).hasCount(0)
+        page.keyboard().press("Escape")
+
+        page.navigate(urlHelper.url("/projects/$project/settings"))
+        projectSettingsPage.assertOnPage()
+        projectSettingsPage.assertNoAccess()
+
+    }
+
+
+    @Test
+    fun `a stored column that has left the board is flagged and re-picking it saves`() {
+
+        `allowlist only`("LA")
+        val project = createProject("Drifted")
+        jdbc.update("update amy.amy_project set start_column = 'Vanished', jira_project_keys = array['LA','OLD'] where id = ?::uuid", project)
+        val admin = user("drifter")
+        join(admin, "AMY_PROJECT_ADMIN", project)
+
+        signIn(admin)
+        projectDashboardPage.assertOnPage()
+        page.navigate(urlHelper.url("/projects/$project/settings"))
+        projectSettingsPage.assertOnPage()
+
+        projectSettingsPage.assertStartColumnFlaggedAsMissing("Vanished")
+        projectSettingsPage.assertDisallowedKeys("OLD")
+
+        projectSettingsPage.chooseStartColumn("Triage")
+        projectSettingsPage.clickSave()
+        projectSettingsPage.assertSaved()
+
+        Assertions.assertThat(jdbc.queryForObject("select start_column from amy.amy_project where id = ?::uuid", String::class.java, project)).isEqualTo("Triage")
+
+    }
+
+
+    @Test
+    fun `deleting asks for confirmation then removes the project and the groups linked only to it`() {
+
+        `allowlist only`("LA")
+        val project = createProject("Doomed")
+        val other = createProject("Survivor")
+        val admin = user("deleter")
+        join(admin, "AMY_PROJECT_ADMIN", project)
+        val shared = join(admin, "AMY_PROJECT_VIEW", project)
+        linkRepo.insert(GroupProjectLinkEntity.newInstance(amyProject = UUID.fromString(other), userGroup = shared))
+
+        signIn(admin)
+        projectsPage.assertOnPage()
+        page.navigate(urlHelper.url("/projects/$project/settings"))
+        projectSettingsPage.assertOnPage()
+
+        projectSettingsPage.clickDeleteProject()
+        projectSettingsPage.assertAsksToConfirmDelete()
+        projectSettingsPage.cancelDelete()
+        Assertions.assertThat(count("select count(*) from amy.amy_project where id = ?::uuid", project)).isEqualTo(1)
+
+        projectSettingsPage.clickDeleteProject()
+        projectSettingsPage.confirmDelete()
+
+        // Back on a project page: the surviving project is the admin's only remaining one
+        projectDashboardPage.assertOnPage()
+        projectDashboardPage.assertShowsProject("Survivor")
+        Assertions.assertThat(count("select count(*) from amy.amy_project where id = ?::uuid", project)).isZero()
+        Assertions.assertThat(count("select count(*) from amy.user_group where id = ?::uuid", shared.toString())).isEqualTo(1)
+        Assertions.assertThat(count("select count(*) from amy.group_project_link where amy_project_id = ?::uuid", project)).isZero()
+
+    }
+
+
+    private fun count(sql: String, arg: String): Int = jdbc.queryForObject(sql, Int::class.java, arg)!!
+
+
+    private fun openSettings() {
+
+        button("Main menu").click()
+        menuItem("Project settings").click()
+
+    }
+
+
+    private fun signIn(email: String) {
+
+        projectsPage.tryToNavigateToMe()
+        loginPage.assertOnPage()
+        loginPage.submitForm(email, PASSWORD)
+
+    }
+
+
+    private fun createProject(name: String): String {
+
+        val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
+        val result = send(
+            "POST", "/api/amy/projects", session,
+            """{"name":"$name","jiraProjectKeys":["LA"],"jql":null,"boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
+        )
+        Assertions.assertThat(result.response.status).isEqualTo(201)
+        return mapper.readTree(result.response.contentAsString).path("id").asString()
+
+    }
+
+
+    private fun user(name: String): String {
+
+        val email = "$name-${UUID.randomUUID().toString().take(6)}@amy.test"
+        userRepo.insert(
+            UserEntity.newInstance(
+                authorities = listOf(),
+                emailAddress = EmailAddress(email),
+                encryptedPassword = passwordEncoder.encode(PASSWORD),
+                name = name,
+                state = UserState.ACTIVE
+            )
+        )
+        return email
+
+    }
+
+
+    private fun join(email: String, authority: String, projectId: String): UUID {
+
+        val group = UserGroupEntity.newInstance(
+            authorities = listOf(Authority(authority)),
+            description = "$authority on $projectId",
+            name = "group ${UUID.randomUUID()}"
+        )
+        userGroupRepo.insert(group)
+        linkRepo.insert(GroupProjectLinkEntity.newInstance(amyProject = UUID.fromString(projectId), userGroup = group.id))
+        membershipRepo.insert(UserGroupMembershipEntity.newInstance(user = userRepo.findOneOrNullByEmailAddress(EmailAddress(email))!!.id, userGroup = group.id))
+        return group.id
+
+    }
+
+
+    companion object {
+
+        const val PASSWORD = "a-playwright-password-123"
+
+    }
+
+
+}

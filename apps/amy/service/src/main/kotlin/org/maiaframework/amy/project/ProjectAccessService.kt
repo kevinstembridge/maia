@@ -6,6 +6,10 @@ import org.springframework.stereotype.Service
 import java.util.UUID
 
 
+/** The user can see the project but may not do this to it. Maps to HTTP 403. */
+class AmyProjectForbiddenException(message: String) : RuntimeException(message)
+
+
 /** What a user may do for one Amy project. [ADMIN] includes [VIEW]. */
 enum class ProjectAccess {
 
@@ -71,6 +75,16 @@ class ProjectAccessService(
         if (!accessFor(userId, isSystemAdmin, projectId).canView) {
             throw AmyProjectNotFoundException(NOT_FOUND_MESSAGE)
         }
+
+    }
+
+
+    /** Admin operations: a user who cannot see the project is told it does not exist; one who can only view is refused. */
+    fun requireAdmin(userId: UUID, isSystemAdmin: Boolean, projectId: UUID) {
+
+        val access = accessFor(userId, isSystemAdmin, projectId)
+        if (!access.canView) throw AmyProjectNotFoundException(NOT_FOUND_MESSAGE)
+        if (!access.canAdmin) throw AmyProjectForbiddenException("You may view this project but not administer it.")
 
     }
 
