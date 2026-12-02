@@ -6,13 +6,13 @@ The shared last-admin check now counts only active members toward "at least one 
 
 **Blocked by:** 01: Invite a person and let them set a password.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Deactivate (with confirmation) sets the state, invalidates tokens, keeps name, memberships and history, and is refused for everyone but a system admin
-- [ ] A deactivated user is refused at login with the existing sign-in answers, and an existing session is refused on its next request
-- [ ] Deactivating yourself or the last active system admin is refused with an explanation
-- [ ] Deactivating the only active administrator of a project is refused with the last-admin explanation, and allowed when another active administrator exists
-- [ ] The last-admin check counts only active members on the project settings page, the Admin screens and deactivation; an invited member counts once active
-- [ ] Existing last-admin tests are updated to the active-only rule
-- [ ] Black-box tests cover each case and each kind of user; a Playwright test has a system admin deactivate a user whose open browser session then loses access and who cannot sign in again, and meet a last-admin refusal
-- [ ] `./gradlew clean build -Dplaywright.headless=true` passes
+- [x] Deactivate (with confirmation) sets the state, invalidates tokens, keeps name, memberships and history, and is refused for everyone but a system admin
+- [x] A deactivated user is refused at login with the existing sign-in answers, and an existing session is refused on its next request
+- [x] Deactivating yourself or the last active system admin is refused with an explanation
+- [x] Deactivating the only active administrator of a project is refused with the last-admin explanation, and allowed when another active administrator exists
+- [x] The last-admin check counts only active members on the project settings page, the Admin screens and deactivation; an invited member counts once active
+- [x] Existing last-admin tests are updated to the active-only rule
+- [x] Black-box tests cover each case and each kind of user; a Playwright test has a system admin deactivate a user whose open browser session then loses access and who cannot sign in again, and meet a last-admin refusal
+- [x] `./gradlew clean build -Dplaywright.headless=true` passes

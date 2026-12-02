@@ -1,6 +1,6 @@
 # Slice 4: accounts
 
-**Status:** ready-for-agent
+**Status:** done
 
 Source of truth: `.scratch/amy/spec.md` (sections 4, 6 and 8) and `.scratch/amy/issues/09-invite-flow.md`. This is slice 4 of section 11.1 of that spec. It builds on slices 1 to 3, which are merged.
 

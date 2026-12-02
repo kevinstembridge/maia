@@ -6,16 +6,16 @@ The person opens the link and lands on an open set-password page. The token is c
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The Users screen lists every user with name, email, state and invite expiry for invited users, with search and sort, for system admins only
-- [ ] A system admin can invite a person; a duplicate address, invalid address or empty name is refused with a clear message; the new user is invited with no authorities or memberships
-- [ ] The invite email carries the user's name, the link and the expiry date; the SendGrid key, from-address and public base URL are configuration; the development profile logs the link and is never active with a real key
-- [ ] A failed send still creates the user and reports that the invite can be resent
-- [ ] The token is stored only as a SHA-256 hash, expires after 7 days, works once, and is never shown or returned
-- [ ] The set-password page validates the token before showing anything, takes it out of the address bar, shows the email read-only and enforces the password rules on the server with a message naming the broken rule
-- [ ] Success makes the user active, uses up the token and sends the person to the login page with "password set, please sign in"; they are not signed in
-- [ ] Expired, used and unknown links give the identical single message
-- [ ] The invite and Users endpoints are system admin only; only the token check and set-password endpoints are open to anyone, with the cross-site protection login has
-- [ ] Black-box tests cover invite (success, duplicate, invalid, send failure, who may do it), the token and password cases above, and an endpoint-by-user table; a Playwright journey has a system admin invite a person, who follows the emailed link, sets a password and signs in
-- [ ] `./gradlew clean build -Dplaywright.headless=true` passes
+- [x] The Users screen lists every user with name, email, state and invite expiry for invited users, with search and sort, for system admins only
+- [x] A system admin can invite a person; a duplicate address, invalid address or empty name is refused with a clear message; the new user is invited with no authorities or memberships
+- [x] The invite email carries the user's name, the link and the expiry date; the SendGrid key, from-address and public base URL are configuration; the development profile logs the link and is never active with a real key
+- [x] A failed send still creates the user and reports that the invite can be resent
+- [x] The token is stored only as a SHA-256 hash, expires after 7 days, works once, and is never shown or returned
+- [x] The set-password page validates the token before showing anything, takes it out of the address bar, shows the email read-only and enforces the password rules on the server with a message naming the broken rule
+- [x] Success makes the user active, uses up the token and sends the person to the login page with "password set, please sign in"; they are not signed in
+- [x] Expired, used and unknown links give the identical single message
+- [x] The invite and Users endpoints are system admin only; only the token check and set-password endpoints are open to anyone, with the cross-site protection login has
+- [x] Black-box tests cover invite (success, duplicate, invalid, send failure, who may do it), the token and password cases above, and an endpoint-by-user table; a Playwright journey has a system admin invite a person, who follows the emailed link, sets a password and signs in
+- [x] `./gradlew clean build -Dplaywright.headless=true` passes
