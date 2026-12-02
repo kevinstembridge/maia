@@ -11,7 +11,10 @@ import com.microsoft.playwright.assertions.PlaywrightAssertions
 import com.microsoft.playwright.options.AriaRole
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.BeforeAll
+import org.junit.jupiter.api.BeforeEach
 import org.maiaframework.amy.testing.pages.LoginPage
+import org.maiaframework.amy.testing.pages.ProjectCreatePage
+import org.maiaframework.amy.testing.pages.ProjectDashboardPage
 import org.maiaframework.amy.testing.pages.ProjectsPage
 import org.maiaframework.webtesting.UrlHelper
 import org.springframework.beans.factory.annotation.Autowired
@@ -40,6 +43,16 @@ abstract class AbstractPlaywrightTest : AbstractBlackBoxTest() {
     protected lateinit var projectsPage: ProjectsPage
 
 
+    protected lateinit var projectCreatePage: ProjectCreatePage
+
+
+    protected lateinit var projectDashboardPage: ProjectDashboardPage
+
+
+    @Autowired
+    private lateinit var jdbcTemplate: org.springframework.jdbc.core.JdbcTemplate
+
+
     @Autowired
     private lateinit var env: Environment
 
@@ -57,6 +70,30 @@ abstract class AbstractPlaywrightTest : AbstractBlackBoxTest() {
 
         loginPage = LoginPage(page, urlHelper)
         projectsPage = ProjectsPage(page, urlHelper)
+        projectCreatePage = ProjectCreatePage(page, urlHelper)
+        projectDashboardPage = ProjectDashboardPage(page, urlHelper)
+
+    }
+
+
+    /** The database is shared by every test class, so each journey starts with no Amy projects. */
+    @BeforeEach
+    fun `start with no Amy projects`() {
+
+        jdbcTemplate.update("truncate table amy.amy_project cascade")
+
+    }
+
+
+    protected fun `allowlist only`(vararg jiraProjectKeys: String) {
+
+        jdbcTemplate.update("truncate table amy.jira_project_allowlist_entry")
+        jiraProjectKeys.forEach {
+            jdbcTemplate.update(
+                "insert into amy.jira_project_allowlist_entry (created_timestamp, id, jira_project_key, version) values (now(), gen_random_uuid(), ?, 1)",
+                it
+            )
+        }
 
     }
 

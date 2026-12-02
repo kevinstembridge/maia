@@ -3,6 +3,8 @@ package org.maiaframework.amy
 import jakarta.servlet.http.Cookie
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.TestInstance
+import org.maiaframework.amy.jira.fake.FakeJiraServer
+import org.maiaframework.amy.jira.fake.FakeJiraSites
 import org.maiaframework.testing.postgresql.SingletonPostgresqlContainer
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
@@ -11,6 +13,8 @@ import org.springframework.http.MediaType
 import org.springframework.mock.web.MockHttpSession
 import org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity
 import org.springframework.test.context.ActiveProfiles
+import org.springframework.test.context.DynamicPropertyRegistry
+import org.springframework.test.context.DynamicPropertySource
 import org.springframework.test.web.servlet.assertj.MockMvcTester
 import org.springframework.test.web.servlet.assertj.MvcTestResult
 import org.springframework.test.web.servlet.setup.DefaultMockMvcBuilder
@@ -75,7 +79,52 @@ abstract class AbstractBlackBoxTest {
     }
 
 
+    protected fun signedIn(email: String, password: String): MockHttpSession {
+
+        val session = MockHttpSession()
+        org.assertj.core.api.Assertions.assertThat(login(email, password, session)).hasStatusOk()
+        return session
+
+    }
+
+
+    /** Sends a state-changing or reading request with the CSRF cookie and header the app expects. */
+    protected fun send(method: String, uri: String, session: MockHttpSession, body: String? = null): MvcTestResult {
+
+        val csrf = `fetch CSRF cookie`()
+
+        val request = when (method) {
+            "POST" -> mockMvc.post()
+            "PUT" -> mockMvc.put()
+            "DELETE" -> mockMvc.delete()
+            else -> mockMvc.get()
+        }.uri(uri)
+            .session(session)
+            .header("X-XSRF-TOKEN", csrf.value)
+            .cookie(csrf)
+
+        if (body != null) {
+            request.contentType(MediaType.APPLICATION_JSON).content(body)
+        }
+
+        return request.exchange()
+
+    }
+
+
     companion object {
+
+        /** One fake Jira for the whole test JVM: amy is pointed at it, so no test needs a live Jira or a token. */
+        @JvmStatic
+        val fakeJira: FakeJiraServer = FakeJiraServer(FakeJiraSites.la())
+
+        @JvmStatic
+        @DynamicPropertySource
+        fun jiraProperties(registry: DynamicPropertyRegistry) {
+            registry.add("amy.jira.base-url") { fakeJira.baseUrl }
+            registry.add("amy.jira.email") { FakeJiraServer.DEFAULT_EMAIL }
+            registry.add("amy.jira.token") { FakeJiraServer.DEFAULT_TOKEN }
+        }
 
         const val ADMIN_EMAIL = "admin@amy.test"
         const val ADMIN_PASSWORD = "correct-horse-battery-staple"

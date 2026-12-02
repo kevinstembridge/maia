@@ -1,0 +1,91 @@
+import {HttpClient, HttpErrorResponse} from '@angular/common/http';
+import {inject, Injectable} from '@angular/core';
+import {Observable} from 'rxjs';
+
+
+export interface JiraBoard {
+    id: number;
+    name: string;
+    type: string;
+}
+
+
+export interface BoardColumns {
+    columns: string[];
+    defaultStartColumn: string | null;
+}
+
+
+export interface ScopeSummary {
+    issuesInScope: number;
+    issuesOnBoard: number | null;
+}
+
+
+export interface AmyProjectSummary {
+    id: string;
+    name: string;
+    jiraProjectKeys: string[];
+}
+
+
+export interface NewAmyProject {
+    name: string;
+    jiraProjectKeys: string[];
+    jql: string | null;
+    boardId: number;
+    startColumn: string;
+    doneColumn: string;
+}
+
+
+/** The server's explanation of a refusal or a Jira failure: the `detail` of its problem response. */
+export function problemMessage(error: unknown, fallback: string): string {
+
+    if (error instanceof HttpErrorResponse && error.error?.detail) {
+        return error.error.detail;
+    }
+
+    return fallback;
+
+}
+
+
+@Injectable({providedIn: 'root'})
+export class AmyProjectApi {
+
+
+    private readonly http = inject(HttpClient);
+
+
+    allowlistedJiraProjects(): Observable<string[]> {
+        return this.http.get<string[]>('/api/amy/jira-projects');
+    }
+
+
+    boards(projectKeys: string[]): Observable<JiraBoard[]> {
+        return this.http.get<JiraBoard[]>('/api/amy/boards', {params: {projectKeys: projectKeys.join(',')}});
+    }
+
+
+    columns(boardId: number): Observable<BoardColumns> {
+        return this.http.get<BoardColumns>(`/api/amy/boards/${boardId}/columns`);
+    }
+
+
+    scopeSummary(jiraProjectKeys: string[], jql: string | null, boardId: number | null): Observable<ScopeSummary> {
+        return this.http.post<ScopeSummary>('/api/amy/projects/scope-summary', {jiraProjectKeys, jql, boardId});
+    }
+
+
+    create(project: NewAmyProject): Observable<AmyProjectSummary> {
+        return this.http.post<AmyProjectSummary>('/api/amy/projects', project);
+    }
+
+
+    myProjects(): Observable<AmyProjectSummary[]> {
+        return this.http.get<AmyProjectSummary[]>('/api/amy/projects');
+    }
+
+
+}

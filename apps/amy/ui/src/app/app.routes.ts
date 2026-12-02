@@ -36,6 +36,24 @@ export const routes: Routes = [
             ),
     },
     {
+        path: 'projects/new',
+        canActivate: [AuthGuard],
+        data: {authorities: ANY_AMY_AUTHORITY},
+        loadComponent: () =>
+            import('./pages/project-create/project-create-page').then(
+                (m) => m.ProjectCreatePage,
+            ),
+    },
+    {
+        path: 'projects/:id',
+        canActivate: [AuthGuard],
+        data: {authorities: ANY_AMY_AUTHORITY},
+        loadComponent: () =>
+            import('./pages/project-dashboard/project-dashboard-page').then(
+                (m) => m.ProjectDashboardPage,
+            ),
+    },
+    {
         // The generated system admin screens. Each generated route names the authority it needs; the guard turns away
         // anyone not signed in (to the login page) or without it (to the home page).
         path: '',

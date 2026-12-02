@@ -1,0 +1,33 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.explanation {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.alert {
+  padding: 1rem;
+  border: 1px solid #f87171;
+  border-radius: 4px;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.project-list {
+  list-style: none;
+  padding: 0;
+
+  li {
+    display: flex;
+    gap: 1rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  .keys {
+    color: var(--mat-sys-on-surface-variant);
+  }
+}

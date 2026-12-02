@@ -143,38 +143,6 @@ class AllowlistBlackBoxTest : AbstractBlackBoxTest() {
     }
 
 
-    private fun signedIn(email: String, password: String): MockHttpSession {
-
-        val session = MockHttpSession()
-        assertThat(login(email, password, session)).hasStatusOk()
-        return session
-
-    }
-
-
-    private fun send(method: String, uri: String, session: MockHttpSession, body: String? = null): MvcTestResult {
-
-        val csrf = `fetch CSRF cookie`()
-
-        val request = when (method) {
-            "POST" -> mockMvc.post()
-            "PUT" -> mockMvc.put()
-            "DELETE" -> mockMvc.delete()
-            else -> mockMvc.get()
-        }.uri(uri)
-            .session(session)
-            .header("X-XSRF-TOKEN", csrf.value)
-            .cookie(csrf)
-
-        if (body != null) {
-            request.contentType(MediaType.APPLICATION_JSON).content(body)
-        }
-
-        return request.exchange()
-
-    }
-
-
     companion object {
 
         const val ORDINARY_EMAIL = "ordinary@amy.test"

@@ -1,4 +1,40 @@
 <section class="page-content" data-page-id="projects_page">
-    <h1>Projects</h1>
-    <p>There are no projects yet.</p>
+    <div class="header">
+        <h1>Projects</h1>
+        @if (!loading() && !error()) {
+            @if (allowlistEmpty()) {
+                <button mat-flat-button color="primary" disabled data-testid="new-project">New project</button>
+            } @else {
+                <a mat-flat-button color="primary" routerLink="/projects/new" data-testid="new-project">New project</a>
+            }
+        }
+    </div>
+
+    @if (error()) {
+        <p class="alert" role="alert">{{ error() }}</p>
+    } @else if (!loading()) {
+        @if (allowlistEmpty()) {
+            <p class="explanation" data-testid="allowlist-empty">
+                No Jira projects have been approved yet, so a project cannot be created.
+                @if (isSystemAdmin()) {
+                    <a routerLink="/jira-project-allowlist-entry-blotter">Approve a Jira project</a>
+                } @else {
+                    Ask a system administrator to approve one.
+                }
+            </p>
+        }
+
+        @if (projects().length === 0) {
+            <p>There are no projects yet.</p>
+        } @else {
+            <ul class="project-list">
+                @for (project of projects(); track project.id) {
+                    <li>
+                        <a [routerLink]="['/projects', project.id]">{{ project.name }}</a>
+                        <span class="keys">{{ project.jiraProjectKeys.join(', ') }}</span>
+                    </li>
+                }
+            </ul>
+        }
+    }
 </section>

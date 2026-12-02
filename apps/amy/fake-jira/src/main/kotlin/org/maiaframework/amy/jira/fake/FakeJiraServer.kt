@@ -81,6 +81,16 @@ class FakeJiraServer(
     }
 
 
+    /** Drops any scripted responses not yet used, so one test's failure script cannot leak into the next. */
+    fun clearScripts() {
+
+        synchronized(scripts) {
+            scripts.clear()
+        }
+
+    }
+
+
     fun requestsTo(pathPrefix: String): List<RecordedRequest> = requests.filter { it.path.startsWith(pathPrefix) }
 
 
