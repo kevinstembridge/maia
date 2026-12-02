@@ -8,6 +8,26 @@
                 <mat-icon>insights</mat-icon>
                 <span>Projects</span>
             </button>
+            @if (isSystemAdmin()) {
+                <mat-divider />
+                <div class="menu-section-title" data-testid="admin-menu-section">Admin</div>
+                <button mat-menu-item routerLink="/jira-project-allowlist-entry-blotter">
+                    <mat-icon>checklist</mat-icon>
+                    <span>Jira projects</span>
+                </button>
+                <button mat-menu-item routerLink="/user-group-blotter">
+                    <mat-icon>groups</mat-icon>
+                    <span>User groups</span>
+                </button>
+                <button mat-menu-item routerLink="/user-group-membership-blotter">
+                    <mat-icon>group_add</mat-icon>
+                    <span>Group memberships</span>
+                </button>
+                <button mat-menu-item routerLink="/group-project-link-blotter">
+                    <mat-icon>link</mat-icon>
+                    <span>Project links</span>
+                </button>
+            }
         </mat-menu>
     }
 

@@ -35,6 +35,9 @@ class UserGroupDao(
     private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
+    private val fetchForEditDtoRowMapper = UserGroupFetchForEditDtoRowMapper(this.jdbcOps)
+
+
     fun insert(entity: UserGroupEntity) {
 
         jdbcOps.update(
@@ -392,6 +395,30 @@ class UserGroupDao(
     }
 
 
+    fun fetchForEdit(id: UUID): UserGroupFetchForEditDto {
+
+        return this.jdbcOps.queryForList(
+            """
+            select
+                amy.user_group.authorities as authorities,
+                amy.user_group.created_timestamp as createdTimestamp,
+                amy.user_group.description as description,
+                amy.user_group.id as id,
+                amy.user_group.name as name,
+                amy.user_group.version as version
+            from amy.user_group
+            where amy.user_group.id = :id
+            """,
+            SqlParams().apply {
+                addValue("id", id)
+            },
+            this.fetchForEditDtoRowMapper
+        ).firstOrNull()
+            ?: throw EntityNotFoundException(EntityClassAndPk(UserGroupEntity::class.java, mapOf("id" to id)), UserGroupEntityMeta.TABLE_NAME)
+
+    }
+
+
     fun upsertByName(upsertEntity: UserGroupEntity): UserGroupEntity {
 
         val persistedEntity = jdbcOps.execute(
@@ -414,6 +441,8 @@ class UserGroupDao(
             on conflict (name)
             do update set
                 authorities = :authorities,
+                description = :description,
+                name = :name,
                 version = amy.user_group.version + 1
             returning *;
             """.trimIndent(),
@@ -494,6 +523,8 @@ class UserGroupDao(
 
         when (field.classFieldName) {
             "authorities" -> sqlParams.addListOfStrings("authorities", field.value as List<Authority>) { it.value }
+            "description" -> sqlParams.addValue("description", field.value as String?)
+            "name" -> sqlParams.addValue("name", field.value as String)
         }
 
     }
@@ -547,6 +578,61 @@ class UserGroupDao(
         if (failedUpdaters.isNotEmpty()) {
             throw BulkOptimisticLockingException(UserGroupEntityMeta.TABLE_NAME, failedUpdaters.map { it.id to it.version })
         }
+
+    }
+
+
+    fun deleteByPrimaryKey(id: UUID): Boolean {
+
+        val existingEntity = findByPrimaryKeyOrNull(id) ?: return false
+
+        val deletedCount = this.jdbcOps.update(
+            "delete from amy.user_group where id = :id",
+            SqlParams().apply {
+                addValue("id", id)
+            }
+        )
+
+        if (deletedCount > 0) {
+
+            insertHistory(existingEntity, existingEntity.version + 1, ChangeType.DELETE)
+        }
+
+        return deletedCount > 0
+
+    }
+
+
+    fun removeByPrimaryKey(id: UUID): UserGroupEntity? {
+
+        val found = findByPrimaryKeyOrNull(id)
+
+        if (found != null) {
+            deleteByPrimaryKey(id)
+        }
+
+        return found
+
+    }
+
+
+    fun deleteByName(name: String): Boolean {
+
+        val existingEntity = findOneOrNullByName(name) ?: return false
+
+        val deletedCount = this.jdbcOps.update(
+            "delete from amy.user_group where name = :name",
+            SqlParams().apply {
+                addValue("name", name)
+            }
+        )
+
+        if (deletedCount > 0) {
+
+            insertHistory(existingEntity, existingEntity.version + 1, ChangeType.DELETE)
+        }
+
+        return deletedCount > 0
 
     }
 

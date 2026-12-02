@@ -85,6 +85,13 @@ class UserGroupRepo(private val dao: UserGroupDao) {
     }
 
 
+    fun fetchForEdit(id: UUID): UserGroupFetchForEditDto {
+
+        return this.dao.fetchForEdit(id)
+
+    }
+
+
     fun insert(entity: UserGroupEntity) {
 
         logger.debug("insert {}", entity)
@@ -133,6 +140,33 @@ class UserGroupRepo(private val dao: UserGroupDao) {
         logger.debug("upsert {}", upsertEntity)
 
         return dao.upsertByName(upsertEntity)
+
+    }
+
+
+    fun deleteByPrimaryKey(id: UUID) {
+
+        this.dao.deleteByPrimaryKey(id)
+
+    }
+
+
+    fun deleteByName(name: String): Boolean {
+
+        return dao.deleteByName(name)
+
+    }
+
+
+    fun removeByPrimaryKey(id: UUID): UserGroupEntity? {
+
+        val found = findByPrimaryKeyOrNull(id)
+       
+        if (found != null) {
+            deleteByPrimaryKey(id)
+        }
+       
+        return found
 
     }
 

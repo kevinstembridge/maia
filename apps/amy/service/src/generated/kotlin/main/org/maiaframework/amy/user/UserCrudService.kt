@@ -3,6 +3,8 @@
 
 package org.maiaframework.amy.user
 
+import org.maiaframework.amy.project.AmyProjectHistoryRepo
+import org.maiaframework.amy.project.AmyProjectRepo
 import org.maiaframework.problem.MaiaProblems
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
@@ -12,6 +14,8 @@ import java.util.UUID
 
 @Component
 class UserCrudService(
+    private val amyProjectHistoryRepo: AmyProjectHistoryRepo,
+    private val amyProjectRepo: AmyProjectRepo,
     private val entityRepo: UserRepo,
     private val maiaProblems: MaiaProblems,
     private val userGroupMembershipHistoryRepo: UserGroupMembershipHistoryRepo,

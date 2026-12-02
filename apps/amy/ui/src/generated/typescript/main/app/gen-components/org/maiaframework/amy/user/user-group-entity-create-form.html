@@ -1,0 +1,53 @@
+<form novalidate (submit)="onSubmit($event)">
+    <div>
+        @if (problemDetail()) {
+            <p class="alert alert-warning" role="alert">{{ problemDetail()!.title }}</p>
+        }
+        <mat-form-field appearance="outline">
+            <mat-label>Name</mat-label>
+            <input
+                [formField]="dialogForm.name"
+                id="name"
+                type="text"
+                matInput
+            />
+
+            @if (dialogForm.name().touched() && dialogForm.name().invalid()) {
+                @for (error of dialogForm.name().errors(); track error) {
+                    <mat-error>{{ error.message }}</mat-error>
+                }
+            }
+
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+            <mat-label>Description</mat-label>
+            <input
+                [formField]="dialogForm.description"
+                id="description"
+                type="text"
+                matInput
+            />
+
+            @if (dialogForm.description().touched() && dialogForm.description().invalid()) {
+                @for (error of dialogForm.description().errors(); track error) {
+                    <mat-error>{{ error.message }}</mat-error>
+                }
+            }
+
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+            <mat-label>Authorities</mat-label>
+            <mat-select [formField]="dialogForm.authorities" id="authorities" multiple>
+                @for (authorities of AuthoritySelectOptions; track authorities.name) {
+                    <div [matTooltip]="authorities.description" matTooltipShowDelay="1000">
+                        <mat-option [value]="authorities.name">{{authorities.displayName}}</mat-option>
+                    </div>
+                }
+            </mat-select>
+        </mat-form-field>
+    </div>
+    <div class="form-actions">
+        <button mat-flat-button type="submit" color="primary">Submit</button>
+        <button mat-flat-button type="button" (click)="onCancelClicked()">Cancel</button>
+    </div>
+</form>

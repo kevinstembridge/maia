@@ -1,0 +1,11 @@
+<maia-page-layout pageTitle="Edit Jira Project Allowlist Entry" dataPageId="jira_project_allowlist_entry_edit">
+    @if (entityId(); as id) {
+        <div class="edit-form-container">
+            <app-jira-project-allowlist-entry-entity-edit-form
+                [entityId]="id"
+                (onSave)="onSaveClicked()"
+                (onCancel)="onCancelClicked()"
+            />
+        </div>
+    }
+</maia-page-layout>

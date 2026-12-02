@@ -6,14 +6,19 @@ import org.maiaframework.gen.spec.definition.AppKey
 import org.maiaframework.gen.spec.definition.HtmlInputType
 import org.maiaframework.gen.spec.definition.ReferencedEntity
 import org.maiaframework.gen.spec.definition.ValueClassDefs
+import org.maiaframework.gen.spec.definition.flags.AllowFindAll
+import org.maiaframework.gen.spec.definition.flags.Deletable
 import org.maiaframework.gen.spec.definition.flags.FormPurpose
 import org.maiaframework.gen.spec.definition.flags.IsEditableByUser
+import org.maiaframework.gen.spec.definition.flags.WithGeneratedDto
+import org.maiaframework.gen.spec.definition.flags.WithGeneratedEndpoint
+import org.maiaframework.gen.spec.definition.flags.WithGeneratedFindAllFunction
 import org.maiaframework.gen.spec.definition.lang.FieldTypes
 
 
 /**
- * amy's entities. User, UserGroup and UserGroupMembership are here; the allowlist, Amy project and
- * group-to-project link entities arrive with the tickets that need them.
+ * amy's entities. The generated CRUD, blotters and pages here are the system admin's screens, so every one of them is
+ * gated by AMY_SYSADMIN alone; per-project access is a hand-written service (see the amy spec).
  */
 @Suppress("unused")
 class AmySpec : AbstractSpec(appKey = AppKey("amy"), defaultSchemaName = SchemaName("amy")) {
@@ -32,6 +37,10 @@ class AmySpec : AbstractSpec(appKey = AppKey("amy"), defaultSchemaName = SchemaN
     val projectAdminAuthority = authority("AMY_PROJECT_ADMIN") {
         description = "Administer the Amy projects linked to the holder's user groups."
     }
+
+
+    // Declared before the screens that use it: properties initialise in order.
+    private val sysadminOnly = "hasAuthority('AMY_SYSADMIN')"
 
 
     val emailAddressStringType = stringType("org.maiaframework.domain.contact", "EmailAddress") {
@@ -86,29 +95,281 @@ class AmySpec : AbstractSpec(appKey = AppKey("amy"), defaultSchemaName = SchemaN
     val userGroupEntityDef = entity(
         "org.maiaframework.amy.user",
         "UserGroup",
+        deletable = Deletable.TRUE,
     ) {
         refDtoFieldNames("name")
         field("name", FieldTypes.string) {
-            unique()
+            fieldDisplayName("Name")
+            unique(withExistsEndpoint = true)
+            editableByUser()
             lengthConstraint(min = 1, max = 200)
         }
         field("description", FieldTypes.string) {
+            fieldDisplayName("Description")
             nullable()
+            editableByUser()
             lengthConstraint(max = 1000)
         }
         field("authorities", fieldListOf(ValueClassDefs.authority)) {
-            modifiableBySystem()
+            fieldDisplayName("Authorities")
+            editableByUser()
+            withOptionsEnum("org.maiaframework.amy.Authority")
         }
+        sysadminCrud()
     }
+
+
+    val userGroupSearchableDtoDef = searchableDto(
+        "org.maiaframework.amy.user",
+        "UserGroup",
+        entityDef = userGroupEntityDef,
+        withGeneratedEndpoint = WithGeneratedEndpoint.TRUE,
+        withGeneratedDto = WithGeneratedDto.TRUE
+    ) {
+        withPreAuthorize(sysadminOnly)
+        field("id")
+        field("name")
+        field("description")
+        field("authorities")
+        field("createdTimestamp")
+    }
+
+
+    val userGroupViewPageDef = entityViewPage(userGroupEntityDef)
+
+
+    val userGroupEditPageDef = entityEditPage(userGroupEntityDef) {
+        authority = sysadminAuthority
+    }
+
+
+    val userGroupCreatePageDef = entityCreatePage(userGroupEntityDef) {
+        authority = sysadminAuthority
+    }
+
+
+    val userGroupBlotterDef = blotter(
+        userGroupSearchableDtoDef,
+        entityCreatePageDef = userGroupCreatePageDef,
+        entityViewPageDef = userGroupViewPageDef,
+        entityEditPageDef = userGroupEditPageDef,
+        withGeneratedDto = WithGeneratedDto.TRUE,
+        withGeneratedEndpoint = WithGeneratedEndpoint.TRUE,
+        withGeneratedFindAllFunction = WithGeneratedFindAllFunction.TRUE,
+    ) {
+        viewActionColumn()
+        editActionColumn()
+        columnFromDto("name") { header("Name") }
+        columnFromDto("description") { header("Description") }
+        columnFromDto("authorities") { header("Authorities") }
+        columnFromDto("createdTimestamp") { header("Created") }
+        deleteActionColumn()
+    }
+
+
+    val userGroupBlotterPageDef = blotterPage(userGroupBlotterDef)
 
 
     val userGroupMembershipEntityDef = manyToManyEntity(
         "org.maiaframework.amy.user",
         "UserGroupMembership",
         recordVersionHistory = true,
+        deletable = Deletable.TRUE,
         leftEntity = ReferencedEntity("userGroup", "User Group", userGroupEntityDef, IsEditableByUser.TRUE),
         rightEntity = ReferencedEntity("user", "User", userEntityDef, IsEditableByUser.TRUE),
-    )
+    ) {
+        sysadminCrud()
+    }
+
+
+    val userGroupMembershipSearchableDtoDef = searchableDto(
+        "org.maiaframework.amy.user",
+        "UserGroupMembership",
+        userGroupMembershipEntityDef.entityDef,
+        withGeneratedDto = WithGeneratedDto.TRUE,
+        withGeneratedEndpoint = WithGeneratedEndpoint.TRUE,
+        withGeneratedFindAllFunction = WithGeneratedFindAllFunction.TRUE,
+    ) {
+        withPreAuthorize(sysadminOnly)
+        field("id")
+        field("userId", "user.id")
+        field("userGroupId", "userGroup.id")
+        field("userName", "user.name")
+        field("userGroupName", "userGroup.name")
+    }
+
+
+    val userGroupMembershipBlotterDef = blotter(
+        userGroupMembershipSearchableDtoDef,
+        withGeneratedDto = WithGeneratedDto.TRUE,
+        withGeneratedEndpoint = WithGeneratedEndpoint.TRUE,
+        withGeneratedFindAllFunction = WithGeneratedFindAllFunction.TRUE,
+    ) {
+        columnFromDto("userName") { header("User") }
+        columnFromDto("userGroupName") { header("Group") }
+        deleteActionColumn()
+    }
+
+
+    val userGroupMembershipBlotterPageDef = blotterPage(userGroupMembershipBlotterDef)
+
+
+    val jiraProjectAllowlistEntryEntityDef = entity(
+        "org.maiaframework.amy.jira",
+        "JiraProjectAllowlistEntry",
+        deletable = Deletable.TRUE,
+    ) {
+        refDtoFieldNames("jiraProjectKey")
+        field("jiraProjectKey", FieldTypes.string) {
+            fieldDisplayName("Jira Project Key")
+            unique(withExistsEndpoint = true)
+            editableByUser()
+            lengthConstraint(min = 1, max = 50)
+        }
+        sysadminCrud()
+    }
+
+
+    val jiraProjectAllowlistEntrySearchableDtoDef = searchableDto(
+        "org.maiaframework.amy.jira",
+        "JiraProjectAllowlistEntry",
+        entityDef = jiraProjectAllowlistEntryEntityDef,
+        withGeneratedEndpoint = WithGeneratedEndpoint.TRUE,
+        withGeneratedDto = WithGeneratedDto.TRUE
+    ) {
+        withPreAuthorize(sysadminOnly)
+        field("id")
+        field("jiraProjectKey")
+        field("createdTimestamp")
+    }
+
+
+    val jiraProjectAllowlistEntryViewPageDef = entityViewPage(jiraProjectAllowlistEntryEntityDef)
+
+
+    val jiraProjectAllowlistEntryEditPageDef = entityEditPage(jiraProjectAllowlistEntryEntityDef) {
+        authority = sysadminAuthority
+    }
+
+
+    val jiraProjectAllowlistEntryCreatePageDef = entityCreatePage(jiraProjectAllowlistEntryEntityDef) {
+        authority = sysadminAuthority
+    }
+
+
+    val jiraProjectAllowlistEntryBlotterDef = blotter(
+        jiraProjectAllowlistEntrySearchableDtoDef,
+        entityCreatePageDef = jiraProjectAllowlistEntryCreatePageDef,
+        entityViewPageDef = jiraProjectAllowlistEntryViewPageDef,
+        entityEditPageDef = jiraProjectAllowlistEntryEditPageDef,
+        withGeneratedDto = WithGeneratedDto.TRUE,
+        withGeneratedEndpoint = WithGeneratedEndpoint.TRUE,
+        withGeneratedFindAllFunction = WithGeneratedFindAllFunction.TRUE,
+    ) {
+        viewActionColumn()
+        editActionColumn()
+        columnFromDto("jiraProjectKey") { header("Jira Project Key") }
+        columnFromDto("createdTimestamp") { header("Added") }
+        deleteActionColumn()
+    }
+
+
+    val jiraProjectAllowlistEntryBlotterPageDef = blotterPage(jiraProjectAllowlistEntryBlotterDef)
+
+
+    /**
+     * An Amy project: what a team looks at on its dashboard. Created through a hand-written flow (ticket 06), not by
+     * generated CRUD, so no field is editable by a user here.
+     */
+    val amyProjectEntityDef = entity(
+        "org.maiaframework.amy.project",
+        "AmyProject",
+        deletable = Deletable.TRUE,
+    ) {
+        refDtoFieldNames("name")
+        field("name", FieldTypes.string) {
+            fieldDisplayName("Name")
+            unique()
+            lengthConstraint(min = 1, max = 200)
+        }
+        foreignKey("createdBy", userEntityDef, fieldDisplayName = "Created By")
+        field("jiraProjectKeys", fieldListOf(FieldTypes.string)) {
+            fieldDisplayName("Jira Project Keys")
+        }
+        field("jql", FieldTypes.string) {
+            fieldDisplayName("JQL")
+            nullable()
+            lengthConstraint(max = 4000)
+        }
+        field("boardId", FieldTypes.long) {
+            fieldDisplayName("Board Id")
+        }
+        field("startColumn", FieldTypes.string) {
+            fieldDisplayName("Start Column")
+            lengthConstraint(max = 200)
+        }
+        field("doneColumn", FieldTypes.string) {
+            fieldDisplayName("Done Column")
+            lengthConstraint(max = 200)
+        }
+        field_lastModifiedTimestamp()
+    }
+
+
+    val groupProjectLinkEntityDef = manyToManyEntity(
+        "org.maiaframework.amy.project",
+        "GroupProjectLink",
+        recordVersionHistory = true,
+        deletable = Deletable.TRUE,
+        leftEntity = ReferencedEntity("userGroup", "User Group", userGroupEntityDef, IsEditableByUser.TRUE),
+        rightEntity = ReferencedEntity("amyProject", "Amy Project", amyProjectEntityDef, IsEditableByUser.TRUE),
+    ) {
+        sysadminCrud()
+    }
+
+
+    val groupProjectLinkSearchableDtoDef = searchableDto(
+        "org.maiaframework.amy.project",
+        "GroupProjectLink",
+        groupProjectLinkEntityDef.entityDef,
+        withGeneratedDto = WithGeneratedDto.TRUE,
+        withGeneratedEndpoint = WithGeneratedEndpoint.TRUE,
+        withGeneratedFindAllFunction = WithGeneratedFindAllFunction.TRUE,
+    ) {
+        withPreAuthorize(sysadminOnly)
+        field("id")
+        field("userGroupId", "userGroup.id")
+        field("amyProjectId", "amyProject.id")
+        field("userGroupName", "userGroup.name")
+        field("amyProjectName", "amyProject.name")
+    }
+
+
+    val groupProjectLinkBlotterDef = blotter(
+        groupProjectLinkSearchableDtoDef,
+        withGeneratedDto = WithGeneratedDto.TRUE,
+        withGeneratedEndpoint = WithGeneratedEndpoint.TRUE,
+        withGeneratedFindAllFunction = WithGeneratedFindAllFunction.TRUE,
+    ) {
+        columnFromDto("userGroupName") { header("Group") }
+        columnFromDto("amyProjectName") { header("Amy Project") }
+        deleteActionColumn()
+    }
+
+
+    val groupProjectLinkBlotterPageDef = blotterPage(groupProjectLinkBlotterDef)
+
+
+    private fun org.maiaframework.gen.spec.definition.builders.EntityDefBuilder.sysadminCrud() {
+
+        crud {
+            authority(sysadminAuthority)
+            create { api {} }
+            update { api {} }
+            delete { api {} }
+        }
+
+    }
 
 
     val loginRequestDtoDef = requestDto(

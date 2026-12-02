@@ -70,6 +70,10 @@ class AmySecurityConfiguration {
         authorize(regexMatcher("/.*\\.woff.*$"), permitAll)
         authorize(regexMatcher(HttpMethod.GET, "/api/current_user"), permitAll)
         authorize(regexMatcher(HttpMethod.POST, "/api/login"), permitAll)
+        // Everything else under /api is, until a later ticket says otherwise, a system admin screen: the generated
+        // search, history, detail and foreign-key endpoints carry no authority of their own, so deny by default here.
+        // Hand-written endpoints for other users (e.g. projects) must be listed above this line.
+        authorize(regexMatcher("/api/.*"), hasAuthority("AMY_SYSADMIN"))
         authorize(access = authenticated)
 
     }

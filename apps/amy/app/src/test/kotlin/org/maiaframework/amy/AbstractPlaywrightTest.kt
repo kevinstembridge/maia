@@ -86,7 +86,7 @@ abstract class AbstractPlaywrightTest : AbstractBlackBoxTest() {
 
     protected fun menuItem(name: String): Locator {
 
-        return page.getByRole(AriaRole.MENUITEM, Page.GetByRoleOptions().setName(name))
+        return page.getByRole(AriaRole.MENUITEM, Page.GetByRoleOptions().setName(name).setExact(true))
 
     }
 
