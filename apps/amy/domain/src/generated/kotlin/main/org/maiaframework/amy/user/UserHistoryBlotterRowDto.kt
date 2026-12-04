@@ -6,7 +6,6 @@ package org.maiaframework.amy.user
 import org.maiaframework.domain.ChangeType
 import org.maiaframework.domain.auth.Authority
 import org.maiaframework.domain.contact.EmailAddress
-import java.time.Instant
 
 
 data class UserHistoryBlotterRowDto(
@@ -14,7 +13,6 @@ data class UserHistoryBlotterRowDto(
     val changeType: ChangeType,
     val emailAddress: EmailAddress,
     val encryptedPassword: String?,
-    val inviteExpiresTimestamp: Instant?,
     val name: String,
     val state: UserState,
     val version: Long
@@ -28,7 +26,6 @@ data class UserHistoryBlotterRowDto(
                 "changeType = '" + this.changeType + '\'' + ", " + 
                 "emailAddress = '" + this.emailAddress + '\'' + ", " + 
                 "encryptedPassword = 'MASKED'" + ", " + 
-                "inviteExpiresTimestamp = '" + this.inviteExpiresTimestamp + '\'' + ", " + 
                 "name = '" + this.name + '\'' + ", " + 
                 "state = '" + this.state + '\'' + ", " + 
                 "version = '" + this.version + '\'' +

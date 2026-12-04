@@ -1,10 +1,10 @@
-package org.maiaframework.amy.config
+package org.maiaframework.amy.health
 
 import org.maiaframework.amy.jira.JiraClient
 import org.maiaframework.amy.jira.JiraCredentialException
 import org.maiaframework.amy.jira.JiraProperties
 import org.maiaframework.amy.jira.JiraRequestException
-import org.maiaframework.common.logging.getLogger
+import org.slf4j.LoggerFactory
 import org.springframework.boot.health.contributor.AbstractHealthIndicator
 import org.springframework.boot.health.contributor.Health
 import org.springframework.stereotype.Component
@@ -23,6 +23,9 @@ class JiraHealthIndicator(
     private val properties: JiraProperties,
     private val clock: Clock
 ) : AbstractHealthIndicator() {
+
+
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     private class Cached(val reason: String?, val expiresAt: Instant)
@@ -80,13 +83,14 @@ class JiraHealthIndicator(
     }
 
 
-    private val logger = getLogger<JiraHealthIndicator>()
-
-
     private companion object {
 
+
         const val CREDENTIALS_REJECTED = "credentials rejected"
+
+
         const val UNREACHABLE_OR_ERRORING = "unreachable or erroring"
+
 
     }
 

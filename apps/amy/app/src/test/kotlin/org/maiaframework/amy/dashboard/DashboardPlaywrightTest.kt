@@ -508,7 +508,6 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
                 UserEntity.newInstance(
                     authorities = listOf(Authority("AMY_PROJECT_VIEW")),
                     emailAddress = EmailAddress("dash-viewer@amy.test"),
-                    inviteExpiresTimestamp = null,
                     encryptedPassword = passwordEncoder.encode("a-viewer-password-123"),
                     name = "Dashboard viewer",
                     state = UserState.ACTIVE

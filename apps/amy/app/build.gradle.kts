@@ -34,7 +34,6 @@ dependencies {
     testImplementation(project(":libs:maia-jdbc"))
     testImplementation(project(":libs:maia-testing:maia-testing-postgresql"))
     testImplementation(project(":libs:maia-web-testing"))
-    testImplementation(project(":libs:maia-mail-parent:maia-sendgrid-stub"))
     testImplementation(project(":apps:amy:domain"))
     testImplementation(project(":apps:amy:repo"))
     testImplementation(project(":apps:amy:fake-jira"))

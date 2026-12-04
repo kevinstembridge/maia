@@ -22,8 +22,6 @@ object UserEntityMeta {
 
     const val id = "id"
 
-    const val inviteExpiresTimestamp = "invite_expires_timestamp"
-
     const val name = "name"
 
     const val state = "state"
@@ -56,7 +54,6 @@ object UserEntityMeta {
             "emailAddress" -> "email_address"
             "encryptedPassword" -> "encrypted_password"
             "id" -> "id"
-            "inviteExpiresTimestamp" -> "invite_expires_timestamp"
             "name" -> "name"
             "state" -> "state"
             "version" -> "version"

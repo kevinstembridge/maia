@@ -1,10 +1,10 @@
 package org.maiaframework.amy.jira
 
-import org.maiaframework.common.logging.getLogger
 import org.maiaframework.http.HttpClientFacade
 import org.maiaframework.http.HttpRetryPolicy
 import org.maiaframework.http.HttpTimeouts
 import org.maiaframework.json.JsonFacade
+import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Component
 import tools.jackson.databind.JsonNode
@@ -31,7 +31,7 @@ class JiraClient(
 ) {
 
 
-    private val logger = getLogger<JiraClient>()
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     private val retryPolicy = HttpRetryPolicy(

@@ -46,7 +46,6 @@ class UserHistoryBlotterRowDtoDao(private val jdbcOps: JdbcOps) {
                 amy.user_history.change_type as changeType,
                 amy.user_history.email_address as emailAddress,
                 amy.user_history.encrypted_password as encryptedPassword,
-                amy.user_history.invite_expires_timestamp as inviteExpiresTimestamp,
                 amy.user_history.name as name,
                 amy.user_history.state as state,
                 amy.user_history.version as version

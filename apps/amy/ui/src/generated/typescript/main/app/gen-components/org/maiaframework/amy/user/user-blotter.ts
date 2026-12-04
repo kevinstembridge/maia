@@ -45,7 +45,6 @@ export class UserBlotter {
         { field: 'name', headerName: 'Name', cellDataType: 'text', filter: true },
         { field: 'emailAddress', headerName: 'Email', cellDataType: 'text', filter: true },
         { field: 'state', headerName: 'State', cellDataType: 'text', filter: true },
-        { field: 'inviteExpiresTimestamp', headerName: 'Invite expires', cellDataType: 'dateTimeString', filter: true },
         { field: 'createdTimestamp', headerName: 'Created', cellDataType: 'dateTimeString', filter: true },
     ];
 

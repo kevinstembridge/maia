@@ -80,6 +80,7 @@ tasks.register<JavaExec>("schemaDiff") {
         "jdbcUrl=jdbc:postgresql://localhost:5434/amy_db",
         "username=amy_owner",
         "password=amy_owner_password",
+        "ignoreTables=flyway_schema_history",
     )
 
     doFirst {

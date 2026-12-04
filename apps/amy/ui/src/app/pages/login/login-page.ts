@@ -1,5 +1,6 @@
-import {ChangeDetectionStrategy, Component, inject, OnInit, signal} from '@angular/core';
-import {ActivatedRoute, Router, RouterLink} from '@angular/router';
+import {ChangeDetectionStrategy, Component, inject, isDevMode, OnInit, signal, viewChild} from '@angular/core';
+import {MatButtonModule} from '@angular/material/button';
+import {ActivatedRoute, Router} from '@angular/router';
 import {AuthService} from '@app/gen-components/org/maiaframework/amy/auth-service';
 import {LoginRequestDto} from '@app/gen-components/org/maiaframework/amy/LoginRequestDto';
 import {CurrentUserStore} from '@app/gen-components/org/maiaframework/amy/current-user-store';
@@ -8,7 +9,7 @@ import {LoginForm} from '@app/gen-components/org/maiaframework/amy/login/login-f
 
 @Component({
     selector: 'app-login-page',
-    imports: [LoginForm, RouterLink],
+    imports: [LoginForm, MatButtonModule],
     templateUrl: './login-page.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './login-page.scss'
@@ -16,13 +17,20 @@ import {LoginForm} from '@app/gen-components/org/maiaframework/amy/login/login-f
 export class LoginPage implements OnInit {
 
 
-    passwordSet = signal(false);
-
-
     accountLocked = signal(false);
 
 
     badCredentials = signal(false);
+
+
+    /** The users inserted by the V007 migration. The buttons that fill them in are shown only in a dev build. */
+    protected readonly precannedUsers = isDevMode() ? [
+        {label: 'Sysadmin', emailAddress: 'sysadmin@amy.local', password: 'amy_password'},
+        {label: 'Plain user', emailAddress: 'user@amy.local', password: 'amy_password'},
+    ] : [];
+
+
+    private readonly loginForm = viewChild(LoginForm);
 
 
     private returnUrl = '/';
@@ -42,12 +50,18 @@ export class LoginPage implements OnInit {
 
     ngOnInit(): void {
 
-        this.passwordSet.set(this.route.snapshot.queryParams['password_set'] === '1');
         this.returnUrl = this.route.snapshot.queryParams['return_url'] || '/';
 
         if (this.currentUserStore.isLoggedIn()) {
             this.router.navigateByUrl(this.returnUrl);
         }
+
+    }
+
+
+    protected fillCredentials(user: {emailAddress: string, password: string}): void {
+
+        this.loginForm()?.dialogFormModel.set({emailAddress: user.emailAddress, password: user.password});
 
     }
 

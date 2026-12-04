@@ -100,7 +100,6 @@ class TogglesDashboardPlaywrightTest : AbstractPlaywrightTest() {
             UserEntity.newInstance(
                 authorities = listOf(Authority("MAIA_PROPS_READ")),
                 emailAddress = EmailAddress(email),
-                inviteExpiresTimestamp = null,
                 encryptedPassword = passwordEncoder.encode("a-playwright-password-123"),
                 name = "Tom Notoggles",
                 state = UserState.ACTIVE

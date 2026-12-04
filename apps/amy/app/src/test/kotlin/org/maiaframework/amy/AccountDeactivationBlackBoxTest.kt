@@ -7,8 +7,6 @@ import org.maiaframework.amy.jira.JiraProjectAllowlistEntryEntity
 import org.maiaframework.amy.jira.JiraProjectAllowlistEntryRepo
 import org.maiaframework.amy.project.GroupProjectLinkEntity
 import org.maiaframework.amy.project.GroupProjectLinkRepo
-import org.maiaframework.amy.user.InvitationEntityFilters
-import org.maiaframework.amy.user.InvitationRepo
 import org.maiaframework.amy.user.UserEntity
 import org.maiaframework.amy.user.UserEntityUpdater
 import org.maiaframework.amy.user.UserGroupEntity
@@ -44,9 +42,6 @@ class AccountDeactivationBlackBoxTest : AbstractBlackBoxTest() {
 
     @Autowired
     private lateinit var linkRepo: GroupProjectLinkRepo
-
-    @Autowired
-    private lateinit var invitationRepo: InvitationRepo
 
     @Autowired
     private lateinit var passwordEncoder: PasswordEncoder
@@ -88,25 +83,6 @@ class AccountDeactivationBlackBoxTest : AbstractBlackBoxTest() {
         assertThat(login(person.email, PASSWORD)).hasStatus(423)
         assertThat(send("GET", "/api/amy/projects", session).response.status).isIn(401, 403)
         assertThat(send("GET", "/api/amy/projects", this.sysadmin)).hasStatusOk()
-
-    }
-
-
-    @Test
-    fun `deactivating an invited user kills the invite link and clears its expiry`() {
-
-        val email = "invited-leaver.$suffix@amy.test"
-        assertThat(send("POST", "/api/amy/admin/users/invite", this.sysadmin, """{"name":"Never Joined","emailAddress":"$email"}""")).hasStatus(201)
-        val id = this.userRepo.findOneByEmailAddress(EmailAddress(email)).id
-        val token = tokenEmailedTo(email)
-
-        assertThat(deactivate(id)).hasStatus(204)
-
-        val after = this.userRepo.findByPrimaryKey(id)
-        assertThat(after.state).isEqualTo(UserState.DEACTIVATED)
-        assertThat(after.inviteExpiresTimestamp).isNull()
-        assertThat(this.invitationRepo.findAllBy(InvitationEntityFilters().user `eq` id).all { it.usedTimestamp != null }).isTrue()
-        assertThat(send("POST", "/api/amy/open/set-password/check", MockHttpSession(), """{"token":"$token"}""")).hasStatus(410)
 
     }
 
@@ -196,13 +172,13 @@ class AccountDeactivationBlackBoxTest : AbstractBlackBoxTest() {
         assertThat(refused.response.contentAsString).contains("Add another administrator first")
         assertThat(this.userRepo.findByPrimaryKey(creator).state).isEqualTo(UserState.ACTIVE)
 
-        // An invited administrator does not count yet
-        val invitedAdmin = user("Invited Admin", UserState.INVITED)
-        join(invitedAdmin, p.adminGroup)
+        // A deactivated administrator does not count
+        val inactiveAdmin = user("Inactive Admin", UserState.DEACTIVATED)
+        join(inactiveAdmin, p.adminGroup)
         assertThat(deactivate(creator)).hasStatus(409)
 
         // ...but once active, they do
-        setState(invitedAdmin.id, state = UserState.ACTIVE)
+        setState(inactiveAdmin.id, state = UserState.ACTIVE)
         assertThat(deactivate(creator)).hasStatus(204)
         assertThat(this.userRepo.findByPrimaryKey(creator).state).isEqualTo(UserState.DEACTIVATED)
 
@@ -279,7 +255,6 @@ class AccountDeactivationBlackBoxTest : AbstractBlackBoxTest() {
         val user = UserEntity.newInstance(
             authorities = authorities.map { Authority(it) },
             emailAddress = EmailAddress(email),
-            inviteExpiresTimestamp = null,
             encryptedPassword = this.passwordEncoder.encode(PASSWORD),
             name = name,
             state = state

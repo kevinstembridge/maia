@@ -70,7 +70,6 @@ class PropsDashboardPlaywrightTest : AbstractPlaywrightTest() {
             UserEntity.newInstance(
                 authorities = listOf(Authority("MAIA_TOGGLES_READ")),
                 emailAddress = EmailAddress(email),
-                inviteExpiresTimestamp = null,
                 encryptedPassword = passwordEncoder.encode("a-playwright-password-123"),
                 name = "Nora Noprops",
                 state = UserState.ACTIVE

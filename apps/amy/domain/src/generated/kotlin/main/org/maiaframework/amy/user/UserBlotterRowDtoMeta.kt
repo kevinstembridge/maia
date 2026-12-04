@@ -15,10 +15,9 @@ object UserBlotterRowDtoMeta {
             "createdTimestamp" -> "amy.user.created_timestamp"
             "emailAddress" -> "amy.user.email_address"
             "id" -> "amy.user.id"
-            "inviteExpiresTimestamp" -> "amy.user.invite_expires_timestamp"
             "name" -> "amy.user.name"
             "state" -> "amy.user.state"
-            else -> throw IllegalArgumentException("Unknown field name [$dtoFieldName]. Expected one of [createdTimestamp, emailAddress, id, inviteExpiresTimestamp, name, state]")
+            else -> throw IllegalArgumentException("Unknown field name [$dtoFieldName]. Expected one of [createdTimestamp, emailAddress, id, name, state]")
         }
 
     }
@@ -30,10 +29,9 @@ object UserBlotterRowDtoMeta {
             "createdTimestamp" -> JdbcCompatibleType.timestamp_with_time_zone
             "emailAddress" -> JdbcCompatibleType.text
             "id" -> JdbcCompatibleType.uuid
-            "inviteExpiresTimestamp" -> JdbcCompatibleType.timestamp_with_time_zone
             "name" -> JdbcCompatibleType.text
             "state" -> JdbcCompatibleType.text
-            else -> throw IllegalArgumentException("Unknown field name [$dtoFieldName]. Expected one of [createdTimestamp, emailAddress, id, inviteExpiresTimestamp, name, state]")
+            else -> throw IllegalArgumentException("Unknown field name [$dtoFieldName]. Expected one of [createdTimestamp, emailAddress, id, name, state]")
         }
 
     }

@@ -201,7 +201,6 @@ class ProjectCreationBlackBoxTest : AbstractBlackBoxTest() {
                 UserEntity.newInstance(
                     authorities = listOf(Authority("AMY_PROJECT_VIEW")),
                     emailAddress = EmailAddress("viewer@amy.test"),
-                    inviteExpiresTimestamp = null,
                     encryptedPassword = this.passwordEncoder.encode("a-viewer-password-123"),
                     name = "Viewer",
                     state = UserState.ACTIVE

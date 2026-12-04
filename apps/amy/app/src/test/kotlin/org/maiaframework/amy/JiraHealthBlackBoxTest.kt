@@ -3,7 +3,7 @@ package org.maiaframework.amy
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.maiaframework.amy.config.JiraHealthIndicator
+import org.maiaframework.amy.health.JiraHealthIndicator
 import org.maiaframework.amy.jira.fake.FakeJiraServer
 import org.maiaframework.amy.jira.fake.ScriptedResponse
 import org.springframework.beans.factory.annotation.Autowired

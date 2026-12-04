@@ -20,7 +20,7 @@ object AmyAuthorities {
 
     const val MAIA_TOGGLES_WRITE = "MAIA_TOGGLES_WRITE"
 
-    /** What the seeded system administrators group holds, besides AMY_SYSADMIN. */
+    /** What the system administrators group (see the V005 migration) holds, besides AMY_SYSADMIN. */
     val MAIA_AUTHORITIES = listOf(MAIA_PROPS_READ, MAIA_PROPS_WRITE, MAIA_TOGGLES_READ, MAIA_TOGGLES_WRITE)
 
     /** Granted per project by group links, so never carried by the session. */

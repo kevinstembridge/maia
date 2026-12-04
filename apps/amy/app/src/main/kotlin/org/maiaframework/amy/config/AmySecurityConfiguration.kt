@@ -72,8 +72,6 @@ class AmySecurityConfiguration {
         authorize(regexMatcher("/assets/.*"), permitAll)
         authorize(regexMatcher("/csrf"), permitAll)
         authorize(regexMatcher("/login"), permitAll)
-        authorize(regexMatcher("/set-password"), permitAll)
-        authorize(regexMatcher("/forgot-password"), permitAll)
         authorize(regexMatcher("/actuator/health.*"), permitAll)
         authorize(regexMatcher("/.*\\.css$"), permitAll)
         authorize(regexMatcher("/.*\\.ico$"), permitAll)
@@ -83,10 +81,6 @@ class AmySecurityConfiguration {
         authorize(regexMatcher("/.*\\.woff.*$"), permitAll)
         authorize(regexMatcher(HttpMethod.GET, "/api/current_user"), permitAll)
         authorize(regexMatcher(HttpMethod.POST, "/api/login"), permitAll)
-        // The only account endpoints open to anyone: check a link, set a password with it, and ask for a reset link. Both still need the CSRF
-        // token like login does. Every other account endpoint is under /admin/ and needs the system admin authority.
-        authorize(regexMatcher(HttpMethod.POST, "/api/amy/open/set-password(/check)?"), permitAll)
-        authorize(regexMatcher(HttpMethod.POST, "/api/amy/open/forgot-password"), permitAll)
         authorize(regexMatcher("/api/amy/admin/.*"), hasAuthority(AmyAuthorities.SYSADMIN))
         // The hand-written project endpoints admit any signed-in user; the project access service decides per project.
         authorize(regexMatcher("/api/amy/.*"), authenticated)

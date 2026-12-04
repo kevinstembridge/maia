@@ -17,7 +17,6 @@ class UserDtoFieldNameConverter : SearchFieldNameConverter {
             "createdTimestamp" -> "created_timestamp"
             "emailAddress" -> "email_address"
             "id" -> "id"
-            "inviteExpiresTimestamp" -> "invite_expires_timestamp"
             "name" -> "name"
             "state" -> "state"
             else -> throw IllegalArgumentException("Unknown dtoFieldName [$fieldName]")

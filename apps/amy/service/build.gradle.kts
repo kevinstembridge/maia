@@ -26,7 +26,6 @@ dependencies {
     implementation("org.maiaframework:maia-jdbc")
     implementation(project(":libs:maia-http"))
     implementation(project(":libs:maia-json"))
-    implementation(project(":libs:maia-mail-parent:maia-mail"))
 
     implementation("org.springframework.boot:spring-boot")
     implementation("org.springframework.security:spring-security-core")

@@ -121,7 +121,6 @@ class AccountDeactivationPlaywrightTest : AbstractPlaywrightTest() {
                 authorities = emptyList(),
                 emailAddress = EmailAddress(email),
                 encryptedPassword = this.passwordEncoder.encode(PASSWORD),
-                inviteExpiresTimestamp = null,
                 name = name,
                 state = UserState.ACTIVE
             )

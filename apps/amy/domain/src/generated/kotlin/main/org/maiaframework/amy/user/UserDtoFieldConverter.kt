@@ -20,8 +20,6 @@ class UserDtoFieldConverter : SearchFieldConverter {
                 return inputValue
             "id" -> // id
                 return inputValue
-            "invite_expires_timestamp" -> // inviteExpiresTimestamp
-                return inputValue
             "name" -> // name
                 return inputValue
             "state" -> // state

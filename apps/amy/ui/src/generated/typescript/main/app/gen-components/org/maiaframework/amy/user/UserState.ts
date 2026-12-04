@@ -13,8 +13,4 @@ export enum UserState {
     DEACTIVATED = 'DEACTIVATED',
 
 
-    // The account exists but its owner has not yet set a password.
-    INVITED = 'INVITED',
-
-
 }

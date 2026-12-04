@@ -2,11 +2,6 @@
     <div class="login-card">
         <h1 class="login-heading">Sign in</h1>
 
-        @if (passwordSet()) {
-            <div class="alert-block">
-                <p class="alert alert-success" role="status" data-testid="password-set">Password set, please sign in.</p>
-            </div>
-        }
         @if (accountLocked()) {
             <div class="alert-block">
                 <p class="alert alert-warning" role="alert">This account cannot sign in. Ask a system admin for help.</p>
@@ -18,6 +13,12 @@
             </div>
         }
         <app-login-form (onFormSubmission)="handleFormSubmission($event)" />
-        <p class="forgot-link"><a routerLink="/forgot-password" data-testid="forgot-password-link">Forgot password?</a></p>
+        @if (precannedUsers.length) {
+            <div class="precanned-users" data-testid="precanned-users">
+                @for (user of precannedUsers; track user.emailAddress) {
+                    <button mat-stroked-button type="button" [attr.data-testid]="'fill-' + user.label.toLowerCase().replace(' ', '-')" (click)="fillCredentials(user)">{{ user.label }}</button>
+                }
+            </div>
+        }
     </div>
 </section>

@@ -12,7 +12,6 @@ data class UserBlotterRowDto(
     val createdTimestamp: Instant,
     val emailAddress: EmailAddress,
     val id: UUID,
-    val inviteExpiresTimestamp: Instant?,
     val name: String,
     val state: UserState
 ) {

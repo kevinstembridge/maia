@@ -115,15 +115,15 @@ class AdminAccessBlackBoxTest : AbstractBlackBoxTest() {
         val p = newProject("active-only")
         val membership = this.membershipRepo.findByUserGroup(p.adminGroup).single().id
         val spareGroup = group("spare-active", "AMY_PROJECT_ADMIN", p.id)
-        val invited = user("not-yet-active")
+        val invited = user("not-active")
         val record = this.userRepo.findByPrimaryKey(invited.id)
-        this.userRepo.setFields(UserEntityUpdater.forPrimaryKey(record.id, record.version) { state(UserState.INVITED) })
+        this.userRepo.setFields(UserEntityUpdater.forPrimaryKey(record.id, record.version) { state(UserState.DEACTIVATED) })
         join(invited, spareGroup)
 
-        // An invited member of the spare administering group does not count
+        // A deactivated member of the spare administering group does not count
         assertThat(send("DELETE", "/api/user-group-membership/$membership", this.sysadmin)).hasStatus(409)
 
-        // Once they have joined, they do
+        // Once they are active, they do
         val joined = this.userRepo.findByPrimaryKey(invited.id)
         this.userRepo.setFields(UserEntityUpdater.forPrimaryKey(joined.id, joined.version) { state(UserState.ACTIVE) })
         assertThat(send("DELETE", "/api/user-group-membership/$membership", this.sysadmin)).hasStatus(200)
@@ -233,7 +233,6 @@ class AdminAccessBlackBoxTest : AbstractBlackBoxTest() {
         val user = UserEntity.newInstance(
             authorities = listOf(),
             emailAddress = EmailAddress(email),
-            inviteExpiresTimestamp = null,
             encryptedPassword = this.passwordEncoder.encode(PASSWORD),
             name = name,
             state = UserState.ACTIVE

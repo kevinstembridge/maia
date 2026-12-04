@@ -1,0 +1,19 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Amy" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
+    <module name="maia.maia.apps.amy.app.main" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="org.maiaframework.amy.AmyApplication" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+  <configuration default="false" name="Amy" type="js.build_tools.npm">
+    <package-json value="$PROJECT_DIR$/apps/amy/ui/package.json" />
+    <command value="run" />
+    <scripts>
+      <script value="start" />
+    </scripts>
+    <node-interpreter value="$USER_HOME$/.nvm/versions/node/v26.14.0/bin/node" />
+    <envs />
+    <method v="2" />
+  </configuration>
+</component>

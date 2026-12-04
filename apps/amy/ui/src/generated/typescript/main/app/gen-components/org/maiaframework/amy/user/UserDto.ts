@@ -8,7 +8,6 @@ export interface UserDto {
     createdTimestamp: string;
     emailAddress: string;
     id: string;
-    inviteExpiresTimestamp?: string;
     name: string;
     state: UserState;
 }

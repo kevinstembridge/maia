@@ -16,7 +16,6 @@ class UserBlotterRowDtoRowMapper : MaiaRowMapper<UserBlotterRowDto> {
         val createdTimestamp = rsa.readInstant("createdTimestamp")
         val emailAddress = rsa.readString("emailAddress") { EmailAddress(it) }
         val id = rsa.readUuid("id")
-        val inviteExpiresTimestamp = rsa.readInstantOrNull("inviteExpiresTimestamp")
         val name = rsa.readString("name")
         val state = rsa.readEnum("state", UserState::class.java)
 
@@ -24,7 +23,6 @@ class UserBlotterRowDtoRowMapper : MaiaRowMapper<UserBlotterRowDto> {
             createdTimestamp,
             emailAddress,
             id,
-            inviteExpiresTimestamp,
             name,
             state,
         )

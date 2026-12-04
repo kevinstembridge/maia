@@ -162,7 +162,6 @@ class AdminAccessPlaywrightTest : AbstractPlaywrightTest() {
         val entity = UserEntity.newInstance(
             authorities = listOf(),
             emailAddress = EmailAddress("${name.replace(' ', '.')}-${UUID.randomUUID().toString().take(6)}@amy.test".lowercase()),
-            inviteExpiresTimestamp = null,
             encryptedPassword = passwordEncoder.encode("a-playwright-password-123"),
             name = name,
             state = UserState.ACTIVE

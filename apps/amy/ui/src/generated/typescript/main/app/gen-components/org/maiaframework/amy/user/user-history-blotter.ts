@@ -31,7 +31,6 @@ export class UserHistoryBlotter implements OnInit {
         { field: 'changeType', headerName: 'Change Type', cellDataType: 'text' },
         { field: 'emailAddress', headerName: 'emailAddress', cellDataType: 'text' },
         { field: 'encryptedPassword', headerName: 'encryptedPassword', cellDataType: 'text' },
-        { field: 'inviteExpiresTimestamp', headerName: 'inviteExpiresTimestamp', cellDataType: 'text' },
         { field: 'name', headerName: 'name', cellDataType: 'text' },
         { field: 'state', headerName: 'state', cellDataType: 'text' },
         { field: 'version', headerName: 'Version', cellDataType: 'number' },

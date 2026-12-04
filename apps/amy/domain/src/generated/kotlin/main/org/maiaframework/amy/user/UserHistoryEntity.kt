@@ -17,7 +17,6 @@ class UserHistoryEntity(
     val emailAddress: EmailAddress,
     val encryptedPassword: String?,
     val id: UUID,
-    val inviteExpiresTimestamp: Instant?,
     val name: String,
     val state: UserState,
     val version: Long
@@ -36,7 +35,6 @@ class UserHistoryEntity(
                 "emailAddress = '" + this.emailAddress + '\'' + ", " + 
                 "encryptedPassword = 'MASKED'" + ", " + 
                 "id = '" + this.id + '\'' + ", " + 
-                "inviteExpiresTimestamp = '" + this.inviteExpiresTimestamp + '\'' + ", " + 
                 "name = '" + this.name + '\'' + ", " + 
                 "state = '" + this.state + '\'' + ", " + 
                 "version = '" + this.version + '\'' +

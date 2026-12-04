@@ -19,7 +19,6 @@ class UserHistoryBlotterRowDtoRowMapper : MaiaRowMapper<UserHistoryBlotterRowDto
         val changeType = rsa.readEnum("changeType", ChangeType::class.java)
         val emailAddress = rsa.readString("emailAddress") { EmailAddress(it) }
         val encryptedPassword = rsa.readStringOrNull("encryptedPassword")
-        val inviteExpiresTimestamp = rsa.readInstantOrNull("inviteExpiresTimestamp")
         val name = rsa.readString("name")
         val state = rsa.readEnum("state", UserState::class.java)
         val version = rsa.readLong("version")
@@ -29,7 +28,6 @@ class UserHistoryBlotterRowDtoRowMapper : MaiaRowMapper<UserHistoryBlotterRowDto
             changeType,
             emailAddress,
             encryptedPassword,
-            inviteExpiresTimestamp,
             name,
             state,
             version,

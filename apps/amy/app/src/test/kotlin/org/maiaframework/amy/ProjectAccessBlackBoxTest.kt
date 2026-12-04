@@ -396,7 +396,6 @@ class ProjectAccessBlackBoxTest : AbstractBlackBoxTest() {
         val user = UserEntity.newInstance(
             authorities = ownAuthorities,
             emailAddress = EmailAddress(email),
-            inviteExpiresTimestamp = null,
             encryptedPassword = this.passwordEncoder.encode(PASSWORD),
             name = name,
             state = state

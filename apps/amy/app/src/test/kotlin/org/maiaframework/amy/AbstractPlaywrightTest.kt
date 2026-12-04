@@ -58,10 +58,6 @@ abstract class AbstractPlaywrightTest : AbstractBlackBoxTest() {
 
 
     @Autowired
-    private lateinit var systemAdminSeeder: org.maiaframework.amy.security.SystemAdminSeeder
-
-
-    @Autowired
     private lateinit var env: Environment
 
 
@@ -90,8 +86,17 @@ abstract class AbstractPlaywrightTest : AbstractBlackBoxTest() {
     fun `start with no Amy projects`() {
 
         jdbcTemplate.update("truncate table amy.amy_project, amy.user_group cascade")
-        // The truncate took the seeded system administrators group with it; a start puts it back
-        systemAdminSeeder.seed()
+        // The truncate took the system administrators group (inserted by the V005 migration) with it; put it back
+        jdbcTemplate.update(
+            "insert into amy.user_group (authorities, created_timestamp, description, id, name, version) " +
+                "values ('{AMY_SYSADMIN, MAIA_PROPS_READ, MAIA_PROPS_WRITE, MAIA_TOGGLES_READ, MAIA_TOGGLES_WRITE}', current_timestamp, " +
+                "'Global administration and Maia''s operations dashboards.', gen_random_uuid(), 'System administrators', 1)"
+        )
+        jdbcTemplate.update(
+            "insert into amy.user_group_membership (created_timestamp, id, user_id, user_group_id, version) " +
+                "select current_timestamp, gen_random_uuid(), u.id, g.id, 1 from amy.user u, amy.user_group g " +
+                "where u.email_address = 'sysadmin@amy.local' and g.name = 'System administrators'"
+        )
 
     }
 

@@ -8,7 +8,6 @@ CREATE TABLE amy.user (
     email_address text NOT NULL,
     encrypted_password text NULL,
     id uuid NOT NULL,
-    invite_expires_timestamp timestamp(3) with time zone NULL,
     name text NOT NULL,
     state text NOT NULL,
     version bigint NOT NULL,
@@ -24,26 +23,12 @@ CREATE TABLE amy.user_history (
     email_address text NOT NULL,
     encrypted_password text NULL,
     id uuid NOT NULL,
-    invite_expires_timestamp timestamp(3) with time zone NULL,
     name text NOT NULL,
     state text NOT NULL,
     version bigint NOT NULL,
     PRIMARY KEY(id, version)
 );
 CREATE INDEX hist_user_email_address_idx ON amy.user_history(email_address);
-
-
-CREATE TABLE amy.invitation (
-    created_timestamp timestamp(3) with time zone NOT NULL,
-    expires_timestamp timestamp(3) with time zone NOT NULL,
-    id uuid NOT NULL,
-    purpose text NOT NULL,
-    token_hash text NOT NULL,
-    used_timestamp timestamp(3) with time zone NULL,
-    user_id uuid NOT NULL REFERENCES amy.user(id),
-    PRIMARY KEY(id)
-);
-CREATE UNIQUE INDEX invitation_token_hash_uidx ON amy.invitation(token_hash);
 
 
 CREATE TABLE amy.user_group (

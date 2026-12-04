@@ -304,7 +304,7 @@ class ProjectAccessManagementBlackBoxTest : AbstractBlackBoxTest() {
 
 
     @Test
-    fun `an invited or deactivated member of a spare admin group does not count, an active one does`() {
+    fun `a deactivated member of a spare admin group does not count, an active one does`() {
 
         val p = newProject("active-only")
         val adminMembership = this.membershipRepo.findByUserGroup(p.adminGroup).single().id
@@ -313,7 +313,7 @@ class ProjectAccessManagementBlackBoxTest : AbstractBlackBoxTest() {
         join(later, spare)
         val remove = "/api/amy/projects/${p.id}/groups/${p.adminGroup}/members/$adminMembership"
 
-        for (state in listOf(UserState.INVITED, UserState.DEACTIVATED)) {
+        for (state in listOf(UserState.DEACTIVATED)) {
             setState(later.id, state)
             val refused = send("DELETE", remove, p.adminSession)
             assertThat(refused).hasStatus(409)
@@ -364,7 +364,6 @@ class ProjectAccessManagementBlackBoxTest : AbstractBlackBoxTest() {
         val user = UserEntity.newInstance(
             authorities = listOf(),
             emailAddress = EmailAddress(email),
-            inviteExpiresTimestamp = null,
             encryptedPassword = this.passwordEncoder.encode(PASSWORD),
             name = name,
             state = UserState.ACTIVE

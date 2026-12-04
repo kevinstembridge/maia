@@ -16,11 +16,10 @@ object UserHistoryBlotterRowDtoMeta {
             "changeType" -> "amy.user_history.change_type"
             "emailAddress" -> "amy.user_history.email_address"
             "encryptedPassword" -> "amy.user_history.encrypted_password"
-            "inviteExpiresTimestamp" -> "amy.user_history.invite_expires_timestamp"
             "name" -> "amy.user_history.name"
             "state" -> "amy.user_history.state"
             "version" -> "amy.user_history.version"
-            else -> throw IllegalArgumentException("Unknown field name [$dtoFieldName]. Expected one of [authorities, changeType, emailAddress, encryptedPassword, inviteExpiresTimestamp, name, state, version]")
+            else -> throw IllegalArgumentException("Unknown field name [$dtoFieldName]. Expected one of [authorities, changeType, emailAddress, encryptedPassword, name, state, version]")
         }
 
     }
@@ -33,11 +32,10 @@ object UserHistoryBlotterRowDtoMeta {
             "changeType" -> JdbcCompatibleType.text
             "emailAddress" -> JdbcCompatibleType.text
             "encryptedPassword" -> JdbcCompatibleType.text
-            "inviteExpiresTimestamp" -> JdbcCompatibleType.timestamp_with_time_zone
             "name" -> JdbcCompatibleType.text
             "state" -> JdbcCompatibleType.text
             "version" -> JdbcCompatibleType.bigint
-            else -> throw IllegalArgumentException("Unknown field name [$dtoFieldName]. Expected one of [authorities, changeType, emailAddress, encryptedPassword, inviteExpiresTimestamp, name, state, version]")
+            else -> throw IllegalArgumentException("Unknown field name [$dtoFieldName]. Expected one of [authorities, changeType, emailAddress, encryptedPassword, name, state, version]")
         }
 
     }

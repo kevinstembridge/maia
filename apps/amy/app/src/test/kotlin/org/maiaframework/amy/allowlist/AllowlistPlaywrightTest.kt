@@ -36,7 +36,6 @@ class AllowlistPlaywrightTest : AbstractPlaywrightTest() {
                 UserEntity.newInstance(
                     authorities = listOf(Authority("AMY_PROJECT_VIEW")),
                     emailAddress = EmailAddress(ORDINARY_EMAIL),
-                    inviteExpiresTimestamp = null,
                     encryptedPassword = this.passwordEncoder.encode(ORDINARY_PASSWORD),
                     name = "Ordinary User",
                     state = UserState.ACTIVE

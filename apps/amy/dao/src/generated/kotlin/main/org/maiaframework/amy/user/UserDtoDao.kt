@@ -42,7 +42,6 @@ class UserDtoDao(private val jdbcOps: JdbcOps) {
                 amy.user.created_timestamp as createdTimestamp,
                 amy.user.email_address as emailAddress,
                 amy.user.id as id,
-                amy.user.invite_expires_timestamp as inviteExpiresTimestamp,
                 amy.user.name as name,
                 amy.user.state as state
             from amy.user

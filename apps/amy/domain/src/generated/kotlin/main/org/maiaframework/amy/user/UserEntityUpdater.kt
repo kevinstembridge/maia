@@ -5,7 +5,6 @@ package org.maiaframework.amy.user
 
 import org.maiaframework.domain.auth.Authority
 import org.maiaframework.domain.persist.FieldUpdate
-import java.time.Instant
 import java.util.UUID
 
 
@@ -58,13 +57,6 @@ data class UserEntityUpdater(
         fun authorities(authorities: List<Authority>) {
 
             this.fields.add(FieldUpdate("authorities", "authorities", authorities))
-
-        }
-
-
-        fun inviteExpiresTimestamp(inviteExpiresTimestamp: Instant?) {
-
-            this.fields.add(FieldUpdate("inviteExpiresTimestamp", "invite_expires_timestamp", inviteExpiresTimestamp))
 
         }
 

@@ -2,14 +2,14 @@ package org.maiaframework.amy.project
 
 import org.maiaframework.amy.jira.JiraBoard
 import org.maiaframework.amy.jira.JiraClient
+import org.maiaframework.amy.jira.JiraProjectAllowlistEntryRepo
 import org.maiaframework.amy.user.UserGroupEntity
 import org.maiaframework.amy.user.UserGroupEntityFilters
 import org.maiaframework.amy.user.UserGroupMembershipEntity
 import org.maiaframework.amy.user.UserGroupMembershipRepo
 import org.maiaframework.amy.user.UserGroupRepo
-import org.maiaframework.amy.jira.JiraProjectAllowlistEntryRepo
-import org.maiaframework.common.logging.getLogger
 import org.maiaframework.domain.auth.Authority
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.Instant
@@ -264,7 +264,7 @@ class AmyProjectWriter(
 ) {
 
 
-    private val logger = getLogger<AmyProjectWriter>()
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     @Transactional

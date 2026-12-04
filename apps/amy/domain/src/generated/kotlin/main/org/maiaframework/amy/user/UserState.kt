@@ -15,12 +15,7 @@ enum class UserState(val displayName: String) {
     /**
      * The user can no longer sign in. Users are never deleted.
      */
-    DEACTIVATED("Deactivated"),
-
-    /**
-     * The account exists but its owner has not yet set a password.
-     */
-    INVITED("Invited");
+    DEACTIVATED("Deactivated");
 
 
 }

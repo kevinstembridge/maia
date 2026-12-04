@@ -21,11 +21,6 @@ const adminRoutes: Routes = [
         loadComponent: () => import('./pages/admin/admin-blotter-pages').then(m => m.AdminUserBlotterPage),
     },
     {
-        path: 'user/invite',
-        data: sysadminOnly,
-        loadComponent: () => import('./pages/admin/admin-user-invite-page').then(m => m.AdminUserInvitePage),
-    },
-    {
         path: 'user-group-membership-blotter',
         data: sysadminOnly,
         loadComponent: () => import('./pages/admin/admin-blotter-pages').then(m => m.AdminMembershipBlotterPage),
@@ -60,21 +55,6 @@ export const routes: Routes = [
         loadComponent: () =>
             import('./pages/login/login-page').then(
                 (m) => m.LoginPage,
-            ),
-    },
-    {
-        // Opened from the link in an invite or reset email: outside the signed-in area, like the login page.
-        path: 'set-password',
-        loadComponent: () =>
-            import('./pages/set-password/set-password-page').then(
-                (m) => m.SetPasswordPage,
-            ),
-    },
-    {
-        path: 'forgot-password',
-        loadComponent: () =>
-            import('./pages/forgot-password/forgot-password-page').then(
-                (m) => m.ForgotPasswordPage,
             ),
     },
     {

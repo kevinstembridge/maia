@@ -209,7 +209,6 @@ class TogglesDashboardBlackBoxTest : AbstractBlackBoxTest() {
             UserEntity.newInstance(
                 authorities = ownAuthorities.map { Authority(it) },
                 emailAddress = EmailAddress(email),
-                inviteExpiresTimestamp = null,
                 encryptedPassword = this.passwordEncoder.encode(PASSWORD),
                 name = name,
                 state = UserState.ACTIVE

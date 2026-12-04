@@ -129,11 +129,10 @@ class PropsDashboardBlackBoxTest : AbstractBlackBoxTest() {
 
 
     @Test
-    fun `the Jira token, the SendGrid key and the database password are masked in every value and in the history`() {
+    fun `the Jira token and the database password are masked in every value and in the history`() {
 
         val secrets = mapOf(
             "amy.jira.token" to FakeJiraServer.DEFAULT_TOKEN,
-            "amy.mail.sendgrid-api-key" to "sg-super-secret-$suffix",
             "spring.datasource.password" to "db-super-secret-$suffix",
         )
 
@@ -152,8 +151,6 @@ class PropsDashboardBlackBoxTest : AbstractBlackBoxTest() {
                 val history = send("GET", "/api/ops/props/$name/history", seededAdmin).response.contentAsString
                 assertThat(history).doesNotContain(value)
             }
-            assertThat(mapper.readTree(send("GET", "/api/ops/props/amy.mail.sendgrid-api-key/history", seededAdmin).response.contentAsString)[0]["propertyValue"].asString())
-                .isEqualTo("******")
         } finally {
             secrets.keys.filter { it != "amy.jira.token" }.forEach { send("DELETE", "/api/ops/props/$it", seededAdmin) }
         }
@@ -181,7 +178,7 @@ class PropsDashboardBlackBoxTest : AbstractBlackBoxTest() {
 
         // If amy ever takes a secret under a name without a masked fragment, this fails and the name must change
         listOf(
-            "amy.jira.token", "amy.mail.sendgrid-api-key", "spring.datasource.password", "spring.flyway.password", "amy.admin.password"
+            "amy.jira.token", "spring.datasource.password", "spring.flyway.password"
         ).forEach { assertThat(looksSecret(it)).describedAs("$it must contain a masked fragment").isTrue() }
 
     }
@@ -201,7 +198,6 @@ class PropsDashboardBlackBoxTest : AbstractBlackBoxTest() {
             UserEntity.newInstance(
                 authorities = ownAuthorities.map { Authority(it) },
                 emailAddress = EmailAddress(email),
-                inviteExpiresTimestamp = null,
                 encryptedPassword = this.passwordEncoder.encode(PASSWORD),
                 name = name,
                 state = UserState.ACTIVE

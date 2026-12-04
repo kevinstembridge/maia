@@ -7,7 +7,7 @@ import org.maiaframework.amy.jira.JiraProjectAllowlistEntryRepo
 import org.maiaframework.amy.jira.JiraProperties
 import org.maiaframework.amy.jira.JiraRequestException
 import org.maiaframework.amy.jira.JiraStatusTransition
-import org.maiaframework.common.logging.getLogger
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import java.time.Instant
 import java.util.UUID
@@ -41,7 +41,7 @@ class ChartDataService(
 ) {
 
 
-    private val logger = getLogger<ChartDataService>()
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     private val inFlight = ConcurrentHashMap<UUID, CompletableFuture<ChartData>>()
