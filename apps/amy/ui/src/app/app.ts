@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, computed, effect, inject, signal} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, effect, inject, untracked} from '@angular/core';
 import {NavigationEnd, Router, RouterLink, RouterOutlet} from '@angular/router';
 import {MatToolbarModule} from '@angular/material/toolbar';
 import {MatButtonModule} from '@angular/material/button';
@@ -9,8 +9,12 @@ import {MatMenu, MatMenuItem, MatMenuTrigger} from '@angular/material/menu';
 import {Authority} from '@app/gen-components/org/maiaframework/amy/Authority';
 import {CurrentUserStore} from '@app/gen-components/org/maiaframework/amy/current-user-store';
 import {AuthService} from '@app/gen-components/org/maiaframework/amy/auth-service';
-import {AmyProjectApi, AmyProjectSummary} from './services/amy-project-api';
+import {ProjectSelectionStore} from './state/project-selection-store';
 import {MyPermissionsDialog} from './components/my-permissions-dialog/my-permissions-dialog';
+
+
+/** The id of the project whose page an address is, if any (not "new", which is no project's id). */
+const projectIdIn = (url: string): string | null => /^\/projects\/([0-9a-f-]{36})(\/|$|\?)/.exec(url)?.[1] ?? null;
 
 @Component({
     selector: 'app-root',
@@ -58,19 +62,22 @@ export class App {
     );
 
 
-    private readonly projectApi = inject(AmyProjectApi);
+    private readonly selection = inject(ProjectSelectionStore);
 
 
-    private readonly openProjectId = signal<string | null>(null);
+    protected readonly projects = this.selection.sortedProjects;
 
 
-    private readonly myProjects = signal<AmyProjectSummary[]>([]);
+    protected readonly selectedProject = this.selection.selectedProject;
 
 
-    /** The id of the open project while the user may administer it, otherwise null: that is when "Project settings" shows. */
+    protected readonly selectedId = this.selection.selectedId;
+
+
+    /** The id of the Selected project while the user may administer it, otherwise null: that is when "Project settings" shows. */
     protected readonly settingsProjectId = computed(() => {
-        const id = this.openProjectId();
-        return id && this.isLoggedIn() && this.myProjects().some(p => p.id === id && p.canAdmin) ? id : null;
+        const project = this.selectedProject();
+        return this.isLoggedIn() && project?.canAdmin ? project.id : null;
     });
 
 
@@ -79,17 +86,29 @@ export class App {
 
     constructor() {
 
-        // Which project is open is read from the address; whether the user may administer it comes from the Projects list
+        // Opening any page of a project (deep link, reload, back button, the selector) makes it the Selected project
         this.router.events.subscribe(event => {
             if (event instanceof NavigationEnd) {
-                const id = /^\/projects\/([0-9a-f-]{36})(\/|$|\?)/.exec(event.urlAfterRedirects)?.[1] ?? null;
-                this.openProjectId.set(id);
+                const id = projectIdIn(event.urlAfterRedirects);
                 if (id && this.isLoggedIn()) {
-                    this.projectApi.myProjects().subscribe({
-                        next: projects => this.myProjects.set(projects),
-                        error: () => this.myProjects.set([]),
-                    });
+                    this.selection.select(id);
                 }
+            }
+        });
+
+        // The list loads on sign-in; signing out forgets it and the selection
+        effect(() => {
+            if (this.isLoggedIn()) {
+                untracked(() => {
+                    this.selection.load();
+                    // A project page opened before the user was known to be signed in
+                    const id = projectIdIn(this.router.url);
+                    if (id) {
+                        this.selection.select(id);
+                    }
+                });
+            } else {
+                untracked(() => this.selection.reset());
             }
         });
 
@@ -102,6 +121,13 @@ export class App {
             }
             this.wasLoggedIn = loggedIn;
         });
+
+    }
+
+
+    protected chooseProject(id: string): void {
+
+        this.router.navigate(['/projects', id]);
 
     }
 

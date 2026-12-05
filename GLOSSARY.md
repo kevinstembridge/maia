@@ -196,6 +196,14 @@ _Avoid_: Record count, row count
 A named workspace in amy with a Bound board and an optional Jira filter that scopes its issues, accessible only to the users in User groups linked to it. Its creator becomes its project admin.
 _Avoid_: Board, dashboard, workspace
 
+**Selected project**:
+The Amy project the user is currently working in. It is set by choosing a project in the project selector or by opening any page of a project, and stays selected on pages that belong to no project until another is chosen, the user signs out, or the project is no longer one the user can reach. It is not remembered between visits.
+_Avoid_: Current project, active project, open project
+
+**Project selector**:
+The control in amy's site header that shows the Selected project, or a prompt to select one, and opens a list of the user's Amy projects with a "New project..." choice at the bottom.
+_Avoid_: Project switcher, project picker
+
 **Jira project**:
 A project in the connected Jira Cloud site, identified by its Jira project key.
 _Avoid_: Amy project (a different thing)

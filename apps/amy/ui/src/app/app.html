@@ -53,6 +53,22 @@
 
     <a class="toolbar-title" routerLink="/" data-testid="home-link">Amy</a>
 
+    @if (isLoggedIn()) {
+        <button mat-button class="project-selector" [matMenuTriggerFor]="projectMenu" data-testid="project-selector">
+            <span data-testid="project-selector-label">{{ selectedProject()?.name ?? 'Select project' }}</span>
+            <mat-icon iconPositionEnd>edit</mat-icon>
+        </button>
+        <mat-menu #projectMenu="matMenu" class="project-selector-menu">
+            @for (project of projects(); track project.id) {
+                <button mat-menu-item data-testid="project-selector-item" [attr.data-selected]="project.id === selectedId()"
+                        (click)="chooseProject(project.id)">
+                    <mat-icon>{{ project.id === selectedId() ? 'check' : '' }}</mat-icon>
+                    <span>{{ project.name }}</span>
+                </button>
+            }
+        </mat-menu>
+    }
+
     <span class="toolbar-spacer" aria-hidden="true"></span>
 
     @if (isLoggedIn()) {
