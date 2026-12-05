@@ -10,4 +10,7 @@ class JiraCredentialException(val status: Int, val email: String) :
 
 
 /** Any other failure talking to Jira: unreachable, throttled past the retry cap, an unexpected status or body. */
-class JiraRequestException(message: String, cause: Throwable? = null, val status: Int? = null) : RuntimeException(message, cause)
+class JiraRequestException(message: String, cause: Throwable? = null, val status: Int? = null,
+    /** For a 400: Jira's own explanation, fit to show a person. */
+    val jiraMessage: String? = null
+) : RuntimeException(message, cause)

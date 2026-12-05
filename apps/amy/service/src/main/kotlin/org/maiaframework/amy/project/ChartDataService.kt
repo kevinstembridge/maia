@@ -22,6 +22,10 @@ class AmyProjectNotFoundException(message: String) : RuntimeException(message)
 class BoardChangedException(message: String) : RuntimeException(message)
 
 
+/** The project's Jira filter is gone or no longer visible to amy. Maps to HTTP 409. */
+class FilterChangedException(message: String) : RuntimeException(message)
+
+
 /**
  * Builds the chart data for one Amy project from Jira, on demand (ADR-0009): nothing is kept after a request. Requests
  * for the same project that arrive while a fetch is running share it, so a double click costs one trip to Jira.
@@ -83,8 +87,8 @@ class ChartDataService(
 
         val boardIssues = this.jira.boardIssues(project.boardId)
         val onBoardIds = boardIssues.map { it.id }.toSet()
-        // No JQL: the project's scope is the board itself
-        val issues = ScopeJql.of(project.jql)?.let { this.jira.searchIssues(it) } ?: boardIssues
+        // No filter (and no old typed JQL): the project's scope is the board itself
+        val issues = scopeJql(project)?.let { this.jira.searchIssues(it) } ?: boardIssues
         val history = this.jira.statusHistory(issues.map { it.id })
 
         val columnOfStatus: Map<String, Int> = board.columns.withIndex()
@@ -109,6 +113,27 @@ class ChartDataService(
             excludedByBoardCount = chartIssues.count { !it.onBoard },
             neverInProgressCount = chartIssues.count { it.enteredDoneOrLaterAt != null && !it.everInProgress }
         )
+
+    }
+
+
+    /**
+     * The JQL that bounds the project, or null when the board is the scope. A filter's JQL is read from Jira on every
+     * pull (ADR-0009); a filter Jira no longer shows is never replaced by a guess. The old typed JQL is only used by
+     * projects that have no filter.
+     */
+    private fun scopeJql(project: AmyProjectEntity): String? {
+
+        val filterId = project.jiraFilterId ?: return ScopeJql.of(project.jql)
+
+        val filter = try {
+            this.jira.filter(filterId)
+        } catch (e: JiraRequestException) {
+            if (e.status == 404) throw FilterChangedException(FILTER_CHANGED_MESSAGE)
+            throw e
+        }
+
+        return ScopeJql.of(filter.jql) ?: throw FilterChangedException(FILTER_CHANGED_MESSAGE)
 
     }
 
@@ -184,6 +209,9 @@ class ChartDataService(
 
         const val BOARD_CHANGED_MESSAGE =
             "The board's columns have changed in Jira. Ask a project admin to re-pick the Start and Done columns."
+
+        const val FILTER_CHANGED_MESSAGE =
+            "The project's Jira filter is no longer available in Jira. Ask a project admin to re-pick the filter."
 
     }
 

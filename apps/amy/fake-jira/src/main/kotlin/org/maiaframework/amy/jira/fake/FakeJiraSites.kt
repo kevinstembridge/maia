@@ -8,22 +8,32 @@ import tools.jackson.module.kotlin.readValue
 object FakeJiraSites {
 
 
+    private val LA_ALL = FakeFilter("10003", "LA all", "Ada Lovelace", "project = LA")
+
+
     /** Shaped like the real `LA` site: one Kanban board with the same columns and status ids, epics filtered out. */
     fun la(): FakeJiraSite = load("la.json").copy(
         filters = listOf(
             FakeFilter("10001", "LA bugs", "Ada Lovelace", "project = LA AND issuetype = Bug ORDER BY created"),
-            FakeFilter("10002", "LA stories", "Grace Hopper", "project = LA AND issuetype = Story")
+            FakeFilter("10002", "LA stories", "Grace Hopper", "project = LA AND issuetype = Story"),
+            LA_ALL
         )
     )
 
 
     /** Hand-built edge cases on a small board; see the comments in the fixture file's issue summaries. */
-    fun edgeCases(): FakeJiraSite = load("edge-cases.json")
+    fun edgeCases(): FakeJiraSite = load("edge-cases.json").copy(
+        filters = listOf(
+            FakeFilter("30001", "EDG issues", "Ada Lovelace", "project = EDG"),
+            FakeFilter("30002", "EDG stories", "Grace Hopper", "project = EDG AND (issuetype = Story)")
+        )
+    )
 
 
     /** A large generated `LA`-shaped site (see [LargeSiteGenerator]), for measuring payload and time, not for ordinary tests. */
     fun large(issueCount: Int = 5_000, seed: Long = 20260601L, now: java.time.Instant? = null): FakeJiraSite =
-        if (now == null) LargeSiteGenerator.generate(issueCount, seed) else LargeSiteGenerator.generate(issueCount, seed, now)
+        (if (now == null) LargeSiteGenerator.generate(issueCount, seed) else LargeSiteGenerator.generate(issueCount, seed, now))
+            .copy(filters = listOf(LA_ALL))
 
 
     private fun load(resource: String): FakeJiraSite {

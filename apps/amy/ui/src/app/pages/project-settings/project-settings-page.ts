@@ -261,7 +261,7 @@ export class ProjectSettingsPage implements OnInit {
 
         this.summary.set(null);
         this.load(
-            this.api.scopeSummary(this.jql().trim() || null, this.boardId()),
+            this.api.scopeSummary(null, this.boardId(), this.jql().trim() || null),
             summary => this.summary.set(summary),
             'The issue counts could not be loaded from Jira.'
         );

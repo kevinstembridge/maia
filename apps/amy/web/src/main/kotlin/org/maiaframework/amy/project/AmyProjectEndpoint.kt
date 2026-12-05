@@ -23,12 +23,15 @@ import org.springframework.web.bind.annotation.RestControllerAdvice
 import java.util.UUID
 
 
-data class ScopeSummaryRequest(val jql: String? = null, val boardId: Long? = null)
+/** [jql] is the old typed JQL: only the settings page still sends it (removed with ticket 06); the create page sends [jiraFilterId]. */
+data class ScopeSummaryRequest(val jiraFilterId: String? = null, val boardId: Long? = null, val jql: String? = null)
 
 
+/** [jql] is the old typed JQL: only the update path still reads it (removed with ticket 06); create ignores it. */
 data class CreateAmyProjectRequest(
     val name: String = "",
     val jql: String? = null,
+    val jiraFilterId: String? = null,
     val boardId: Long = 0,
     val startColumn: String = "",
     val doneColumn: String = ""
@@ -63,7 +66,7 @@ class AmyProjectEndpoint(
     @PostMapping("/projects/scope-summary")
     fun scopeSummary(@RequestBody request: ScopeSummaryRequest): ScopeSummary {
 
-        return this.service.scopeSummary(request.jql, request.boardId)
+        return this.service.scopeSummary(request.jiraFilterId, request.boardId, request.jql)
 
     }
 
@@ -73,7 +76,7 @@ class AmyProjectEndpoint(
     fun create(@RequestBody request: CreateAmyProjectRequest, @AuthenticationPrincipal user: MaiaUserDetails): AmyProjectSummary {
 
         return this.service.create(
-            NewAmyProject(request.name, request.jql, request.boardId, request.startColumn, request.doneColumn),
+            NewAmyProject(request.name, null, request.boardId, request.startColumn, request.doneColumn, request.jiraFilterId),
             user.userId
         )
 
@@ -162,6 +165,10 @@ class AmyProjectExceptionHandler {
 
     @ExceptionHandler(BoardChangedException::class)
     fun onBoardChanged(e: BoardChangedException): ProblemDetail = problem(HttpStatus.CONFLICT, "Board changed", e.message)
+
+
+    @ExceptionHandler(FilterChangedException::class)
+    fun onFilterChanged(e: FilterChangedException): ProblemDetail = problem(HttpStatus.CONFLICT, "Filter changed", e.message)
 
 
     @ExceptionHandler(JiraCredentialException::class)

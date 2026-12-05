@@ -31,6 +31,7 @@ export class AmyProjectHistoryBlotter implements OnInit {
         { field: 'changeType', headerName: 'Change Type', cellDataType: 'text' },
         { field: 'createdByVersion', headerName: 'Created By Version', cellDataType: 'number' },
         { field: 'doneColumn', headerName: 'Done Column', cellDataType: 'text' },
+        { field: 'jiraFilterId', headerName: 'Jira Filter Id', cellDataType: 'text' },
         { field: 'jql', headerName: 'JQL', cellDataType: 'text' },
         { field: 'lastModifiedTimestamp', headerName: 'Last Modified Timestamp', cellDataType: 'text' },
         { field: 'name', headerName: 'Name', cellDataType: 'text' },

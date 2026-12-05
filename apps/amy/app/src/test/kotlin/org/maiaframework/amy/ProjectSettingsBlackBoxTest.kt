@@ -59,7 +59,7 @@ class ProjectSettingsBlackBoxTest : AbstractBlackBoxTest() {
         assertThat(details).hasStatusOk()
         val tree = mapper.readTree(details.response.contentAsString)
         assertThat(tree.path("name").asString()).isEqualTo("Settings read $suffix")
-        assertThat(tree.path("jql").asString()).isEqualTo("issuetype = Bug")
+        assertThat(tree.path("jql").isNull).isTrue()
         assertThat(tree.path("boardId").asLong()).isEqualTo(1L)
         assertThat(tree.path("startColumn").asString()).isEqualTo("In Progress")
         assertThat(tree.path("doneColumn").asString()).isEqualTo("Done")

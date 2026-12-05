@@ -47,6 +47,7 @@ class AmyProjectDao(
                 created_timestamp,
                 done_column,
                 id,
+                jira_filter_id,
                 jql,
                 last_modified_timestamp,
                 name,
@@ -58,6 +59,7 @@ class AmyProjectDao(
                 :createdTimestamp,
                 :doneColumn,
                 :id,
+                :jiraFilterId,
                 :jql,
                 :lastModifiedTimestamp,
                 :name,
@@ -71,6 +73,7 @@ class AmyProjectDao(
                 addValue("createdTimestamp", entity.createdTimestamp)
                 addValue("doneColumn", entity.doneColumn)
                 addValue("id", entity.id)
+                addValue("jiraFilterId", entity.jiraFilterId)
                 addValue("jql", entity.jql)
                 addValue("lastModifiedTimestamp", entity.lastModifiedTimestamp)
                 addValue("name", entity.name)
@@ -94,6 +97,7 @@ class AmyProjectDao(
                 created_timestamp,
                 done_column,
                 id,
+                jira_filter_id,
                 jql,
                 last_modified_timestamp,
                 name,
@@ -105,6 +109,7 @@ class AmyProjectDao(
                 :createdTimestamp,
                 :doneColumn,
                 :id,
+                :jiraFilterId,
                 :jql,
                 :lastModifiedTimestamp,
                 :name,
@@ -119,6 +124,7 @@ class AmyProjectDao(
                     addValue("createdTimestamp", entity.createdTimestamp)
                     addValue("doneColumn", entity.doneColumn)
                     addValue("id", entity.id)
+                    addValue("jiraFilterId", entity.jiraFilterId)
                     addValue("jql", entity.jql)
                     addValue("lastModifiedTimestamp", entity.lastModifiedTimestamp)
                     addValue("name", entity.name)
@@ -169,6 +175,7 @@ class AmyProjectDao(
         val createdBy = entity.createdBy
         val createdTimestamp = entity.createdTimestamp
         val doneColumn = entity.doneColumn
+        val jiraFilterId = entity.jiraFilterId
         val jql = entity.jql
         val lastModifiedTimestamp = entity.lastModifiedTimestamp
         val name = entity.name
@@ -182,6 +189,7 @@ class AmyProjectDao(
                 createdTimestamp,
                 doneColumn,
                 id,
+                jiraFilterId,
                 jql,
                 lastModifiedTimestamp,
                 name,
@@ -458,6 +466,7 @@ class AmyProjectDao(
                 created_timestamp,
                 done_column,
                 id,
+                jira_filter_id,
                 jql,
                 last_modified_timestamp,
                 name,
@@ -469,6 +478,7 @@ class AmyProjectDao(
                 :createdTimestamp,
                 :doneColumn,
                 :id,
+                :jiraFilterId,
                 :jql,
                 :lastModifiedTimestamp,
                 :name,
@@ -479,6 +489,7 @@ class AmyProjectDao(
             do update set
                 board_id = :boardId,
                 done_column = :doneColumn,
+                jira_filter_id = :jiraFilterId,
                 jql = :jql,
                 last_modified_timestamp = :lastModifiedTimestamp,
                 name = :name,
@@ -492,6 +503,7 @@ class AmyProjectDao(
                 addValue("createdTimestamp", upsertEntity.createdTimestamp)
                 addValue("doneColumn", upsertEntity.doneColumn)
                 addValue("id", upsertEntity.id)
+                addValue("jiraFilterId", upsertEntity.jiraFilterId)
                 addValue("jql", upsertEntity.jql)
                 addValue("lastModifiedTimestamp", upsertEntity.lastModifiedTimestamp)
                 addValue("name", upsertEntity.name)
@@ -568,6 +580,7 @@ class AmyProjectDao(
         when (field.classFieldName) {
             "boardId" -> sqlParams.addValue("boardId", field.value as Long)
             "doneColumn" -> sqlParams.addValue("doneColumn", field.value as String)
+            "jiraFilterId" -> sqlParams.addValue("jiraFilterId", field.value as String?)
             "jql" -> sqlParams.addValue("jql", field.value as String?)
             "lastModifiedTimestamp" -> sqlParams.addValue("lastModifiedTimestamp", field.value as Instant)
             "name" -> sqlParams.addValue("name", field.value as String)

@@ -289,6 +289,12 @@ class AmySpec : AbstractSpec(appKey = AppKey("amy"), defaultSchemaName = SchemaN
             nullable()
             lengthConstraint(max = 4000)
         }
+        field("jiraFilterId", FieldTypes.string) {
+            modifiableBySystem()
+            fieldDisplayName("Jira Filter Id")
+            nullable()
+            lengthConstraint(max = 50)
+        }
         field("boardId", FieldTypes.long) {
             modifiableBySystem()
             fieldDisplayName("Board Id")

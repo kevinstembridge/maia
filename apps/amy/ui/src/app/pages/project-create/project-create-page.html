@@ -45,12 +45,6 @@
             }
 
             <mat-form-field>
-                <mat-label>JQL (optional)</mat-label>
-                <textarea matInput id="jql" rows="2" [disabled]="!boardEnabled()"
-                          [value]="jql()" (change)="onJqlChanged($any($event.target).value)"></textarea>
-            </mat-form-field>
-
-            <mat-form-field>
                 <mat-label>Board</mat-label>
                 <mat-select id="boardId" [disabled]="!boardEnabled()"
                             [value]="boardId()" (selectionChange)="onBoardChanged($event.value)">
@@ -89,12 +83,15 @@
         <aside class="summary" data-testid="scope-summary">
             <h2>In scope</h2>
             @if (summary(); as s) {
-                <p><strong data-testid="issues-in-scope">{{ s.issuesInScope }}</strong> issues are in scope (the JQL, or the whole board when there is none)</p>
+                <p><strong data-testid="issues-in-scope">{{ s.issuesInScope }}</strong> issues are in scope (the Jira filter, or the whole board when there is none)</p>
+                @if (s.usesCurrentUser) {
+                    <p class="alert" role="status" data-testid="current-user-warning">This filter uses currentUser(), which Jira resolves to amy's own account, not to the person using amy.</p>
+                }
                 @if (s.issuesOnBoard !== null) {
                     <p><strong data-testid="issues-on-board">{{ s.issuesOnBoard }}</strong> of them are returned by the board</p>
                 }
             } @else {
-                <p class="hint">Choose a board or enter JQL to see how many issues are in scope.</p>
+                <p class="hint">Choose a board or a Jira filter to see how many issues are in scope.</p>
             }
         </aside>
     </div>

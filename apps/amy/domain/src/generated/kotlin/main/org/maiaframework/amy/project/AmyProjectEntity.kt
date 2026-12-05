@@ -14,6 +14,7 @@ class AmyProjectEntity(
     val createdTimestamp: Instant,
     val doneColumn: String,
     val id: UUID,
+    val jiraFilterId: String?,
     val jql: String?,
     val lastModifiedTimestamp: Instant,
     val name: String,
@@ -30,6 +31,7 @@ class AmyProjectEntity(
                 "createdTimestamp = '" + this.createdTimestamp + '\'' + ", " + 
                 "doneColumn = '" + this.doneColumn + '\'' + ", " + 
                 "id = '" + this.id + '\'' + ", " + 
+                "jiraFilterId = '" + this.jiraFilterId + '\'' + ", " + 
                 "jql = '" + this.jql + '\'' + ", " + 
                 "lastModifiedTimestamp = '" + this.lastModifiedTimestamp + '\'' + ", " + 
                 "name = '" + this.name + '\'' + ", " + 
@@ -53,6 +55,7 @@ class AmyProjectEntity(
             boardId: Long,
             createdBy: UUID,
             doneColumn: String,
+            jiraFilterId: String?,
             jql: String?,
             name: String,
             startColumn: String
@@ -69,6 +72,7 @@ class AmyProjectEntity(
                 createdTimestamp,
                 doneColumn,
                 id,
+                jiraFilterId,
                 jql,
                 lastModifiedTimestamp,
                 name,

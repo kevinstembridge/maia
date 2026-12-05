@@ -84,6 +84,22 @@ class ProjectCreatePage(
     }
 
 
+    fun assertNoJqlTextBox() {
+
+        assertThat(this.page.locator("textarea#jql")).hasCount(0)
+
+    }
+
+
+    fun assertIssuesOnBoardAtMost(max: Int) {
+
+        val shown = this.page.getByTestId("issues-on-board")
+        shown.waitFor()
+        org.assertj.core.api.Assertions.assertThat(shown.innerText().trim().toInt()).isBetween(1, max)
+
+    }
+
+
     fun assertSectionDisabled(field: String) {
 
         assertThat(this.page.locator("mat-select#$field")).hasAttribute("aria-disabled", "true")

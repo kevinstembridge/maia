@@ -12,6 +12,7 @@ data class AmyProjectHistoryBlotterRowDto(
     val changeType: ChangeType,
     val createdByVersion: Long,
     val doneColumn: String,
+    val jiraFilterId: String?,
     val jql: String?,
     val lastModifiedTimestamp: Instant,
     val name: String,

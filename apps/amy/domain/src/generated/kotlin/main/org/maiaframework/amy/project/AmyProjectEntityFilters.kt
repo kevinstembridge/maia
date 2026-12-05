@@ -81,6 +81,14 @@ class AmyProjectEntityFilters {
         }
 
 
+    val jiraFilterId: FieldFilter<String?> 
+        get() {
+
+            return FieldFilter("jira_filter_id", Types.VARCHAR, this.sqlParamCounter) { value -> value }
+
+        }
+
+
     val jql: FieldFilter<String?> 
         get() {
 

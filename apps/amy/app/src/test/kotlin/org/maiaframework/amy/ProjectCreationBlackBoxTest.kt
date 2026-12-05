@@ -2,7 +2,10 @@ package org.maiaframework.amy
 
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.maiaframework.amy.jira.fake.FakeFilter
+import org.maiaframework.amy.jira.fake.FakeJiraSite
 import org.maiaframework.amy.jira.fake.ScriptedResponse
 import org.maiaframework.amy.user.UserEntity
 import org.maiaframework.amy.user.UserRepo
@@ -35,9 +38,27 @@ class ProjectCreationBlackBoxTest : AbstractBlackBoxTest() {
     private val mapper = JsonMapper.builder().build()
 
 
+    private lateinit var originalSite: FakeJiraSite
+
+
+    @BeforeEach
+    fun scriptFilters() {
+
+        originalSite = fakeJira.site
+        fakeJira.site = originalSite.copy(
+            filters = listOf(
+                FakeFilter(BUGS_FILTER, "Team bugs", "Ada Lovelace", "project = LA AND issuetype = Bug ORDER BY created"),
+                FakeFilter(MINE_FILTER, "My issues", "Grace Hopper", "project = LA AND assignee = currentUser()")
+            )
+        )
+
+    }
+
+
     @AfterEach
     fun resetFakeJira() {
 
+        fakeJira.site = originalSite
         fakeJira.clearScripts()
 
     }
@@ -69,15 +90,54 @@ class ProjectCreationBlackBoxTest : AbstractBlackBoxTest() {
         val all = mapper.readTree(
             send("POST", "/api/amy/projects/scope-summary", session, """{"boardId":1}""").response.contentAsString
         )
-        // With no JQL the scope is the board itself; its filter drops the 13 epics
+        // With no filter the scope is the board itself; its filter drops the 13 epics
         assertThat(all.path("issuesOnBoard").asInt()).isBetween(1, 64)
         assertThat(all.path("issuesInScope").asInt()).isEqualTo(all.path("issuesOnBoard").asInt())
+        assertThat(all.path("usesCurrentUser").asBoolean()).isFalse()
 
         val bugs = mapper.readTree(
-            send("POST", "/api/amy/projects/scope-summary", session, """{"jql":"issuetype = Bug ORDER BY created"}""").response.contentAsString
+            send("POST", "/api/amy/projects/scope-summary", session, """{"jiraFilterId":"$BUGS_FILTER"}""").response.contentAsString
         )
         assertThat(bugs.path("issuesInScope").asInt()).isEqualTo(19)
         assertThat(bugs.has("issuesOnBoard") && !bugs.path("issuesOnBoard").isNull).isFalse()
+
+        val bugsOnBoard = mapper.readTree(
+            send("POST", "/api/amy/projects/scope-summary", session, """{"jiraFilterId":"$BUGS_FILTER","boardId":1}""").response.contentAsString
+        )
+        assertThat(bugsOnBoard.path("issuesInScope").asInt()).isEqualTo(19)
+        assertThat(bugsOnBoard.path("issuesOnBoard").asInt()).isBetween(1, 19)
+
+    }
+
+
+    @Test
+    fun `the summary warns when the filter uses currentUser`() {
+
+        val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
+
+        val summary = mapper.readTree(
+            send("POST", "/api/amy/projects/scope-summary", session, """{"jiraFilterId":"$MINE_FILTER"}""").response.contentAsString
+        )
+
+        assertThat(summary.path("usesCurrentUser").asBoolean()).isTrue()
+
+    }
+
+
+    @Test
+    fun `the summary refuses a filter Jira does not have, or cannot run`() {
+
+        val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
+
+        assertThat(send("POST", "/api/amy/projects/scope-summary", session, """{"jiraFilterId":"99999"}""")).hasStatus(400)
+
+        fakeJira.script(
+            "/rest/api/3/search/jql",
+            ScriptedResponse(400, body = """{"errorMessages":["Field 'nonsense' does not exist or you do not have permission to view it."]}""")
+        )
+        val failed = send("POST", "/api/amy/projects/scope-summary", session, """{"jiraFilterId":"$BUGS_FILTER"}""")
+        assertThat(failed).hasStatus(400)
+        assertThat(failed.response.contentAsString).contains("Field 'nonsense' does not exist")
 
     }
 
@@ -89,16 +149,21 @@ class ProjectCreationBlackBoxTest : AbstractBlackBoxTest() {
 
         val created = send("POST", "/api/amy/projects", session, projectJson("Saved project"))
         assertThat(created).hasStatus(201)
-        val projectId = mapper.readTree(created.response.contentAsString).path("id").asString()
+        val createdTree = mapper.readTree(created.response.contentAsString)
+        val projectId = createdTree.path("id").asString()
+        assertThat(createdTree.path("jiraFilterId").asString()).isEqualTo(BUGS_FILTER)
+        assertThat(createdTree.path("jiraFilterName").asString()).isEqualTo("Team bugs")
 
         val row = jdbcTemplate.queryForMap(
-            "select name, jql, board_id, start_column, done_column from amy.amy_project where id = ?::uuid", projectId
+            "select name, jql, jira_filter_id, board_id, start_column, done_column from amy.amy_project where id = ?::uuid", projectId
         )
         assertThat(row["name"]).isEqualTo("Saved project")
         assertThat(row["board_id"]).isEqualTo(1L)
         assertThat(row["start_column"]).isEqualTo("In Progress")
         assertThat(row["done_column"]).isEqualTo("Done")
-        assertThat(row["jql"]).isEqualTo("issuetype = Bug")
+        // The project remembers the filter, not a copy of its JQL
+        assertThat(row["jira_filter_id"]).isEqualTo(BUGS_FILTER)
+        assertThat(row["jql"]).isNull()
 
         val adminGroups = jdbcTemplate.queryForList(
             """select g.name, g.authorities from amy.user_group g
@@ -112,6 +177,86 @@ class ProjectCreationBlackBoxTest : AbstractBlackBoxTest() {
         assertThat(adminGroups[0]["authorities"].toString()).contains("AMY_PROJECT_ADMIN")
 
         assertThat(send("GET", "/api/amy/projects", session).response.contentAsString).contains("Saved project")
+
+    }
+
+
+    @Test
+    fun `creating with no filter scopes the project by its board alone`() {
+
+        val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
+
+        val created = send("POST", "/api/amy/projects", session, projectJson("No filter", filterId = null))
+        assertThat(created).hasStatus(201)
+        val projectId = mapper.readTree(created.response.contentAsString).path("id").asString()
+
+        val row = jdbcTemplate.queryForMap("select jql, jira_filter_id from amy.amy_project where id = ?::uuid", projectId)
+        assertThat(row["jira_filter_id"]).isNull()
+        assertThat(row["jql"]).isNull()
+
+        val details = send("GET", "/api/amy/projects/$projectId", session)
+        assertThat(mapper.readTree(details.response.contentAsString).path("jiraFilterId").isNull).isTrue()
+
+    }
+
+
+    @Test
+    fun `project details return the filter id and its current name`() {
+
+        val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
+        val projectId = mapper.readTree(
+            send("POST", "/api/amy/projects", session, projectJson("Detailed")).response.contentAsString
+        ).path("id").asString()
+
+        fakeJira.site = fakeJira.site.copy(filters = fakeJira.site.filters.map {
+            if (it.id == BUGS_FILTER) it.copy(name = "Team bugs, renamed") else it
+        })
+
+        val details = mapper.readTree(send("GET", "/api/amy/projects/$projectId", session).response.contentAsString)
+        assertThat(details.path("jiraFilterId").asString()).isEqualTo(BUGS_FILTER)
+        assertThat(details.path("jiraFilterName").asString()).isEqualTo("Team bugs, renamed")
+
+        val listed = mapper.readTree(send("GET", "/api/amy/projects", session).response.contentAsString)
+        var listedName: String? = null
+        listed.forEach { if (it.path("id").asString() == projectId) listedName = it.path("jiraFilterName").asString() }
+        assertThat(listedName).isEqualTo("Team bugs, renamed")
+
+    }
+
+
+    @Test
+    fun `a filter Jira does not have, or cannot run, is refused and saves nothing`() {
+
+        val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
+
+        assertThat(send("POST", "/api/amy/projects", session, projectJson("Gone filter", filterId = "99999"))).hasStatus(400)
+
+        fakeJira.script(
+            "/rest/api/3/search/jql",
+            ScriptedResponse(400, body = """{"errorMessages":["Unbounded JQL queries are not allowed here."]}""")
+        )
+        val unbounded = send("POST", "/api/amy/projects", session, projectJson("Unbounded filter"))
+        assertThat(unbounded).hasStatus(400)
+        assertThat(unbounded.response.contentAsString).contains("Unbounded JQL queries are not allowed here.")
+
+        assertThat(projectCount("Gone filter") + projectCount("Unbounded filter")).isZero()
+
+    }
+
+
+    @Test
+    fun `typed JQL on a create request is no longer used`() {
+
+        val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
+
+        val created = send(
+            "POST", "/api/amy/projects", session,
+            """{"name":"Typed jql","jql":"issuetype = Bug","boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
+        )
+        assertThat(created).hasStatus(201)
+        val projectId = mapper.readTree(created.response.contentAsString).path("id").asString()
+
+        assertThat(jdbcTemplate.queryForObject("select jql from amy.amy_project where id = ?::uuid", String::class.java, projectId)).isNull()
 
     }
 
@@ -193,10 +338,21 @@ class ProjectCreationBlackBoxTest : AbstractBlackBoxTest() {
         name: String,
         boardId: Long = 1,
         start: String = "In Progress",
-        done: String = "Done"
+        done: String = "Done",
+        filterId: String? = BUGS_FILTER
     ): String {
 
-        return """{"name":"$name","jql":"issuetype = Bug","boardId":$boardId,"startColumn":"$start","doneColumn":"$done"}"""
+        val filterJson = filterId?.let { "\"$it\"" } ?: "null"
+        return """{"name":"$name","jiraFilterId":$filterJson,"boardId":$boardId,"startColumn":"$start","doneColumn":"$done"}"""
+
+    }
+
+
+    private companion object {
+
+        const val BUGS_FILTER = "10001"
+
+        const val MINE_FILTER = "10002"
 
     }
 

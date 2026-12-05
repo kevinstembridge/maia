@@ -347,8 +347,33 @@ class JiraClient(
                 "Jira is throttling amy (HTTP 429 from $method $path) and the retries are used up",
                 status = 429
             )
+            result.status == 400 -> {
+                val explanation = errorMessages(result.body)
+                throw JiraRequestException(
+                    "Jira refused the request (HTTP 400 from $method $path): $explanation",
+                    status = 400,
+                    jiraMessage = explanation
+                )
+            }
             else -> throw JiraRequestException("Jira answered HTTP ${result.status} to $method $path", status = result.status)
         }
+
+    }
+
+
+    /** Jira's own explanation of a 400: its `errorMessages` (and per-field `errors`), or a fallback. */
+    private fun errorMessages(body: String?): String {
+
+        val node = try {
+            json.readTree(body ?: "")
+        } catch (e: RuntimeException) {
+            return "no explanation given"
+        }
+        val messages = mutableListOf<String>()
+        node.path("errorMessages").forEach { messages.add(it.asString()) }
+        node.path("errors").forEach { messages.add(it.asString()) }
+
+        return messages.joinToString(" ").ifBlank { "no explanation given" }
 
     }
 

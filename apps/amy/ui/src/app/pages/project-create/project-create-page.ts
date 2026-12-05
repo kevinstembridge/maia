@@ -17,8 +17,8 @@ import {
 
 
 /**
- * One page whose sections unlock in order: name; optional JQL and board; Start and Done columns.
- * The summary beside the form counts the issues in scope and how many of them the board returns, so a wrong JQL or
+ * One page whose sections unlock in order: name; optional Jira filter and board; Start and Done columns.
+ * The summary beside the form counts the issues in scope and how many of them the board returns, so a wrong filter or
  * board shows before anything is saved.
  */
 @Component({
@@ -40,9 +40,6 @@ export class ProjectCreatePage implements OnInit {
 
 
     protected readonly name = signal('');
-
-
-    protected readonly jql = signal('');
 
 
     protected readonly filters = signal<JiraFilter[]>([]);
@@ -119,6 +116,7 @@ export class ProjectCreatePage implements OnInit {
         // Typing again drops the previous selection: the box now shows a search, not a choice
         if (this.selectedFilter() !== null && text !== this.selectedFilter()!.name) {
             this.selectedFilter.set(null);
+            this.refreshSummary();
         }
 
         this.loadFilters(text.trim() || null);
@@ -130,6 +128,7 @@ export class ProjectCreatePage implements OnInit {
 
         this.selectedFilter.set(filter);
         this.filterSearch.set(filter.name);
+        this.refreshSummary();
 
     }
 
@@ -150,14 +149,6 @@ export class ProjectCreatePage implements OnInit {
 
     protected onNameInput(value: string): void {
         this.name.set(value);
-    }
-
-
-    protected onJqlChanged(value: string): void {
-
-        this.jql.set(value);
-        this.refreshSummary();
-
     }
 
 
@@ -197,7 +188,7 @@ export class ProjectCreatePage implements OnInit {
 
         this.api.create({
             name: this.name().trim(),
-            jql: this.jql().trim() || null,
+            jiraFilterId: this.selectedFilter()?.id ?? null,
             boardId: this.boardId()!,
             startColumn: this.startColumn()!,
             doneColumn: this.doneColumn()!,
@@ -214,13 +205,14 @@ export class ProjectCreatePage implements OnInit {
 
     private refreshSummary(): void {
 
-        if (this.boardId() === null && !this.jql().trim()) {
+        this.summary.set(null);
+
+        if (this.boardId() === null && this.selectedFilter() === null) {
             return;
         }
 
-        this.summary.set(null);
         this.load(
-            this.api.scopeSummary(this.jql().trim() || null, this.boardId()),
+            this.api.scopeSummary(this.selectedFilter()?.id ?? null, this.boardId()),
             summary => this.summary.set(summary),
             'The issue counts could not be loaded from Jira.'
         );

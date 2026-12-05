@@ -239,7 +239,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
         val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
         val created = send(
             "POST", "/api/amy/projects", session,
-            """{"name":"LA flow","jql":"project = LA","boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
+            """{"name":"LA flow","jiraFilterId":"10003","boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
         )
         assertThat(created.response.status).isEqualTo(201)
         val laProject = mapper.readTree(created.response.contentAsString).path("id").asString()
@@ -441,7 +441,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
         val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
         val created = send(
             "POST", "/api/amy/projects", session,
-            """{"name":"Recent flow","jql":"project = LA","boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
+            """{"name":"Recent flow","jiraFilterId":"10003","boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
         )
         assertThat(created.response.status).isEqualTo(201)
         val recent = mapper.readTree(created.response.contentAsString).path("id").asString()
@@ -544,11 +544,11 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
     private fun createProject(name: String, jql: String? = null): String {
 
         val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
-        // A project's scope is its JQL: these projects cover the edge-case site's EDG Jira project
-        val scope = jql?.let { "project = EDG AND ($it)" } ?: "project = EDG"
+        // A project's scope is its Jira filter: these projects cover the edge-case site's EDG Jira project
+        val filterId = if (jql != null) "30002" else "30001"
         val result = send(
             "POST", "/api/amy/projects", session,
-            """{"name":"$name","jql":"$scope","boardId":2,"startColumn":"Doing","doneColumn":"Done"}"""
+            """{"name":"$name","jiraFilterId":"$filterId","boardId":2,"startColumn":"Doing","doneColumn":"Done"}"""
         )
         assertThat(result.response.status).isEqualTo(201)
 

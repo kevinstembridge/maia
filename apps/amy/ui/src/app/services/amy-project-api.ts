@@ -27,6 +27,8 @@ export interface BoardColumns {
 export interface ScopeSummary {
     issuesInScope: number;
     issuesOnBoard: number | null;
+    /** The filter's JQL says currentUser(): it resolves to amy's Jira account, not the person using amy. */
+    usesCurrentUser: boolean;
 }
 
 
@@ -35,12 +37,17 @@ export interface AmyProjectSummary {
     name: string;
     /** Whether the signed-in user may administer the project (otherwise they may only view it). */
     canAdmin: boolean;
+    jiraFilterId: string | null;
+    /** The filter's name in Jira now; null when there is none or Jira no longer shows it. */
+    jiraFilterName: string | null;
 }
 
 
 export interface NewAmyProject {
     name: string;
-    jql: string | null;
+    /** The old typed JQL: the update path only (removed with ticket 06); create ignores it. */
+    jql?: string | null;
+    jiraFilterId?: string | null;
     boardId: number;
     startColumn: string;
     doneColumn: string;
@@ -52,6 +59,8 @@ export interface AmyProjectDetails {
     id: string;
     name: string;
     jql: string | null;
+    jiraFilterId: string | null;
+    jiraFilterName: string | null;
     boardId: number;
     startColumn: string;
     doneColumn: string;
@@ -162,8 +171,9 @@ export class AmyProjectApi {
     }
 
 
-    scopeSummary(jql: string | null, boardId: number | null): Observable<ScopeSummary> {
-        return this.http.post<ScopeSummary>('/api/amy/projects/scope-summary', {jql, boardId});
+    /** [jql] is the old typed JQL, still sent by the settings page until ticket 06. */
+    scopeSummary(jiraFilterId: string | null, boardId: number | null, jql: string | null = null): Observable<ScopeSummary> {
+        return this.http.post<ScopeSummary>('/api/amy/projects/scope-summary', {jiraFilterId, boardId, jql});
     }
 
 

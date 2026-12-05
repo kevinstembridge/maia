@@ -3,6 +3,7 @@ package org.maiaframework.amy.project
 import org.maiaframework.amy.jira.JiraBoard
 import org.maiaframework.amy.jira.JiraFilter
 import org.maiaframework.amy.jira.JiraClient
+import org.maiaframework.amy.jira.JiraRequestException
 import org.maiaframework.amy.user.UserGroupEntity
 import org.maiaframework.amy.user.UserGroupEntityFilters
 import org.maiaframework.amy.user.UserGroupMembershipEntity
@@ -27,17 +28,28 @@ class AmyProjectConflictException(message: String) : RuntimeException(message)
 data class BoardColumns(val columns: List<String>, val defaultStartColumn: String?)
 
 
-data class ScopeSummary(val issuesInScope: Int, val issuesOnBoard: Int?)
+/** [usesCurrentUser]: the filter's JQL says `currentUser()`, which Jira resolves to amy's account, not the person's. */
+data class ScopeSummary(val issuesInScope: Int, val issuesOnBoard: Int?, val usesCurrentUser: Boolean = false)
 
 
-data class AmyProjectSummary(val id: UUID, val name: String, val canAdmin: Boolean)
+/** [jiraFilterName] is the filter's name in Jira now; null when the project has no filter or Jira no longer shows it. */
+data class AmyProjectSummary(
+    val id: UUID,
+    val name: String,
+    val canAdmin: Boolean,
+    val jiraFilterId: String? = null,
+    val jiraFilterName: String? = null
+)
 
 
 /** A project as stored, for the settings page. */
 data class AmyProjectDetails(
     val id: UUID,
     val name: String,
+    /** The old typed JQL: unused by creation now, removed with ticket 06. */
     val jql: String?,
+    val jiraFilterId: String?,
+    val jiraFilterName: String?,
     val boardId: Long,
     val startColumn: String,
     val doneColumn: String
@@ -46,10 +58,12 @@ data class AmyProjectDetails(
 
 data class NewAmyProject(
     val name: String,
+    /** The old typed JQL: only the update path still carries it. */
     val jql: String?,
     val boardId: Long,
     val startColumn: String,
-    val doneColumn: String
+    val doneColumn: String,
+    val jiraFilterId: String? = null
 )
 
 
@@ -90,15 +104,70 @@ class AmyProjectService(
     }
 
 
-    fun scopeSummary(jql: String?, boardId: Long?): ScopeSummary {
+    /** [legacyJql] is the old typed JQL, still sent by the settings page until ticket 06; a filter takes precedence. */
+    fun scopeSummary(jiraFilterId: String?, boardId: Long?, legacyJql: String? = null): ScopeSummary {
 
         val boardIssues = boardId?.let { this.jira.boardIssues(it) }
 
-        // No JQL: the scope is the board itself
-        val inScope = ScopeJql.of(jql)?.let { q -> this.jira.searchIssues(q) } ?: boardIssues ?: emptyList()
+        val filter = jiraFilterId?.trim()?.ifEmpty { null }?.let { filterToSearch(it) }
+
+        // No filter: the scope is the board itself
+        val inScope = filter?.let { searchOrExplain(it.jql) }
+            ?: ScopeJql.of(legacyJql)?.let { this.jira.searchIssues(it) }
+            ?: boardIssues
+            ?: emptyList()
         val inScopeIds = inScope.map { it.id }.toSet()
 
-        return ScopeSummary(inScopeIds.size, boardIssues?.count { it.id in inScopeIds })
+        return ScopeSummary(inScopeIds.size, boardIssues?.count { it.id in inScopeIds }, filter?.usesCurrentUser ?: false)
+
+    }
+
+
+    /** The filter's current JQL with ORDER BY removed, read from Jira. Refused with a message the person can act on when Jira has no such filter. */
+    private fun filterToSearch(filterId: String): FilterScope {
+
+        val filter = try {
+            this.jira.filter(filterId)
+        } catch (e: JiraRequestException) {
+            if (e.status == 404 || e.status == 400) throw AmyProjectRequestException("Jira has no filter with id '$filterId', or it is not shared with amy.")
+            throw e
+        }
+
+        val jql = ScopeJql.of(filter.jql)
+            ?: throw AmyProjectRequestException("The Jira filter '${filter.name}' has no query to scope a project by.")
+
+        return FilterScope(filter, jql, ScopeJql.usesCurrentUser(jql))
+
+    }
+
+
+    /** Runs the JQL; a query Jira refuses (invalid, unbounded) is reported with Jira's own message. */
+    private fun searchOrExplain(jql: String): List<org.maiaframework.amy.jira.JiraIssue> {
+
+        try {
+            return this.jira.searchIssues(jql)
+        } catch (e: JiraRequestException) {
+            if (e.status == 400) throw AmyProjectRequestException("Jira cannot run this filter: ${e.jiraMessage ?: e.message}")
+            throw e
+        }
+
+    }
+
+
+    /** A filter resolved for use: its current JQL (no ORDER BY). */
+    private class FilterScope(val filter: JiraFilter, val jql: String, val usesCurrentUser: Boolean)
+
+
+    /** The filter's name in Jira now, or null if there is none to show (no filter, or Jira can't show it). */
+    private fun filterName(filterId: String?): String? {
+
+        if (filterId == null) return null
+
+        return try {
+            this.jira.filter(filterId).name
+        } catch (e: RuntimeException) {
+            null
+        }
 
     }
 
@@ -111,19 +180,23 @@ class AmyProjectService(
     fun create(request: NewAmyProject, creator: UUID): AmyProjectSummary {
 
         val valid = validated(request, existingId = null)
+        val filter = valid.jiraFilterId?.let { filterToSearch(it) }
+        // Saving validates the filter by running it
+        filter?.let { searchOrExplain(it.jql) }
 
         val entity = AmyProjectEntity.newInstance(
             boardId = valid.boardId,
             createdBy = creator,
             doneColumn = valid.doneColumn,
-            jql = valid.jql,
+            jiraFilterId = valid.jiraFilterId,
+            jql = null,
             name = valid.name,
             startColumn = valid.startColumn
         )
 
         this.writer.save(entity, "${valid.name} admins")
 
-        return AmyProjectSummary(entity.id, entity.name, canAdmin = true)
+        return AmyProjectSummary(entity.id, entity.name, canAdmin = true, entity.jiraFilterId, filter?.filter?.name)
 
     }
 
@@ -136,6 +209,8 @@ class AmyProjectService(
             id = project.id,
             name = project.name,
             jql = project.jql,
+            jiraFilterId = project.jiraFilterId,
+            jiraFilterName = filterName(project.jiraFilterId),
             boardId = project.boardId,
             startColumn = project.startColumn,
             doneColumn = project.doneColumn
@@ -152,7 +227,7 @@ class AmyProjectService(
 
         this.writer.update(project, valid)
 
-        return AmyProjectSummary(project.id, valid.name, canAdmin = true)
+        return AmyProjectSummary(project.id, valid.name, canAdmin = true, project.jiraFilterId, filterName(project.jiraFilterId))
 
     }
 
@@ -193,7 +268,14 @@ class AmyProjectService(
         if (done < 0) throw AmyProjectRequestException("The Done column '${request.doneColumn}' is not a column of the board.")
         if (start >= done) throw AmyProjectRequestException("The Start column must come before the Done column.")
 
-        return NewAmyProject(name, request.jql?.trim()?.ifEmpty { null }, request.boardId, request.startColumn, request.doneColumn)
+        return NewAmyProject(
+            name,
+            request.jql?.trim()?.ifEmpty { null },
+            request.boardId,
+            request.startColumn,
+            request.doneColumn,
+            request.jiraFilterId?.trim()?.ifEmpty { null }
+        )
 
     }
 
@@ -201,15 +283,20 @@ class AmyProjectService(
     /** A system admin may open and administer any project; everyone else sees the projects their linked groups give access to. */
     fun projectsFor(userId: UUID, isSystemAdmin: Boolean): List<AmyProjectSummary> {
 
+        val names = mutableMapOf<String, String?>()
+        fun summary(project: AmyProjectEntity, canAdmin: Boolean): AmyProjectSummary {
+            val filterId = project.jiraFilterId
+            val name = if (filterId == null) null else names.getOrPut(filterId) { filterName(filterId) }
+            return AmyProjectSummary(project.id, project.name, canAdmin, filterId, name)
+        }
+
         if (isSystemAdmin) {
             return this.amyProjectRepo.findAllAsSequence().toList().sortedBy { it.name.lowercase() }
-                .map { AmyProjectSummary(it.id, it.name, canAdmin = true) }
+                .map { summary(it, canAdmin = true) }
         }
 
         return this.projectAccessService.accessByProject(userId).mapNotNull { (projectId, access) ->
-            this.amyProjectRepo.findByPrimaryKeyOrNull(projectId)?.let {
-                AmyProjectSummary(it.id, it.name, access.canAdmin)
-            }
+            this.amyProjectRepo.findByPrimaryKeyOrNull(projectId)?.let { summary(it, access.canAdmin) }
         }.sortedBy { it.name.lowercase() }
 
     }
@@ -312,6 +399,12 @@ object ScopeJql {
 
     /** The project's own JQL without any ORDER BY, or null when it has none: then the board is the scope. */
     fun of(jql: String?): String? = jql?.replace(ORDER_BY, "")?.trim()?.ifEmpty { null }
+
+
+    private val CURRENT_USER = Regex("\\bcurrentUser\\s*\\(\\s*\\)", RegexOption.IGNORE_CASE)
+
+
+    fun usesCurrentUser(jql: String): Boolean = CURRENT_USER.containsMatchIn(jql)
 
 
 }

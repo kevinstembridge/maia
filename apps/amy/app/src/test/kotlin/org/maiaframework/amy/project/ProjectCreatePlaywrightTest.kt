@@ -62,6 +62,37 @@ class ProjectCreatePlaywrightTest : AbstractPlaywrightTest() {
 
 
     @Test
+    fun `the admin creates a project scoped by a Jira filter`() {
+
+        `sign in as the system admin`()
+        projectsPage.clickNewProject()
+
+        projectCreatePage.apply {
+            assertOnPage()
+            assertNoJqlTextBox()
+            fillName("Filtered project")
+            searchJiraFilters("bugs")
+            chooseJiraFilter("LA bugs")
+
+            // The filter alone scopes 19 issues; choosing the board adds how many of them it returns
+            assertIssuesInScope(19)
+            chooseBoard("LA board")
+            assertIssuesInScope(19)
+            assertIssuesOnBoardAtMost(19)
+
+            chooseDoneColumn("Done")
+            clickSave()
+        }
+
+        projectDashboardPage.apply {
+            assertOnPage()
+            assertShowsProject("Filtered project")
+        }
+
+    }
+
+
+    @Test
     fun `the admin browses and searches the Jira filters on the create page`() {
 
         `sign in as the system admin`()

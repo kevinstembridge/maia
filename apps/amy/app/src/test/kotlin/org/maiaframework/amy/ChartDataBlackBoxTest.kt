@@ -5,6 +5,7 @@ import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
+import org.maiaframework.amy.jira.fake.FakeFilter
 import org.maiaframework.amy.jira.fake.FakeJiraServer
 import org.maiaframework.amy.jira.fake.FakeJiraSites
 import org.maiaframework.amy.jira.fake.ScriptedResponse
@@ -41,10 +42,15 @@ class ChartDataBlackBoxTest : AbstractBlackBoxTest() {
     @BeforeAll
     fun createProjectOnTheEdgeBoard() {
 
-        fakeJira.site = FakeJiraSites.edgeCases()
+        fakeJira.site = FakeJiraSites.edgeCases().copy(
+            filters = listOf(
+                FakeFilter(EDGE_FILTER, "Edge scope", "Ada Lovelace", EDGE_SCOPE),
+                FakeFilter(TASKS_FILTER, "Tasks", "Ada Lovelace", "issuetype = Task")
+            )
+        )
 
         session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
-        projectId = createProject("Edge project", jql = EDGE_SCOPE)
+        projectId = createProject("Edge project", EDGE_FILTER)
 
     }
 
@@ -182,10 +188,10 @@ class ChartDataBlackBoxTest : AbstractBlackBoxTest() {
 
 
     @Test
-    fun `issues outside the project's JQL scope are never returned`() {
+    fun `issues outside the project's filter scope are never returned`() {
 
         val tasks = fakeJira.site.issues.filter { it.issueType == "Task" }.map { it.key }
-        val narrow = createProject("Tasks only", jql = "issuetype = Task")
+        val narrow = createProject("Tasks only", TASKS_FILTER)
 
         val keys = mutableListOf<String>()
         chartData(narrow).path("issues").forEach { keys.add(it.path("key").asString()) }
@@ -197,9 +203,58 @@ class ChartDataBlackBoxTest : AbstractBlackBoxTest() {
 
 
     @Test
+    fun `a project with no filter is scoped by its board alone`() {
+
+        val boardOnly = createProject("Board only", null)
+
+        val data = chartData(boardOnly)
+
+        assertThat(data.path("excludedByBoardCount").asInt()).isZero()
+        assertThat(data.path("issues").size()).isGreaterThan(0)
+
+    }
+
+
+    @Test
+    fun `an edit to the filter in Jira shows on the next pull`() {
+
+        val followed = createProject("Follows the filter", TASKS_FILTER)
+        val before = chartData(followed).path("issues").size()
+        val original = fakeJira.site
+
+        fakeJira.site = original.copy(filters = original.filters.map { if (it.id == TASKS_FILTER) it.copy(jql = EDGE_SCOPE) else it })
+        try {
+            assertThat(chartData(followed).path("issues").size()).isGreaterThan(before)
+        } finally {
+            fakeJira.site = original
+        }
+
+    }
+
+
+    @Test
+    fun `a filter that is deleted or unshared in Jira says the filter changed`() {
+
+        val doomed = createProject("Doomed filter", TASKS_FILTER)
+        val original = fakeJira.site
+
+        fakeJira.site = original.copy(filters = original.filters.filter { it.id != TASKS_FILTER })
+        try {
+            val result = send("GET", "/api/amy/projects/$doomed/chart-data", session)
+
+            assertThat(result).hasStatus(409)
+            assertThat(result.response.contentAsString).contains("filter").contains("re-pick")
+        } finally {
+            fakeJira.site = original
+        }
+
+    }
+
+
+    @Test
     fun `a Start or Done column that is gone from the board says the board changed`() {
 
-        val changed = createProject("Will change", jql = EDGE_SCOPE)
+        val changed = createProject("Will change", EDGE_FILTER)
         jdbcTemplate.update("update amy.amy_project set done_column = 'Renamed in Jira' where id = ?::uuid", changed)
 
         val result = send("GET", "/api/amy/projects/$changed/chart-data", session)
@@ -283,12 +338,12 @@ class ChartDataBlackBoxTest : AbstractBlackBoxTest() {
     private lateinit var passwordEncoder: org.springframework.security.crypto.password.PasswordEncoder
 
 
-    private fun createProject(name: String, jql: String?): String {
+    private fun createProject(name: String, filterId: String?): String {
 
-        val jqlJson = jql?.let { "\"$it\"" } ?: "null"
+        val filterJson = filterId?.let { "\"$it\"" } ?: "null"
         val result = send(
             "POST", "/api/amy/projects", session,
-            """{"name":"$name","jql":$jqlJson,"boardId":2,"startColumn":"Doing","doneColumn":"Done"}"""
+            """{"name":"$name","jiraFilterId":$filterJson,"boardId":2,"startColumn":"Doing","doneColumn":"Done"}"""
         )
         assertThat(result).hasStatus(201)
 
@@ -329,8 +384,12 @@ class ChartDataBlackBoxTest : AbstractBlackBoxTest() {
 
     private companion object {
 
-        /** The edge-case site's two Jira projects: a project's scope is its JQL, and the board then drops some of those issues. */
+        /** The edge-case site's two Jira projects: a project's scope is its filter's JQL, and the board then drops some of those issues. */
         const val EDGE_SCOPE = "project in (EDG, LA)"
+
+        const val EDGE_FILTER = "20001"
+
+        const val TASKS_FILTER = "20002"
 
     }
 

@@ -46,6 +46,7 @@ class AmyProjectHistoryBlotterRowDtoDao(private val jdbcOps: JdbcOps) {
                 amy.amy_project_history.change_type as changeType,
                 amy.amy_project_history.created_by_version as createdByVersion,
                 amy.amy_project_history.done_column as doneColumn,
+                amy.amy_project_history.jira_filter_id as jiraFilterId,
                 amy.amy_project_history.jql as jql,
                 amy.amy_project_history.last_modified_timestamp as lastModifiedTimestamp,
                 amy.amy_project_history.name as name,

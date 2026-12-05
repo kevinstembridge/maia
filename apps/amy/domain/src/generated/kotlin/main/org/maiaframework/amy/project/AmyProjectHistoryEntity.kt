@@ -16,6 +16,7 @@ class AmyProjectHistoryEntity(
     val createdTimestamp: Instant,
     val doneColumn: String,
     val id: UUID,
+    val jiraFilterId: String?,
     val jql: String?,
     val lastModifiedTimestamp: Instant,
     val name: String,
@@ -37,6 +38,7 @@ class AmyProjectHistoryEntity(
                 "createdTimestamp = '" + this.createdTimestamp + '\'' + ", " + 
                 "doneColumn = '" + this.doneColumn + '\'' + ", " + 
                 "id = '" + this.id + '\'' + ", " + 
+                "jiraFilterId = '" + this.jiraFilterId + '\'' + ", " + 
                 "jql = '" + this.jql + '\'' + ", " + 
                 "lastModifiedTimestamp = '" + this.lastModifiedTimestamp + '\'' + ", " + 
                 "name = '" + this.name + '\'' + ", " + 

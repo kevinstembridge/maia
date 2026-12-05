@@ -16,12 +16,13 @@ object AmyProjectHistoryBlotterRowDtoMeta {
             "changeType" -> "amy.amy_project_history.change_type"
             "createdByVersion" -> "amy.amy_project_history.created_by_version"
             "doneColumn" -> "amy.amy_project_history.done_column"
+            "jiraFilterId" -> "amy.amy_project_history.jira_filter_id"
             "jql" -> "amy.amy_project_history.jql"
             "lastModifiedTimestamp" -> "amy.amy_project_history.last_modified_timestamp"
             "name" -> "amy.amy_project_history.name"
             "startColumn" -> "amy.amy_project_history.start_column"
             "version" -> "amy.amy_project_history.version"
-            else -> throw IllegalArgumentException("Unknown field name [$dtoFieldName]. Expected one of [boardId, changeType, createdByVersion, doneColumn, jql, lastModifiedTimestamp, name, startColumn, version]")
+            else -> throw IllegalArgumentException("Unknown field name [$dtoFieldName]. Expected one of [boardId, changeType, createdByVersion, doneColumn, jiraFilterId, jql, lastModifiedTimestamp, name, startColumn, version]")
         }
 
     }
@@ -34,12 +35,13 @@ object AmyProjectHistoryBlotterRowDtoMeta {
             "changeType" -> JdbcCompatibleType.text
             "createdByVersion" -> JdbcCompatibleType.bigint
             "doneColumn" -> JdbcCompatibleType.text
+            "jiraFilterId" -> JdbcCompatibleType.text
             "jql" -> JdbcCompatibleType.text
             "lastModifiedTimestamp" -> JdbcCompatibleType.timestamp_with_time_zone
             "name" -> JdbcCompatibleType.text
             "startColumn" -> JdbcCompatibleType.text
             "version" -> JdbcCompatibleType.bigint
-            else -> throw IllegalArgumentException("Unknown field name [$dtoFieldName]. Expected one of [boardId, changeType, createdByVersion, doneColumn, jql, lastModifiedTimestamp, name, startColumn, version]")
+            else -> throw IllegalArgumentException("Unknown field name [$dtoFieldName]. Expected one of [boardId, changeType, createdByVersion, doneColumn, jiraFilterId, jql, lastModifiedTimestamp, name, startColumn, version]")
         }
 
     }
