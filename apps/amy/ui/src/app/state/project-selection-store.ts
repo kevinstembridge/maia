@@ -28,20 +28,29 @@ export const ProjectSelectionStore = signalStore(
     })),
     withMethods((store, api = inject(AmyProjectApi)) => {
 
+        // Only the latest load may apply its result: a slower, older response must not overwrite a newer one
+        let latestLoad = 0;
+
         const load = async (): Promise<void> => {
+            const thisLoad = ++latestLoad;
             try {
                 const projects = await firstValueFrom(api.myProjects());
+                if (thisLoad !== latestLoad) {
+                    return;
+                }
                 // A Selected project the user can no longer reach is forgotten
                 const stillReachable = projects.some(p => p.id === store.selectedId());
                 patchState(store, {projects, ...(stillReachable ? {} : {selectedId: null})});
             } catch {
-                patchState(store, {projects: []});
+                if (thisLoad === latestLoad) {
+                    patchState(store, {projects: [], selectedId: null});
+                }
             }
         };
 
         return {
 
-            /** Fetches the user's projects. A failure leaves the list empty. */
+            /** Fetches the user's projects. A failure leaves the list empty and nothing selected. */
             load,
 
             /** Makes a project the Selected project. A project the list does not know yet (just created) triggers a reload. */
@@ -54,6 +63,7 @@ export const ProjectSelectionStore = signalStore(
 
             /** Forgets everything, when the user signs out. */
             reset(): void {
+                latestLoad++; // a load still in flight must not repopulate after sign-out
                 patchState(store, {projects: [], selectedId: null});
             },
 
