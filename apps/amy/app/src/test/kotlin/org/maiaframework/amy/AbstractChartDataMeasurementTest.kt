@@ -26,7 +26,7 @@ abstract class AbstractChartDataMeasurementTest : AbstractBlackBoxTest() {
 
         val created = send(
             "POST", "/api/amy/projects", session,
-            """{"name":"Measured project","jql":null,"boardId":$boardId,"startColumn":"$startColumn","doneColumn":"$doneColumn"}"""
+            """{"name":"Measured project","boardId":$boardId,"startColumn":"$startColumn","doneColumn":"$doneColumn"}"""
         )
         assertThat(created).hasStatus(201)
 

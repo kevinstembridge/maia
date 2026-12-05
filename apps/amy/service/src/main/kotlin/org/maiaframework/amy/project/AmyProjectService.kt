@@ -46,8 +46,6 @@ data class AmyProjectSummary(
 data class AmyProjectDetails(
     val id: UUID,
     val name: String,
-    /** The old typed JQL: unused by creation now, removed with ticket 06. */
-    val jql: String?,
     val jiraFilterId: String?,
     val jiraFilterName: String?,
     val boardId: Long,
@@ -58,8 +56,6 @@ data class AmyProjectDetails(
 
 data class NewAmyProject(
     val name: String,
-    /** The old typed JQL: only the update path still carries it. */
-    val jql: String?,
     val boardId: Long,
     val startColumn: String,
     val doneColumn: String,
@@ -104,8 +100,7 @@ class AmyProjectService(
     }
 
 
-    /** [legacyJql] is the old typed JQL, still sent by the settings page until ticket 06; a filter takes precedence. */
-    fun scopeSummary(jiraFilterId: String?, boardId: Long?, legacyJql: String? = null): ScopeSummary {
+    fun scopeSummary(jiraFilterId: String?, boardId: Long?): ScopeSummary {
 
         val boardIssues = boardId?.let { this.jira.boardIssues(it) }
 
@@ -113,7 +108,6 @@ class AmyProjectService(
 
         // No filter: the scope is the board itself
         val inScope = filter?.let { searchOrExplain(it.jql) }
-            ?: ScopeJql.of(legacyJql)?.let { this.jira.searchIssues(it) }
             ?: boardIssues
             ?: emptyList()
         val inScopeIds = inScope.map { it.id }.toSet()
@@ -189,7 +183,6 @@ class AmyProjectService(
             createdBy = creator,
             doneColumn = valid.doneColumn,
             jiraFilterId = valid.jiraFilterId,
-            jql = null,
             name = valid.name,
             startColumn = valid.startColumn
         )
@@ -208,7 +201,6 @@ class AmyProjectService(
         return AmyProjectDetails(
             id = project.id,
             name = project.name,
-            jql = project.jql,
             jiraFilterId = project.jiraFilterId,
             jiraFilterName = filterName(project.jiraFilterId),
             boardId = project.boardId,
@@ -273,7 +265,6 @@ class AmyProjectService(
 
         return NewAmyProject(
             name,
-            request.jql?.trim()?.ifEmpty { null },
             request.boardId,
             request.startColumn,
             request.doneColumn,
@@ -393,14 +384,14 @@ class AmyProjectWriter(
 }
 
 
-/** The JQL that bounds an Amy project: its own optional JQL with any ORDER BY removed. */
+/** The JQL that bounds an Amy project: its Jira filter's JQL with any ORDER BY removed. */
 object ScopeJql {
 
 
     private val ORDER_BY = Regex("\\border\\s+by\\b.*$", RegexOption.IGNORE_CASE)
 
 
-    /** The project's own JQL without any ORDER BY, or null when it has none: then the board is the scope. */
+    /** The filter's JQL without any ORDER BY, or null when nothing is left: then the board is the scope. */
     fun of(jql: String?): String? = jql?.replace(ORDER_BY, "")?.trim()?.ifEmpty { null }
 
 

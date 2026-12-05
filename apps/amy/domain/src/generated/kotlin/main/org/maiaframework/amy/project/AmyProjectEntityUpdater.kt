@@ -47,13 +47,6 @@ data class AmyProjectEntityUpdater(
         }
 
 
-        fun jql(jql: String?) {
-
-            this.fields.add(FieldUpdate("jql", "jql", jql))
-
-        }
-
-
         fun jiraFilterId(jiraFilterId: String?) {
 
             this.fields.add(FieldUpdate("jiraFilterId", "jira_filter_id", jiraFilterId))

@@ -56,7 +56,6 @@ export interface NewAmyProject {
 export interface AmyProjectDetails {
     id: string;
     name: string;
-    jql: string | null;
     jiraFilterId: string | null;
     jiraFilterName: string | null;
     boardId: number;

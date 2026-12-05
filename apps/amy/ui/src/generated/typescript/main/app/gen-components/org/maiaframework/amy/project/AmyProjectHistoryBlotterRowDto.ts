@@ -8,7 +8,6 @@ export interface AmyProjectHistoryBlotterRowDto {
     createdByVersion: number;
     doneColumn: string;
     jiraFilterId?: string;
-    jql?: string;
     lastModifiedTimestamp: string;
     name: string;
     startColumn: string;

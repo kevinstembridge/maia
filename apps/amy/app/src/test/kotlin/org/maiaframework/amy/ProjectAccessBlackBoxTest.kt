@@ -369,7 +369,7 @@ class ProjectAccessBlackBoxTest : AbstractBlackBoxTest() {
 
     private fun projectJson(name: String): String {
 
-        return """{"name":"$name","jql":null,"boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
+        return """{"name":"$name","boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
 
     }
 

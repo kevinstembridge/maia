@@ -232,7 +232,7 @@ class AccountDeactivationBlackBoxTest : AbstractBlackBoxTest() {
         val session = signedIn(admin.email, PASSWORD)
         val created = send(
             "POST", "/api/amy/projects", session,
-            """{"name":"Deactivate $name $suffix","jql":null,"boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
+            """{"name":"Deactivate $name $suffix","boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
         )
         assertThat(created).hasStatus(201)
         val id = mapper.readTree(created.response.contentAsString).path("id").asString()

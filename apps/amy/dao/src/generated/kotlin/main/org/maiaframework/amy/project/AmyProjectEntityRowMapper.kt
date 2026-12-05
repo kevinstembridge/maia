@@ -18,7 +18,6 @@ class AmyProjectEntityRowMapper : MaiaRowMapper<AmyProjectEntity> {
         val doneColumn = rsa.readString("done_column")
         val id = rsa.readUuid("id")
         val jiraFilterId = rsa.readStringOrNull("jira_filter_id")
-        val jql = rsa.readStringOrNull("jql")
         val lastModifiedTimestamp = rsa.readInstant("last_modified_timestamp")
         val name = rsa.readString("name")
         val startColumn = rsa.readString("start_column")
@@ -31,7 +30,6 @@ class AmyProjectEntityRowMapper : MaiaRowMapper<AmyProjectEntity> {
                 doneColumn,
                 id,
                 jiraFilterId,
-                jql,
                 lastModifiedTimestamp,
                 name,
                 startColumn,

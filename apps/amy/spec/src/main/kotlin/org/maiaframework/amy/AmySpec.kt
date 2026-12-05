@@ -283,12 +283,6 @@ class AmySpec : AbstractSpec(appKey = AppKey("amy"), defaultSchemaName = SchemaN
             lengthConstraint(min = 1, max = 200)
         }
         foreignKey("createdBy", userEntityDef, fieldDisplayName = "Created By")
-        field("jql", FieldTypes.string) {
-            modifiableBySystem()
-            fieldDisplayName("JQL")
-            nullable()
-            lengthConstraint(max = 4000)
-        }
         field("jiraFilterId", FieldTypes.string) {
             modifiableBySystem()
             fieldDisplayName("Jira Filter Id")
