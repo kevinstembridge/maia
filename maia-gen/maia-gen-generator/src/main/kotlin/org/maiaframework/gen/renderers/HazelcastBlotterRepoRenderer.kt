@@ -83,8 +83,8 @@ class HazelcastBlotterRepoRenderer(
 
         `render function findAll`()
         `render function onContextRefreshed`()
-        `render function populate`()
         `render function populationMode`()
+        `render function populate`()
         `render functions refreshByIds and deleteById`()
 
     }
@@ -129,16 +129,9 @@ class HazelcastBlotterRepoRenderer(
             |    @EventListener(ContextRefreshedEvent::class)
             |    fun onContextRefreshed() {
             |
-            |        val mode = populationMode()
-            |
-            |        require(mode == PopulationMode.EAGER || mode == PopulationMode.LAZY) {
-            |            "Invalid value '$mode' for $POPULATION_MODE_PROPERTY; valid values are ${PopulationMode.values()}"
-            |        }
-            |
-            |        this.populator.onStart(eager = mode == PopulationMode.EAGER)
-            |
-            |        if (mode == PopulationMode.LAZY) {
-            |            logger.info("Hazelcast map $$mapName will be populated by the first fetch")
+            |        when (populationMode()) {
+            |            PopulationMode.EAGER -> this.populator.onStart(true)
+            |            PopulationMode.LAZY -> logger.info("Hazelcast map $$mapName will be populated by the first fetch")
             |        }
             |
             |    }
@@ -208,15 +201,36 @@ class HazelcastBlotterRepoRenderer(
             "this.props.getEnumOrNull(POPULATION_MODE_PROPERTY, PopulationMode::class.java) ?: PopulationMode.EAGER"
         }
 
-        append("""
-            |
-            |
-            |    private fun populationMode(): PopulationMode {
-            |
-            |        return $body
-            |
-            |    }
-            |""".trimMargin())
+        if (override != null) {
+
+            append("""
+                |
+                |
+                |    private fun populationMode(): PopulationMode {
+                |
+                |        return PopulationMode.${override.name}
+                |
+                |    }
+                |""".trimMargin())
+
+        } else {
+
+            append($$"""
+                |
+                |
+                |    private fun populationMode(): PopulationMode {
+                |
+                |        return populationMode("maia.hazelcast.blotter.population-mode.${javaClass}")
+                |            ?: populationMode(POPULATION_MODE_PROPERTY)
+                |            ?: PopulationMode.EAGER
+                |
+                |    }
+                |
+                |
+                |    private fun populationMode(propertyName: String): PopulationMode? = this.props.getEnumOrNull(propertyName, PopulationMode::class.java)
+                |""".trimMargin())
+
+        }
 
     }
 
