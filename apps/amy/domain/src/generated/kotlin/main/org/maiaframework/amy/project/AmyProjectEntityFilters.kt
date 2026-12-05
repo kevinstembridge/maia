@@ -89,14 +89,6 @@ class AmyProjectEntityFilters {
         }
 
 
-    val jql: FieldFilter<String?> 
-        get() {
-
-            return FieldFilter("jql", Types.VARCHAR, this.sqlParamCounter) { value -> value }
-
-        }
-
-
     val lastModifiedTimestamp: FieldFilter<Instant> 
         get() {
 

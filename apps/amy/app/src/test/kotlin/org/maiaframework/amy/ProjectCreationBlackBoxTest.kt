@@ -155,7 +155,7 @@ class ProjectCreationBlackBoxTest : AbstractBlackBoxTest() {
         assertThat(createdTree.path("jiraFilterName").asString()).isEqualTo("Team bugs")
 
         val row = jdbcTemplate.queryForMap(
-            "select name, jql, jira_filter_id, board_id, start_column, done_column from amy.amy_project where id = ?::uuid", projectId
+            "select name, jira_filter_id, board_id, start_column, done_column from amy.amy_project where id = ?::uuid", projectId
         )
         assertThat(row["name"]).isEqualTo("Saved project")
         assertThat(row["board_id"]).isEqualTo(1L)
@@ -163,7 +163,6 @@ class ProjectCreationBlackBoxTest : AbstractBlackBoxTest() {
         assertThat(row["done_column"]).isEqualTo("Done")
         // The project remembers the filter, not a copy of its JQL
         assertThat(row["jira_filter_id"]).isEqualTo(BUGS_FILTER)
-        assertThat(row["jql"]).isNull()
 
         val adminGroups = jdbcTemplate.queryForList(
             """select g.name, g.authorities from amy.user_group g
@@ -190,9 +189,8 @@ class ProjectCreationBlackBoxTest : AbstractBlackBoxTest() {
         assertThat(created).hasStatus(201)
         val projectId = mapper.readTree(created.response.contentAsString).path("id").asString()
 
-        val row = jdbcTemplate.queryForMap("select jql, jira_filter_id from amy.amy_project where id = ?::uuid", projectId)
+        val row = jdbcTemplate.queryForMap("select jira_filter_id from amy.amy_project where id = ?::uuid", projectId)
         assertThat(row["jira_filter_id"]).isNull()
-        assertThat(row["jql"]).isNull()
 
         val details = send("GET", "/api/amy/projects/$projectId", session)
         assertThat(mapper.readTree(details.response.contentAsString).path("jiraFilterId").isNull).isTrue()
@@ -283,18 +281,46 @@ class ProjectCreationBlackBoxTest : AbstractBlackBoxTest() {
 
 
     @Test
-    fun `typed JQL on a create request is no longer used`() {
+    fun `no project table keeps a typed JQL column`() {
+
+        // This shows the schema after every migration has run on a fresh database. It cannot show that a row which held JQL
+        // before the migration loses it (Flyway has already run by the time a test can seed a row); dropping the column is what
+        // guarantees that, because nothing is left for the application to read.
+        val columns = jdbcTemplate.queryForList(
+            "select table_name from information_schema.columns where table_schema = 'amy' and column_name = 'jql'", String::class.java
+        )
+
+        assertThat(columns).isEmpty()
+
+    }
+
+
+    @Test
+    fun `a project is scoped by its board alone and no response carries a jql field`() {
 
         val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
 
+        // A client that still sends the old typed JQL is not scoped by it: the board is the scope
+        val summary = send("POST", "/api/amy/projects/scope-summary", session, """{"boardId":1,"jql":"issuetype = Bug"}""")
+        assertThat(summary).hasStatusOk()
+        val summaryTree = mapper.readTree(summary.response.contentAsString)
+        assertThat(summaryTree.path("issuesInScope").asInt()).isEqualTo(summaryTree.path("issuesOnBoard").asInt())
+        assertThat(summaryTree.has("jql")).isFalse()
+
         val created = send(
             "POST", "/api/amy/projects", session,
-            """{"name":"Typed jql","jql":"issuetype = Bug","boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
+            """{"name":"Board only ${java.util.UUID.randomUUID()}","jql":"issuetype = Bug","boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
         )
         assertThat(created).hasStatus(201)
-        val projectId = mapper.readTree(created.response.contentAsString).path("id").asString()
+        val createdTree = mapper.readTree(created.response.contentAsString)
+        assertThat(createdTree.has("jql")).isFalse()
 
-        assertThat(jdbcTemplate.queryForObject("select jql from amy.amy_project where id = ?::uuid", String::class.java, projectId)).isNull()
+        val details = mapper.readTree(send("GET", "/api/amy/projects/${createdTree.path("id").asString()}", session).response.contentAsString)
+        assertThat(details.has("jql")).isFalse()
+        assertThat(details.path("jiraFilterId").isNull).isTrue()
+
+        val listed = mapper.readTree(send("GET", "/api/amy/projects", session).response.contentAsString)
+        assertThat(listed.toString()).doesNotContain("\"jql\"")
 
     }
 

@@ -18,7 +18,6 @@ class AmyProjectHistoryBlotterRowDtoRowMapper : MaiaRowMapper<AmyProjectHistoryB
         val createdByVersion = rsa.readLong("createdByVersion")
         val doneColumn = rsa.readString("doneColumn")
         val jiraFilterId = rsa.readStringOrNull("jiraFilterId")
-        val jql = rsa.readStringOrNull("jql")
         val lastModifiedTimestamp = rsa.readInstant("lastModifiedTimestamp")
         val name = rsa.readString("name")
         val startColumn = rsa.readString("startColumn")
@@ -30,7 +29,6 @@ class AmyProjectHistoryBlotterRowDtoRowMapper : MaiaRowMapper<AmyProjectHistoryB
             createdByVersion,
             doneColumn,
             jiraFilterId,
-            jql,
             lastModifiedTimestamp,
             name,
             startColumn,

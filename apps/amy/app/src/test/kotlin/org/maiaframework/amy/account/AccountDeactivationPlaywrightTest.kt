@@ -94,7 +94,7 @@ class AccountDeactivationPlaywrightTest : AbstractPlaywrightTest() {
         val session = signedIn(admin, PASSWORD)
         val created = send(
             "POST", "/api/amy/projects", session,
-            """{"name":"Deactivation journey $suffix","jql":null,"boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
+            """{"name":"Deactivation journey $suffix","boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
         )
         org.assertj.core.api.Assertions.assertThat(created.response.status).isEqualTo(201)
 

@@ -87,7 +87,7 @@ class ChartDataService(
 
         val boardIssues = this.jira.boardIssues(project.boardId)
         val onBoardIds = boardIssues.map { it.id }.toSet()
-        // No filter (and no old typed JQL): the project's scope is the board itself
+        // No filter: the project's scope is the board itself
         val issues = scopeJql(project)?.let { this.jira.searchIssues(it) } ?: boardIssues
         val history = this.jira.statusHistory(issues.map { it.id })
 
@@ -119,12 +119,11 @@ class ChartDataService(
 
     /**
      * The JQL that bounds the project, or null when the board is the scope. A filter's JQL is read from Jira on every
-     * pull (ADR-0009); a filter Jira no longer shows is never replaced by a guess. The old typed JQL is only used by
-     * projects that have no filter.
+     * pull (ADR-0009); a filter Jira no longer shows is never replaced by a guess.
      */
     private fun scopeJql(project: AmyProjectEntity): String? {
 
-        val filterId = project.jiraFilterId ?: return ScopeJql.of(project.jql)
+        val filterId = project.jiraFilterId ?: return null
 
         val filter = try {
             this.jira.filter(filterId)

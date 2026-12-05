@@ -29,8 +29,6 @@ class AmyProjectEntityFieldConverter : EntityFieldConverter {
                 return (inputValue as UUID).toString()
             "jira_filter_id" -> // jiraFilterId
                 return inputValue
-            "jql" -> // jql
-                return inputValue
             "last_modified_timestamp" -> // lastModifiedTimestamp
                 return inputValue
             "name" -> // name

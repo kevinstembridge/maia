@@ -143,7 +143,7 @@ class ProjectAccessPlaywrightTest : AbstractPlaywrightTest() {
         val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
         val result = send(
             "POST", "/api/amy/projects", session,
-            """{"name":"$name","jql":null,"boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
+            """{"name":"$name","boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
         )
         org.assertj.core.api.Assertions.assertThat(result.response.status).isEqualTo(201)
         val id = mapper.readTree(result.response.contentAsString).path("id").asString()

@@ -88,7 +88,7 @@ class ProjectSettingsBlackBoxTest : AbstractBlackBoxTest() {
         assertThat(details).hasStatusOk()
         val tree = mapper.readTree(details.response.contentAsString)
         assertThat(tree.path("name").asString()).isEqualTo("Settings read $suffix")
-        assertThat(tree.path("jql").isNull).isTrue()
+        assertThat(tree.has("jql")).isFalse()
         assertThat(tree.path("boardId").asLong()).isEqualTo(1L)
         assertThat(tree.path("startColumn").asString()).isEqualTo("In Progress")
         assertThat(tree.path("doneColumn").asString()).isEqualTo("Done")
@@ -157,22 +157,6 @@ class ProjectSettingsBlackBoxTest : AbstractBlackBoxTest() {
         assertThat(unbounded.response.contentAsString).contains("Unbounded JQL queries are not allowed here.")
 
         assertThat(storedFilter(project)).isEqualTo(BUGS_FILTER)
-
-    }
-
-
-    @Test
-    fun `typed JQL on an update request is no longer used`() {
-
-        val (admin, project) = newProjectWithAdmin("typedjql")
-
-        val saved = send(
-            "PUT", "/api/amy/projects/$project", admin,
-            """{"name":"Settings typedjql $suffix","jql":"issuetype = Story","boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
-        )
-        assertThat(saved).hasStatusOk()
-
-        assertThat(jdbcTemplate.queryForObject("select jql from amy.amy_project where id = ?::uuid", String::class.java, project)).isNull()
 
     }
 
