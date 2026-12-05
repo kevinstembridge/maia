@@ -1,0 +1,25 @@
+:host {
+  display: flex;
+  flex-direction: column;
+}
+
+.hint {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.alert {
+  padding: 1rem;
+  border: 1px solid #f87171;
+  border-radius: 4px;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.owner {
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.85em;
+}
+
+.clear {
+  margin-bottom: 1rem;
+}

@@ -653,11 +653,39 @@ class ProjectSettingsPage(
     }
 
 
-    fun fillJql(jql: String) {
+    fun chooseJiraFilter(search: String, name: String) {
 
-        val field = this.page.locator("textarea#jql")
-        field.fill(jql)
-        field.press("Tab")
+        this.page.locator("input#jiraFilter").fill(search)
+        this.page.getByTestId("jira-filter-option").filter(com.microsoft.playwright.Locator.FilterOptions().setHasText(name)).click()
+
+    }
+
+
+    fun clearJiraFilter() {
+
+        this.page.getByTestId("clear-jira-filter").click()
+
+    }
+
+
+    fun assertJiraFilterIs(name: String) {
+
+        assertThat(this.page.locator("input#jiraFilter")).hasValue(name)
+
+    }
+
+
+    fun assertNoJiraFilter() {
+
+        assertThat(this.page.locator("input#jiraFilter")).hasValue("")
+        assertThat(this.page.getByTestId("clear-jira-filter")).hasCount(0)
+
+    }
+
+
+    fun assertNoJqlTextBox() {
+
+        assertThat(this.page.locator("textarea#jql")).hasCount(0)
 
     }
 

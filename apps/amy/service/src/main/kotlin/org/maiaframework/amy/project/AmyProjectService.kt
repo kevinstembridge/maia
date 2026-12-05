@@ -224,10 +224,13 @@ class AmyProjectService(
 
         val project = findProject(projectId)
         val valid = validated(request, existingId = projectId)
+        val filter = valid.jiraFilterId?.let { filterToSearch(it) }
+        // Saving validates the filter by running it; no filter scopes the project by its board alone
+        filter?.let { searchOrExplain(it.jql) }
 
         this.writer.update(project, valid)
 
-        return AmyProjectSummary(project.id, valid.name, canAdmin = true, project.jiraFilterId, filterName(project.jiraFilterId))
+        return AmyProjectSummary(project.id, valid.name, canAdmin = true, valid.jiraFilterId, filter?.filter?.name)
 
     }
 
@@ -330,7 +333,7 @@ class AmyProjectWriter(
 
         this.amyProjectRepo.setFields(AmyProjectEntityUpdater.forPrimaryKey(project.id, project.version) {
             name(details.name)
-            jql(details.jql)
+            jiraFilterId(details.jiraFilterId)
             boardId(details.boardId)
             startColumn(details.startColumn)
             doneColumn(details.doneColumn)

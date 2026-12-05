@@ -30,11 +30,7 @@
                         <input matInput id="name" name="name" [value]="name()" (input)="onNameInput($any($event.target).value)"/>
                     </mat-form-field>
 
-                    <mat-form-field>
-                        <mat-label>JQL (optional)</mat-label>
-                        <textarea matInput id="jql" rows="2"
-                                  [value]="jql()" (change)="onJqlChanged($any($event.target).value)"></textarea>
-                    </mat-form-field>
+                    <app-jira-filter-picker [selected]="selectedFilter()" (selectedChange)="onFilterChanged($event)" />
 
                     <mat-form-field>
                         <mat-label>Board</mat-label>
@@ -82,17 +78,7 @@
                     </div>
                 </form>
 
-                <aside class="summary" data-testid="scope-summary">
-                    <h2>In scope</h2>
-                    @if (summary(); as s) {
-                        <p><strong data-testid="issues-in-scope">{{ s.issuesInScope }}</strong> issues are in scope (the JQL, or the whole board when there is none)</p>
-                        @if (s.issuesOnBoard !== null) {
-                            <p><strong data-testid="issues-on-board">{{ s.issuesOnBoard }}</strong> of them are returned by the board</p>
-                        }
-                    } @else {
-                        <p class="hint">Choose a board or enter JQL to see how many issues are in scope.</p>
-                    }
-                </aside>
+                <app-scope-summary-card [summary]="summary()" />
             </div>
 
             <app-project-access-section [projectId]="projectId" />

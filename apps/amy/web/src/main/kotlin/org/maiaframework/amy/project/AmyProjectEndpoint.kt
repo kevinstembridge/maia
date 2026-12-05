@@ -27,7 +27,7 @@ import java.util.UUID
 data class ScopeSummaryRequest(val jiraFilterId: String? = null, val boardId: Long? = null, val jql: String? = null)
 
 
-/** [jql] is the old typed JQL: only the update path still reads it (removed with ticket 06); create ignores it. */
+/** [jql] is the old typed JQL: ignored by create and update alike (removed with ticket 06). */
 data class CreateAmyProjectRequest(
     val name: String = "",
     val jql: String? = null,
@@ -111,7 +111,7 @@ class AmyProjectEndpoint(
         this.projectAccessService.requireAdmin(user.userId, user.isSystemAdmin(), projectId)
         return this.service.update(
             projectId,
-            NewAmyProject(request.name, request.jql, request.boardId, request.startColumn, request.doneColumn)
+            NewAmyProject(request.name, null, request.boardId, request.startColumn, request.doneColumn, request.jiraFilterId)
         )
 
     }
