@@ -151,6 +151,44 @@ class ProjectSettingsPlaywrightTest : AbstractPlaywrightTest() {
 
 
     @Test
+    fun `a project whose filter disappeared from Jira says so, and re-picking a filter brings the charts back`() {
+
+        val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
+        val created = send(
+            "POST", "/api/amy/projects", session,
+            """{"name":"Orphaned","jiraFilterId":"10002","boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
+        )
+        Assertions.assertThat(created.response.status).isEqualTo(201)
+        val project = mapper.readTree(created.response.contentAsString).path("id").asString()
+        val admin = user("repicker")
+        join(admin, "AMY_PROJECT_ADMIN", project)
+
+        val original = fakeJira.site
+        fakeJira.site = original.copy(filters = original.filters.filter { it.id != "10002" })
+        try {
+            signIn(admin)
+
+            projectDashboardPage.assertLoadErrorShown("filter")
+            projectDashboardPage.assertLoadErrorShown("re-pick")
+
+            openSettings()
+            projectSettingsPage.assertOnPage()
+            projectSettingsPage.chooseJiraFilter("bugs", "LA bugs")
+            projectSettingsPage.clickSave()
+            projectSettingsPage.assertSaved()
+
+            projectSettingsPage.clickBackToDashboard()
+            projectDashboardPage.assertOnPage()
+            projectDashboardPage.assertChartIsShown()
+        } finally {
+            fakeJira.site = original
+            fakeJira.clearScripts()
+        }
+
+    }
+
+
+    @Test
     fun `a stored column that has left the board is flagged and re-picking it saves`() {
 
         val project = createProject("Drifted")

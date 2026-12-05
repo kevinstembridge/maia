@@ -252,6 +252,32 @@ class ChartDataBlackBoxTest : AbstractBlackBoxTest() {
 
 
     @Test
+    fun `re-picking a filter after the old one disappeared brings the charts back, with no fallback in between`() {
+
+        val stranded = createProject("Stranded", TASKS_FILTER)
+        val original = fakeJira.site
+
+        fakeJira.site = original.copy(filters = original.filters.filter { it.id != TASKS_FILTER })
+        try {
+            assertThat(send("GET", "/api/amy/projects/$stranded/chart-data", session)).hasStatus(409)
+            // Still conflicting on the next pull: amy never falls back to the board or a stored copy
+            assertThat(send("GET", "/api/amy/projects/$stranded/chart-data", session)).hasStatus(409)
+
+            val repick = send(
+                "PUT", "/api/amy/projects/$stranded", session,
+                """{"name":"Stranded","jiraFilterId":"$EDGE_FILTER","boardId":2,"startColumn":"Doing","doneColumn":"Done"}"""
+            )
+            assertThat(repick).hasStatusOk()
+
+            assertThat(chartData(stranded).path("issues").size()).isGreaterThan(0)
+        } finally {
+            fakeJira.site = original
+        }
+
+    }
+
+
+    @Test
     fun `a Start or Done column that is gone from the board says the board changed`() {
 
         val changed = createProject("Will change", EDGE_FILTER)
