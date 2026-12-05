@@ -1,6 +1,8 @@
 package org.maiaframework.amy.project
 
+import com.microsoft.playwright.Locator
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
+import org.assertj.core.api.Assertions.assertThat as assertThatValue
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.maiaframework.amy.AbstractPlaywrightTest
@@ -14,7 +16,6 @@ import org.maiaframework.amy.user.UserState
 import org.maiaframework.domain.auth.Authority
 import org.maiaframework.domain.contact.EmailAddress
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.security.crypto.password.PasswordEncoder
 import java.util.UUID
 import tools.jackson.databind.json.JsonMapper
@@ -43,16 +44,10 @@ class ProjectSelectorPlaywrightTest : AbstractPlaywrightTest() {
     @Autowired
     private lateinit var passwordEncoder: PasswordEncoder
 
-    @Autowired
-    private lateinit var jdbc: JdbcTemplate
-
-
     @AfterEach
-    fun signOut() {
+    fun signOutAtEnd() {
 
-        button("User menu").click()
-        menuItem("Sign out").click()
-        loginPage.assertOnPage()
+        signOut()
 
     }
 
@@ -96,7 +91,7 @@ class ProjectSelectorPlaywrightTest : AbstractPlaywrightTest() {
         // The settings page of another project selects that one
         page.navigate(urlHelper.url("/projects/${projectIds.getValue("Zulu")}/settings"))
         assertThat(selector()).containsText("Zulu")
-        assertThat(menuTrigger("Main menu")).isVisible()
+        assertThat(button("Main menu")).isVisible()
 
     }
 
@@ -168,7 +163,7 @@ class ProjectSelectorPlaywrightTest : AbstractPlaywrightTest() {
 
         page.reload()
         assertThat(selector()).containsText("Select project")
-        org.assertj.core.api.Assertions.assertThat(page.evaluate("localStorage.length + sessionStorage.length")).isEqualTo(0)
+        assertThatValue(page.evaluate("localStorage.length + sessionStorage.length")).isEqualTo(0)
 
     }
 
@@ -198,15 +193,13 @@ class ProjectSelectorPlaywrightTest : AbstractPlaywrightTest() {
         createProject("Beta")
         createProject("Gamma")
         val email = user("member")
-        join(email, "AMY_PROJECT_VIEW", projectIds.getValue("Beta"))
-        join(email, "AMY_PROJECT_VIEW", projectIds.getValue("Gamma"))
+        giveAccess(email, AmyAuthorities.PROJECT_VIEW, projectIds.getValue("Beta"))
+        giveAccess(email, AmyAuthorities.PROJECT_VIEW, projectIds.getValue("Gamma"))
 
         signInAt("/projects/${projectIds.getValue("Alpha")}")
         assertThat(selector()).containsText("Alpha")
 
-        button("User menu").click()
-        menuItem("Sign out").click()
-        loginPage.assertOnPage()
+        signOut()
         loginPage.submitForm(email, PASSWORD)
 
         projectsPage.assertOnPage()
@@ -248,14 +241,13 @@ class ProjectSelectorPlaywrightTest : AbstractPlaywrightTest() {
 
 
     @Test
-    fun `a selected project that drops out of the reloaded list is cleared`() {
+    fun `a selected project the user loses access to is cleared when the list is reloaded`() {
 
         createProject("Alpha")
         createProject("Beta")
-        createProject("Hidden")
         val email = user("member")
-        join(email, "AMY_PROJECT_VIEW", projectIds.getValue("Alpha"))
-        join(email, "AMY_PROJECT_VIEW", projectIds.getValue("Beta"))
+        val alphaLink = giveAccess(email, AmyAuthorities.PROJECT_VIEW, projectIds.getValue("Alpha"))
+        giveAccess(email, AmyAuthorities.PROJECT_VIEW, projectIds.getValue("Beta"))
 
         projectsPage.tryToNavigateToMe()
         loginPage.assertOnPage()
@@ -265,17 +257,36 @@ class ProjectSelectorPlaywrightTest : AbstractPlaywrightTest() {
         page.waitForURL("**/projects/${projectIds.getValue("Alpha")}")
         assertThat(selector()).containsText("Alpha")
 
-        // Access to Alpha is removed. Opening a project the list does not know makes the app reload the list.
-        jdbc.update("delete from amy.group_project_link where amy_project_id = ?::uuid", projectIds.getValue("Alpha"))
-        page.evaluate(
-            "() => { history.pushState({}, '', '/projects/${projectIds.getValue("Hidden")}'); " +
-                "dispatchEvent(new PopStateEvent('popstate')); }"
-        )
+        // Access to Alpha is removed. The page is still showing Alpha, until the list is fetched afresh by a reload.
+        linkRepo.deleteByPrimaryKey(alphaLink)
+        assertThat(selector()).containsText("Alpha")
+        page.reload()
 
         assertThat(selector()).containsText("Select project")
         selector().click()
         assertThat(items()).containsText(arrayOf("Beta"))
         assertThat(items().nth(0)).hasAttribute("data-selected", "false")
+        page.keyboard().press("Escape")
+
+    }
+
+
+    @Test
+    fun `the selector shows on project, admin and settings pages, and a system admin sees every project`() {
+
+        createProject("Alpha")
+        createProject("Beta")
+        signInAt("/projects")
+
+        val alphaId = projectIds.getValue("Alpha")
+        listOf("/projects", "/projects/$alphaId", "/projects/$alphaId/settings", "/user-blotter", "/properties").forEach { path ->
+            page.navigate(urlHelper.url(path))
+            page.waitForURL("**$path")
+            assertThat(selector()).isVisible()
+        }
+
+        selector().click()
+        assertThat(items()).containsText(arrayOf("Alpha", "Beta"))
         page.keyboard().press("Escape")
 
     }
@@ -298,7 +309,8 @@ class ProjectSelectorPlaywrightTest : AbstractPlaywrightTest() {
     }
 
 
-    private fun join(email: String, authority: String, projectId: String) {
+    /** Gives the user the authority on the project through a new group that is linked to the project. Returns the link's id. */
+    private fun giveAccess(email: String, authority: String, projectId: String): UUID {
 
         val group = UserGroupEntity.newInstance(
             authorities = listOf(Authority(authority)),
@@ -306,12 +318,23 @@ class ProjectSelectorPlaywrightTest : AbstractPlaywrightTest() {
             name = "group ${UUID.randomUUID()}"
         )
         userGroupRepo.insert(group)
-        linkRepo.insert(GroupProjectLinkEntity.newInstance(amyProject = UUID.fromString(projectId), userGroup = group.id))
+        val link = GroupProjectLinkEntity.newInstance(amyProject = UUID.fromString(projectId), userGroup = group.id)
+        linkRepo.insert(link)
         membershipRepo.insert(
             UserGroupMembershipEntity.newInstance(
                 user = userRepo.findOneOrNullByEmailAddress(EmailAddress(email))!!.id, userGroup = group.id
             )
         )
+        return link.id
+
+    }
+
+
+    private fun signOut() {
+
+        button("User menu").click()
+        menuItem("Sign out").click()
+        loginPage.assertOnPage()
 
     }
 
@@ -322,13 +345,10 @@ class ProjectSelectorPlaywrightTest : AbstractPlaywrightTest() {
     private fun items() = page.getByTestId("project-selector-item")
 
 
-    private fun menuTrigger(label: String) = button(label)
-
-
     private fun choose(name: String) {
 
         selector().click()
-        items().filter(com.microsoft.playwright.Locator.FilterOptions().setHasText(name)).click()
+        items().filter(Locator.FilterOptions().setHasText(name)).click()
 
     }
 
@@ -350,7 +370,7 @@ class ProjectSelectorPlaywrightTest : AbstractPlaywrightTest() {
             "POST", "/api/amy/projects", session,
             """{"name":"$name","boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
         )
-        org.assertj.core.api.Assertions.assertThat(result.response.status).isEqualTo(201)
+        assertThatValue(result.response.status).isEqualTo(201)
         projectIds[name] = mapper.readTree(result.response.contentAsString).path("id").asString()
 
     }

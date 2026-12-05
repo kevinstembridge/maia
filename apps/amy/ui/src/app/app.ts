@@ -14,7 +14,7 @@ import {MyPermissionsDialog} from './components/my-permissions-dialog/my-permiss
 
 
 /** The id of the project whose page an address is, if any (not "new", which is no project's id). */
-const projectIdIn = (url: string): string | null => /^\/projects\/([0-9a-f-]{36})(\/|$|\?)/.exec(url)?.[1] ?? null;
+const projectIdOf = (url: string): string | null => /^\/projects\/([0-9a-f-]{36})(\/|$|\?)/.exec(url)?.[1] ?? null;
 
 @Component({
     selector: 'app-root',
@@ -86,12 +86,11 @@ export class App {
 
     constructor() {
 
-        // Opening any page of a project (deep link, reload, back button, the selector) makes it the Selected project
+        // Opening any page of a project (deep link, reload, back button, the selector) makes that project the Selected project
         this.router.events.subscribe(event => {
             if (event instanceof NavigationEnd) {
-                const id = projectIdIn(event.urlAfterRedirects);
-                if (id && this.isLoggedIn()) {
-                    this.selection.select(id);
+                if (this.isLoggedIn()) {
+                    this.selectProjectOf(event.urlAfterRedirects);
                 }
             }
         });
@@ -102,10 +101,7 @@ export class App {
                 untracked(() => {
                     this.selection.load();
                     // A project page opened before the user was known to be signed in
-                    const id = projectIdIn(this.router.url);
-                    if (id) {
-                        this.selection.select(id);
-                    }
+                    this.selectProjectOf(this.router.url);
                 });
             } else {
                 untracked(() => this.selection.reset());
@@ -121,6 +117,17 @@ export class App {
             }
             this.wasLoggedIn = loggedIn;
         });
+
+    }
+
+
+    /** Makes the project whose page the address is the Selected project; an address of no project changes nothing. */
+    private selectProjectOf(url: string): void {
+
+        const id = projectIdOf(url);
+        if (id) {
+            this.selection.select(id);
+        }
 
     }
 
