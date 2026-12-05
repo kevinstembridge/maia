@@ -174,6 +174,7 @@ object Fqcns {
     val SPRING_CONTEXT_EVENT_LISTENER = Fqcn.valueOf("org.springframework.context.event.EventListener")
     val SPRING_CONTROLLER = Fqcn.valueOf("org.springframework.stereotype.Controller")
     val SPRING_DELETE_MAPPING = Fqcn.valueOf("org.springframework.web.bind.annotation.DeleteMapping")
+    val MAIA_POPULATION_MODE = Fqcn.valueOf("org.maiaframework.hazelcast.population.PopulationMode")
     val SPRING_ENVIRONMENT = Fqcn.valueOf("org.springframework.core.env.Environment")
     val SPRING_GET_MAPPING = Fqcn.valueOf("org.springframework.web.bind.annotation.GetMapping")
     val SPRING_HTTP_HEADERS = Fqcn.valueOf("org.springframework.http.HttpHeaders")

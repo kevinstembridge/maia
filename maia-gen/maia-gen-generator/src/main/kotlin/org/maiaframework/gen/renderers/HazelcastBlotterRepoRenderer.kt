@@ -37,10 +37,10 @@ class HazelcastBlotterRepoRenderer(
     init {
 
         addConstructorArg(aClassField("dtoRepo", searchableDtoDef.dtoRepoClassDef.fqcn).privat().build())
-        addConstructorArg(aClassField("rowMapper", rowDtoDef.hazelcastRowMapperClassDef.fqcn).privat().build())
         addConstructorArg(aClassField("hazelcastInstance", Fqcns.HAZELCAST_INSTANCE).privat().build())
-        addConstructorArg(aClassField("environment", Fqcns.SPRING_ENVIRONMENT).privat().build())
+        addConstructorArg(aClassField("rowMapper", rowDtoDef.hazelcastRowMapperClassDef.fqcn).privat().build())
         addConstructorArg(aClassField("transactionManager", Fqcns.SPRING_PLATFORM_TRANSACTION_MANAGER).privat().build())
+        addConstructorArg(aClassField("props", Fqcns.MAIA_PROPS).privat().build())
 
     }
 
@@ -51,6 +51,7 @@ class HazelcastBlotterRepoRenderer(
         addImportFor(Fqcns.SLF4J_LOGGER_FACTORY)
         addImportFor(Fqcns.MAIA_HAZELCAST_CLUSTER_POPULATOR)
         addImportFor(Fqcns.SPRING_TRANSACTION_TEMPLATE)
+        addImportFor(Fqcns.MAIA_POPULATION_MODE)
 
         append("""
             |
@@ -71,7 +72,7 @@ class HazelcastBlotterRepoRenderer(
             |        findAllAsSequence = { dtoRepo.findAllAsSequence().map { rowMapper.mapDto(it) } },
             |        findByIds = { ids -> dtoRepo.findByIds(ids).map { rowMapper.mapDto(it) } },
             |        inReadTransaction = { block -> readOnlyTransaction.executeWithoutResult { block() } },
-            |        settings = HazelcastClusterPopulator.settingsFrom(environment.getProperty(HazelcastClusterPopulator.LOCK_LEASE_PROPERTY))
+            |        settings = HazelcastClusterPopulator.settingsFrom(props.getString(HazelcastClusterPopulator.LOCK_LEASE_PROPERTY))
             |    )
             |""".trimMargin())
 
@@ -130,13 +131,13 @@ class HazelcastBlotterRepoRenderer(
             |
             |        val mode = populationMode()
             |
-            |        require(mode == POPULATION_EAGER || mode == POPULATION_LAZY) {
+            |        require(mode == PopulationMode.EAGER || mode == PopulationMode.LAZY) {
             |            "Invalid value '$mode' for $POPULATION_PROPERTY; valid values are $POPULATION_VALUES"
             |        }
             |
-            |        this.populator.onStart(eager = mode == POPULATION_EAGER)
+            |        this.populator.onStart(eager = mode == PopulationMode.EAGER)
             |
-            |        if (mode == POPULATION_LAZY) {
+            |        if (mode == PopulationMode.LAZY) {
             |            logger.info("Hazelcast map $$mapName will be populated by the first fetch")
             |        }
             |
@@ -202,15 +203,15 @@ class HazelcastBlotterRepoRenderer(
         val override = searchableDtoDef.hazelcastMapDef?.populationMode
 
         val body = if (override != null) {
-            "\"${override.propertyValue}\""
+            "PopulationMode.${override.name}"
         } else {
-            "this.environment.getProperty(POPULATION_PROPERTY, POPULATION_EAGER)"
+            "this.props.getEnumOrNull(POPULATION_PROPERTY, PopulationMode::class.java) ?: PopulationMode.EAGER"
         }
 
         append("""
             |
             |
-            |    private fun populationMode(): String {
+            |    private fun populationMode(): PopulationMode {
             |
             |        return $body
             |
