@@ -133,6 +133,8 @@ class EntityRenderer(
             return
         }
 
+        blankLine()
+        blankLine()
         appendLine("    companion object {")
         blankLine()
         blankLine()
@@ -151,8 +153,6 @@ class EntityRenderer(
         blankLine()
         blankLine()
         appendLine("    }")
-        blankLine()
-        blankLine()
 
     }
 
