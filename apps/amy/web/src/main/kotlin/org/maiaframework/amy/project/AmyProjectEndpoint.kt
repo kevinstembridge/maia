@@ -15,19 +15,17 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.bind.annotation.RestControllerAdvice
 import java.util.UUID
 
 
-data class ScopeSummaryRequest(val jiraProjectKeys: List<String> = emptyList(), val jql: String? = null, val boardId: Long? = null)
+data class ScopeSummaryRequest(val jql: String? = null, val boardId: Long? = null)
 
 
 data class CreateAmyProjectRequest(
     val name: String = "",
-    val jiraProjectKeys: List<String> = emptyList(),
     val jql: String? = null,
     val boardId: Long = 0,
     val startColumn: String = "",
@@ -48,12 +46,8 @@ class AmyProjectEndpoint(
 ) {
 
 
-    @GetMapping("/jira-projects")
-    fun allowlistedJiraProjects(): List<String> = this.service.allowlistedKeys()
-
-
     @GetMapping("/boards")
-    fun boards(@RequestParam projectKeys: List<String>): List<JiraBoard> = this.service.boards(projectKeys)
+    fun boards(): List<JiraBoard> = this.service.boards()
 
 
     @GetMapping("/boards/{boardId}/columns")
@@ -63,7 +57,7 @@ class AmyProjectEndpoint(
     @PostMapping("/projects/scope-summary")
     fun scopeSummary(@RequestBody request: ScopeSummaryRequest): ScopeSummary {
 
-        return this.service.scopeSummary(request.jiraProjectKeys, request.jql, request.boardId)
+        return this.service.scopeSummary(request.jql, request.boardId)
 
     }
 
@@ -73,7 +67,7 @@ class AmyProjectEndpoint(
     fun create(@RequestBody request: CreateAmyProjectRequest, @AuthenticationPrincipal user: MaiaUserDetails): AmyProjectSummary {
 
         return this.service.create(
-            NewAmyProject(request.name, request.jiraProjectKeys, request.jql, request.boardId, request.startColumn, request.doneColumn),
+            NewAmyProject(request.name, request.jql, request.boardId, request.startColumn, request.doneColumn),
             user.userId
         )
 
@@ -108,7 +102,7 @@ class AmyProjectEndpoint(
         this.projectAccessService.requireAdmin(user.userId, user.isSystemAdmin(), projectId)
         return this.service.update(
             projectId,
-            NewAmyProject(request.name, request.jiraProjectKeys, request.jql, request.boardId, request.startColumn, request.doneColumn)
+            NewAmyProject(request.name, request.jql, request.boardId, request.startColumn, request.doneColumn)
         )
 
     }
@@ -158,10 +152,6 @@ class AmyProjectExceptionHandler {
     /** The title is the whole explanation: the generated Admin delete dialogs show only the title. */
     @ExceptionHandler(LastAdminException::class)
     fun onLastAdmin(e: LastAdminException): ProblemDetail = problem(HttpStatus.CONFLICT, e.message ?: "Project would have no administrator", e.message)
-
-
-    @ExceptionHandler(NoAccessibleJiraProjectsException::class)
-    fun onNoAccessibleProjects(e: NoAccessibleJiraProjectsException): ProblemDetail = problem(HttpStatus.CONFLICT, "No accessible Jira projects", e.message)
 
 
     @ExceptionHandler(BoardChangedException::class)

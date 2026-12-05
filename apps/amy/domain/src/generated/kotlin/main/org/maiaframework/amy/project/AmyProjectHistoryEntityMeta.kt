@@ -26,8 +26,6 @@ object AmyProjectHistoryEntityMeta {
 
     const val id = "id"
 
-    const val jiraProjectKeys = "jira_project_keys"
-
     const val jql = "jql"
 
     const val lastModifiedTimestamp = "last_modified_timestamp"
@@ -66,7 +64,6 @@ object AmyProjectHistoryEntityMeta {
             "createdTimestamp" -> "created_timestamp"
             "doneColumn" -> "done_column"
             "id" -> "id"
-            "jiraProjectKeys" -> "jira_project_keys"
             "jql" -> "jql"
             "lastModifiedTimestamp" -> "last_modified_timestamp"
             "name" -> "name"

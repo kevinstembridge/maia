@@ -12,7 +12,15 @@ internal object JiraTimestamps {
     private val jiraFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSxx")
 
 
+    /**
+     * Jira is not consistent: most endpoints give ISO-8601 text, but the bulk changelog gives epoch milliseconds
+     * (`1749080124560`), so a text of only digits is read as that.
+     */
     fun parse(text: String): Instant {
+
+        if (text.isNotEmpty() && text.all { it.isDigit() }) {
+            return Instant.ofEpochMilli(text.toLong())
+        }
 
         return try {
             OffsetDateTime.parse(text, jiraFormat).toInstant()

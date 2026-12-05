@@ -59,7 +59,6 @@ class ProjectSettingsPlaywrightTest : AbstractPlaywrightTest() {
     @Test
     fun `a project admin edits the details and the dashboard reflects them`() {
 
-        `allowlist only`("LA")
         val project = createProject("Editable")
         val admin = user("editor")
         join(admin, "AMY_PROJECT_ADMIN", project)
@@ -73,7 +72,7 @@ class ProjectSettingsPlaywrightTest : AbstractPlaywrightTest() {
         projectSettingsPage.assertBoardIs("LA board")
         projectSettingsPage.assertStartColumnIs("In Progress")
         projectSettingsPage.assertDoneColumnIs("Done")
-        projectSettingsPage.assertIssuesInScope(77)
+        projectSettingsPage.assertIssuesInScope(64)
 
         projectSettingsPage.fillName("Edited name")
         projectSettingsPage.fillJql("issuetype = Bug")
@@ -91,7 +90,6 @@ class ProjectSettingsPlaywrightTest : AbstractPlaywrightTest() {
     @Test
     fun `a viewer never sees the settings item and is shown no access at its address`() {
 
-        `allowlist only`("LA")
         val project = createProject("Viewed")
         val viewer = user("viewer")
         join(viewer, "AMY_PROJECT_VIEW", project)
@@ -115,9 +113,8 @@ class ProjectSettingsPlaywrightTest : AbstractPlaywrightTest() {
     @Test
     fun `a stored column that has left the board is flagged and re-picking it saves`() {
 
-        `allowlist only`("LA")
         val project = createProject("Drifted")
-        jdbc.update("update amy.amy_project set start_column = 'Vanished', jira_project_keys = array['LA','OLD'] where id = ?::uuid", project)
+        jdbc.update("update amy.amy_project set start_column = 'Vanished' where id = ?::uuid", project)
         val admin = user("drifter")
         join(admin, "AMY_PROJECT_ADMIN", project)
 
@@ -127,7 +124,6 @@ class ProjectSettingsPlaywrightTest : AbstractPlaywrightTest() {
         projectSettingsPage.assertOnPage()
 
         projectSettingsPage.assertStartColumnFlaggedAsMissing("Vanished")
-        projectSettingsPage.assertDisallowedKeys("OLD")
 
         projectSettingsPage.chooseStartColumn("Triage")
         projectSettingsPage.clickSave()
@@ -141,7 +137,6 @@ class ProjectSettingsPlaywrightTest : AbstractPlaywrightTest() {
     @Test
     fun `deleting asks for confirmation then removes the project and the groups linked only to it`() {
 
-        `allowlist only`("LA")
         val project = createProject("Doomed")
         val other = createProject("Survivor")
         val admin = user("deleter")
@@ -197,7 +192,7 @@ class ProjectSettingsPlaywrightTest : AbstractPlaywrightTest() {
         val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
         val result = send(
             "POST", "/api/amy/projects", session,
-            """{"name":"$name","jiraProjectKeys":["LA"],"jql":null,"boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
+            """{"name":"$name","jql":null,"boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
         )
         Assertions.assertThat(result.response.status).isEqualTo(201)
         return mapper.readTree(result.response.contentAsString).path("id").asString()

@@ -74,3 +74,22 @@ insert into amy.user_group_membership (
     (select id from amy.user_group where name = 'System administrators'),
     1
 );
+
+
+-- History rows for the records above, as the application would have written them, so that history records referring
+-- to these users and group (a project's created-by, a membership) satisfy their foreign keys.
+insert into amy.user_history (authorities, change_type, created_timestamp, email_address, encrypted_password, id, name, state, version)
+select authorities, 'CREATE', created_timestamp, email_address, encrypted_password, id, name, state, version
+from amy.user;
+
+
+insert into amy.user_group_history (authorities, change_type, created_timestamp, description, id, name, version)
+select authorities, 'CREATE', created_timestamp, description, id, name, version
+from amy.user_group;
+
+
+insert into amy.user_group_membership_history (change_type, created_timestamp, id, user_id, user_group_id, user_group_version, user_version, version)
+select 'CREATE', m.created_timestamp, m.id, m.user_id, m.user_group_id, g.version, u.version, m.version
+from amy.user_group_membership m
+join amy.user u on u.id = m.user_id
+join amy.user_group g on g.id = m.user_group_id;

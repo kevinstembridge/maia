@@ -22,11 +22,11 @@ abstract class AbstractChartDataMeasurementTest : AbstractBlackBoxTest() {
 
 
     /** Creates an Amy project bound to [boardId] through the app's own endpoint, signed in as the seeded system admin, and returns its id. */
-    protected fun createProject(session: MockHttpSession, jiraProjectKey: String, boardId: Long, startColumn: String, doneColumn: String): String {
+    protected fun createProject(session: MockHttpSession, boardId: Long, startColumn: String, doneColumn: String): String {
 
         val created = send(
             "POST", "/api/amy/projects", session,
-            """{"name":"Measured project","jiraProjectKeys":["$jiraProjectKey"],"jql":null,"boardId":$boardId,"startColumn":"$startColumn","doneColumn":"$doneColumn"}"""
+            """{"name":"Measured project","jql":null,"boardId":$boardId,"startColumn":"$startColumn","doneColumn":"$doneColumn"}"""
         )
         assertThat(created).hasStatus(201)
 

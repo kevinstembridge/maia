@@ -15,7 +15,7 @@ import {
 
 
 /**
- * One page whose sections unlock in order: name; Jira projects and optional JQL; board; Start and Done columns.
+ * One page whose sections unlock in order: name; optional JQL and board; Start and Done columns.
  * The summary beside the form counts the issues in scope and how many of them the board returns, so a wrong JQL or
  * board shows before anything is saved.
  */
@@ -38,12 +38,6 @@ export class ProjectCreatePage implements OnInit {
 
 
     protected readonly name = signal('');
-
-
-    protected readonly allowedKeys = signal<string[]>([]);
-
-
-    protected readonly jiraProjectKeys = signal<string[]>([]);
 
 
     protected readonly jql = signal('');
@@ -77,10 +71,7 @@ export class ProjectCreatePage implements OnInit {
 
 
     // Each section unlocks when the one before it is filled in
-    protected readonly keysEnabled = computed(() => this.name().trim().length > 0);
-
-
-    protected readonly boardEnabled = computed(() => this.keysEnabled() && this.jiraProjectKeys().length > 0);
+    protected readonly boardEnabled = computed(() => this.name().trim().length > 0 && this.boards().length > 0);
 
 
     protected readonly columnsEnabled = computed(() => this.boardEnabled() && this.boardId() !== null && this.boardColumns() !== null);
@@ -101,37 +92,13 @@ export class ProjectCreatePage implements OnInit {
 
     ngOnInit(): void {
 
-        this.api.allowlistedJiraProjects().subscribe({
-            next: keys => this.allowedKeys.set(keys),
-            error: err => this.error.set(problemMessage(err, 'The approved Jira projects could not be loaded.')),
-        });
+        this.load(this.api.boards(), boards => this.boards.set(boards), 'The boards could not be loaded from Jira.');
 
     }
 
 
     protected onNameInput(value: string): void {
         this.name.set(value);
-    }
-
-
-    protected onKeysChanged(keys: string[]): void {
-
-        this.jiraProjectKeys.set(keys);
-        this.boardId.set(null);
-        this.boardColumns.set(null);
-        this.startColumn.set(null);
-        this.doneColumn.set(null);
-        this.boards.set([]);
-        this.error.set(null);
-
-        if (keys.length === 0) {
-            this.summary.set(null);
-            return;
-        }
-
-        this.load(this.api.boards(keys), boards => this.boards.set(boards), 'The boards could not be loaded from Jira.');
-        this.refreshSummary();
-
     }
 
 
@@ -179,7 +146,6 @@ export class ProjectCreatePage implements OnInit {
 
         this.api.create({
             name: this.name().trim(),
-            jiraProjectKeys: this.jiraProjectKeys(),
             jql: this.jql().trim() || null,
             boardId: this.boardId()!,
             startColumn: this.startColumn()!,
@@ -197,13 +163,13 @@ export class ProjectCreatePage implements OnInit {
 
     private refreshSummary(): void {
 
-        if (this.jiraProjectKeys().length === 0) {
+        if (this.boardId() === null && !this.jql().trim()) {
             return;
         }
 
         this.summary.set(null);
         this.load(
-            this.api.scopeSummary(this.jiraProjectKeys(), this.jql().trim() || null, this.boardId()),
+            this.api.scopeSummary(this.jql().trim() || null, this.boardId()),
             summary => this.summary.set(summary),
             'The issue counts could not be loaded from Jira.'
         );

@@ -24,9 +24,7 @@ data class ChartData(
     /** Issues in scope that the board's filter does not return. They are listed with `onBoard` false. */
     val excludedByBoardCount: Int,
     /** Issues now in the Done column or later that never spent time from the Start column up to Done. Version 2. */
-    val neverInProgressCount: Int,
-    /** Jira project keys stored on the Amy project that are no longer on the allowlist; their issues are left out. */
-    val disallowedJiraProjectKeys: List<String>
+    val neverInProgressCount: Int
 ) {
 
     companion object {

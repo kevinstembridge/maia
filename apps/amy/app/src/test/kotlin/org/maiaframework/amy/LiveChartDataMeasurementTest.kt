@@ -7,8 +7,6 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty
 import org.maiaframework.amy.jira.JiraClient
-import org.maiaframework.amy.jira.JiraProjectAllowlistEntryEntity
-import org.maiaframework.amy.jira.JiraProjectAllowlistEntryRepo
 import org.maiaframework.amy.jira.JiraProperties
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.TestConfiguration
@@ -23,11 +21,10 @@ import java.nio.file.Path
  * for 5,000 issues) with evidence. Opt-in: with the live switch or the environment missing it is skipped and the default
  * build never runs it. Run it with
  *
- *     AMY_JIRA_BASE_URL=https://example.atlassian.net AMY_JIRA_EMAIL=you@example.com AMY_JIRA_TOKEN=... AMY_JIRA_PROJECT=ABC \
+ *     AMY_JIRA_BASE_URL=https://example.atlassian.net AMY_JIRA_EMAIL=you@example.com AMY_JIRA_TOKEN=... \
  *     ./gradlew :apps:amy:app:measureLiveChartData -Pamy.jira.live=true
  *
- * AMY_JIRA_PROJECT is the project key (default LA); AMY_JIRA_BOARD_ID optionally names the board (default: the project's
- * first board). Read-only against Jira. It writes numbers only to `build/measurements/chart-data-live.json`: never issue
+ * AMY_JIRA_BOARD_ID optionally names the board (default: the first board Jira returns). Read-only against Jira. It writes numbers only to `build/measurements/chart-data-live.json`: never issue
  * titles, project names, the token or the email address.
  */
 @Tag("live-measurement")
@@ -54,37 +51,21 @@ class LiveChartDataMeasurementTest : AbstractChartDataMeasurementTest() {
     }
 
 
-    @Autowired
-    private lateinit var allowlistRepo: JiraProjectAllowlistEntryRepo
-
 
     @Autowired
     private lateinit var jira: JiraClient
 
 
-    private val projectKey = System.getenv("AMY_JIRA_PROJECT") ?: "LA"
-
-
-    @BeforeAll
-    fun allowTheProject() {
-
-        if (allowlistRepo.findAllAsSequence().none { it.jiraProjectKey == projectKey }) {
-            allowlistRepo.insert(JiraProjectAllowlistEntryEntity.newInstance(jiraProjectKey = projectKey))
-        }
-
-    }
-
-
     @Test
     fun `chart data for the real project is measured against the payload and time budget`() {
 
-        val boardId = System.getenv("AMY_JIRA_BOARD_ID")?.toLongOrNull() ?: jira.boards(listOf(projectKey)).first().id
+        val boardId = System.getenv("AMY_JIRA_BOARD_ID")?.toLongOrNull() ?: jira.boards().first().id
         val columns = jira.boardConfiguration(boardId).columns.map { it.name }
         val startColumn = columns.getOrElse(1) { columns.first() }
         val doneColumn = columns.last()
 
         val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
-        val projectId = createProject(session, projectKey, boardId, startColumn, doneColumn)
+        val projectId = createProject(session, boardId, startColumn, doneColumn)
 
         // Run 1 is cold; the rest are the steady state of a refresh. The number of Jira calls is not visible from here.
         val runs = (1..RUNS).map { measure(session, projectId, it) }

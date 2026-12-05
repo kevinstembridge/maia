@@ -1,7 +1,7 @@
 package org.maiaframework.props
 
-import org.maiaframework.common.logging.getLogger
 import org.maiaframework.props.repo.PropsRepo
+import org.slf4j.LoggerFactory
 import org.springframework.core.env.ConfigurableEnvironment
 import org.springframework.core.env.EnumerablePropertySource
 import java.time.LocalDate
@@ -13,7 +13,7 @@ class PropsManager(
 ) {
 
 
-    private val logger = getLogger<PropsManager>()
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     private fun isSensitivePropertyName(propertyName: String): Boolean =

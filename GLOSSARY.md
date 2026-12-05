@@ -193,16 +193,12 @@ _Avoid_: Record count, row count
 ### Amy
 
 **Amy project**:
-A named workspace in amy covering one or more Jira projects, with a Bound board, accessible only to the users in User groups linked to it. Its creator becomes its project admin.
+A named workspace in amy with a Bound board and an optional Jira filter that scopes its issues, accessible only to the users in User groups linked to it. Its creator becomes its project admin.
 _Avoid_: Board, dashboard, workspace
 
 **Jira project**:
 A project in the connected Jira Cloud site, identified by its Jira project key.
 _Avoid_: Amy project (a different thing)
-
-**Jira project allowlist**:
-The set of Jira projects, maintained by the system admin, that an Amy project may cover.
-_Avoid_: Whitelist
 
 **User group**:
 A named set of users that carries authorities, and is linked to zero or more Amy projects. Its authorities apply only to the Amy projects it is linked to.
@@ -219,6 +215,14 @@ _Avoid_: Invite link (as a stored thing)
 **Project admin**:
 A user who holds `AMY_PROJECT_ADMIN` on an Amy project through a User group linked to it.
 _Avoid_: Project owner
+
+**Jira filter**:
+A saved, named JQL query in the connected Jira Cloud site. An Amy project may reference one by id to scope its issues; its JQL is read from Jira on every pull, so edits in Jira apply on the next refresh.
+_Avoid_: Saved search, query, JQL (as a stored thing on an Amy project)
+
+**Board filter**:
+The Jira filter that defines which issues a Jira board shows. Not chosen by amy; it belongs to the Bound board.
+_Avoid_: Jira filter (a different thing)
 
 **Bound board**:
 The Jira Kanban board an Amy project reads its columns from. It maps every Jira status to a board column.
@@ -241,5 +245,5 @@ The elapsed calendar days from an issue's first entry into the Start column or a
 _Avoid_: Lead time, throughput time
 
 **System admin**:
-A user with the system-wide admin role, who maintains the Jira project allowlist, as distinct from a project admin.
+A user with the system-wide admin role, who administers users, user groups and every Amy project, as distinct from a project admin.
 _Avoid_: Super admin, global admin

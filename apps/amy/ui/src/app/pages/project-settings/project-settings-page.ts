@@ -21,7 +21,7 @@ import {Observable} from 'rxjs';
 /**
  * A project admin's page for one project. Its Details section is the creation form filled in with the stored values,
  * with the same live summary of the issues in scope. A stored Start or Done column that has left the board is flagged
- * rather than silently replaced, and Jira keys that have left the allowlist are listed.
+ * rather than silently replaced.
  */
 @Component({
     selector: 'app-project-settings-page',
@@ -54,15 +54,6 @@ export class ProjectSettingsPage implements OnInit {
 
 
     protected readonly name = signal('');
-
-
-    protected readonly allowedKeys = signal<string[]>([]);
-
-
-    protected readonly jiraProjectKeys = signal<string[]>([]);
-
-
-    protected readonly disallowedKeys = signal<string[]>([]);
 
 
     protected readonly jql = signal('');
@@ -124,7 +115,7 @@ export class ProjectSettingsPage implements OnInit {
 
 
     protected readonly canSave = computed(() =>
-        this.boardColumns() !== null && this.boardId() !== null && this.jiraProjectKeys().length > 0
+        this.boardColumns() !== null && this.boardId() !== null
         && this.name().trim().length > 0 && this.startColumn() !== null && this.doneColumn() !== null
         && !this.startMissing() && !this.doneMissing() && !this.saving()
     );
@@ -136,23 +127,14 @@ export class ProjectSettingsPage implements OnInit {
             next: details => {
                 this.name.set(details.name);
                 this.jql.set(details.jql ?? '');
-                this.jiraProjectKeys.set(details.jiraProjectKeys);
-                this.disallowedKeys.set(details.disallowedJiraProjectKeys);
                 this.boardId.set(details.boardId);
                 this.startColumn.set(details.startColumn);
                 this.doneColumn.set(details.doneColumn);
                 this.ready.set(true);
 
-                this.api.allowlistedJiraProjects().subscribe({
-                    next: keys => this.allowedKeys.set(keys),
-                    error: err => this.error.set(problemMessage(err, 'The approved Jira projects could not be loaded.')),
-                });
-
-                if (details.jiraProjectKeys.length > 0) {
-                    this.load(this.api.boards(details.jiraProjectKeys), boards => this.boards.set(boards), 'The boards could not be loaded from Jira.');
-                    this.load(this.api.columns(details.boardId), columns => this.boardColumns.set(columns), 'The board\'s columns could not be loaded from Jira.');
-                    this.refreshSummary();
-                }
+                this.load(this.api.boards(), boards => this.boards.set(boards), 'The boards could not be loaded from Jira.');
+                this.load(this.api.columns(details.boardId), columns => this.boardColumns.set(columns), 'The board\'s columns could not be loaded from Jira.');
+                this.refreshSummary();
             },
             error: err => {
                 // The server answers 404 for a project the user has no group for, as for one that does not exist
@@ -170,28 +152,6 @@ export class ProjectSettingsPage implements OnInit {
     protected onNameInput(value: string): void {
         this.name.set(value);
         this.saved.set(false);
-    }
-
-
-    protected onKeysChanged(keys: string[]): void {
-
-        this.jiraProjectKeys.set(keys);
-        this.boardId.set(null);
-        this.boardColumns.set(null);
-        this.startColumn.set(null);
-        this.doneColumn.set(null);
-        this.boards.set([]);
-        this.error.set(null);
-        this.saved.set(false);
-
-        if (keys.length === 0) {
-            this.summary.set(null);
-            return;
-        }
-
-        this.load(this.api.boards(keys), boards => this.boards.set(boards), 'The boards could not be loaded from Jira.');
-        this.refreshSummary();
-
     }
 
 
@@ -251,7 +211,6 @@ export class ProjectSettingsPage implements OnInit {
 
         this.api.update(this.projectId, {
             name: this.name().trim(),
-            jiraProjectKeys: this.jiraProjectKeys(),
             jql: this.jql().trim() || null,
             boardId: this.boardId()!,
             startColumn: this.startColumn()!,
@@ -260,7 +219,6 @@ export class ProjectSettingsPage implements OnInit {
             next: () => {
                 // The dashboard holds data for the old settings, so it fetches afresh next time
                 this.store.forget(this.projectId);
-                this.disallowedKeys.set([]);
                 this.saving.set(false);
                 this.saved.set(true);
             },
@@ -301,13 +259,9 @@ export class ProjectSettingsPage implements OnInit {
 
     private refreshSummary(): void {
 
-        if (this.jiraProjectKeys().length === 0) {
-            return;
-        }
-
         this.summary.set(null);
         this.load(
-            this.api.scopeSummary(this.jiraProjectKeys(), this.jql().trim() || null, this.boardId()),
+            this.api.scopeSummary(this.jql().trim() || null, this.boardId()),
             summary => this.summary.set(summary),
             'The issue counts could not be loaded from Jira.'
         );

@@ -52,7 +52,6 @@ class ProjectAccessPlaywrightTest : AbstractPlaywrightTest() {
     @Test
     fun `a user with no group sees the friendly page and can create a project of their own`() {
 
-        `allowlist only`("LA")
         val email = user("newcomer")
 
         signIn(email)
@@ -63,7 +62,6 @@ class ProjectAccessPlaywrightTest : AbstractPlaywrightTest() {
         projectCreatePage.apply {
             assertOnPage()
             fillName("Newcomer project")
-            chooseJiraProject("LA")
             chooseBoard("LA board")
             chooseDoneColumn("Done")
             clickSave()
@@ -78,7 +76,6 @@ class ProjectAccessPlaywrightTest : AbstractPlaywrightTest() {
     @Test
     fun `the projects page lists only reachable projects and flags the ones the user may administer`() {
 
-        `allowlist only`("LA")
         val one = createProject("Reachable admin")
         val two = createProject("Reachable view")
         createProject("Hidden")
@@ -117,7 +114,6 @@ class ProjectAccessPlaywrightTest : AbstractPlaywrightTest() {
     @Test
     fun `a user with exactly one project goes straight to it`() {
 
-        `allowlist only`("LA")
         val only = createProject("Only one")
         val email = user("single")
         join(email, "AMY_PROJECT_VIEW", only)
@@ -147,7 +143,7 @@ class ProjectAccessPlaywrightTest : AbstractPlaywrightTest() {
         val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
         val result = send(
             "POST", "/api/amy/projects", session,
-            """{"name":"$name","jiraProjectKeys":["LA"],"jql":null,"boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
+            """{"name":"$name","jql":null,"boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
         )
         org.assertj.core.api.Assertions.assertThat(result.response.status).isEqualTo(201)
         val id = mapper.readTree(result.response.contentAsString).path("id").asString()

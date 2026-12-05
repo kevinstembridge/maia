@@ -25,7 +25,7 @@ import java.util.Base64
 class JiraClient(
     private val http: HttpClientFacade,
     // The toggles library registers a JsonFacade of its own, so name the application one
-    @Qualifier("jsonFacade") private val json: JsonFacade,
+    @param:Qualifier("jsonFacade") private val json: JsonFacade,
     private val properties: JiraProperties,
     retrySleeper: (Duration) -> Unit = { Thread.sleep(it.toMillis()) }
 ) {
@@ -51,7 +51,14 @@ class JiraClient(
      */
     fun myself() {
 
-        call("GET", "/rest/api/3/myself", emptyList(), null, HttpTimeouts(properties.healthTimeout, properties.healthTimeout), null)
+        call(
+            "GET",
+            "/rest/api/3/myself",
+            emptyList(),
+            null,
+            HttpTimeouts(properties.healthTimeout, properties.healthTimeout),
+            null
+        )
 
     }
 
@@ -90,7 +97,7 @@ class JiraClient(
 
             do {
                 val body = json.writeValueAsString(
-                    buildMap<String, Any> {
+                    buildMap {
                         put("issueIdsOrKeys", batch)
                         put("fieldIds", listOf("status"))
                         put("maxResults", BULK_CHANGELOG_PAGE)
@@ -138,7 +145,11 @@ class JiraClient(
             )
         }
 
-        return JiraBoardConfiguration(node.path("id").asLong(boardId), node.path("name").asString(""), columns)
+        return JiraBoardConfiguration(
+            node.path("id").asLong(boardId),
+            node.path("name").asString(""),
+            columns
+        )
 
     }
 
@@ -190,33 +201,25 @@ class JiraClient(
     }
 
 
-    /** The boards relevant to any of the given Jira projects, without duplicates. */
-    fun boards(projectKeys: Collection<String>): List<JiraBoard> {
+    /** Every board the token can see, without duplicates. */
+    fun boards(): List<JiraBoard> {
 
         val boards = linkedMapOf<Long, JiraBoard>()
 
-        projectKeys.forEach { projectKey ->
-            var startAt = 0
-            do {
-                val page = get(
-                    "/rest/agile/1.0/board",
-                    listOf("projectKeyOrId" to projectKey, "startAt" to "$startAt", "maxResults" to "50")
-                )
-                val values = page.path("values")
-                values.forEach {
-                    val board = JiraBoard(it.path("id").asLong(), it.path("name").asString(""), it.path("type").asString(""))
-                    boards.putIfAbsent(board.id, board)
-                }
-                startAt += values.size()
-            } while (!page.path("isLast").asBoolean(true) && values.size() > 0)
-        }
+        var startAt = 0
+        do {
+            val page = get("/rest/agile/1.0/board", listOf("startAt" to "$startAt", "maxResults" to "50"))
+            val values = page.path("values")
+            values.forEach {
+                val board = JiraBoard(it.path("id").asLong(), it.path("name").asString(""), it.path("type").asString(""))
+                boards.putIfAbsent(board.id, board)
+            }
+            startAt += values.size()
+        } while (!page.path("isLast").asBoolean(true) && values.size() > 0)
 
         return boards.values.toList()
 
     }
-
-
-    // ---- plumbing ----------------------------------------------------------------------------------------------
 
 
     private fun JsonNode.items(): List<JsonNode> {

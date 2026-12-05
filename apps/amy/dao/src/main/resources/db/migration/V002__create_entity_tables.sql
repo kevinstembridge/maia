@@ -8,7 +8,6 @@ CREATE TABLE amy.user (
     email_address text NOT NULL,
     encrypted_password text NULL,
     id uuid NOT NULL,
-    invite_expires_timestamp timestamp(3) with time zone NULL,
     name text NOT NULL,
     state text NOT NULL,
     version bigint NOT NULL,
@@ -24,26 +23,12 @@ CREATE TABLE amy.user_history (
     email_address text NOT NULL,
     encrypted_password text NULL,
     id uuid NOT NULL,
-    invite_expires_timestamp timestamp(3) with time zone NULL,
     name text NOT NULL,
     state text NOT NULL,
     version bigint NOT NULL,
     PRIMARY KEY(id, version)
 );
 CREATE INDEX hist_user_email_address_idx ON amy.user_history(email_address);
-
-
-CREATE TABLE amy.invitation (
-    created_timestamp timestamp(3) with time zone NOT NULL,
-    expires_timestamp timestamp(3) with time zone NOT NULL,
-    id uuid NOT NULL,
-    purpose text NOT NULL,
-    token_hash text NOT NULL,
-    used_timestamp timestamp(3) with time zone NULL,
-    user_id uuid NOT NULL REFERENCES amy.user(id),
-    PRIMARY KEY(id)
-);
-CREATE UNIQUE INDEX invitation_token_hash_uidx ON amy.invitation(token_hash);
 
 
 CREATE TABLE amy.user_group (
@@ -100,34 +85,12 @@ ALTER TABLE amy.user_group_membership_history ADD CONSTRAINT user_group_membersh
 ALTER TABLE amy.user_group_membership_history ADD CONSTRAINT user_group_membership_history_user_group_id_fkey FOREIGN KEY (user_group_id, user_group_version) REFERENCES amy.user_group_history(id, version);
 
 
-CREATE TABLE amy.jira_project_allowlist_entry (
-    created_timestamp timestamp(3) with time zone NOT NULL,
-    id uuid NOT NULL,
-    jira_project_key text NOT NULL,
-    version bigint NOT NULL,
-    PRIMARY KEY(id)
-);
-CREATE UNIQUE INDEX jira_project_allowlist_entry_jira_project_key_uidx ON amy.jira_project_allowlist_entry(jira_project_key);
-
-
-CREATE TABLE amy.jira_project_allowlist_entry_history (
-    change_type text NOT NULL,
-    created_timestamp timestamp(3) with time zone NOT NULL,
-    id uuid NOT NULL,
-    jira_project_key text NOT NULL,
-    version bigint NOT NULL,
-    PRIMARY KEY(id, version)
-);
-CREATE INDEX hist_jira_project_allowlist_entry_jira_project_key_idx ON amy.jira_project_allowlist_entry_history(jira_project_key);
-
-
 CREATE TABLE amy.amy_project (
     board_id bigint NOT NULL,
     created_by_id uuid NOT NULL REFERENCES amy.user(id),
     created_timestamp timestamp(3) with time zone NOT NULL,
     done_column text NOT NULL,
     id uuid NOT NULL,
-    jira_project_keys text[] NOT NULL,
     jql text NULL,
     last_modified_timestamp timestamp(3) with time zone NOT NULL,
     name text NOT NULL,
@@ -146,7 +109,6 @@ CREATE TABLE amy.amy_project_history (
     created_timestamp timestamp(3) with time zone NOT NULL,
     done_column text NOT NULL,
     id uuid NOT NULL,
-    jira_project_keys text[] NOT NULL,
     jql text NULL,
     last_modified_timestamp timestamp(3) with time zone NOT NULL,
     name text NOT NULL,

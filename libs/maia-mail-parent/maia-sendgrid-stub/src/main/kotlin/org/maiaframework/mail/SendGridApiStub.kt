@@ -1,12 +1,12 @@
 package org.maiaframework.mail
 
-import org.maiaframework.common.logging.getLogger
-import org.maiaframework.json.JsonFacade
+//import org.springframework.classify.BinaryExceptionClassifier
 import com.sendgrid.Request
 import com.sendgrid.Response
 import com.sendgrid.SendGridAPI
 import org.maiaframework.domain.contact.EmailAddress
-//import org.springframework.classify.BinaryExceptionClassifier
+import org.maiaframework.json.JsonFacade
+import org.slf4j.LoggerFactory
 import org.springframework.context.annotation.Profile
 import org.springframework.core.retry.RetryPolicy
 import org.springframework.core.retry.RetryTemplate
@@ -20,7 +20,7 @@ import java.time.Instant
 class SendGridApiStub(private val jsonFacade: JsonFacade, private val templateEngine: TemplateEngine) : SendGridAPI {
 
 
-    private val logger = getLogger<SendGridApiStub>()
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     private val emails = mutableListOf<EmailAsserter>()

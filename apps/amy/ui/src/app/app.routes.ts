@@ -1,7 +1,6 @@
 import {Routes} from '@angular/router';
 import {AuthGuard} from '@app/gen-components/org/maiaframework/amy/auth-guard';
 import {signedInGuard} from '@app/guards/signed-in.guard';
-import {jiraProjectAllowlistEntryRoutes} from '@app/gen-components/org/maiaframework/amy/jira/jira-project-allowlist-entry-routes';
 import {amyProjectRoutes} from '@app/gen-components/org/maiaframework/amy/project/amy-project-routes';
 import {groupProjectLinkRoutes} from '@app/gen-components/org/maiaframework/amy/project/group-project-link-routes';
 import {userGroupMembershipRoutes} from '@app/gen-components/org/maiaframework/amy/user/user-group-membership-routes';
@@ -119,7 +118,6 @@ export const routes: Routes = [
             // Hand-written: the generated blotters with an Add button, and the create pages the generator cannot make.
             // Listed first so they win over the generated route of the same path.
             ...adminRoutes,
-            ...jiraProjectAllowlistEntryRoutes,
             ...amyProjectRoutes,
             ...groupProjectLinkRoutes,
             ...userGroupMembershipRoutes,

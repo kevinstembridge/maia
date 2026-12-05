@@ -3,8 +3,6 @@ package org.maiaframework.amy
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
-import org.maiaframework.amy.jira.JiraProjectAllowlistEntryEntity
-import org.maiaframework.amy.jira.JiraProjectAllowlistEntryRepo
 import org.maiaframework.amy.project.GroupProjectLinkEntity
 import org.maiaframework.amy.project.GroupProjectLinkRepo
 import org.maiaframework.amy.user.UserEntity
@@ -29,9 +27,6 @@ import java.util.UUID
  */
 class ProjectAccessBlackBoxTest : AbstractBlackBoxTest() {
 
-
-    @Autowired
-    private lateinit var allowlistRepo: JiraProjectAllowlistEntryRepo
 
     @Autowired
     private lateinit var userRepo: UserRepo
@@ -72,9 +67,6 @@ class ProjectAccessBlackBoxTest : AbstractBlackBoxTest() {
     @BeforeAll
     fun setUp() {
 
-        if (this.allowlistRepo.findAllAsSequence().none { it.jiraProjectKey == "LA" }) {
-            this.allowlistRepo.insert(JiraProjectAllowlistEntryEntity.newInstance(jiraProjectKey = "LA"))
-        }
 
         this.sysadmin = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
         this.project1 = createProject(this.sysadmin, "Access one $suffix")
@@ -95,10 +87,9 @@ class ProjectAccessBlackBoxTest : AbstractBlackBoxTest() {
     private fun handWrittenEndpoints(project: String, unknown: String) = listOf(
         // First: "create" below makes every persona an admin of a project of their own, which changes who may search
         Endpoint("user search", "GET", "/api/amy/users/search?q=zz", null, 200),
-        Endpoint("jira projects", "GET", "/api/amy/jira-projects", null, 200),
-        Endpoint("boards", "GET", "/api/amy/boards?projectKeys=LA", null, 200),
+        Endpoint("boards", "GET", "/api/amy/boards", null, 200),
         Endpoint("columns", "GET", "/api/amy/boards/1/columns", null, 200),
-        Endpoint("scope summary", "POST", "/api/amy/projects/scope-summary", """{"jiraProjectKeys":["LA"]}""", 200),
+        Endpoint("scope summary", "POST", "/api/amy/projects/scope-summary", """{"boardId":1}""", 200),
         Endpoint("my projects", "GET", "/api/amy/projects", null, 200),
         Endpoint("create", "POST", "/api/amy/projects", null, 201),
         Endpoint("chart data of project 1", "GET", "/api/amy/projects/$project/chart-data", null, 200),
@@ -345,7 +336,6 @@ class ProjectAccessBlackBoxTest : AbstractBlackBoxTest() {
             val session = signedIn(user)
             assertThat(send("POST", "/api/user-group-blotter/search", session, """{"filterModel":{},"sortModel":[],"startRow":0}""")).hasStatus(403)
             assertThat(send("POST", "/api/user-group/create", session, """{"name":"g","authorities":[]}""")).hasStatus(403)
-            assertThat(send("POST", "/api/jira-project-allowlist-entry/create", session, """{"jiraProjectKey":"NOPE"}""")).hasStatus(403)
         }
 
     }
@@ -379,7 +369,7 @@ class ProjectAccessBlackBoxTest : AbstractBlackBoxTest() {
 
     private fun projectJson(name: String): String {
 
-        return """{"name":"$name","jiraProjectKeys":["LA"],"jql":null,"boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
+        return """{"name":"$name","jql":null,"boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
 
     }
 

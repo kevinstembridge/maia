@@ -1,15 +1,15 @@
 package org.maiaframework.elasticsearch.index
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient
-import co.elastic.clients.elasticsearch._types.Level
 import co.elastic.clients.elasticsearch._types.CommonStatsFlag
-import org.maiaframework.common.logging.getLogger
+import co.elastic.clients.elasticsearch._types.Level
 import org.maiaframework.elasticsearch.index.model.IndexBaseName
+import org.maiaframework.elasticsearch.index.model.IndexBaseNameAndVersion
 import org.maiaframework.elasticsearch.index.model.IndexHealthResponseDto
+import org.maiaframework.elasticsearch.index.model.IndexResolvedName
 import org.maiaframework.elasticsearch.index.model.IndexStateResponseDto
 import org.maiaframework.elasticsearch.index.model.IndexVersion
-import org.maiaframework.elasticsearch.index.model.IndexBaseNameAndVersion
-import org.maiaframework.elasticsearch.index.model.IndexResolvedName
+import org.slf4j.LoggerFactory
 import java.security.Principal
 
 
@@ -20,7 +20,7 @@ class ElasticIndexService(
 ) {
 
 
-    private val logger = getLogger<ElasticIndexService>()
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     fun getIndicesState(): List<IndexStateResponseDto> {

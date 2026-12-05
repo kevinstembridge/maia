@@ -25,7 +25,6 @@ export interface ScopeSummary {
 export interface AmyProjectSummary {
     id: string;
     name: string;
-    jiraProjectKeys: string[];
     /** Whether the signed-in user may administer the project (otherwise they may only view it). */
     canAdmin: boolean;
 }
@@ -33,7 +32,6 @@ export interface AmyProjectSummary {
 
 export interface NewAmyProject {
     name: string;
-    jiraProjectKeys: string[];
     jql: string | null;
     boardId: number;
     startColumn: string;
@@ -45,10 +43,6 @@ export interface NewAmyProject {
 export interface AmyProjectDetails {
     id: string;
     name: string;
-    /** The stored keys that are still on the allowlist. */
-    jiraProjectKeys: string[];
-    /** The stored keys that have left the allowlist; saving drops them. */
-    disallowedJiraProjectKeys: string[];
     jql: string | null;
     boardId: number;
     startColumn: string;
@@ -91,7 +85,6 @@ export interface ChartData {
     excludedByBoardCount: number;
     /** Issues now done that never spent time in progress. */
     neverInProgressCount: number;
-    disallowedJiraProjectKeys: string[];
 }
 
 
@@ -145,13 +138,8 @@ export class AmyProjectApi {
     private readonly http = inject(HttpClient);
 
 
-    allowlistedJiraProjects(): Observable<string[]> {
-        return this.http.get<string[]>('/api/amy/jira-projects');
-    }
-
-
-    boards(projectKeys: string[]): Observable<JiraBoard[]> {
-        return this.http.get<JiraBoard[]>('/api/amy/boards', {params: {projectKeys: projectKeys.join(',')}});
+    boards(): Observable<JiraBoard[]> {
+        return this.http.get<JiraBoard[]>('/api/amy/boards');
     }
 
 
@@ -160,8 +148,8 @@ export class AmyProjectApi {
     }
 
 
-    scopeSummary(jiraProjectKeys: string[], jql: string | null, boardId: number | null): Observable<ScopeSummary> {
-        return this.http.post<ScopeSummary>('/api/amy/projects/scope-summary', {jiraProjectKeys, jql, boardId});
+    scopeSummary(jql: string | null, boardId: number | null): Observable<ScopeSummary> {
+        return this.http.post<ScopeSummary>('/api/amy/projects/scope-summary', {jql, boardId});
     }
 
 

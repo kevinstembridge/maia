@@ -4,7 +4,6 @@ import {Router, RouterLink} from '@angular/router';
 import {Authority} from '@app/gen-components/org/maiaframework/amy/Authority';
 import {CurrentUserStore} from '@app/gen-components/org/maiaframework/amy/current-user-store';
 import {AmyProjectApi, AmyProjectSummary, problemMessage} from '@app/services/amy-project-api';
-import {forkJoin} from 'rxjs';
 
 
 @Component({
@@ -35,9 +34,6 @@ export class ProjectsPage implements OnInit {
     protected readonly projects = signal<AmyProjectSummary[]>([]);
 
 
-    protected readonly allowlistEmpty = signal(false);
-
-
     protected readonly isSystemAdmin = computed(() =>
         this.currentUserStore.currentUser()?.grantedAuthorities.includes(Authority.AMY_SYSADMIN) ?? false
     );
@@ -45,15 +41,14 @@ export class ProjectsPage implements OnInit {
 
     ngOnInit(): void {
 
-        forkJoin({projects: this.api.myProjects(), allowlist: this.api.allowlistedJiraProjects()}).subscribe({
-            next: ({projects, allowlist}) => {
+        this.api.myProjects().subscribe({
+            next: projects => {
                 // A user with exactly one project goes straight to it
                 if (projects.length === 1) {
                     this.router.navigate(['/projects', projects[0].id], {replaceUrl: true});
                     return;
                 }
                 this.projects.set(projects);
-                this.allowlistEmpty.set(allowlist.length === 0);
                 this.loading.set(false);
             },
             error: err => {

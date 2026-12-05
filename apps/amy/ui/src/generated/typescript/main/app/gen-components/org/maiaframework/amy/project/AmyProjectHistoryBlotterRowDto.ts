@@ -7,7 +7,6 @@ export interface AmyProjectHistoryBlotterRowDto {
     changeType: string;
     createdByVersion: number;
     doneColumn: string;
-    jiraProjectKeys: ReadonlyArray<string>;
     jql?: string;
     lastModifiedTimestamp: string;
     name: string;

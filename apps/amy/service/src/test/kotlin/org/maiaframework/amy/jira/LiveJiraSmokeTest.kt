@@ -23,7 +23,6 @@ class LiveJiraSmokeTest {
     @Test
     fun `reads boards, a board's columns and its issues from the real site`() {
 
-        val projectKey = System.getenv("AMY_JIRA_PROJECT") ?: "LA"
         val properties = JiraProperties(
             baseUrl = requireNotNull(System.getenv("AMY_JIRA_BASE_URL")) { "AMY_JIRA_BASE_URL is not set" },
             email = requireNotNull(System.getenv("AMY_JIRA_EMAIL")) { "AMY_JIRA_EMAIL is not set" },
@@ -32,7 +31,7 @@ class LiveJiraSmokeTest {
         val json = JsonFacade(JsonMapper.builder().build())
         val client = JiraClient(HttpClientFacade(json), json, properties)
 
-        val board = client.boards(listOf(projectKey)).first()
+        val board = client.boards().first()
         val configuration = client.boardConfiguration(board.id)
         val boardIssues = client.boardIssues(board.id)
         val history = client.statusHistory(boardIssues.take(20).map { it.id })

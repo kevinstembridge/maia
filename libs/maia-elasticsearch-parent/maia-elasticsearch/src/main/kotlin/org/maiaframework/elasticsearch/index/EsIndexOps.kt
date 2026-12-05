@@ -6,11 +6,11 @@ import co.elastic.clients.elasticsearch.core.BulkRequest
 import co.elastic.clients.elasticsearch.core.DeleteResponse
 import co.elastic.clients.elasticsearch.core.GetResponse
 import co.elastic.clients.elasticsearch.core.SearchRequest
-import org.maiaframework.common.logging.getLogger
 import org.maiaframework.elasticsearch.EsDocHolder
 import org.maiaframework.elasticsearch.EsPaginationHelper
 import org.maiaframework.elasticsearch.index.model.IndexResolvedName
 import org.maiaframework.metrics.JobMetrics
+import org.slf4j.LoggerFactory
 
 
 class EsIndexOps(
@@ -19,7 +19,7 @@ class EsIndexOps(
 ) {
 
 
-    private val logger = getLogger<EsIndexOps>()
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     fun <T> findById(

@@ -1,13 +1,13 @@
 package org.maiaframework.webapp.http
 
-import org.maiaframework.common.logging.getLogger
 import jakarta.servlet.http.HttpSessionEvent
 import jakarta.servlet.http.HttpSessionListener
+import org.slf4j.LoggerFactory
 
 class LoggingHttpSessionListener: HttpSessionListener {
 
 
-    private val logger = getLogger<LoggingHttpSessionListener>()
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     override fun sessionCreated(se: HttpSessionEvent) {

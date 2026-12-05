@@ -57,7 +57,6 @@ class ProjectAccessManagementPlaywrightTest : AbstractPlaywrightTest() {
     @Test
     fun `a project admin adds a viewer who then sees the dashboard but no Project settings item`() {
 
-        `allowlist only`("LA")
         val project = createProject("Shared dashboard")
         val lead = user("Lead Person")
         val viewerName = "Vera Viewer ${UUID.randomUUID().toString().take(6)}"
@@ -90,7 +89,6 @@ class ProjectAccessManagementPlaywrightTest : AbstractPlaywrightTest() {
     @Test
     fun `removing the last administrator is refused with an explanation, and allowed once another admin exists`() {
 
-        `allowlist only`("LA")
         val project = createProject("Orphan guard")
         val lead = user("Only Admin")
         val groupId = join(lead.email, "AMY_PROJECT_ADMIN", project)
@@ -127,7 +125,6 @@ class ProjectAccessManagementPlaywrightTest : AbstractPlaywrightTest() {
     @Test
     fun `a group shared with another project is read-only for a project admin`() {
 
-        `allowlist only`("LA")
         val project = createProject("Has shared")
         val other = createProject("Other team")
         val lead = user("Shared Lead")
@@ -164,7 +161,7 @@ class ProjectAccessManagementPlaywrightTest : AbstractPlaywrightTest() {
         val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
         val result = send(
             "POST", "/api/amy/projects", session,
-            """{"name":"$name","jiraProjectKeys":["LA"],"jql":null,"boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
+            """{"name":"$name","jql":null,"boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
         )
         assertEquals(201, result.response.status)
         return mapper.readTree(result.response.contentAsString).path("id").asString()

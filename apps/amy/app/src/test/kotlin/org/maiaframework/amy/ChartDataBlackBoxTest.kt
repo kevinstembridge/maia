@@ -5,8 +5,6 @@ import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
-import org.maiaframework.amy.jira.JiraProjectAllowlistEntryEntity
-import org.maiaframework.amy.jira.JiraProjectAllowlistEntryRepo
 import org.maiaframework.amy.jira.fake.FakeJiraServer
 import org.maiaframework.amy.jira.fake.FakeJiraSites
 import org.maiaframework.amy.jira.fake.ScriptedResponse
@@ -26,9 +24,6 @@ import java.util.concurrent.Executors
 class ChartDataBlackBoxTest : AbstractBlackBoxTest() {
 
 
-    @Autowired
-    private lateinit var allowlistRepo: JiraProjectAllowlistEntryRepo
-
 
     @Autowired
     private lateinit var jdbcTemplate: JdbcTemplate
@@ -47,10 +42,9 @@ class ChartDataBlackBoxTest : AbstractBlackBoxTest() {
     fun createProjectOnTheEdgeBoard() {
 
         fakeJira.site = FakeJiraSites.edgeCases()
-        allowlist("EDG", "LA")
 
         session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
-        projectId = createProject("Edge project", """["EDG","LA"]""", jql = null)
+        projectId = createProject("Edge project", jql = EDGE_SCOPE)
 
     }
 
@@ -68,7 +62,6 @@ class ChartDataBlackBoxTest : AbstractBlackBoxTest() {
 
         fakeJira.clearScripts()
         fakeJira.responseDelayMillis = 0
-        allowlist("EDG", "LA")
 
     }
 
@@ -192,7 +185,7 @@ class ChartDataBlackBoxTest : AbstractBlackBoxTest() {
     fun `issues outside the project's JQL scope are never returned`() {
 
         val tasks = fakeJira.site.issues.filter { it.issueType == "Task" }.map { it.key }
-        val narrow = createProject("Tasks only", """["EDG"]""", jql = "issuetype = Task")
+        val narrow = createProject("Tasks only", jql = "issuetype = Task")
 
         val keys = mutableListOf<String>()
         chartData(narrow).path("issues").forEach { keys.add(it.path("key").asString()) }
@@ -204,41 +197,9 @@ class ChartDataBlackBoxTest : AbstractBlackBoxTest() {
 
 
     @Test
-    fun `removing a Jira project from the allowlist takes its issues out and re-adding restores them`() {
-
-        assertThat(chartData(projectId).path("issues").size()).isGreaterThan(0)
-
-        allowlist("LA")
-        val without = chartData(projectId)
-        assertThat(without.path("issues").size()).isZero()
-        assertThat(without.path("disallowedJiraProjectKeys").toString()).contains("EDG")
-
-        allowlist("EDG", "LA")
-        val restored = chartData(projectId)
-        assertThat(restored.path("issues").size()).isGreaterThan(0)
-        assertThat(restored.path("disallowedJiraProjectKeys").size()).isZero()
-
-    }
-
-
-    @Test
-    fun `a project whose keys are all disallowed gets a clear message`() {
-
-        val only = createProject("Only EDG", """["EDG"]""", jql = null)
-
-        allowlist("LA")
-        val result = send("GET", "/api/amy/projects/$only/chart-data", session)
-
-        assertThat(result).hasStatus(409)
-        assertThat(result.response.contentAsString).contains("no accessible Jira projects")
-
-    }
-
-
-    @Test
     fun `a Start or Done column that is gone from the board says the board changed`() {
 
-        val changed = createProject("Will change", """["EDG"]""", jql = null)
+        val changed = createProject("Will change", jql = EDGE_SCOPE)
         jdbcTemplate.update("update amy.amy_project set done_column = 'Renamed in Jira' where id = ?::uuid", changed)
 
         val result = send("GET", "/api/amy/projects/$changed/chart-data", session)
@@ -322,20 +283,12 @@ class ChartDataBlackBoxTest : AbstractBlackBoxTest() {
     private lateinit var passwordEncoder: org.springframework.security.crypto.password.PasswordEncoder
 
 
-    private fun allowlist(vararg keys: String) {
-
-        this.jdbcTemplate.update("delete from amy.jira_project_allowlist_entry")
-        keys.forEach { this.allowlistRepo.insert(JiraProjectAllowlistEntryEntity.newInstance(jiraProjectKey = it)) }
-
-    }
-
-
-    private fun createProject(name: String, keys: String, jql: String?): String {
+    private fun createProject(name: String, jql: String?): String {
 
         val jqlJson = jql?.let { "\"$it\"" } ?: "null"
         val result = send(
             "POST", "/api/amy/projects", session,
-            """{"name":"$name","jiraProjectKeys":$keys,"jql":$jqlJson,"boardId":2,"startColumn":"Doing","doneColumn":"Done"}"""
+            """{"name":"$name","jql":$jqlJson,"boardId":2,"startColumn":"Doing","doneColumn":"Done"}"""
         )
         assertThat(result).hasStatus(201)
 
@@ -370,6 +323,14 @@ class ChartDataBlackBoxTest : AbstractBlackBoxTest() {
         columns.forEach { out.add(it.path("name").asString()) }
 
         return out
+
+    }
+
+
+    private companion object {
+
+        /** The edge-case site's two Jira projects: a project's scope is its JQL, and the board then drops some of those issues. */
+        const val EDGE_SCOPE = "project in (EDG, LA)"
 
     }
 

@@ -1,8 +1,6 @@
 package org.maiaframework.dao.mongo
 
 
-import org.maiaframework.common.logging.getLogger
-import org.maiaframework.domain.types.CollectionName
 import com.mongodb.client.MongoClient
 import com.mongodb.client.MongoCollection
 import com.mongodb.client.MongoDatabase
@@ -12,11 +10,13 @@ import com.mongodb.client.model.InsertManyOptions
 import com.mongodb.client.result.DeleteResult
 import org.bson.Document
 import org.bson.conversions.Bson
+import org.maiaframework.domain.types.CollectionName
+import org.slf4j.LoggerFactory
 
 
 class MongoClientFacade(private val mongoClient: MongoClient, defaultDatabaseName: String) {
 
-    private val logger = getLogger<MongoClientFacade>()
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     val defaultDatabase: MongoDatabase

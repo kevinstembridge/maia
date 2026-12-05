@@ -1,8 +1,8 @@
 package org.maiaframework.mail
 
-import org.maiaframework.common.logging.getLogger
 import org.maiaframework.domain.contact.EmailAddress
 import org.maiaframework.sendgrid.SendGridEmailService
+import org.slf4j.LoggerFactory
 import org.thymeleaf.TemplateEngine
 import org.thymeleaf.context.Context
 import java.util.Locale
@@ -14,7 +14,7 @@ class EmailFacade(
 ) {
 
 
-    private val logger = getLogger<EmailFacade>()
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     fun send(

@@ -101,19 +101,6 @@ abstract class AbstractPlaywrightTest : AbstractBlackBoxTest() {
     }
 
 
-    protected fun `allowlist only`(vararg jiraProjectKeys: String) {
-
-        jdbcTemplate.update("truncate table amy.jira_project_allowlist_entry")
-        jiraProjectKeys.forEach {
-            jdbcTemplate.update(
-                "insert into amy.jira_project_allowlist_entry (created_timestamp, id, jira_project_key, version) values (now(), gen_random_uuid(), ?, 1)",
-                it
-            )
-        }
-
-    }
-
-
     @AfterAll
     fun destroyPlaywright() {
 

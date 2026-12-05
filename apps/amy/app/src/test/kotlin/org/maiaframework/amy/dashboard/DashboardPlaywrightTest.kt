@@ -61,7 +61,6 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
     @BeforeEach
     fun createAProject() {
 
-        `allowlist only`("EDG")
         projectId = createProject("Edge one")
 
     }
@@ -236,12 +235,11 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
     @Test
     fun `with five or more finished issues the cycle time chart draws labelled percentile lines`() {
 
-        `allowlist only`("EDG", "LA")
         fakeJira.site = FakeJiraSites.la()
         val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
         val created = send(
             "POST", "/api/amy/projects", session,
-            """{"name":"LA flow","jiraProjectKeys":["LA"],"jql":null,"boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
+            """{"name":"LA flow","jql":"project = LA","boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
         )
         assertThat(created.response.status).isEqualTo(201)
         val laProject = mapper.readTree(created.response.contentAsString).path("id").asString()
@@ -439,12 +437,11 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
     @Test
     fun `the cycle time chart starts on the last 90 days, and the range can be widened and put back`() {
 
-        `allowlist only`("EDG", "LA")
         fakeJira.site = FakeJiraSites.large(400, now = Instant.now())
         val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
         val created = send(
             "POST", "/api/amy/projects", session,
-            """{"name":"Recent flow","jiraProjectKeys":["LA"],"jql":null,"boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
+            """{"name":"Recent flow","jql":"project = LA","boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
         )
         assertThat(created.response.status).isEqualTo(201)
         val recent = mapper.readTree(created.response.contentAsString).path("id").asString()
@@ -547,10 +544,11 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
     private fun createProject(name: String, jql: String? = null): String {
 
         val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
-        val jqlJson = jql?.let { "\"$it\"" } ?: "null"
+        // A project's scope is its JQL: these projects cover the edge-case site's EDG Jira project
+        val scope = jql?.let { "project = EDG AND ($it)" } ?: "project = EDG"
         val result = send(
             "POST", "/api/amy/projects", session,
-            """{"name":"$name","jiraProjectKeys":["EDG"],"jql":$jqlJson,"boardId":2,"startColumn":"Doing","doneColumn":"Done"}"""
+            """{"name":"$name","jql":"$scope","boardId":2,"startColumn":"Doing","doneColumn":"Done"}"""
         )
         assertThat(result.response.status).isEqualTo(201)
 

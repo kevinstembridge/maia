@@ -2,10 +2,7 @@ package org.maiaframework.amy
 
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach
-import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
-import org.maiaframework.amy.jira.JiraProjectAllowlistEntryEntity
-import org.maiaframework.amy.jira.JiraProjectAllowlistEntryRepo
 import org.maiaframework.amy.jira.fake.ScriptedResponse
 import org.maiaframework.amy.user.UserEntity
 import org.maiaframework.amy.user.UserRepo
@@ -21,9 +18,6 @@ import tools.jackson.databind.json.JsonMapper
 /** Creating an Amy project through the HTTP API, with Jira played by the fake. */
 class ProjectCreationBlackBoxTest : AbstractBlackBoxTest() {
 
-
-    @Autowired
-    private lateinit var allowlistRepo: JiraProjectAllowlistEntryRepo
 
 
     @Autowired
@@ -41,16 +35,6 @@ class ProjectCreationBlackBoxTest : AbstractBlackBoxTest() {
     private val mapper = JsonMapper.builder().build()
 
 
-    @BeforeAll
-    fun allowlistLa() {
-
-        if (this.allowlistRepo.findAllAsSequence().none { it.jiraProjectKey == "LA" }) {
-            this.allowlistRepo.insert(JiraProjectAllowlistEntryEntity.newInstance(jiraProjectKey = "LA"))
-        }
-
-    }
-
-
     @AfterEach
     fun resetFakeJira() {
 
@@ -60,13 +44,11 @@ class ProjectCreationBlackBoxTest : AbstractBlackBoxTest() {
 
 
     @Test
-    fun `the form is built from the allowlist and from Jira`() {
+    fun `the form is built from Jira`() {
 
         val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
 
-        assertThat(send("GET", "/api/amy/jira-projects", session).response.contentAsString).contains("\"LA\"")
-
-        val boards = send("GET", "/api/amy/boards?projectKeys=LA", session)
+        val boards = send("GET", "/api/amy/boards", session)
         assertThat(boards).hasStatusOk()
         assertThat(boards.response.contentAsString).contains("LA board")
 
@@ -85,14 +67,14 @@ class ProjectCreationBlackBoxTest : AbstractBlackBoxTest() {
         val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
 
         val all = mapper.readTree(
-            send("POST", "/api/amy/projects/scope-summary", session, """{"jiraProjectKeys":["LA"],"boardId":1}""").response.contentAsString
+            send("POST", "/api/amy/projects/scope-summary", session, """{"boardId":1}""").response.contentAsString
         )
-        assertThat(all.path("issuesInScope").asInt()).isEqualTo(77)
-        // The board's filter drops the 13 epics
+        // With no JQL the scope is the board itself; its filter drops the 13 epics
         assertThat(all.path("issuesOnBoard").asInt()).isBetween(1, 64)
+        assertThat(all.path("issuesInScope").asInt()).isEqualTo(all.path("issuesOnBoard").asInt())
 
         val bugs = mapper.readTree(
-            send("POST", "/api/amy/projects/scope-summary", session, """{"jiraProjectKeys":["LA"],"jql":"issuetype = Bug ORDER BY created"}""").response.contentAsString
+            send("POST", "/api/amy/projects/scope-summary", session, """{"jql":"issuetype = Bug ORDER BY created"}""").response.contentAsString
         )
         assertThat(bugs.path("issuesInScope").asInt()).isEqualTo(19)
         assertThat(bugs.has("issuesOnBoard") && !bugs.path("issuesOnBoard").isNull).isFalse()
@@ -110,7 +92,7 @@ class ProjectCreationBlackBoxTest : AbstractBlackBoxTest() {
         val projectId = mapper.readTree(created.response.contentAsString).path("id").asString()
 
         val row = jdbcTemplate.queryForMap(
-            "select name, jira_project_keys, jql, board_id, start_column, done_column from amy.amy_project where id = ?::uuid", projectId
+            "select name, jql, board_id, start_column, done_column from amy.amy_project where id = ?::uuid", projectId
         )
         assertThat(row["name"]).isEqualTo("Saved project")
         assertThat(row["board_id"]).isEqualTo(1L)
@@ -130,22 +112,6 @@ class ProjectCreationBlackBoxTest : AbstractBlackBoxTest() {
         assertThat(adminGroups[0]["authorities"].toString()).contains("AMY_PROJECT_ADMIN")
 
         assertThat(send("GET", "/api/amy/projects", session).response.contentAsString).contains("Saved project")
-
-    }
-
-
-    @Test
-    fun `a Jira project that is not on the allowlist is refused`() {
-
-        val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
-
-        val refused = send("POST", "/api/amy/projects", session, projectJson("Sneaky", keys = """["LA","SECRET"]"""))
-        assertThat(refused).hasStatus(400)
-        assertThat(refused.response.contentAsString).contains("SECRET").contains("not on the allowlist")
-        assertThat(projectCount("Sneaky")).isZero()
-
-        assertThat(send("GET", "/api/amy/boards?projectKeys=SECRET", session)).hasStatus(400)
-        assertThat(send("POST", "/api/amy/projects/scope-summary", session, """{"jiraProjectKeys":["SECRET"]}""")).hasStatus(400)
 
     }
 
@@ -209,7 +175,7 @@ class ProjectCreationBlackBoxTest : AbstractBlackBoxTest() {
         }
         val session = signedIn("viewer@amy.test", "a-viewer-password-123")
 
-        assertThat(send("GET", "/api/amy/jira-projects", session)).hasStatusOk()
+        assertThat(send("GET", "/api/amy/boards", session)).hasStatusOk()
         assertThat(send("GET", "/api/amy/projects", session)).hasStatusOk()
         assertThat(send("POST", "/api/amy/projects", session, projectJson("By an ordinary user"))).hasStatus(201)
 
@@ -225,13 +191,12 @@ class ProjectCreationBlackBoxTest : AbstractBlackBoxTest() {
 
     private fun projectJson(
         name: String,
-        keys: String = """["LA"]""",
         boardId: Long = 1,
         start: String = "In Progress",
         done: String = "Done"
     ): String {
 
-        return """{"name":"$name","jiraProjectKeys":$keys,"jql":"issuetype = Bug","boardId":$boardId,"startColumn":"$start","doneColumn":"$done"}"""
+        return """{"name":"$name","jql":"issuetype = Bug","boardId":$boardId,"startColumn":"$start","doneColumn":"$done"}"""
 
     }
 

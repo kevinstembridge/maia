@@ -37,7 +37,6 @@ class AmyProjectHistoryDao(
                 created_timestamp,
                 done_column,
                 id,
-                jira_project_keys,
                 jql,
                 last_modified_timestamp,
                 name,
@@ -51,7 +50,6 @@ class AmyProjectHistoryDao(
                 :createdTimestamp,
                 :doneColumn,
                 :id,
-                :jiraProjectKeys,
                 :jql,
                 :lastModifiedTimestamp,
                 :name,
@@ -67,7 +65,6 @@ class AmyProjectHistoryDao(
                 addValue("createdTimestamp", entity.createdTimestamp)
                 addValue("doneColumn", entity.doneColumn)
                 addValue("id", entity.id)
-                addListOfStrings("jiraProjectKeys", entity.jiraProjectKeys)
                 addValue("jql", entity.jql)
                 addValue("lastModifiedTimestamp", entity.lastModifiedTimestamp)
                 addValue("name", entity.name)
@@ -91,7 +88,6 @@ class AmyProjectHistoryDao(
                 created_timestamp,
                 done_column,
                 id,
-                jira_project_keys,
                 jql,
                 last_modified_timestamp,
                 name,
@@ -105,7 +101,6 @@ class AmyProjectHistoryDao(
                 :createdTimestamp,
                 :doneColumn,
                 :id,
-                :jiraProjectKeys,
                 :jql,
                 :lastModifiedTimestamp,
                 :name,
@@ -122,7 +117,6 @@ class AmyProjectHistoryDao(
                     addValue("createdTimestamp", entity.createdTimestamp)
                     addValue("doneColumn", entity.doneColumn)
                     addValue("id", entity.id)
-                    addListOfStrings("jiraProjectKeys", entity.jiraProjectKeys)
                     addValue("jql", entity.jql)
                     addValue("lastModifiedTimestamp", entity.lastModifiedTimestamp)
                     addValue("name", entity.name)

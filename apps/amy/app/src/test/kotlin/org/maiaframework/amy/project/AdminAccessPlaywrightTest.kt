@@ -58,7 +58,6 @@ class AdminAccessPlaywrightTest : AbstractPlaywrightTest() {
     @Test
     fun `a system admin adds a membership and a link from the Admin screens and meets the last-admin refusal`() {
 
-        `allowlist only`("LA")
         val project = createProject("Admin screens")
         val adminGroup = this.userGroupRepo.findByPrimaryKey(this.linkRepo.findByAmyProject(UUID.fromString(project)).single().userGroup).name
         val loose = group("Loose group")
@@ -115,7 +114,6 @@ class AdminAccessPlaywrightTest : AbstractPlaywrightTest() {
     @Test
     fun `a system admin edits a group shared between projects from a project's settings`() {
 
-        `allowlist only`("LA")
         val project = createProject("Shared edit")
         val other = createProject("Shared edit other")
         val shared = UserGroupEntity.newInstance(authorities = listOf(Authority("AMY_PROJECT_VIEW")), description = "shared", name = "Shared ${UUID.randomUUID()}")
@@ -149,7 +147,7 @@ class AdminAccessPlaywrightTest : AbstractPlaywrightTest() {
         val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
         val result = send(
             "POST", "/api/amy/projects", session,
-            """{"name":"$name","jiraProjectKeys":["LA"],"jql":null,"boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
+            """{"name":"$name","jql":null,"boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
         )
         assertEquals(201, result.response.status)
         return mapper.readTree(result.response.contentAsString).path("id").asString()

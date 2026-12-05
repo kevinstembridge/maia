@@ -26,14 +26,6 @@ class ProjectCreatePage(
     }
 
 
-    fun chooseJiraProject(key: String) {
-
-        pick("jiraProjectKeys", key)
-        this.page.keyboard().press("Escape")
-
-    }
-
-
     fun chooseBoard(name: String) {
 
         pick("boardId", name)
@@ -664,13 +656,6 @@ class ProjectSettingsPage(
 
         assertThat(this.page.getByTestId("columns-missing")).containsText(name)
         assertThat(this.page.locator("mat-form-field[data-missing='true'] mat-select#startColumn")).isVisible()
-
-    }
-
-
-    fun assertDisallowedKeys(text: String) {
-
-        assertThat(this.page.getByTestId("disallowed-keys")).containsText(text)
 
     }
 

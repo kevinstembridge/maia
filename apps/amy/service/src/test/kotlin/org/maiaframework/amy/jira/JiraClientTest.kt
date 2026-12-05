@@ -141,13 +141,11 @@ class JiraClientTest {
 
 
     @Test
-    fun `boards are listed for the given Jira projects`() {
+    fun `boards are listed without duplicates`() {
 
         val client = client(fake(FakeJiraSites.la()))
 
-        assertThat(client.boards(listOf("LA")).map { it.name }).containsExactly("LA board")
-        assertThat(client.boards(listOf("LA", "LA")).map { it.id }).containsExactly(1L)
-        assertThat(client.boards(listOf("NOPE"))).isEmpty()
+        assertThat(client.boards().map { it.name }).containsExactly("LA board")
 
     }
 
@@ -227,7 +225,7 @@ class JiraClientTest {
         server.script("/rest/agile/1.0/board", ScriptedResponse(403))
         val sleeps = mutableListOf<Duration>()
 
-        assertThatThrownBy { client(server, sleeps).boards(listOf("LA")) }
+        assertThatThrownBy { client(server, sleeps).boards() }
             .isInstanceOf(JiraCredentialException::class.java)
             .hasMessageContaining("403")
 

@@ -4,9 +4,6 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.maiaframework.amy.AbstractPlaywrightTest
-import org.maiaframework.amy.testing.pages.AllowlistBlotterPage
-import org.maiaframework.amy.testing.pages.AllowlistCreatePage
-import org.maiaframework.amy.testing.pages.AllowlistViewPage
 
 
 /**
@@ -27,40 +24,21 @@ class SliceOneJourneyPlaywrightTest : AbstractPlaywrightTest() {
 
 
     @Test
-    fun `sign in, allowlist a Jira project, create an Amy project and see its ageing points`() {
+    fun `sign in, create an Amy project and see its ageing points`() {
 
-        `allowlist only`()
 
         projectsPage.tryToNavigateToMe()
         loginPage.assertOnPage()
         `sign in as the system admin`()
 
         projectsPage.assertOnPage()
-        projectsPage.assertNewProjectIsDisabledBecauseTheAllowlistIsEmpty()
-
-        // Approve the Jira project
-        val allowlistPage = AllowlistBlotterPage(page, urlHelper)
-        button("Main menu").click()
-        menuItem("Jira projects").click()
-        allowlistPage.assertOnPage()
-        allowlistPage.clickAddButton()
-        AllowlistCreatePage(page, urlHelper).apply {
-            assertOnPage()
-            fillKey("LA")
-            clickSubmitButton()
-        }
-        AllowlistViewPage(page, urlHelper).assertOnPage()
 
         // Create an Amy project on its board
-        button("Main menu").click()
-        menuItem("Projects").click()
-        projectsPage.assertOnPage()
         projectsPage.clickNewProject()
 
         projectCreatePage.apply {
             assertOnPage()
             fillName("Slice one project")
-            chooseJiraProject("LA")
             chooseBoard("LA board")
             assertStartColumnIs("In Progress")
             chooseDoneColumn("Done")

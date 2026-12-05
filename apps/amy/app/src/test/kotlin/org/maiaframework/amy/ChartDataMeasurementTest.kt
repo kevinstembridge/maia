@@ -5,8 +5,6 @@ import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
-import org.maiaframework.amy.jira.JiraProjectAllowlistEntryEntity
-import org.maiaframework.amy.jira.JiraProjectAllowlistEntryRepo
 import org.maiaframework.amy.jira.fake.FakeJiraSites
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.mock.web.MockHttpSession
@@ -26,9 +24,6 @@ import java.nio.file.Path
 class ChartDataMeasurementTest : AbstractChartDataMeasurementTest() {
 
 
-    @Autowired
-    private lateinit var allowlistRepo: JiraProjectAllowlistEntryRepo
-
 
     private lateinit var session: MockHttpSession
 
@@ -41,12 +36,9 @@ class ChartDataMeasurementTest : AbstractChartDataMeasurementTest() {
 
         fakeJira.site = FakeJiraSites.large(ISSUES)
 
-        if (allowlistRepo.findAllAsSequence().none { it.jiraProjectKey == "LA" }) {
-            allowlistRepo.insert(JiraProjectAllowlistEntryEntity.newInstance(jiraProjectKey = "LA"))
-        }
 
         session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
-        projectId = createProject(session, "LA", boardId = 1, startColumn = "In Progress", doneColumn = "Done")
+        projectId = createProject(session, boardId = 1, startColumn = "In Progress", doneColumn = "Done")
 
     }
 

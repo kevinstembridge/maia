@@ -25,7 +25,7 @@ class AmySpec : AbstractSpec(appKey = AppKey("amy"), defaultSchemaName = SchemaN
 
 
     val sysadminAuthority = authority("AMY_SYSADMIN") {
-        description = "Global administration: users, user groups, the Jira project allowlist and any Amy project."
+        description = "Global administration: users, user groups and any Amy project."
     }
 
 
@@ -266,69 +266,6 @@ class AmySpec : AbstractSpec(appKey = AppKey("amy"), defaultSchemaName = SchemaN
     val userGroupMembershipBlotterPageDef = blotterPage(userGroupMembershipBlotterDef)
 
 
-    val jiraProjectAllowlistEntryEntityDef = entity(
-        "org.maiaframework.amy.jira",
-        "JiraProjectAllowlistEntry",
-        deletable = Deletable.TRUE,
-    ) {
-        refDtoFieldNames("jiraProjectKey")
-        field("jiraProjectKey", FieldTypes.string) {
-            fieldDisplayName("Jira Project Key")
-            unique(withExistsEndpoint = true)
-            editableByUser()
-            lengthConstraint(min = 1, max = 50)
-        }
-        sysadminCrud()
-    }
-
-
-    val jiraProjectAllowlistEntrySearchableDtoDef = searchableDto(
-        "org.maiaframework.amy.jira",
-        "JiraProjectAllowlistEntry",
-        entityDef = jiraProjectAllowlistEntryEntityDef,
-        withGeneratedEndpoint = WithGeneratedEndpoint.TRUE,
-        withGeneratedDto = WithGeneratedDto.TRUE
-    ) {
-        withPreAuthorize(sysadminOnly)
-        field("id")
-        field("jiraProjectKey")
-        field("createdTimestamp")
-    }
-
-
-    val jiraProjectAllowlistEntryViewPageDef = entityViewPage(jiraProjectAllowlistEntryEntityDef)
-
-
-    val jiraProjectAllowlistEntryEditPageDef = entityEditPage(jiraProjectAllowlistEntryEntityDef) {
-        authority = sysadminAuthority
-    }
-
-
-    val jiraProjectAllowlistEntryCreatePageDef = entityCreatePage(jiraProjectAllowlistEntryEntityDef) {
-        authority = sysadminAuthority
-    }
-
-
-    val jiraProjectAllowlistEntryBlotterDef = blotter(
-        jiraProjectAllowlistEntrySearchableDtoDef,
-        entityCreatePageDef = jiraProjectAllowlistEntryCreatePageDef,
-        entityViewPageDef = jiraProjectAllowlistEntryViewPageDef,
-        entityEditPageDef = jiraProjectAllowlistEntryEditPageDef,
-        withGeneratedDto = WithGeneratedDto.TRUE,
-        withGeneratedEndpoint = WithGeneratedEndpoint.TRUE,
-        withGeneratedFindAllFunction = WithGeneratedFindAllFunction.TRUE,
-    ) {
-        viewActionColumn()
-        editActionColumn()
-        columnFromDto("jiraProjectKey") { header("Jira Project Key") }
-        columnFromDto("createdTimestamp") { header("Added") }
-        deleteActionColumn()
-    }
-
-
-    val jiraProjectAllowlistEntryBlotterPageDef = blotterPage(jiraProjectAllowlistEntryBlotterDef)
-
-
     /**
      * An Amy project: what a team looks at on its dashboard. Created through a hand-written flow (ticket 06), not by
      * generated CRUD, so no field is editable by a user here.
@@ -346,10 +283,6 @@ class AmySpec : AbstractSpec(appKey = AppKey("amy"), defaultSchemaName = SchemaN
             lengthConstraint(min = 1, max = 200)
         }
         foreignKey("createdBy", userEntityDef, fieldDisplayName = "Created By")
-        field("jiraProjectKeys", fieldListOf(FieldTypes.string)) {
-            modifiableBySystem()
-            fieldDisplayName("Jira Project Keys")
-        }
         field("jql", FieldTypes.string) {
             modifiableBySystem()
             fieldDisplayName("JQL")

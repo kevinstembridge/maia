@@ -1,6 +1,5 @@
 package org.maiaframework.showcase.testing.fixtures
 
-import org.maiaframework.common.logging.getLogger
 import org.maiaframework.domain.auth.EncryptedPassword
 import org.maiaframework.domain.contact.EmailAddress
 import org.maiaframework.domain.contact.EmailAddressPurpose
@@ -33,6 +32,7 @@ import org.maiaframework.testing.domain.Anys.anyDomainName
 import org.maiaframework.testing.domain.Anys.anyInt
 import org.maiaframework.testing.domain.Anys.anyPassword
 import org.maiaframework.testing.domain.Anys.anyString
+import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.config.ConfigurableBeanFactory
 import org.springframework.context.annotation.Scope
 import org.springframework.dao.DuplicateKeyException
@@ -54,7 +54,7 @@ class Fixtures(
 ) {
 
 
-    private val logger = getLogger<Fixtures>()
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     private val uniqueEmailAddressCounter = AtomicInteger(1)

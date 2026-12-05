@@ -1,10 +1,10 @@
 package org.maiaframework.webapp.service
 
-import org.maiaframework.common.logging.getLogger
 import org.maiaframework.domain.auth.EmailAndPassword
 import org.maiaframework.domain.contact.EmailAddress
 import org.maiaframework.webapp.domain.auth.MaiaUserDetails
 import org.maiaframework.webapp.domain.user.UserSummaryDto
+import org.slf4j.LoggerFactory
 import org.springframework.security.authentication.AuthenticationManager
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
 import org.springframework.security.core.context.SecurityContextHolder
@@ -18,7 +18,7 @@ class LoginService(
 ) {
 
 
-    private val logger = getLogger<LoginService>()
+    private val logger = LoggerFactory.getLogger(javaClass)
 
 
     fun login(emailAndPassword: EmailAndPassword): UserSummaryDto {

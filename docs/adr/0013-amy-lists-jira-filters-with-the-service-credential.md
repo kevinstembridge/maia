@@ -1,0 +1,5 @@
+# amy lists Jira filters with the service credential's visibility, not the user's
+
+When a user creates or edits an Amy project, the Jira filter picker lists the filters the one service credential can see (ADR 0009), not the filters that user may view in Jira. Jira decides filter visibility by the identity of the caller, so respecting each user's own permissions would need a Jira credential per user: either an API token held by amy for each user, or an OAuth sign-in to Jira. Both are much larger changes than the picker, so they are deferred, not rejected.
+
+Consequences. Any amy user who can create or edit an Amy project can choose a filter that Jira would hide from them personally, and then see the issues it scopes. Access to those issues is governed by amy's own rules (User groups linked to the Amy project), not by Jira's. A filter that uses `currentUser()` resolves to the service account, so the picker warns about it. If per-user filter permissions are required later, this decision is superseded by a per-user credential decision.

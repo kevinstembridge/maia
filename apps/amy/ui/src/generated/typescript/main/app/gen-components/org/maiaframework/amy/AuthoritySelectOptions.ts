@@ -8,7 +8,7 @@ export const AuthoritySelectOptions = [
     {
         name: Authority.AMY_SYSADMIN,
         displayName: 'AMY_SYSADMIN',
-        description: 'Global administration: users, user groups, the Jira project allowlist and any Amy project.'
+        description: 'Global administration: users, user groups and any Amy project.'
     },
     {
         name: Authority.AMY_PROJECT_VIEW,

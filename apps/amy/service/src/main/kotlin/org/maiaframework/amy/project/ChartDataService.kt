@@ -3,7 +3,6 @@ package org.maiaframework.amy.project
 import org.maiaframework.amy.jira.JiraBoardConfiguration
 import org.maiaframework.amy.jira.JiraClient
 import org.maiaframework.amy.jira.JiraIssue
-import org.maiaframework.amy.jira.JiraProjectAllowlistEntryRepo
 import org.maiaframework.amy.jira.JiraProperties
 import org.maiaframework.amy.jira.JiraRequestException
 import org.maiaframework.amy.jira.JiraStatusTransition
@@ -19,10 +18,6 @@ import java.util.concurrent.ConcurrentHashMap
 class AmyProjectNotFoundException(message: String) : RuntimeException(message)
 
 
-/** The project has no allowlisted Jira project left, so there is nothing amy may show. Maps to HTTP 409. */
-class NoAccessibleJiraProjectsException(message: String) : RuntimeException(message)
-
-
 /** A stored Start or Done column no longer exists on the board. Maps to HTTP 409. */
 class BoardChangedException(message: String) : RuntimeException(message)
 
@@ -30,14 +25,12 @@ class BoardChangedException(message: String) : RuntimeException(message)
 /**
  * Builds the chart data for one Amy project from Jira, on demand (ADR-0009): nothing is kept after a request. Requests
  * for the same project that arrive while a fetch is running share it, so a double click costs one trip to Jira.
- * The allowlist is read on every fetch, so a removed Jira project's issues disappear on the next request.
  */
 @Service
 class ChartDataService(
     private val jira: JiraClient,
     private val jiraProperties: JiraProperties,
-    private val amyProjectRepo: AmyProjectRepo,
-    private val allowlistRepo: JiraProjectAllowlistEntryRepo
+    private val amyProjectRepo: AmyProjectRepo
 ) {
 
 
@@ -79,14 +72,6 @@ class ChartDataService(
         val project = this.amyProjectRepo.findByPrimaryKeyOrNull(projectId)
             ?: throw AmyProjectNotFoundException(ProjectAccessService.NOT_FOUND_MESSAGE)
 
-        val allowed = this.allowlistRepo.findAllAsSequence().map { it.jiraProjectKey }.toSet()
-        val keys = project.jiraProjectKeys.filter { it in allowed }
-        val disallowed = project.jiraProjectKeys.filter { it !in allowed }
-
-        if (keys.isEmpty()) {
-            throw NoAccessibleJiraProjectsException("This project has no accessible Jira projects.")
-        }
-
         val board = boardConfiguration(project.boardId)
         val columnsWithStatuses = board.columns.filter { it.statusIds.isNotEmpty() }.map { it.name }
         val startIndex = board.columns.indexOfFirst { it.name == project.startColumn && it.statusIds.isNotEmpty() }
@@ -96,8 +81,10 @@ class ChartDataService(
             throw BoardChangedException(BOARD_CHANGED_MESSAGE)
         }
 
-        val issues = this.jira.searchIssues(ScopeJql.of(keys, project.jql))
-        val onBoardIds = this.jira.boardIssues(project.boardId).map { it.id }.toSet()
+        val boardIssues = this.jira.boardIssues(project.boardId)
+        val onBoardIds = boardIssues.map { it.id }.toSet()
+        // No JQL: the project's scope is the board itself
+        val issues = ScopeJql.of(project.jql)?.let { this.jira.searchIssues(it) } ?: boardIssues
         val history = this.jira.statusHistory(issues.map { it.id })
 
         val columnOfStatus: Map<String, Int> = board.columns.withIndex()
@@ -120,8 +107,7 @@ class ChartDataService(
             issues = chartIssues,
             unmappedIssueCount = chartIssues.count { it.column == null },
             excludedByBoardCount = chartIssues.count { !it.onBoard },
-            neverInProgressCount = chartIssues.count { it.enteredDoneOrLaterAt != null && !it.everInProgress },
-            disallowedJiraProjectKeys = disallowed
+            neverInProgressCount = chartIssues.count { it.enteredDoneOrLaterAt != null && !it.everInProgress }
         )
 
     }

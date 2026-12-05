@@ -3,8 +3,6 @@ package org.maiaframework.amy
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
-import org.maiaframework.amy.jira.JiraProjectAllowlistEntryEntity
-import org.maiaframework.amy.jira.JiraProjectAllowlistEntryRepo
 import org.maiaframework.amy.project.GroupProjectLinkEntity
 import org.maiaframework.amy.project.GroupProjectLinkRepo
 import org.maiaframework.amy.user.UserEntity
@@ -27,9 +25,6 @@ import java.util.UUID
 /** The Access section of project settings, through the HTTP API, as different kinds of user. */
 class ProjectAccessManagementBlackBoxTest : AbstractBlackBoxTest() {
 
-
-    @Autowired
-    private lateinit var allowlistRepo: JiraProjectAllowlistEntryRepo
 
     @Autowired
     private lateinit var userRepo: UserRepo
@@ -56,9 +51,6 @@ class ProjectAccessManagementBlackBoxTest : AbstractBlackBoxTest() {
     @BeforeAll
     fun setUp() {
 
-        if (this.allowlistRepo.findAllAsSequence().none { it.jiraProjectKey == "LA" }) {
-            this.allowlistRepo.insert(JiraProjectAllowlistEntryEntity.newInstance(jiraProjectKey = "LA"))
-        }
         this.sysadmin = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
 
     }
@@ -345,7 +337,7 @@ class ProjectAccessManagementBlackBoxTest : AbstractBlackBoxTest() {
         val session = signedIn(admin)
         val created = send(
             "POST", "/api/amy/projects", session,
-            """{"name":"Access $name $suffix","jiraProjectKeys":["LA"],"jql":null,"boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
+            """{"name":"Access $name $suffix","jql":null,"boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
         )
         assertThat(created).hasStatus(201)
         val id = mapper.readTree(created.response.contentAsString).path("id").asString()

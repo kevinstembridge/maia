@@ -8,8 +8,8 @@ logging:
 amy:
   jira:
     # The Jira Cloud site amy reads, and the account whose API token it uses (read-only access is enough).
-    base-url: ""   # e.g. https://yourcompany.atlassian.net
-    email: ""
+    base-url: "https://mahanaroad.atlassian.net/"
+    email: "kevin.stembridge@mahanaroad.com"
     # The API token is a secret: set it only through the AMY_JIRA_TOKEN environment variable, never in a file.
 
 

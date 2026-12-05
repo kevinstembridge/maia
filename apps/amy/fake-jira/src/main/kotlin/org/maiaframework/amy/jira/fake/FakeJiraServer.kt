@@ -376,7 +376,14 @@ class FakeJiraServer(
             page.groupBy { it.issue }.forEach { (issue, histories) ->
                 logs.addObject().also { log ->
                     log.put("issueId", issue.id)
-                    log.putArray("changeHistories").also { array -> histories.forEach { array.add(it.node) } }
+                    log.putArray("changeHistories").also { array ->
+                        // Like real Jira, the bulk changelog gives `created` as epoch milliseconds, not ISO text
+                        histories.forEach { history ->
+                            val copy = history.node.deepCopy()
+                            copy.put("created", java.time.OffsetDateTime.parse(copy.path("created").asString(), JIRA_TIMESTAMP).toInstant().toEpochMilli())
+                            array.add(copy)
+                        }
+                    }
                 }
             }
             if (!isLast) result.put("nextPageToken", "p:${offset + page.size}")

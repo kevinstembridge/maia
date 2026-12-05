@@ -81,14 +81,6 @@ class AmyProjectEntityFilters {
         }
 
 
-    val jiraProjectKeys: ListFieldFilter<String> 
-        get() {
-
-            return ListFieldFilter("jira_project_keys")
-
-        }
-
-
     val jql: FieldFilter<String?> 
         get() {
 
@@ -252,19 +244,6 @@ class AmyProjectEntityFilters {
     }
 
 
-    class ListFieldFilter<T>(private val databaseColumnName: String) { 
-
-
-        infix fun contains(value: T): AmyProjectEntityFilter {
-
-            return ListFieldContainsFilter(this.databaseColumnName, value)
-
-        }
-
-
-    }
-
-
     class NoopFilter : AmyProjectEntityFilter {
 
 
@@ -388,52 +367,6 @@ class AmyProjectEntityFilters {
         override fun populateSqlParams(sqlParams: SqlParams) {
 
             this.filters.forEach { it.populateSqlParams(sqlParams) }
-
-        }
-
-
-    }
-
-
-    private class JsonListFieldContainsFilter<VALUE>(
-        private val databaseColumnName: String,
-        private val value: VALUE
-    ): AmyProjectEntityFilter {
-
-
-        override fun whereClause(fieldConverter: AmyProjectEntityFieldConverter): String {
-
-            return "jsonb_path_exists($databaseColumnName, '$ ? (@ == \"$value\")')"
-
-        }
-
-
-        override fun populateSqlParams(sqlParams: SqlParams) {
-
-            // do nothing
-
-        }
-
-
-    }
-
-
-    private class ListFieldContainsFilter<VALUE>(
-        private val databaseColumnName: String,
-        private val value: VALUE
-    ): AmyProjectEntityFilter {
-
-
-        override fun whereClause(fieldConverter: AmyProjectEntityFieldConverter): String {
-
-            return "'$value' = ANY($databaseColumnName)"
-
-        }
-
-
-        override fun populateSqlParams(sqlParams: SqlParams) {
-
-            // do nothing
 
         }
 

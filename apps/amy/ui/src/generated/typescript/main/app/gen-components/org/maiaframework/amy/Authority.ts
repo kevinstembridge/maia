@@ -13,7 +13,7 @@ export enum Authority {
     AMY_PROJECT_VIEW = 'AMY_PROJECT_VIEW',
 
 
-    // Global administration: users, user groups, the Jira project allowlist and any Amy project.
+    // Global administration: users, user groups and any Amy project.
     AMY_SYSADMIN = 'AMY_SYSADMIN',
 
 

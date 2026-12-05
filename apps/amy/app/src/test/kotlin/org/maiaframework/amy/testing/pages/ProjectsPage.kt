@@ -24,21 +24,6 @@ class ProjectsPage(
     }
 
 
-    fun assertNewProjectIsDisabledBecauseTheAllowlistIsEmpty() {
-
-        assertThat(this.page.getByTestId("new-project")).isDisabled()
-        assertThat(this.page.getByTestId("allowlist-empty")).containsText("No Jira projects have been approved")
-
-    }
-
-
-    fun clickApproveAJiraProjectLink() {
-
-        this.page.getByText("Approve a Jira project").click()
-
-    }
-
-
     fun clickNewProject() {
 
         this.page.getByTestId("new-project").click()

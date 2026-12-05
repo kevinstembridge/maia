@@ -4,8 +4,6 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
-import org.maiaframework.amy.jira.JiraProjectAllowlistEntryEntity
-import org.maiaframework.amy.jira.JiraProjectAllowlistEntryRepo
 import org.maiaframework.amy.jira.fake.FakeJiraSites
 import org.springframework.beans.factory.annotation.Autowired
 import java.nio.file.Path
@@ -19,18 +17,12 @@ import java.nio.file.Path
 class ChartDataMeasurementSmokeTest : AbstractChartDataMeasurementTest() {
 
 
-    @Autowired
-    private lateinit var allowlistRepo: JiraProjectAllowlistEntryRepo
-
 
     @BeforeAll
     fun useASmallGeneratedSite() {
 
         fakeJira.site = FakeJiraSites.large(ISSUES)
 
-        if (allowlistRepo.findAllAsSequence().none { it.jiraProjectKey == "LA" }) {
-            allowlistRepo.insert(JiraProjectAllowlistEntryEntity.newInstance(jiraProjectKey = "LA"))
-        }
 
     }
 
@@ -47,7 +39,7 @@ class ChartDataMeasurementSmokeTest : AbstractChartDataMeasurementTest() {
     fun `records numbers that agree with the data served`() {
 
         val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
-        val projectId = createProject(session, "LA", boardId = 1, startColumn = "In Progress", doneColumn = "Done")
+        val projectId = createProject(session, boardId = 1, startColumn = "In Progress", doneColumn = "Done")
 
         val runs = (1..2).map { measure(session, projectId, it) { fakeJira.requests.size } }
         val recorded = record(Path.of("build/measurements/chart-data-smoke.json"), runs)

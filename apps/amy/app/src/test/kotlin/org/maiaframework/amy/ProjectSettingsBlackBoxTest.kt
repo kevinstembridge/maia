@@ -3,8 +3,6 @@ package org.maiaframework.amy
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
-import org.maiaframework.amy.jira.JiraProjectAllowlistEntryEntity
-import org.maiaframework.amy.jira.JiraProjectAllowlistEntryRepo
 import org.maiaframework.amy.project.GroupProjectLinkEntity
 import org.maiaframework.amy.project.GroupProjectLinkRepo
 import org.maiaframework.amy.user.UserEntity
@@ -29,9 +27,6 @@ class ProjectSettingsBlackBoxTest : AbstractBlackBoxTest() {
 
 
     @Autowired
-    private lateinit var allowlistRepo: JiraProjectAllowlistEntryRepo
-
-    @Autowired
     private lateinit var userRepo: UserRepo
 
     @Autowired
@@ -54,16 +49,6 @@ class ProjectSettingsBlackBoxTest : AbstractBlackBoxTest() {
     private val suffix = UUID.randomUUID().toString().take(8)
 
 
-    @BeforeAll
-    fun allowlistLa() {
-
-        if (this.allowlistRepo.findAllAsSequence().none { it.jiraProjectKey == "LA" }) {
-            this.allowlistRepo.insert(JiraProjectAllowlistEntryEntity.newInstance(jiraProjectKey = "LA"))
-        }
-
-    }
-
-
     @Test
     fun `a project admin reads the stored details`() {
 
@@ -74,26 +59,10 @@ class ProjectSettingsBlackBoxTest : AbstractBlackBoxTest() {
         assertThat(details).hasStatusOk()
         val tree = mapper.readTree(details.response.contentAsString)
         assertThat(tree.path("name").asString()).isEqualTo("Settings read $suffix")
-        assertThat(strings(tree.path("jiraProjectKeys"))).containsExactly("LA")
-        assertThat(tree.path("disallowedJiraProjectKeys")).isEmpty()
         assertThat(tree.path("jql").asString()).isEqualTo("issuetype = Bug")
         assertThat(tree.path("boardId").asLong()).isEqualTo(1L)
         assertThat(tree.path("startColumn").asString()).isEqualTo("In Progress")
         assertThat(tree.path("doneColumn").asString()).isEqualTo("Done")
-
-    }
-
-
-    @Test
-    fun `keys that have left the allowlist are listed as not allowed`() {
-
-        val (admin, project) = newProjectWithAdmin("gone-key")
-        this.jdbcTemplate.update("update amy.amy_project set jira_project_keys = array['LA','OLD'] where id = ?::uuid", project)
-
-        val tree = mapper.readTree(send("GET", "/api/amy/projects/$project", admin).response.contentAsString)
-
-        assertThat(strings(tree.path("jiraProjectKeys"))).containsExactly("LA")
-        assertThat(strings(tree.path("disallowedJiraProjectKeys"))).containsExactly("OLD")
 
     }
 
@@ -122,7 +91,6 @@ class ProjectSettingsBlackBoxTest : AbstractBlackBoxTest() {
         val (admin, project) = newProjectWithAdmin("invalid")
 
         val refusals = mapOf(
-            projectJson("Settings invalid $suffix", keys = """["NOPE"]""") to "allowlist",
             projectJson("Settings invalid $suffix", board = 999) to "board",
             projectJson("Settings invalid $suffix", start = "Nowhere") to "Start column",
             projectJson("Settings invalid $suffix", done = "Nowhere") to "Done column",
@@ -238,7 +206,6 @@ class ProjectSettingsBlackBoxTest : AbstractBlackBoxTest() {
 
     private fun projectJson(
         name: String,
-        keys: String = """["LA"]""",
         jql: String? = "issuetype = Bug",
         board: Long = 1,
         start: String = "In Progress",
@@ -246,7 +213,7 @@ class ProjectSettingsBlackBoxTest : AbstractBlackBoxTest() {
     ): String {
 
         val jqlJson = jql?.let { "\"$it\"" } ?: "null"
-        return """{"name":"$name","jiraProjectKeys":$keys,"jql":$jqlJson,"boardId":$board,"startColumn":"$start","doneColumn":"$done"}"""
+        return """{"name":"$name","jql":$jqlJson,"boardId":$board,"startColumn":"$start","doneColumn":"$done"}"""
 
     }
 

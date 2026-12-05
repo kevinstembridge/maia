@@ -31,22 +31,6 @@
                     </mat-form-field>
 
                     <mat-form-field>
-                        <mat-label>Jira projects</mat-label>
-                        <mat-select id="jiraProjectKeys" multiple
-                                    [value]="jiraProjectKeys()" (selectionChange)="onKeysChanged($event.value)">
-                            @for (key of allowedKeys(); track key) {
-                                <mat-option [value]="key">{{ key }}</mat-option>
-                            }
-                        </mat-select>
-                    </mat-form-field>
-
-                    @if (disallowedKeys().length > 0) {
-                        <p class="notice" data-testid="disallowed-keys">
-                            No longer allowed: {{ disallowedKeys().join(', ') }}. Saving removes them from the project.
-                        </p>
-                    }
-
-                    <mat-form-field>
                         <mat-label>JQL (optional)</mat-label>
                         <textarea matInput id="jql" rows="2"
                                   [value]="jql()" (change)="onJqlChanged($any($event.target).value)"></textarea>
@@ -101,12 +85,12 @@
                 <aside class="summary" data-testid="scope-summary">
                     <h2>In scope</h2>
                     @if (summary(); as s) {
-                        <p><strong data-testid="issues-in-scope">{{ s.issuesInScope }}</strong> issues match the Jira projects and JQL</p>
+                        <p><strong data-testid="issues-in-scope">{{ s.issuesInScope }}</strong> issues are in scope (the JQL, or the whole board when there is none)</p>
                         @if (s.issuesOnBoard !== null) {
                             <p><strong data-testid="issues-on-board">{{ s.issuesOnBoard }}</strong> of them are returned by the board</p>
                         }
                     } @else {
-                        <p class="hint">Choose Jira projects to see how many issues are in scope.</p>
+                        <p class="hint">Choose a board or enter JQL to see how many issues are in scope.</p>
                     }
                 </aside>
             </div>

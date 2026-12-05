@@ -2,7 +2,6 @@ package org.maiaframework.amy.project
 
 import org.maiaframework.amy.jira.JiraBoard
 import org.maiaframework.amy.jira.JiraClient
-import org.maiaframework.amy.jira.JiraProjectAllowlistEntryRepo
 import org.maiaframework.amy.user.UserGroupEntity
 import org.maiaframework.amy.user.UserGroupEntityFilters
 import org.maiaframework.amy.user.UserGroupMembershipEntity
@@ -30,15 +29,13 @@ data class BoardColumns(val columns: List<String>, val defaultStartColumn: Strin
 data class ScopeSummary(val issuesInScope: Int, val issuesOnBoard: Int?)
 
 
-data class AmyProjectSummary(val id: UUID, val name: String, val jiraProjectKeys: List<String>, val canAdmin: Boolean)
+data class AmyProjectSummary(val id: UUID, val name: String, val canAdmin: Boolean)
 
 
-/** A project as stored, for the settings page. Keys that have left the allowlist are listed apart so the page can say so. */
+/** A project as stored, for the settings page. */
 data class AmyProjectDetails(
     val id: UUID,
     val name: String,
-    val jiraProjectKeys: List<String>,
-    val disallowedJiraProjectKeys: List<String>,
     val jql: String?,
     val boardId: Long,
     val startColumn: String,
@@ -48,7 +45,6 @@ data class AmyProjectDetails(
 
 data class NewAmyProject(
     val name: String,
-    val jiraProjectKeys: List<String>,
     val jql: String?,
     val boardId: Long,
     val startColumn: String,
@@ -57,30 +53,20 @@ data class NewAmyProject(
 
 
 /**
- * Everything the create-project page needs from Jira and the database. Jira is only ever asked for things inside the
- * Jira projects a system admin has allowlisted, and every request naming a key outside the allowlist is refused here,
- * whatever the browser sent.
+ * Everything the create-project page needs from Jira and the database.
  */
 @Service
 class AmyProjectService(
     private val jira: JiraClient,
-    private val allowlistRepo: JiraProjectAllowlistEntryRepo,
     private val amyProjectRepo: AmyProjectRepo,
     private val writer: AmyProjectWriter,
     private val projectAccessService: ProjectAccessService
 ) {
 
 
-    fun allowlistedKeys(): List<String> {
+    fun boards(): List<JiraBoard> {
 
-        return this.allowlistRepo.findAllAsSequence().map { it.jiraProjectKey }.sorted().toList()
-
-    }
-
-
-    fun boards(requestedKeys: List<String>): List<JiraBoard> {
-
-        return this.jira.boards(checkedKeys(requestedKeys))
+        return this.jira.boards()
 
     }
 
@@ -96,15 +82,15 @@ class AmyProjectService(
     }
 
 
-    fun scopeSummary(requestedKeys: List<String>, jql: String?, boardId: Long?): ScopeSummary {
+    fun scopeSummary(jql: String?, boardId: Long?): ScopeSummary {
 
-        val inScope = this.jira.searchIssues(ScopeJql.of(checkedKeys(requestedKeys), jql)).map { it.id }.toSet()
+        val boardIssues = boardId?.let { this.jira.boardIssues(it) }
 
-        val onBoard = boardId?.let { id ->
-            this.jira.boardIssues(id).count { it.id in inScope }
-        }
+        // No JQL: the scope is the board itself
+        val inScope = ScopeJql.of(jql)?.let { q -> this.jira.searchIssues(q) } ?: boardIssues ?: emptyList()
+        val inScopeIds = inScope.map { it.id }.toSet()
 
-        return ScopeSummary(inScope.size, onBoard)
+        return ScopeSummary(inScopeIds.size, boardIssues?.count { it.id in inScopeIds })
 
     }
 
@@ -122,7 +108,6 @@ class AmyProjectService(
             boardId = valid.boardId,
             createdBy = creator,
             doneColumn = valid.doneColumn,
-            jiraProjectKeys = valid.jiraProjectKeys,
             jql = valid.jql,
             name = valid.name,
             startColumn = valid.startColumn
@@ -130,22 +115,18 @@ class AmyProjectService(
 
         this.writer.save(entity, "${valid.name} admins")
 
-        return AmyProjectSummary(entity.id, entity.name, entity.jiraProjectKeys, canAdmin = true)
+        return AmyProjectSummary(entity.id, entity.name, canAdmin = true)
 
     }
 
 
-    /** The project as stored, with the keys that have left the allowlist listed apart. */
+    /** The project as stored. */
     fun details(projectId: UUID): AmyProjectDetails {
 
         val project = findProject(projectId)
-        val allowed = allowlistedKeys().toSet()
-
         return AmyProjectDetails(
             id = project.id,
             name = project.name,
-            jiraProjectKeys = project.jiraProjectKeys.filter { it in allowed },
-            disallowedJiraProjectKeys = project.jiraProjectKeys.filter { it !in allowed },
             jql = project.jql,
             boardId = project.boardId,
             startColumn = project.startColumn,
@@ -155,7 +136,7 @@ class AmyProjectService(
     }
 
 
-    /** Saves changed details after the same checks as creation. Keys no longer on the allowlist must be dropped to save. */
+    /** Saves changed details after the same checks as creation. */
     fun update(projectId: UUID, request: NewAmyProject): AmyProjectSummary {
 
         val project = findProject(projectId)
@@ -163,7 +144,7 @@ class AmyProjectService(
 
         this.writer.update(project, valid)
 
-        return AmyProjectSummary(project.id, valid.name, valid.jiraProjectKeys, canAdmin = true)
+        return AmyProjectSummary(project.id, valid.name, canAdmin = true)
 
     }
 
@@ -193,10 +174,8 @@ class AmyProjectService(
         val sameName = this.amyProjectRepo.findOneOrNullByName(name)
         if (sameName != null && sameName.id != existingId) throw AmyProjectConflictException("A project named '$name' already exists.")
 
-        val keys = checkedKeys(request.jiraProjectKeys)
-
-        if (this.jira.boards(keys).none { it.id == request.boardId }) {
-            throw AmyProjectRequestException("That board does not belong to the chosen Jira projects.")
+        if (this.jira.boards().none { it.id == request.boardId }) {
+            throw AmyProjectRequestException("Choose one of the Jira boards.")
         }
 
         val columns = columns(request.boardId).columns
@@ -206,7 +185,7 @@ class AmyProjectService(
         if (done < 0) throw AmyProjectRequestException("The Done column '${request.doneColumn}' is not a column of the board.")
         if (start >= done) throw AmyProjectRequestException("The Start column must come before the Done column.")
 
-        return NewAmyProject(name, keys, request.jql?.trim()?.ifEmpty { null }, request.boardId, request.startColumn, request.doneColumn)
+        return NewAmyProject(name, request.jql?.trim()?.ifEmpty { null }, request.boardId, request.startColumn, request.doneColumn)
 
     }
 
@@ -216,30 +195,14 @@ class AmyProjectService(
 
         if (isSystemAdmin) {
             return this.amyProjectRepo.findAllAsSequence().toList().sortedBy { it.name.lowercase() }
-                .map { AmyProjectSummary(it.id, it.name, it.jiraProjectKeys, canAdmin = true) }
+                .map { AmyProjectSummary(it.id, it.name, canAdmin = true) }
         }
 
         return this.projectAccessService.accessByProject(userId).mapNotNull { (projectId, access) ->
             this.amyProjectRepo.findByPrimaryKeyOrNull(projectId)?.let {
-                AmyProjectSummary(it.id, it.name, it.jiraProjectKeys, access.canAdmin)
+                AmyProjectSummary(it.id, it.name, access.canAdmin)
             }
         }.sortedBy { it.name.lowercase() }
-
-    }
-
-
-    private fun checkedKeys(requested: List<String>): List<String> {
-
-        val keys = requested.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
-        if (keys.isEmpty()) throw AmyProjectRequestException("Choose at least one Jira project.")
-
-        val allowed = allowlistedKeys().toSet()
-        val refused = keys.filter { it !in allowed }
-        if (refused.isNotEmpty()) {
-            throw AmyProjectRequestException("Jira project ${refused.joinToString(", ")} is not on the allowlist.")
-        }
-
-        return keys
 
     }
 
@@ -272,7 +235,6 @@ class AmyProjectWriter(
 
         this.amyProjectRepo.setFields(AmyProjectEntityUpdater.forPrimaryKey(project.id, project.version) {
             name(details.name)
-            jiraProjectKeys(details.jiraProjectKeys)
             jql(details.jql)
             boardId(details.boardId)
             startColumn(details.startColumn)
@@ -333,21 +295,15 @@ class AmyProjectWriter(
 }
 
 
-/** The JQL that bounds an Amy project: its Jira projects, plus the optional JQL with any ORDER BY removed. */
+/** The JQL that bounds an Amy project: its own optional JQL with any ORDER BY removed. */
 object ScopeJql {
 
 
     private val ORDER_BY = Regex("\\border\\s+by\\b.*$", RegexOption.IGNORE_CASE)
 
 
-    fun of(keys: List<String>, jql: String?): String {
-
-        val projects = "project in (${keys.joinToString(", ") { "\"$it\"" }})"
-        val extra = jql?.replace(ORDER_BY, "")?.trim().orEmpty()
-
-        return if (extra.isEmpty()) projects else "$projects AND ($extra)"
-
-    }
+    /** The project's own JQL without any ORDER BY, or null when it has none: then the board is the scope. */
+    fun of(jql: String?): String? = jql?.replace(ORDER_BY, "")?.trim()?.ifEmpty { null }
 
 
 }

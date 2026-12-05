@@ -90,12 +90,11 @@ class AccountDeactivationPlaywrightTest : AbstractPlaywrightTest() {
     @Test
     fun `deactivating the only administrator of a project is refused with the last-admin explanation`() {
 
-        `allowlist only`("LA")
         val admin = activeUser("pw.sole.$suffix@amy.test", "Sole Admin")
         val session = signedIn(admin, PASSWORD)
         val created = send(
             "POST", "/api/amy/projects", session,
-            """{"name":"Deactivation journey $suffix","jiraProjectKeys":["LA"],"jql":null,"boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
+            """{"name":"Deactivation journey $suffix","jql":null,"boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
         )
         org.assertj.core.api.Assertions.assertThat(created.response.status).isEqualTo(201)
 

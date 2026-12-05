@@ -4,7 +4,7 @@ import com.hazelcast.collection.ISet
 import com.hazelcast.core.HazelcastInstance
 import com.hazelcast.map.IMap
 import org.maiaframework.common.BlotterTooLargeException
-import org.maiaframework.common.logging.getLogger
+import org.slf4j.LoggerFactory
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 
@@ -89,7 +89,7 @@ class HazelcastClusterPopulator<K : Any, V : Any>(
     }
 
 
-    private val logger = getLogger<HazelcastClusterPopulator<*, *>>()
+    private val logger = LoggerFactory.getLogger(javaClass)
 
     private val map: IMap<K, V> = hazelcastInstance.getMap(mapName)
 

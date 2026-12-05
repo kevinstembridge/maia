@@ -20,27 +20,8 @@ class ProjectCreatePlaywrightTest : AbstractPlaywrightTest() {
 
 
     @Test
-    fun `with nothing on the allowlist New project is disabled and says why`() {
+    fun `the admin creates a project from a board`() {
 
-        `allowlist only`()
-
-        projectsPage.tryToNavigateToMe()
-        loginPage.assertOnPage()
-        `sign in as the system admin`()
-
-        projectsPage.assertOnPage()
-        projectsPage.assertNewProjectIsDisabledBecauseTheAllowlistIsEmpty()
-
-        projectsPage.clickApproveAJiraProjectLink()
-        org.maiaframework.amy.testing.pages.AllowlistBlotterPage(page, urlHelper).assertOnPage()
-
-    }
-
-
-    @Test
-    fun `the admin creates a project from an allowlisted Jira project and its board`() {
-
-        `allowlist only`("LA")
 
         projectsPage.tryToNavigateToMe()
         loginPage.assertOnPage()
@@ -54,15 +35,14 @@ class ProjectCreatePlaywrightTest : AbstractPlaywrightTest() {
             assertOnPage()
 
             // The sections unlock in order
-            assertSectionDisabled("jiraProjectKeys")
+            assertSectionDisabled("boardId")
             fillName("Journey project")
-            chooseJiraProject("LA")
             assertSectionDisabled("startColumn")
             chooseBoard("LA board")
 
             // Start defaults to In Progress, and the summary counts the issues in scope
             assertStartColumnIs("In Progress")
-            assertIssuesInScope(77)
+            assertIssuesInScope(64)
 
             chooseDoneColumn("Done")
             clickSave()
