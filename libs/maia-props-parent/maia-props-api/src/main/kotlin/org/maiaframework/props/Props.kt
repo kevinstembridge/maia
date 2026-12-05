@@ -54,6 +54,30 @@ class Props(private val propsRepo: PropsRepo, private val env: Environment) {
     }
 
 
+    fun <E : Enum<E>> getEnumOrNull(propertyName: String, clazz: Class<E>): E? {
+
+        val rawValue = getStringOrNull(propertyName) ?: return null
+
+        try {
+            return java.lang.Enum.valueOf(clazz, rawValue)
+        } catch (_: IllegalArgumentException) {
+            val validValues = clazz.enumConstants.joinToString { it.name }
+            throw IllegalStateException(
+                "Found an invalid value '$rawValue' for enum ${clazz.simpleName} under property name '$propertyName'. Valid values: $validValues"
+            )
+        }
+
+    }
+
+
+    fun <E : Enum<E>> getEnum(propertyName: String, clazz: Class<E>): E {
+
+        return getEnumOrNull(propertyName, clazz)
+                ?: throw RuntimeException("No property found with name '$propertyName'")
+
+    }
+
+
     fun isSpringProfileActive(profileName: String): Boolean {
 
         return this.env.acceptsProfiles(Profiles.of(profileName))
