@@ -132,7 +132,7 @@ class HazelcastBlotterRepoRenderer(
             |        val mode = populationMode()
             |
             |        require(mode == PopulationMode.EAGER || mode == PopulationMode.LAZY) {
-            |            "Invalid value '$mode' for $POPULATION_MODE_PROPERTY; valid values are $POPULATION_VALUES"
+            |            "Invalid value '$mode' for $POPULATION_MODE_PROPERTY; valid values are ${PopulationMode.values()}"
             |        }
             |
             |        this.populator.onStart(eager = mode == PopulationMode.EAGER)
@@ -230,18 +230,16 @@ class HazelcastBlotterRepoRenderer(
             |
             |    private companion object {
             |
+            |
             |        const val MAX_ROWS = $maxRows
+            |
             |
             |        /** Identifies the row shape of ${rowDtoDef.uqcn}: a hash of its field names and types. */
             |        const val SHAPE_STAMP = "${shapeStamp()}"
             |
+            |
             |        const val POPULATION_MODE_PROPERTY = "maia.hazelcast-blotter.population"
             |
-            |        const val POPULATION_EAGER = "eager"
-            |
-            |        const val POPULATION_LAZY = "lazy"
-            |
-            |        const val POPULATION_VALUES = "eager|lazy"
             |
             |    }
             |""".trimMargin())
