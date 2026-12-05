@@ -7,4 +7,14 @@ enum class PopulationMode {
 
     LAZY;
 
+
+    companion object {
+
+
+        const val POPULATION_MODE_PROPERTY = "maia.hazelcast.blotter.population-mode.default"
+
+
+    }
+
+
 }
