@@ -1,8 +1,11 @@
 
+TODO * Amy
+    TODO * Add a Project selector to the site header
+    TODO * Create a new 'Create Project' page
+
+
 TODO * Jobs
     TODO * Jobs Dashboard
-
-
 
 
 TODO * Props Dashboard

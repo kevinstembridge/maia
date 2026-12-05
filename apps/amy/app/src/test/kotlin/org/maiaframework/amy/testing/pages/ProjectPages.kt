@@ -167,7 +167,8 @@ class ProjectDashboardPage(
 
     fun assertShowsProject(name: String) {
 
-        assertThat(this.page.getByTestId("project-name")).hasText(name)
+        // The project's name is shown by the Project selector in the site header, not by a title on the dashboard
+        assertThat(this.page.getByTestId("project-selector-label")).hasText(name)
 
     }
 

@@ -27,6 +27,7 @@ dependencies {
     api(project(":libs:maia-hazelcast-parent:maia-hazelcast"))
 
     implementation("org.maiaframework:maia-jdbc")
+    implementation("org.maiaframework:maia-props-api")
 
 //    implementation("com.hazelcast:hazelcast")
 //    implementation("org.hibernate.validator:hibernate-validator")

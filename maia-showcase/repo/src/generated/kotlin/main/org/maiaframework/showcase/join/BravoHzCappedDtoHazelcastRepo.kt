@@ -6,10 +6,11 @@ package org.maiaframework.showcase.join
 import com.hazelcast.core.HazelcastInstance
 import org.maiaframework.domain.refresh.RefreshTarget
 import org.maiaframework.hazelcast.population.HazelcastClusterPopulator
+import org.maiaframework.hazelcast.population.PopulationMode
+import org.maiaframework.props.Props
 import org.slf4j.LoggerFactory
 import org.springframework.context.event.ContextRefreshedEvent
 import org.springframework.context.event.EventListener
-import org.springframework.core.env.Environment
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.PlatformTransactionManager
 import org.springframework.transaction.support.TransactionTemplate
@@ -19,8 +20,8 @@ import java.util.UUID
 @Repository
 class BravoHzCappedDtoHazelcastRepo(
     private val dtoRepo: BravoHzCappedDtoRepo,
-    private val environment: Environment,
     private val hazelcastInstance: HazelcastInstance,
+    private val props: Props,
     private val rowMapper: BravoHzCappedBlotterRowDtoHazelcastRowMapper,
     private val transactionManager: PlatformTransactionManager
 ) : RefreshTarget {
@@ -37,12 +38,12 @@ class BravoHzCappedDtoHazelcastRepo(
         mapName = "bravo_hz_capped_blotter",
         dtoName = "BravoHzCappedDto",
         shapeStamp = SHAPE_STAMP,
-        maxRows = MAX_ROWS,
+        maxRows = maxRows(),
         idOf = { it.id },
         findAllAsSequence = { dtoRepo.findAllAsSequence().map { rowMapper.mapDto(it) } },
         findByIds = { ids -> dtoRepo.findByIds(ids).map { rowMapper.mapDto(it) } },
         inReadTransaction = { block -> readOnlyTransaction.executeWithoutResult { block() } },
-        settings = HazelcastClusterPopulator.settingsFrom(environment.getProperty(HazelcastClusterPopulator.LOCK_LEASE_PROPERTY))
+        settings = HazelcastClusterPopulator.settingsFrom(props.getString(HazelcastClusterPopulator.LOCK_LEASE_PROPERTY))
     )
 
 
@@ -56,17 +57,24 @@ class BravoHzCappedDtoHazelcastRepo(
     @EventListener(ContextRefreshedEvent::class)
     fun onContextRefreshed() {
 
-        val mode = populationMode()
-
-        require(mode == POPULATION_EAGER || mode == POPULATION_LAZY) {
-            "Invalid value '$mode' for $POPULATION_PROPERTY; valid values are $POPULATION_VALUES"
+        when (populationMode()) {
+            PopulationMode.EAGER -> this.populator.onStart(true)
+            PopulationMode.LAZY -> logger.info("Hazelcast map bravo_hz_capped_blotter will be populated by the first fetch")
         }
 
-        this.populator.onStart(eager = mode == POPULATION_EAGER)
+    }
 
-        if (mode == POPULATION_LAZY) {
-            logger.info("Hazelcast map bravo_hz_capped_blotter will be populated by the first fetch")
-        }
+
+    private fun populationMode(): PopulationMode {
+
+        return PopulationMode.LAZY
+
+    }
+
+
+    private fun maxRows(): Int {
+
+        return 20
 
     }
 
@@ -74,13 +82,6 @@ class BravoHzCappedDtoHazelcastRepo(
     fun populate() {
 
         this.populator.rebuild()
-
-    }
-
-
-    private fun populationMode(): String {
-
-        return "lazy"
 
     }
 
@@ -99,23 +100,15 @@ class BravoHzCappedDtoHazelcastRepo(
     }
 
 
-
-
     private companion object {
 
-        const val MAX_ROWS = 20
 
         /** Identifies the row shape of BravoHzCappedBlotterRowDto: a hash of its field names and types. */
         const val SHAPE_STAMP = "1b51ea6f2ee39cea"
 
-        const val POPULATION_PROPERTY = "maia.hazelcast-blotter.population"
-
-        const val POPULATION_EAGER = "eager"
-
-        const val POPULATION_LAZY = "lazy"
-
-        const val POPULATION_VALUES = "eager|lazy"
 
     }
+
+
 }
 

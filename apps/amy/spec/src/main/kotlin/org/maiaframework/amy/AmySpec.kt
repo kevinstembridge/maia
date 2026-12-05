@@ -6,7 +6,6 @@ import org.maiaframework.gen.spec.definition.AppKey
 import org.maiaframework.gen.spec.definition.HtmlInputType
 import org.maiaframework.gen.spec.definition.ReferencedEntity
 import org.maiaframework.gen.spec.definition.ValueClassDefs
-import org.maiaframework.gen.spec.definition.flags.AllowFindAll
 import org.maiaframework.gen.spec.definition.flags.Deletable
 import org.maiaframework.gen.spec.definition.flags.FormPurpose
 import org.maiaframework.gen.spec.definition.flags.IsEditableByUser
@@ -16,47 +15,42 @@ import org.maiaframework.gen.spec.definition.flags.WithGeneratedFindAllFunction
 import org.maiaframework.gen.spec.definition.lang.FieldTypes
 
 
-/**
- * amy's entities. The generated CRUD, blotters and pages here are the system admin's screens, so every one of them is
- * gated by AMY_SYSADMIN alone; per-project access is a hand-written service (see the amy spec).
- */
-@Suppress("unused")
 class AmySpec : AbstractSpec(appKey = AppKey("amy"), defaultSchemaName = SchemaName("amy")) {
 
 
-    val sysadminAuthority = authority("AMY_SYSADMIN") {
+    private val sysadminAuthority = authority("AMY_SYSADMIN") {
         description = "Global administration: users, user groups and any Amy project."
     }
 
 
-    val projectViewAuthority = authority("AMY_PROJECT_VIEW") {
+    private val projectViewAuthority = authority("AMY_PROJECT_VIEW") {
         description = "View the dashboards of the Amy projects linked to the holder's user groups."
     }
 
 
-    val projectAdminAuthority = authority("AMY_PROJECT_ADMIN") {
+    private val projectAdminAuthority = authority("AMY_PROJECT_ADMIN") {
         description = "Administer the Amy projects linked to the holder's user groups."
     }
 
 
     // Maia's own operations screens (the properties and feature toggles dashboards) gate on these. They are declared
     // here so the generated Kotlin and TypeScript authority types know them; the system administrators group holds them.
-    val maiaPropsReadAuthority = authority("MAIA_PROPS_READ") {
+    private val maiaPropsReadAuthority = authority("MAIA_PROPS_READ") {
         description = "View the properties dashboard: every property, its value, source and history."
     }
 
 
-    val maiaPropsWriteAuthority = authority("MAIA_PROPS_WRITE") {
+    private val maiaPropsWriteAuthority = authority("MAIA_PROPS_WRITE") {
         description = "Set and remove property overrides."
     }
 
 
-    val maiaTogglesReadAuthority = authority("MAIA_TOGGLES_READ") {
+    private val maiaTogglesReadAuthority = authority("MAIA_TOGGLES_READ") {
         description = "View the feature toggles dashboard: each toggle, its state, strategies and history."
     }
 
 
-    val maiaTogglesWriteAuthority = authority("MAIA_TOGGLES_WRITE") {
+    private val maiaTogglesWriteAuthority = authority("MAIA_TOGGLES_WRITE") {
         description = "Change the activation of a feature toggle."
     }
 
@@ -65,12 +59,12 @@ class AmySpec : AbstractSpec(appKey = AppKey("amy"), defaultSchemaName = SchemaN
     private val sysadminOnly = "hasAuthority('AMY_SYSADMIN')"
 
 
-    val emailAddressStringType = stringType("org.maiaframework.domain.contact", "EmailAddress") {
+    private val emailAddressStringType = stringType("org.maiaframework.domain.contact", "EmailAddress") {
         provided()
     }
 
 
-    val userStateEnumDef = enumDef("org.maiaframework.amy.user.UserState") {
+    private val userStateEnumDef = enumDef("org.maiaframework.amy.user.UserState") {
         withTypescript()
         value("ACTIVE") {
             displayName = "Active"
@@ -83,7 +77,7 @@ class AmySpec : AbstractSpec(appKey = AppKey("amy"), defaultSchemaName = SchemaN
     }
 
 
-    val userEntityDef = entity(
+    private val userEntityDef = entity(
         "org.maiaframework.amy.user",
         "User",
     ) {
@@ -111,9 +105,7 @@ class AmySpec : AbstractSpec(appKey = AppKey("amy"), defaultSchemaName = SchemaN
     }
 
 
-    val userSearchableDtoDef = searchableDto(
-        "org.maiaframework.amy.user",
-        "User",
+    private val userSearchableDtoDef = searchableDto(
         entityDef = userEntityDef,
         withGeneratedEndpoint = WithGeneratedEndpoint.TRUE,
         withGeneratedDto = WithGeneratedDto.TRUE
@@ -127,8 +119,7 @@ class AmySpec : AbstractSpec(appKey = AppKey("amy"), defaultSchemaName = SchemaN
     }
 
 
-    // No generated create, edit or delete: accounts are made and changed only through the hand-written account service.
-    val userBlotterDef = blotter(
+    private val userBlotterDef = blotter(
         userSearchableDtoDef,
         withGeneratedDto = WithGeneratedDto.TRUE,
         withGeneratedEndpoint = WithGeneratedEndpoint.TRUE,
@@ -141,10 +132,10 @@ class AmySpec : AbstractSpec(appKey = AppKey("amy"), defaultSchemaName = SchemaN
     }
 
 
-    val userBlotterPageDef = blotterPage(userBlotterDef)
+    private val userBlotterPageDef = blotterPage(userBlotterDef)
 
 
-    val userGroupEntityDef = entity(
+    private val userGroupEntityDef = entity(
         "org.maiaframework.amy.user",
         "UserGroup",
         deletable = Deletable.TRUE,
@@ -167,13 +158,10 @@ class AmySpec : AbstractSpec(appKey = AppKey("amy"), defaultSchemaName = SchemaN
             editableByUser()
             withOptionsEnum("org.maiaframework.amy.Authority")
         }
-        sysadminCrud()
     }
 
 
-    val userGroupSearchableDtoDef = searchableDto(
-        "org.maiaframework.amy.user",
-        "UserGroup",
+    private val userGroupSearchableDtoDef = searchableDto(
         entityDef = userGroupEntityDef,
         withGeneratedEndpoint = WithGeneratedEndpoint.TRUE,
         withGeneratedDto = WithGeneratedDto.TRUE
@@ -187,20 +175,20 @@ class AmySpec : AbstractSpec(appKey = AppKey("amy"), defaultSchemaName = SchemaN
     }
 
 
-    val userGroupViewPageDef = entityViewPage(userGroupEntityDef)
+    private val userGroupViewPageDef = entityViewPage(userGroupEntityDef)
 
 
-    val userGroupEditPageDef = entityEditPage(userGroupEntityDef) {
+    private val userGroupEditPageDef = entityEditPage(userGroupEntityDef) {
         authority = sysadminAuthority
     }
 
 
-    val userGroupCreatePageDef = entityCreatePage(userGroupEntityDef) {
+    private val userGroupCreatePageDef = entityCreatePage(userGroupEntityDef) {
         authority = sysadminAuthority
     }
 
 
-    val userGroupBlotterDef = blotter(
+    private val userGroupBlotterDef = blotter(
         userGroupSearchableDtoDef,
         entityCreatePageDef = userGroupCreatePageDef,
         entityViewPageDef = userGroupViewPageDef,
@@ -219,25 +207,21 @@ class AmySpec : AbstractSpec(appKey = AppKey("amy"), defaultSchemaName = SchemaN
     }
 
 
-    val userGroupBlotterPageDef = blotterPage(userGroupBlotterDef)
+    private val userGroupBlotterPageDef = blotterPage(userGroupBlotterDef)
 
 
-    val userGroupMembershipEntityDef = manyToManyEntity(
+    private val userGroupMembershipEntityDef = manyToManyEntity(
         "org.maiaframework.amy.user",
         "UserGroupMembership",
         recordVersionHistory = true,
         deletable = Deletable.TRUE,
         leftEntity = ReferencedEntity("userGroup", "User Group", userGroupEntityDef, IsEditableByUser.TRUE),
         rightEntity = ReferencedEntity("user", "User", userEntityDef, IsEditableByUser.TRUE),
-    ) {
-        sysadminCrud()
-    }
+    )
 
 
-    val userGroupMembershipSearchableDtoDef = searchableDto(
-        "org.maiaframework.amy.user",
-        "UserGroupMembership",
-        userGroupMembershipEntityDef.entityDef,
+    private val userGroupMembershipSearchableDtoDef = searchableDto(
+        entityDef = userGroupMembershipEntityDef.entityDef,
         withGeneratedDto = WithGeneratedDto.TRUE,
         withGeneratedEndpoint = WithGeneratedEndpoint.TRUE,
         withGeneratedFindAllFunction = WithGeneratedFindAllFunction.TRUE,
@@ -251,7 +235,7 @@ class AmySpec : AbstractSpec(appKey = AppKey("amy"), defaultSchemaName = SchemaN
     }
 
 
-    val userGroupMembershipBlotterDef = blotter(
+    private val userGroupMembershipBlotterDef = blotter(
         userGroupMembershipSearchableDtoDef,
         withGeneratedDto = WithGeneratedDto.TRUE,
         withGeneratedEndpoint = WithGeneratedEndpoint.TRUE,
@@ -263,14 +247,10 @@ class AmySpec : AbstractSpec(appKey = AppKey("amy"), defaultSchemaName = SchemaN
     }
 
 
-    val userGroupMembershipBlotterPageDef = blotterPage(userGroupMembershipBlotterDef)
+    private val userGroupMembershipBlotterPageDef = blotterPage(userGroupMembershipBlotterDef)
 
 
-    /**
-     * An Amy project: what a team looks at on its dashboard. Created through a hand-written flow (ticket 06), not by
-     * generated CRUD, so no field is editable by a user here.
-     */
-    val amyProjectEntityDef = entity(
+    private val amyProjectEntityDef = entity(
         "org.maiaframework.amy.project",
         "AmyProject",
         deletable = Deletable.TRUE,
@@ -307,22 +287,18 @@ class AmySpec : AbstractSpec(appKey = AppKey("amy"), defaultSchemaName = SchemaN
     }
 
 
-    val groupProjectLinkEntityDef = manyToManyEntity(
+    private val groupProjectLinkEntityDef = manyToManyEntity(
         "org.maiaframework.amy.project",
         "GroupProjectLink",
         recordVersionHistory = true,
         deletable = Deletable.TRUE,
         leftEntity = ReferencedEntity("userGroup", "User Group", userGroupEntityDef, IsEditableByUser.TRUE),
         rightEntity = ReferencedEntity("amyProject", "Amy Project", amyProjectEntityDef, IsEditableByUser.TRUE),
-    ) {
-        sysadminCrud()
-    }
+    )
 
 
-    val groupProjectLinkSearchableDtoDef = searchableDto(
-        "org.maiaframework.amy.project",
-        "GroupProjectLink",
-        groupProjectLinkEntityDef.entityDef,
+    private val groupProjectLinkSearchableDtoDef = searchableDto(
+        entityDef = groupProjectLinkEntityDef.entityDef,
         withGeneratedDto = WithGeneratedDto.TRUE,
         withGeneratedEndpoint = WithGeneratedEndpoint.TRUE,
         withGeneratedFindAllFunction = WithGeneratedFindAllFunction.TRUE,
@@ -336,7 +312,7 @@ class AmySpec : AbstractSpec(appKey = AppKey("amy"), defaultSchemaName = SchemaN
     }
 
 
-    val groupProjectLinkBlotterDef = blotter(
+    private val groupProjectLinkBlotterDef = blotter(
         groupProjectLinkSearchableDtoDef,
         withGeneratedDto = WithGeneratedDto.TRUE,
         withGeneratedEndpoint = WithGeneratedEndpoint.TRUE,
@@ -348,22 +324,10 @@ class AmySpec : AbstractSpec(appKey = AppKey("amy"), defaultSchemaName = SchemaN
     }
 
 
-    val groupProjectLinkBlotterPageDef = blotterPage(groupProjectLinkBlotterDef)
+    private val groupProjectLinkBlotterPageDef = blotterPage(groupProjectLinkBlotterDef)
 
 
-    private fun org.maiaframework.gen.spec.definition.builders.EntityDefBuilder.sysadminCrud() {
-
-        crud {
-            authority(sysadminAuthority)
-            create { api {} }
-            update { api {} }
-            delete { api {} }
-        }
-
-    }
-
-
-    val loginRequestDtoDef = requestDto(
+    private val loginRequestDtoDef = requestDto(
         "org.maiaframework.amy.login",
         "Login",
         requestMappingPath = "/api/login",
@@ -378,7 +342,7 @@ class AmySpec : AbstractSpec(appKey = AppKey("amy"), defaultSchemaName = SchemaN
     }
 
 
-    val loginFormDef = angularForm(loginRequestDtoDef) {
+    private val loginFormDef = angularForm(loginRequestDtoDef) {
         delegateFormSubmission()
         formPurpose(FormPurpose.submit)
         field("emailAddress") {

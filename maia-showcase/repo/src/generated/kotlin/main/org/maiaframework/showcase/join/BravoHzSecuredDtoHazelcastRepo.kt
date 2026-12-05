@@ -6,10 +6,11 @@ package org.maiaframework.showcase.join
 import com.hazelcast.core.HazelcastInstance
 import org.maiaframework.domain.refresh.RefreshTarget
 import org.maiaframework.hazelcast.population.HazelcastClusterPopulator
+import org.maiaframework.hazelcast.population.PopulationMode
+import org.maiaframework.props.Props
 import org.slf4j.LoggerFactory
 import org.springframework.context.event.ContextRefreshedEvent
 import org.springframework.context.event.EventListener
-import org.springframework.core.env.Environment
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.PlatformTransactionManager
 import org.springframework.transaction.support.TransactionTemplate
@@ -19,8 +20,8 @@ import java.util.UUID
 @Repository
 class BravoHzSecuredDtoHazelcastRepo(
     private val dtoRepo: BravoHzSecuredDtoRepo,
-    private val environment: Environment,
     private val hazelcastInstance: HazelcastInstance,
+    private val props: Props,
     private val rowMapper: BravoHzSecuredBlotterRowDtoHazelcastRowMapper,
     private val transactionManager: PlatformTransactionManager
 ) : RefreshTarget {
@@ -37,12 +38,12 @@ class BravoHzSecuredDtoHazelcastRepo(
         mapName = "bravo_hz_secured_blotter",
         dtoName = "BravoHzSecuredDto",
         shapeStamp = SHAPE_STAMP,
-        maxRows = MAX_ROWS,
+        maxRows = maxRows(),
         idOf = { it.id },
         findAllAsSequence = { dtoRepo.findAllAsSequence().map { rowMapper.mapDto(it) } },
         findByIds = { ids -> dtoRepo.findByIds(ids).map { rowMapper.mapDto(it) } },
         inReadTransaction = { block -> readOnlyTransaction.executeWithoutResult { block() } },
-        settings = HazelcastClusterPopulator.settingsFrom(environment.getProperty(HazelcastClusterPopulator.LOCK_LEASE_PROPERTY))
+        settings = HazelcastClusterPopulator.settingsFrom(props.getString(HazelcastClusterPopulator.LOCK_LEASE_PROPERTY))
     )
 
 
@@ -56,31 +57,41 @@ class BravoHzSecuredDtoHazelcastRepo(
     @EventListener(ContextRefreshedEvent::class)
     fun onContextRefreshed() {
 
-        val mode = populationMode()
-
-        require(mode == POPULATION_EAGER || mode == POPULATION_LAZY) {
-            "Invalid value '$mode' for $POPULATION_PROPERTY; valid values are $POPULATION_VALUES"
-        }
-
-        this.populator.onStart(eager = mode == POPULATION_EAGER)
-
-        if (mode == POPULATION_LAZY) {
-            logger.info("Hazelcast map bravo_hz_secured_blotter will be populated by the first fetch")
+        when (populationMode()) {
+            PopulationMode.EAGER -> this.populator.onStart(true)
+            PopulationMode.LAZY -> logger.info("Hazelcast map bravo_hz_secured_blotter will be populated by the first fetch")
         }
 
     }
+
+
+    private fun populationMode(): PopulationMode {
+
+        return populationMode("maia.hazelcast.blotter.population-mode.${javaClass}")
+            ?: populationMode(PopulationMode.POPULATION_MODE_PROPERTY)
+            ?: PopulationMode.EAGER
+
+    }
+
+
+    private fun populationMode(propertyName: String): PopulationMode? = this.props.getEnumOrNull(propertyName, PopulationMode::class.java)
+
+
+    private fun maxRows(): Int {
+
+        return maxRows("maia.hazelcast.blotter.max-rows.${javaClass}")
+            ?: maxRows("maia.hazelcast.blotter.max-rows.default")
+            ?: 10_000
+
+    }
+
+
+    private fun maxRows(propertyName: String): Int? = this.props.getIntOrNull(propertyName)
 
 
     fun populate() {
 
         this.populator.rebuild()
-
-    }
-
-
-    private fun populationMode(): String {
-
-        return this.environment.getProperty(POPULATION_PROPERTY, POPULATION_EAGER)
 
     }
 
@@ -99,23 +110,15 @@ class BravoHzSecuredDtoHazelcastRepo(
     }
 
 
-
-
     private companion object {
 
-        const val MAX_ROWS = 10000
 
         /** Identifies the row shape of BravoHzSecuredBlotterRowDto: a hash of its field names and types. */
         const val SHAPE_STAMP = "3797773cae936bfc"
 
-        const val POPULATION_PROPERTY = "maia.hazelcast-blotter.population"
-
-        const val POPULATION_EAGER = "eager"
-
-        const val POPULATION_LAZY = "lazy"
-
-        const val POPULATION_VALUES = "eager|lazy"
 
     }
+
+
 }
 

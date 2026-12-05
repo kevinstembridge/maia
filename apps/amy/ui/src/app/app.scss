@@ -43,6 +43,12 @@ main {
   color: inherit;
 }
 
+// Only the project list scrolls, so the divider and "New project..." below it always stay in view
 ::ng-deep .project-selector-menu {
-  max-height: 60vh;
+  overflow: hidden;
+}
+
+::ng-deep .project-selector-list {
+  max-height: 50vh;
+  overflow-y: auto;
 }

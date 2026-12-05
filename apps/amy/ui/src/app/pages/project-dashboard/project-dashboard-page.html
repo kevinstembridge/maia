@@ -8,8 +8,6 @@
         </div>
     } @else {
         <header class="dashboard-header">
-            <h1 data-testid="project-name">{{ data()?.projectName ?? '' }}</h1>
-
             <mat-form-field class="switcher" subscriptSizing="dynamic">
                 <mat-label>Project</mat-label>
                 <mat-select id="projectSwitcher" [value]="projectId()" (selectionChange)="onProjectChosen($event.value)">

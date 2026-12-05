@@ -59,18 +59,20 @@
             <mat-icon iconPositionEnd>edit</mat-icon>
         </button>
         <mat-menu #projectMenu="matMenu" class="project-selector-menu">
-            @for (project of projects(); track project.id) {
-                <button mat-menu-item data-testid="project-selector-item" [attr.data-selected]="project.id === selectedId()"
-                        (click)="chooseProject(project.id)">
-                    <mat-icon>{{ project.id === selectedId() ? 'check' : '' }}</mat-icon>
-                    <span>{{ project.name }}</span>
-                </button>
-            }
-            @if (projects().length === 0) {
-                <button mat-menu-item disabled>
-                    <span>No projects</span>
-                </button>
-            }
+            <div class="project-selector-list">
+                @for (project of projects(); track project.id) {
+                    <button mat-menu-item data-testid="project-selector-item" [attr.data-selected]="project.id === selectedId()"
+                            (click)="chooseProject(project.id)">
+                        <mat-icon>{{ project.id === selectedId() ? 'check' : '' }}</mat-icon>
+                        <span>{{ project.name }}</span>
+                    </button>
+                }
+                @if (projects().length === 0) {
+                    <button mat-menu-item disabled>
+                        <span>No projects</span>
+                    </button>
+                }
+            </div>
             <mat-divider />
             <button mat-menu-item routerLink="/projects/new" data-testid="project-selector-new">
                 <mat-icon>add</mat-icon>

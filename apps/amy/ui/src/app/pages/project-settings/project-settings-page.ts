@@ -18,6 +18,7 @@ import {JiraFilterPicker} from '@app/components/jira-filter-picker/jira-filter-p
 import {ScopeSummaryCard} from '@app/components/scope-summary-card/scope-summary-card';
 import {ProjectAccessSection} from './project-access-section';
 import {ProjectDataStore} from '@app/state/project-data-store';
+import {ProjectSelectionStore} from '@app/state/project-selection-store';
 import {Observable} from 'rxjs';
 
 
@@ -45,6 +46,9 @@ export class ProjectSettingsPage implements OnInit {
 
 
     private readonly store = inject(ProjectDataStore);
+
+
+    private readonly projectSelection = inject(ProjectSelectionStore);
 
 
     protected readonly projectId = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
@@ -228,6 +232,8 @@ export class ProjectSettingsPage implements OnInit {
             next: () => {
                 // The dashboard holds data for the old settings, so it fetches afresh next time
                 this.store.forget(this.projectId);
+                // The Project selector in the header shows the project's name, so it must hear about a rename
+                void this.projectSelection.load();
                 this.saving.set(false);
                 this.saved.set(true);
             },
@@ -255,6 +261,8 @@ export class ProjectSettingsPage implements OnInit {
         this.api.delete(this.projectId).subscribe({
             next: () => {
                 this.store.forget(this.projectId);
+                // The deleted project leaves the Project selector's list, and so is no longer the Selected project
+                void this.projectSelection.load();
                 this.router.navigate(['/projects']);
             },
             error: err => {
