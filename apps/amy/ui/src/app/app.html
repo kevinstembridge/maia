@@ -66,6 +66,16 @@
                     <span>{{ project.name }}</span>
                 </button>
             }
+            @if (projects().length === 0) {
+                <button mat-menu-item disabled>
+                    <span>No projects</span>
+                </button>
+            }
+            <mat-divider />
+            <button mat-menu-item routerLink="/projects/new" data-testid="project-selector-new">
+                <mat-icon>add</mat-icon>
+                <span>New project...</span>
+            </button>
         </mat-menu>
     }
 

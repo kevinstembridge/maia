@@ -116,6 +116,53 @@ class ProjectSelectorPlaywrightTest : AbstractPlaywrightTest() {
     }
 
 
+    @Test
+    fun `with no projects the dropdown says so, and New project goes to the creation page`() {
+
+        signInAt("/projects")
+        projectsPage.assertOnPage()
+
+        selector().click()
+        assertThat(items()).hasCount(0)
+        assertThat(menuItem("No projects")).isDisabled()
+        assertThat(menuItem("New project...")).isEnabled()
+        menuItem("New project...").click()
+
+        page.waitForURL("**/projects/new")
+        projectCreatePage.assertOnPage()
+
+    }
+
+
+    @Test
+    fun `a project created from the selector shows up selected without a reload`() {
+
+        createProject("Alpha")
+        signInAt("/projects/${projectIds.getValue("Alpha")}")
+        assertThat(selector()).containsText("Alpha")
+
+        selector().click()
+        assertThat(menuItem("No projects")).hasCount(0)
+        menuItem("New project...").click()
+
+        projectCreatePage.apply {
+            assertOnPage()
+            fillName("Bravo")
+            chooseBoard("LA board")
+            chooseDoneColumn("Done")
+            clickSave()
+        }
+
+        projectDashboardPage.assertOnPage()
+        assertThat(selector()).containsText("Bravo")
+        selector().click()
+        assertThat(items()).containsText(arrayOf("Alpha", "Bravo"))
+        assertThat(items().nth(1)).hasAttribute("data-selected", "true")
+        page.keyboard().press("Escape")
+
+    }
+
+
     private fun selector() = page.getByTestId("project-selector")
 
 
