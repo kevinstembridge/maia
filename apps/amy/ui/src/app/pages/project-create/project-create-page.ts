@@ -1,5 +1,4 @@
 import {ChangeDetectionStrategy, Component, computed, inject, OnInit, signal} from '@angular/core';
-import {MatAutocompleteModule} from '@angular/material/autocomplete';
 import {MatButtonModule} from '@angular/material/button';
 import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatInputModule} from '@angular/material/input';
@@ -14,6 +13,8 @@ import {
     problemMessage,
     ScopeSummary
 } from '@app/services/amy-project-api';
+import {JiraFilterPicker} from '@app/components/jira-filter-picker/jira-filter-picker';
+import {ScopeSummaryCard} from '@app/components/scope-summary-card/scope-summary-card';
 
 
 /**
@@ -24,7 +25,7 @@ import {
 @Component({
     selector: 'app-project-create-page',
     imports: [
-        MatAutocompleteModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatProgressBarModule, MatSelectModule, RouterLink
+        JiraFilterPicker, MatButtonModule, MatFormFieldModule, MatInputModule, MatProgressBarModule, MatSelectModule, RouterLink, ScopeSummaryCard
     ],
     templateUrl: './project-create-page.html',
     styleUrl: './project-create-page.scss',
@@ -42,16 +43,7 @@ export class ProjectCreatePage implements OnInit {
     protected readonly name = signal('');
 
 
-    protected readonly filters = signal<JiraFilter[]>([]);
-
-
-    protected readonly filterSearch = signal('');
-
-
     protected readonly selectedFilter = signal<JiraFilter | null>(null);
-
-
-    protected readonly filtersFailed = signal<string | null>(null);
 
 
     protected readonly boards = signal<JiraBoard[]>([]);
@@ -104,45 +96,14 @@ export class ProjectCreatePage implements OnInit {
     ngOnInit(): void {
 
         this.load(this.api.boards(), boards => this.boards.set(boards), 'The boards could not be loaded from Jira.');
-        this.loadFilters(null);
 
     }
 
 
-    protected onFilterSearch(text: string): void {
-
-        this.filterSearch.set(text);
-
-        // Typing again drops the previous selection: the box now shows a search, not a choice
-        if (this.selectedFilter() !== null && text !== this.selectedFilter()!.name) {
-            this.selectedFilter.set(null);
-            this.refreshSummary();
-        }
-
-        this.loadFilters(text.trim() || null);
-
-    }
-
-
-    protected onFilterSelected(filter: JiraFilter): void {
+    protected onFilterChanged(filter: JiraFilter | null): void {
 
         this.selectedFilter.set(filter);
-        this.filterSearch.set(filter.name);
         this.refreshSummary();
-
-    }
-
-
-    private loadFilters(name: string | null): void {
-
-        this.filtersFailed.set(null);
-        this.api.jiraFilters(name).subscribe({
-            next: filters => this.filters.set(filters),
-            error: err => {
-                this.filters.set([]);
-                this.filtersFailed.set(problemMessage(err, 'Jira could not be reached.'));
-            },
-        });
 
     }
 

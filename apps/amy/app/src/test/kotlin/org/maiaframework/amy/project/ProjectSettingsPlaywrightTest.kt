@@ -75,7 +75,8 @@ class ProjectSettingsPlaywrightTest : AbstractPlaywrightTest() {
         projectSettingsPage.assertIssuesInScope(64)
 
         projectSettingsPage.fillName("Edited name")
-        projectSettingsPage.fillJql("issuetype = Bug")
+        projectSettingsPage.assertNoJqlTextBox()
+        projectSettingsPage.chooseJiraFilter("bugs", "LA bugs")
         projectSettingsPage.assertIssuesInScope(19)
         projectSettingsPage.clickSave()
         projectSettingsPage.assertSaved()
@@ -83,6 +84,45 @@ class ProjectSettingsPlaywrightTest : AbstractPlaywrightTest() {
         projectSettingsPage.clickBackToDashboard()
         projectDashboardPage.assertOnPage()
         projectDashboardPage.assertShowsProject("Edited name")
+
+    }
+
+
+    @Test
+    fun `a project admin picks a Jira filter, sees it after reload, and clears it`() {
+
+        val project = createProject("Filterable")
+        val admin = user("filterer")
+        join(admin, "AMY_PROJECT_ADMIN", project)
+
+        signIn(admin)
+        projectDashboardPage.assertOnPage()
+        page.navigate(urlHelper.url("/projects/$project/settings"))
+        projectSettingsPage.assertOnPage()
+        projectSettingsPage.assertNoJiraFilter()
+        projectSettingsPage.assertIssuesInScope(64)
+
+        projectSettingsPage.chooseJiraFilter("bugs", "LA bugs")
+        projectSettingsPage.assertIssuesInScope(19)
+        projectSettingsPage.clickSave()
+        projectSettingsPage.assertSaved()
+        Assertions.assertThat(jdbc.queryForObject("select jira_filter_id from amy.amy_project where id = ?::uuid", String::class.java, project)).isEqualTo("10001")
+
+        page.navigate(urlHelper.url("/projects/$project/settings"))
+        projectSettingsPage.assertOnPage()
+        projectSettingsPage.assertJiraFilterIs("LA bugs")
+        projectSettingsPage.assertIssuesInScope(19)
+
+        projectSettingsPage.clearJiraFilter()
+        projectSettingsPage.assertNoJiraFilter()
+        projectSettingsPage.assertIssuesInScope(64)
+        projectSettingsPage.clickSave()
+        projectSettingsPage.assertSaved()
+        Assertions.assertThat(jdbc.queryForObject("select jira_filter_id from amy.amy_project where id = ?::uuid", String::class.java, project)).isNull()
+
+        page.navigate(urlHelper.url("/projects/$project/settings"))
+        projectSettingsPage.assertOnPage()
+        projectSettingsPage.assertNoJiraFilter()
 
     }
 
@@ -192,7 +232,7 @@ class ProjectSettingsPlaywrightTest : AbstractPlaywrightTest() {
         val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
         val result = send(
             "POST", "/api/amy/projects", session,
-            """{"name":"$name","jql":null,"boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
+            """{"name":"$name","boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
         )
         Assertions.assertThat(result.response.status).isEqualTo(201)
         return mapper.readTree(result.response.contentAsString).path("id").asString()

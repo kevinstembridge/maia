@@ -1,0 +1,31 @@
+<mat-form-field>
+    <mat-label>Jira filter (optional)</mat-label>
+    <input matInput id="jiraFilter" name="jiraFilter" autocomplete="off" [matAutocomplete]="filterAuto"
+           [value]="search()" (input)="onSearch($any($event.target).value)"/>
+    <mat-autocomplete #filterAuto="matAutocomplete" (optionSelected)="onSelected($event.option.value)">
+        @for (filter of filters(); track filter.id) {
+            <mat-option [value]="filter" data-testid="jira-filter-option">
+                {{ filter.name }} <span class="owner">by {{ filter.owner }}</span>
+            </mat-option>
+        }
+    </mat-autocomplete>
+</mat-form-field>
+
+@if (failed()) {
+    <p class="alert" role="alert" data-testid="jira-filters-error">{{ failed() }}</p>
+} @else if (filters().length === 0) {
+    <p class="hint" data-testid="jira-filters-empty">No Jira filters found.</p>
+}
+
+@if (selected(); as chosen) {
+    @if (chosen.jql) {
+        <mat-form-field>
+            <mat-label>Filter JQL</mat-label>
+            <textarea matInput id="jiraFilterJql" rows="2" readonly data-testid="jira-filter-jql"
+                      [value]="chosen.jql"></textarea>
+        </mat-form-field>
+    }
+    <div class="clear">
+        <button mat-button type="button" (click)="clear()" data-testid="clear-jira-filter">Clear filter</button>
+    </div>
+}

@@ -1,8 +1,12 @@
 package org.maiaframework.amy
 
 import org.assertj.core.api.Assertions.assertThat
-import org.junit.jupiter.api.BeforeAll
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.maiaframework.amy.jira.fake.FakeFilter
+import org.maiaframework.amy.jira.fake.FakeJiraSite
+import org.maiaframework.amy.jira.fake.ScriptedResponse
 import org.maiaframework.amy.project.GroupProjectLinkEntity
 import org.maiaframework.amy.project.GroupProjectLinkRepo
 import org.maiaframework.amy.user.UserEntity
@@ -48,6 +52,31 @@ class ProjectSettingsBlackBoxTest : AbstractBlackBoxTest() {
 
     private val suffix = UUID.randomUUID().toString().take(8)
 
+    private lateinit var originalSite: FakeJiraSite
+
+
+    @BeforeEach
+    fun scriptFilters() {
+
+        originalSite = fakeJira.site
+        fakeJira.site = originalSite.copy(
+            filters = listOf(
+                FakeFilter(BUGS_FILTER, "Team bugs", "Ada Lovelace", "project = LA AND issuetype = Bug ORDER BY created"),
+                FakeFilter(STORIES_FILTER, "Team stories", "Grace Hopper", "project = LA AND issuetype = Story")
+            )
+        )
+
+    }
+
+
+    @AfterEach
+    fun resetFakeJira() {
+
+        fakeJira.site = originalSite
+        fakeJira.clearScripts()
+
+    }
+
 
     @Test
     fun `a project admin reads the stored details`() {
@@ -72,15 +101,78 @@ class ProjectSettingsBlackBoxTest : AbstractBlackBoxTest() {
 
         val (admin, project) = newProjectWithAdmin("edit")
 
-        val saved = send("PUT", "/api/amy/projects/$project", admin, projectJson("Renamed $suffix", jql = "issuetype = Story", start = "Triage"))
+        val saved = send("PUT", "/api/amy/projects/$project", admin, projectJson("Renamed $suffix", start = "Triage"))
         assertThat(saved).hasStatusOk()
 
         val tree = mapper.readTree(send("GET", "/api/amy/projects/$project/chart-data", admin).response.contentAsString)
         assertThat(tree.path("projectName").asString()).isEqualTo("Renamed $suffix")
         assertThat(tree.path("startColumn").asString()).isEqualTo("Triage")
 
+    }
+
+
+    @Test
+    fun `the filter can be set, changed and cleared, and the summary names it`() {
+
+        val (admin, project) = newProjectWithAdmin("filter")
+
+        val set = send("PUT", "/api/amy/projects/$project", admin, projectJson("Settings filter $suffix", filterId = BUGS_FILTER))
+        assertThat(set).hasStatusOk()
+        val setTree = mapper.readTree(set.response.contentAsString)
+        assertThat(setTree.path("jiraFilterId").asString()).isEqualTo(BUGS_FILTER)
+        assertThat(setTree.path("jiraFilterName").asString()).isEqualTo("Team bugs")
+        assertThat(storedFilter(project)).isEqualTo(BUGS_FILTER)
+
+        val changed = send("PUT", "/api/amy/projects/$project", admin, projectJson("Settings filter $suffix", filterId = STORIES_FILTER))
+        assertThat(changed).hasStatusOk()
         val details = mapper.readTree(send("GET", "/api/amy/projects/$project", admin).response.contentAsString)
-        assertThat(details.path("jql").asString()).isEqualTo("issuetype = Story")
+        assertThat(details.path("jiraFilterId").asString()).isEqualTo(STORIES_FILTER)
+        assertThat(details.path("jiraFilterName").asString()).isEqualTo("Team stories")
+
+        val cleared = send("PUT", "/api/amy/projects/$project", admin, projectJson("Settings filter $suffix", filterId = null))
+        assertThat(cleared).hasStatusOk()
+        assertThat(mapper.readTree(cleared.response.contentAsString).path("jiraFilterId").isNull).isTrue()
+        assertThat(storedFilter(project)).isNull()
+        val after = mapper.readTree(send("GET", "/api/amy/projects/$project", admin).response.contentAsString)
+        assertThat(after.path("jiraFilterId").isNull).isTrue()
+        assertThat(after.path("jiraFilterName").isNull).isTrue()
+
+    }
+
+
+    @Test
+    fun `a filter Jira does not have, or cannot run, is refused on save and changes nothing`() {
+
+        val (admin, project) = newProjectWithAdmin("badfilter")
+        assertThat(send("PUT", "/api/amy/projects/$project", admin, projectJson("Settings badfilter $suffix", filterId = BUGS_FILTER))).hasStatusOk()
+
+        assertThat(send("PUT", "/api/amy/projects/$project", admin, projectJson("Settings badfilter $suffix", filterId = "99999"))).hasStatus(400)
+
+        fakeJira.script(
+            "/rest/api/3/search/jql",
+            ScriptedResponse(400, body = """{"errorMessages":["Unbounded JQL queries are not allowed here."]}""")
+        )
+        val unbounded = send("PUT", "/api/amy/projects/$project", admin, projectJson("Settings badfilter $suffix", filterId = STORIES_FILTER))
+        assertThat(unbounded).hasStatus(400)
+        assertThat(unbounded.response.contentAsString).contains("Unbounded JQL queries are not allowed here.")
+
+        assertThat(storedFilter(project)).isEqualTo(BUGS_FILTER)
+
+    }
+
+
+    @Test
+    fun `typed JQL on an update request is no longer used`() {
+
+        val (admin, project) = newProjectWithAdmin("typedjql")
+
+        val saved = send(
+            "PUT", "/api/amy/projects/$project", admin,
+            """{"name":"Settings typedjql $suffix","jql":"issuetype = Story","boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
+        )
+        assertThat(saved).hasStatusOk()
+
+        assertThat(jdbcTemplate.queryForObject("select jql from amy.amy_project where id = ?::uuid", String::class.java, project)).isNull()
 
     }
 
@@ -179,6 +271,10 @@ class ProjectSettingsBlackBoxTest : AbstractBlackBoxTest() {
     private fun strings(node: tools.jackson.databind.JsonNode): List<String> = mutableListOf<String>().also { list -> node.forEach { list.add(it.asString()) } }
 
 
+    private fun storedFilter(project: String): String? =
+        this.jdbcTemplate.queryForObject("select jira_filter_id from amy.amy_project where id = ?::uuid", String::class.java, project)
+
+
     private fun count(sql: String, arg: Any): Int = this.jdbcTemplate.queryForObject(sql, Int::class.java, arg)!!
 
 
@@ -206,14 +302,14 @@ class ProjectSettingsBlackBoxTest : AbstractBlackBoxTest() {
 
     private fun projectJson(
         name: String,
-        jql: String? = "issuetype = Bug",
+        filterId: String? = null,
         board: Long = 1,
         start: String = "In Progress",
         done: String = "Done"
     ): String {
 
-        val jqlJson = jql?.let { "\"$it\"" } ?: "null"
-        return """{"name":"$name","jql":$jqlJson,"boardId":$board,"startColumn":"$start","doneColumn":"$done"}"""
+        val filterJson = filterId?.let { "\"$it\"" } ?: "null"
+        return """{"name":"$name","jiraFilterId":$filterJson,"boardId":$board,"startColumn":"$start","doneColumn":"$done"}"""
 
     }
 
@@ -263,6 +359,10 @@ class ProjectSettingsBlackBoxTest : AbstractBlackBoxTest() {
     companion object {
 
         const val PASSWORD = "a-settings-password-123"
+
+        const val BUGS_FILTER = "10001"
+
+        const val STORIES_FILTER = "10003"
 
     }
 

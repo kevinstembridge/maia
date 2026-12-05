@@ -1,0 +1,14 @@
+<aside class="summary" data-testid="scope-summary">
+    <h2>In scope</h2>
+    @if (summary(); as s) {
+        <p><strong data-testid="issues-in-scope">{{ s.issuesInScope }}</strong> issues are in scope (the Jira filter, or the whole board when there is none)</p>
+        @if (s.usesCurrentUser) {
+            <p class="alert" role="status" data-testid="current-user-warning">This filter uses currentUser(), which Jira resolves to amy's own account, not to the person using amy.</p>
+        }
+        @if (s.issuesOnBoard !== null) {
+            <p><strong data-testid="issues-on-board">{{ s.issuesOnBoard }}</strong> of them are returned by the board</p>
+        }
+    } @else {
+        <p class="hint">Choose a board or a Jira filter to see how many issues are in scope.</p>
+    }
+</aside>

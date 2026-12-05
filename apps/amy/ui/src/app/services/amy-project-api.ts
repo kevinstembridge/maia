@@ -45,8 +45,6 @@ export interface AmyProjectSummary {
 
 export interface NewAmyProject {
     name: string;
-    /** The old typed JQL: the update path only (removed with ticket 06); create ignores it. */
-    jql?: string | null;
     jiraFilterId?: string | null;
     boardId: number;
     startColumn: string;
@@ -171,9 +169,8 @@ export class AmyProjectApi {
     }
 
 
-    /** [jql] is the old typed JQL, still sent by the settings page until ticket 06. */
-    scopeSummary(jiraFilterId: string | null, boardId: number | null, jql: string | null = null): Observable<ScopeSummary> {
-        return this.http.post<ScopeSummary>('/api/amy/projects/scope-summary', {jiraFilterId, boardId, jql});
+    scopeSummary(jiraFilterId: string | null, boardId: number | null): Observable<ScopeSummary> {
+        return this.http.post<ScopeSummary>('/api/amy/projects/scope-summary', {jiraFilterId, boardId});
     }
 
 
