@@ -132,7 +132,7 @@ class HazelcastBlotterRepoRenderer(
             |        val mode = populationMode()
             |
             |        require(mode == PopulationMode.EAGER || mode == PopulationMode.LAZY) {
-            |            "Invalid value '$mode' for $POPULATION_PROPERTY; valid values are $POPULATION_VALUES"
+            |            "Invalid value '$mode' for $POPULATION_MODE_PROPERTY; valid values are $POPULATION_VALUES"
             |        }
             |
             |        this.populator.onStart(eager = mode == PopulationMode.EAGER)
@@ -205,7 +205,7 @@ class HazelcastBlotterRepoRenderer(
         val body = if (override != null) {
             "PopulationMode.${override.name}"
         } else {
-            "this.props.getEnumOrNull(POPULATION_PROPERTY, PopulationMode::class.java) ?: PopulationMode.EAGER"
+            "this.props.getEnumOrNull(POPULATION_MODE_PROPERTY, PopulationMode::class.java) ?: PopulationMode.EAGER"
         }
 
         append("""
@@ -235,7 +235,7 @@ class HazelcastBlotterRepoRenderer(
             |        /** Identifies the row shape of ${rowDtoDef.uqcn}: a hash of its field names and types. */
             |        const val SHAPE_STAMP = "${shapeStamp()}"
             |
-            |        const val POPULATION_PROPERTY = "maia.hazelcast-blotter.population"
+            |        const val POPULATION_MODE_PROPERTY = "maia.hazelcast-blotter.population"
             |
             |        const val POPULATION_EAGER = "eager"
             |
