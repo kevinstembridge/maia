@@ -54,6 +54,13 @@ class ProjectCreatePage(
     }
 
 
+    fun assertJiraFiltersError(text: String) {
+
+        assertThat(this.page.getByTestId("jira-filters-error")).containsText(text)
+
+    }
+
+
     fun assertJiraFilterOptions(vararg texts: String) {
 
         val options = this.page.getByTestId("jira-filter-option")
@@ -685,6 +692,13 @@ class ProjectSettingsPage(
     fun assertJiraFilterIs(name: String) {
 
         assertThat(this.page.locator("input#jiraFilter")).hasValue(name)
+
+    }
+
+
+    fun assertJiraFilterJql(jql: String) {
+
+        assertThat(this.page.getByTestId("jira-filter-jql")).hasValue(jql)
 
     }
 

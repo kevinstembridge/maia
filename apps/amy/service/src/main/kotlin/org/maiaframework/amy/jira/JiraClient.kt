@@ -222,12 +222,17 @@ class JiraClient(
     }
 
 
-    /** Every saved filter the credential can see whose name contains [name] (all when blank), paged to the end. */
+    /**
+     * The saved filters the credential can see whose name contains [name] (all when blank), in name order, paged
+     * until Jira has no more or [MAX_FILTER_PAGES] pages are read. The picker is searched by name, so a site with
+     * more filters than the cap is narrowed by typing rather than by loading them all.
+     */
     fun filters(name: String? = null): List<JiraFilter> {
 
         val filters = linkedMapOf<String, JiraFilter>()
 
         var startAt = 0
+        var pages = 0
         do {
             val query = listOf("expand" to "jql", "orderBy" to "name", "startAt" to "$startAt", "maxResults" to "50") +
                 (name?.trim()?.takeIf { it.isNotEmpty() }?.let { listOf("filterName" to it) } ?: emptyList())
@@ -238,7 +243,13 @@ class JiraClient(
                 filters.putIfAbsent(filter.id, filter)
             }
             startAt += values.size()
-        } while (!page.path("isLast").asBoolean(true) && values.size() > 0)
+            pages++
+            val more = !page.path("isLast").asBoolean(true) && values.size() > 0
+            if (more && pages >= MAX_FILTER_PAGES) {
+                logger.warn("Jira has more than {} filters matching '{}'; showing the first {}", filters.size, name ?: "", filters.size)
+                break
+            }
+        } while (more)
 
         return filters.values.toList()
 
@@ -396,6 +407,8 @@ class JiraClient(
     companion object {
 
         private const val ISSUE_FIELDS = "summary,issuetype,status,created,resolutiondate"
+
+        private const val MAX_FILTER_PAGES = 20
 
         private const val BULK_CHANGELOG_BATCH = 1000
 

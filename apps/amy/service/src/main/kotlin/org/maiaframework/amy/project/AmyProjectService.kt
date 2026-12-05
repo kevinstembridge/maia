@@ -1,8 +1,9 @@
 package org.maiaframework.amy.project
 
 import org.maiaframework.amy.jira.JiraBoard
-import org.maiaframework.amy.jira.JiraFilter
 import org.maiaframework.amy.jira.JiraClient
+import org.maiaframework.amy.jira.JiraFilter
+import org.maiaframework.amy.jira.JiraIssue
 import org.maiaframework.amy.jira.JiraRequestException
 import org.maiaframework.amy.user.UserGroupEntity
 import org.maiaframework.amy.user.UserGroupEntityFilters
@@ -32,22 +33,26 @@ data class BoardColumns(val columns: List<String>, val defaultStartColumn: Strin
 data class ScopeSummary(val issuesInScope: Int, val issuesOnBoard: Int?, val usesCurrentUser: Boolean = false)
 
 
-/** [jiraFilterName] is the filter's name in Jira now; null when the project has no filter or Jira no longer shows it. */
+/** The filter is identified by id only: the list needs no live Jira lookup per project, and the name is on [AmyProjectDetails]. */
 data class AmyProjectSummary(
     val id: UUID,
     val name: String,
     val canAdmin: Boolean,
-    val jiraFilterId: String? = null,
-    val jiraFilterName: String? = null
+    val jiraFilterId: String? = null
 )
 
 
-/** A project as stored, for the settings page. */
+/**
+ * A project as stored, for the settings page. The filter's name, owner and JQL are as Jira shows them now; each is
+ * null when the project has no filter or Jira cannot show it.
+ */
 data class AmyProjectDetails(
     val id: UUID,
     val name: String,
     val jiraFilterId: String?,
     val jiraFilterName: String?,
+    val jiraFilterOwner: String?,
+    val jiraFilterJql: String?,
     val boardId: Long,
     val startColumn: String,
     val doneColumn: String
@@ -71,7 +76,8 @@ class AmyProjectService(
     private val jira: JiraClient,
     private val amyProjectRepo: AmyProjectRepo,
     private val writer: AmyProjectWriter,
-    private val projectAccessService: ProjectAccessService
+    private val projectAccessService: ProjectAccessService,
+    private val filterScopes: FilterScopeResolver
 ) {
 
 
@@ -104,7 +110,7 @@ class AmyProjectService(
 
         val boardIssues = boardId?.let { this.jira.boardIssues(it) }
 
-        val filter = jiraFilterId?.trim()?.ifEmpty { null }?.let { filterToSearch(it) }
+        val filter = FilterScopeResolver.normalised(jiraFilterId)?.let { resolveFilterScope(it) }
 
         // No filter: the scope is the board itself
         val inScope = filter?.let { searchOrExplain(it.jql) }
@@ -117,50 +123,30 @@ class AmyProjectService(
     }
 
 
-    /** The filter's current JQL with ORDER BY removed, read from Jira. Refused with a message the person can act on when Jira has no such filter. */
-    private fun filterToSearch(filterId: String): FilterScope {
+    /** The filter's current scope; a filter Jira has no usable scope for is refused with a message the person can act on. */
+    private fun resolveFilterScope(filterId: String): FilterScope {
 
-        val filter = try {
-            this.jira.filter(filterId)
-        } catch (e: JiraRequestException) {
-            if (e.status == 404 || e.status == 400) throw AmyProjectRequestException("Jira has no filter with id '$filterId', or it is not shared with amy.")
-            throw e
-        }
+        return this.filterScopes.resolve(filterId) { AmyProjectRequestException(it) }
 
-        val jql = ScopeJql.of(filter.jql)
-            ?: throw AmyProjectRequestException("The Jira filter '${filter.name}' has no query to scope a project by.")
+    }
 
-        return FilterScope(filter, jql, ScopeJql.usesCurrentUser(jql))
+
+    /** Saving validates the filter by running it; no filter scopes the project by its board alone. */
+    private fun requireRunnable(filterId: String?) {
+
+        if (filterId != null) searchOrExplain(resolveFilterScope(filterId).jql)
 
     }
 
 
     /** Runs the JQL; a query Jira refuses (invalid, unbounded) is reported with Jira's own message. */
-    private fun searchOrExplain(jql: String): List<org.maiaframework.amy.jira.JiraIssue> {
+    private fun searchOrExplain(jql: String): List<JiraIssue> {
 
         try {
             return this.jira.searchIssues(jql)
         } catch (e: JiraRequestException) {
             if (e.status == 400) throw AmyProjectRequestException("Jira cannot run this filter: ${e.jiraMessage ?: e.message}")
             throw e
-        }
-
-    }
-
-
-    /** A filter resolved for use: its current JQL (no ORDER BY). */
-    private class FilterScope(val filter: JiraFilter, val jql: String, val usesCurrentUser: Boolean)
-
-
-    /** The filter's name in Jira now, or null if there is none to show (no filter, or Jira can't show it). */
-    private fun filterName(filterId: String?): String? {
-
-        if (filterId == null) return null
-
-        return try {
-            this.jira.filter(filterId).name
-        } catch (e: RuntimeException) {
-            null
         }
 
     }
@@ -174,9 +160,7 @@ class AmyProjectService(
     fun create(request: NewAmyProject, creator: UUID): AmyProjectSummary {
 
         val valid = validated(request, existingId = null)
-        val filter = valid.jiraFilterId?.let { filterToSearch(it) }
-        // Saving validates the filter by running it
-        filter?.let { searchOrExplain(it.jql) }
+        requireRunnable(valid.jiraFilterId)
 
         val entity = AmyProjectEntity.newInstance(
             boardId = valid.boardId,
@@ -189,7 +173,7 @@ class AmyProjectService(
 
         this.writer.save(entity, "${valid.name} admins")
 
-        return AmyProjectSummary(entity.id, entity.name, canAdmin = true, entity.jiraFilterId, filter?.filter?.name)
+        return AmyProjectSummary(entity.id, entity.name, canAdmin = true, entity.jiraFilterId)
 
     }
 
@@ -198,11 +182,14 @@ class AmyProjectService(
     fun details(projectId: UUID): AmyProjectDetails {
 
         val project = findProject(projectId)
+        val filter = this.filterScopes.find(project.jiraFilterId)
         return AmyProjectDetails(
             id = project.id,
             name = project.name,
             jiraFilterId = project.jiraFilterId,
-            jiraFilterName = filterName(project.jiraFilterId),
+            jiraFilterName = filter?.name,
+            jiraFilterOwner = filter?.owner,
+            jiraFilterJql = filter?.jql,
             boardId = project.boardId,
             startColumn = project.startColumn,
             doneColumn = project.doneColumn
@@ -216,13 +203,11 @@ class AmyProjectService(
 
         val project = findProject(projectId)
         val valid = validated(request, existingId = projectId)
-        val filter = valid.jiraFilterId?.let { filterToSearch(it) }
-        // Saving validates the filter by running it; no filter scopes the project by its board alone
-        filter?.let { searchOrExplain(it.jql) }
+        requireRunnable(valid.jiraFilterId)
 
         this.writer.update(project, valid)
 
-        return AmyProjectSummary(project.id, valid.name, canAdmin = true, valid.jiraFilterId, filter?.filter?.name)
+        return AmyProjectSummary(project.id, valid.name, canAdmin = true, valid.jiraFilterId)
 
     }
 
@@ -268,7 +253,7 @@ class AmyProjectService(
             request.boardId,
             request.startColumn,
             request.doneColumn,
-            request.jiraFilterId?.trim()?.ifEmpty { null }
+            FilterScopeResolver.normalised(request.jiraFilterId)
         )
 
     }
@@ -276,13 +261,6 @@ class AmyProjectService(
 
     /** A system admin may open and administer any project; everyone else sees the projects their linked groups give access to. */
     fun projectsFor(userId: UUID, isSystemAdmin: Boolean): List<AmyProjectSummary> {
-
-        val names = mutableMapOf<String, String?>()
-        fun summary(project: AmyProjectEntity, canAdmin: Boolean): AmyProjectSummary {
-            val filterId = project.jiraFilterId
-            val name = if (filterId == null) null else names.getOrPut(filterId) { filterName(filterId) }
-            return AmyProjectSummary(project.id, project.name, canAdmin, filterId, name)
-        }
 
         if (isSystemAdmin) {
             return this.amyProjectRepo.findAllAsSequence().toList().sortedBy { it.name.lowercase() }
@@ -292,6 +270,13 @@ class AmyProjectService(
         return this.projectAccessService.accessByProject(userId).mapNotNull { (projectId, access) ->
             this.amyProjectRepo.findByPrimaryKeyOrNull(projectId)?.let { summary(it, access.canAdmin) }
         }.sortedBy { it.name.lowercase() }
+
+    }
+
+
+    private fun summary(project: AmyProjectEntity, canAdmin: Boolean): AmyProjectSummary {
+
+        return AmyProjectSummary(project.id, project.name, canAdmin, project.jiraFilterId)
 
     }
 
@@ -379,26 +364,6 @@ class AmyProjectWriter(
         logger.info("Created Amy project '{}' with admin group '{}'", project.name, adminGroupName)
 
     }
-
-
-}
-
-
-/** The JQL that bounds an Amy project: its Jira filter's JQL with any ORDER BY removed. */
-object ScopeJql {
-
-
-    private val ORDER_BY = Regex("\\border\\s+by\\b.*$", RegexOption.IGNORE_CASE)
-
-
-    /** The filter's JQL without any ORDER BY, or null when nothing is left: then the board is the scope. */
-    fun of(jql: String?): String? = jql?.replace(ORDER_BY, "")?.trim()?.ifEmpty { null }
-
-
-    private val CURRENT_USER = Regex("\\bcurrentUser\\s*\\(\\s*\\)", RegexOption.IGNORE_CASE)
-
-
-    fun usesCurrentUser(jql: String): Boolean = CURRENT_USER.containsMatchIn(jql)
 
 
 }

@@ -105,6 +105,19 @@ class JiraFilterListBlackBoxTest : AbstractBlackBoxTest() {
 
 
     @Test
+    fun `a site with very many filters lists only the first thousand, in name order`() {
+
+        fakeJira.site = originalSite.copy(filters = (1..1100).map { FakeFilter("${30000 + it}", "Filter %04d".format(it), "Owner", "project = LA") })
+        val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
+
+        val filters = mapper.readTree(send("GET", "/api/amy/jira-filters", session).response.contentAsString)
+
+        assertThat(filters.size()).isEqualTo(1000)
+
+    }
+
+
+    @Test
     fun `a failure from Jira is reported as Jira could not be reached`() {
 
         val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)

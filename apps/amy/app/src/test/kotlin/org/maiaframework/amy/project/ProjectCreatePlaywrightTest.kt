@@ -147,6 +147,21 @@ class ProjectCreatePlaywrightTest : AbstractPlaywrightTest() {
 
 
     @Test
+    fun `a Jira outage while listing filters says Jira could not be reached, not that there are none`() {
+
+        `sign in as the system admin`()
+        fakeJira.script("/rest/api/3/filter/search", ScriptedResponse(500, body = "{}"))
+        projectsPage.clickNewProject()
+
+        projectCreatePage.apply {
+            assertOnPage()
+            assertJiraFiltersError("Jira could not be reached")
+        }
+
+    }
+
+
+    @Test
     fun `an unusable filter is refused on save with Jira's message`() {
 
         `sign in as the system admin`()

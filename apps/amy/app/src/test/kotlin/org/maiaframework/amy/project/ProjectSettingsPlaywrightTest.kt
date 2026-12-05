@@ -111,6 +111,7 @@ class ProjectSettingsPlaywrightTest : AbstractPlaywrightTest() {
         page.navigate(urlHelper.url("/projects/$project/settings"))
         projectSettingsPage.assertOnPage()
         projectSettingsPage.assertJiraFilterIs("LA bugs")
+        projectSettingsPage.assertJiraFilterJql("project = LA AND issuetype = Bug ORDER BY created")
         projectSettingsPage.assertIssuesInScope(19)
 
         projectSettingsPage.clearJiraFilter()

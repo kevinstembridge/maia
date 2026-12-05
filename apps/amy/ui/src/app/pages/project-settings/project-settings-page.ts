@@ -129,9 +129,12 @@ export class ProjectSettingsPage implements OnInit {
         this.api.details(this.projectId).subscribe({
             next: details => {
                 this.name.set(details.name);
-                // The server holds only the filter's id; its JQL shows once the filter is chosen again
+                // Name, owner and JQL are Jira's, read just now; null when Jira cannot show the filter
                 this.selectedFilter.set(details.jiraFilterId === null ? null : {
-                    id: details.jiraFilterId, name: details.jiraFilterName ?? details.jiraFilterId, owner: '', jql: ''
+                    id: details.jiraFilterId,
+                    name: details.jiraFilterName ?? details.jiraFilterId,
+                    owner: details.jiraFilterOwner ?? '',
+                    jql: details.jiraFilterJql ?? ''
                 });
                 this.boardId.set(details.boardId);
                 this.startColumn.set(details.startColumn);

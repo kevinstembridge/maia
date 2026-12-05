@@ -152,7 +152,7 @@ class ProjectCreationBlackBoxTest : AbstractBlackBoxTest() {
         val createdTree = mapper.readTree(created.response.contentAsString)
         val projectId = createdTree.path("id").asString()
         assertThat(createdTree.path("jiraFilterId").asString()).isEqualTo(BUGS_FILTER)
-        assertThat(createdTree.path("jiraFilterName").asString()).isEqualTo("Team bugs")
+        assertThat(createdTree.has("jiraFilterName")).isFalse()
 
         val row = jdbcTemplate.queryForMap(
             "select name, jira_filter_id, board_id, start_column, done_column from amy.amy_project where id = ?::uuid", projectId
@@ -199,7 +199,7 @@ class ProjectCreationBlackBoxTest : AbstractBlackBoxTest() {
 
 
     @Test
-    fun `project details return the filter id and its current name`() {
+    fun `project details return the filter's current name, owner and JQL`() {
 
         val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
         val projectId = mapper.readTree(
@@ -207,17 +207,90 @@ class ProjectCreationBlackBoxTest : AbstractBlackBoxTest() {
         ).path("id").asString()
 
         fakeJira.site = fakeJira.site.copy(filters = fakeJira.site.filters.map {
-            if (it.id == BUGS_FILTER) it.copy(name = "Team bugs, renamed") else it
+            if (it.id == BUGS_FILTER) it.copy(name = "Team bugs, renamed", jql = "project = LA AND issuetype = Bug ORDER BY key") else it
         })
 
         val details = mapper.readTree(send("GET", "/api/amy/projects/$projectId", session).response.contentAsString)
         assertThat(details.path("jiraFilterId").asString()).isEqualTo(BUGS_FILTER)
         assertThat(details.path("jiraFilterName").asString()).isEqualTo("Team bugs, renamed")
+        assertThat(details.path("jiraFilterOwner").asString()).isEqualTo("Ada Lovelace")
+        assertThat(details.path("jiraFilterJql").asString()).isEqualTo("project = LA AND issuetype = Bug ORDER BY key")
+
+    }
+
+
+    @Test
+    fun `project details leave the filter's name, owner and JQL null when Jira cannot show it`() {
+
+        val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
+        val projectId = mapper.readTree(
+            send("POST", "/api/amy/projects", session, projectJson("Orphaned")).response.contentAsString
+        ).path("id").asString()
+
+        fakeJira.site = fakeJira.site.copy(filters = fakeJira.site.filters.filter { it.id != BUGS_FILTER })
+
+        val details = send("GET", "/api/amy/projects/$projectId", session)
+        assertThat(details).hasStatusOk()
+        val tree = mapper.readTree(details.response.contentAsString)
+        assertThat(tree.path("jiraFilterId").asString()).isEqualTo(BUGS_FILTER)
+        assertThat(tree.path("jiraFilterName").isNull).isTrue()
+        assertThat(tree.path("jiraFilterOwner").isNull).isTrue()
+        assertThat(tree.path("jiraFilterJql").isNull).isTrue()
+
+    }
+
+
+    @Test
+    fun `the project list names each project's filter by id and asks Jira nothing about filters`() {
+
+        val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
+        val projectId = mapper.readTree(
+            send("POST", "/api/amy/projects", session, projectJson("Listed")).response.contentAsString
+        ).path("id").asString()
+        send("POST", "/api/amy/projects", session, projectJson("Listed too", filterId = MINE_FILTER))
+        val before = fakeJira.requestsTo("/rest/api/3/filter").size
 
         val listed = mapper.readTree(send("GET", "/api/amy/projects", session).response.contentAsString)
-        var listedName: String? = null
-        listed.forEach { if (it.path("id").asString() == projectId) listedName = it.path("jiraFilterName").asString() }
-        assertThat(listedName).isEqualTo("Team bugs, renamed")
+
+        var listedFilter: String? = null
+        listed.forEach { if (it.path("id").asString() == projectId) listedFilter = it.path("jiraFilterId").asString() }
+        assertThat(listedFilter).isEqualTo(BUGS_FILTER)
+        assertThat(fakeJira.requestsTo("/rest/api/3/filter").size).isEqualTo(before)
+
+    }
+
+
+    @Test
+    fun `a filter id Jira does not accept is refused, saying so rather than that the filter is missing`() {
+
+        val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
+
+        fakeJira.script("/rest/api/3/filter/", ScriptedResponse(400, body = """{"errorMessages":["The filter id is not valid."]}"""))
+        val refused = send("POST", "/api/amy/projects", session, projectJson("Bad id"))
+        assertThat(refused).hasStatus(400)
+        assertThat(refused.response.contentAsString).contains("did not accept the filter id").contains("The filter id is not valid.")
+        assertThat(refused.response.contentAsString).doesNotContain("not shared")
+
+        val missing = send("POST", "/api/amy/projects", session, projectJson("Missing", filterId = "99999"))
+        assertThat(missing).hasStatus(400)
+        assertThat(missing.response.contentAsString).contains("no filter with id '99999'").contains("not shared with amy")
+
+    }
+
+
+    @Test
+    fun `an ORDER BY on a new line is stripped from the filter's scope`() {
+
+        val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
+        fakeJira.site = fakeJira.site.copy(
+            filters = fakeJira.site.filters + FakeFilter("10020", "Multiline", "Ada Lovelace", "project = LA AND issuetype = Bug\nORDER BY created\nDESC")
+        )
+
+        val preview = send("POST", "/api/amy/projects/scope-summary", session, """{"jiraFilterId":"10020"}""")
+
+        assertThat(preview).hasStatusOk()
+        val jqls = fakeJira.requestsTo("/rest/api/3/search/jql").map { it.query.orEmpty() }
+        assertThat(jqls.last()).contains("jql=project").doesNotContain("ORDER").doesNotContain("DESC")
 
     }
 

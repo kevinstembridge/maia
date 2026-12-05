@@ -120,7 +120,7 @@ class ProjectSettingsBlackBoxTest : AbstractBlackBoxTest() {
         assertThat(set).hasStatusOk()
         val setTree = mapper.readTree(set.response.contentAsString)
         assertThat(setTree.path("jiraFilterId").asString()).isEqualTo(BUGS_FILTER)
-        assertThat(setTree.path("jiraFilterName").asString()).isEqualTo("Team bugs")
+        assertThat(setTree.has("jiraFilterName")).isFalse()
         assertThat(storedFilter(project)).isEqualTo(BUGS_FILTER)
 
         val changed = send("PUT", "/api/amy/projects/$project", admin, projectJson("Settings filter $suffix", filterId = STORIES_FILTER))

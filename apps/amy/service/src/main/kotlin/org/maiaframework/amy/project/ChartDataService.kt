@@ -34,7 +34,8 @@ class FilterChangedException(message: String) : RuntimeException(message)
 class ChartDataService(
     private val jira: JiraClient,
     private val jiraProperties: JiraProperties,
-    private val amyProjectRepo: AmyProjectRepo
+    private val amyProjectRepo: AmyProjectRepo,
+    private val filterScopes: FilterScopeResolver
 ) {
 
 
@@ -125,14 +126,7 @@ class ChartDataService(
 
         val filterId = project.jiraFilterId ?: return null
 
-        val filter = try {
-            this.jira.filter(filterId)
-        } catch (e: JiraRequestException) {
-            if (e.status == 404) throw FilterChangedException(FILTER_CHANGED_MESSAGE)
-            throw e
-        }
-
-        return ScopeJql.of(filter.jql) ?: throw FilterChangedException(FILTER_CHANGED_MESSAGE)
+        return this.filterScopes.resolve(filterId) { FilterChangedException(FILTER_CHANGED_MESSAGE) }.jql
 
     }
 
