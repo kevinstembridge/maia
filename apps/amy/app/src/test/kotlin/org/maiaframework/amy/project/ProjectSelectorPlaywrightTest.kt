@@ -4,6 +4,19 @@ import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.maiaframework.amy.AbstractPlaywrightTest
+import org.maiaframework.amy.user.UserEntity
+import org.maiaframework.amy.user.UserGroupEntity
+import org.maiaframework.amy.user.UserGroupMembershipEntity
+import org.maiaframework.amy.user.UserGroupMembershipRepo
+import org.maiaframework.amy.user.UserGroupRepo
+import org.maiaframework.amy.user.UserRepo
+import org.maiaframework.amy.user.UserState
+import org.maiaframework.domain.auth.Authority
+import org.maiaframework.domain.contact.EmailAddress
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.security.crypto.password.PasswordEncoder
+import java.util.UUID
 import tools.jackson.databind.json.JsonMapper
 
 
@@ -14,6 +27,24 @@ class ProjectSelectorPlaywrightTest : AbstractPlaywrightTest() {
     private val mapper = JsonMapper.builder().build()
 
     private val projectIds = mutableMapOf<String, String>()
+
+    @Autowired
+    private lateinit var userRepo: UserRepo
+
+    @Autowired
+    private lateinit var userGroupRepo: UserGroupRepo
+
+    @Autowired
+    private lateinit var membershipRepo: UserGroupMembershipRepo
+
+    @Autowired
+    private lateinit var linkRepo: GroupProjectLinkRepo
+
+    @Autowired
+    private lateinit var passwordEncoder: PasswordEncoder
+
+    @Autowired
+    private lateinit var jdbc: JdbcTemplate
 
 
     @AfterEach
@@ -116,6 +147,128 @@ class ProjectSelectorPlaywrightTest : AbstractPlaywrightTest() {
     }
 
 
+    @Test
+    fun `the selection stays on pages of no project, and a reload there forgets it without storing anything`() {
+
+        createProject("Alpha")
+        createProject("Beta")
+        signInAt("/projects/${projectIds.getValue("Beta")}")
+        assertThat(selector()).containsText("Beta")
+
+        button("Main menu").click()
+        menuItem("Projects").click()
+        page.waitForURL("**/projects")
+        projectsPage.assertOnPage()
+        assertThat(selector()).containsText("Beta")
+        button("Main menu").click()
+        assertThat(menuItem("Project settings")).isVisible()
+        menuItem("Properties").click()
+        page.waitForURL("**/properties")
+        assertThat(selector()).containsText("Beta")
+
+        page.reload()
+        assertThat(selector()).containsText("Select project")
+        org.assertj.core.api.Assertions.assertThat(page.evaluate("localStorage.length + sessionStorage.length")).isEqualTo(0)
+
+    }
+
+
+    @Test
+    fun `signing out clears the selection and the list for the next user`() {
+
+        createProject("Alpha")
+        createProject("Beta")
+        createProject("Gamma")
+        val email = user("member")
+        join(email, "AMY_PROJECT_VIEW", projectIds.getValue("Beta"))
+        join(email, "AMY_PROJECT_VIEW", projectIds.getValue("Gamma"))
+
+        signInAt("/projects/${projectIds.getValue("Alpha")}")
+        assertThat(selector()).containsText("Alpha")
+
+        button("User menu").click()
+        menuItem("Sign out").click()
+        loginPage.assertOnPage()
+        loginPage.submitForm(email, PASSWORD)
+
+        projectsPage.assertOnPage()
+        assertThat(selector()).containsText("Select project")
+        selector().click()
+        assertThat(items()).containsText(arrayOf("Beta", "Gamma"))
+        page.keyboard().press("Escape")
+
+    }
+
+
+    @Test
+    fun `a selected project that drops out of the reloaded list is cleared`() {
+
+        createProject("Alpha")
+        createProject("Beta")
+        createProject("Hidden")
+        val email = user("member")
+        join(email, "AMY_PROJECT_VIEW", projectIds.getValue("Alpha"))
+        join(email, "AMY_PROJECT_VIEW", projectIds.getValue("Beta"))
+
+        projectsPage.tryToNavigateToMe()
+        loginPage.assertOnPage()
+        loginPage.submitForm(email, PASSWORD)
+        projectsPage.assertOnPage()
+        choose("Alpha")
+        page.waitForURL("**/projects/${projectIds.getValue("Alpha")}")
+        assertThat(selector()).containsText("Alpha")
+
+        // Access to Alpha is removed. Opening a project the list does not know makes the app reload the list.
+        jdbc.update("delete from amy.group_project_link where amy_project_id = ?::uuid", projectIds.getValue("Alpha"))
+        page.evaluate(
+            "() => { history.pushState({}, '', '/projects/${projectIds.getValue("Hidden")}'); " +
+                "dispatchEvent(new PopStateEvent('popstate')); }"
+        )
+
+        assertThat(selector()).containsText("Select project")
+        selector().click()
+        assertThat(items()).containsText(arrayOf("Beta"))
+        assertThat(items().nth(0)).hasAttribute("data-selected", "false")
+        page.keyboard().press("Escape")
+
+    }
+
+
+    private fun user(name: String): String {
+
+        val email = "$name-${UUID.randomUUID().toString().take(6)}@amy.test"
+        userRepo.insert(
+            UserEntity.newInstance(
+                authorities = listOf(),
+                emailAddress = EmailAddress(email),
+                encryptedPassword = passwordEncoder.encode(PASSWORD),
+                name = name,
+                state = UserState.ACTIVE
+            )
+        )
+        return email
+
+    }
+
+
+    private fun join(email: String, authority: String, projectId: String) {
+
+        val group = UserGroupEntity.newInstance(
+            authorities = listOf(Authority(authority)),
+            description = "$authority on $projectId",
+            name = "group ${UUID.randomUUID()}"
+        )
+        userGroupRepo.insert(group)
+        linkRepo.insert(GroupProjectLinkEntity.newInstance(amyProject = UUID.fromString(projectId), userGroup = group.id))
+        membershipRepo.insert(
+            UserGroupMembershipEntity.newInstance(
+                user = userRepo.findOneOrNullByEmailAddress(EmailAddress(email))!!.id, userGroup = group.id
+            )
+        )
+
+    }
+
+
     private fun selector() = page.getByTestId("project-selector")
 
 
@@ -152,6 +305,13 @@ class ProjectSelectorPlaywrightTest : AbstractPlaywrightTest() {
         )
         org.assertj.core.api.Assertions.assertThat(result.response.status).isEqualTo(201)
         projectIds[name] = mapper.readTree(result.response.contentAsString).path("id").asString()
+
+    }
+
+
+    companion object {
+
+        const val PASSWORD = "a-playwright-password-123"
 
     }
 

@@ -30,7 +30,10 @@ export const ProjectSelectionStore = signalStore(
 
         const load = async (): Promise<void> => {
             try {
-                patchState(store, {projects: await firstValueFrom(api.myProjects())});
+                const projects = await firstValueFrom(api.myProjects());
+                // A Selected project the user can no longer reach is forgotten
+                const stillReachable = projects.some(p => p.id === store.selectedId());
+                patchState(store, {projects, ...(stillReachable ? {} : {selectedId: null})});
             } catch {
                 patchState(store, {projects: []});
             }
