@@ -77,7 +77,7 @@ abstract class AbstractTypescriptRenderer: AbstractSourceFileRenderer() {
 
     override fun renderSource(): String {
 
-        renderGeneratedCodeStatement()
+        `render the generated code statement`()
         renderImportsPlaceholder()
         renderImportStatements()
         renderSourceBody()

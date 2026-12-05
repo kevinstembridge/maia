@@ -76,6 +76,8 @@ class EntityPkRenderer(
         addImportRaw("java.net.URLDecoder")
 
         append("""
+            |
+            |
             |    companion object {
             |
             |
@@ -96,8 +98,6 @@ class EntityPkRenderer(
             |
             |
             |    }
-            |
-            |
             |""".trimMargin())
 
     }

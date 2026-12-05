@@ -142,13 +142,13 @@ class EntityUpdaterRenderer(private val entityDef: EntityDef) : AbstractKotlinRe
 
     override fun renderCompanionObject() {
 
+        blankLine()
+        blankLine()
         appendLine("    companion object {")
         renderCompanionObjectBody()
         blankLine()
         blankLine()
         appendLine("    }")
-        blankLine()
-        blankLine()
 
     }
 

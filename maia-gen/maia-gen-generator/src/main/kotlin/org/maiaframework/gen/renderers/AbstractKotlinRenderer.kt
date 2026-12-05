@@ -33,36 +33,35 @@ abstract class AbstractKotlinRenderer protected constructor(
 
     override fun renderSource(): String {
 
-        renderGeneratedCodeStatement()
-        renderPackageStatement()
-        renderImportsPlaceholder()
-        renderClassAnnotations()
-        renderClassSignature()
-        renderClassBody()
+        `render the generated code statement`()
+        `render the package statement`()
+        `render the imports placeholder`()
+        `render the class annotations`()
+        `render the class signature`()
+        `render the class body`()
         blankLine()
 
         val newLinesForImportPlaceholder = if (importStatements.isEmpty()) "" else "\n"
 
-        val sourceWithImportPlaceholder = sourceCode
+        val sourceWithImportsPlaceholder = sourceCode
         val renderedImportStatements = importStatements.joinToString(
             prefix = newLinesForImportPlaceholder,
             separator = "\n",
         ) { "import $it" }
 
-        return sourceWithImportPlaceholder.replace(IMPORTS_PLACEHOLDER.toRegex(), renderedImportStatements)
+        return sourceWithImportsPlaceholder.replace(IMPORTS_PLACEHOLDER.toRegex(), renderedImportStatements)
 
     }
 
 
     override fun renderedFilePath(): String {
 
-        val fqcn = this.classDef.fqcn
-        return fqcn.toString().replace(".", "/") + ".kt"
+        return classDef.fqcn.toString().replace(".", "/") + ".kt"
 
     }
 
 
-    private fun renderPackageStatement() {
+    private fun `render the package statement`() {
 
         blankLine()
         appendLine("package ${this.classDef.packageName}")
@@ -74,14 +73,14 @@ abstract class AbstractKotlinRenderer protected constructor(
      * We don't know what all the imports will be until after the subclass has rendered the methods in the class
      * body. So we just insert a placeholder for now and it will be replaced later.
      */
-    private fun renderImportsPlaceholder() {
+    private fun `render the imports placeholder`() {
 
         appendLine(IMPORTS_PLACEHOLDER)
 
     }
 
 
-    private fun renderClassAnnotations() {
+    private fun `render the class annotations`() {
 
         blankLine()
         blankLine()
@@ -94,7 +93,7 @@ abstract class AbstractKotlinRenderer protected constructor(
     }
 
 
-    private fun renderClassSignature() {
+    private fun `render the class signature`() {
 
         append(this.classDef.classVisibility.kotlinKeyword)
 
@@ -108,7 +107,16 @@ abstract class AbstractKotlinRenderer protected constructor(
         append(" ")
         append(this.classDef.uqcn)
 
-        renderConstructor()
+        `render the constructor`()
+
+        `render the superclass reference if there is one`()
+
+        `render the implemented interfaces`()
+
+    }
+
+
+    private fun `render the superclass reference if there is one`() {
 
         this.classDef.superclassDef?.let { superclassDef ->
 
@@ -119,6 +127,11 @@ abstract class AbstractKotlinRenderer protected constructor(
             renderCallToSuperConstructor(superclassDef)
 
         }
+
+    }
+
+
+    private fun `render the implemented interfaces`() {
 
         val implementedInterfacesText = this.classDef.interfacesImplemented
             .asSequence()
@@ -134,16 +147,16 @@ abstract class AbstractKotlinRenderer protected constructor(
     }
 
 
-    protected open fun renderClassBody() {
+    protected open fun `render the class body`() {
 
         appendLine(" {")
         renderPreClassFields()
         renderInitBlock()
         renderFunctions()
         renderInnerClasses()
-        blankLine()
-        blankLine()
         renderCompanionObject()
+        blankLine()
+        blankLine()
         appendLine("}")
 
     }
@@ -178,7 +191,7 @@ abstract class AbstractKotlinRenderer protected constructor(
     }
 
 
-    protected open fun renderConstructor() {
+    protected open fun `render the constructor`() {
 
         if (this.constructorArgs.isEmpty()) {
             return
