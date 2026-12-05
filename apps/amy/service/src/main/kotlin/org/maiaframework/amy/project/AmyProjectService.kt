@@ -1,6 +1,7 @@
 package org.maiaframework.amy.project
 
 import org.maiaframework.amy.jira.JiraBoard
+import org.maiaframework.amy.jira.JiraFilter
 import org.maiaframework.amy.jira.JiraClient
 import org.maiaframework.amy.user.UserGroupEntity
 import org.maiaframework.amy.user.UserGroupEntityFilters
@@ -67,6 +68,13 @@ class AmyProjectService(
     fun boards(): List<JiraBoard> {
 
         return this.jira.boards()
+
+    }
+
+
+    fun jiraFilters(name: String?): List<JiraFilter> {
+
+        return this.jira.filters(name)
 
     }
 

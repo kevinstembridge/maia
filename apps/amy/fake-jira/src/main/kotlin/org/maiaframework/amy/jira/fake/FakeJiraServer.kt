@@ -155,6 +155,12 @@ class FakeJiraServer(
             method == "GET" && path == "/rest/api/3/myself" -> respond(exchange, 200, mapOf("accountId" to "fake-account", "displayName" to "Amy"))
             method == "GET" && path == "/rest/api/3/search/jql" -> respond(exchange, 200, search(params))
             method == "POST" && path == "/rest/api/3/changelog/bulkfetch" -> respond(exchange, 200, bulkChangelog(mapper.readTree(body)))
+            method == "GET" && path == "/rest/api/3/filter/search" -> respond(exchange, 200, filterSearch(params))
+            method == "GET" && FILTER_BY_ID.matches(path) -> {
+                val found = site.filters.firstOrNull { it.id == path.substringAfterLast('/') }
+                if (found == null) respond(exchange, 404, mapOf("errorMessages" to listOf("The filter was not found or you do not have permission to see it.")))
+                else respond(exchange, 200, filterNode(found))
+            }
             method == "GET" && path == "/rest/agile/1.0/board" -> respond(exchange, 200, boards(params))
             method == "GET" && BOARD_CONFIGURATION.matches(path) -> boardOr404(exchange, path) { respond(exchange, 200, boardConfiguration(it)) }
             method == "GET" && SOFTWARE_BOARD_ISSUES.matches(path) ->
@@ -392,6 +398,41 @@ class FakeJiraServer(
     }
 
 
+    // ---- filters -----------------------------------------------------------------------------------------------
+
+
+    private fun filterSearch(params: Map<String, String>): JsonNode {
+
+        val name = params["filterName"]?.trim().orEmpty()
+        val matching = site.filters.filter { name.isEmpty() || it.name.contains(name, ignoreCase = true) }
+        val startAt = params["startAt"]?.toIntOrNull() ?: 0
+        val maxResults = (params["maxResults"]?.toIntOrNull() ?: 50).coerceIn(1, 50)
+        val page = matching.drop(startAt).take(maxResults)
+
+        return mapper.createObjectNode().also { result ->
+            result.put("maxResults", maxResults)
+            result.put("startAt", startAt)
+            result.put("total", matching.size)
+            result.put("isLast", startAt + page.size >= matching.size)
+            val values = result.putArray("values")
+            page.forEach { values.add(filterNode(it)) }
+        }
+
+    }
+
+
+    private fun filterNode(filter: FakeFilter): ObjectNode {
+
+        return mapper.createObjectNode().also {
+            it.put("id", filter.id)
+            it.put("name", filter.name)
+            it.putObject("owner").put("displayName", filter.owner)
+            it.put("jql", filter.jql)
+        }
+
+    }
+
+
     // ---- boards ------------------------------------------------------------------------------------------------
 
 
@@ -521,6 +562,7 @@ class FakeJiraServer(
         /** Jira caps the changelog that comes back with `expand=changelog`; the current cap is documented as 40. */
         const val EXPAND_CHANGELOG_CAP = 40
 
+        private val FILTER_BY_ID = Regex("/rest/api/3/filter/\\d+")
         private val BOARD_CONFIGURATION = Regex("/rest/agile/1\\.0/board/\\d+/configuration")
         private val SOFTWARE_BOARD_ISSUES = Regex("/rest/software/1\\.0/board/\\d+/issue")
         private val AGILE_BOARD_ISSUES = Regex("/rest/agile/1\\.0/board/\\d+/issue")

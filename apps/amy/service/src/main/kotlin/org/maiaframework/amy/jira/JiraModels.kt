@@ -27,6 +27,10 @@ data class JiraStatusTransition(
 )
 
 
+/** A saved Jira filter. [owner] is the owner's display name. */
+data class JiraFilter(val id: String, val name: String, val owner: String, val jql: String)
+
+
 data class JiraBoard(val id: Long, val name: String, val type: String)
 
 

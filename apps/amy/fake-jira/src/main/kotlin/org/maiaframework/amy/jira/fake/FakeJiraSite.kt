@@ -8,7 +8,9 @@ data class FakeJiraSite(
     val projects: List<String>,
     val statuses: List<FakeStatus>,
     val boards: List<FakeBoard>,
-    val issues: List<FakeIssue>
+    val issues: List<FakeIssue>,
+    /** The saved Jira filters the site offers; tests script these. */
+    val filters: List<FakeFilter> = emptyList()
 ) {
 
 
@@ -16,6 +18,10 @@ data class FakeJiraSite(
 
 
 }
+
+
+/** A saved Jira filter: a named JQL query with an owner. */
+data class FakeFilter(val id: String, val name: String, val owner: String, val jql: String)
 
 
 data class FakeStatus(val id: String, val name: String)

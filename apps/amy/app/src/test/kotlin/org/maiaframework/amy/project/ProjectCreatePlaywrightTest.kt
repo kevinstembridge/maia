@@ -61,4 +61,23 @@ class ProjectCreatePlaywrightTest : AbstractPlaywrightTest() {
     }
 
 
+    @Test
+    fun `the admin browses and searches the Jira filters on the create page`() {
+
+        `sign in as the system admin`()
+        projectsPage.clickNewProject()
+
+        projectCreatePage.apply {
+            assertOnPage()
+            fillName("Filter browsing")
+            searchJiraFilters("")
+            searchJiraFilters("stor")
+            assertJiraFilterOptions("LA stories")
+            chooseJiraFilter("LA stories")
+            assertJiraFilterJql("project = LA AND issuetype = Story")
+        }
+
+    }
+
+
 }

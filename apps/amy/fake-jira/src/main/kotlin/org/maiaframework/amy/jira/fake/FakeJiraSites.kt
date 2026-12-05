@@ -9,7 +9,12 @@ object FakeJiraSites {
 
 
     /** Shaped like the real `LA` site: one Kanban board with the same columns and status ids, epics filtered out. */
-    fun la(): FakeJiraSite = load("la.json")
+    fun la(): FakeJiraSite = load("la.json").copy(
+        filters = listOf(
+            FakeFilter("10001", "LA bugs", "Ada Lovelace", "project = LA AND issuetype = Bug ORDER BY created"),
+            FakeFilter("10002", "LA stories", "Grace Hopper", "project = LA AND issuetype = Story")
+        )
+    )
 
 
     /** Hand-built edge cases on a small board; see the comments in the fixture file's issue summaries. */

@@ -10,6 +10,14 @@ export interface JiraBoard {
 }
 
 
+export interface JiraFilter {
+    id: string;
+    name: string;
+    owner: string;
+    jql: string;
+}
+
+
 export interface BoardColumns {
     columns: string[];
     defaultStartColumn: string | null;
@@ -140,6 +148,12 @@ export class AmyProjectApi {
 
     boards(): Observable<JiraBoard[]> {
         return this.http.get<JiraBoard[]>('/api/amy/boards');
+    }
+
+
+    jiraFilters(name: string | null): Observable<JiraFilter[]> {
+        const params: Record<string, string> = name ? {name} : {};
+        return this.http.get<JiraFilter[]>('/api/amy/jira-filters', {params});
     }
 
 

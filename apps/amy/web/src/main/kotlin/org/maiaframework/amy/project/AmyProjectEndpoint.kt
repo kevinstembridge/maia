@@ -1,6 +1,7 @@
 package org.maiaframework.amy.project
 
 import org.maiaframework.amy.jira.JiraBoard
+import org.maiaframework.amy.jira.JiraFilter
 import org.maiaframework.amy.jira.JiraCredentialException
 import org.maiaframework.amy.jira.JiraRequestException
 import org.maiaframework.webapp.domain.auth.MaiaUserDetails
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.bind.annotation.RestControllerAdvice
@@ -48,6 +50,10 @@ class AmyProjectEndpoint(
 
     @GetMapping("/boards")
     fun boards(): List<JiraBoard> = this.service.boards()
+
+
+    @GetMapping("/jira-filters")
+    fun jiraFilters(@RequestParam(required = false) name: String?): List<JiraFilter> = this.service.jiraFilters(name)
 
 
     @GetMapping("/boards/{boardId}/columns")

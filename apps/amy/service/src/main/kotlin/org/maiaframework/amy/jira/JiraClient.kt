@@ -222,6 +222,49 @@ class JiraClient(
     }
 
 
+    /** Every saved filter the credential can see whose name contains [name] (all when blank), paged to the end. */
+    fun filters(name: String? = null): List<JiraFilter> {
+
+        val filters = linkedMapOf<String, JiraFilter>()
+
+        var startAt = 0
+        do {
+            val query = listOf("expand" to "jql", "orderBy" to "name", "startAt" to "$startAt", "maxResults" to "50") +
+                (name?.trim()?.takeIf { it.isNotEmpty() }?.let { listOf("filterName" to it) } ?: emptyList())
+            val page = get("/rest/api/3/filter/search", query)
+            val values = page.path("values")
+            values.forEach {
+                val filter = filter(it)
+                filters.putIfAbsent(filter.id, filter)
+            }
+            startAt += values.size()
+        } while (!page.path("isLast").asBoolean(true) && values.size() > 0)
+
+        return filters.values.toList()
+
+    }
+
+
+    /** One filter with its current JQL; a [JiraRequestException] with status 404 when it is gone or not visible. */
+    fun filter(id: String): JiraFilter {
+
+        return filter(get("/rest/api/3/filter/${encode(id)}"))
+
+    }
+
+
+    private fun filter(node: JsonNode): JiraFilter {
+
+        return JiraFilter(
+            node.path("id").asString(),
+            node.path("name").asString(""),
+            node.path("owner").path("displayName").asString(""),
+            node.path("jql").asString("")
+        )
+
+    }
+
+
     private fun JsonNode.items(): List<JsonNode> {
 
         val out = mutableListOf<JsonNode>()

@@ -47,6 +47,36 @@ class ProjectCreatePage(
     }
 
 
+    fun searchJiraFilters(text: String) {
+
+        this.page.locator("input#jiraFilter").fill(text)
+
+    }
+
+
+    fun assertJiraFilterOptions(vararg texts: String) {
+
+        val options = this.page.getByTestId("jira-filter-option")
+        assertThat(options).hasCount(texts.size)
+        texts.forEachIndexed { index, text -> assertThat(options.nth(index)).containsText(text) }
+
+    }
+
+
+    fun chooseJiraFilter(name: String) {
+
+        this.page.getByTestId("jira-filter-option").filter(com.microsoft.playwright.Locator.FilterOptions().setHasText(name)).click()
+
+    }
+
+
+    fun assertJiraFilterJql(jql: String) {
+
+        assertThat(this.page.getByTestId("jira-filter-jql")).hasValue(jql)
+
+    }
+
+
     fun assertIssuesInScope(count: Int) {
 
         assertThat(this.page.getByTestId("issues-in-scope")).hasText(count.toString())
