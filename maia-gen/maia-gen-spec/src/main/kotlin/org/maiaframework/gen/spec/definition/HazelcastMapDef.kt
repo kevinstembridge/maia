@@ -14,7 +14,7 @@ data class HazelcastMapDef(
     val autoRefresh: Boolean,
     val populationMode: HazelcastPopulationMode? = null,
     val authority: AuthorityDef? = null,
-    val maxRows: Int = DEFAULT_MAX_ROWS
+    val maxRows: Int?
 ) {
 
 

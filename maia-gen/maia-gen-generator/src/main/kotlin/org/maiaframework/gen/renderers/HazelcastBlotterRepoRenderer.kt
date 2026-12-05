@@ -67,7 +67,7 @@ class HazelcastBlotterRepoRenderer(
             |        mapName = "$mapName",
             |        dtoName = "${searchableDtoDef.uqcn}",
             |        shapeStamp = SHAPE_STAMP,
-            |        maxRows = MAX_ROWS,
+            |        maxRows = maxRows(),
             |        idOf = { it.id },
             |        findAllAsSequence = { dtoRepo.findAllAsSequence().map { rowMapper.mapDto(it) } },
             |        findByIds = { ids -> dtoRepo.findByIds(ids).map { rowMapper.mapDto(it) } },
@@ -84,6 +84,7 @@ class HazelcastBlotterRepoRenderer(
         `render function findAll`()
         `render function onContextRefreshed`()
         `render function populationMode`()
+        `render the maxRows function`()
         `render function populate`()
         `render functions refreshByIds and deleteById`()
 
@@ -195,12 +196,6 @@ class HazelcastBlotterRepoRenderer(
 
         val override = searchableDtoDef.hazelcastMapDef?.populationMode
 
-        val body = if (override != null) {
-            "PopulationMode.${override.name}"
-        } else {
-            "this.props.getEnumOrNull(POPULATION_MODE_PROPERTY, PopulationMode::class.java) ?: PopulationMode.EAGER"
-        }
-
         if (override != null) {
 
             append("""
@@ -221,7 +216,7 @@ class HazelcastBlotterRepoRenderer(
                 |    private fun populationMode(): PopulationMode {
                 |
                 |        return populationMode("maia.hazelcast.blotter.population-mode.${javaClass}")
-                |            ?: populationMode(POPULATION_MODE_PROPERTY)
+                |            ?: populationMode(PopulationMode.POPULATION_MODE_PROPERTY)
                 |            ?: PopulationMode.EAGER
                 |
                 |    }
@@ -235,9 +230,45 @@ class HazelcastBlotterRepoRenderer(
     }
 
 
-    override fun renderCompanionObject() {
+    private fun `render the maxRows function`() {
 
-        val maxRows = searchableDtoDef.hazelcastMapDef?.maxRows ?: HazelcastMapDef.DEFAULT_MAX_ROWS
+        val override = searchableDtoDef.hazelcastMapDef?.maxRows
+
+        if (override != null) {
+
+            append("""
+                |
+                |
+                |    private fun maxRows(): Int {
+                |
+                |        return $override
+                |
+                |    }
+                |""".trimMargin())
+
+        } else {
+
+            append($$"""
+                |
+                |
+                |    private fun maxRows(): Int {
+                |
+                |        return maxRows("maia.hazelcast.blotter.max-rows.${javaClass}")
+                |            ?: maxRows("maia.hazelcast.blotter.max-rows.default")
+                |            ?: 10_000
+                |
+                |    }
+                |
+                |
+                |    private fun maxRows(propertyName: String): Int? = this.props.getIntOrNull(propertyName)
+                |""".trimMargin())
+
+        }
+
+    }
+
+
+    override fun renderCompanionObject() {
 
         append("""
             |
@@ -245,14 +276,8 @@ class HazelcastBlotterRepoRenderer(
             |    private companion object {
             |
             |
-            |        const val MAX_ROWS = $maxRows
-            |
-            |
             |        /** Identifies the row shape of ${rowDtoDef.uqcn}: a hash of its field names and types. */
             |        const val SHAPE_STAMP = "${shapeStamp()}"
-            |
-            |
-            |        const val POPULATION_MODE_PROPERTY = "maia.hazelcast-blotter.population"
             |
             |
             |    }

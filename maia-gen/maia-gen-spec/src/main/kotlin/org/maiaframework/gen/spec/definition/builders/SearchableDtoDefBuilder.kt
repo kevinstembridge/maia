@@ -90,10 +90,10 @@ class SearchableDtoDefBuilder(
         autoRefresh: Boolean = true,
         population: HazelcastPopulationMode? = null,
         authority: AuthorityDef? = null,
-        maxRows: Int = HazelcastMapDef.DEFAULT_MAX_ROWS
+        maxRows: Int? = null
     ) {
 
-        require(maxRows > 0) { "hazelcastEnabled on $dtoBaseName requires maxRows to be positive; found $maxRows" }
+        require((maxRows ?: 1) > 0) { "hazelcastEnabled on $dtoBaseName requires maxRows to be positive; found $maxRows" }
 
         require(this.hazelcastMapDef == null) { "hazelcastEnabled already declared on $dtoBaseName" }
 
