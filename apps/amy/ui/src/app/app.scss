@@ -37,3 +37,12 @@ main {
   letter-spacing: 0.04em;
   color: var(--mat-sys-outline);
 }
+
+.project-selector {
+  margin-left: 16px;
+  color: inherit;
+}
+
+::ng-deep .project-selector-menu {
+  max-height: 60vh;
+}
