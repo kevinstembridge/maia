@@ -4,7 +4,7 @@
 
 **Blocked by:** 03
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] A migration drops the stored JQL values and column
 - [ ] The JQL field is removed from the spec and from the API requests and responses; generated layers regenerated

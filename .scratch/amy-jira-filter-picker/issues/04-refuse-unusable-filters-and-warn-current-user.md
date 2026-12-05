@@ -4,7 +4,7 @@
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] A filter that fails its scope-summary preview (not found, invalid, unbounded, or a Jira error) is refused on preview and on save, with Jira's message shown
 - [ ] The scope summary response flags a filter whose JQL uses `currentUser()`, and the picker shows a warning that doesn't block saving

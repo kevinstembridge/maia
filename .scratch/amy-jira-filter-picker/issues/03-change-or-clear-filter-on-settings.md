@@ -4,7 +4,7 @@
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] The update request takes an optional filter id; the settings page no longer edits JQL
 - [ ] The settings page uses the same picker and scope-summary preview as create

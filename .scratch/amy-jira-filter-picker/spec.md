@@ -1,4 +1,4 @@
-Status: ready-for-agent
+Status: resolved
 
 # Amy: choose a Jira filter when creating an Amy project
 

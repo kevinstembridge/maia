@@ -4,7 +4,7 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] The Amy project stores an optional Jira filter id (spec change, generated layers regenerated, a migration adding the column; the old JQL field stays until ticket 06)
 - [ ] The scope summary and create requests take a filter id instead of JQL; the filter's JQL is read from Jira with `ORDER BY` removed

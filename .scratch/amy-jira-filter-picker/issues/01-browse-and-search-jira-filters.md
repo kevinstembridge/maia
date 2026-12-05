@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] The fake Jira serves Jira filters with name search, owner and JQL, and tests can script them
 - [ ] The Jira client can list filters (paged, name search) and look one up by id, using the existing credential and error handling

@@ -4,7 +4,7 @@
 
 **Blocked by:** 03
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] A chart-data pull for a project whose filter is gone fails with a distinct conflict, mapped like the existing board-changed condition
 - [ ] The project dashboard shows "filter changed, ask a project admin to re-pick" next to the existing board-changed message
