@@ -38,8 +38,6 @@ export interface AmyProjectSummary {
     /** Whether the signed-in user may administer the project (otherwise they may only view it). */
     canAdmin: boolean;
     jiraFilterId: string | null;
-    /** The filter's name in Jira now; null when there is none or Jira no longer shows it. */
-    jiraFilterName: string | null;
 }
 
 
@@ -57,7 +55,10 @@ export interface AmyProjectDetails {
     id: string;
     name: string;
     jiraFilterId: string | null;
+    /** The filter's name, owner and JQL in Jira now; each null when there is no filter or Jira cannot show it. */
     jiraFilterName: string | null;
+    jiraFilterOwner: string | null;
+    jiraFilterJql: string | null;
     boardId: number;
     startColumn: string;
     doneColumn: string;

@@ -1,8 +1,8 @@
 package org.maiaframework.amy.project
 
 import org.maiaframework.amy.jira.JiraBoard
-import org.maiaframework.amy.jira.JiraFilter
 import org.maiaframework.amy.jira.JiraCredentialException
+import org.maiaframework.amy.jira.JiraFilter
 import org.maiaframework.amy.jira.JiraRequestException
 import org.maiaframework.webapp.domain.auth.MaiaUserDetails
 import org.springframework.http.HttpStatus

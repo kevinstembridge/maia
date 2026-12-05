@@ -8,7 +8,7 @@
 
 - [ ] The Amy project stores an optional Jira filter id (spec change, generated layers regenerated, a migration adding the column; the old JQL field stays until ticket 06)
 - [ ] The scope summary and create requests take a filter id instead of JQL; the filter's JQL is read from Jira with `ORDER BY` removed
-- [ ] Project details and summaries return the filter id and its current name
+- [ ] Project details return the filter id and its current name, owner and JQL; summaries return the filter id only
 - [ ] Each chart-data pull reads the filter's current JQL, so an edit to the filter in Jira shows on the next refresh
 - [ ] The create page has no JQL text box; the preview refreshes when the filter or the board changes
 - [ ] Creating with no filter scopes by the board alone
