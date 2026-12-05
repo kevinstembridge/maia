@@ -245,6 +245,44 @@ class ProjectCreationBlackBoxTest : AbstractBlackBoxTest() {
 
 
     @Test
+    fun `a filter that uses currentUser is flagged but still saves`() {
+
+        val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
+
+        val flagged = mapper.readTree(
+            send("POST", "/api/amy/projects/scope-summary", session, """{"jiraFilterId":"$MINE_FILTER","boardId":1}""").response.contentAsString
+        )
+        assertThat(flagged.path("usesCurrentUser").asBoolean()).isTrue()
+
+        val saved = send("POST", "/api/amy/projects", session, projectJson("Mine", filterId = MINE_FILTER))
+        assertThat(saved).hasStatus(201)
+        assertThat(projectCount("Mine")).isEqualTo(1)
+
+        val plain = mapper.readTree(
+            send("POST", "/api/amy/projects/scope-summary", session, """{"jiraFilterId":"$BUGS_FILTER"}""").response.contentAsString
+        )
+        assertThat(plain.path("usesCurrentUser").asBoolean()).isFalse()
+
+    }
+
+
+    @Test
+    fun `a filter with no query is refused on preview and on save`() {
+
+        val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
+        fakeJira.site = fakeJira.site.copy(filters = fakeJira.site.filters + FakeFilter("10009", "Empty", "Ada Lovelace", "ORDER BY created"))
+
+        val preview = send("POST", "/api/amy/projects/scope-summary", session, """{"jiraFilterId":"10009"}""")
+        assertThat(preview).hasStatus(400)
+        assertThat(preview.response.contentAsString).contains("no query")
+
+        assertThat(send("POST", "/api/amy/projects", session, projectJson("Empty filter", filterId = "10009"))).hasStatus(400)
+        assertThat(projectCount("Empty filter")).isZero()
+
+    }
+
+
+    @Test
     fun `typed JQL on a create request is no longer used`() {
 
         val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)

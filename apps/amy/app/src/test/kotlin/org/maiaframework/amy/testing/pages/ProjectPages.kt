@@ -84,6 +84,20 @@ class ProjectCreatePage(
     }
 
 
+    fun assertCurrentUserWarningShown(shown: Boolean) {
+
+        assertThat(this.page.getByTestId("current-user-warning")).hasCount(if (shown) 1 else 0)
+
+    }
+
+
+    fun assertCreateErrorContains(text: String) {
+
+        assertThat(this.page.getByTestId("create-error")).containsText(text)
+
+    }
+
+
     fun assertNoJqlTextBox() {
 
         assertThat(this.page.locator("textarea#jql")).hasCount(0)
