@@ -3,6 +3,9 @@ package org.maiaframework.amy.project
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.maiaframework.amy.AbstractPlaywrightTest
+import org.maiaframework.amy.jira.fake.FakeFilter
+import org.maiaframework.amy.jira.fake.FakeJiraSites
+import org.maiaframework.amy.jira.fake.ScriptedResponse
 
 
 /** A user creates an Amy project against the fake Jira. */
@@ -11,6 +14,9 @@ class ProjectCreatePlaywrightTest : AbstractPlaywrightTest() {
 
     @AfterEach
     fun signOut() {
+
+        fakeJira.site = FakeJiraSites.la()
+        fakeJira.clearScripts()
 
         button("User menu").click()
         menuItem("Sign out").click()
@@ -106,6 +112,62 @@ class ProjectCreatePlaywrightTest : AbstractPlaywrightTest() {
             assertJiraFilterOptions("LA stories")
             chooseJiraFilter("LA stories")
             assertJiraFilterJql("project = LA AND issuetype = Story")
+        }
+
+    }
+
+
+    @Test
+    fun `a currentUser filter shows a warning but can still be saved`() {
+
+        fakeJira.site = FakeJiraSites.la().let {
+            it.copy(filters = it.filters + FakeFilter("10050", "My LA issues", "Grace Hopper", "project = LA AND assignee = currentUser()"))
+        }
+        `sign in as the system admin`()
+        projectsPage.clickNewProject()
+
+        projectCreatePage.apply {
+            assertOnPage()
+            fillName("Mine project")
+            searchJiraFilters("My LA")
+            chooseJiraFilter("My LA issues")
+            assertCurrentUserWarningShown(true)
+
+            chooseBoard("LA board")
+            chooseDoneColumn("Done")
+            clickSave()
+        }
+
+        projectDashboardPage.apply {
+            assertOnPage()
+            assertShowsProject("Mine project")
+        }
+
+    }
+
+
+    @Test
+    fun `an unusable filter is refused on save with Jira's message`() {
+
+        `sign in as the system admin`()
+        projectsPage.clickNewProject()
+
+        projectCreatePage.apply {
+            assertOnPage()
+            fillName("Unbounded project")
+            searchJiraFilters("bugs")
+            chooseJiraFilter("LA bugs")
+            assertCurrentUserWarningShown(false)
+            assertIssuesInScope(19)
+            chooseBoard("LA board")
+            chooseDoneColumn("Done")
+
+            fakeJira.script(
+                "/rest/api/3/search/jql",
+                ScriptedResponse(400, body = """{"errorMessages":["Unbounded JQL queries are not allowed here."]}""")
+            )
+            clickSave()
+            assertCreateErrorContains("Unbounded JQL queries are not allowed here.")
         }
 
     }
