@@ -207,6 +207,27 @@ class ProjectDashboardPage(
     fun daysOf(key: String): Double = rowFor(key).getAttribute("data-days").toDouble()
 
 
+    /** The level (healthy, Warning, Overdue or Critical) the Ageing chart gives the issue's marker, as the hidden table says it. */
+    fun levelOf(key: String): String = rowFor(key).getAttribute("data-level")
+
+
+    /** Waits until the issue's row has the level, so a recolour that follows a save is not read before it lands. */
+    fun assertLevelOf(key: String, level: String) {
+
+        assertThat(rowFor(key)).hasAttribute("data-level", level)
+
+    }
+
+
+    /** The text of the level cell of the issue's row. */
+    fun levelCellOf(key: String): String = rowFor(key).locator("td").nth(3).textContent().trim()
+
+
+    /** The column headings of the hidden table. */
+    fun ageingTableHeadings(): List<String> =
+        this.page.locator("[data-testid='ageing-points'] thead th").allTextContents().map { it.trim() }
+
+
     private fun rowFor(key: String) = this.page.locator("[data-testid='ageing-points'] tbody tr[data-key='$key']")
 
 
@@ -607,7 +628,7 @@ class ProjectDashboardPage(
 
     /**
      * The page pixel at the centre of each marker. The chart is a canvas with nothing to query, so this finds the
-     * markers by their blue (the library's default for the first series) and groups the pixels into markers. The
+     * markers by their colour and groups the pixels into markers. The
      * match is by hue, not an exact colour: a lone marker's anti-aliased outline never reaches the exact outline
      * colour at some subpixel positions, which moves with the data's ages as the days pass.
      */
@@ -628,7 +649,7 @@ class ProjectDashboardPage(
               for (let y = 0; y < c.height; y++) {
                 for (let x = 0; x < c.width; x++) {
                   const i = (y * c.width + x) * 4;
-                  if (data[i + 2] - data[i] > 60 && data[i + 2] - data[i + 1] > 25 && data[i + 3] > 200) {
+                  if (Math.max(data[i], data[i + 1], data[i + 2]) - Math.min(data[i], data[i + 1], data[i + 2]) > 60 && data[i + 3] > 200) {
                     const near = 8 * scale;
                     const hit = clusters.find(k => x >= k.x0 - near && x <= k.x1 + near && y >= k.y0 - near && y <= k.y1 + near);
                     if (hit) { hit.x0 = Math.min(hit.x0, x); hit.x1 = Math.max(hit.x1, x); hit.y0 = Math.min(hit.y0, y); hit.y1 = Math.max(hit.y1, y); }

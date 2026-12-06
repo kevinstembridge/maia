@@ -243,6 +243,181 @@ class AgeThresholdsPlaywrightTest : AbstractPlaywrightTest() {
     }
 
 
+    @Test
+    fun `columns with no stored row use the defaults and the hidden table has a level column`() {
+
+        // Doing is stored far above any plotted Age; Review has no row, so the defaults (5, 10, 15) apply to its older issues
+        `sign in and open the dashboard`()
+        val doing = ageOf("EDG-1")
+        store("Doing", doing + 10, doing + 20, doing + 30)
+        page.reload()
+
+        projectDashboardPage.apply {
+            assertPlottedKeys("EDG-1", "EDG-3", "EDG-5")
+            assertThat(ageingTableHeadings()).containsExactly("Issue", "Column", "Days in column", "Level")
+            assertThat(ageOf("EDG-3")).isGreaterThanOrEqualTo(15)
+            assertLevelOf("EDG-1", "healthy")
+            assertLevelOf("EDG-3", "Critical")
+            assertLevelOf("EDG-5", "Critical")
+            assertThat(levelCellOf("EDG-1")).isEqualTo("healthy")
+            assertThat(levelCellOf("EDG-3")).isEqualTo("Critical")
+        }
+
+    }
+
+
+    @Test
+    fun `an Age exactly at a threshold takes that level and one day below does not`() {
+
+        `sign in and open the dashboard`()
+        val age = ageOf("EDG-1")
+
+        // (warning, overdue, critical) relative to the Age, and the level EDG-1 must have
+        val cases = listOf(
+            Triple(age + 1, age + 2, age + 3) to "healthy",
+            Triple(age, age + 1, age + 2) to "Warning",
+            Triple(age - 1, age + 1, age + 2) to "Warning",
+            Triple(age - 2, age, age + 1) to "Overdue",
+            Triple(age - 2, age - 1, age + 1) to "Overdue",
+            Triple(age - 3, age - 2, age) to "Critical",
+            Triple(age - 3, age - 2, age - 1) to "Critical",
+        )
+
+        cases.forEach { (thresholds, level) ->
+            replaceStored("Doing", thresholds.first, thresholds.second, thresholds.third)
+            page.reload()
+            projectDashboardPage.assertPlottedKeys("EDG-1", "EDG-3", "EDG-5")
+            projectDashboardPage.assertLevelOf("EDG-1", level)
+        }
+
+    }
+
+
+    @Test
+    fun `the tooltip heading names a non-healthy level and a healthy marker's tooltip is unchanged`() {
+
+        `sign in and open the dashboard`()
+        val doing = ageOf("EDG-1")
+        val review = ageOf("EDG-3")
+        // Doing is Overdue; Review is healthy (EDG-3 and EDG-5 sit a day apart, so their markers overlap: hover EDG-1 and EDG-3 only)
+        store("Doing", doing - 2, doing, doing + 1)
+        store("Review", review + 5, review + 6, review + 7)
+        page.reload()
+
+        projectDashboardPage.apply {
+            assertPlottedKeys("EDG-1", "EDG-3", "EDG-5")
+            assertLevelOf("EDG-1", "Overdue")
+            assertThat(tooltipFor("EDG-1")).contains("$doing days in column · Overdue")
+            assertLevelOf("EDG-3", "healthy")
+            assertThat(tooltipFor("EDG-3")).contains("$review days in column").doesNotContain("·").doesNotContain("healthy")
+        }
+
+        replaceStored("Doing", doing, doing + 1, doing + 2)
+        page.reload()
+        projectDashboardPage.assertLevelOf("EDG-1", "Warning")
+        assertThat(projectDashboardPage.tooltipFor("EDG-1")).contains("$doing days in column · Warning")
+
+        replaceStored("Doing", doing - 2, doing - 1, doing)
+        page.reload()
+        projectDashboardPage.assertLevelOf("EDG-1", "Critical")
+        assertThat(projectDashboardPage.tooltipFor("EDG-1")).contains("$doing days in column · Critical")
+
+    }
+
+
+    @Test
+    fun `issues sharing a marker share its level`() {
+
+        val site = fakeJira.site
+        val twin = site.issues.first { it.key == "EDG-3" }.copy(id = "90003", key = "EDG-31", summary = "Twin of EDG-3")
+        fakeJira.site = site.copy(issues = site.issues + twin)
+        try {
+            `sign in and open the dashboard`()
+            val review = ageOf("EDG-3")
+            store("Review", review, review + 1, review + 2)
+            page.reload()
+
+            projectDashboardPage.apply {
+                assertPlottedKeys("EDG-1", "EDG-3", "EDG-31", "EDG-5")
+                assertThat(ageOf("EDG-31")).isEqualTo(review)
+                assertLevelOf("EDG-3", "Warning")
+                assertLevelOf("EDG-31", "Warning")
+                // EDG-5 is a day older, so it is its own marker and has reached Overdue
+                assertLevelOf("EDG-5", "Overdue")
+                val tooltip = tooltipFor("EDG-3")
+                assertThat(tooltip).contains("$review days in column · Warning").contains("EDG-3").contains("EDG-31")
+            }
+        } finally {
+            fakeJira.site = site
+        }
+
+    }
+
+
+    @Test
+    fun `after an admin saves, the chart recolours from the save with no Jira fetch`() {
+
+        `sign in and open the dashboard`()
+        val doing = ageOf("EDG-1")
+
+        projectDashboardPage.apply {
+            assertPlottedKeys("EDG-1", "EDG-3", "EDG-5")
+            // Defaults: everything here is far past Critical
+            assertLevelOf("EDG-1", "Critical")
+            val before = searches()
+
+            openAgeThresholds()
+            // Typed from the top down so the matrix stays ascending at each step
+            typeAgeThreshold("Doing", "critical", "${doing + 3}")
+            typeAgeThreshold("Doing", "overdue", "${doing + 2}")
+            typeAgeThreshold("Doing", "warning", "${doing + 1}")
+            saveAgeThresholds()
+            assertLevelOf("EDG-1", "healthy")
+            assertLevelOf("EDG-3", "Critical")
+
+            openAgeThresholds()
+            typeAgeThreshold("Doing", "warning", "$doing")
+            saveAgeThresholds()
+            assertLevelOf("EDG-1", "Warning")
+
+            assertThat(searches()).isEqualTo(before)
+        }
+
+    }
+
+
+    @Test
+    fun `the issue type filter changes no threshold and no level`() {
+
+        `sign in and open the dashboard`()
+        val review = ageOf("EDG-3")
+        store("Review", review, review + 1, review + 2)
+        page.reload()
+
+        projectDashboardPage.apply {
+            assertPlottedKeys("EDG-1", "EDG-3", "EDG-5")
+            assertLevelOf("EDG-5", "Overdue")
+            assertThat(listOf("EDG-1", "EDG-3", "EDG-5").map { levelOf(it) }).containsExactly("Critical", "Warning", "Overdue")
+
+            // EDG-1 is a Task, EDG-3 a Bug and EDG-5 a Story
+            chooseIssueTypes("Story")
+            assertPlottedKeys("EDG-5")
+            assertLevelOf("EDG-5", "Overdue")
+
+            chooseIssueTypes("Bug", "Story", "Task")
+            assertPlottedKeys("EDG-1", "EDG-3", "EDG-5")
+            assertLevelOf("EDG-5", "Overdue")
+            assertThat(listOf("EDG-1", "EDG-3", "EDG-5").map { levelOf(it) }).containsExactly("Critical", "Warning", "Overdue")
+
+            openAgeThresholds()
+            assertAgeThresholdInputs("Review", "$review", "${review + 1}", "${review + 2}")
+            assertAgeThresholdInputs("Doing", "5", "10", "15")
+            cancelAgeThresholds()
+        }
+
+    }
+
+
     private fun createViewer(email: String) {
 
         userRepo.insert(
@@ -273,6 +448,20 @@ class AgeThresholdsPlaywrightTest : AbstractPlaywrightTest() {
         loginPage.submitForm(email, VIEWER_PASSWORD)
         page.waitForURL("**/projects/$projectId")
         projectDashboardPage.assertOnPage()
+
+    }
+
+
+    private fun ageOf(key: String): Int = projectDashboardPage.daysOf(key).toInt()
+
+
+    private fun searches() = fakeJira.requestsTo("/rest/api/3/search/jql").size
+
+
+    private fun replaceStored(column: String, warning: Int, overdue: Int, critical: Int) {
+
+        this.ageThresholdRepo.deleteByColumnNameAndAmyProject(column, UUID.fromString(projectId))
+        store(column, warning, overdue, critical)
 
     }
 

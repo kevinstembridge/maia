@@ -8,7 +8,7 @@ import {MatMenuModule} from '@angular/material/menu';
 import {
     AgCartesianChartOptions, AgChartInstance, AgCharts, AllCommunityModule, ModuleRegistry
 } from 'ag-charts-community';
-import {AgeThresholds, ChartData} from '@app/services/amy-project-api';
+import {AgeThresholdDays, AgeThresholds, AmyProjectApi, ChartData} from '@app/services/amy-project-api';
 import {ProjectSelectionStore} from '@app/state/project-selection-store';
 import {AgeThresholdsDialog, AgeThresholdsDialogData} from '../age-thresholds-dialog/age-thresholds-dialog';
 
@@ -26,16 +26,49 @@ interface AgeingPoint {
 }
 
 
+/** How far a marker's Age has reached: below Warning is healthy. */
+type AgeLevel = 'healthy' | 'Warning' | 'Overdue' | 'Critical';
+
+
+/** Accessible marker colours: green, yellow, orange and red, each with a darker outline so none rests on colour alone. */
+const LEVEL_COLOURS: Record<AgeLevel, {fill: string; stroke: string}> = {
+    healthy: {fill: '#43a047', stroke: '#1b5e20'},
+    Warning: {fill: '#fdd835', stroke: '#8d6e00'},
+    Overdue: {fill: '#fb8c00', stroke: '#8a4b00'},
+    Critical: {fill: '#e53935', stroke: '#7f1d1b'},
+};
+
+
 /** What the chart plots: every issue in the same column at the same whole-day age shares one marker. */
 interface AgeingMarker {
     columnIndex: number;
     age: number;
+    /** Null until the project's thresholds have loaded. */
+    level: AgeLevel | null;
     issues: AgeingPoint[];
 }
 
 
 // ag-charts needs its modules registered once before any chart is created
 ModuleRegistry.registerModules([AllCommunityModule]);
+
+
+/** The level an Age has reached: the highest threshold it is at or past, or healthy below Warning. */
+function levelOf(age: number, t: AgeThresholdDays): AgeLevel {
+    if (age >= t.criticalDays) {
+        return 'Critical';
+    }
+    if (age >= t.overdueDays) {
+        return 'Overdue';
+    }
+    return age >= t.warningDays ? 'Warning' : 'healthy';
+}
+
+
+/** The column's stored thresholds, or the server's defaults when it has no stored row. */
+function thresholdsFor(all: AgeThresholds, column: string): AgeThresholdDays {
+    return all.thresholds.find(t => t.columnName === column) ?? all.defaults;
+}
 
 
 const MILLIS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -68,14 +101,24 @@ export class AgeingChartCard implements OnDestroy {
     private readonly selection = inject(ProjectSelectionStore);
 
 
+    private readonly api = inject(AmyProjectApi);
+
+
     private chart: AgChartInstance | null = null;
 
 
+    /** The project's Age thresholds as the server holds them, fetched by this card; null until they arrive. */
+    private readonly loadedThresholds = signal<AgeThresholds | null>(null);
+
+
     /**
-     * The Age thresholds the user last saved from this card, or null until they save (nothing is fetched for the card
-     * itself). Colouring reads it so a save takes effect without refetching.
+     * The Age thresholds the user last saved from this card, or null until they save. Colouring prefers it so a save
+     * takes effect from the save's response, without refetching anything.
      */
     readonly savedThresholds = signal<AgeThresholds | null>(null);
+
+
+    private readonly thresholds = computed(() => this.savedThresholds() ?? this.loadedThresholds());
 
 
     /** The chosen issue types; null means all. Reset when the card is shown for another project. */
@@ -119,9 +162,16 @@ export class AgeingChartCard implements OnDestroy {
     );
 
 
+    /** The candidates with their level; the issue type filter is applied after, so it cannot change any level. */
+    private readonly levelled = computed(() => {
+        const thresholds = this.thresholds();
+        return this.candidates().map(p => ({...p, level: thresholds ? levelOf(p.age, thresholdsFor(thresholds, p.column)) : null}));
+    });
+
+
     protected readonly points = computed(() => {
         const selected = this.selectedTypes();
-        return selected === null ? this.candidates() : this.candidates().filter(p => selected.includes(p.issueType));
+        return selected === null ? this.levelled() : this.levelled().filter(p => selected.includes(p.issueType));
     });
 
 
@@ -135,7 +185,7 @@ export class AgeingChartCard implements OnDestroy {
             if (marker) {
                 marker.issues.push(point);
             } else {
-                byPosition.set(position, {columnIndex: point.columnIndex, age: point.age, issues: [point]});
+                byPosition.set(position, {columnIndex: point.columnIndex, age: point.age, level: point.level, issues: [point]});
             }
         }
         return [...byPosition.values()];
@@ -154,6 +204,17 @@ export class AgeingChartCard implements OnDestroy {
         effect(() => {
             this.projectId();
             untracked(() => this.savedThresholds.set(null));
+        });
+
+        // Fetch the project's thresholds; an answer for a project that is no longer shown is dropped
+        effect(onCleanup => {
+            const projectId = this.projectId();
+            untracked(() => this.loadedThresholds.set(null));
+            const subscription = this.api.ageThresholds(projectId).subscribe({
+                next: loaded => this.loadedThresholds.set(loaded),
+                error: () => this.loadedThresholds.set(null),
+            });
+            onCleanup(() => subscription.unsubscribe());
         });
 
         effect(() => this.draw(this.markers(), this.columnNames()));
@@ -202,11 +263,14 @@ export class AgeingChartCard implements OnDestroy {
                 xKey: 'columnIndex',
                 yKey: 'age',
                 size: 9,
-                fillOpacity: 0.75,
+                fillOpacity: 0.85,
+                itemStyler: ({datum}: {datum: AgeingMarker}) =>
+                    datum.level ? {fill: LEVEL_COLOURS[datum.level].fill, stroke: LEVEL_COLOURS[datum.level].stroke} : {},
                 tooltip: {
                     // One row per issue on the marker: its key and summary
                     renderer: ({datum}: {datum: AgeingMarker}) => ({
-                        heading: `${datum.age} ${datum.age === 1 ? 'day' : 'days'} in column`,
+                        heading: `${datum.age} ${datum.age === 1 ? 'day' : 'days'} in column`
+                            + (datum.level && datum.level !== 'healthy' ? ` · ${datum.level}` : ''),
                         data: datum.issues.map(issue => ({label: issue.key, value: issue.summary})),
                     }),
                 },
