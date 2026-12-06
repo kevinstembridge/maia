@@ -579,6 +579,14 @@ class ProjectDashboardPage(
     }
 
 
+    /** Clicks the radio's label: the radio's host element is as wide as the dialog, and its centre is empty space. */
+    private fun choosePreset(key: String) {
+
+        this.page.getByTestId("date-range-preset-$key").locator("label").click()
+
+    }
+
+
     private fun closeDateRangeDialog() {
 
         this.page.getByTestId("date-range-dialog").waitFor(
@@ -592,7 +600,7 @@ class ProjectDashboardPage(
     fun chooseCycleTimeRange(from: String, to: String) {
 
         openDateRangeDialog()
-        this.page.getByTestId("date-range-preset-custom").click()
+        choosePreset("custom")
         typeDate("Finished from", from)
         typeDate("Finished to", to)
         this.page.getByTestId("date-range-apply").click()
@@ -605,7 +613,7 @@ class ProjectDashboardPage(
     fun clearCycleTimeRangeEndInDialog(end: String) {
 
         openDateRangeDialog()
-        this.page.getByTestId("date-range-preset-custom").click()
+        choosePreset("custom")
         typeDate("Finished $end", "")
 
     }
@@ -636,7 +644,7 @@ class ProjectDashboardPage(
     fun chooseCycleTimeQuickRange(key: String) {
 
         openDateRangeDialog()
-        this.page.getByTestId("date-range-preset-$key").click()
+        choosePreset(key)
         this.page.getByTestId("date-range-apply").click()
         closeDateRangeDialog()
 
