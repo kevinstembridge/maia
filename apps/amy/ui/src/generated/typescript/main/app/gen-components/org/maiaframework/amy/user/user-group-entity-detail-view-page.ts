@@ -43,16 +43,10 @@ export class UserGroupEntityDetailViewPage {
     );
 
 
-    protected get canEdit(): boolean {
-        return this.authService.currentUserHasThisAuthority(Authority.AMY_SYSADMIN);
-    }
+    protected readonly canEdit = false;
 
 
     onEditClicked(): void {
-        const id = this.entityId();
-        if (id) {
-            this.router.navigate(['/user-group/edit', id]);
-        }
     }
 
 

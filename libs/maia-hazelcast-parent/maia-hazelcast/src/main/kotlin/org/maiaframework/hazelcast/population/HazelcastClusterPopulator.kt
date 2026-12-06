@@ -66,29 +66,6 @@ class HazelcastClusterPopulator<K : Any, V : Any>(
 ) {
 
 
-    /**
-     * Timing. [populateLockLeaseMillis] is how long a populator may hold the populate lock before Hazelcast releases it
-     * (a population that takes longer fails). [populateLockWaitMillis] is how long a caller waits for the lock, by
-     * default the lease plus a grace period so that it outlasts a hung populator. [readTimeoutMillis] bounds a read
-     * that keeps being retried, and defaults to the lock wait so that a fetch never gives up before a hung population
-     * is taken over.
-     */
-    data class Settings(
-        val populateLockLeaseMillis: Long = DEFAULT_LEASE_MILLIS,
-        val populateLockWaitMillis: Long = populateLockLeaseMillis + LOCK_WAIT_GRACE_MILLIS,
-        val readTimeoutMillis: Long = populateLockWaitMillis,
-        val readRetryMillis: Long = DEFAULT_READ_RETRY_MILLIS
-    ) {
-
-        companion object {
-
-            fun fromLeaseSeconds(leaseSeconds: Long): Settings = Settings(populateLockLeaseMillis = TimeUnit.SECONDS.toMillis(leaseSeconds))
-
-        }
-
-    }
-
-
     private val logger = LoggerFactory.getLogger(javaClass)
 
     private val map: IMap<K, V> = hazelcastInstance.getMap(mapName)
@@ -100,47 +77,6 @@ class HazelcastClusterPopulator<K : Any, V : Any>(
     private val control: IMap<String, Any> = hazelcastInstance.getMap("${mapName}__control")
 
     private val state = ControlState(control)
-
-
-    /** The cluster-wide facts, kept in the control map so that every node sees the same state. */
-    private class ControlState(private val control: IMap<String, Any>) {
-
-        /** The served map holds a complete set (possibly one built with another shape; see `shapeStamp`). */
-        var populated: Boolean
-            get() = control.get(POPULATED) == true
-            set(value) { control.set(POPULATED, value) }
-
-        /** A population is recorded as running; refreshes are recorded for replay instead of applied. */
-        var populating: Boolean
-            get() = control.get(POPULATING) == true
-            set(value) { control.set(POPULATING, value) }
-
-        /** The number of populations completed cluster-wide. */
-        var populationCount: Long
-            get() = (control.get(POPULATION_COUNT) as Long?) ?: 0L
-            set(value) { control.set(POPULATION_COUNT, value) }
-
-        /** Even when the served map is consistent, odd while a set is being copied into (or cleared from) it. */
-        var swapSequence: Long
-            get() = (control.get(SWAP_SEQUENCE) as Long?) ?: 0L
-            set(value) { control.set(SWAP_SEQUENCE, value) }
-
-        /** The shape stamp of the node that built the served set, null while there is none. */
-        var shapeStamp: String?
-            get() = control.get(SHAPE_STAMP) as String?
-            set(value) { if (value == null) control.delete(SHAPE_STAMP) else control.set(SHAPE_STAMP, value) }
-
-        /** Identifies the population that holds the populate lock, so one that lost its lease can tell. */
-        var populationToken: String?
-            get() = control.get(POPULATION_TOKEN) as String?
-            set(value) { if (value == null) control.delete(POPULATION_TOKEN) else control.set(POPULATION_TOKEN, value) }
-
-        val isCopying: Boolean get() = swapSequence % 2L == 1L
-
-    }
-
-
-    // ---- reads ----------------------------------------------------------------------------------------------
 
 
     /**
@@ -203,9 +139,6 @@ class HazelcastClusterPopulator<K : Any, V : Any>(
     private fun populatorDied(): Boolean = state.populating && !control.isLocked(LOCK_POPULATE)
 
 
-    // ---- start-up -------------------------------------------------------------------------------------------
-
-
     /**
      * Application start (and any repeated context-refresh event). Eager: make sure the map is populated with this
      * node's shape. Lazy: leave it for the first fetch, but if a populated map was built with another shape, mark it
@@ -226,9 +159,6 @@ class HazelcastClusterPopulator<K : Any, V : Any>(
         }
 
     }
-
-
-    // ---- population -----------------------------------------------------------------------------------------
 
 
     /** Populates the map unless it is populated, healthy and built with this node's shape. Used at start and by fetches. */
@@ -278,8 +208,10 @@ class HazelcastClusterPopulator<K : Any, V : Any>(
 
         val acquired = control.tryLock(
             LOCK_POPULATE,
-            settings.populateLockWaitMillis, TimeUnit.MILLISECONDS,
-            settings.populateLockLeaseMillis, TimeUnit.MILLISECONDS
+            settings.populateLockWaitMillis,
+            TimeUnit.MILLISECONDS,
+            settings.populateLockLeaseMillis,
+            TimeUnit.MILLISECONDS
         )
 
         if (!acquired) {
@@ -297,7 +229,7 @@ class HazelcastClusterPopulator<K : Any, V : Any>(
 
         try {
             control.unlock(LOCK_POPULATE)
-        } catch (e: IllegalMonitorStateException) {
+        } catch (_: IllegalMonitorStateException) {
             // the lease expired, and the lock is free or held by another node
         }
 
@@ -415,7 +347,7 @@ class HazelcastClusterPopulator<K : Any, V : Any>(
 
         staging.clear()
         changed.clear()
-        state.populationCount = state.populationCount + 1
+        state.populationCount += 1
         state.shapeStamp = shapeStamp
         state.populating = false
         state.populated = true
@@ -533,9 +465,6 @@ class HazelcastClusterPopulator<K : Any, V : Any>(
     }
 
 
-    // ---- refresh and delete ---------------------------------------------------------------------------------
-
-
     /**
      * The after-commit auto-refresh (ADR-0004). A map that is not populated is left alone: the first fetch builds it
      * from the database, so a refresh must not trigger a population of its own. While a population is running anywhere
@@ -610,7 +539,7 @@ class HazelcastClusterPopulator<K : Any, V : Any>(
         } finally {
             try {
                 control.unlock(LOCK_STATE)
-            } catch (e: IllegalMonitorStateException) {
+            } catch (_: IllegalMonitorStateException) {
                 // the lease expired while this node hung inside the block
             }
         }
@@ -642,18 +571,6 @@ class HazelcastClusterPopulator<K : Any, V : Any>(
 
         private const val LOCK_STATE = "state-lock"
 
-        private const val POPULATED = "populated"
-
-        private const val POPULATING = "populating"
-
-        private const val POPULATION_COUNT = "populationCount"
-
-        private const val SWAP_SEQUENCE = "swapSequence"
-
-        private const val SHAPE_STAMP = "shapeStamp"
-
-        private const val POPULATION_TOKEN = "populationToken"
-
         /** The lease in seconds from the application environment, or the default when the property is not set. */
         fun settingsFrom(leaseSecondsProperty: String?): Settings {
 
@@ -667,9 +584,3 @@ class HazelcastClusterPopulator<K : Any, V : Any>(
 }
 
 
-/** A caller gave up waiting for the populate lock or for a read to become possible. */
-class PopulationLockTimeoutException(message: String) : IllegalStateException(message)
-
-
-/** The populate lock's lease expired under a population, so another node may have taken over; it was abandoned. */
-class PopulationLockLostException(message: String) : IllegalStateException(message)

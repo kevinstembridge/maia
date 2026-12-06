@@ -5,16 +5,14 @@ import {DecimalPipe} from '@angular/common';
 import {Component, EnvironmentInjector, inject, runInInjectionContext} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {MatButtonModule} from '@angular/material/button';
-import {MatDialog} from '@angular/material/dialog';
 import {MatIconModule} from '@angular/material/icon';
 import {Authority} from '@app/gen-components/org/maiaframework/amy/Authority';
 import {AuthService} from '@app/gen-components/org/maiaframework/amy/auth-service';
 import {UserGroupMembershipBlotterAgGridDatasource} from '@app/gen-components/org/maiaframework/amy/user/UserGroupMembershipBlotterAgGridDatasource';
 import {UserGroupMembershipBlotterRowDto} from '@app/gen-components/org/maiaframework/amy/user/UserGroupMembershipBlotterRowDto';
 import {UserGroupMembershipBlotterService} from '@app/gen-components/org/maiaframework/amy/user/user-group-membership-blotter-service';
-import {UserGroupMembershipEntityDeleteDialog} from '@app/gen-components/org/maiaframework/amy/user/user-group-membership-entity-delete-dialog';
 import {agGridTheme} from '@app/themes/ag-grid-theme';
-import {IconAgGridCellRendererComponent, UuidAgGridCellRendererComponent} from '@maia/maia-ui';
+import {UuidAgGridCellRendererComponent} from '@maia/maia-ui';
 import {AgGridAngular} from 'ag-grid-angular';
 import {ColDef, FilterModel, GridApi, GridReadyEvent, ICellRendererParams, RowModelType} from 'ag-grid-community';
 
@@ -33,18 +31,6 @@ export class UserGroupMembershipBlotter {
         { field: 'id', headerName: 'ID', cellDataType: 'text', filter: false, sortable: false, hide: true, cellRenderer: UuidAgGridCellRendererComponent, minWidth: 180 },
         { field: 'userName', headerName: 'User', cellDataType: 'text', filter: true },
         { field: 'userGroupName', headerName: 'Group', cellDataType: 'text', filter: true },
-        {
-            field: 'delete',
-            headerName: '',
-            width: 100,
-            maxWidth: 100,
-            filter: false,
-            cellRenderer: IconAgGridCellRendererComponent,
-            cellRendererParams: { iconName: 'delete' },
-            onCellClicked: event => {
-                this.onDelete(event.data);
-            }
-        },
     ];
 
     public defaultColDef: ColDef = {
@@ -109,29 +95,10 @@ export class UserGroupMembershipBlotter {
     private readonly injector = inject(EnvironmentInjector);
 
 
-    private readonly dialog = inject(MatDialog);
-
-
     onGridReady(params: GridReadyEvent<UserGroupMembershipBlotterRowDto>) {
 
         this.gridApi = params.api;
         params.api?.setGridOption('datasource', this.datasource);
-
-    }
-
-
-    private onDelete(dto: UserGroupMembershipBlotterRowDto): void {
-
-        const dialogRef = this.dialog.open(UserGroupMembershipEntityDeleteDialog, {
-            width: '400px',
-            data: dto
-        });
-
-        dialogRef.afterClosed().subscribe(result => {
-            if (result) {
-                this.reapplyFilters();
-            }
-        });
 
     }
 

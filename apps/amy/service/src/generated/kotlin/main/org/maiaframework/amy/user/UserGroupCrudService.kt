@@ -3,18 +3,12 @@
 
 package org.maiaframework.amy.user
 
-import org.maiaframework.amy.project.GroupProjectLinkEntity
 import org.maiaframework.amy.project.GroupProjectLinkHistoryRepo
 import org.maiaframework.amy.project.GroupProjectLinkRepo
-import org.maiaframework.domain.UUIDFactory
-import org.maiaframework.domain.auth.Authority
 import org.maiaframework.problem.MaiaProblems
-import org.maiaframework.webapp.domain.auth.CurrentUserHolder
 import org.slf4j.LoggerFactory
-import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
-import java.time.Instant
 import java.util.UUID
 
 
@@ -24,7 +18,6 @@ class UserGroupCrudService(
     private val groupProjectLinkHistoryRepo: GroupProjectLinkHistoryRepo,
     private val groupProjectLinkRepo: GroupProjectLinkRepo,
     private val maiaProblems: MaiaProblems,
-    private val userGroupCrudNotifier: UserGroupCrudNotifier,
     private val userGroupMembershipHistoryRepo: UserGroupMembershipHistoryRepo,
     private val userGroupMembershipRepo: UserGroupMembershipRepo
 ) {
@@ -34,85 +27,10 @@ class UserGroupCrudService(
 
 
     @Transactional
-    @PreAuthorize("hasAuthority('AMY_SYSADMIN')")
-    fun create(createDto: UserGroupCreateRequestDto): UserGroupEntity {
-
-        logger.info("BEGIN: create UserGroup. dto=$createDto")
-
-        val entity: UserGroupEntity = buildEntity(createDto)
-
-        create(entity)
-
-        `create user joins`(createDto, entity)
-
-        `create amyProject joins`(createDto, entity)
-
-        return entity
-
-    }
-
-
-    private fun buildEntity(createDto: UserGroupCreateRequestDto): UserGroupEntity {
-
-        val authorities: List<Authority> = createDto.authorities
-        val description: String? = createDto.description
-        val name: String = createDto.name
-        val id = UUIDFactory.newId()
-        val createdTimestamp = Instant.now()
-        val version = 1L
-
-        return UserGroupEntity(
-            authorities,
-            createdTimestamp,
-            description,
-            id,
-            name,
-            version
-        )
-
-    }
-
-
-    @Transactional
     fun create(entity: UserGroupEntity): UserGroupEntity {
 
         this.entityRepo.insert(entity)
-        this.userGroupCrudNotifier.onEntityCreated(entity)
         return entity
-
-    }
-
-
-    private fun `create user joins`(
-        createDto: UserGroupCreateRequestDto,
-        entity: UserGroupEntity
-    ) {
-
-        createDto.userEntityIds.forEach { user ->
-            this.userGroupMembershipRepo.insert(
-                UserGroupMembershipEntity.newInstance(
-                    user = user,
-                    userGroup = entity.id
-                )
-            )
-        }
-
-    }
-
-
-    private fun `create amyProject joins`(
-        createDto: UserGroupCreateRequestDto,
-        entity: UserGroupEntity
-    ) {
-
-        createDto.amyProjectEntityIds.forEach { amyProject ->
-            this.groupProjectLinkRepo.insert(
-                GroupProjectLinkEntity.newInstance(
-                    amyProject = amyProject,
-                    userGroup = entity.id
-                )
-            )
-        }
 
     }
 
@@ -125,159 +43,16 @@ class UserGroupCrudService(
     }
 
 
-    @Transactional(readOnly = true)
-    fun fetchForEdit(id: UUID): UserGroupFetchForEditDto {
-
-        return this.entityRepo.fetchForEdit(id)
-
-    }
-
-
-    @Transactional
-    @PreAuthorize("hasAuthority('AMY_SYSADMIN')")
-    fun update(editDto: UserGroupUpdateRequestDto) {
-
-        val id = editDto.id
-        val version = editDto.version
-        val updater = UserGroupEntityUpdater.forPrimaryKey(id, version) {
-            authorities(editDto.authorities)
-            name(editDto.name)
-            description(editDto.description)
-        }
-
-        setFields(updater)
-
-        `reconcile userGroupMembership joins`(id, editDto.userEntityIds)
-
-        `reconcile groupProjectLink joins`(id, editDto.amyProjectEntityIds)
-
-    }
-
-
-    private fun `reconcile userGroupMembership joins`(
-        id: UUID,
-        submittedIds: List<UUID>
-    ) {
-
-        val existing = this.userGroupMembershipRepo.findByUserGroup(id)
-        val existingIds = existing.map { it.user }.toSet()
-        val desiredIds = submittedIds.toSet()
-
-        existing.filter { it.user !in desiredIds }.forEach {
-            this.userGroupMembershipRepo.deleteByPrimaryKey(it.id)
-        }
-
-        val newJoins = (desiredIds - existingIds).map { user ->
-            UserGroupMembershipEntity.newInstance(user = user, userGroup = id)
-        }
-
-        this.userGroupMembershipRepo.bulkInsert(newJoins)
-
-    }
-
-
-    private fun `reconcile groupProjectLink joins`(
-        id: UUID,
-        submittedIds: List<UUID>
-    ) {
-
-        val existing = this.groupProjectLinkRepo.findByUserGroup(id)
-        val existingIds = existing.map { it.amyProject }.toSet()
-        val desiredIds = submittedIds.toSet()
-
-        existing.filter { it.amyProject !in desiredIds }.forEach {
-            this.groupProjectLinkRepo.deleteByPrimaryKey(it.id)
-        }
-
-        val newJoins = (desiredIds - existingIds).map { amyProject ->
-            GroupProjectLinkEntity.newInstance(amyProject = amyProject, userGroup = id)
-        }
-
-        this.groupProjectLinkRepo.bulkInsert(newJoins)
-
-    }
-
-
-    @Transactional
-    @PreAuthorize("hasAuthority('AMY_SYSADMIN')")
-    fun updateName(editDto: UserGroupUpdate_nameRequestDto) {
-
-        val currentUsername = CurrentUserHolder.currentUsername
-
-        logger.info("BEGIN: updateName. currentUsername=${currentUsername}, dto=$editDto")
-
-        val version = editDto.version
-
-        val updater = UserGroupEntityUpdater.forPrimaryKey(editDto.id, version) {
-            name(editDto.name)
-        }
-
-        setFields(updater)
-
-    }
-
-
-    @Transactional
-    @PreAuthorize("hasAuthority('AMY_SYSADMIN')")
-    fun updateDescription(editDto: UserGroupUpdate_descriptionRequestDto) {
-
-        val currentUsername = CurrentUserHolder.currentUsername
-
-        logger.info("BEGIN: updateDescription. currentUsername=${currentUsername}, dto=$editDto")
-
-        val version = editDto.version
-
-        val updater = UserGroupEntityUpdater.forPrimaryKey(editDto.id, version) {
-            description(editDto.description)
-        }
-
-        setFields(updater)
-
-    }
-
-
-    @Transactional
-    @PreAuthorize("hasAuthority('AMY_SYSADMIN')")
-    fun updateAuthorities(editDto: UserGroupUpdate_authoritiesRequestDto) {
-
-        val currentUsername = CurrentUserHolder.currentUsername
-
-        logger.info("BEGIN: updateAuthorities. currentUsername=${currentUsername}, dto=$editDto")
-
-        val version = editDto.version
-
-        val updater = UserGroupEntityUpdater.forPrimaryKey(editDto.id, version) {
-            authorities(editDto.authorities)
-        }
-
-        setFields(updater)
-
-    }
-
-
     @Transactional
     fun setFields(updater: UserGroupEntityUpdater): Int {
 
-        val before = this.entityRepo.findByPrimaryKeyOrNull(updater.id)
-
-        if (before != null) {
-            this.userGroupCrudNotifier.onEntityBeforeUpdate(before)
-        }
-
         val count = this.entityRepo.setFields(updater)
-
-        if (count > 0 && before != null) {
-            val after = this.entityRepo.findByPrimaryKey(updater.id)
-            this.userGroupCrudNotifier.onEntityUpdated(before, after)
-        }
-
         return count
-
+        
     }
 
 
     @Transactional
-    @PreAuthorize("hasAuthority('AMY_SYSADMIN')")
     fun delete(id: UUID) {
 
         if (this.userGroupMembershipRepo.existsByUserGroup(id)) {
@@ -296,13 +71,7 @@ class UserGroupCrudService(
             throw this.maiaProblems.foreignKeyRecordsExist("GroupProjectLinkHistory")
         }
 
-        val entityToDelete = this.entityRepo.findByPrimaryKeyOrNull(id)
-                ?: return
-
-        this.userGroupCrudNotifier.onEntityBeforeDelete(entityToDelete)
-
         this.entityRepo.deleteByPrimaryKey(id)
-        this.userGroupCrudNotifier.onEntityDeleted(entityToDelete)
 
     }
 

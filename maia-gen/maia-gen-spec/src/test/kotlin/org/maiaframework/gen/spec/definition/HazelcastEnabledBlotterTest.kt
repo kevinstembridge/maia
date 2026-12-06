@@ -283,11 +283,11 @@ class HazelcastEnabledBlotterTest {
 
 
     @Test
-    fun `maxRows defaults to 10000 and can be set per dto`() {
+    fun `maxRows defaults to null and can be set per dto`() {
 
         val spec = MaxRowsSpec()
 
-        assertThat(spec.unset.hazelcastMapDef!!.maxRows).isEqualTo(10_000)
+        assertThat(spec.unset.hazelcastMapDef!!.maxRows).isNull()
         assertThat(spec.capped.hazelcastMapDef!!.maxRows).isEqualTo(250)
 
     }

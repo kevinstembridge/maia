@@ -72,7 +72,7 @@ class HazelcastBlotterRepoRenderer(
             |        findAllAsSequence = { dtoRepo.findAllAsSequence().map { rowMapper.mapDto(it) } },
             |        findByIds = { ids -> dtoRepo.findByIds(ids).map { rowMapper.mapDto(it) } },
             |        inReadTransaction = { block -> readOnlyTransaction.executeWithoutResult { block() } },
-            |        settings = HazelcastClusterPopulator.settingsFrom(props.getString(HazelcastClusterPopulator.LOCK_LEASE_PROPERTY))
+            |        settings = HazelcastClusterPopulator.settingsFrom(props.getStringOrNull(HazelcastClusterPopulator.LOCK_LEASE_PROPERTY))
             |    )
             |""".trimMargin())
 

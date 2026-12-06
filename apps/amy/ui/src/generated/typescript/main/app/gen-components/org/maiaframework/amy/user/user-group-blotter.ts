@@ -5,7 +5,6 @@ import {DecimalPipe} from '@angular/common';
 import {Component, EnvironmentInjector, inject, runInInjectionContext} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {MatButtonModule} from '@angular/material/button';
-import {MatDialog} from '@angular/material/dialog';
 import {MatIconModule} from '@angular/material/icon';
 import {Router} from '@angular/router';
 import {Authority} from '@app/gen-components/org/maiaframework/amy/Authority';
@@ -13,8 +12,6 @@ import {AuthService} from '@app/gen-components/org/maiaframework/amy/auth-servic
 import {UserGroupBlotterAgGridDatasource} from '@app/gen-components/org/maiaframework/amy/user/UserGroupBlotterAgGridDatasource';
 import {UserGroupBlotterRowDto} from '@app/gen-components/org/maiaframework/amy/user/UserGroupBlotterRowDto';
 import {UserGroupBlotterService} from '@app/gen-components/org/maiaframework/amy/user/user-group-blotter-service';
-import {UserGroupCheckForeignKeyReferencesDialog} from '@app/gen-components/org/maiaframework/amy/user/user-group-check-foreign-key-references-dialog';
-import {UserGroupEntityDeleteDialog} from '@app/gen-components/org/maiaframework/amy/user/user-group-entity-delete-dialog';
 import {agGridTheme} from '@app/themes/ag-grid-theme';
 import {IconAgGridCellRendererComponent, UuidAgGridCellRendererComponent} from '@maia/maia-ui';
 import {AgGridAngular} from 'ag-grid-angular';
@@ -58,34 +55,10 @@ export class UserGroupBlotter {
                 this.onView(event.data);
             }
         },
-        {
-            field: 'edit',
-            headerName: '',
-            width: 100,
-            maxWidth: 100,
-            filter: false,
-            cellRenderer: IconAgGridCellRendererComponent,
-            cellRendererParams: { iconName: 'edit' },
-            onCellClicked: event => {
-                this.onEdit(event.data);
-            }
-        },
         { field: 'name', headerName: 'Name', cellDataType: 'text', filter: true },
         { field: 'description', headerName: 'Description', cellDataType: 'text', filter: true },
         { field: 'authorities', headerName: 'Authorities', cellDataType: 'text', filter: true, valueFormatter: (params) => params.value?.join(', ') ?? '' },
         { field: 'createdTimestamp', headerName: 'Created', cellDataType: 'dateTimeString', filter: true },
-        {
-            field: 'delete',
-            headerName: '',
-            width: 100,
-            maxWidth: 100,
-            filter: false,
-            cellRenderer: IconAgGridCellRendererComponent,
-            cellRendererParams: { iconName: 'delete' },
-            onCellClicked: event => {
-                this.onDelete(event.data);
-            }
-        },
     ];
 
     public defaultColDef: ColDef = {
@@ -153,9 +126,6 @@ export class UserGroupBlotter {
     private readonly router = inject(Router);
 
 
-    private readonly dialog = inject(MatDialog);
-
-
     onGridReady(params: GridReadyEvent<UserGroupBlotterRowDto>) {
 
         this.gridApi = params.api;
@@ -164,62 +134,9 @@ export class UserGroupBlotter {
     }
 
 
-    get addButtonVisible(): boolean {
-
-        return this.authService.currentUserHasThisAuthority(Authority.AMY_SYSADMIN);
-
-    }
-
-
-    onAddButtonClicked(): void {
-
-        this.router.navigate(['/user-group/create']);
-
-    }
-
-
     private onView(dto: UserGroupBlotterRowDto): void {
 
         this.router.navigate(['/user-group/view', dto.id]);
-
-    }
-
-
-    private onEdit(dto: UserGroupBlotterRowDto): void {
-
-        this.router.navigate(['/user-group/edit', dto.id]);
-
-    }
-
-
-    private onDelete(dto: UserGroupBlotterRowDto): void {
-
-        const checkForeignKeyReferencesDialogRef = this.dialog.open(UserGroupCheckForeignKeyReferencesDialog, {
-            width: '500px',
-            data: dto
-        });
-
-        checkForeignKeyReferencesDialogRef.afterClosed().subscribe(result => {
-            if (result) {
-                this.displayDeleteDialog(dto);
-            }
-        });
-
-    }
-
-
-    private displayDeleteDialog(dto: UserGroupBlotterRowDto) {
-
-        const dialogRef = this.dialog.open(UserGroupEntityDeleteDialog, {
-            width: '400px',
-            data: dto
-        });
-
-        dialogRef.afterClosed().subscribe(result => {
-            if (result) {
-                this.reapplyFilters();
-            }
-        });
 
     }
 

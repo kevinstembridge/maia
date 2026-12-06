@@ -3,21 +3,16 @@
 
 package org.maiaframework.amy.project
 
-import org.maiaframework.domain.UUIDFactory
 import org.maiaframework.problem.MaiaProblems
-import org.maiaframework.webapp.domain.auth.CurrentUserHolder
 import org.slf4j.LoggerFactory
-import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
-import java.time.Instant
 import java.util.UUID
 
 
 @Component
 class GroupProjectLinkCrudService(
     private val entityRepo: GroupProjectLinkRepo,
-    private val groupProjectLinkCrudNotifier: GroupProjectLinkCrudNotifier,
     private val maiaProblems: MaiaProblems
 ) {
 
@@ -26,105 +21,10 @@ class GroupProjectLinkCrudService(
 
 
     @Transactional
-    @PreAuthorize("hasAuthority('AMY_SYSADMIN')")
-    fun create(createDto: GroupProjectLinkCreateRequestDto): GroupProjectLinkEntity {
-
-        logger.info("BEGIN: create GroupProjectLink. dto=$createDto")
-
-        val entity: GroupProjectLinkEntity = buildEntity(createDto)
-
-        return create(entity)
-
-    }
-
-
-    private fun buildEntity(createDto: GroupProjectLinkCreateRequestDto): GroupProjectLinkEntity {
-
-        val amyProject: UUID = createDto.amyProject
-        val userGroup: UUID = createDto.userGroup
-        val id = UUIDFactory.newId()
-        val createdTimestamp = Instant.now()
-        val version = 1L
-
-        return GroupProjectLinkEntity(
-            amyProject,
-            createdTimestamp,
-            id,
-            userGroup,
-            version
-        )
-
-    }
-
-
-    @Transactional
     fun create(entity: GroupProjectLinkEntity): GroupProjectLinkEntity {
 
         this.entityRepo.insert(entity)
-        this.groupProjectLinkCrudNotifier.onEntityCreated(entity)
         return entity
-
-    }
-
-
-    @Transactional(readOnly = true)
-    fun fetchForEdit(id: UUID): GroupProjectLinkFetchForEditDto {
-
-        return this.entityRepo.fetchForEdit(id)
-
-    }
-
-
-    @Transactional
-    @PreAuthorize("hasAuthority('AMY_SYSADMIN')")
-    fun update(editDto: GroupProjectLinkUpdateRequestDto) {
-
-        val id = editDto.id
-        val version = editDto.version
-        val updater = GroupProjectLinkEntityUpdater.forPrimaryKey(id, version) {
-            amyProject(editDto.amyProject)
-            userGroup(editDto.userGroup)
-        }
-
-        setFields(updater)
-
-    }
-
-
-    @Transactional
-    @PreAuthorize("hasAuthority('AMY_SYSADMIN')")
-    fun updateUserGroup(editDto: GroupProjectLinkUpdate_userGroupRequestDto) {
-
-        val currentUsername = CurrentUserHolder.currentUsername
-
-        logger.info("BEGIN: updateUserGroup. currentUsername=${currentUsername}, dto=$editDto")
-
-        val version = editDto.version
-
-        val updater = GroupProjectLinkEntityUpdater.forPrimaryKey(editDto.id, version) {
-            userGroup(editDto.userGroup)
-        }
-
-        setFields(updater)
-
-    }
-
-
-    @Transactional
-    @PreAuthorize("hasAuthority('AMY_SYSADMIN')")
-    fun updateAmyProject(editDto: GroupProjectLinkUpdate_amyProjectRequestDto) {
-
-        val currentUsername = CurrentUserHolder.currentUsername
-
-        logger.info("BEGIN: updateAmyProject. currentUsername=${currentUsername}, dto=$editDto")
-
-        val version = editDto.version
-
-        val updater = GroupProjectLinkEntityUpdater.forPrimaryKey(editDto.id, version) {
-            amyProject(editDto.amyProject)
-        }
-
-        setFields(updater)
 
     }
 
@@ -132,35 +32,16 @@ class GroupProjectLinkCrudService(
     @Transactional
     fun setFields(updater: GroupProjectLinkEntityUpdater): Int {
 
-        val before = this.entityRepo.findByPrimaryKeyOrNull(updater.id)
-
-        if (before != null) {
-            this.groupProjectLinkCrudNotifier.onEntityBeforeUpdate(before)
-        }
-
         val count = this.entityRepo.setFields(updater)
-
-        if (count > 0 && before != null) {
-            val after = this.entityRepo.findByPrimaryKey(updater.id)
-            this.groupProjectLinkCrudNotifier.onEntityUpdated(before, after)
-        }
-
         return count
-
+        
     }
 
 
     @Transactional
-    @PreAuthorize("hasAuthority('AMY_SYSADMIN')")
     fun delete(id: UUID) {
 
-        val entityToDelete = this.entityRepo.findByPrimaryKeyOrNull(id)
-                ?: return
-
-        this.groupProjectLinkCrudNotifier.onEntityBeforeDelete(entityToDelete)
-
         this.entityRepo.deleteByPrimaryKey(id)
-        this.groupProjectLinkCrudNotifier.onEntityDeleted(entityToDelete)
 
     }
 

@@ -3,7 +3,7 @@
     <envs>
       <env name="AMY_JIRA_TOKEN" value="ATATT3xFfGF0XEoQufzzvgcpEix0edHKR7Q4uyQBgdt2BRoRFRfOZiQrglaRiy1bOclvfKesl1mMpja-_31OFFD_uMr8SBpx1Q9HcR8Hvme1H4f4jUFogPjjKo1Ci3hitp0MmHIDxGJ99HlZ7bx_YvV5ZhoHt7qPpEgHLRjJmb1sFGQeyUZi9DU=69E7E90A" />
     </envs>
-    <module name="maia.maia.apps.amy.app.main" />
+    <module name="maia.apps.amy.app.main" />
     <option name="SPRING_BOOT_MAIN_CLASS" value="org.maiaframework.amy.AmyApplication" />
     <method v="2">
       <option name="Make" enabled="true" />

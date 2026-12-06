@@ -32,21 +32,28 @@ class AdminAccessBlackBoxTest : AbstractBlackBoxTest() {
     @Autowired
     private lateinit var userRepo: UserRepo
 
+
     @Autowired
     private lateinit var userGroupRepo: UserGroupRepo
+
 
     @Autowired
     private lateinit var membershipRepo: UserGroupMembershipRepo
 
+
     @Autowired
     private lateinit var linkRepo: GroupProjectLinkRepo
+
 
     @Autowired
     private lateinit var passwordEncoder: PasswordEncoder
 
+
     private val mapper = JsonMapper.builder().build()
 
+
     private val suffix = UUID.randomUUID().toString().take(8)
+
 
     private lateinit var sysadmin: MockHttpSession
 
@@ -197,6 +204,7 @@ class AdminAccessBlackBoxTest : AbstractBlackBoxTest() {
 
 
     private class Person(val email: String, val id: UUID)
+
 
     private class TestProject(val id: String, val adminGroup: UUID, val adminSession: MockHttpSession)
 

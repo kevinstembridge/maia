@@ -34,9 +34,6 @@ class UserGroupMembershipDao(
     private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
-    private val fetchForEditDtoRowMapper = UserGroupMembershipFetchForEditDtoRowMapper()
-
-
     fun insert(entity: UserGroupMembershipEntity) {
 
         jdbcOps.update(
@@ -414,35 +411,6 @@ class UserGroupMembershipDao(
         )
 
         return count > 0
-
-    }
-
-
-    fun fetchForEdit(id: UUID): UserGroupMembershipFetchForEditDto {
-
-        return this.jdbcOps.queryForList(
-            """
-            select
-                amy.user_group_membership.created_timestamp as createdTimestamp,
-                amy.user_group_membership.id as id,
-                amy.user.id as userId,
-                amy.user.name as userName,
-                amy.user_group.id as userGroupId,
-                amy.user_group.name as userGroupName,
-                amy.user_group_membership.version as version
-            from amy.user_group_membership
-            join amy.user_group
-                on amy.user_group.id = amy.user_group_membership.user_group_id
-            join amy.user
-                on amy.user.id = amy.user_group_membership.user_id
-            where amy.user_group_membership.id = :id
-            """,
-            SqlParams().apply {
-                addValue("id", id)
-            },
-            this.fetchForEditDtoRowMapper
-        ).firstOrNull()
-            ?: throw EntityNotFoundException(EntityClassAndPk(UserGroupMembershipEntity::class.java, mapOf("id" to id)), UserGroupMembershipEntityMeta.TABLE_NAME)
 
     }
 

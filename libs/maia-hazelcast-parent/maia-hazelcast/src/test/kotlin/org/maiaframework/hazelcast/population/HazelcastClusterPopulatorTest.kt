@@ -126,7 +126,7 @@ class HazelcastClusterPopulatorTest {
         member: HazelcastInstance = member1,
         stamp: String = "shape-1",
         maxRows: Int = 10_000,
-        settings: HazelcastClusterPopulator.Settings = HazelcastClusterPopulator.Settings()
+        settings: Settings = Settings()
     ) = HazelcastClusterPopulator<String, String>(
         hazelcastInstance = member,
         mapName = mapName,
@@ -413,8 +413,8 @@ class HazelcastClusterPopulatorTest {
     @Test
     fun `a hung populator releases the populate lock at the lease so another caller can populate, and the hung one cannot publish`() {
         seed(2)
-        val hung = populator(settings = HazelcastClusterPopulator.Settings(populateLockLeaseMillis = 1_500, populateLockWaitMillis = 20_000))
-        val other = populator(settings = HazelcastClusterPopulator.Settings(populateLockLeaseMillis = 1_500, populateLockWaitMillis = 20_000))
+        val hung = populator(settings = Settings(populateLockLeaseMillis = 1_500, populateLockWaitMillis = 20_000))
+        val other = populator(settings = Settings(populateLockLeaseMillis = 1_500, populateLockWaitMillis = 20_000))
         val held = Held()
         db.afterStreaming.set(held.hook())
 
@@ -434,8 +434,8 @@ class HazelcastClusterPopulatorTest {
     @Test
     fun `a caller that cannot get the populate lock in time fails with a clear error`() {
         seed(2)
-        val slow = populator(settings = HazelcastClusterPopulator.Settings(populateLockLeaseMillis = 60_000, populateLockWaitMillis = 60_000))
-        val impatient = populator(settings = HazelcastClusterPopulator.Settings(populateLockLeaseMillis = 60_000, populateLockWaitMillis = 500))
+        val slow = populator(settings = Settings(populateLockLeaseMillis = 60_000, populateLockWaitMillis = 60_000))
+        val impatient = populator(settings = Settings(populateLockLeaseMillis = 60_000, populateLockWaitMillis = 500))
         val held = Held()
         db.afterStreaming.set(held.hook())
 

@@ -178,32 +178,32 @@ class AmySpec : AbstractSpec(appKey = AppKey("amy"), defaultSchemaName = SchemaN
     private val userGroupViewPageDef = entityViewPage(userGroupEntityDef)
 
 
-    private val userGroupEditPageDef = entityEditPage(userGroupEntityDef) {
-        authority = sysadminAuthority
-    }
+//    private val userGroupEditPageDef = entityEditPage(userGroupEntityDef) {
+//        authority = sysadminAuthority
+//    }
 
 
-    private val userGroupCreatePageDef = entityCreatePage(userGroupEntityDef) {
-        authority = sysadminAuthority
-    }
+//    private val userGroupCreatePageDef = entityCreatePage(userGroupEntityDef) {
+//        authority = sysadminAuthority
+//    }
 
 
     private val userGroupBlotterDef = blotter(
         userGroupSearchableDtoDef,
-        entityCreatePageDef = userGroupCreatePageDef,
+        entityCreatePageDef = null,//userGroupCreatePageDef,
         entityViewPageDef = userGroupViewPageDef,
-        entityEditPageDef = userGroupEditPageDef,
+        entityEditPageDef = null,//userGroupEditPageDef,
         withGeneratedDto = WithGeneratedDto.TRUE,
         withGeneratedEndpoint = WithGeneratedEndpoint.TRUE,
         withGeneratedFindAllFunction = WithGeneratedFindAllFunction.TRUE,
     ) {
         viewActionColumn()
-        editActionColumn()
+//        editActionColumn()
         columnFromDto("name") { header("Name") }
         columnFromDto("description") { header("Description") }
         columnFromDto("authorities") { header("Authorities") }
         columnFromDto("createdTimestamp") { header("Created") }
-        deleteActionColumn()
+//        deleteActionColumn()
     }
 
 
@@ -243,7 +243,7 @@ class AmySpec : AbstractSpec(appKey = AppKey("amy"), defaultSchemaName = SchemaN
     ) {
         columnFromDto("userName") { header("User") }
         columnFromDto("userGroupName") { header("Group") }
-        deleteActionColumn()
+//        deleteActionColumn()
     }
 
 
@@ -320,7 +320,7 @@ class AmySpec : AbstractSpec(appKey = AppKey("amy"), defaultSchemaName = SchemaN
     ) {
         columnFromDto("userGroupName") { header("Group") }
         columnFromDto("amyProjectName") { header("Amy Project") }
-        deleteActionColumn()
+//        deleteActionColumn()
     }
 
 

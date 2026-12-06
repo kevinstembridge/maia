@@ -2,19 +2,16 @@
 // Renderer class: class org.maiaframework.gen.renderers.ui.EntityCrudRoutesRenderer
 
 import {Routes} from '@angular/router';
-import {Authority} from '@app/gen-components/org/maiaframework/amy/Authority';
 
 
 export const groupProjectLinkRoutes: Routes = [
     {
         path: 'group-project-link-blotter',
-        data: {authorities: [Authority.AMY_SYSADMIN]},
         loadComponent: () =>
             import('./group-project-link-blotter-page').then(m => m.GroupProjectLinkBlotterPage),
     },
     {
         path: 'group-project-link-history',
-        data: {authorities: [Authority.AMY_SYSADMIN]},
         loadComponent: () =>
             import('./group-project-link-history-blotter-page').then(m => m.GroupProjectLinkHistoryBlotterPage),
     },

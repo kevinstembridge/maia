@@ -197,6 +197,26 @@ class BlotterDef(
     val hasDeleteActionColumn = actionColumnFields.any { it.actionName == ActionName.delete }
 
 
+    init {
+
+        if (hasDeleteActionColumn) {
+
+            val rootEntityDef = blotterSourceDef.rootEntityDef
+                ?: throw IllegalStateException("Blotter $dtoBaseName has a deleteActionColumn but its source has no root Entity")
+
+            if (rootEntityDef.crudDef.crudOperationDefs.deleteOperationDef == null) {
+                throw IllegalStateException(
+                    "Blotter $dtoBaseName has a deleteActionColumn but entity ${rootEntityDef.entityBaseName} " +
+                        "has no CRUD delete operation, so no delete dialog would be generated. " +
+                        "Add a delete operation to the entity's CRUD definition or remove deleteActionColumn()."
+                )
+            }
+
+        }
+
+    }
+
+
     val hasDateTimeStringColumn = blotterColumnFields
         .any { it.agGridCellDateType == BlotterColumnDef.AgGridCellDataType.dateTimeString }
 

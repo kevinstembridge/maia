@@ -3,22 +3,17 @@
 
 package org.maiaframework.amy.user
 
-import org.maiaframework.domain.UUIDFactory
 import org.maiaframework.problem.MaiaProblems
-import org.maiaframework.webapp.domain.auth.CurrentUserHolder
 import org.slf4j.LoggerFactory
-import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
-import java.time.Instant
 import java.util.UUID
 
 
 @Component
 class UserGroupMembershipCrudService(
     private val entityRepo: UserGroupMembershipRepo,
-    private val maiaProblems: MaiaProblems,
-    private val userGroupMembershipCrudNotifier: UserGroupMembershipCrudNotifier
+    private val maiaProblems: MaiaProblems
 ) {
 
 
@@ -26,105 +21,10 @@ class UserGroupMembershipCrudService(
 
 
     @Transactional
-    @PreAuthorize("hasAuthority('AMY_SYSADMIN')")
-    fun create(createDto: UserGroupMembershipCreateRequestDto): UserGroupMembershipEntity {
-
-        logger.info("BEGIN: create UserGroupMembership. dto=$createDto")
-
-        val entity: UserGroupMembershipEntity = buildEntity(createDto)
-
-        return create(entity)
-
-    }
-
-
-    private fun buildEntity(createDto: UserGroupMembershipCreateRequestDto): UserGroupMembershipEntity {
-
-        val user: UUID = createDto.user
-        val userGroup: UUID = createDto.userGroup
-        val id = UUIDFactory.newId()
-        val createdTimestamp = Instant.now()
-        val version = 1L
-
-        return UserGroupMembershipEntity(
-            createdTimestamp,
-            id,
-            user,
-            userGroup,
-            version
-        )
-
-    }
-
-
-    @Transactional
     fun create(entity: UserGroupMembershipEntity): UserGroupMembershipEntity {
 
         this.entityRepo.insert(entity)
-        this.userGroupMembershipCrudNotifier.onEntityCreated(entity)
         return entity
-
-    }
-
-
-    @Transactional(readOnly = true)
-    fun fetchForEdit(id: UUID): UserGroupMembershipFetchForEditDto {
-
-        return this.entityRepo.fetchForEdit(id)
-
-    }
-
-
-    @Transactional
-    @PreAuthorize("hasAuthority('AMY_SYSADMIN')")
-    fun update(editDto: UserGroupMembershipUpdateRequestDto) {
-
-        val id = editDto.id
-        val version = editDto.version
-        val updater = UserGroupMembershipEntityUpdater.forPrimaryKey(id, version) {
-            user(editDto.user)
-            userGroup(editDto.userGroup)
-        }
-
-        setFields(updater)
-
-    }
-
-
-    @Transactional
-    @PreAuthorize("hasAuthority('AMY_SYSADMIN')")
-    fun updateUserGroup(editDto: UserGroupMembershipUpdate_userGroupRequestDto) {
-
-        val currentUsername = CurrentUserHolder.currentUsername
-
-        logger.info("BEGIN: updateUserGroup. currentUsername=${currentUsername}, dto=$editDto")
-
-        val version = editDto.version
-
-        val updater = UserGroupMembershipEntityUpdater.forPrimaryKey(editDto.id, version) {
-            userGroup(editDto.userGroup)
-        }
-
-        setFields(updater)
-
-    }
-
-
-    @Transactional
-    @PreAuthorize("hasAuthority('AMY_SYSADMIN')")
-    fun updateUser(editDto: UserGroupMembershipUpdate_userRequestDto) {
-
-        val currentUsername = CurrentUserHolder.currentUsername
-
-        logger.info("BEGIN: updateUser. currentUsername=${currentUsername}, dto=$editDto")
-
-        val version = editDto.version
-
-        val updater = UserGroupMembershipEntityUpdater.forPrimaryKey(editDto.id, version) {
-            user(editDto.user)
-        }
-
-        setFields(updater)
 
     }
 
@@ -132,35 +32,16 @@ class UserGroupMembershipCrudService(
     @Transactional
     fun setFields(updater: UserGroupMembershipEntityUpdater): Int {
 
-        val before = this.entityRepo.findByPrimaryKeyOrNull(updater.id)
-
-        if (before != null) {
-            this.userGroupMembershipCrudNotifier.onEntityBeforeUpdate(before)
-        }
-
         val count = this.entityRepo.setFields(updater)
-
-        if (count > 0 && before != null) {
-            val after = this.entityRepo.findByPrimaryKey(updater.id)
-            this.userGroupMembershipCrudNotifier.onEntityUpdated(before, after)
-        }
-
         return count
-
+        
     }
 
 
     @Transactional
-    @PreAuthorize("hasAuthority('AMY_SYSADMIN')")
     fun delete(id: UUID) {
 
-        val entityToDelete = this.entityRepo.findByPrimaryKeyOrNull(id)
-                ?: return
-
-        this.userGroupMembershipCrudNotifier.onEntityBeforeDelete(entityToDelete)
-
         this.entityRepo.deleteByPrimaryKey(id)
-        this.userGroupMembershipCrudNotifier.onEntityDeleted(entityToDelete)
 
     }
 

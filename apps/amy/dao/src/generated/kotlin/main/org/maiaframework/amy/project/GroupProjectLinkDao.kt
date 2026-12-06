@@ -35,9 +35,6 @@ class GroupProjectLinkDao(
     private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
-    private val fetchForEditDtoRowMapper = GroupProjectLinkFetchForEditDtoRowMapper()
-
-
     fun insert(entity: GroupProjectLinkEntity) {
 
         jdbcOps.update(
@@ -415,35 +412,6 @@ class GroupProjectLinkDao(
         )
 
         return count > 0
-
-    }
-
-
-    fun fetchForEdit(id: UUID): GroupProjectLinkFetchForEditDto {
-
-        return this.jdbcOps.queryForList(
-            """
-            select
-                amy.amy_project.id as amyProjectId,
-                amy.amy_project.name as amyProjectName,
-                amy.group_project_link.created_timestamp as createdTimestamp,
-                amy.group_project_link.id as id,
-                amy.user_group.id as userGroupId,
-                amy.user_group.name as userGroupName,
-                amy.group_project_link.version as version
-            from amy.group_project_link
-            join amy.user_group
-                on amy.user_group.id = amy.group_project_link.user_group_id
-            join amy.amy_project
-                on amy.amy_project.id = amy.group_project_link.amy_project_id
-            where amy.group_project_link.id = :id
-            """,
-            SqlParams().apply {
-                addValue("id", id)
-            },
-            this.fetchForEditDtoRowMapper
-        ).firstOrNull()
-            ?: throw EntityNotFoundException(EntityClassAndPk(GroupProjectLinkEntity::class.java, mapOf("id" to id)), GroupProjectLinkEntityMeta.TABLE_NAME)
 
     }
 

@@ -85,13 +85,6 @@ class UserGroupRepo(private val dao: UserGroupDao) {
     }
 
 
-    fun fetchForEdit(id: UUID): UserGroupFetchForEditDto {
-
-        return this.dao.fetchForEdit(id)
-
-    }
-
-
     fun insert(entity: UserGroupEntity) {
 
         logger.debug("insert {}", entity)

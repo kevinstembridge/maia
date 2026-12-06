@@ -92,13 +92,6 @@ class GroupProjectLinkRepo(private val dao: GroupProjectLinkDao) {
     }
 
 
-    fun fetchForEdit(id: UUID): GroupProjectLinkFetchForEditDto {
-
-        return this.dao.fetchForEdit(id)
-
-    }
-
-
     fun insert(entity: GroupProjectLinkEntity) {
 
         logger.debug("insert {}", entity)

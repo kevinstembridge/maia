@@ -5,16 +5,14 @@ import {DecimalPipe} from '@angular/common';
 import {Component, EnvironmentInjector, inject, runInInjectionContext} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {MatButtonModule} from '@angular/material/button';
-import {MatDialog} from '@angular/material/dialog';
 import {MatIconModule} from '@angular/material/icon';
 import {Authority} from '@app/gen-components/org/maiaframework/amy/Authority';
 import {AuthService} from '@app/gen-components/org/maiaframework/amy/auth-service';
 import {GroupProjectLinkBlotterAgGridDatasource} from '@app/gen-components/org/maiaframework/amy/project/GroupProjectLinkBlotterAgGridDatasource';
 import {GroupProjectLinkBlotterRowDto} from '@app/gen-components/org/maiaframework/amy/project/GroupProjectLinkBlotterRowDto';
 import {GroupProjectLinkBlotterService} from '@app/gen-components/org/maiaframework/amy/project/group-project-link-blotter-service';
-import {GroupProjectLinkEntityDeleteDialog} from '@app/gen-components/org/maiaframework/amy/project/group-project-link-entity-delete-dialog';
 import {agGridTheme} from '@app/themes/ag-grid-theme';
-import {IconAgGridCellRendererComponent, UuidAgGridCellRendererComponent} from '@maia/maia-ui';
+import {UuidAgGridCellRendererComponent} from '@maia/maia-ui';
 import {AgGridAngular} from 'ag-grid-angular';
 import {ColDef, FilterModel, GridApi, GridReadyEvent, ICellRendererParams, RowModelType} from 'ag-grid-community';
 
@@ -33,18 +31,6 @@ export class GroupProjectLinkBlotter {
         { field: 'id', headerName: 'ID', cellDataType: 'text', filter: false, sortable: false, hide: true, cellRenderer: UuidAgGridCellRendererComponent, minWidth: 180 },
         { field: 'userGroupName', headerName: 'Group', cellDataType: 'text', filter: true },
         { field: 'amyProjectName', headerName: 'Amy Project', cellDataType: 'text', filter: true },
-        {
-            field: 'delete',
-            headerName: '',
-            width: 100,
-            maxWidth: 100,
-            filter: false,
-            cellRenderer: IconAgGridCellRendererComponent,
-            cellRendererParams: { iconName: 'delete' },
-            onCellClicked: event => {
-                this.onDelete(event.data);
-            }
-        },
     ];
 
     public defaultColDef: ColDef = {
@@ -109,29 +95,10 @@ export class GroupProjectLinkBlotter {
     private readonly injector = inject(EnvironmentInjector);
 
 
-    private readonly dialog = inject(MatDialog);
-
-
     onGridReady(params: GridReadyEvent<GroupProjectLinkBlotterRowDto>) {
 
         this.gridApi = params.api;
         params.api?.setGridOption('datasource', this.datasource);
-
-    }
-
-
-    private onDelete(dto: GroupProjectLinkBlotterRowDto): void {
-
-        const dialogRef = this.dialog.open(GroupProjectLinkEntityDeleteDialog, {
-            width: '400px',
-            data: dto
-        });
-
-        dialogRef.afterClosed().subscribe(result => {
-            if (result) {
-                this.reapplyFilters();
-            }
-        });
 
     }
 

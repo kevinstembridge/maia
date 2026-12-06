@@ -2,39 +2,23 @@
 // Renderer class: class org.maiaframework.gen.renderers.ui.EntityCrudRoutesRenderer
 
 import {Routes} from '@angular/router';
-import {Authority} from '@app/gen-components/org/maiaframework/amy/Authority';
 
 
 export const userGroupRoutes: Routes = [
     {
         path: 'user-group-blotter',
-        data: {authorities: [Authority.AMY_SYSADMIN]},
         loadComponent: () =>
             import('./user-group-blotter-page').then(m => m.UserGroupBlotterPage),
     },
     {
         path: 'user-group/view/:id',
-        data: {authorities: [Authority.AMY_SYSADMIN]},
         loadComponent: () =>
             import('./user-group-entity-detail-view-page').then(m => m.UserGroupEntityDetailViewPage),
     },
     {
         path: 'user-group/history/:id',
-        data: {authorities: [Authority.AMY_SYSADMIN]},
         loadComponent: () =>
             import('./user-group-history-blotter-page').then(m => m.UserGroupHistoryBlotterPage),
-    },
-    {
-        path: 'user-group/create',
-        data: {authorities: [Authority.AMY_SYSADMIN]},
-        loadComponent: () =>
-            import('./user-group-entity-create-page').then(m => m.UserGroupEntityCreatePage),
-    },
-    {
-        path: 'user-group/edit/:id',
-        data: {authorities: [Authority.AMY_SYSADMIN]},
-        loadComponent: () =>
-            import('./user-group-entity-edit-page').then(m => m.UserGroupEntityEditPage),
     },
 ];
 

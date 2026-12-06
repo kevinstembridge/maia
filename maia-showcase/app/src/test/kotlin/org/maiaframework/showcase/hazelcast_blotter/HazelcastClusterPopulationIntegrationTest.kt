@@ -12,6 +12,8 @@ import org.junit.jupiter.api.Test
 import org.maiaframework.common.BlotterTooLargeException
 import java.util.UUID
 import org.maiaframework.hazelcast.population.PopulationLockLostException
+import org.maiaframework.props.Props
+import org.maiaframework.props.repo.InMemoryPropsRepo
 import org.maiaframework.showcase.AbstractBlackBoxTest
 import org.maiaframework.showcase.hazelcast.HazelcastConfig
 import org.maiaframework.showcase.join.AlphaCreateRequestDto
@@ -39,7 +41,6 @@ import org.mockito.AdditionalAnswers
 import org.mockito.Mockito
 import org.mockito.stubbing.Answer
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.core.env.Environment
 import org.springframework.mock.env.MockEnvironment
 import org.springframework.security.test.context.support.WithMockUser
 import org.springframework.transaction.PlatformTransactionManager
@@ -93,7 +94,7 @@ class HazelcastClusterPopulationIntegrationTest : AbstractBlackBoxTest() {
     private lateinit var cappedRowMapper: BravoHzCappedBlotterRowDtoHazelcastRowMapper
 
     @Autowired
-    private lateinit var environment: Environment
+    private lateinit var props: Props
 
     @Autowired
     private lateinit var transactionManager: PlatformTransactionManager
@@ -278,14 +279,14 @@ class HazelcastClusterPopulationIntegrationTest : AbstractBlackBoxTest() {
         val lazy1 = BravoHzLazyDtoHazelcastRepo(
             dtoRepo = lazySpy1,
             rowMapper = lazyRowMapper,
-            environment = environment,
+            props = props,
             hazelcastInstance = node1,
             transactionManager = transactionManager
         )
         val lazy2 = BravoHzLazyDtoHazelcastRepo(
             dtoRepo = lazySpy2,
             rowMapper = lazyRowMapper,
-            environment = environment,
+            props = props,
             hazelcastInstance = startSecondMember(),
             transactionManager = transactionManager
         )
@@ -475,7 +476,7 @@ class HazelcastClusterPopulationIntegrationTest : AbstractBlackBoxTest() {
     fun `a populator that hangs loses its lock at the lease so another node can populate, and its late finish is refused`() {
 
         createBravos(2)
-        val shortLease = MockEnvironment().withProperty("maia.hazelcast-blotter.populate-lock-lease-seconds", "1")
+        val shortLease = Props(InMemoryPropsRepo(), MockEnvironment().withProperty("maia.hazelcast-blotter.populate-lock-lease-seconds", "1"))
         val hung = repoOn(node1, shortLease)
         val other = repoOn(startSecondMember(), shortLease)
         val held = holdFirstPopulation()
@@ -500,7 +501,7 @@ class HazelcastClusterPopulationIntegrationTest : AbstractBlackBoxTest() {
         val capped2 = BravoHzCappedDtoHazelcastRepo(
             dtoRepo = cappedDtoRepo,
             rowMapper = cappedRowMapper,
-            environment = environment,
+            props = props,
             hazelcastInstance = startSecondMember(),
             transactionManager = transactionManager
         )
@@ -521,7 +522,7 @@ class HazelcastClusterPopulationIntegrationTest : AbstractBlackBoxTest() {
 
 
     /** A repo for this member over its own spy of the database repo, so each node's reads can be held and counted. */
-    private fun repoOn(member: HazelcastInstance, env: Environment = environment): BravoHzDtoHazelcastRepo {
+    private fun repoOn(member: HazelcastInstance, env: Props = props): BravoHzDtoHazelcastRepo {
 
         val spy = delegatingTo(dtoRepo)
         spies.add(spy)
@@ -529,7 +530,7 @@ class HazelcastClusterPopulationIntegrationTest : AbstractBlackBoxTest() {
         return BravoHzDtoHazelcastRepo(
             dtoRepo = spy,
             rowMapper = rowMapper,
-            environment = env,
+            props = env,
             hazelcastInstance = member,
             transactionManager = transactionManager
         )
