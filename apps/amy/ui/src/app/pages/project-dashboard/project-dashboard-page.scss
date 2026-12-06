@@ -39,6 +39,11 @@
   text-align: center;
 }
 
+.range-title {
+  color: var(--mat-sys-on-surface-variant);
+  margin-right: 0.25rem;
+}
+
 .range-summary {
   display: flex;
   align-items: center;
