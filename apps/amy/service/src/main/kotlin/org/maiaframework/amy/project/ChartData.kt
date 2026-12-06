@@ -29,7 +29,7 @@ data class ChartData(
 
     companion object {
 
-        const val CURRENT_VERSION = 2
+        const val CURRENT_VERSION = 3
 
     }
 
@@ -54,5 +54,7 @@ data class ChartIssue(
     /** When the issue most recently entered the Done column or a later one, if it is there now. */
     val enteredDoneOrLaterAt: Instant?,
     /** Whether the issue was ever in a column from the Start column up to, but not including, the Done column. Version 2. */
-    val everInProgress: Boolean
+    val everInProgress: Boolean,
+    /** When Jira created the issue; the Correctness chart dates a bug by it. Version 3. */
+    val createdAt: Instant
 )

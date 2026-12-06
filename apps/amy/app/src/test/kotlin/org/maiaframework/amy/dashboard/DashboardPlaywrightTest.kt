@@ -7,7 +7,10 @@ import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.maiaframework.amy.AbstractPlaywrightTest
+import org.maiaframework.amy.jira.fake.FakeIssue
 import org.maiaframework.amy.jira.fake.FakeJiraSites
+import org.maiaframework.amy.jira.fake.FakeTransition
+import org.maiaframework.amy.testing.pages.ProjectDashboardPage.CorrectnessWeek
 import org.maiaframework.amy.jira.fake.ScriptedResponse
 import org.maiaframework.amy.user.UserEntity
 import org.maiaframework.amy.user.UserRepo
@@ -97,6 +100,94 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
             // Days since the first entry into the current column (EDG-1 first entered Doing on 2 June, though reopened later)
             assertThat(daysOf("EDG-1")).isCloseTo(daysSince("2026-06-02T09:00:00Z"), org.assertj.core.data.Offset.offset(1.0))
             assertThat(daysOf("EDG-3")).isCloseTo(daysSince("2026-06-05T09:00:00Z"), org.assertj.core.data.Offset.offset(1.0))
+        }
+
+    }
+
+
+    @Test
+    fun `the dashboard shows Ageing, Correctness, Cycle time in that order`() {
+
+        `sign in and open the dashboard`()
+
+        assertThat(projectDashboardPage.cardIdsInOrder()).containsExactly("ageing-card", "correctness-card", "cycle-time-card")
+
+    }
+
+
+    @Test
+    fun `correctness is plotted per week from non-bugs finished and bugs logged, with off-board issues counted`() {
+
+        `sign in and open the dashboard`()
+
+        projectDashboardPage.apply {
+            assertCorrectnessChartIsShown()
+            showAllWeeks()
+
+            // Week of Mon 1 June: non-bugs finished EDG-2 (4 June) and EDG-7 (7 June); bugs logged EDG-3 and EDG-9, whatever their
+            // state now. EDG-9 counts as a bug on 1 June, not on its finish dates. Open and unmapped non-bugs count nowhere
+            // Week of Mon 8 June: EDG-8 (reopened, finished again 12 June, counted once) and the off-board Epic EDG-10 (11 June)
+            assertCorrectnessWeekCount(2)
+            assertThat(correctnessWeeks()).containsExactly(
+                CorrectnessWeek("2026-06-01", 50, 2, 2),
+                CorrectnessWeek("2026-06-08", 100, 2, 0)
+            )
+            assertThat(correctnessTableHeadings()).containsExactly("Week", "Correctness", "Non-bugs finished", "Bugs logged")
+            assertThat(correctnessCardHasIssueTypeFilter()).isFalse()
+        }
+
+    }
+
+
+    @Test
+    fun `a week with nothing counted is a gap, and a bug type in any letter case is a bug`() {
+
+        val original = fakeJira.site
+        fakeJira.site = original.copy(issues = original.issues + FakeIssue(
+            id = "20011", key = "EDG-11", summary = "Shouty bug logged two weeks later", issueType = "BUG", statusId = "20001",
+            created = Instant.parse("2026-06-22T09:00:00Z"),
+            transitions = listOf(FakeTransition(Instant.parse("2026-06-22T09:00:00Z"), null, "20001"))
+        ))
+        try {
+            val gapProject = createProject("Edge gap")
+            `sign in and open the dashboard`(openProject = gapProject, projectCount = 2)
+
+            projectDashboardPage.apply {
+                assertCorrectnessChartIsShown()
+                showAllWeeks()
+
+                // Nothing counted in the week of 15 June: no row, so the line breaks rather than dropping to 0% or rising to 100%
+                assertCorrectnessWeekCount(3)
+                assertThat(correctnessWeeks().map { it.monday }).containsExactly("2026-06-01", "2026-06-08", "2026-06-22")
+                assertThat(correctnessWeeks().last()).isEqualTo(CorrectnessWeek("2026-06-22", 0, 0, 1))
+            }
+        } finally {
+            fakeJira.site = original
+        }
+
+    }
+
+
+    @Test
+    fun `the correctness card survives a refresh and works in another project`() {
+
+        createProject("Edge two")
+
+        `sign in and open the dashboard`(projectCount = 2)
+
+        projectDashboardPage.apply {
+            assertCorrectnessChartIsShown()
+            showAllWeeks()
+            assertCorrectnessWeekCount(2)
+
+            clickRefresh()
+            assertCorrectnessWeekCount(2)
+
+            switchToProject("Edge two")
+            assertShowsProject("Edge two")
+            assertCorrectnessChartIsShown()
+            showAllWeeks()
+            assertCorrectnessWeekCount(2)
         }
 
     }
@@ -550,6 +641,14 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
 
     /** The fixtures' dates are fixed, so the tests choose a range that holds them rather than rely on today's date. */
+    private fun showAllWeeks() {
+
+        // The fixtures are from June 2026; the 52-week quick option holds them until June 2027
+        projectDashboardPage.chooseCycleTimeQuickRange("52-weeks")
+
+    }
+
+
     private fun showAllFinished() {
 
         projectDashboardPage.chooseCycleTimeRange("1/1/2020", "12/31/2035")

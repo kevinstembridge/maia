@@ -83,6 +83,8 @@ export interface ChartIssue {
     enteredDoneOrLaterAt: string | null;
     /** Whether the issue was ever in a column from Start up to, but not including, Done. */
     everInProgress: boolean;
+    /** When Jira created the issue (ISO). */
+    createdAt: string;
 }
 
 

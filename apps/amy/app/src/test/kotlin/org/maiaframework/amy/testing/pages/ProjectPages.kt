@@ -231,6 +231,60 @@ class ProjectDashboardPage(
     private fun rowFor(key: String) = this.page.locator("[data-testid='ageing-points'] tbody tr[data-key='$key']")
 
 
+    // ---- the correctness card ------------------------------------------------------------------------------------
+
+
+    /** The dashboard's cards in the order they are shown, by test id (for example "ageing-card"). */
+    fun cardIdsInOrder(): List<String> {
+
+        this.page.getByTestId("ageing-card").waitFor()
+        this.page.getByTestId("cycle-time-card").waitFor()
+        return this.page.locator("[data-testid$='-card']").all().map { it.getAttribute("data-testid") }
+
+    }
+
+
+    fun assertCorrectnessChartIsShown() {
+
+        assertThat(this.page.locator("[data-testid='correctness-chart'] canvas").first()).isVisible()
+
+    }
+
+
+    /** One plotted week of the Correctness chart as its hidden table holds it. */
+    data class CorrectnessWeek(val monday: String, val percent: Int, val nonBugsFinished: Int, val bugsLogged: Int)
+
+
+    private fun correctnessRows() = this.page.locator("[data-testid='correctness-weeks'] tbody tr")
+
+
+    fun correctnessWeeks(): List<CorrectnessWeek> {
+
+        this.page.getByTestId("correctness-card").waitFor()
+        return correctnessRows().all().map {
+            CorrectnessWeek(
+                it.getAttribute("data-week"), it.getAttribute("data-percent").toInt(),
+                it.getAttribute("data-non-bugs").toInt(), it.getAttribute("data-bugs").toInt()
+            )
+        }
+
+    }
+
+
+    fun assertCorrectnessWeekCount(count: Int) {
+
+        assertThat(correctnessRows()).hasCount(count)
+
+    }
+
+
+    fun correctnessTableHeadings(): List<String> =
+        this.page.locator("[data-testid='correctness-weeks'] thead th").allTextContents().map { it.trim() }
+
+
+    fun correctnessCardHasIssueTypeFilter(): Boolean = this.page.getByTestId("correctness-options").count() > 0
+
+
     // ---- the cycle time card -------------------------------------------------------------------------------------
 
 

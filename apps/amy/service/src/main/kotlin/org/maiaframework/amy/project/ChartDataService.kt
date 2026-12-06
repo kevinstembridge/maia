@@ -192,7 +192,8 @@ class ChartDataService(
             enteredCurrentColumnAt = enteredCurrent,
             enteredStartOrLaterAt = enteredStart,
             enteredDoneOrLaterAt = enteredDone,
-            everInProgress = timeline.any { (_, column) -> column != null && column >= startIndex && column < doneIndex }
+            everInProgress = timeline.any { (_, column) -> column != null && column >= startIndex && column < doneIndex },
+            createdAt = issue.created
         )
 
     }

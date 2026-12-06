@@ -1,0 +1,24 @@
+<section class="card" data-testid="correctness-card">
+    <header class="card-header">
+        <div class="title">
+            <h2>Correctness</h2>
+        </div>
+    </header>
+
+    <div #chart class="chart" data-testid="correctness-chart"></div>
+
+    <!-- The same weeks as a table: it is what screen readers get, and what the tests read, since a canvas has no text -->
+    <table class="sr-only" data-testid="correctness-weeks" aria-label="Weekly Correctness plotted in the Correctness chart">
+        <thead>
+        <tr><th>Week</th><th>Correctness</th><th>Non-bugs finished</th><th>Bugs logged</th></tr>
+        </thead>
+        <tbody>
+            @for (week of weeks(); track week.monday) {
+                <tr [attr.data-week]="week.monday" [attr.data-percent]="week.percent"
+                    [attr.data-non-bugs]="week.nonBugsFinished" [attr.data-bugs]="week.bugsLogged">
+                    <td>{{ week.monday }}</td><td>{{ week.percent }}%</td><td>{{ week.nonBugsFinished }}</td><td>{{ week.bugsLogged }}</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</section>

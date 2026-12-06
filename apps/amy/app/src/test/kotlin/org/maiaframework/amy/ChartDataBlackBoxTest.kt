@@ -77,7 +77,7 @@ class ChartDataBlackBoxTest : AbstractBlackBoxTest() {
 
         val data = chartData(projectId)
 
-        assertThat(data.path("version").asInt()).isEqualTo(2)
+        assertThat(data.path("version").asInt()).isEqualTo(3)
         assertThat(data.path("startColumn").asString()).isEqualTo("Doing")
         assertThat(data.path("doneColumn").asString()).isEqualTo("Done")
         assertThat(names(data.path("columns"))).containsExactly("To Do", "Doing", "Review", "Done")
@@ -113,6 +113,19 @@ class ChartDataBlackBoxTest : AbstractBlackBoxTest() {
         issue(data, "EDG-7").apply {
             assertThat(path("enteredDoneOrLaterAt").asString()).isEqualTo("2026-06-07T09:00:00Z")
             assertThat(path("enteredStartOrLaterAt").asString()).isEqualTo("2026-06-02T09:00:00Z")
+        }
+
+    }
+
+
+    @Test
+    fun `each issue carries the timestamp Jira created it at`() {
+
+        val data = chartData(projectId)
+
+        // The Correctness chart dates bugs by this; the fake site creates every EDG issue at the same moment
+        listOf("EDG-1", "EDG-3", "EDG-9", "EDG-10").forEach {
+            assertThat(issue(data, it).path("createdAt").asString()).isEqualTo("2026-06-01T09:00:00Z")
         }
 
     }
