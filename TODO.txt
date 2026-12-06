@@ -1,7 +1,15 @@
 
 TODO * Amy
-    TODO * Add a Project selector to the site header
+    TODO * Create a 'Projects' page for SysAdmins
+        => Should be able to mark inactive or delete any project
     TODO * Create a new 'Create Project' page
+        TODO * Why does the Jira Filter dropdown have entries ending in 'by'
+        TODO * The Filter JQL field looks like an input. It should look like display
+        TODO * Allow the user to define the Lead Time start state and the Cycle Time start state
+            and the end state for each of them.
+        TODO * Allow the user to select the Ageing chart threshold levels for each board column.
+        TODO * Allow the user to select which issue types are used to calculate correctness.
+        TODO * Do we need the 'In Scope' detail section?
 
 
 TODO * Jobs
