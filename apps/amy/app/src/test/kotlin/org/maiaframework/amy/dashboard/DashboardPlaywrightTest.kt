@@ -175,6 +175,59 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
 
     @Test
+    fun `the tooltip icon opens the week's dialog listing the tickets counted, and Close dismisses it`() {
+
+        `sign in and open the dashboard`()
+
+        projectDashboardPage.apply {
+            assertCorrectnessChartIsShown()
+            showAllWeeks()
+
+            openCorrectnessWeekByIcon("2026-06-01")
+
+            assertThat(weekDialogTitle()).isEqualTo("Week of 1 Jun 2026 · 50%")
+            val groups = weekDialogGroups()
+            assertThat(groups.map { it.heading }).containsExactly("Non-bugs finished (2)", "Bugs logged (2)")
+            assertThat(groups[0].rows.map { it.key }).containsExactly("EDG-2", "EDG-7")
+            assertThat(groups[0].rows.map { it.date }).containsExactly("4 Jun 2026", "7 Jun 2026")
+            assertThat(groups[0].rows[0].summary).isEqualTo("Skips in progress: To Do straight to Done")
+            assertThat(groups[0].rows[0].href).endsWith("/browse/EDG-2")
+            // Both bugs were logged at the same moment, so the key breaks the tie
+            assertThat(groups[1].rows.map { it.key }).containsExactly("EDG-3", "EDG-9")
+            assertThat(groups[1].rows.map { it.date }).containsExactly("1 Jun 2026", "1 Jun 2026")
+            assertThat(weekDialogScrolls()).isTrue()
+
+            closeWeekDialog()
+        }
+
+    }
+
+
+    @Test
+    fun `clicking a correctness point opens the same dialog, sorted by date counted then key`() {
+
+        `sign in and open the dashboard`()
+
+        projectDashboardPage.apply {
+            assertCorrectnessChartIsShown()
+            showAllWeeks()
+
+            openCorrectnessWeekByClickingPoint("2026-06-08")
+
+            assertThat(weekDialogTitle()).isEqualTo("Week of 8 Jun 2026 · 100%")
+            val groups = weekDialogGroups()
+            assertThat(groups.map { it.heading }).containsExactly("Non-bugs finished (2)", "Bugs logged (0)")
+            // EDG-10 finished on 11 June and EDG-8 on 12 June, so EDG-10 comes first although its number sorts later
+            assertThat(groups[0].rows.map { it.key }).containsExactly("EDG-10", "EDG-8")
+            assertThat(groups[1].rows).isEmpty()
+
+            closeWeekDialog()
+        }
+
+    }
+
+
+    @Test
     fun `a week with nothing counted is a gap, and a bug type in any letter case is a bug`() {
 
         val original = fakeJira.site

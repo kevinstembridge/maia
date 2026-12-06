@@ -1,0 +1,23 @@
+<div data-testid="correctness-week-dialog">
+    <h2 mat-dialog-title data-testid="correctness-week-title">Week of {{ week.label }} · {{ week.percent }}%</h2>
+    <mat-dialog-content class="content">
+        @for (group of groups; track group.key) {
+            <section data-testid="correctness-week-group" [attr.data-group]="group.key">
+                <h3 data-testid="correctness-week-group-heading">{{ group.heading }} ({{ group.tickets.length }})</h3>
+                <ul>
+                    @for (ticket of group.tickets; track ticket.key) {
+                        <li data-testid="correctness-week-row" [attr.data-key]="ticket.key">
+                            <a [href]="ticket.url" target="_blank" rel="noopener noreferrer"
+                               data-testid="correctness-week-link">{{ ticket.key }}</a>
+                            <span class="summary" data-testid="correctness-week-summary">{{ ticket.summary }}</span>
+                            <span class="date" data-testid="correctness-week-date">{{ ticket.countedLabel }}</span>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+    </mat-dialog-content>
+    <mat-dialog-actions>
+        <button mat-flat-button type="button" mat-dialog-close data-testid="correctness-week-close">Close</button>
+    </mat-dialog-actions>
+</div>

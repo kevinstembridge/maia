@@ -1,10 +1,12 @@
 import {
-    ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input, OnDestroy, viewChild
+    ChangeDetectionStrategy, Component, computed, effect, ElementRef, HostListener, inject, input, OnDestroy, viewChild
 } from '@angular/core';
 import {AgCartesianChartOptions, AgChartInstance, AgCharts, AllCommunityModule, ModuleRegistry} from 'ag-charts-community';
+import {MatDialog} from '@angular/material/dialog';
 import {DateTime} from 'luxon';
-import {ChartData} from '@app/services/amy-project-api';
+import {ChartData, ChartIssue} from '@app/services/amy-project-api';
 import {DashboardDateRange} from '@app/state/dashboard-date-range';
+import {CorrectnessTicket, CorrectnessWeekDialog, CorrectnessWeekDialogData} from '../correctness-week-dialog/correctness-week-dialog';
 
 
 /** One plotted week: Correctness is non-bugs finished over non-bugs finished plus bugs logged. */
@@ -19,6 +21,9 @@ interface CorrectnessWeek {
     percent: number;
     /** 0 to 100, unrounded. */
     ratio: number;
+    /** The tickets counted, for the week's dialog. */
+    nonBugTickets: CorrectnessTicket[];
+    bugTickets: CorrectnessTicket[];
 }
 
 
@@ -59,6 +64,9 @@ export class CorrectnessChartCard implements OnDestroy {
     private chart: AgChartInstance | null = null;
 
 
+    private readonly dialog = inject(MatDialog);
+
+
     /** The dashboard's date range, shared with the cycle time chart. */
     private readonly dateRange = inject(DashboardDateRange);
 
@@ -67,39 +75,40 @@ export class CorrectnessChartCard implements OnDestroy {
     protected readonly weeks = computed((): CorrectnessWeek[] => {
 
         const {start, end} = this.dateRange.applied();
-        const counts = new Map<string, {monday: DateTime; nonBugs: number; bugs: number}>();
+        const counts = new Map<string, {monday: DateTime; nonBugs: CorrectnessTicket[]; bugs: CorrectnessTicket[]}>();
 
-        const count = (timestamp: string, bug: boolean) => {
+        const count = (timestamp: string, bug: boolean, issue: ChartIssue) => {
             const at = DateTime.fromISO(timestamp);
             if (at.toMillis() < start || at.toMillis() > end) {
                 return;
             }
             const monday = at.startOf('week');
             const key = monday.toISODate()!;
-            const entry = counts.get(key) ?? {monday, nonBugs: 0, bugs: 0};
-            if (bug) {
-                entry.bugs++;
-            } else {
-                entry.nonBugs++;
-            }
+            const entry = counts.get(key) ?? {monday, nonBugs: [], bugs: []};
+            const ticket: CorrectnessTicket = {
+                key: issue.key, summary: issue.summary, url: issue.url, countedAt: timestamp,
+                countedLabel: at.toFormat('d MMM yyyy', {locale: 'en-GB'}),
+            };
+            (bug ? entry.bugs : entry.nonBugs).push(ticket);
             counts.set(key, entry);
         };
 
         for (const issue of this.data().issues) {
             if (isBug(issue.issueType)) {
-                count(issue.createdAt, true);
+                count(issue.createdAt, true, issue);
             } else if (issue.enteredDoneOrLaterAt !== null) {
-                count(issue.enteredDoneOrLaterAt, false);
+                count(issue.enteredDoneOrLaterAt, false, issue);
             }
         }
 
         return [...counts.values()]
             .sort((a, b) => a.monday.toMillis() - b.monday.toMillis())
             .map(({monday, nonBugs, bugs}) => {
-                const ratio = (nonBugs / (nonBugs + bugs)) * 100;
+                const ratio = (nonBugs.length / (nonBugs.length + bugs.length)) * 100;
                 return {
                     monday: monday.toISODate()!, mondayMs: monday.toMillis(),
-                    nonBugsFinished: nonBugs, bugsLogged: bugs, percent: Math.round(ratio), ratio,
+                    nonBugsFinished: nonBugs.length, bugsLogged: bugs.length, percent: Math.round(ratio), ratio,
+                    nonBugTickets: nonBugs, bugTickets: bugs,
                 };
             });
 
@@ -108,6 +117,29 @@ export class CorrectnessChartCard implements OnDestroy {
 
     constructor() {
         effect(() => this.draw(this.weeks()));
+    }
+
+
+    /** The tooltip is HTML outside this card, so its icon is found by its data attribute and keyed by the week's Monday. */
+    @HostListener('document:click', ['$event'])
+    protected onDocumentClick(event: MouseEvent): void {
+        const icon = (event.target as Element | null)?.closest?.('[data-correctness-week]');
+        const monday = icon?.getAttribute('data-correctness-week');
+        const week = this.weeks().find(w => w.monday === monday);
+        if (week) {
+            this.openWeek(week);
+        }
+    }
+
+
+    private openWeek(week: CorrectnessWeek): void {
+        const data: CorrectnessWeekDialogData = {
+            label: DateTime.fromMillis(week.mondayMs).toFormat('d MMM yyyy', {locale: 'en-GB'}),
+            percent: week.percent,
+            nonBugsFinished: week.nonBugTickets,
+            bugsLogged: week.bugTickets,
+        };
+        this.dialog.open(CorrectnessWeekDialog, {data});
     }
 
 
@@ -161,11 +193,24 @@ export class CorrectnessChartCard implements OnDestroy {
                         const bugs = `${datum.bugsLogged} ${datum.bugsLogged === 1 ? 'bug' : 'bugs'} logged`;
                         // The heading is a row of its own so a button can be added beside the text later
                         return `<div class="ag-charts-tooltip-content correctness-tooltip-body">`
-                            + `<div class="ag-charts-tooltip-heading correctness-tooltip-heading">`
-                            + `<span>Week of ${week}</span></div>`
+                            + `<div class="ag-charts-tooltip-heading correctness-tooltip-heading" style="display:flex;align-items:center;justify-content:space-between">`
+                            + `<span>Week of ${week}</span>`
+                            + `<button type="button" class="correctness-tooltip-details" style="margin-left:0.75rem;padding:0;border:0;background:none;color:inherit;cursor:pointer;line-height:0" data-testid="correctness-week-details"`
+                            + ` data-correctness-week="${datum.monday}" aria-label="Show the tickets counted this week">`
+                            + `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor">`
+                            + `<path d="M3 5h2v2H3zm4 0h14v2H7zM3 11h2v2H3zm4 0h14v2H7zM3 17h2v2H3zm4 0h14v2H7z"/></svg>`
+                            + `</button></div>`
                             + `<div class="correctness-tooltip-row">${datum.percent}%</div>`
                             + `<div class="correctness-tooltip-row">${nonBugs}</div>`
                             + `<div class="correctness-tooltip-row">${bugs}</div></div>`;
+                    },
+                },
+                listeners: {
+                    seriesNodeClick: (event: {datum: CorrectnessWeek}) => {
+                        const week = this.weeks().find(w => w.mondayMs === event.datum.mondayMs);
+                        if (week) {
+                            this.openWeek(week);
+                        }
                     },
                 },
             }],

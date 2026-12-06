@@ -300,6 +300,82 @@ class ProjectDashboardPage(
     fun correctnessCardHasIssueTypeFilter(): Boolean = this.page.getByTestId("correctness-options").count() > 0
 
 
+    /** One ticket row of the week dialog: the key, where its link goes, the summary and the date counted as shown. */
+    data class WeekDialogRow(val key: String, val href: String, val summary: String, val date: String)
+
+
+    /** One group of the week dialog: its heading, e.g. "Bugs logged (2)", and its rows top to bottom. */
+    data class WeekDialogGroup(val heading: String, val rows: List<WeekDialogRow>)
+
+
+    private fun weekDialog() = this.page.getByTestId("correctness-week-dialog")
+
+
+    /** Hovers the week's marker, then clicks the icon in its tooltip; the week's dialog opens. */
+    fun openCorrectnessWeekByIcon(monday: String) {
+
+        hoverCorrectnessWeek(monday)
+        val icon = this.page.locator(".ag-charts-tooltip:popover-open [data-testid='correctness-week-details']").first()
+        val box = icon.boundingBox()
+        this.page.mouse().move(box.x + box.width / 2, box.y + box.height / 2, Mouse.MoveOptions().setSteps(10))
+        this.page.waitForTimeout(300.0)
+        this.page.mouse().click(box.x + box.width / 2, box.y + box.height / 2)
+        assertThat(weekDialog()).isVisible()
+
+    }
+
+
+    /** Clicks the week's marker; the week's dialog opens. */
+    fun openCorrectnessWeekByClickingPoint(monday: String) {
+
+        val index = correctnessWeeks().indexOfFirst { it.monday == monday }
+        val centres = settledMarkerCentres("correctness-chart", solidOnly = true).sortedBy { it.first }
+        val (x, y) = centres[index]
+        this.page.mouse().move(x, y, Mouse.MoveOptions().setSteps(5))
+        this.page.waitForTimeout(300.0)
+        this.page.mouse().click(x, y)
+        assertThat(weekDialog()).isVisible()
+
+    }
+
+
+    fun weekDialogTitle(): String = this.page.getByTestId("correctness-week-title").innerText().trim()
+
+
+    fun weekDialogGroups(): List<WeekDialogGroup> =
+        this.page.getByTestId("correctness-week-group").all().map { group ->
+            WeekDialogGroup(
+                group.getByTestId("correctness-week-group-heading").innerText().trim(),
+                group.getByTestId("correctness-week-row").all().map { row ->
+                    val link = row.getByTestId("correctness-week-link")
+                    org.assertj.core.api.Assertions.assertThat(link.getAttribute("target")).isEqualTo("_blank")
+                    org.assertj.core.api.Assertions.assertThat(link.getAttribute("rel")).isEqualTo("noopener noreferrer")
+                    WeekDialogRow(
+                        link.innerText().trim(),
+                        link.getAttribute("href"),
+                        row.getByTestId("correctness-week-summary").innerText().trim(),
+                        row.getByTestId("correctness-week-date").innerText().trim()
+                    )
+                }
+            )
+        }
+
+
+    /** The dialog's list area scrolls when its content is taller than the room. */
+    fun weekDialogScrolls(): Boolean =
+        weekDialog().locator("mat-dialog-content").evaluate(
+            "e => ['auto', 'scroll'].includes(getComputedStyle(e).overflowY)"
+        ) as Boolean
+
+
+    fun closeWeekDialog() {
+
+        this.page.getByTestId("correctness-week-close").click()
+        assertThat(weekDialog()).hasCount(0)
+
+    }
+
+
     // ---- the cycle time card -------------------------------------------------------------------------------------
 
 
