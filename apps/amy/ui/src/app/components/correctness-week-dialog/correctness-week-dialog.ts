@@ -1,4 +1,5 @@
 import {ChangeDetectionStrategy, Component, inject} from '@angular/core';
+import {DateTime} from 'luxon';
 import {MatButtonModule} from '@angular/material/button';
 import {MAT_DIALOG_DATA, MatDialogActions, MatDialogClose, MatDialogContent, MatDialogTitle} from '@angular/material/dialog';
 
@@ -52,8 +53,10 @@ export class CorrectnessWeekDialog {
 
 
     private sorted(tickets: CorrectnessTicket[]): CorrectnessTicket[] {
+        // By the calendar day counted in the browser's time zone, not the moment: the dialog only shows the day
+        const day = (t: CorrectnessTicket) => DateTime.fromISO(t.countedAt).toISODate()!;
         return [...tickets].sort((a, b) =>
-            Date.parse(a.countedAt) - Date.parse(b.countedAt) || a.key.localeCompare(b.key, undefined, {numeric: true}));
+            day(a).localeCompare(day(b)) || a.key.localeCompare(b.key, undefined, {numeric: true}));
     }
 
 

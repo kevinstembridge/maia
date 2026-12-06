@@ -12,6 +12,7 @@ import {
 import {AgeThresholdDays, AgeThresholds, AmyProjectApi, ChartData} from '@app/services/amy-project-api';
 import {ProjectSelectionStore} from '@app/state/project-selection-store';
 import {AgeThresholdsDialog, AgeThresholdsDialogData} from '../age-thresholds-dialog/age-thresholds-dialog';
+import {escapeHtml, INTERACTIVE_TOOLTIP} from '../chart-tooltip';
 
 
 interface AgeingPoint {
@@ -69,12 +70,6 @@ function levelOf(age: number, t: AgeThresholdDays): AgeLevel {
 /** The column's stored thresholds, or the server's defaults when it has no stored row. */
 function thresholdsFor(all: AgeThresholds, column: string): AgeThresholdDays {
     return all.thresholds.find(t => t.columnName === column) ?? all.defaults;
-}
-
-
-/** Jira summaries are user text going into tooltip HTML. */
-function escapeHtml(text: string): string {
-    return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 
@@ -286,11 +281,7 @@ export class AgeingChartCard implements OnDestroy {
                 itemStyler: ({datum}: {datum: AgeingMarker}) =>
                     datum.level ? {fill: LEVEL_COLOURS[datum.level].fill, stroke: LEVEL_COLOURS[datum.level].stroke} : {},
                 tooltip: {
-                    // Interactive, so the pointer can move from the marker onto the tooltip and click a link
-                    interaction: {enabled: true},
-                    // No gap between marker and tooltip (the default is 12px), or the tooltip closes while the pointer crosses it
-                    showArrow: false,
-                    position: {anchorTo: 'node', placement: ['top', 'bottom', 'right', 'left'], offset: 6},
+                    ...INTERACTIVE_TOOLTIP,
                     // One row per issue: its key, linked to the issue in Jira, and its summary
                     renderer: ({datum}: {datum: AgeingMarker}) => {
                         const heading = `${datum.age} ${datum.age === 1 ? 'day' : 'days'} in column`

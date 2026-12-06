@@ -5,6 +5,7 @@ import {AgCartesianChartOptions, AgChartInstance, AgCharts, AllCommunityModule, 
 import {MatDialog} from '@angular/material/dialog';
 import {DateTime} from 'luxon';
 import {ChartData, ChartIssue} from '@app/services/amy-project-api';
+import {INTERACTIVE_TOOLTIP} from '../chart-tooltip';
 import {DashboardDateRange} from '@app/state/dashboard-date-range';
 import {CorrectnessTicket, CorrectnessWeekDialog, CorrectnessWeekDialogData} from '../correctness-week-dialog/correctness-week-dialog';
 
@@ -17,10 +18,10 @@ interface CorrectnessWeek {
     mondayMs: number;
     nonBugsFinished: number;
     bugsLogged: number;
-    /** Whole percent, rounded; the plotted value keeps its fraction in [ratio]. */
+    /** Whole percent, rounded, for display. */
     percent: number;
-    /** 0 to 100, unrounded. */
-    ratio: number;
+    /** The same percentage unrounded (0 to 100); this is what is plotted. */
+    percentExact: number;
     /** The tickets counted, for the week's dialog. */
     nonBugTickets: CorrectnessTicket[];
     bugTickets: CorrectnessTicket[];
@@ -87,7 +88,7 @@ export class CorrectnessChartCard implements OnDestroy {
             const entry = counts.get(key) ?? {monday, nonBugs: [], bugs: []};
             const ticket: CorrectnessTicket = {
                 key: issue.key, summary: issue.summary, url: issue.url, countedAt: timestamp,
-                countedLabel: at.toFormat('d MMM yyyy', {locale: 'en-GB'}),
+                countedLabel: at.toLocaleString(DateTime.DATE_MED),
             };
             (bug ? entry.bugs : entry.nonBugs).push(ticket);
             counts.set(key, entry);
@@ -104,10 +105,10 @@ export class CorrectnessChartCard implements OnDestroy {
         return [...counts.values()]
             .sort((a, b) => a.monday.toMillis() - b.monday.toMillis())
             .map(({monday, nonBugs, bugs}) => {
-                const ratio = (nonBugs.length / (nonBugs.length + bugs.length)) * 100;
+                const percentExact = (nonBugs.length / (nonBugs.length + bugs.length)) * 100;
                 return {
                     monday: monday.toISODate()!, mondayMs: monday.toMillis(),
-                    nonBugsFinished: nonBugs.length, bugsLogged: bugs.length, percent: Math.round(ratio), ratio,
+                    nonBugsFinished: nonBugs.length, bugsLogged: bugs.length, percent: Math.round(percentExact), percentExact,
                     nonBugTickets: nonBugs, bugTickets: bugs,
                 };
             });
@@ -134,7 +135,7 @@ export class CorrectnessChartCard implements OnDestroy {
 
     private openWeek(week: CorrectnessWeek): void {
         const data: CorrectnessWeekDialogData = {
-            label: DateTime.fromMillis(week.mondayMs).toFormat('d MMM yyyy', {locale: 'en-GB'}),
+            label: DateTime.fromMillis(week.mondayMs).toLocaleString(DateTime.DATE_MED),
             percent: week.percent,
             nonBugsFinished: week.nonBugTickets,
             bugsLogged: week.bugTickets,
@@ -179,23 +180,18 @@ export class CorrectnessChartCard implements OnDestroy {
             series: [{
                 type: 'line',
                 xKey: 'mondayMs',
-                yKey: 'ratio',
+                yKey: 'percentExact',
                 marker: {enabled: true, size: 9},
                 tooltip: {
-                    // Interactive, so the pointer can move from the marker onto the tooltip
-                    interaction: {enabled: true},
-                    // No gap between marker and tooltip (the default is 12px), or the tooltip closes while the pointer crosses it
-                    showArrow: false,
-                    position: {anchorTo: 'node', placement: ['top', 'bottom', 'right', 'left'], offset: 6},
+                    ...INTERACTIVE_TOOLTIP,
                     renderer: ({datum}: {datum: CorrectnessWeek}) => {
-                        const week = DateTime.fromMillis(datum.mondayMs).toFormat('d MMM', {locale: 'en-GB'});
+                        const week = DateTime.fromMillis(datum.mondayMs).toLocaleString({month: 'short', day: 'numeric'});
                         const nonBugs = `${datum.nonBugsFinished} ${datum.nonBugsFinished === 1 ? 'non-bug' : 'non-bugs'} finished`;
                         const bugs = `${datum.bugsLogged} ${datum.bugsLogged === 1 ? 'bug' : 'bugs'} logged`;
-                        // The heading is a row of its own so a button can be added beside the text later
                         return `<div class="ag-charts-tooltip-content correctness-tooltip-body">`
-                            + `<div class="ag-charts-tooltip-heading correctness-tooltip-heading" style="display:flex;align-items:center;justify-content:space-between">`
+                            + `<div class="ag-charts-tooltip-heading correctness-tooltip-heading">`
                             + `<span>Week of ${week}</span>`
-                            + `<button type="button" class="correctness-tooltip-details" style="margin-left:0.75rem;padding:0;border:0;background:none;color:inherit;cursor:pointer;line-height:0" data-testid="correctness-week-details"`
+                            + `<button type="button" class="correctness-tooltip-details" data-testid="correctness-week-details"`
                             + ` data-correctness-week="${datum.monday}" aria-label="Show the tickets counted this week">`
                             + `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor">`
                             + `<path d="M3 5h2v2H3zm4 0h14v2H7zM3 11h2v2H3zm4 0h14v2H7zM3 17h2v2H3zm4 0h14v2H7z"/></svg>`

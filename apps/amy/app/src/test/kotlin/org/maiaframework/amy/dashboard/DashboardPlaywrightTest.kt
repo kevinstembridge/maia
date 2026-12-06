@@ -149,10 +149,10 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
             showAllWeeks()
 
             val first = hoverCorrectnessWeek("2026-06-01")
-            assertThat(first).contains("Week of 1 Jun").contains("50%").contains("2 non-bugs finished").contains("2 bugs logged")
+            assertThat(first).contains("Week of Jun 1").contains("50%").contains("2 non-bugs finished").contains("2 bugs logged")
 
             val second = hoverCorrectnessWeek("2026-06-08")
-            assertThat(second).contains("Week of 8 Jun").contains("100%").contains("2 non-bugs finished").contains("0 bugs logged")
+            assertThat(second).contains("Week of Jun 8").contains("100%").contains("2 non-bugs finished").contains("0 bugs logged")
         }
 
     }
@@ -168,7 +168,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
             showAllWeeks()
 
             hoverCorrectnessWeek("2026-06-01")
-            assertThat(moveOntoTooltipAndReadIt()).isNotNull().contains("Week of 1 Jun")
+            assertThat(moveOntoTooltipAndReadIt()).isNotNull().contains("Week of Jun 1")
         }
 
     }
@@ -185,16 +185,16 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
             openCorrectnessWeekByIcon("2026-06-01")
 
-            assertThat(weekDialogTitle()).isEqualTo("Week of 1 Jun 2026 · 50%")
+            assertThat(weekDialogTitle()).isEqualTo("Week of Jun 1, 2026 · 50%")
             val groups = weekDialogGroups()
             assertThat(groups.map { it.heading }).containsExactly("Non-bugs finished (2)", "Bugs logged (2)")
             assertThat(groups[0].rows.map { it.key }).containsExactly("EDG-2", "EDG-7")
-            assertThat(groups[0].rows.map { it.date }).containsExactly("4 Jun 2026", "7 Jun 2026")
+            assertThat(groups[0].rows.map { it.date }).containsExactly("Jun 4, 2026", "Jun 7, 2026")
             assertThat(groups[0].rows[0].summary).isEqualTo("Skips in progress: To Do straight to Done")
             assertThat(groups[0].rows[0].href).endsWith("/browse/EDG-2")
             // Both bugs were logged at the same moment, so the key breaks the tie
             assertThat(groups[1].rows.map { it.key }).containsExactly("EDG-3", "EDG-9")
-            assertThat(groups[1].rows.map { it.date }).containsExactly("1 Jun 2026", "1 Jun 2026")
+            assertThat(groups[1].rows.map { it.date }).containsExactly("Jun 1, 2026", "Jun 1, 2026")
             assertThat(weekDialogScrolls()).isTrue()
 
             closeWeekDialog()
@@ -214,7 +214,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
             openCorrectnessWeekByClickingPoint("2026-06-08")
 
-            assertThat(weekDialogTitle()).isEqualTo("Week of 8 Jun 2026 · 100%")
+            assertThat(weekDialogTitle()).isEqualTo("Week of Jun 8, 2026 · 100%")
             val groups = weekDialogGroups()
             assertThat(groups.map { it.heading }).containsExactly("Non-bugs finished (2)", "Bugs logged (0)")
             // EDG-10 finished on 11 June and EDG-8 on 12 June, so EDG-10 comes first although its number sorts later
@@ -222,6 +222,44 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
             assertThat(groups[1].rows).isEmpty()
 
             closeWeekDialog()
+        }
+
+    }
+
+
+    @Test
+    fun `the week dialog sorts by the calendar day counted, then key, not by the time of day`() {
+
+        val original = fakeJira.site
+        // Same day, key order opposite to time order: EDG-13 is logged first, EDG-12 an hour later
+        fakeJira.site = original.copy(issues = original.issues + listOf(
+            FakeIssue(
+                id = "20012", key = "EDG-12", summary = "Bug logged later the same day", issueType = "Bug", statusId = "20001",
+                created = Instant.parse("2026-06-23T11:00:00Z"),
+                transitions = listOf(FakeTransition(Instant.parse("2026-06-23T11:00:00Z"), null, "20001"))
+            ),
+            FakeIssue(
+                id = "20013", key = "EDG-13", summary = "Bug logged earlier the same day", issueType = "Bug", statusId = "20001",
+                created = Instant.parse("2026-06-23T10:00:00Z"),
+                transitions = listOf(FakeTransition(Instant.parse("2026-06-23T10:00:00Z"), null, "20001"))
+            )
+        ))
+        try {
+            val sameDayProject = createProject("Same day")
+            `sign in and open the dashboard`(openProject = sameDayProject, projectCount = 2)
+
+            projectDashboardPage.apply {
+                assertCorrectnessChartIsShown()
+                showAllWeeks()
+
+                openCorrectnessWeekByClickingPoint("2026-06-22")
+
+                val bugs = weekDialogGroups().first { it.heading.startsWith("Bugs logged") }
+                assertThat(bugs.rows.map { it.key }).containsExactly("EDG-12", "EDG-13")
+                closeWeekDialog()
+            }
+        } finally {
+            fakeJira.site = original
         }
 
     }
