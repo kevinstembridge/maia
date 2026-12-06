@@ -111,7 +111,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
             assertChartIsShown()
 
             val tooltip = tooltipFor("EDG-1")
-            assertThat(tooltip).contains("EDG-1").contains("Reopened").contains("Days in column")
+            assertThat(tooltip).contains("EDG-1").contains("Reopened").containsPattern("\\d+ days? in column")
 
             val tab = clickPointAndGetNewTab("EDG-1")
             assertThat(tab.url()).endsWith("/browse/EDG-1")

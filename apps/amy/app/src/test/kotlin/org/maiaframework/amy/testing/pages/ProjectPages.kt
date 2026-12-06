@@ -424,6 +424,20 @@ class ProjectDashboardPage(
     fun chooseCycleTimeIssueTypes(vararg types: String) = chooseTypesIn("cycle-time", *types)
 
 
+    /** Waits until no menu backdrop is left over the page, or the next click on a card's Options button is intercepted. */
+    private fun waitForMenusClosed() {
+
+        val backdrop = this.page.locator(".cdk-overlay-backdrop-showing")
+        var attempts = 0
+        while (backdrop.count() > 0 && attempts++ < 5) {
+            this.page.keyboard().press("Escape")
+            this.page.waitForTimeout(300.0)
+        }
+        assertThat(backdrop).hasCount(0)
+
+    }
+
+
     private fun chooseTypesIn(card: String, vararg types: String) {
 
         this.page.getByTestId("$card-options").scrollIntoViewIfNeeded()
@@ -441,6 +455,7 @@ class ProjectDashboardPage(
         items.first().waitFor(
             com.microsoft.playwright.Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.DETACHED)
         )
+        waitForMenusClosed()
 
     }
 
@@ -460,6 +475,7 @@ class ProjectDashboardPage(
         items.first().waitFor(
             com.microsoft.playwright.Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.DETACHED)
         )
+        waitForMenusClosed()
         org.assertj.core.api.Assertions.assertThat(checked.toSet()).isEqualTo(types.toSet())
 
     }
