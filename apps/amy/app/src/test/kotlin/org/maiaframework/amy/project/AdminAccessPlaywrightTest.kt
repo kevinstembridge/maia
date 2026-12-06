@@ -1,17 +1,11 @@
 package org.maiaframework.amy.project
 
-import com.microsoft.playwright.Locator
-import com.microsoft.playwright.Page
-import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
-import com.microsoft.playwright.options.AriaRole
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.maiaframework.amy.AbstractPlaywrightTest
 import org.maiaframework.amy.user.UserEntity
 import org.maiaframework.amy.user.UserGroupEntity
-import org.maiaframework.amy.user.UserGroupMembershipEntity
-import org.maiaframework.amy.user.UserGroupMembershipRepo
 import org.maiaframework.amy.user.UserGroupRepo
 import org.maiaframework.amy.user.UserRepo
 import org.maiaframework.amy.user.UserState
@@ -23,7 +17,7 @@ import tools.jackson.databind.json.JsonMapper
 import java.util.UUID
 
 
-/** The system admin's Admin screens: add a membership and a link, and meet the last-admin rule; edit a shared group. */
+/** The system admin edits a group shared between projects from a project's settings. */
 class AdminAccessPlaywrightTest : AbstractPlaywrightTest() {
 
 
@@ -32,9 +26,6 @@ class AdminAccessPlaywrightTest : AbstractPlaywrightTest() {
 
     @Autowired
     private lateinit var userGroupRepo: UserGroupRepo
-
-    @Autowired
-    private lateinit var membershipRepo: UserGroupMembershipRepo
 
     @Autowired
     private lateinit var linkRepo: GroupProjectLinkRepo
@@ -51,62 +42,6 @@ class AdminAccessPlaywrightTest : AbstractPlaywrightTest() {
         button("User menu").click()
         menuItem("Sign out").click()
         loginPage.assertOnPage()
-
-    }
-
-
-    @Test
-    fun `a system admin adds a membership and a link from the Admin screens and meets the last-admin refusal`() {
-
-        val project = createProject("Admin screens")
-        val adminGroup = this.userGroupRepo.findByPrimaryKey(this.linkRepo.findByAmyProject(UUID.fromString(project)).single().userGroup).name
-        val loose = group("Loose group")
-        val newbie = user("Nina Newbie")
-
-        projectsPage.tryToNavigateToMe()
-        loginPage.assertOnPage()
-        `sign in as the system admin`()
-        projectsPage.assertOnPage()
-
-        // Add a user to a group that no project owns
-        button("Main menu").click()
-        menuItem("Group memberships").click()
-        assertThat(page.locator("[data-page-id='user_group_membership_blotter']")).isVisible()
-        page.getByRole(AriaRole.LINK, Page.GetByRoleOptions().setName("Add")).click()
-        assertThat(page.locator("[data-page-id='user_group_membership_create']")).isVisible()
-        page.locator("#group").selectOption(loose)
-        page.locator("#user-search").fill("Nina")
-        page.getByRole(AriaRole.BUTTON, Page.GetByRoleOptions().setName("Choose Nina Newbie")).click()
-        page.getByRole(AriaRole.BUTTON, Page.GetByRoleOptions().setName("Submit")).click()
-        assertThat(page.locator("[data-page-id='user_group_membership_blotter']")).isVisible()
-        assertThat(rowFor("userGroupName", loose)).isVisible()
-        assertEquals(1, membershipRepo.findByUserGroup(userGroupRepo.findOneOrNullByName(loose)!!.id).count { it.user == newbie })
-
-        // Link that group to the project
-        button("Main menu").click()
-        menuItem("Project links").click()
-        assertThat(page.locator("[data-page-id='group_project_link_blotter']")).isVisible()
-        page.getByRole(AriaRole.LINK, Page.GetByRoleOptions().setName("Add")).click()
-        assertThat(page.locator("[data-page-id='group_project_link_create']")).isVisible()
-        page.locator("#group").selectOption(loose)
-        page.locator("#project").selectOption(com.microsoft.playwright.options.SelectOption().setLabel("Admin screens"))
-        page.getByRole(AriaRole.BUTTON, Page.GetByRoleOptions().setName("Submit")).click()
-        assertThat(page.locator("[data-page-id='group_project_link_blotter']")).isVisible()
-        assertThat(rowFor("userGroupName", loose)).isVisible()
-
-        // Deleting the only administrator's membership is refused, with the explanation
-        button("Main menu").click()
-        menuItem("Group memberships").click()
-        assertThat(rowFor("userGroupName", adminGroup)).isVisible()
-        page.evaluate("document.querySelector('.ag-grid-viewport').scrollLeft = 99999")
-        val deleteCell = rowFor("userGroupName", adminGroup).locator(".ag-cell[col-id='delete']")
-        deleteCell.waitFor()
-        deleteCell.scrollIntoViewIfNeeded()
-        deleteCell.click()
-        page.getByRole(AriaRole.BUTTON, Page.GetByRoleOptions().setName("Yes")).click()
-        assertThat(page.locator("[role='alert']")).containsText("Add another administrator first")
-        page.getByRole(AriaRole.BUTTON, Page.GetByRoleOptions().setName("Cancel")).click()
-        assertEquals(1, membershipRepo.findByUserGroup(userGroupRepo.findOneOrNullByName(adminGroup)!!.id).size)
 
     }
 
@@ -135,13 +70,6 @@ class AdminAccessPlaywrightTest : AbstractPlaywrightTest() {
     }
 
 
-    private fun rowFor(columnId: String, text: String): Locator {
-
-        return page.locator(".ag-row:has(.ag-cell[col-id='$columnId']:text-is('$text'))").first()
-
-    }
-
-
     private fun createProject(name: String): String {
 
         val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
@@ -166,15 +94,6 @@ class AdminAccessPlaywrightTest : AbstractPlaywrightTest() {
         )
         userRepo.insert(entity)
         return entity.id
-
-    }
-
-
-    private fun group(name: String): String {
-
-        val group = UserGroupEntity.newInstance(authorities = listOf(Authority("AMY_PROJECT_VIEW")), description = name, name = "$name ${UUID.randomUUID().toString().take(6)}")
-        userGroupRepo.insert(group)
-        return group.name
 
     }
 

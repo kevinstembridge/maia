@@ -20,6 +20,7 @@ import org.maiaframework.showcase.join.BravoCreateRequestDto
 import org.maiaframework.showcase.join.BravoCrudService
 import org.maiaframework.showcase.join.BravoHzBlotterRowDto
 import org.maiaframework.showcase.join.BravoHzEagerBlotterRowDto
+import org.maiaframework.hazelcast.population.PopulationMode
 import org.maiaframework.showcase.join.BravoHzDtoHazelcastRepo
 import org.maiaframework.showcase.join.BravoHzEagerDtoHazelcastRepo
 import org.maiaframework.showcase.join.BravoHzLazyDtoHazelcastRepo
@@ -34,7 +35,7 @@ import org.springframework.security.test.context.support.WithMockUser
 /**
  * Black-box tests of the Hazelcast-backed Blotter population modes (ADR-0008): eager fills the map at application
  * start, lazy fills it on the first fetch, and a per-DTO override beats the global property
- * `maia.hazelcast-blotter.population`.
+ * `maia.hazelcast.blotter.population-mode.default`.
  *
  * The application context starts once for the whole test class, so a restart of the only node of a cluster is simulated
  * by clearing the cluster's Blotter state (a real restart loses it) and publishing the same [ContextRefreshedEvent] the
@@ -118,7 +119,7 @@ class HazelcastPopulationModesIntegrationTest : AbstractBlackBoxTest() {
     @Test
     fun `lazy defers population to the first fetch which returns the full set`() {
 
-        setGlobalPopulation("lazy")
+        setGlobalPopulation(PopulationMode.LAZY.name)
         createBravos(3)
 
         restart()
@@ -133,7 +134,7 @@ class HazelcastPopulationModesIntegrationTest : AbstractBlackBoxTest() {
     @Test
     fun `lazy populates once not on every fetch`() {
 
-        setGlobalPopulation("lazy")
+        setGlobalPopulation(PopulationMode.LAZY.name)
         createBravos(2)
         restart()
         assertThat(bravoHzRepo.findAll()).hasSize(2)
@@ -148,7 +149,7 @@ class HazelcastPopulationModesIntegrationTest : AbstractBlackBoxTest() {
     @Test
     fun `a restart rebuilds a lazy map from the database`() {
 
-        setGlobalPopulation("lazy")
+        setGlobalPopulation(PopulationMode.LAZY.name)
         createBravos(2)
         restart()
         assertThat(bravoHzRepo.findAll()).hasSize(2)
@@ -195,7 +196,7 @@ class HazelcastPopulationModesIntegrationTest : AbstractBlackBoxTest() {
     @Test
     fun `a repeated lazy start-up event does not wipe a populated same-shape map`() {
 
-        setGlobalPopulation("lazy")
+        setGlobalPopulation(PopulationMode.LAZY.name)
         createBravos(2)
         restart()
         assertThat(bravoHzRepo.findAll()).hasSize(2)
@@ -241,7 +242,7 @@ class HazelcastPopulationModesIntegrationTest : AbstractBlackBoxTest() {
     @Test
     fun `a per-dto eager override beats a lazy global setting`() {
 
-        setGlobalPopulation("lazy")
+        setGlobalPopulation(PopulationMode.LAZY.name)
         createBravos(2)
 
         restart()
@@ -259,9 +260,9 @@ class HazelcastPopulationModesIntegrationTest : AbstractBlackBoxTest() {
         setGlobalPopulation("sometimes")
 
         assertThatThrownBy { restart() }
-            .hasStackTraceContaining("maia.hazelcast-blotter.population")
+            .hasStackTraceContaining(PopulationMode.POPULATION_MODE_PROPERTY)
             .hasStackTraceContaining("sometimes")
-            .hasStackTraceContaining("eager|lazy")
+            .hasStackTraceContaining("Valid values: EAGER, LAZY")
 
     }
 
@@ -293,7 +294,7 @@ class HazelcastPopulationModesIntegrationTest : AbstractBlackBoxTest() {
     private fun setGlobalPopulation(value: String) {
 
         (applicationContext.environment as ConfigurableEnvironment).propertySources
-            .addFirst(MapPropertySource(PROPERTY_SOURCE_NAME, mapOf("maia.hazelcast-blotter.population" to value)))
+            .addFirst(MapPropertySource(PROPERTY_SOURCE_NAME, mapOf(PopulationMode.POPULATION_MODE_PROPERTY to value)))
 
     }
 

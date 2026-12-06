@@ -1,6 +1,6 @@
 package org.maiaframework.showcase.filters
 
-import org.maiaframework.testing.domain.Anys.anyString
+import org.maiaframework.testing.domain.Anys.anyUniqueString
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.maiaframework.showcase.AbstractBlackBoxTest
@@ -20,9 +20,9 @@ class EntityFilterTest : AbstractBlackBoxTest() {
     @Test
     fun `should huh`() {
 
-        val entity1 = SimpleEntity.newInstance(anyString())
-        val entity2 = SimpleEntity.newInstance(anyString())
-        val entity3 = SimpleEntity.newInstance(anyString())
+        val entity1 = SimpleEntity.newInstance(anyUniqueString())
+        val entity2 = SimpleEntity.newInstance(anyUniqueString())
+        val entity3 = SimpleEntity.newInstance(anyUniqueString())
 
         simpleDao.insert(entity1)
         simpleDao.insert(entity2)
@@ -42,9 +42,9 @@ class EntityFilterTest : AbstractBlackBoxTest() {
     @Test
     fun `test a filter with an OR statement`() {
 
-        val entity1 = SimpleEntity.newInstance(anyString())
-        val entity2 = SimpleEntity.newInstance(anyString())
-        val entity3 = SimpleEntity.newInstance(anyString())
+        val entity1 = SimpleEntity.newInstance(anyUniqueString())
+        val entity2 = SimpleEntity.newInstance(anyUniqueString())
+        val entity3 = SimpleEntity.newInstance(anyUniqueString())
 
         simpleDao.insert(entity1)
         simpleDao.insert(entity2)

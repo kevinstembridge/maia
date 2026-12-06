@@ -160,10 +160,11 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
     fun `refresh pulls again, and a failed refresh keeps the old data under a banner`() {
 
         `sign in and open the dashboard`()
-        val before = searches()
 
         projectDashboardPage.apply {
             assertPlottedKeys("EDG-1", "EDG-3", "EDG-5")
+            // Counted only once the first pull has been made, or its search could land after the snapshot
+            val before = searches()
 
             clickRefresh()
             assertPlottedKeys("EDG-1", "EDG-3", "EDG-5")
@@ -335,10 +336,14 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
     fun `the cycle time card filters by issue type and by completion date in the browser, without a Jira call`() {
 
         `sign in and open the dashboard`()
-        val before = searches()
 
         projectDashboardPage.apply {
             assertCycleTimeChartIsShown()
+        }
+        // Counted only once the first pull has been made, or its search could land after the snapshot
+        val before = searches()
+
+        projectDashboardPage.apply {
             showAllFinished()
             assertCycleTimeKeys("EDG-7", "EDG-8", "EDG-10")
 
