@@ -140,6 +140,41 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
 
     @Test
+    fun `hovering a correctness point shows the week, the percentage and the counts, matching the table`() {
+
+        `sign in and open the dashboard`()
+
+        projectDashboardPage.apply {
+            assertCorrectnessChartIsShown()
+            showAllWeeks()
+
+            val first = hoverCorrectnessWeek("2026-06-01")
+            assertThat(first).contains("Week of 1 Jun").contains("50%").contains("2 non-bugs finished").contains("2 bugs logged")
+
+            val second = hoverCorrectnessWeek("2026-06-08")
+            assertThat(second).contains("Week of 8 Jun").contains("100%").contains("2 non-bugs finished").contains("0 bugs logged")
+        }
+
+    }
+
+
+    @Test
+    fun `the correctness tooltip stays open when the pointer moves from the point onto it`() {
+
+        `sign in and open the dashboard`()
+
+        projectDashboardPage.apply {
+            assertCorrectnessChartIsShown()
+            showAllWeeks()
+
+            hoverCorrectnessWeek("2026-06-01")
+            assertThat(moveOntoTooltipAndReadIt()).isNotNull().contains("Week of 1 Jun")
+        }
+
+    }
+
+
+    @Test
     fun `a week with nothing counted is a gap, and a bug type in any letter case is a bug`() {
 
         val original = fakeJira.site

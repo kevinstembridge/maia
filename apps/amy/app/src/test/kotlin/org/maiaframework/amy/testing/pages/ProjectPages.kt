@@ -1,6 +1,7 @@
 package org.maiaframework.amy.testing.pages
 
 import com.microsoft.playwright.Locator
+import com.microsoft.playwright.Mouse
 import com.microsoft.playwright.Page
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import com.microsoft.playwright.options.AriaRole
@@ -728,8 +729,8 @@ class ProjectDashboardPage(
     private fun tooltipText(): String? {
 
         return this.page.evaluate(
-            // Every chart on the page has its own tooltip element; the one in use is the one with text
-            "() => [...document.querySelectorAll('.ag-charts-tooltip-content')].map(e => e.textContent ?? '').find(t => t.trim() !== '') ?? null"
+            // Every chart on the page has its own tooltip element, and a closed one keeps its last text; the one in use is the open one
+            "() => [...document.querySelectorAll('.ag-charts-tooltip:popover-open .ag-charts-tooltip-content')].map(e => e.textContent ?? '').find(t => t.trim() !== '') ?? null"
         ) as String?
 
     }
@@ -741,7 +742,7 @@ class ProjectDashboardPage(
      * match is by hue, not an exact colour: a lone marker's anti-aliased outline never reaches the exact outline
      * colour at some subpixel positions, which moves with the data's ages as the days pass.
      */
-    private fun markerCentres(chart: String): List<Pair<Double, Double>> {
+    private fun markerCentres(chart: String, solidOnly: Boolean = false): List<Pair<Double, Double>> {
 
         val canvas = this.page.locator("[data-testid='$chart'] canvas").first()
         // The mouse can only hover what is on screen, and a lower card may start below the fold
@@ -750,15 +751,25 @@ class ProjectDashboardPage(
 
         val flat = canvas.evaluate(
             """
-            (c) => {
+            (c, solidOnly) => {
               const ctx = c.getContext('2d');
               const scale = c.width / c.getBoundingClientRect().width;
               const data = ctx.getImageData(0, 0, c.width, c.height).data;
+              const coloured = (x, y) => {
+                const i = (y * c.width + x) * 4;
+                return Math.max(data[i], data[i + 1], data[i + 2]) - Math.min(data[i], data[i + 1], data[i + 2]) > 60 && data[i + 3] > 200;
+              };
+              // A line is a few pixels thick and a marker a lot more: with solidOnly a pixel counts only if the square round it is all coloured
+              const r = Math.ceil(2 * scale);
+              const solid = (x, y) => {
+                if (x < r || y < r || x >= c.width - r || y >= c.height - r) return false;
+                for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (!coloured(x + dx, y + dy)) return false;
+                return true;
+              };
               const clusters = [];
               for (let y = 0; y < c.height; y++) {
                 for (let x = 0; x < c.width; x++) {
-                  const i = (y * c.width + x) * 4;
-                  if (Math.max(data[i], data[i + 1], data[i + 2]) - Math.min(data[i], data[i + 1], data[i + 2]) > 60 && data[i + 3] > 200) {
+                  if (solidOnly ? solid(x, y) : coloured(x, y)) {
                     const near = 8 * scale;
                     const hit = clusters.find(k => x >= k.x0 - near && x <= k.x1 + near && y >= k.y0 - near && y <= k.y1 + near);
                     if (hit) { hit.x0 = Math.min(hit.x0, x); hit.x1 = Math.max(hit.x1, x); hit.y0 = Math.min(hit.y0, y); hit.y1 = Math.max(hit.y1, y); }
@@ -768,7 +779,8 @@ class ProjectDashboardPage(
               }
               return clusters.flatMap(k => [((k.x0 + k.x1) / 2) / scale, ((k.y0 + k.y1) / 2) / scale]);
             }
-            """.trimIndent()
+            """.trimIndent(),
+            solidOnly
         ) as List<*>
 
         return flat.chunked(2).map { (x, y) -> (box.x + (x as Number).toDouble()) to (box.y + (y as Number).toDouble()) }
@@ -776,24 +788,33 @@ class ProjectDashboardPage(
     }
 
 
-    /** Moves onto the marker whose tooltip is for [key]; returns where it is. */
-    fun hoverPoint(key: String, chart: String = "ageing-chart"): Pair<Double, Double> {
+    /** Where each marker is, once the library has finished animating them in. */
+    private fun settledMarkerCentres(chart: String, solidOnly: Boolean = false): List<Pair<Double, Double>> {
 
         // A hovered marker dims the others, so find them with the mouse away from the chart
         this.page.mouse().move(0.0, 0.0)
         this.page.waitForTimeout(300.0)
 
         // The library animates markers in, so wait until the number found has stopped changing
-        var centres = markerCentres(chart)
+        var centres = markerCentres(chart, solidOnly)
         var attempts = 0
         while (attempts++ < 20) {
             this.page.waitForTimeout(200.0)
-            val again = markerCentres(chart)
+            val again = markerCentres(chart, solidOnly)
             val settled = again.isNotEmpty() && again.size == centres.size
             centres = again
             if (settled) break
         }
         org.assertj.core.api.Assertions.assertThat(centres).`as`("markers found on the canvas").isNotEmpty()
+        return centres
+
+    }
+
+
+    /** Moves onto the marker whose tooltip is for [key]; returns where it is. */
+    fun hoverPoint(key: String, chart: String = "ageing-chart"): Pair<Double, Double> {
+
+        val centres = settledMarkerCentres(chart)
 
         val seen = mutableListOf<String>()
 
@@ -806,6 +827,44 @@ class ProjectDashboardPage(
         }
 
         error("No marker for $key found on the chart. Hovered: $seen")
+
+    }
+
+
+    /**
+     * Moves onto the Correctness marker of the week starting [monday] (yyyy-MM-dd) and returns its tooltip's text. The
+     * markers are in week order along the canvas, and the card's hidden table lists the same weeks in the same order.
+     */
+    fun hoverCorrectnessWeek(monday: String): String {
+
+        val index = correctnessWeeks().indexOfFirst { it.monday == monday }
+        org.assertj.core.api.Assertions.assertThat(index).`as`("week $monday in the Correctness table").isGreaterThanOrEqualTo(0)
+
+        val centres = settledMarkerCentres("correctness-chart", solidOnly = true).sortedBy { it.first }
+        org.assertj.core.api.Assertions.assertThat(centres).`as`("Correctness markers found").hasSameSizeAs(correctnessWeeks())
+
+        // An interactive tooltip lingers after the pointer leaves, so what is read must be told apart from the last one's
+        val before = tooltipText()
+
+        val (x, y) = centres[index]
+        var waits = 0
+        do {
+            this.page.mouse().move(x, y, Mouse.MoveOptions().setSteps(5))
+            this.page.waitForTimeout(300.0)
+        } while (tooltipText().let { it == null || it == before } && waits++ < 10)
+        return tooltipText() ?: error("Hovering the $monday marker at ($x, $y) showed no tooltip; markers found: $centres")
+
+    }
+
+
+    /** Moves the pointer from where it is (on a marker) onto the open tooltip; returns the text shown there afterwards. */
+    fun moveOntoTooltipAndReadIt(): String? {
+
+        val box = this.page.locator(".ag-charts-tooltip:popover-open .ag-charts-tooltip-content").all()
+            .first { it.textContent().isNotBlank() }.boundingBox()
+        this.page.mouse().move(box.x + box.width / 2, box.y + box.height / 2, Mouse.MoveOptions().setSteps(10))
+        this.page.waitForTimeout(500.0)
+        return tooltipText()
 
     }
 

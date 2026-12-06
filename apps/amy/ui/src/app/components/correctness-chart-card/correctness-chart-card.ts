@@ -22,6 +22,9 @@ interface CorrectnessWeek {
 }
 
 
+const HALF_WEEK_MS = 3.5 * 24 * 60 * 60 * 1000;
+
+
 // Registering again is harmless; the card must not rely on another card having done it
 ModuleRegistry.registerModules([AllCommunityModule]);
 
@@ -147,14 +150,23 @@ export class CorrectnessChartCard implements OnDestroy {
                 yKey: 'ratio',
                 marker: {enabled: true, size: 9},
                 tooltip: {
-                    renderer: ({datum}: {datum: CorrectnessWeek}) => ({
-                        heading: `Week of ${new Date(datum.mondayMs).toLocaleDateString()}`,
-                        data: [
-                            {label: 'Correctness', value: `${datum.percent}%`},
-                            {label: 'Non-bugs finished', value: `${datum.nonBugsFinished}`},
-                            {label: 'Bugs logged', value: `${datum.bugsLogged}`},
-                        ],
-                    }),
+                    // Interactive, so the pointer can move from the marker onto the tooltip
+                    interaction: {enabled: true},
+                    // No gap between marker and tooltip (the default is 12px), or the tooltip closes while the pointer crosses it
+                    showArrow: false,
+                    position: {anchorTo: 'node', placement: ['top', 'bottom', 'right', 'left'], offset: 0},
+                    renderer: ({datum}: {datum: CorrectnessWeek}) => {
+                        const week = DateTime.fromMillis(datum.mondayMs).toFormat('d MMM', {locale: 'en-GB'});
+                        const nonBugs = `${datum.nonBugsFinished} ${datum.nonBugsFinished === 1 ? 'non-bug' : 'non-bugs'} finished`;
+                        const bugs = `${datum.bugsLogged} ${datum.bugsLogged === 1 ? 'bug' : 'bugs'} logged`;
+                        // The heading is a row of its own so a button can be added beside the text later
+                        return `<div class="ag-charts-tooltip-content correctness-tooltip-body">`
+                            + `<div class="ag-charts-tooltip-heading correctness-tooltip-heading">`
+                            + `<span>Week of ${week}</span></div>`
+                            + `<div class="correctness-tooltip-row">${datum.percent}%</div>`
+                            + `<div class="correctness-tooltip-row">${nonBugs}</div>`
+                            + `<div class="correctness-tooltip-row">${bugs}</div></div>`;
+                    },
                 },
             }],
             axes: {
@@ -162,16 +174,19 @@ export class CorrectnessChartCard implements OnDestroy {
                     type: 'number',
                     position: 'bottom',
                     nice: false,
+                    // Half a week of room either side, or the first and last markers sit on the plot's edge and only half of each can be hovered
+                    ...(weeks.length > 0 ? {min: weeks[0].mondayMs - HALF_WEEK_MS, max: weeks[weeks.length - 1].mondayMs + HALF_WEEK_MS} : {}),
                     label: {formatter: ({value}) => new Date(value as number).toLocaleDateString(undefined, {month: 'short', day: 'numeric'})},
                     gridLine: {enabled: false},
                 },
                 y: {
                     type: 'number',
                     position: 'left',
-                    min: 0,
-                    max: 100,
+                    // A little room above 100% and below 0%, for the same reason as the x axis; the ticks stay at 0 to 100
+                    min: -5,
+                    max: 105,
                     nice: false,
-                    interval: {step: 25},
+                    interval: {values: [0, 25, 50, 75, 100]},
                     title: {text: 'Correctness'},
                     label: {formatter: ({value}) => `${value}%`},
                 },
