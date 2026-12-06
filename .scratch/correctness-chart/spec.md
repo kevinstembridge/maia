@@ -52,8 +52,8 @@ Terms are as defined in `GLOSSARY.md`: **Correctness**, **Bug**, **Done column**
 - **Bug test** is by Jira issue type name, equal to "Bug" ignoring case. There is no per-project setting.
 - **Date range** state is shared with Cycle time (the dashboard-level range already provided by the dashboard page). A ticket is in range when its counted date is within the range, both ends inclusive, whole days in the browser's time zone. The range's visible wording, in the header and the dialog, becomes general. The existing quick options and custom dates are unchanged.
 - **Card**: a new dashboard card registered as the second entry in the dashboard's card list, so the page itself does not change. It takes the project's chart data like the other cards and reads the range from the shared range state.
-- **Chart**: a line series with markers, y-axis 0 to 100 formatted as percentages, a week's x position being its Monday. Weeks with nothing counted are omitted from the data so the line has gaps, not zeros.
-- **Tooltip**: interactive and anchored to the marker with no gap, as Ageing's now is. It shows the week, the percentage and the two counts, plus an icon button that opens the dialog.
+- **Chart**: a line series with markers, y-axis ticks from 0 to 100 formatted as percentages, a week's x position being its Monday. The axis is padded slightly beyond 0 and 100 (and the x axis by half a week each side), so a marker on the first or last week, or at 0% or 100%, is not on the plot edge where it cannot be hovered. Weeks with nothing counted are omitted from the data so the line has gaps, not zeros.
+- **Tooltip**: interactive and anchored to the marker, opening above it, with a small offset (6px) so the tooltip does not cover the marker and a click on the marker still reaches it; Ageing's tooltip uses the same placement and offset, which is the one change to the Ageing chart beyond the range wording. It shows the week, the percentage and the two counts, plus an icon button that opens the dialog.
 - **Dialog**: a new dialog opened with one week's two ticket lists, sorted by date counted then key. Keys link to the issue's Jira URL in a new tab.
 - **Click on a point** opens the same dialog.
 - **Accessibility table**: a visually hidden table of the weekly figures, as the other two cards have, which is also what tests read.
@@ -75,10 +75,10 @@ Terms are as defined in `GLOSSARY.md`: **Correctness**, **Bug**, **Done column**
 - Periods other than weeks, or choosing the period.
 - Reconstructing a bug's logged date from anything but Jira's created timestamp.
 - Showing correctness for a single week as a headline figure or gauge.
-- Any change to the Ageing and Cycle time charts beyond the range wording.
+- Any change to the Ageing and Cycle time charts beyond the range wording and the shared tooltip placement.
 
 ## Further Notes
 
-- The range's label and dialog title currently read "Finished between", and the header shows the quick option's name before the dates; only the "Finished between" wording needs generalizing.
+- The range's dialog title and input labels read "Date range" (replacing "Finished between"), and the dashboard header shows a "Date range" title beside the dates and the quick option's name.
 - A week at the edge of the range is partial: only tickets whose counted date is in the range are counted.
 - The fake Jira's large-site generator already produces Bug and Tech Debt issues, and the small fake sites may need a bug with a known created date for the tests.
