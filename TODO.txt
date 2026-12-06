@@ -12,7 +12,6 @@ TODO * Amy
         TODO * Do we need the 'In Scope' detail section?
     TODO * Project Dashboard
     TODO * Ageing Chart
-        TODO * Why do the 'Days in column' values have decimals?
 
 
 TODO * Jobs
