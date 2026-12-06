@@ -18,7 +18,6 @@ class AgeThresholdEntityRowMapper : MaiaRowMapper<AgeThresholdEntity> {
         val criticalDays = rsa.readInt("critical_days")
         val id = rsa.readUuid("id")
         val overdueDays = rsa.readInt("overdue_days")
-        val version = rsa.readLong("version")
         val warningDays = rsa.readInt("warning_days")
 
         return AgeThresholdEntity(
@@ -28,7 +27,6 @@ class AgeThresholdEntityRowMapper : MaiaRowMapper<AgeThresholdEntity> {
                 criticalDays,
                 id,
                 overdueDays,
-                version,
                 warningDays
         )
 

@@ -141,8 +141,14 @@ class AgeThresholdsBlackBoxTest : AbstractBlackBoxTest() {
         assertThat(storedFor(project)["Doing"]).isEqualTo(Triple(5, 10, 15))
         val tree = mapper.readTree(send("GET", "/api/amy/projects/$project/age-thresholds", admin).response.contentAsString)
         assertThat(tree.path("thresholds").size()).isEqualTo(2)
+        // The wire shape is flat: the days sit beside the column name
+        assertThat(tree.path("thresholds").get(0).path("warningDays").isInt).isTrue()
+        assertThat(tree.path("defaults").path("criticalDays").asInt()).isEqualTo(15)
         assertThat(put(project, signedIn(ADMIN_EMAIL, ADMIN_PASSWORD), matrix("To Do" to listOf(4, 5, 6)))).hasStatusOk()
         assertThat(storedFor(project)).containsOnlyKeys("To Do")
+        // The largest accepted value is 3650 days
+        assertThat(put(project, admin, matrix("To Do" to listOf(1, 2, 3650)))).hasStatusOk()
+        assertThat(storedFor(project)["To Do"]).isEqualTo(Triple(1, 2, 3650))
 
     }
 
@@ -205,12 +211,19 @@ class AgeThresholdsBlackBoxTest : AbstractBlackBoxTest() {
             "equal warning and overdue" to row("3", "3", "4"),
             "decreasing" to row("5", "4", "6"),
             "overdue equals critical" to row("1", "5", "5"),
+            "above the maximum" to row("1", "2", "3651"),
+            "beyond Int" to row("1", "2", "99999999999"),
             "blank column name" to """{"columnName":" ","warningDays":1,"overdueDays":2,"criticalDays":3}""",
         )
         for ((why, bad) in bodies) {
             val result = put(project, admin, """{"thresholds":[$ok,$bad]}""")
             assertThat(result.response.status).describedAs(why).isEqualTo(400)
             assertThat(mapper.readTree(result.response.contentAsString).path("detail").asString()).describedAs(why).isNotBlank()
+        }
+
+        for (tooBig in listOf("3651", "99999999999")) {
+            val detail = mapper.readTree(put(project, admin, """{"thresholds":[${row("1", "2", tooBig)}]}""").response.contentAsString).path("detail").asString()
+            assertThat(detail).describedAs(tooBig).contains("from 1 to 3650")
         }
 
         val duplicate = put(project, admin, """{"thresholds":[$ok,$ok]}""")

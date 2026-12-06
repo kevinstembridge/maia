@@ -89,14 +89,6 @@ class AgeThresholdEntityFilters {
         }
 
 
-    val version: FieldFilter<Long> 
-        get() {
-
-            return FieldFilter("version", Types.BIGINT, this.sqlParamCounter) { value -> value }
-
-        }
-
-
     val warningDays: FieldFilter<Int> 
         get() {
 

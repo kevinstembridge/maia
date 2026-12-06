@@ -298,7 +298,7 @@ class AmyProjectWriter(
     private val userGroupRepo: UserGroupRepo,
     private val userGroupMembershipRepo: UserGroupMembershipRepo,
     private val groupProjectLinkRepo: GroupProjectLinkRepo,
-    private val ageThresholdRepo: AgeThresholdRepo
+    private val ageThresholdService: AgeThresholdService
 ) {
 
 
@@ -337,7 +337,7 @@ class AmyProjectWriter(
                 this.userGroupRepo.deleteByPrimaryKey(groupId)
             }
 
-        this.ageThresholdRepo.findAllBy(AgeThresholdEntityFilters().amyProject `eq` projectId).forEach { this.ageThresholdRepo.deleteByPrimaryKey(it.id) }
+        this.ageThresholdService.deleteAllFor(projectId)
 
         this.amyProjectRepo.deleteByPrimaryKey(projectId)
 

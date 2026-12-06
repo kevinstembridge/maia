@@ -29,8 +29,6 @@ class AgeThresholdEntityFieldConverter : EntityFieldConverter {
                 return (inputValue as UUID).toString()
             "overdue_days" -> // overdueDays
                 return inputValue
-            "version" -> // version
-                return inputValue
             "warning_days" -> // warningDays
                 return inputValue
              else -> throw RuntimeException("Unknown tableColumnName [$tableColumnName]")

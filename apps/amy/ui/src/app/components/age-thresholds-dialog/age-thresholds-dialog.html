@@ -15,17 +15,14 @@
                             <th scope="row">{{ row.columnName }}</th>
                             @for (level of levels; track level.key) {
                                 <td [attr.data-level]="level.key">
-                                    @if (canEdit) {
-                                        <input type="text" inputmode="numeric" size="4"
-                                               [attr.aria-label]="row.columnName + ' ' + level.label"
-                                               [attr.aria-invalid]="cellError(row, level.key) !== null"
-                                               [value]="row.text[level.key]"
-                                               (input)="edit(row.columnName, level.key, $any($event.target).value)">
-                                        @if (cellError(row, level.key); as message) {
-                                            <div role="alert" class="cell-error" data-testid="age-threshold-error">{{ message }}</div>
-                                        }
-                                    } @else {
-                                        {{ row.text[level.key] }}
+                                    <input type="text" inputmode="numeric" size="4"
+                                           [attr.aria-label]="row.columnName + ' ' + level.label"
+                                           [attr.aria-invalid]="canEdit && cellError(row, level.key) !== null"
+                                           [disabled]="!canEdit"
+                                           [value]="row.text[level.key]"
+                                           (input)="edit(row.columnName, level.key, $any($event.target).value)">
+                                    @if (canEdit && cellError(row, level.key); as message) {
+                                        <div role="alert" class="cell-error" data-testid="age-threshold-error">{{ message }}</div>
                                     }
                                 </td>
                             }

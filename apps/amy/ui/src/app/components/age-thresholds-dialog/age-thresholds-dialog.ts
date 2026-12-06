@@ -25,10 +25,14 @@ interface ColumnRow {
 }
 
 
-/** The whole days a cell holds, or null when it is blank or not a whole number of at least 1. */
+/** The largest threshold in days; the server refuses more (AgeThresholdService.MAX_DAYS). */
+const MAX_DAYS = 3650;
+
+
+/** The whole days a cell holds, or null when it is blank or not a whole number from 1 to {@link MAX_DAYS}. */
 function wholeDays(text: string): number | null {
     const trimmed = text.trim();
-    return /^\d+$/.test(trimmed) && Number(trimmed) >= 1 ? Number(trimmed) : null;
+    return /^\d+$/.test(trimmed) && Number(trimmed) >= 1 && Number(trimmed) <= MAX_DAYS ? Number(trimmed) : null;
 }
 
 
@@ -114,7 +118,7 @@ export class AgeThresholdsDialog implements OnInit {
         if (!/^\d+$/.test(text)) {
             return 'Whole number';
         }
-        return Number(text) < 1 ? 'At least 1' : null;
+        return Number(text) < 1 || Number(text) > MAX_DAYS ? `1 to ${MAX_DAYS}` : null;
     }
 
 

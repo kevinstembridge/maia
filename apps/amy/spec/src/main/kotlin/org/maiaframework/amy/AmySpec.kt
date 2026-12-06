@@ -287,10 +287,11 @@ class AmySpec : AbstractSpec(appKey = AppKey("amy"), defaultSchemaName = SchemaN
     }
 
 
-    /** One Amy project's Age thresholds, in whole days, for one board column (keyed by name, ADR-0010). Defaults are applied at read time. */
+    /** One Amy project's Age thresholds, in whole days, for one board column (keyed by name, ADR-0010). Defaults are applied at read time. No version history: nothing reads it, and saving replaces the rows. */
     private val ageThresholdEntityDef = entity(
         "org.maiaframework.amy.project",
         "AgeThreshold",
+        recordVersionHistory = false,
         deletable = Deletable.TRUE,
     ) {
         foreignKey("amyProject", amyProjectEntityDef, fieldDisplayName = "Amy Project")

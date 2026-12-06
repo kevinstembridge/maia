@@ -119,27 +119,9 @@ class AmyProjectEndpoint(
     ): AgeThresholds {
 
         this.projectAccessService.requireAdmin(user.userId, user.isSystemAdmin(), projectId)
-        val rows = (request.thresholds ?: throw AgeThresholdRequestException("Send the thresholds to save.")).map {
-            val column = it.columnName?.trim().orEmpty()
-            ColumnAgeThresholds(
-                column,
-                wholeDays(column, "Warning", it.warningDays),
-                wholeDays(column, "Overdue", it.overdueDays),
-                wholeDays(column, "Critical", it.criticalDays)
-            )
-        }
+        val rows = (request.thresholds ?: throw AgeThresholdRequestException("Send the thresholds to save."))
+            .map { AgeThresholdRowInput(it.columnName, it.warningDays, it.overdueDays, it.criticalDays) }
         return this.ageThresholdService.replace(projectId, rows)
-
-    }
-
-
-    private fun wholeDays(column: String, level: String, value: Any?): Int {
-
-        return when (value) {
-            is Int -> value
-            null -> throw AgeThresholdRequestException("Column '$column': $level must not be blank.")
-            else -> throw AgeThresholdRequestException("Column '$column': $level must be a whole number of at least 1.")
-        }
 
     }
 

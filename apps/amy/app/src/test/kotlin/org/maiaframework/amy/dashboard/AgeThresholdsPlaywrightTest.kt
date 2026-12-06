@@ -150,7 +150,7 @@ class AgeThresholdsPlaywrightTest : AbstractPlaywrightTest() {
             openAgeThresholds()
             assertThat(ageThresholdColumns()).containsExactly("To Do", "Doing", "Review")
             assertThat(ageThresholdValues("Doing")).containsExactly("2", "4", "6")
-            assertThat(page.locator("[data-testid='age-thresholds-dialog'] input").count()).isZero()
+            assertThat(allAgeThresholdInputsDisabled()).isTrue()
             assertThat(ageThresholdButtons()).containsExactly("Close")
             closeAgeThresholds()
         }
@@ -210,6 +210,30 @@ class AgeThresholdsPlaywrightTest : AbstractPlaywrightTest() {
             typeAgeThreshold("Doing", "warning", "9")
             assertAgeThresholdErrorCount(0)
             assertSaveAgeThresholds(true)
+        }
+
+    }
+
+
+    @Test
+    fun `a threshold of 3650 days is valid and 3651 or an absurdly large number is refused`() {
+
+        `sign in and open the dashboard`()
+
+        projectDashboardPage.apply {
+            openAgeThresholds()
+
+            typeAgeThreshold("Doing", "critical", "3650")
+            assertAgeThresholdErrorCount(0)
+            assertSaveAgeThresholds(true)
+
+            typeAgeThreshold("Doing", "critical", "3651")
+            assertAgeThresholdErrorCount(1)
+            assertSaveAgeThresholds(false)
+
+            typeAgeThreshold("Doing", "critical", "99999999999")
+            assertAgeThresholdErrorCount(1)
+            assertSaveAgeThresholds(false)
         }
 
     }

@@ -3,7 +3,6 @@
 
 package org.maiaframework.amy.project
 
-import org.maiaframework.domain.ChangeType
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.jdbc.EntityNotFoundException
 import org.maiaframework.jdbc.JdbcOps
@@ -19,9 +18,7 @@ import java.util.UUID
 
 @Repository
 class AgeThresholdDao(
-    private val amyProjectDao: AmyProjectDao,
     private val fieldConverter: AgeThresholdEntityFieldConverter,
-    private val historyDao: AgeThresholdHistoryDao,
     private val jdbcOps: JdbcOps
 ) {
 
@@ -46,7 +43,6 @@ class AgeThresholdDao(
                 critical_days,
                 id,
                 overdue_days,
-                version,
                 warning_days
             ) values (
                 :amyProject,
@@ -55,7 +51,6 @@ class AgeThresholdDao(
                 :criticalDays,
                 :id,
                 :overdueDays,
-                :version,
                 :warningDays
             )
             """.trimIndent(),
@@ -66,12 +61,9 @@ class AgeThresholdDao(
                 addValue("criticalDays", entity.criticalDays)
                 addValue("id", entity.id)
                 addValue("overdueDays", entity.overdueDays)
-                addValue("version", entity.version)
                 addValue("warningDays", entity.warningDays)
             }
         )
-
-        insertHistory(entity, ChangeType.CREATE)
 
     }
 
@@ -87,7 +79,6 @@ class AgeThresholdDao(
                 critical_days,
                 id,
                 overdue_days,
-                version,
                 warning_days
             ) values (
                 :amyProject,
@@ -96,7 +87,6 @@ class AgeThresholdDao(
                 :criticalDays,
                 :id,
                 :overdueDays,
-                :version,
                 :warningDays
             )
             """.trimIndent(),
@@ -108,67 +98,10 @@ class AgeThresholdDao(
                     addValue("criticalDays", entity.criticalDays)
                     addValue("id", entity.id)
                     addValue("overdueDays", entity.overdueDays)
-                    addValue("version", entity.version)
                     addValue("warningDays", entity.warningDays)
                 }
             }
         )
-
-        bulkInsertHistory(entities, ChangeType.CREATE)
-
-    }
-
-
-    private fun insertHistory(entity: AgeThresholdEntity, changeType: ChangeType) {
-
-        insertHistory(entity, entity.version, changeType)
-
-    }
-
-
-    private fun insertHistory(entity: AgeThresholdEntity, version: Long, changeType: ChangeType) {
-
-        val amyProjectVersion = this.amyProjectDao.findVersionByPrimaryKey(entity.amyProject)
-
-        this.historyDao.insert(history(entity, version, changeType, amyProjectVersion))
-
-    }
-
-
-    private fun bulkInsertHistory(entities: List<AgeThresholdEntity>, changeType: ChangeType) {
-
-        val historyEntities = entities.map { history(it, it.version, changeType, this.amyProjectDao.findVersionByPrimaryKey(it.amyProject)) }
-        this.historyDao.bulkInsert(historyEntities)
-
-    }
-
-
-    private fun history(
-        entity: AgeThresholdEntity,
-        version: Long,
-        changeType: ChangeType,
-        amyProjectVersion: Long
-    ): AgeThresholdHistoryEntity {
-
-        val id = entity.id
-        val amyProject = entity.amyProject
-        val columnName = entity.columnName
-        val createdTimestamp = entity.createdTimestamp
-        val criticalDays = entity.criticalDays
-        val overdueDays = entity.overdueDays
-        val warningDays = entity.warningDays
-
-        return AgeThresholdHistoryEntity(
-                amyProject,
-                amyProjectVersion,
-                changeType,
-                columnName,
-                createdTimestamp,
-                criticalDays,
-                id,
-                overdueDays,
-                version,
-                warningDays)
 
     }
 
@@ -243,18 +176,6 @@ class AgeThresholdDao(
                 addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
-        )
-
-    }
-
-
-    fun findVersionByPrimaryKey(id: UUID): Long {
-
-        return jdbcOps.queryForLong(
-            "select version from amy.age_threshold where id = :id",
-            SqlParams().apply {
-                addValue("id", id)
-            }
         )
 
     }
@@ -454,7 +375,6 @@ class AgeThresholdDao(
                 critical_days,
                 id,
                 overdue_days,
-                version,
                 warning_days
             ) as (
                 values (
@@ -464,7 +384,6 @@ class AgeThresholdDao(
                     cast(:criticalDays as integer),
                     cast(:id as uuid),
                     cast(:overdueDays as integer),
-                    cast(:version as bigint),
                     cast(:warningDays as integer)
                 )
             )
@@ -476,7 +395,6 @@ class AgeThresholdDao(
                     critical_days,
                     id,
                     overdue_days,
-                    version,
                     warning_days
                 )
                 select * from input_rows
@@ -497,7 +415,6 @@ class AgeThresholdDao(
             addValue("criticalDays", upsertEntity.criticalDays)
             addValue("id", upsertEntity.id)
             addValue("overdueDays", upsertEntity.overdueDays)
-            addValue("version", upsertEntity.version)
             addValue("warningDays", upsertEntity.warningDays)
             },
             { ps: PreparedStatement ->
@@ -520,11 +437,6 @@ class AgeThresholdDao(
                 addValue("id", id)
             }
         )
-
-        if (deletedCount > 0) {
-
-            insertHistory(existingEntity, existingEntity.version + 1, ChangeType.DELETE)
-        }
 
         return deletedCount > 0
 
@@ -555,11 +467,6 @@ class AgeThresholdDao(
                 addValue("amyProject", amyProject)
             }
         )
-
-        if (deletedCount > 0) {
-
-            insertHistory(existingEntity, existingEntity.version + 1, ChangeType.DELETE)
-        }
 
         return deletedCount > 0
 

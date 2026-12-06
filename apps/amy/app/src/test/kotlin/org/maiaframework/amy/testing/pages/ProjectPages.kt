@@ -363,8 +363,18 @@ class ProjectDashboardPage(
 
     /** The Warning, Overdue and Critical days shown for [column]. */
     fun ageThresholdValues(column: String): List<String> =
-        this.page.locator("[data-testid='age-thresholds-matrix'] tbody tr[data-column='$column'] [data-level]").all()
-            .map { it.innerText().trim() }
+        this.page.locator("[data-testid='age-thresholds-matrix'] tbody tr[data-column='$column'] [data-level] input").all()
+            .map { it.inputValue().trim() }
+
+
+    /** Whether every cell input of the matrix is disabled, and there is at least one. */
+    fun allAgeThresholdInputsDisabled(): Boolean {
+
+        this.page.getByTestId("age-thresholds-matrix").waitFor()
+        val inputs = this.page.locator("[data-testid='age-thresholds-matrix'] input").all()
+        return inputs.isNotEmpty() && inputs.all { it.isDisabled }
+
+    }
 
 
     private fun ageThresholdInput(column: String, level: String) =

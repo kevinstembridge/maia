@@ -15,7 +15,6 @@ class AgeThresholdEntity(
     val criticalDays: Int,
     val id: UUID,
     val overdueDays: Int,
-    val version: Long,
     val warningDays: Int
 ) {
 
@@ -29,7 +28,6 @@ class AgeThresholdEntity(
                 "criticalDays = '" + this.criticalDays + '\'' + ", " + 
                 "id = '" + this.id + '\'' + ", " + 
                 "overdueDays = '" + this.overdueDays + '\'' + ", " + 
-                "version = '" + this.version + '\'' + ", " + 
                 "warningDays = '" + this.warningDays + '\'' +
                 "}"
 
@@ -55,7 +53,6 @@ class AgeThresholdEntity(
 
             val createdTimestamp = Instant.now()
             val id = newId()
-            val version = 1L
 
             return AgeThresholdEntity(
                 amyProject,
@@ -64,7 +61,6 @@ class AgeThresholdEntity(
                 criticalDays,
                 id,
                 overdueDays,
-                version,
                 warningDays
             )
 

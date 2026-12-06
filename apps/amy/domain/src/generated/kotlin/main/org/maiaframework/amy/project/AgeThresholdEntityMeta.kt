@@ -24,8 +24,6 @@ object AgeThresholdEntityMeta {
 
     const val overdueDays = "overdue_days"
 
-    const val version = "version"
-
     const val warningDays = "warning_days"
 
     val ENTITY_KEY = EntityKey("AgeThreshold")
@@ -55,7 +53,6 @@ object AgeThresholdEntityMeta {
             "criticalDays" -> "critical_days"
             "id" -> "id"
             "overdueDays" -> "overdue_days"
-            "version" -> "version"
             "warningDays" -> "warning_days"
             else ->
                 throw IllegalArgumentException("Unknown classFieldName [$classFieldName]")

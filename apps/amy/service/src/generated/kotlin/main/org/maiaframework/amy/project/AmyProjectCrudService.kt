@@ -12,7 +12,6 @@ import java.util.UUID
 
 @Component
 class AmyProjectCrudService(
-    private val ageThresholdHistoryRepo: AgeThresholdHistoryRepo,
     private val ageThresholdRepo: AgeThresholdRepo,
     private val entityRepo: AmyProjectRepo,
     private val groupProjectLinkHistoryRepo: GroupProjectLinkHistoryRepo,
@@ -47,10 +46,6 @@ class AmyProjectCrudService(
 
         if (this.ageThresholdRepo.existsByAmyProject(id)) {
             throw this.maiaProblems.foreignKeyRecordsExist("AgeThreshold")
-        }
-
-        if (this.ageThresholdHistoryRepo.existsByAmyProject(id)) {
-            throw this.maiaProblems.foreignKeyRecordsExist("AgeThresholdHistory")
         }
 
         if (this.groupProjectLinkRepo.existsByAmyProject(id)) {
