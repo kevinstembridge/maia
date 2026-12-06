@@ -382,8 +382,13 @@ class ProjectDashboardPage(
     }
 
 
-    fun ageThresholdButtons(): List<String> =
-        this.page.getByTestId("age-thresholds-dialog").locator("button").all().map { it.innerText().trim() }
+    fun ageThresholdButtons(): List<String> {
+
+        // The dialog's actions are drawn with the matrix, so wait for that first
+        this.page.getByTestId("age-thresholds-matrix").waitFor()
+        return this.page.getByTestId("age-thresholds-dialog").locator("button").all().map { it.innerText().trim() }
+
+    }
 
 
     fun saveAgeThresholds() {
