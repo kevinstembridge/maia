@@ -154,7 +154,7 @@ export class CorrectnessChartCard implements OnDestroy {
                     interaction: {enabled: true},
                     // No gap between marker and tooltip (the default is 12px), or the tooltip closes while the pointer crosses it
                     showArrow: false,
-                    position: {anchorTo: 'node', placement: ['top', 'bottom', 'right', 'left'], offset: 0},
+                    position: {anchorTo: 'node', placement: ['top', 'bottom', 'right', 'left'], offset: 6},
                     renderer: ({datum}: {datum: CorrectnessWeek}) => {
                         const week = DateTime.fromMillis(datum.mondayMs).toFormat('d MMM', {locale: 'en-GB'});
                         const nonBugs = `${datum.nonBugsFinished} ${datum.nonBugsFinished === 1 ? 'non-bug' : 'non-bugs'} finished`;

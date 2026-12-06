@@ -290,7 +290,7 @@ export class AgeingChartCard implements OnDestroy {
                     interaction: {enabled: true},
                     // No gap between marker and tooltip (the default is 12px), or the tooltip closes while the pointer crosses it
                     showArrow: false,
-                    position: {anchorTo: 'node', placement: ['top', 'bottom', 'right', 'left'], offset: 0},
+                    position: {anchorTo: 'node', placement: ['top', 'bottom', 'right', 'left'], offset: 6},
                     // One row per issue: its key, linked to the issue in Jira, and its summary
                     renderer: ({datum}: {datum: AgeingMarker}) => {
                         const heading = `${datum.age} ${datum.age === 1 ? 'day' : 'days'} in column`
