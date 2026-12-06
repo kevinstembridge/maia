@@ -204,6 +204,75 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
 
     @Test
+    fun `the date range limits the correctness weeks, counting only what the range covers in an edge week`() {
+
+        `sign in and open the dashboard`()
+
+        projectDashboardPage.apply {
+            assertCorrectnessChartIsShown()
+
+            // 5 to 7 June: of the week of 1 June only EDG-7 (7 June) is covered. EDG-2 (4 June) and the two bugs, logged on
+            // 1 June, are before the range; the week of 8 June is after it
+            chooseCycleTimeRange("6/5/2026", "6/7/2026")
+            assertCorrectnessWeekCount(1)
+            assertThat(correctnessWeeks()).containsExactly(CorrectnessWeek("2026-06-01", 100, 1, 0))
+
+            // Both ends inclusive in whole days: EDG-2 finished on the 4th, the last day; EDG-7 (7 June) is outside
+            chooseCycleTimeRange("6/1/2026", "6/4/2026")
+            assertThat(correctnessWeeks()).containsExactly(CorrectnessWeek("2026-06-01", 33, 1, 2))
+
+            // The week of 8 June alone
+            chooseCycleTimeRange("6/8/2026", "6/30/2026")
+            assertThat(correctnessWeeks()).containsExactly(CorrectnessWeek("2026-06-08", 100, 2, 0))
+
+            // The Cycle time chart follows the same range
+            chooseCycleTimeRange("6/1/2026", "6/9/2026")
+            assertCycleTimeKeys("EDG-7")
+            assertThat(correctnessWeeks()).containsExactly(CorrectnessWeek("2026-06-01", 50, 2, 2))
+        }
+
+    }
+
+
+    @Test
+    fun `a quick option limits the correctness weeks, and a range holding nothing says so`() {
+
+        `sign in and open the dashboard`()
+
+        projectDashboardPage.apply {
+            assertCorrectnessChartIsShown()
+
+            // The fixtures are from June 2026, long before the last four weeks
+            chooseCycleTimeQuickRange("4-weeks")
+            assertCorrectnessWeekCount(0)
+            assertCorrectnessEmptyMessage("No issues finished or bugs logged in this range.")
+
+            chooseCycleTimeQuickRange("52-weeks")
+            assertCorrectnessWeekCount(2)
+            assertNoCorrectnessEmptyMessage()
+
+            // Custom dates that hold nothing
+            chooseCycleTimeRange("1/1/2026", "1/31/2026")
+            assertCorrectnessEmptyMessage("No issues finished or bugs logged in this range.")
+        }
+
+    }
+
+
+    @Test
+    fun `the header and the range dialog say Date range`() {
+
+        `sign in and open the dashboard`()
+
+        projectDashboardPage.apply {
+            assertThat(dateRangeHeaderTitle()).isEqualTo("Date range")
+            assertThat(dateRangeDialogTitle()).isEqualTo("Date range")
+        }
+
+    }
+
+
+    @Test
     fun `the correctness card survives a refresh and works in another project`() {
 
         createProject("Edge two")

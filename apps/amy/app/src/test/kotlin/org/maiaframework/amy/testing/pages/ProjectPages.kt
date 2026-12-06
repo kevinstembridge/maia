@@ -283,6 +283,20 @@ class ProjectDashboardPage(
         this.page.locator("[data-testid='correctness-weeks'] thead th").allTextContents().map { it.trim() }
 
 
+    fun assertCorrectnessEmptyMessage(text: String) {
+
+        assertThat(this.page.getByTestId("correctness-empty")).hasText(text)
+
+    }
+
+
+    fun assertNoCorrectnessEmptyMessage() {
+
+        assertThat(this.page.getByTestId("correctness-empty")).hasCount(0)
+
+    }
+
+
     fun correctnessCardHasIssueTypeFilter(): Boolean = this.page.getByTestId("correctness-options").count() > 0
 
 
@@ -602,8 +616,8 @@ class ProjectDashboardPage(
 
         openDateRangeDialog()
         choosePreset("custom")
-        typeDate("Finished from", from)
-        typeDate("Finished to", to)
+        typeDate("Date range from", from)
+        typeDate("Date range to", to)
         this.page.getByTestId("date-range-apply").click()
         closeDateRangeDialog()
 
@@ -615,7 +629,7 @@ class ProjectDashboardPage(
 
         openDateRangeDialog()
         choosePreset("custom")
-        typeDate("Finished $end", "")
+        typeDate("Date range $end", "")
 
     }
 
@@ -654,6 +668,21 @@ class ProjectDashboardPage(
 
     /** The 90 day quick option is the default range. */
     fun clickLastNinetyDays() = chooseCycleTimeQuickRange("90-days")
+
+
+    /** The wording that introduces the range in the dashboard header. */
+    fun dateRangeHeaderTitle(): String = this.page.getByTestId("date-range-title").innerText().trim()
+
+
+    /** Opens the range dialog, reads its title and cancels. */
+    fun dateRangeDialogTitle(): String {
+
+        openDateRangeDialog()
+        val title = this.page.getByTestId("date-range-dialog").locator("h2").innerText().trim()
+        cancelDateRangeDialog()
+        return title
+
+    }
 
 
     fun cycleTimeRangeFrom(): String = this.page.getByTestId("range-from").innerText().trim()

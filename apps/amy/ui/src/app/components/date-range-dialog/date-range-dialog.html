@@ -1,5 +1,5 @@
 <div data-testid="date-range-dialog">
-    <h2 mat-dialog-title>Finished between</h2>
+    <h2 mat-dialog-title>Date range</h2>
     <mat-dialog-content>
         <mat-radio-group class="choices" aria-label="Date range" [value]="choice()" (change)="choose($event.value)">
             @for (preset of presets; track preset.key) {
@@ -14,8 +14,8 @@
             <mat-form-field class="range-field" subscriptSizing="dynamic">
                 <mat-label>Date range</mat-label>
                 <mat-date-range-input [formGroup]="range" [rangePicker]="picker">
-                    <input matStartDate formControlName="start" placeholder="Start date" aria-label="Finished from">
-                    <input matEndDate formControlName="end" placeholder="End date" aria-label="Finished to">
+                    <input matStartDate formControlName="start" placeholder="Start date" aria-label="Date range from">
+                    <input matEndDate formControlName="end" placeholder="End date" aria-label="Date range to">
                 </mat-date-range-input>
                 <mat-datepicker-toggle matIconSuffix [for]="picker" />
                 <mat-date-range-picker #picker />

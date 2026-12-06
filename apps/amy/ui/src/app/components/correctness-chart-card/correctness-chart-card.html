@@ -5,6 +5,10 @@
         </div>
     </header>
 
+    @if (weeks().length === 0) {
+        <p class="empty" data-testid="correctness-empty">No issues finished or bugs logged in this range.</p>
+    }
+
     <div #chart class="chart" data-testid="correctness-chart"></div>
 
     <!-- The same weeks as a table: it is what screen readers get, and what the tests read, since a canvas has no text -->
