@@ -1,8 +1,19 @@
 <section class="card" data-testid="ageing-card">
     <header class="card-header">
-        <h2>Ageing</h2>
+        <div class="title">
+            <h2>Ageing</h2>
+            @if (hiddenTypeCount() > 0) {
+                <p class="filter-summary" data-testid="ageing-filter-summary">
+                    Showing {{ issueTypes().length - hiddenTypeCount() }} of {{ issueTypes().length }} issue types
+                    · <button type="button" class="link-button" (click)="clearTypeFilter()"
+                              data-testid="ageing-filter-clear">Clear</button>
+                </p>
+            }
+        </div>
         <button mat-icon-button type="button" [matMenuTriggerFor]="optionsMenu"
-                aria-label="Options" title="Options" data-testid="ageing-options">
+                [matBadge]="hiddenTypeCount()" [matBadgeHidden]="hiddenTypeCount() === 0" matBadgeSize="small"
+                [attr.aria-label]="hiddenTypeCount() > 0 ? 'Options, ' + hiddenTypeCount() + ' issue types hidden' : 'Options'"
+                title="Options" data-testid="ageing-options">
             <mat-icon>tune</mat-icon>
         </button>
 

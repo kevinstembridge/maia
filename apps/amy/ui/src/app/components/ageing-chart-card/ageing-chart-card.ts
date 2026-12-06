@@ -2,6 +2,7 @@ import {
     ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input, OnDestroy, signal, untracked, viewChild
 } from '@angular/core';
 import {MatDialog} from '@angular/material/dialog';
+import {MatBadgeModule} from '@angular/material/badge';
 import {MatButtonModule} from '@angular/material/button';
 import {MatIconModule} from '@angular/material/icon';
 import {MatMenuModule} from '@angular/material/menu';
@@ -87,7 +88,7 @@ const MILLIS_PER_DAY = 24 * 60 * 60 * 1000;
  */
 @Component({
     selector: 'app-ageing-chart-card',
-    imports: [MatButtonModule, MatIconModule, MatMenuModule],
+    imports: [MatBadgeModule, MatButtonModule, MatIconModule, MatMenuModule],
     templateUrl: './ageing-chart-card.html',
     styleUrl: './ageing-chart-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -166,6 +167,18 @@ export class AgeingChartCard implements OnDestroy {
     protected readonly issueTypes = computed(() =>
         [...new Set(this.candidates().map(p => p.issueType))].sort()
     );
+
+
+    /** How many of the issue types present are currently hidden by the filter; 0 when none is. */
+    protected readonly hiddenTypeCount = computed(() => {
+        const selected = this.selectedTypes();
+        return selected === null ? 0 : this.issueTypes().filter(t => !selected.includes(t)).length;
+    });
+
+
+    protected clearTypeFilter(): void {
+        this.selectedTypes.set(null);
+    }
 
 
     /** The candidates with their level; the issue type filter is applied after, so it cannot change any level. */

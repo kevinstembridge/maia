@@ -1,5 +1,7 @@
 import {ChangeDetectionStrategy, Component, computed, inject, OnInit, signal} from '@angular/core';
 import {MatButtonModule} from '@angular/material/button';
+import {MatFormFieldModule} from '@angular/material/form-field';
+import {MatInputModule} from '@angular/material/input';
 import {
     MAT_DIALOG_DATA, MatDialogActions, MatDialogClose, MatDialogContent, MatDialogRef, MatDialogTitle
 } from '@angular/material/dialog';
@@ -42,11 +44,16 @@ function wholeDays(text: string): number | null {
  * matrix, which closes the dialog with what the server stored; the server refuses what this refuses too.
  */
 @Component({
-    imports: [MatDialogTitle, MatDialogContent, MatDialogActions, MatDialogClose, MatButtonModule],
+    imports: [MatDialogTitle, MatDialogContent, MatDialogActions, MatDialogClose, MatButtonModule, MatFormFieldModule, MatInputModule],
     selector: 'app-age-thresholds-dialog',
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './age-thresholds-dialog.html',
-    styles: '.cell-error { color: var(--mat-sys-error, #b3261e); font-size: 0.8em; }',
+    styles: `
+        .cell-error { color: var(--mat-sys-error, #b3261e); font-size: 0.8em; }
+        .days-field { width: 6.5rem; }
+        td, th { padding: 4px 8px; text-align: left; vertical-align: top; }
+        th[scope=row] { font-weight: 500; padding-top: 20px; }
+    `,
 })
 export class AgeThresholdsDialog implements OnInit {
 
