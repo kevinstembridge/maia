@@ -9,7 +9,20 @@ import org.junit.jupiter.api.Test
 import org.maiaframework.amy.AbstractPlaywrightTest
 import org.maiaframework.amy.jira.fake.FakeJiraSites
 import org.maiaframework.amy.project.AgeThresholdEntity
+import org.maiaframework.amy.project.AgeThresholdEntityFilters
 import org.maiaframework.amy.project.AgeThresholdRepo
+import org.maiaframework.amy.project.GroupProjectLinkEntity
+import org.maiaframework.amy.project.GroupProjectLinkRepo
+import org.maiaframework.amy.user.UserEntity
+import org.maiaframework.amy.user.UserGroupEntity
+import org.maiaframework.amy.user.UserGroupMembershipEntity
+import org.maiaframework.amy.user.UserGroupMembershipRepo
+import org.maiaframework.amy.user.UserGroupRepo
+import org.maiaframework.amy.user.UserRepo
+import org.maiaframework.amy.user.UserState
+import org.maiaframework.domain.auth.Authority
+import org.maiaframework.domain.contact.EmailAddress
+import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.beans.factory.annotation.Autowired
 import tools.jackson.databind.json.JsonMapper
 import java.util.UUID
@@ -21,6 +34,22 @@ class AgeThresholdsPlaywrightTest : AbstractPlaywrightTest() {
 
     @Autowired
     private lateinit var ageThresholdRepo: AgeThresholdRepo
+
+
+    @Autowired
+    private lateinit var userRepo: UserRepo
+
+    @Autowired
+    private lateinit var userGroupRepo: UserGroupRepo
+
+    @Autowired
+    private lateinit var membershipRepo: UserGroupMembershipRepo
+
+    @Autowired
+    private lateinit var linkRepo: GroupProjectLinkRepo
+
+    @Autowired
+    private lateinit var passwordEncoder: PasswordEncoder
 
 
     private val mapper = JsonMapper.builder().build()
@@ -64,11 +93,8 @@ class AgeThresholdsPlaywrightTest : AbstractPlaywrightTest() {
 
         // A dialog left open by a test would block the menu
         page.keyboard().press("Escape")
-        if (button("User menu").count() > 0) {
-            button("User menu").click()
-            menuItem("Sign out").click()
-            loginPage.assertOnPage()
-        }
+        // Signing out through the menu is racy after a failed or interrupted test; dropping the session is certain
+        page.context().clearCookies()
 
     }
 
@@ -84,8 +110,8 @@ class AgeThresholdsPlaywrightTest : AbstractPlaywrightTest() {
             assertThat(ageThresholdHeadings()).containsExactly("Column", "Warning", "Overdue", "Critical")
             // The Done column and later ones are not plotted, so not listed
             assertThat(ageThresholdColumns()).containsExactly("To Do", "Doing", "Review")
-            assertThat(ageThresholdValues("To Do")).containsExactly("5", "10", "15")
-            assertThat(ageThresholdValues("Review")).containsExactly("5", "10", "15")
+            assertAgeThresholdInputs("To Do", "5", "10", "15")
+            assertAgeThresholdInputs("Review", "5", "10", "15")
         }
 
     }
@@ -104,28 +130,149 @@ class AgeThresholdsPlaywrightTest : AbstractPlaywrightTest() {
             openAgeThresholds()
 
             assertThat(ageThresholdColumns()).containsExactly("To Do", "Doing", "Review")
-            assertThat(ageThresholdValues("Doing")).containsExactly("2", "4", "6")
-            assertThat(ageThresholdValues("To Do")).containsExactly("5", "10", "15")
+            assertAgeThresholdInputs("Doing", "2", "4", "6")
+            assertAgeThresholdInputs("To Do", "5", "10", "15")
         }
 
     }
 
 
     @Test
-    fun `the dialog is read-only and Close dismisses it`() {
+    fun `a project viewer sees read-only cells and only Close`() {
+
+        val viewerEmail = "viewer-${UUID.randomUUID().toString().take(8)}@amy.test"
+        createViewer(viewerEmail)
+        store("Doing", 2, 4, 6)
+
+        signInAs(viewerEmail)
+
+        projectDashboardPage.apply {
+            openAgeThresholds()
+            assertThat(ageThresholdColumns()).containsExactly("To Do", "Doing", "Review")
+            assertThat(ageThresholdValues("Doing")).containsExactly("2", "4", "6")
+            assertThat(page.locator("[data-testid='age-thresholds-dialog'] input").count()).isZero()
+            assertThat(ageThresholdButtons()).containsExactly("Close")
+            closeAgeThresholds()
+        }
+
+    }
+
+
+    @Test
+    fun `an admin edits and saves, and the saved values show when the dialog is reopened`() {
 
         `sign in and open the dashboard`()
 
         projectDashboardPage.apply {
             openAgeThresholds()
-            assertThat(ageThresholdColumns()).isNotEmpty()
+            assertThat(ageThresholdButtons()).containsExactly("Reset to defaults", "Cancel", "Save")
+            assertSaveAgeThresholds(true)
+            typeAgeThreshold("Doing", "warning", "2")
+            typeAgeThreshold("Doing", "overdue", "4")
+            typeAgeThreshold("Doing", "critical", "6")
+            saveAgeThresholds()
 
-            assertThat(page.locator("[data-testid='age-thresholds-dialog'] input").count()).isZero()
-            assertThat(page.getByTestId("age-thresholds-dialog").getByRole(com.microsoft.playwright.options.AriaRole.BUTTON).allInnerTexts().map { it.trim() })
-                .containsExactly("Close")
-
-            closeAgeThresholds()
+            openAgeThresholds()
+            assertAgeThresholdInputs("Doing", "2", "4", "6")
+            assertAgeThresholdInputs("To Do", "5", "10", "15")
+            cancelAgeThresholds()
         }
+
+        assertThat(ageThresholdRepo.findAllBy(AgeThresholdEntityFilters().amyProject `eq` UUID.fromString(projectId)).map { it.columnName })
+            .containsExactlyInAnyOrder("To Do", "Doing", "Review")
+
+    }
+
+
+    @Test
+    fun `invalid cells show an inline error and Save stays disabled until the matrix is valid`() {
+
+        `sign in and open the dashboard`()
+
+        projectDashboardPage.apply {
+            openAgeThresholds()
+
+            typeAgeThreshold("Doing", "warning", "")
+            assertAgeThresholdErrorCount(1)
+            assertSaveAgeThresholds(false)
+
+            typeAgeThreshold("Doing", "warning", "1.5")
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.getByTestId("age-threshold-error").first()).isVisible()
+            assertSaveAgeThresholds(false)
+
+            typeAgeThreshold("Doing", "warning", "0")
+            assertSaveAgeThresholds(false)
+
+            typeAgeThreshold("Doing", "warning", "10")
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.getByTestId("age-threshold-error").first()).isVisible()
+            assertSaveAgeThresholds(false)
+
+            typeAgeThreshold("Doing", "warning", "9")
+            assertAgeThresholdErrorCount(0)
+            assertSaveAgeThresholds(true)
+        }
+
+    }
+
+
+    @Test
+    fun `Cancel discards edits and Reset to defaults refills 5, 10 and 15 without saving`() {
+
+        store("Doing", 2, 4, 6)
+        `sign in and open the dashboard`()
+
+        projectDashboardPage.apply {
+            openAgeThresholds()
+            typeAgeThreshold("To Do", "warning", "1")
+            cancelAgeThresholds()
+            openAgeThresholds()
+            assertAgeThresholdInputs("To Do", "5", "10", "15")
+
+            resetAgeThresholdsToDefaults()
+            assertAgeThresholdInputs("Doing", "5", "10", "15")
+            cancelAgeThresholds()
+
+            openAgeThresholds()
+            assertAgeThresholdInputs("Doing", "2", "4", "6")
+            cancelAgeThresholds()
+        }
+
+        assertThat(ageThresholdRepo.findAllBy(AgeThresholdEntityFilters().amyProject `eq` UUID.fromString(projectId)).map { it.warningDays })
+            .containsExactly(2)
+
+    }
+
+
+    private fun createViewer(email: String) {
+
+        userRepo.insert(
+            UserEntity.newInstance(
+                authorities = listOf(),
+                emailAddress = EmailAddress(email),
+                encryptedPassword = passwordEncoder.encode(VIEWER_PASSWORD),
+                name = "viewer",
+                state = UserState.ACTIVE
+            )
+        )
+        val group = UserGroupEntity.newInstance(
+            authorities = listOf(Authority("AMY_PROJECT_VIEW")),
+            description = "viewers",
+            name = "viewers ${UUID.randomUUID()}"
+        )
+        userGroupRepo.insert(group)
+        linkRepo.insert(GroupProjectLinkEntity.newInstance(amyProject = UUID.fromString(projectId), userGroup = group.id))
+        membershipRepo.insert(UserGroupMembershipEntity.newInstance(user = userRepo.findOneOrNullByEmailAddress(EmailAddress(email))!!.id, userGroup = group.id))
+
+    }
+
+
+    private fun signInAs(email: String) {
+
+        projectsPage.tryToNavigateToMe()
+        loginPage.assertOnPage()
+        loginPage.submitForm(email, VIEWER_PASSWORD)
+        page.waitForURL("**/projects/$projectId")
+        projectDashboardPage.assertOnPage()
 
     }
 
@@ -152,6 +299,13 @@ class AgeThresholdsPlaywrightTest : AbstractPlaywrightTest() {
         `sign in as the system admin`()
         page.waitForURL("**/projects/$projectId")
         projectDashboardPage.assertOnPage()
+
+    }
+
+
+    companion object {
+
+        const val VIEWER_PASSWORD = "a-viewer-password-123"
 
     }
 

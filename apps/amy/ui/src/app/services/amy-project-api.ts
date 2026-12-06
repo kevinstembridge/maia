@@ -259,6 +259,12 @@ export class AmyProjectApi {
     }
 
 
+    /** Replaces the project's whole set of Age thresholds with the matrix, and returns what is now stored. */
+    saveAgeThresholds(projectId: string, thresholds: ColumnAgeThresholds[]): Observable<AgeThresholds> {
+        return this.http.put<AgeThresholds>(`/api/amy/projects/${projectId}/age-thresholds`, {thresholds});
+    }
+
+
     myProjects(): Observable<AmyProjectSummary[]> {
         return this.http.get<AmyProjectSummary[]>('/api/amy/projects');
     }

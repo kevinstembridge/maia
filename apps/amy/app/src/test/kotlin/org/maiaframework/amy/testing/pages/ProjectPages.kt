@@ -346,6 +346,69 @@ class ProjectDashboardPage(
             .map { it.innerText().trim() }
 
 
+    private fun ageThresholdInput(column: String, level: String) =
+        this.page.locator("[data-testid='age-thresholds-matrix'] tbody tr[data-column='$column'] [data-level='$level'] input")
+
+
+    /** Types [value] (possibly blank or invalid) into one cell of the editable matrix. */
+    fun typeAgeThreshold(column: String, level: String, value: String) {
+
+        ageThresholdInput(column, level).fill(value)
+
+    }
+
+
+    /** Waits until the editable cells of [column] hold the Warning, Overdue and Critical [expected], in that order. */
+    fun assertAgeThresholdInputs(column: String, vararg expected: String) {
+
+        listOf("warning", "overdue", "critical").forEachIndexed { i, level -> assertThat(ageThresholdInput(column, level)).hasValue(expected[i]) }
+
+    }
+
+
+    /** Waits until exactly [count] inline errors are shown in the dialog. */
+    fun assertAgeThresholdErrorCount(count: Int) {
+
+        assertThat(this.page.getByTestId("age-threshold-error")).hasCount(count)
+
+    }
+
+
+    /** Waits until the dialog's Save button is enabled or disabled as given. */
+    fun assertSaveAgeThresholds(enabled: Boolean) {
+
+        if (enabled) assertThat(this.page.getByTestId("age-thresholds-save")).isEnabled() else assertThat(this.page.getByTestId("age-thresholds-save")).isDisabled()
+
+    }
+
+
+    fun ageThresholdButtons(): List<String> =
+        this.page.getByTestId("age-thresholds-dialog").locator("button").all().map { it.innerText().trim() }
+
+
+    fun saveAgeThresholds() {
+
+        this.page.getByTestId("age-thresholds-save").click()
+        assertThat(this.page.getByTestId("age-thresholds-dialog")).isHidden()
+
+    }
+
+
+    fun cancelAgeThresholds() {
+
+        this.page.getByTestId("age-thresholds-cancel").click()
+        assertThat(this.page.getByTestId("age-thresholds-dialog")).isHidden()
+
+    }
+
+
+    fun resetAgeThresholdsToDefaults() {
+
+        this.page.getByTestId("age-thresholds-reset").click()
+
+    }
+
+
     fun closeAgeThresholds() {
 
         this.page.getByTestId("age-thresholds-close").click()

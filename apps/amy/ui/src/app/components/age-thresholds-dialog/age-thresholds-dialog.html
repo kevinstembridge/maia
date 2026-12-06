@@ -13,16 +13,47 @@
                     @for (row of rows; track row.columnName) {
                         <tr [attr.data-column]="row.columnName">
                             <th scope="row">{{ row.columnName }}</th>
-                            <td data-level="warning">{{ row.warningDays }}</td>
-                            <td data-level="overdue">{{ row.overdueDays }}</td>
-                            <td data-level="critical">{{ row.criticalDays }}</td>
+                            @for (level of levels; track level.key) {
+                                <td [attr.data-level]="level.key">
+                                    @if (canEdit) {
+                                        <input type="text" inputmode="numeric" size="4"
+                                               [attr.aria-label]="row.columnName + ' ' + level.label"
+                                               [attr.aria-invalid]="cellError(row, level.key) !== null"
+                                               [value]="row.text[level.key]"
+                                               (input)="edit(row.columnName, level.key, $any($event.target).value)">
+                                        @if (cellError(row, level.key); as message) {
+                                            <div role="alert" class="cell-error" data-testid="age-threshold-error">{{ message }}</div>
+                                        }
+                                    } @else {
+                                        {{ row.text[level.key] }}
+                                    }
+                                </td>
+                            }
+                            @if (canEdit) {
+                                <td>
+                                    @if (orderError(row); as message) {
+                                        <div role="alert" class="cell-error" data-testid="age-threshold-error">{{ message }}</div>
+                                    }
+                                </td>
+                            }
                         </tr>
                     }
                 </tbody>
             </table>
         }
+        @if (saveError(); as message) {
+            <p role="alert" data-testid="age-thresholds-save-error">{{ message }}</p>
+        }
     </mat-dialog-content>
     <mat-dialog-actions>
-        <button mat-button mat-dialog-close data-testid="age-thresholds-close">Close</button>
+        @if (canEdit) {
+            <button mat-button type="button" (click)="resetToDefaults()" [disabled]="rows() === null || saving()"
+                    data-testid="age-thresholds-reset">Reset to defaults</button>
+            <button mat-button type="button" mat-dialog-close data-testid="age-thresholds-cancel">Cancel</button>
+            <button mat-flat-button type="button" (click)="save()" [disabled]="!valid() || saving()"
+                    data-testid="age-thresholds-save">Save</button>
+        } @else {
+            <button mat-button mat-dialog-close data-testid="age-thresholds-close">Close</button>
+        }
     </mat-dialog-actions>
 </div>

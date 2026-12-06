@@ -1,6 +1,7 @@
 package org.maiaframework.amy.project
 
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
 
 
@@ -13,6 +14,10 @@ data class ColumnAgeThresholds(val columnName: String, val warningDays: Int, val
 
 /** What is stored for a project, plus the defaults a column with no stored row takes. */
 data class AgeThresholds(val thresholds: List<ColumnAgeThresholds>, val defaults: AgeThresholdDays)
+
+
+/** The matrix sent to be saved is not valid; the message says which column and why. */
+class AgeThresholdRequestException(message: String) : RuntimeException(message)
 
 
 /**
@@ -32,6 +37,52 @@ class AgeThresholdService(
             .map { ColumnAgeThresholds(it.columnName, it.warningDays, it.overdueDays, it.criticalDays) }
 
         return AgeThresholds(stored, DEFAULTS)
+
+    }
+
+
+    /**
+     * Replaces all the project's rows with [rows] in one transaction. The matrix is the whole set the dialog showed, so rows
+     * for columns it no longer lists are dropped; nothing here needs Jira.
+     */
+    @Transactional
+    fun replace(projectId: UUID, rows: List<ColumnAgeThresholds>): AgeThresholds {
+
+        validate(rows)
+
+        this.ageThresholdRepo.findAllBy(AgeThresholdEntityFilters().amyProject `eq` projectId)
+            .forEach { this.ageThresholdRepo.deleteByPrimaryKey(it.id) }
+
+        rows.forEach {
+            this.ageThresholdRepo.insert(
+                AgeThresholdEntity.newInstance(
+                    amyProject = projectId,
+                    columnName = it.columnName,
+                    criticalDays = it.criticalDays,
+                    overdueDays = it.overdueDays,
+                    warningDays = it.warningDays
+                )
+            )
+        }
+
+        return thresholds(projectId)
+
+    }
+
+
+    private fun validate(rows: List<ColumnAgeThresholds>) {
+
+        val seen = mutableSetOf<String>()
+        rows.forEach {
+            if (it.columnName.isBlank()) throw AgeThresholdRequestException("Every row needs a column name.")
+            if (!seen.add(it.columnName)) throw AgeThresholdRequestException("Column '${it.columnName}' appears more than once.")
+            if (it.warningDays < 1 || it.overdueDays < 1 || it.criticalDays < 1) {
+                throw AgeThresholdRequestException("Column '${it.columnName}': each threshold must be a whole number of at least 1.")
+            }
+            if (!(it.warningDays < it.overdueDays && it.overdueDays < it.criticalDays)) {
+                throw AgeThresholdRequestException("Column '${it.columnName}': Warning must be less than Overdue, and Overdue less than Critical.")
+            }
+        }
 
     }
 

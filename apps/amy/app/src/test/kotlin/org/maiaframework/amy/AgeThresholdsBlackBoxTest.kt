@@ -127,6 +127,125 @@ class AgeThresholdsBlackBoxTest : AbstractBlackBoxTest() {
     }
 
 
+    @Test
+    fun `a project admin saves a matrix and a system admin may too, and a later read returns it`() {
+
+        val project = createProject("save")
+        val admin = signedIn(user("admin-save", "AMY_PROJECT_ADMIN", project))
+
+        val saved = put(project, admin, matrix("To Do" to listOf(1, 2, 3), "Doing" to listOf(5, 10, 15)))
+
+        assertThat(saved).hasStatusOk()
+        assertThat(storedFor(project)).containsOnlyKeys("To Do", "Doing")
+        // A saved row wins over the defaults even when equal to them
+        assertThat(storedFor(project)["Doing"]).isEqualTo(Triple(5, 10, 15))
+        val tree = mapper.readTree(send("GET", "/api/amy/projects/$project/age-thresholds", admin).response.contentAsString)
+        assertThat(tree.path("thresholds").size()).isEqualTo(2)
+        assertThat(put(project, signedIn(ADMIN_EMAIL, ADMIN_PASSWORD), matrix("To Do" to listOf(4, 5, 6)))).hasStatusOk()
+        assertThat(storedFor(project)).containsOnlyKeys("To Do")
+
+    }
+
+
+    @Test
+    fun `saving replaces the whole set, so rows for columns no longer in the body are dropped, and other projects are untouched`() {
+
+        val project = createProject("replace")
+        val other = createProject("replace-other")
+        store(project, "In Review", 2, 4, 6)
+        store(project, "Long Gone Column", 7, 8, 9)
+        store(other, "Long Gone Column", 20, 30, 40)
+        val admin = signedIn(user("admin-replace", "AMY_PROJECT_ADMIN", project))
+
+        assertThat(put(project, admin, matrix("In Review" to listOf(3, 6, 9), "Doing" to listOf(1, 2, 3)))).hasStatusOk()
+
+        assertThat(storedFor(project)).containsOnlyKeys("In Review", "Doing")
+        assertThat(storedFor(project)["In Review"]).isEqualTo(Triple(3, 6, 9))
+        assertThat(storedFor(other)["Long Gone Column"]).isEqualTo(Triple(20, 30, 40))
+
+    }
+
+
+    @Test
+    fun `a viewer, a user with no access and an anonymous caller cannot save and nothing is stored`() {
+
+        val project = createProject("refuse")
+        store(project, "In Review", 2, 4, 6)
+        val viewer = signedIn(user("viewer-refuse", "AMY_PROJECT_VIEW", project))
+        val outsider = signedIn(user("outsider-refuse", null, null))
+
+        assertThat(put(project, viewer, matrix("In Review" to listOf(7, 8, 9))).response.status).isEqualTo(403)
+        assertThat(put(project, outsider, matrix("In Review" to listOf(7, 8, 9))).response.status).isEqualTo(404)
+        assertThat(mockMvc.put().uri("/api/amy/projects/$project/age-thresholds").contentType("application/json")
+            .content(matrix("In Review" to listOf(7, 8, 9))).exchange().response.status).isIn(401, 403)
+
+        assertThat(storedFor(project)).isEqualTo(mapOf("In Review" to Triple(2, 4, 6)))
+
+    }
+
+
+    @Test
+    fun `invalid matrices are refused with a clear error and nothing is stored`() {
+
+        val project = createProject("invalid")
+        store(project, "In Review", 2, 4, 6)
+        val admin = signedIn(user("admin-invalid", "AMY_PROJECT_ADMIN", project))
+        val ok = """{"columnName":"Doing","warningDays":1,"overdueDays":2,"criticalDays":3}"""
+
+        fun row(w: String, o: String, c: String) = """{"columnName":"Bad","warningDays":$w,"overdueDays":$o,"criticalDays":$c}"""
+
+        val bodies = mapOf(
+            "not a whole number" to row("1.5", "2", "3"),
+            "text" to row("\"abc\"", "2", "3"),
+            "zero" to row("0", "2", "3"),
+            "negative" to row("-1", "2", "3"),
+            "blank (null)" to row("null", "2", "3"),
+            "blank (empty text)" to row("\"\"", "2", "3"),
+            "missing value" to """{"columnName":"Bad","warningDays":1,"overdueDays":2}""",
+            "equal warning and overdue" to row("3", "3", "4"),
+            "decreasing" to row("5", "4", "6"),
+            "overdue equals critical" to row("1", "5", "5"),
+            "blank column name" to """{"columnName":" ","warningDays":1,"overdueDays":2,"criticalDays":3}""",
+        )
+        for ((why, bad) in bodies) {
+            val result = put(project, admin, """{"thresholds":[$ok,$bad]}""")
+            assertThat(result.response.status).describedAs(why).isEqualTo(400)
+            assertThat(mapper.readTree(result.response.contentAsString).path("detail").asString()).describedAs(why).isNotBlank()
+        }
+
+        val duplicate = put(project, admin, """{"thresholds":[$ok,$ok]}""")
+        assertThat(duplicate.response.status).isEqualTo(400)
+        assertThat(storedFor(project)).isEqualTo(mapOf("In Review" to Triple(2, 4, 6)))
+
+    }
+
+
+    @Test
+    fun `saving never calls Jira`() {
+
+        val project = createProject("nojira")
+        val admin = signedIn(user("admin-nojira", "AMY_PROJECT_ADMIN", project))
+        val before = fakeJira.requests.size
+
+        assertThat(put(project, admin, matrix("To Do" to listOf(1, 2, 3)))).hasStatusOk()
+
+        assertThat(fakeJira.requests.size).isEqualTo(before)
+
+    }
+
+
+    private fun matrix(vararg rows: Pair<String, List<Int>>): String =
+        """{"thresholds":[${rows.joinToString(",") { (c, v) -> """{"columnName":"$c","warningDays":${v[0]},"overdueDays":${v[1]},"criticalDays":${v[2]}}""" }}]}"""
+
+
+    private fun put(project: String, session: MockHttpSession, body: String) = send("PUT", "/api/amy/projects/$project/age-thresholds", session, body)
+
+
+    private fun storedFor(project: String): Map<String, Triple<Int, Int, Int>> =
+        this.ageThresholdRepo.findAllAsSequence().filter { it.amyProject == UUID.fromString(project) }
+            .associate { it.columnName to Triple(it.warningDays, it.overdueDays, it.criticalDays) }
+
+
     private fun store(project: String, column: String, warning: Int, overdue: Int, critical: Int) {
 
         this.ageThresholdRepo.insert(

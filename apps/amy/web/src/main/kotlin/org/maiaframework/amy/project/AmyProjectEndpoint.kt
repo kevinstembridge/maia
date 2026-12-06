@@ -26,6 +26,18 @@ import java.util.UUID
 data class ScopeSummaryRequest(val jiraFilterId: String? = null, val boardId: Long? = null)
 
 
+/** One row of a saved matrix; the days arrive untyped so that 1.5, text and null are refused with a clear message rather than coerced. */
+data class AgeThresholdRowRequest(
+    val columnName: String? = null,
+    val warningDays: Any? = null,
+    val overdueDays: Any? = null,
+    val criticalDays: Any? = null
+)
+
+
+data class SaveAgeThresholdsRequest(val thresholds: List<AgeThresholdRowRequest>? = null)
+
+
 data class CreateAmyProjectRequest(
     val name: String = "",
     val jiraFilterId: String? = null,
@@ -99,6 +111,39 @@ class AmyProjectEndpoint(
     }
 
 
+    @PutMapping("/projects/{projectId}/age-thresholds")
+    fun saveAgeThresholds(
+        @PathVariable projectId: UUID,
+        @RequestBody request: SaveAgeThresholdsRequest,
+        @AuthenticationPrincipal user: MaiaUserDetails
+    ): AgeThresholds {
+
+        this.projectAccessService.requireAdmin(user.userId, user.isSystemAdmin(), projectId)
+        val rows = (request.thresholds ?: throw AgeThresholdRequestException("Send the thresholds to save.")).map {
+            val column = it.columnName?.trim().orEmpty()
+            ColumnAgeThresholds(
+                column,
+                wholeDays(column, "Warning", it.warningDays),
+                wholeDays(column, "Overdue", it.overdueDays),
+                wholeDays(column, "Critical", it.criticalDays)
+            )
+        }
+        return this.ageThresholdService.replace(projectId, rows)
+
+    }
+
+
+    private fun wholeDays(column: String, level: String, value: Any?): Int {
+
+        return when (value) {
+            is Int -> value
+            null -> throw AgeThresholdRequestException("Column '$column': $level must not be blank.")
+            else -> throw AgeThresholdRequestException("Column '$column': $level must be a whole number of at least 1.")
+        }
+
+    }
+
+
     @GetMapping("/projects/{projectId}")
     fun details(@PathVariable projectId: UUID, @AuthenticationPrincipal user: MaiaUserDetails): AmyProjectDetails {
 
@@ -151,6 +196,10 @@ class AmyProjectExceptionHandler {
 
     @ExceptionHandler(AmyProjectRequestException::class)
     fun onBadRequest(e: AmyProjectRequestException): ProblemDetail = problem(HttpStatus.BAD_REQUEST, "Cannot save the project", e.message)
+
+
+    @ExceptionHandler(AgeThresholdRequestException::class)
+    fun onBadAgeThresholds(e: AgeThresholdRequestException): ProblemDetail = problem(HttpStatus.BAD_REQUEST, "Cannot save the Age thresholds", e.message)
 
 
     @ExceptionHandler(AmyProjectConflictException::class)

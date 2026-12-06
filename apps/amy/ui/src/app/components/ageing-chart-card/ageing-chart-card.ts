@@ -8,7 +8,8 @@ import {MatMenuModule} from '@angular/material/menu';
 import {
     AgCartesianChartOptions, AgChartInstance, AgCharts, AllCommunityModule, ModuleRegistry
 } from 'ag-charts-community';
-import {ChartData} from '@app/services/amy-project-api';
+import {AgeThresholds, ChartData} from '@app/services/amy-project-api';
+import {ProjectSelectionStore} from '@app/state/project-selection-store';
 import {AgeThresholdsDialog, AgeThresholdsDialogData} from '../age-thresholds-dialog/age-thresholds-dialog';
 
 
@@ -64,7 +65,17 @@ export class AgeingChartCard implements OnDestroy {
     private readonly dialog = inject(MatDialog);
 
 
+    private readonly selection = inject(ProjectSelectionStore);
+
+
     private chart: AgChartInstance | null = null;
+
+
+    /**
+     * The Age thresholds the user last saved from this card, or null until they save (nothing is fetched for the card
+     * itself). Colouring reads it so a save takes effect without refetching.
+     */
+    readonly savedThresholds = signal<AgeThresholds | null>(null);
 
 
     /** The chosen issue types; null means all. Reset when the card is shown for another project. */
@@ -139,6 +150,12 @@ export class AgeingChartCard implements OnDestroy {
             untracked(() => this.selectedTypes.set(null));
         });
 
+        // Another project's thresholds are not this one's
+        effect(() => {
+            this.projectId();
+            untracked(() => this.savedThresholds.set(null));
+        });
+
         effect(() => this.draw(this.markers(), this.columnNames()));
 
     }
@@ -150,8 +167,15 @@ export class AgeingChartCard implements OnDestroy {
 
 
     protected openAgeThresholds(): void {
-        const data: AgeThresholdsDialogData = {projectId: this.projectId(), columnNames: this.columnNames()};
-        this.dialog.open(AgeThresholdsDialog, {data});
+        const projectId = this.projectId();
+        const canEdit = this.selection.sortedProjects().find(p => p.id === projectId)?.canAdmin ?? false;
+        const data: AgeThresholdsDialogData = {projectId, columnNames: this.columnNames(), canEdit};
+        this.dialog.open<AgeThresholdsDialog, AgeThresholdsDialogData, AgeThresholds>(AgeThresholdsDialog, {data})
+            .afterClosed().subscribe(saved => {
+                if (saved) {
+                    this.savedThresholds.set(saved);
+                }
+            });
     }
 
 
