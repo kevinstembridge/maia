@@ -287,6 +287,34 @@ class AmySpec : AbstractSpec(appKey = AppKey("amy"), defaultSchemaName = SchemaN
     }
 
 
+    /** One Amy project's Age thresholds, in whole days, for one board column (keyed by name, ADR-0010). Defaults are applied at read time. */
+    private val ageThresholdEntityDef = entity(
+        "org.maiaframework.amy.project",
+        "AgeThreshold",
+        deletable = Deletable.TRUE,
+    ) {
+        foreignKey("amyProject", amyProjectEntityDef, fieldDisplayName = "Amy Project")
+        field("columnName", FieldTypes.string) {
+            fieldDisplayName("Column Name")
+            lengthConstraint(min = 1, max = 200)
+        }
+        field("warningDays", FieldTypes.int) {
+            fieldDisplayName("Warning Days")
+        }
+        field("overdueDays", FieldTypes.int) {
+            fieldDisplayName("Overdue Days")
+        }
+        field("criticalDays", FieldTypes.int) {
+            fieldDisplayName("Critical Days")
+        }
+        index {
+            withFieldAscending("amyProject")
+            withFieldAscending("columnName")
+            unique()
+        }
+    }
+
+
     private val groupProjectLinkEntityDef = manyToManyEntity(
         "org.maiaframework.amy.project",
         "GroupProjectLink",

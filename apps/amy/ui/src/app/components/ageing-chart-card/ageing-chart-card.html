@@ -10,6 +10,9 @@
             <button mat-menu-item type="button" [matMenuTriggerFor]="typesMenu" data-testid="ageing-issue-types">
                 Issue types
             </button>
+            <button mat-menu-item type="button" (click)="openAgeThresholds()" data-testid="ageing-age-thresholds">
+                Age Thresholds
+            </button>
         </mat-menu>
 
         <mat-menu #typesMenu="matMenu">

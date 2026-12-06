@@ -1,0 +1,28 @@
+<div data-testid="age-thresholds-dialog">
+    <h2 mat-dialog-title>Age Thresholds</h2>
+    <mat-dialog-content>
+        <p>The Age, in days, at which an issue in each column reaches Warning, Overdue and Critical.</p>
+        @if (error(); as message) {
+            <p role="alert" data-testid="age-thresholds-error">{{ message }}</p>
+        } @else if (rows(); as rows) {
+            <table data-testid="age-thresholds-matrix">
+                <thead>
+                <tr><th scope="col">Column</th><th scope="col">Warning</th><th scope="col">Overdue</th><th scope="col">Critical</th></tr>
+                </thead>
+                <tbody>
+                    @for (row of rows; track row.columnName) {
+                        <tr [attr.data-column]="row.columnName">
+                            <th scope="row">{{ row.columnName }}</th>
+                            <td data-level="warning">{{ row.warningDays }}</td>
+                            <td data-level="overdue">{{ row.overdueDays }}</td>
+                            <td data-level="critical">{{ row.criticalDays }}</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </mat-dialog-content>
+    <mat-dialog-actions>
+        <button mat-button mat-dialog-close data-testid="age-thresholds-close">Close</button>
+    </mat-dialog-actions>
+</div>

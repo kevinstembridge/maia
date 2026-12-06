@@ -1,6 +1,7 @@
 import {
-    ChangeDetectionStrategy, Component, computed, effect, ElementRef, input, OnDestroy, signal, untracked, viewChild
+    ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input, OnDestroy, signal, untracked, viewChild
 } from '@angular/core';
+import {MatDialog} from '@angular/material/dialog';
 import {MatButtonModule} from '@angular/material/button';
 import {MatIconModule} from '@angular/material/icon';
 import {MatMenuModule} from '@angular/material/menu';
@@ -8,6 +9,7 @@ import {
     AgCartesianChartOptions, AgChartInstance, AgCharts, AllCommunityModule, ModuleRegistry
 } from 'ag-charts-community';
 import {ChartData} from '@app/services/amy-project-api';
+import {AgeThresholdsDialog, AgeThresholdsDialogData} from '../age-thresholds-dialog/age-thresholds-dialog';
 
 
 interface AgeingPoint {
@@ -57,6 +59,9 @@ export class AgeingChartCard implements OnDestroy {
 
 
     private readonly container = viewChild.required<ElementRef<HTMLElement>>('chart');
+
+
+    private readonly dialog = inject(MatDialog);
 
 
     private chart: AgChartInstance | null = null;
@@ -141,6 +146,12 @@ export class AgeingChartCard implements OnDestroy {
 
     ngOnDestroy(): void {
         this.chart?.destroy();
+    }
+
+
+    protected openAgeThresholds(): void {
+        const data: AgeThresholdsDialogData = {projectId: this.projectId(), columnNames: this.columnNames()};
+        this.dialog.open(AgeThresholdsDialog, {data});
     }
 
 

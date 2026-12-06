@@ -312,6 +312,48 @@ class ProjectDashboardPage(
 
 
 
+    /** Opens the Ageing card's Options menu and chooses its Age Thresholds item, which opens the dialog. */
+    fun openAgeThresholds() {
+
+        this.page.getByTestId("ageing-options").scrollIntoViewIfNeeded()
+        this.page.getByTestId("ageing-options").click()
+        this.page.getByTestId("ageing-age-thresholds").click()
+        assertThat(this.page.getByTestId("age-thresholds-dialog")).isVisible()
+
+    }
+
+
+    /** The dialog's columns, top to bottom, once its matrix is loaded. */
+    fun ageThresholdColumns(): List<String> {
+
+        this.page.getByTestId("age-thresholds-matrix").waitFor()
+        return this.page.locator("[data-testid='age-thresholds-matrix'] tbody tr").all().map { it.getAttribute("data-column") }
+
+    }
+
+
+    fun ageThresholdHeadings(): List<String> {
+
+        this.page.getByTestId("age-thresholds-matrix").waitFor()
+        return this.page.locator("[data-testid='age-thresholds-matrix'] thead th").all().map { it.innerText().trim() }.filter { it.isNotEmpty() }
+
+    }
+
+
+    /** The Warning, Overdue and Critical days shown for [column]. */
+    fun ageThresholdValues(column: String): List<String> =
+        this.page.locator("[data-testid='age-thresholds-matrix'] tbody tr[data-column='$column'] [data-level]").all()
+            .map { it.innerText().trim() }
+
+
+    fun closeAgeThresholds() {
+
+        this.page.getByTestId("age-thresholds-close").click()
+        assertThat(this.page.getByTestId("age-thresholds-dialog")).isHidden()
+
+    }
+
+
     /** Opens the Ageing card's Options menu, then its Issue types submenu, and leaves only the wanted types checked. */
     fun chooseIssueTypes(vararg types: String) = chooseTypesIn("ageing", *types)
 

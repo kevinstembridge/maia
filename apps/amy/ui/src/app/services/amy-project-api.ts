@@ -103,6 +103,26 @@ export interface ChartData {
 }
 
 
+/** The three Age thresholds of one board column, each the Age in whole days at which that level starts. */
+export interface AgeThresholdDays {
+    warningDays: number;
+    overdueDays: number;
+    criticalDays: number;
+}
+
+
+export interface ColumnAgeThresholds extends AgeThresholdDays {
+    columnName: string;
+}
+
+
+/** What is stored for a project plus the server's defaults, for any column with no stored row. */
+export interface AgeThresholds {
+    thresholds: ColumnAgeThresholds[];
+    defaults: AgeThresholdDays;
+}
+
+
 export type GroupAuthority = 'VIEW' | 'ADMIN';
 
 
@@ -231,6 +251,11 @@ export class AmyProjectApi {
 
     chartData(projectId: string): Observable<ChartData> {
         return this.http.get<ChartData>(`/api/amy/projects/${projectId}/chart-data`);
+    }
+
+
+    ageThresholds(projectId: string): Observable<AgeThresholds> {
+        return this.http.get<AgeThresholds>(`/api/amy/projects/${projectId}/age-thresholds`);
     }
 
 

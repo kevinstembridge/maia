@@ -44,6 +44,7 @@ data class CreateAmyProjectRequest(
 class AmyProjectEndpoint(
     private val service: AmyProjectService,
     private val chartDataService: ChartDataService,
+    private val ageThresholdService: AgeThresholdService,
     private val projectAccessService: ProjectAccessService
 ) {
 
@@ -85,6 +86,15 @@ class AmyProjectEndpoint(
 
         this.projectAccessService.requireView(user.userId, user.isSystemAdmin(), projectId)
         return this.chartDataService.chartData(projectId)
+
+    }
+
+
+    @GetMapping("/projects/{projectId}/age-thresholds")
+    fun ageThresholds(@PathVariable projectId: UUID, @AuthenticationPrincipal user: MaiaUserDetails): AgeThresholds {
+
+        this.projectAccessService.requireView(user.userId, user.isSystemAdmin(), projectId)
+        return this.ageThresholdService.thresholds(projectId)
 
     }
 

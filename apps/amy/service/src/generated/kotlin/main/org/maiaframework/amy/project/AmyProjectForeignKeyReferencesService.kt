@@ -11,6 +11,8 @@ import java.util.UUID
 
 @Component
 class AmyProjectForeignKeyReferencesService(
+    private val ageThresholdHistoryRepo: AgeThresholdHistoryRepo,
+    private val ageThresholdRepo: AgeThresholdRepo,
     private val groupProjectLinkHistoryRepo: GroupProjectLinkHistoryRepo,
     private val groupProjectLinkRepo: GroupProjectLinkRepo
 ) {
@@ -20,6 +22,14 @@ class AmyProjectForeignKeyReferencesService(
 
 
     fun checkForeignKeyReferences(id: UUID): ForeignKeyReferencesExistResponseDto {
+
+        if (this.ageThresholdRepo.existsByAmyProject(id)) {
+            return ForeignKeyReferencesExistResponseDto(id, true, "AgeThreshold")
+        }
+
+        if (this.ageThresholdHistoryRepo.existsByAmyProject(id)) {
+            return ForeignKeyReferencesExistResponseDto(id, true, "AgeThresholdHistory")
+        }
 
         if (this.groupProjectLinkRepo.existsByAmyProject(id)) {
             return ForeignKeyReferencesExistResponseDto(id, true, "GroupProjectLink")
