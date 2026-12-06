@@ -28,10 +28,6 @@
   width: 100%;
 }
 
-.never-in-progress {
-  color: var(--mat-sys-on-surface-variant);
-}
-
 .sr-only {
   position: absolute;
   width: 1px;
@@ -66,10 +62,6 @@
   align-items: center;
   gap: 0.75rem;
   margin: 0.5rem 0;
-}
-
-.type-filter {
-  min-width: 12rem;
 }
 
 .range-filter {

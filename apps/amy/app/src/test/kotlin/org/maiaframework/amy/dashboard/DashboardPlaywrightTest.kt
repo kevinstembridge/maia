@@ -97,8 +97,6 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
             // Days since the first entry into the current column (EDG-1 first entered Doing on 2 June, though reopened later)
             assertThat(daysOf("EDG-1")).isCloseTo(daysSince("2026-06-02T09:00:00Z"), org.assertj.core.data.Offset.offset(1.0))
             assertThat(daysOf("EDG-3")).isCloseTo(daysSince("2026-06-05T09:00:00Z"), org.assertj.core.data.Offset.offset(1.0))
-
-            assertNotOnBoardCount(1)
         }
 
     }
@@ -134,10 +132,9 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
             assertPlottedKeys("EDG-1", "EDG-3", "EDG-5")
             assertThat(searches() - before).isEqualTo(1)
 
-            // The filter changes the points without a Jira call, and does not change the not-on-board count
+            // The filter changes the points without a Jira call
             chooseIssueTypes("Bug")
             assertPlottedKeys("EDG-3")
-            assertNotOnBoardCount(1)
             assertThat(searches() - before).isEqualTo(1)
 
             // Another project fetches once; its filter starts with every type
@@ -220,9 +217,6 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
             assertThat(cycleDaysOf("EDG-10")).isEqualTo(8.0)
             assertThat(finishedAtOf("EDG-8")).isEqualTo("2026-06-12T09:00:00.000Z")
 
-            // EDG-2 and EDG-9 went straight to Done; the ageing card's own count is a different figure
-            assertNeverInProgressCount(2)
-            assertNotOnBoardCount(1)
 
             // Three points are too few for percentile lines
             assertNoPercentiles()
@@ -307,7 +301,6 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
         projectDashboardPage.apply {
             assertCycleTimeEmptyStateShown()
             assertCycleTimeKeys()
-            assertNeverInProgressCount(0)
         }
 
     }
@@ -368,9 +361,6 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
             // A range holding no finished issue is an empty chart with an explanation, not a fault
             chooseCycleTimeRange("1/1/2026", "1/31/2026")
             assertCycleTimeEmptyStateShown()
-
-            // Neither filter changes the count of issues that were never in progress
-            assertNeverInProgressCount(2)
         }
 
         assertThat(searches()).isEqualTo(before)

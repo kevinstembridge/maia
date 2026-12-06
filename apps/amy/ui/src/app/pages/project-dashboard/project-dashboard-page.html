@@ -12,9 +12,9 @@
                 @if (asOf()) { As of {{ asOf() }} }
             </span>
 
-            <button mat-stroked-button type="button" (click)="refresh()" [disabled]="entry().refreshing || entry().loading"
-                    data-testid="refresh">
-                <mat-icon>refresh</mat-icon> Refresh
+            <button mat-icon-button type="button" (click)="refresh()" [disabled]="entry().refreshing || entry().loading"
+                    aria-label="Refresh" title="Refresh" data-testid="refresh">
+                <mat-icon>refresh</mat-icon>
             </button>
         </header>
 

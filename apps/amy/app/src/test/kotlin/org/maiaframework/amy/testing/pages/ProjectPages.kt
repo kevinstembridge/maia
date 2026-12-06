@@ -303,13 +303,6 @@ class ProjectDashboardPage(
     }
 
 
-    fun assertNeverInProgressCount(count: Int) {
-
-        assertThat(this.page.getByTestId("never-in-progress")).containsText("$count ")
-
-    }
-
-
     fun assertCycleTimeEmptyStateShown() {
 
         assertThat(this.page.getByTestId("cycle-time-empty")).isVisible()
@@ -317,51 +310,52 @@ class ProjectDashboardPage(
     }
 
 
-    fun assertNotOnBoardCount(count: Int) {
-
-        assertThat(this.page.getByTestId("not-on-board")).containsText("$count ")
-
-    }
 
 
-    fun chooseIssueTypes(vararg types: String) = chooseTypesIn("ageingIssueTypes", *types)
+    /** Opens the Ageing card's Options menu, then its Issue types submenu, and leaves only the wanted types checked. */
+    fun chooseIssueTypes(vararg types: String) = chooseTypesIn("ageing", *types)
 
 
-    fun chooseCycleTimeIssueTypes(vararg types: String) = chooseTypesIn("cycleTimeIssueTypes", *types)
+    fun chooseCycleTimeIssueTypes(vararg types: String) = chooseTypesIn("cycle-time", *types)
 
 
-    private fun chooseTypesIn(selectId: String, vararg types: String) {
+    private fun chooseTypesIn(card: String, vararg types: String) {
 
-        // Start from every type selected, then leave only the wanted ones
-        // A lower card can start below the fold, and an open panel is closed by a scroll
-        this.page.locator("mat-select#$selectId").scrollIntoViewIfNeeded()
-        this.page.locator("mat-select#$selectId").click()
-        this.page.getByRole(AriaRole.OPTION).first().waitFor()
-        val options = this.page.getByRole(AriaRole.OPTION)
-        options.all().forEach { option ->
-            val wanted = types.any { option.innerText().trim() == it }
-            val selected = option.getAttribute("aria-selected") == "true"
-            if (wanted != selected) option.click()
+        this.page.getByTestId("$card-options").scrollIntoViewIfNeeded()
+        this.page.getByTestId("$card-options").click()
+        this.page.getByTestId("$card-issue-types").click()
+        val items = this.page.getByRole(AriaRole.MENUITEMCHECKBOX)
+        items.first().waitFor()
+        items.all().forEach { item ->
+            val wanted = types.any { item.innerText().trim().endsWith(it) }
+            val checked = item.getAttribute("aria-checked") == "true"
+            if (wanted != checked) item.click()
         }
         this.page.keyboard().press("Escape")
-        // Let the panel go before anything opens it again
-        this.page.getByRole(AriaRole.OPTION).first().waitFor(
+        this.page.keyboard().press("Escape")
+        items.first().waitFor(
             com.microsoft.playwright.Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.DETACHED)
         )
 
     }
 
 
-    fun assertIssueTypesSelected(vararg types: String) {
-
-        assertThat(this.page.locator("mat-select#ageingIssueTypes")).containsText(types.joinToString(", "))
-
-    }
-
-
+    /** Opens the Options menu's Issue types submenu and asserts that exactly the given types are checked. */
     fun assertCycleTimeIssueTypesSelected(vararg types: String) {
 
-        assertThat(this.page.locator("mat-select#cycleTimeIssueTypes")).containsText(types.joinToString(", "))
+        this.page.getByTestId("cycle-time-options").click()
+        this.page.getByTestId("cycle-time-issue-types").click()
+        val items = this.page.getByRole(AriaRole.MENUITEMCHECKBOX)
+        items.first().waitFor()
+        val checked = items.all()
+            .filter { it.getAttribute("aria-checked") == "true" }
+            .map { it.innerText().trim().substringAfterLast('\n').trim() }
+        this.page.keyboard().press("Escape")
+        this.page.keyboard().press("Escape")
+        items.first().waitFor(
+            com.microsoft.playwright.Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.DETACHED)
+        )
+        org.assertj.core.api.Assertions.assertThat(checked.toSet()).isEqualTo(types.toSet())
 
     }
 

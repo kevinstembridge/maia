@@ -11,10 +11,7 @@ TODO * Amy
         TODO * Allow the user to select which issue types are used to calculate correctness.
         TODO * Do we need the 'In Scope' detail section?
     TODO * Project Dashboard
-        TODO * The Refresh button should just be an icon and it should live as a menu option on an Actions menu
-        TODO * Charts on the same row should be the same height.
     TODO * Ageing Chart
-        TODO * The chart doesn't require an Issue Types selector
         TODO * Why do the 'Days in column' values have decimals?
 
 

@@ -1,20 +1,32 @@
 <section class="card" data-testid="cycle-time-card">
     <header class="card-header">
         <h2>Cycle time</h2>
+
+        <button mat-icon-button type="button" [matMenuTriggerFor]="optionsMenu"
+                aria-label="Options" title="Options" data-testid="cycle-time-options">
+            <mat-icon>tune</mat-icon>
+        </button>
+
+        <mat-menu #optionsMenu="matMenu">
+            <button mat-menu-item type="button" [matMenuTriggerFor]="typesMenu" data-testid="cycle-time-issue-types">
+                Issue types
+            </button>
+        </mat-menu>
+
+        <mat-menu #typesMenu="matMenu">
+            @for (type of issueTypes(); track type) {
+                <!-- Stopping the click keeps the menu open, so several types can be toggled in one visit -->
+                <button mat-menu-item type="button" role="menuitemcheckbox"
+                        [attr.aria-checked]="isTypeSelected(type)"
+                        (click)="$event.stopPropagation(); toggleType(type)">
+                    <mat-icon>{{ isTypeSelected(type) ? 'check_box' : 'check_box_outline_blank' }}</mat-icon>
+                    {{ type }}
+                </button>
+            }
+        </mat-menu>
     </header>
 
     <div class="filters">
-        <mat-form-field class="type-filter" subscriptSizing="dynamic">
-            <mat-label>Issue types</mat-label>
-            <mat-select id="cycleTimeIssueTypes" multiple
-                        [value]="selectedTypes() ?? issueTypes()"
-                        (selectionChange)="onTypesChanged($event.value)">
-                @for (type of issueTypes(); track type) {
-                    <mat-option [value]="type">{{ type }}</mat-option>
-                }
-            </mat-select>
-        </mat-form-field>
-
         <mat-form-field class="range-filter" subscriptSizing="dynamic">
             <mat-label>Finished between</mat-label>
             <mat-date-range-input [formGroup]="range" [rangePicker]="picker">
@@ -47,11 +59,6 @@
             Percentile lines need at least 5 finished issues; there are {{ points().length }}.
         </p>
     }
-
-    <p class="never-in-progress" data-testid="never-in-progress">
-        <strong>{{ neverInProgress() }}</strong>
-        {{ neverInProgress() === 1 ? 'issue was' : 'issues were' }} never in progress
-    </p>
 
     <!-- The same points as a table: it is what screen readers get, and what the tests read, since a canvas has no text -->
     <table class="sr-only" data-testid="cycle-time-points" aria-label="Issues plotted in the cycle time chart">

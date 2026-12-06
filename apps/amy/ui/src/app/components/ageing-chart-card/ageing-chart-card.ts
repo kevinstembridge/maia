@@ -1,8 +1,9 @@
 import {
     ChangeDetectionStrategy, Component, computed, effect, ElementRef, input, OnDestroy, signal, untracked, viewChild
 } from '@angular/core';
-import {MatFormFieldModule} from '@angular/material/form-field';
-import {MatSelectModule} from '@angular/material/select';
+import {MatButtonModule} from '@angular/material/button';
+import {MatIconModule} from '@angular/material/icon';
+import {MatMenuModule} from '@angular/material/menu';
 import {
     AgCartesianChartOptions, AgChartInstance, AgCharts, AllCommunityModule, ModuleRegistry
 } from 'ag-charts-community';
@@ -17,8 +18,16 @@ interface AgeingPoint {
     column: string;
     /** Position on the x axis: the column's place among the plotted columns. */
     columnIndex: number;
-    /** Calendar days since the issue first entered its current column, to one decimal. */
+    /** Whole calendar days since the issue first entered its current column. */
     age: number;
+}
+
+
+/** What the chart plots: every issue in the same column at the same whole-day age shares one marker. */
+interface AgeingMarker {
+    columnIndex: number;
+    age: number;
+    issues: AgeingPoint[];
 }
 
 
@@ -36,7 +45,7 @@ const MILLIS_PER_DAY = 24 * 60 * 60 * 1000;
  */
 @Component({
     selector: 'app-ageing-chart-card',
-    imports: [MatFormFieldModule, MatSelectModule],
+    imports: [MatButtonModule, MatIconModule, MatMenuModule],
     templateUrl: './ageing-chart-card.html',
     styleUrl: './ageing-chart-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -82,7 +91,7 @@ export class AgeingChartCard implements OnDestroy {
             const days = (now - Date.parse(issue.enteredCurrentColumnAt)) / MILLIS_PER_DAY;
             points.push({
                 key: issue.key, summary: issue.summary, issueType: issue.issueType, url: issue.url,
-                column: issue.column, columnIndex, age: Math.round(Math.max(days, 0) * 10) / 10,
+                column: issue.column, columnIndex, age: Math.round(Math.max(days, 0)),
             });
         }
         return points;
@@ -100,8 +109,21 @@ export class AgeingChartCard implements OnDestroy {
     });
 
 
-    /** Issues whose status maps to no board column. Not plotted; the issue-type filter does not change this. */
-    protected readonly notOnBoard = computed(() => this.data().unmappedIssueCount);
+
+    /** The points grouped by column and age, so issues that land on the same spot are one marker. */
+    private readonly markers = computed(() => {
+        const byPosition = new Map<string, AgeingMarker>();
+        for (const point of this.points()) {
+            const position = `${point.columnIndex}:${point.age}`;
+            const marker = byPosition.get(position);
+            if (marker) {
+                marker.issues.push(point);
+            } else {
+                byPosition.set(position, {columnIndex: point.columnIndex, age: point.age, issues: [point]});
+            }
+        }
+        return [...byPosition.values()];
+    });
 
 
     constructor() {
@@ -112,7 +134,7 @@ export class AgeingChartCard implements OnDestroy {
             untracked(() => this.selectedTypes.set(null));
         });
 
-        effect(() => this.draw(this.points(), this.columnNames()));
+        effect(() => this.draw(this.markers(), this.columnNames()));
 
     }
 
@@ -122,16 +144,23 @@ export class AgeingChartCard implements OnDestroy {
     }
 
 
-    protected onTypesChanged(types: string[]): void {
+    protected isTypeSelected(type: string): boolean {
+        return (this.selectedTypes() ?? this.issueTypes()).includes(type);
+    }
+
+
+    protected toggleType(type: string): void {
+        const current = this.selectedTypes() ?? this.issueTypes();
+        const types = current.includes(type) ? current.filter(t => t !== type) : [...current, type];
         this.selectedTypes.set(types.length === this.issueTypes().length ? null : types);
     }
 
 
-    private draw(points: AgeingPoint[], columnNames: string[]): void {
+    private draw(markers: AgeingMarker[], columnNames: string[]): void {
 
         const options: AgCartesianChartOptions = {
             container: this.container().nativeElement,
-            data: points,
+            data: markers,
             legend: {enabled: false},
             series: [{
                 type: 'scatter',
@@ -140,15 +169,18 @@ export class AgeingChartCard implements OnDestroy {
                 size: 9,
                 fillOpacity: 0.75,
                 tooltip: {
-                    renderer: ({datum}: {datum: AgeingPoint}) => ({
-                        heading: datum.key,
-                        data: [{label: 'Summary', value: datum.summary}, {label: 'Days in column', value: `${datum.age}`}],
+                    // One row per issue on the marker: its key and summary
+                    renderer: ({datum}: {datum: AgeingMarker}) => ({
+                        heading: `${datum.age} ${datum.age === 1 ? 'day' : 'days'} in column`,
+                        data: datum.issues.map(issue => ({label: issue.key, value: issue.summary})),
                     }),
                 },
                 listeners: {
-                    // A click opens the issue in Jira in a new tab
-                    seriesNodeClick: (event: {datum: AgeingPoint}) => {
-                        window.open(event.datum.url, '_blank', 'noopener,noreferrer');
+                    // A click on a marker holding one issue opens it in Jira in a new tab
+                    seriesNodeClick: (event: {datum: AgeingMarker}) => {
+                        if (event.datum.issues.length === 1) {
+                            window.open(event.datum.issues[0].url, '_blank', 'noopener,noreferrer');
+                        }
                     },
                 },
             }],

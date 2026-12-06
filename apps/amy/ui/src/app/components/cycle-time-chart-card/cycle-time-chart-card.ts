@@ -5,7 +5,8 @@ import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
 import {MatButtonModule} from '@angular/material/button';
 import {MatDatepickerModule} from '@angular/material/datepicker';
 import {MatFormFieldModule} from '@angular/material/form-field';
-import {MatSelectModule} from '@angular/material/select';
+import {MatIconModule} from '@angular/material/icon';
+import {MatMenuModule} from '@angular/material/menu';
 import {DateTime} from 'luxon';
 import {AgCartesianChartOptions, AgChartInstance, AgCharts, AllCommunityModule, ModuleRegistry} from 'ag-charts-community';
 import {ChartData} from '@app/services/amy-project-api';
@@ -112,7 +113,7 @@ function dayTicks(times: number[]): number[] {
  */
 @Component({
     selector: 'app-cycle-time-chart-card',
-    imports: [MatButtonModule, MatDatepickerModule, MatFormFieldModule, MatSelectModule, ReactiveFormsModule],
+    imports: [MatButtonModule, MatDatepickerModule, MatFormFieldModule, MatIconModule, MatMenuModule, ReactiveFormsModule],
     templateUrl: './cycle-time-chart-card.html',
     styleUrl: './cycle-time-chart-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -190,9 +191,6 @@ export class CycleTimeChartCard implements OnDestroy {
     protected readonly tooFewForPercentiles = computed(() => this.points().length > 0 && this.points().length < MIN_POINTS_FOR_PERCENTILES);
 
 
-    /** Issues now done that never spent time in progress. Not plotted; a whole-project figure. */
-    protected readonly neverInProgress = computed(() => this.data().neverInProgressCount);
-
 
     constructor() {
 
@@ -212,7 +210,14 @@ export class CycleTimeChartCard implements OnDestroy {
     }
 
 
-    protected onTypesChanged(types: string[]): void {
+    protected isTypeSelected(type: string): boolean {
+        return (this.selectedTypes() ?? this.issueTypes()).includes(type);
+    }
+
+
+    protected toggleType(type: string): void {
+        const current = this.selectedTypes() ?? this.issueTypes();
+        const types = current.includes(type) ? current.filter(t => t !== type) : [...current, type];
         this.selectedTypes.set(types.length === this.issueTypes().length ? null : types);
     }
 
@@ -288,7 +293,6 @@ export class CycleTimeChartCard implements OnDestroy {
                     max: ticks[ticks.length - 1],
                     interval: {values: ticks},
                     label: {formatter: ({value}) => new Date(value as number).toLocaleDateString(undefined, {month: 'short', day: 'numeric'})},
-                    title: {text: 'Finished'},
                     gridLine: {enabled: false},
                 },
                 y: {

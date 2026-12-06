@@ -1,23 +1,31 @@
 <section class="card" data-testid="ageing-card">
     <header class="card-header">
         <h2>Ageing</h2>
-        <mat-form-field class="type-filter" subscriptSizing="dynamic">
-            <mat-label>Issue types</mat-label>
-            <mat-select id="ageingIssueTypes" multiple
-                        [value]="selectedTypes() ?? issueTypes()"
-                        (selectionChange)="onTypesChanged($event.value)">
-                @for (type of issueTypes(); track type) {
-                    <mat-option [value]="type">{{ type }}</mat-option>
-                }
-            </mat-select>
-        </mat-form-field>
+        <button mat-icon-button type="button" [matMenuTriggerFor]="optionsMenu"
+                aria-label="Options" title="Options" data-testid="ageing-options">
+            <mat-icon>tune</mat-icon>
+        </button>
+
+        <mat-menu #optionsMenu="matMenu">
+            <button mat-menu-item type="button" [matMenuTriggerFor]="typesMenu" data-testid="ageing-issue-types">
+                Issue types
+            </button>
+        </mat-menu>
+
+        <mat-menu #typesMenu="matMenu">
+            @for (type of issueTypes(); track type) {
+                <!-- Stopping the click keeps the menu open, so several types can be toggled in one visit -->
+                <button mat-menu-item type="button" role="menuitemcheckbox"
+                        [attr.aria-checked]="isTypeSelected(type)"
+                        (click)="$event.stopPropagation(); toggleType(type)">
+                    <mat-icon>{{ isTypeSelected(type) ? 'check_box' : 'check_box_outline_blank' }}</mat-icon>
+                    {{ type }}
+                </button>
+            }
+        </mat-menu>
     </header>
 
     <div #chart class="chart" data-testid="ageing-chart"></div>
-
-    <p class="not-on-board" data-testid="not-on-board">
-        <strong>{{ notOnBoard() }}</strong> {{ notOnBoard() === 1 ? 'issue is' : 'issues are' }} not on the board
-    </p>
 
     <!-- The same points as a table: it is what screen readers get, and what the tests read, since a canvas has no text -->
     <table class="sr-only" data-testid="ageing-points" aria-label="Issues plotted in the ageing chart">
