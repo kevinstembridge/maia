@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] A generated entity stores Age thresholds per Amy project and column name, unique on (project, column name), with no hand-edited generated code
 - [ ] `GET` on the project's `age-thresholds` resource returns the stored rows plus the defaults (5, 10, 15), for any user with `AMY_PROJECT_VIEW`; a user with no access to the project is refused

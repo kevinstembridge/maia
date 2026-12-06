@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 (Read-only Age thresholds with defaults), 02 (Project admins edit and save thresholds)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] Markers are green below Warning, yellow from Warning, orange from Overdue and red from Critical, using the column's stored thresholds or the defaults
 - [ ] An Age exactly at a threshold takes that level; one day below does not

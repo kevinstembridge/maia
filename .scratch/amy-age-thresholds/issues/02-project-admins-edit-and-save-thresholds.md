@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 (Read-only Age thresholds with defaults)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] `PUT` on the project's `age-thresholds` resource takes the whole matrix, requires `AMY_PROJECT_ADMIN`, and replaces the project's rows in one transaction
 - [ ] The server refuses non-integer values, values below 1, values not strictly increasing within a column, and blanks, with a clear error
