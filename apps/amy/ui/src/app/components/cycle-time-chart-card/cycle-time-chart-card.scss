@@ -67,3 +67,20 @@
 .range-filter {
   min-width: 16rem;
 }
+
+
+.filter-summary {
+  margin: 0;
+  font-size: 0.85em;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--mat-sys-primary);
+  text-decoration: underline;
+  cursor: pointer;
+}

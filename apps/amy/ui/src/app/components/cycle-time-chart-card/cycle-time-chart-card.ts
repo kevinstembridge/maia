@@ -2,6 +2,7 @@ import {
     ChangeDetectionStrategy, Component, computed, effect, ElementRef, input, OnDestroy, signal, untracked, viewChild
 } from '@angular/core';
 import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
+import {MatBadgeModule} from '@angular/material/badge';
 import {MatButtonModule} from '@angular/material/button';
 import {MatDatepickerModule} from '@angular/material/datepicker';
 import {MatFormFieldModule} from '@angular/material/form-field';
@@ -113,7 +114,7 @@ function dayTicks(times: number[]): number[] {
  */
 @Component({
     selector: 'app-cycle-time-chart-card',
-    imports: [MatButtonModule, MatDatepickerModule, MatFormFieldModule, MatIconModule, MatMenuModule, ReactiveFormsModule],
+    imports: [MatBadgeModule, MatButtonModule, MatDatepickerModule, MatFormFieldModule, MatIconModule, MatMenuModule, ReactiveFormsModule],
     templateUrl: './cycle-time-chart-card.html',
     styleUrl: './cycle-time-chart-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -168,6 +169,18 @@ export class CycleTimeChartCard implements OnDestroy {
 
     /** Only the issue types among the finished issues are offered. */
     protected readonly issueTypes = computed(() => [...new Set(this.candidates().map(p => p.issueType))].sort());
+
+
+    /** How many of the issue types present are currently hidden by the filter; 0 when none is. */
+    protected readonly hiddenTypeCount = computed(() => {
+        const selected = this.selectedTypes();
+        return selected === null ? 0 : this.issueTypes().filter(t => !selected.includes(t)).length;
+    });
+
+
+    protected clearTypeFilter(): void {
+        this.selectedTypes.set(null);
+    }
 
 
     /** The points plotted: the candidates left after the issue-type filter and the completion-date range. */
