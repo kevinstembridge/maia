@@ -256,6 +256,14 @@ _Avoid_: SLA, limit, green/amber/red threshold
 The elapsed calendar days from an issue's first entry into the Start column or a later one to its most recent entry into the Done column or a later one.
 _Avoid_: Lead time, throughput time
 
+**Correctness**:
+For a week, the share of counted issues that are not bugs: the non-bug issues whose most recent entry into the Done column or a later one fell in that week, divided by those same issues plus the bug issues logged that week. Weeks run Monday to Sunday in the viewer's time zone.
+_Avoid_: Quality, defect rate
+
+**Bug**:
+An issue whose Jira issue type is named "Bug", compared case-insensitively. Every other issue is a non-bug.
+_Avoid_: Defect
+
 **System admin**:
 A user with the system-wide admin role, who administers users, user groups and every Amy project, as distinct from a project admin.
 _Avoid_: Super admin, global admin
