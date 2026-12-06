@@ -160,14 +160,13 @@ export class AgeingChartCard implements OnDestroy {
                     max: Math.max(columnNames.length, 1) - 0.5,
                     interval: {values: columnNames.map((_, i) => i)},
                     label: {formatter: ({value}) => columnNames[value as number] ?? ''},
-                    title: {text: 'Board column'},
                     gridLine: {enabled: false},
                 },
                 y: {
                     type: 'number',
                     position: 'left',
                     min: 0,
-                    title: {text: 'Days in current column'},
+                    title: {text: 'Days'},
                 },
             },
         };

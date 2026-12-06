@@ -268,7 +268,7 @@ export class CycleTimeChartCard implements OnDestroy {
                         heading: datum.key,
                         data: [
                             {label: 'Summary', value: datum.summary},
-                            {label: 'Cycle time (days)', value: `${datum.cycleDays}`},
+                            {label: 'Days', value: `${datum.cycleDays}`},
                             {label: 'Finished', value: datum.doneAt.toLocaleDateString()},
                         ],
                     }),
@@ -296,7 +296,7 @@ export class CycleTimeChartCard implements OnDestroy {
                     position: 'left',
                     min: 0,
                     max: maxDays,
-                    title: {text: 'Cycle time (days)'},
+                    title: {text: 'Days'},
                     crossLines: lines.map(line => ({
                         type: 'line' as const,
                         value: line.days,

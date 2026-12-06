@@ -1,5 +1,6 @@
 package org.maiaframework.amy.testing.pages
 
+import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import com.microsoft.playwright.options.AriaRole
@@ -421,8 +422,9 @@ class ProjectDashboardPage(
 
     fun switchToProject(name: String) {
 
-        this.page.locator("mat-select#projectSwitcher").click()
-        this.page.getByRole(AriaRole.OPTION, Page.GetByRoleOptions().setName(name).setExact(true)).click()
+        // Projects are switched with the Project selector in the site header
+        this.page.getByTestId("project-selector").click()
+        this.page.getByTestId("project-selector-item").getByText(name, Locator.GetByTextOptions().setExact(true)).click()
 
     }
 

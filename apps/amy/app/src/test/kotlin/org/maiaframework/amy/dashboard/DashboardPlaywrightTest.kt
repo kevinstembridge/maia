@@ -286,7 +286,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
             showAllFinished()
 
             val tooltip = tooltipFor("EDG-8", "cycle-time-chart")
-            assertThat(tooltip).contains("EDG-8").contains("reopened and finished again").contains("Cycle time (days)")
+            assertThat(tooltip).contains("EDG-8").contains("reopened and finished again").contains("Days")
                 .contains("10").contains("Finished")
 
             val tab = clickPointAndGetNewTab("EDG-8", "cycle-time-chart")

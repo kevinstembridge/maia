@@ -56,7 +56,7 @@
     <!-- The same points as a table: it is what screen readers get, and what the tests read, since a canvas has no text -->
     <table class="sr-only" data-testid="cycle-time-points" aria-label="Issues plotted in the cycle time chart">
         <thead>
-        <tr><th>Issue</th><th>Finished</th><th>Cycle time (days)</th></tr>
+        <tr><th>Issue</th><th>Finished</th><th>Days</th></tr>
         </thead>
         <tbody>
             @for (point of points(); track point.key) {

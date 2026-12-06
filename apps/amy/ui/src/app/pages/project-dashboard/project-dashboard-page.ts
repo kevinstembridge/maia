@@ -2,26 +2,22 @@ import {NgComponentOutlet} from '@angular/common';
 import {ChangeDetectionStrategy, Component, computed, effect, inject, untracked} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {MatButtonModule} from '@angular/material/button';
-import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatIconModule} from '@angular/material/icon';
 import {MatProgressBarModule} from '@angular/material/progress-bar';
-import {MatSelectModule} from '@angular/material/select';
-import {ActivatedRoute, Router, RouterLink} from '@angular/router';
+import {ActivatedRoute, RouterLink} from '@angular/router';
 import {DASHBOARD_CARDS} from './dashboard-cards';
 import {ProjectDataStore} from '@app/state/project-data-store';
-import {AmyProjectApi, AmyProjectSummary} from '@app/services/amy-project-api';
-import {catchError, map, of} from 'rxjs';
+import {map} from 'rxjs';
 
 
 /**
- * A project's dashboard: a header (name, project switcher, "as of" time, refresh) over the chart cards. The data lives
+ * A project's dashboard: a header ("as of" time, refresh) over the chart cards. The data lives
  * in [ProjectDataStore], so coming back to a project in the same session does not call Jira again.
  */
 @Component({
     selector: 'app-project-dashboard-page',
     imports: [
-        MatButtonModule, MatFormFieldModule, MatIconModule, MatProgressBarModule, MatSelectModule, NgComponentOutlet,
-        RouterLink,
+        MatButtonModule, MatIconModule, MatProgressBarModule, NgComponentOutlet, RouterLink,
     ],
     templateUrl: './project-dashboard-page.html',
     styleUrl: './project-dashboard-page.scss',
@@ -36,25 +32,12 @@ export class ProjectDashboardPage {
     private readonly route = inject(ActivatedRoute);
 
 
-    private readonly router = inject(Router);
-
-
     private readonly store = inject(ProjectDataStore);
-
-
-    private readonly api = inject(AmyProjectApi);
 
 
     protected readonly projectId = toSignal(
         this.route.paramMap.pipe(map(params => params.get('id') ?? '')),
         {initialValue: this.route.snapshot.paramMap.get('id') ?? ''},
-    );
-
-
-    /** For the switcher. Failing to list the projects only costs the switcher, never the dashboard. */
-    protected readonly projects = toSignal(
-        this.api.myProjects().pipe(catchError(() => of([] as AmyProjectSummary[]))),
-        {initialValue: [] as AmyProjectSummary[]},
     );
 
 
@@ -80,11 +63,6 @@ export class ProjectDashboardPage {
             }
         });
 
-    }
-
-
-    protected onProjectChosen(id: string): void {
-        this.router.navigate(['/projects', id]);
     }
 
 
