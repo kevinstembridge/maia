@@ -248,6 +248,10 @@ _Avoid_: Phase, status category
 The elapsed calendar days since an issue's first-ever entry into its current board column.
 _Avoid_: Time in status
 
+**Age threshold**:
+An Age, in whole days, at which an Amy project considers issues in a board column to have reached a level of concern. A column has three, **Warning**, **Overdue** and **Critical**, each the Age at which that level starts. An issue whose Age has reached none of the column's thresholds is healthy.
+_Avoid_: SLA, limit, green/amber/red threshold
+
 **Cycle time**:
 The elapsed calendar days from an issue's first entry into the Start column or a later one to its most recent entry into the Done column or a later one.
 _Avoid_: Lead time, throughput time
