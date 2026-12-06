@@ -71,6 +71,12 @@ function thresholdsFor(all: AgeThresholds, column: string): AgeThresholdDays {
 }
 
 
+/** Jira summaries are user text going into tooltip HTML. */
+function escapeHtml(text: string): string {
+    return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+
 const MILLIS_PER_DAY = 24 * 60 * 60 * 1000;
 
 
@@ -267,12 +273,24 @@ export class AgeingChartCard implements OnDestroy {
                 itemStyler: ({datum}: {datum: AgeingMarker}) =>
                     datum.level ? {fill: LEVEL_COLOURS[datum.level].fill, stroke: LEVEL_COLOURS[datum.level].stroke} : {},
                 tooltip: {
-                    // One row per issue on the marker: its key and summary
-                    renderer: ({datum}: {datum: AgeingMarker}) => ({
-                        heading: `${datum.age} ${datum.age === 1 ? 'day' : 'days'} in column`
-                            + (datum.level && datum.level !== 'healthy' ? ` · ${datum.level}` : ''),
-                        data: datum.issues.map(issue => ({label: issue.key, value: issue.summary})),
-                    }),
+                    // Interactive, so the pointer can move from the marker onto the tooltip and click a link
+                    interaction: {enabled: true},
+                    // No gap between marker and tooltip (the default is 12px), or the tooltip closes while the pointer crosses it
+                    showArrow: false,
+                    position: {anchorTo: 'node', placement: ['right', 'left', 'top', 'bottom'], offset: 0},
+                    // One row per issue: its key, linked to the issue in Jira, and its summary
+                    renderer: ({datum}: {datum: AgeingMarker}) => {
+                        const heading = `${datum.age} ${datum.age === 1 ? 'day' : 'days'} in column`
+                            + (datum.level && datum.level !== 'healthy' ? ` · ${datum.level}` : '');
+                        const rows = datum.issues.map(issue =>
+                            `<div class="ageing-tooltip-row">`
+                            + `<a href="${escapeHtml(issue.url)}" target="_blank" rel="noopener noreferrer"`
+                            + ` data-testid="ageing-tooltip-link" data-key="${escapeHtml(issue.key)}">${escapeHtml(issue.key)}</a>`
+                            + ` ${escapeHtml(issue.summary)}</div>`
+                        ).join('');
+                        return `<div class="ag-charts-tooltip-heading">${escapeHtml(heading)}</div>`
+                            + `<div class="ag-charts-tooltip-content ageing-tooltip-body">${rows}</div>`;
+                    },
                 },
                 listeners: {
                     // A click on a marker holding one issue opens it in Jira in a new tab
