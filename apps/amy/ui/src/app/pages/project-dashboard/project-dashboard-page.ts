@@ -2,11 +2,15 @@ import {NgComponentOutlet} from '@angular/common';
 import {ChangeDetectionStrategy, Component, computed, effect, inject, untracked} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {MatButtonModule} from '@angular/material/button';
+import {MatDialog} from '@angular/material/dialog';
 import {MatIconModule} from '@angular/material/icon';
 import {MatProgressBarModule} from '@angular/material/progress-bar';
 import {ActivatedRoute, RouterLink} from '@angular/router';
 import {DASHBOARD_CARDS} from './dashboard-cards';
+import {DateRangeDialog, DateRangeDialogData} from '@app/components/date-range-dialog/date-range-dialog';
+import {DashboardDateRange, DATE_RANGE_PRESETS, DateRange} from '@app/state/dashboard-date-range';
 import {ProjectDataStore} from '@app/state/project-data-store';
+import {DateTime} from 'luxon';
 import {map} from 'rxjs';
 
 
@@ -19,6 +23,7 @@ import {map} from 'rxjs';
     imports: [
         MatButtonModule, MatIconModule, MatProgressBarModule, NgComponentOutlet, RouterLink,
     ],
+    providers: [DashboardDateRange],
     templateUrl: './project-dashboard-page.html',
     styleUrl: './project-dashboard-page.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -35,6 +40,12 @@ export class ProjectDashboardPage {
     private readonly store = inject(ProjectDataStore);
 
 
+    protected readonly dateRange = inject(DashboardDateRange);
+
+
+    private readonly dialog = inject(MatDialog);
+
+
     protected readonly projectId = toSignal(
         this.route.paramMap.pipe(map(params => params.get('id') ?? '')),
         {initialValue: this.route.snapshot.paramMap.get('id') ?? ''},
@@ -45,6 +56,19 @@ export class ProjectDashboardPage {
 
 
     protected readonly data = computed(() => this.entry().data);
+
+
+    /** The range in the browser's locale short date format, for example "1/1/2020" in en-US. */
+    protected readonly rangeFrom = computed(() => this.dateRange.selected().start.toLocaleString(DateTime.DATE_SHORT));
+
+
+    /** The name of the quick option in force, such as "Last 4 weeks"; empty for custom dates. */
+    protected readonly rangeLabel = computed(() =>
+        DATE_RANGE_PRESETS.find(p => p.key === this.dateRange.selected().presetKey)?.label ?? ''
+    );
+
+
+    protected readonly rangeTo = computed(() => this.dateRange.selected().end.toLocaleString(DateTime.DATE_SHORT));
 
 
     protected readonly asOf = computed(() => {
@@ -59,10 +83,24 @@ export class ProjectDashboardPage {
             const id = this.projectId();
             if (id) {
                 // Only a change of project opens one; the store's own updates must not re-trigger a fetch
-                untracked(() => this.store.open(id));
+                untracked(() => {
+                    this.store.open(id);
+                    // Another project starts with the default range
+                    this.dateRange.reset();
+                });
             }
         });
 
+    }
+
+
+    protected editDateRange(): void {
+        this.dialog.open<DateRangeDialog, DateRangeDialogData, DateRange>(DateRangeDialog, {data: this.dateRange.selected()})
+            .afterClosed().subscribe(range => {
+                if (range) {
+                    this.dateRange.set(range);
+                }
+            });
     }
 
 

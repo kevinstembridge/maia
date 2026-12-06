@@ -1,7 +1,7 @@
 <section class="card" data-testid="cycle-time-card">
     <header class="card-header">
         <div class="title">
-            <h2>Cycle time</h2>
+            <h2>Cycle Time</h2>
             @if (hiddenTypeCount() > 0) {
                 <p class="filter-summary" data-testid="cycle-time-filter-summary">
                     Showing {{ issueTypes().length - hiddenTypeCount() }} of {{ issueTypes().length }} issue types
@@ -36,22 +36,6 @@
             }
         </mat-menu>
     </header>
-
-    <div class="filters">
-        <mat-form-field class="range-filter" subscriptSizing="dynamic">
-            <mat-label>Finished between</mat-label>
-            <mat-date-range-input [formGroup]="range" [rangePicker]="picker">
-                <input matStartDate formControlName="start" placeholder="Start date" aria-label="Finished from"
-                       (dateChange)="onRangeChanged()">
-                <input matEndDate formControlName="end" placeholder="End date" aria-label="Finished to"
-                       (dateChange)="onRangeChanged()">
-            </mat-date-range-input>
-            <mat-datepicker-toggle matIconSuffix [for]="picker" />
-            <mat-date-range-picker #picker />
-        </mat-form-field>
-
-        <button mat-button type="button" (click)="resetRange()" data-testid="reset-range">Last 90 days</button>
-    </div>
 
     @if (points().length === 0) {
         <p class="empty" data-testid="cycle-time-empty">No finished issues in this range.</p>

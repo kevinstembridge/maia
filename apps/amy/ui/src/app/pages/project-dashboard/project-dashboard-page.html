@@ -8,6 +8,18 @@
         </div>
     } @else {
         <header class="dashboard-header">
+            <div class="range-summary" data-testid="date-range-summary">
+                @if (rangeLabel(); as label) {
+                    <strong data-testid="range-label">{{ label }}</strong> ·
+                }
+                <span data-testid="range-from">{{ rangeFrom() }}</span> –
+                <span data-testid="range-to">{{ rangeTo() }}</span>
+                <button mat-icon-button type="button" (click)="editDateRange()"
+                        aria-label="Edit date range" title="Edit date range" data-testid="edit-range">
+                    <mat-icon>edit</mat-icon>
+                </button>
+            </div>
+
             <span class="as-of" data-testid="as-of">
                 @if (asOf()) { As of {{ asOf() }} }
             </span>

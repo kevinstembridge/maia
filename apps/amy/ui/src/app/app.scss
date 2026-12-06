@@ -41,6 +41,13 @@ main {
 .project-selector {
   margin-left: 16px;
   color: inherit;
+
+  // A small edit hint beside the project name
+  mat-icon {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+  }
 }
 
 // Only the project list scrolls, so the divider and "New project..." below it always stay in view

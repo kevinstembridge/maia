@@ -517,23 +517,53 @@ class ProjectDashboardPage(
     }
 
 
-    /** Types the dates as the browser's en-US locale reads them, for example "6/1/2026". */
-    fun chooseCycleTimeRange(from: String, to: String) {
+    private fun openDateRangeDialog() {
 
-        typeDate("Finished from", from)
-        typeDate("Finished to", to)
+        this.page.getByTestId("edit-range").click()
+        this.page.getByTestId("date-range-dialog").waitFor()
 
     }
 
 
-    /** Empties one end of the range, so only the other is chosen. */
-    fun clearCycleTimeRangeEnd(end: String) = typeDate("Finished $end", "")
+    private fun closeDateRangeDialog() {
+
+        this.page.getByTestId("date-range-dialog").waitFor(
+            com.microsoft.playwright.Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.DETACHED)
+        )
+
+    }
 
 
-    fun clearCycleTimeRange() {
+    /** Opens the range dialog, types the dates as the browser's en-US locale reads them, for example "6/1/2026", and applies. */
+    fun chooseCycleTimeRange(from: String, to: String) {
 
-        typeDate("Finished from", "")
-        typeDate("Finished to", "")
+        openDateRangeDialog()
+        this.page.getByTestId("date-range-preset-custom").click()
+        typeDate("Finished from", from)
+        typeDate("Finished to", to)
+        this.page.getByTestId("date-range-apply").click()
+        closeDateRangeDialog()
+
+    }
+
+
+    /** Opens the dialog and empties one end of the range, so only the other is chosen; the dialog stays open. */
+    fun clearCycleTimeRangeEndInDialog(end: String) {
+
+        openDateRangeDialog()
+        this.page.getByTestId("date-range-preset-custom").click()
+        typeDate("Finished $end", "")
+
+    }
+
+
+    fun isDateRangeApplyEnabled(): Boolean = this.page.getByTestId("date-range-apply").isEnabled
+
+
+    fun cancelDateRangeDialog() {
+
+        this.page.getByTestId("date-range-cancel").click()
+        closeDateRangeDialog()
 
     }
 
@@ -541,25 +571,32 @@ class ProjectDashboardPage(
     private fun typeDate(label: String, text: String) {
 
         val input = this.page.getByLabel(label)
-        input.scrollIntoViewIfNeeded()
         input.fill(text)
-        // The date is applied when the field's value is committed
+        // The date is committed when the field loses focus
         input.press("Tab")
 
     }
 
 
-    fun clickLastNinetyDays() {
+    /** Opens the range dialog, chooses the quick option with [key] (for example "4-weeks" or "90-days") and applies. */
+    fun chooseCycleTimeQuickRange(key: String) {
 
-        this.page.getByTestId("reset-range").click()
+        openDateRangeDialog()
+        this.page.getByTestId("date-range-preset-$key").click()
+        this.page.getByTestId("date-range-apply").click()
+        closeDateRangeDialog()
 
     }
 
 
-    fun cycleTimeRangeFrom(): String = this.page.getByLabel("Finished from").inputValue()
+    /** The 90 day quick option is the default range. */
+    fun clickLastNinetyDays() = chooseCycleTimeQuickRange("90-days")
 
 
-    fun cycleTimeRangeTo(): String = this.page.getByLabel("Finished to").inputValue()
+    fun cycleTimeRangeFrom(): String = this.page.getByTestId("range-from").innerText().trim()
+
+
+    fun cycleTimeRangeTo(): String = this.page.getByTestId("range-to").innerText().trim()
 
 
     /** When each plotted issue finished, as the card holds it (ISO, UTC), by issue key. */

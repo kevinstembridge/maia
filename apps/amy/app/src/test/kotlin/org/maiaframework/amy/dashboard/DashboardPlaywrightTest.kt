@@ -369,7 +369,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
 
     @Test
-    fun `a half-entered range leaves the chart as it was, and clearing the range returns to the default`() {
+    fun `an incomplete range cannot be applied, cancelling leaves the chart as it was, and Last 90 days returns to the default`() {
 
         `sign in and open the dashboard`()
 
@@ -381,17 +381,14 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
             chooseCycleTimeRange("6/1/2026", "6/9/2026")
             assertCycleTimeKeys("EDG-7")
 
-            // Only one end left: nothing changes
-            clearCycleTimeRangeEnd("to")
+            // Only one end left: Apply is off, and cancelling changes nothing
+            clearCycleTimeRangeEndInDialog("to")
+            assertThat(isDateRangeApplyEnabled()).isFalse()
+            cancelDateRangeDialog()
             assertCycleTimeKeys("EDG-7")
+            assertThat(cycleTimeRangeFrom()).isEqualTo("6/1/2026")
+            assertThat(cycleTimeRangeTo()).isEqualTo("6/9/2026")
 
-            // Both ends cleared: the default range is back
-            chooseCycleTimeRange("6/1/2026", "6/9/2026")
-            clearCycleTimeRange()
-            assertThat(cycleTimeRangeFrom()).isEqualTo(defaultFrom)
-            assertThat(cycleTimeRangeTo()).isEqualTo(defaultTo)
-
-            chooseCycleTimeRange("6/1/2026", "6/9/2026")
             clickLastNinetyDays()
             assertThat(cycleTimeRangeFrom()).isEqualTo(defaultFrom)
             assertThat(cycleTimeRangeTo()).isEqualTo(defaultTo)
