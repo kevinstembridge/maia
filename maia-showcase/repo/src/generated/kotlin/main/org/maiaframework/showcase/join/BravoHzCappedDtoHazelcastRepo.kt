@@ -33,7 +33,7 @@ class BravoHzCappedDtoHazelcastRepo(
     private val readOnlyTransaction = TransactionTemplate(transactionManager).apply { isReadOnly = true }
 
 
-    private val populator = HazelcastClusterPopulator<UUID, BravoHzCappedBlotterRowDto>(
+    private val populator = HazelcastClusterPopulator(
         hazelcastInstance = hazelcastInstance,
         mapName = "bravo_hz_capped_blotter",
         dtoName = "BravoHzCappedDto",
