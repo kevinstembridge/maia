@@ -62,7 +62,7 @@ class HazelcastBlotterRepoRenderer(
             |    private val readOnlyTransaction = TransactionTemplate(transactionManager).apply { isReadOnly = true }
             |
             |
-            |    private val populator = HazelcastClusterPopulator<UUID, ${rowDtoDef.uqcn}>(
+            |    private val populator = HazelcastClusterPopulator(
             |        hazelcastInstance = hazelcastInstance,
             |        mapName = "$mapName",
             |        dtoName = "${searchableDtoDef.uqcn}",
