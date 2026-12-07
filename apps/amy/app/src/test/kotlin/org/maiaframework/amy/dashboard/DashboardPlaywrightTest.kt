@@ -415,6 +415,71 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
 
     @Test
+    fun `throughput starts without Bug, shows a badge and summary, and the choice changes the counts without touching other cards`() {
+
+        `sign in and open the dashboard`()
+
+        projectDashboardPage.apply {
+            assertThroughputChartIsShown()
+            showAllWeeks()
+
+            // The default is every type but Bug, and a selection short of all types is flagged even then
+            assertThroughputIssueTypesSelected("Epic", "Story", "Task")
+            assertThat(throughputFilterSummary()).isEqualTo("Showing 3 of 4 issue types · Reset")
+            assertThat(throughputOptionsHasBadge()).isTrue()
+            assertThat(throughputWeeks().first { it.monday == "2026-06-08" }.count).isEqualTo(2)
+
+            // Choosing all types brings the Bug in, and the flags go
+            chooseThroughputIssueTypes("Epic", "Story", "Task", "Bug")
+            assertThat(throughputWeeks().first { it.monday == "2026-06-08" }.count).isEqualTo(3)
+            assertThat(throughputFilterSummary()).isNull()
+            assertThat(throughputOptionsHasBadge()).isFalse()
+
+            // Only Bug: the week of 8 June holds just the Bug EDG-9
+            chooseThroughputIssueTypes("Bug")
+            assertThat(throughputWeeks().first { it.monday == "2026-06-01" }.count).isEqualTo(0)
+            assertThat(throughputWeeks().first { it.monday == "2026-06-08" }.count).isEqualTo(1)
+            assertThat(throughputFilterSummary()).isEqualTo("Showing 1 of 4 issue types · Reset")
+
+            // The other cards were not touched
+            assertCycleTimeIssueTypesSelected("Epic", "Task")
+
+            // Reset restores the default, with Bug off, not all types
+            resetThroughputIssueTypes()
+            assertThroughputIssueTypesSelected("Epic", "Story", "Task")
+            assertThat(throughputFilterSummary()).isEqualTo("Showing 3 of 4 issue types · Reset")
+        }
+
+    }
+
+
+    @Test
+    fun `the throughput types survive a refresh and reset when another project is opened`() {
+
+        createProject("Edge two")
+
+        `sign in and open the dashboard`(projectCount = 2)
+
+        projectDashboardPage.apply {
+            assertThroughputChartIsShown()
+            showAllWeeks()
+
+            chooseThroughputIssueTypes("Task")
+            assertThroughputIssueTypesSelected("Task")
+
+            clickRefresh()
+            assertThroughputChartIsShown()
+            assertThroughputIssueTypesSelected("Task")
+
+            switchToProject("Edge two")
+            assertShowsProject("Edge two")
+            assertThroughputIssueTypesSelected("Epic", "Story", "Task")
+        }
+
+    }
+
+
+    @Test
     fun `the date range limits the throughput weeks and the dates counted`() {
 
         `sign in and open the dashboard`()

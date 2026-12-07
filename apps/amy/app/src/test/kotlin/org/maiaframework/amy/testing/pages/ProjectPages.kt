@@ -657,6 +657,35 @@ class ProjectDashboardPage(
     fun chooseCycleTimeIssueTypes(vararg types: String) = chooseTypesIn("cycle-time", *types)
 
 
+    fun chooseThroughputIssueTypes(vararg types: String) = chooseTypesIn("throughput", *types)
+
+
+    /** Opens the Throughput options menu's Issue types submenu and asserts that exactly the given types are checked. */
+    fun assertThroughputIssueTypesSelected(vararg types: String) = assertTypesSelectedIn("throughput", *types)
+
+
+    /** The Throughput card's "Showing N of M issue types" line, or null when it is not shown. */
+    fun throughputFilterSummary(): String? {
+
+        this.page.getByTestId("throughput-card").waitFor()
+        val summary = this.page.getByTestId("throughput-filter-summary")
+        return if (summary.count() == 0) null else summary.innerText().trim()
+
+    }
+
+
+    /** True when the Throughput options button carries a badge. */
+    fun throughputOptionsHasBadge(): Boolean =
+        this.page.locator("[data-testid='throughput-options'].mat-badge:not(.mat-badge-hidden)").count() > 0
+
+
+    fun resetThroughputIssueTypes() {
+
+        this.page.getByTestId("throughput-filter-reset").click()
+
+    }
+
+
     /** Waits until no menu backdrop is left over the page, or the next click on a card's Options button is intercepted. */
     private fun waitForMenusClosed() {
 
@@ -694,10 +723,13 @@ class ProjectDashboardPage(
 
 
     /** Opens the Options menu's Issue types submenu and asserts that exactly the given types are checked. */
-    fun assertCycleTimeIssueTypesSelected(vararg types: String) {
+    fun assertCycleTimeIssueTypesSelected(vararg types: String) = assertTypesSelectedIn("cycle-time", *types)
 
-        this.page.getByTestId("cycle-time-options").click()
-        this.page.getByTestId("cycle-time-issue-types").click()
+
+    private fun assertTypesSelectedIn(card: String, vararg types: String) {
+
+        this.page.getByTestId("$card-options").click()
+        this.page.getByTestId("$card-issue-types").click()
         val items = this.page.getByRole(AriaRole.MENUITEMCHECKBOX)
         items.first().waitFor()
         val checked = items.all()

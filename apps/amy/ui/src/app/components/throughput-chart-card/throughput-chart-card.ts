@@ -1,6 +1,10 @@
 import {
-    ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input, OnDestroy, viewChild
+    ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input, OnDestroy, signal, untracked, viewChild
 } from '@angular/core';
+import {MatBadgeModule} from '@angular/material/badge';
+import {MatButtonModule} from '@angular/material/button';
+import {MatIconModule} from '@angular/material/icon';
+import {MatMenuModule} from '@angular/material/menu';
 import {AgCartesianChartOptions, AgChartInstance, AgCharts, AllCommunityModule, ModuleRegistry} from 'ag-charts-community';
 import {DateTime} from 'luxon';
 import {ChartData} from '@app/services/amy-project-api';
@@ -36,11 +40,13 @@ function isBug(issueType: string): boolean {
 /**
  * The Throughput chart: per week (Monday to Sunday, in the browser's time zone), how many issues were completed. An
  * issue is completed on the day it most recently entered the Done column or a later one, and counts nowhere while it is
- * reopened or has not got there; being off the board does not matter. Bugs are not counted. Every week the dashboard
+ * reopened or has not got there; being off the board does not matter. Only the chosen issue types are counted, by default
+ * every type but Bug. Every week the dashboard
  * date range touches is a column, a zero column included, and only completions inside the range are counted.
  */
 @Component({
     selector: 'app-throughput-chart-card',
+    imports: [MatBadgeModule, MatButtonModule, MatIconModule, MatMenuModule],
     templateUrl: './throughput-chart-card.html',
     styleUrl: './throughput-chart-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -60,14 +66,53 @@ export class ThroughputChartCard implements OnDestroy {
     private readonly dateRange = inject(DashboardDateRange);
 
 
+    private readonly projectId = computed(() => this.data().projectId);
+
+
+    /** Every issue type the project's issues have. */
+    protected readonly issueTypes = computed(() => [...new Set(this.data().issues.map(i => i.issueType))].sort());
+
+
+    /** The types chosen by the viewer; null means the default, every type but Bug. */
+    private readonly chosenTypes = signal<string[] | null>(null);
+
+
+    /** The types counted: the viewer's choice, or by default every type but Bug (all of them when there is no Bug). */
+    protected readonly selectedTypes = computed(() => this.chosenTypes() ?? this.issueTypes().filter(t => !isBug(t)));
+
+
+    /** How many of the issue types present are not counted; 0 when all are. */
+    protected readonly hiddenTypeCount = computed(() => {
+        const selected = this.selectedTypes();
+        return this.issueTypes().filter(t => !selected.includes(t)).length;
+    });
+
+
+    protected resetTypes(): void {
+        this.chosenTypes.set(null);
+    }
+
+
+    protected isTypeSelected(type: string): boolean {
+        return this.selectedTypes().includes(type);
+    }
+
+
+    protected toggleType(type: string): void {
+        const current = this.selectedTypes();
+        this.chosenTypes.set(current.includes(type) ? current.filter(t => t !== type) : [...current, type]);
+    }
+
+
     /** The weeks plotted, oldest first: every week the date range touches. */
     protected readonly weeks = computed((): ThroughputWeek[] => {
 
         const {start, end} = this.dateRange.applied();
+        const selected = this.selectedTypes();
         const counts = new Map<string, number>();
 
         for (const issue of this.data().issues) {
-            if (issue.enteredDoneOrLaterAt === null || isBug(issue.issueType)) {
+            if (issue.enteredDoneOrLaterAt === null || !selected.includes(issue.issueType)) {
                 continue;
             }
             const at = DateTime.fromISO(issue.enteredDoneOrLaterAt);
@@ -99,6 +144,13 @@ export class ThroughputChartCard implements OnDestroy {
 
 
     constructor() {
+
+        // Another project starts with the default selection
+        effect(() => {
+            this.projectId();
+            untracked(() => this.chosenTypes.set(null));
+        });
+
         effect(() => this.draw(this.weeks()));
     }
 
