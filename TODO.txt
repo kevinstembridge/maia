@@ -12,6 +12,8 @@ TODO * Amy
         TODO * Do we need the 'In Scope' detail section?
     TODO * Project Dashboard
     TODO * Ageing Chart
+    TODO * Correctness Chart
+    TODO * Throughput Chart
 
 
 TODO * Jobs

@@ -1,12 +1,12 @@
 :host {
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
+  display: block;
 }
 
-main {
-  flex: 1;
-  overflow: auto;
+// The page scrolls as a whole; the toolbar stays pinned to the top
+mat-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
 }
 
 .toolbar-title {
