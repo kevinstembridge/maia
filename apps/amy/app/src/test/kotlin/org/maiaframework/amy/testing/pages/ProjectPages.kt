@@ -360,7 +360,7 @@ class ProjectDashboardPage(
     data class WeekDialogGroup(val heading: String, val rows: List<WeekDialogRow>)
 
 
-    private fun weekDialog() = this.page.getByTestId("correctness-week-dialog")
+    private fun weekDialog() = this.page.getByTestId("week-dialog")
 
 
     /** Hovers the week's marker, then clicks the icon in its tooltip; the week's dialog opens. */
@@ -391,26 +391,173 @@ class ProjectDashboardPage(
     }
 
 
-    fun weekDialogTitle(): String = this.page.getByTestId("correctness-week-title").innerText().trim()
+    fun weekDialogTitle(): String = this.page.getByTestId("week-dialog-title").innerText().trim()
 
 
     fun weekDialogGroups(): List<WeekDialogGroup> =
-        this.page.getByTestId("correctness-week-group").all().map { group ->
+        this.page.getByTestId("week-dialog-group").all().map { group ->
             WeekDialogGroup(
-                group.getByTestId("correctness-week-group-heading").innerText().trim(),
-                group.getByTestId("correctness-week-row").all().map { row ->
-                    val link = row.getByTestId("correctness-week-link")
+                group.getByTestId("week-dialog-group-heading").innerText().trim(),
+                group.getByTestId("week-dialog-row").all().map { row ->
+                    val link = row.getByTestId("week-dialog-link")
                     org.assertj.core.api.Assertions.assertThat(link.getAttribute("target")).isEqualTo("_blank")
                     org.assertj.core.api.Assertions.assertThat(link.getAttribute("rel")).isEqualTo("noopener noreferrer")
                     WeekDialogRow(
                         link.innerText().trim(),
                         link.getAttribute("href"),
-                        row.getByTestId("correctness-week-summary").innerText().trim(),
-                        row.getByTestId("correctness-week-date").innerText().trim()
+                        row.getByTestId("week-dialog-summary").innerText().trim(),
+                        row.getByTestId("week-dialog-date").innerText().trim()
                     )
                 }
             )
         }
+
+
+    /** Hovers the Throughput column of the week starting [monday], then clicks the icon in its tooltip; the week's dialog opens. */
+    fun openThroughputWeekByIcon(monday: String) {
+
+        hoverThroughputWeek(monday)
+        val icon = this.page.locator(".ag-charts-tooltip:popover-open [data-testid='throughput-week-details']").first()
+        val box = icon.boundingBox()
+        this.page.mouse().move(box.x + box.width / 2, box.y + box.height / 2, Mouse.MoveOptions().setSteps(10))
+        this.page.waitForTimeout(300.0)
+        this.page.mouse().click(box.x + box.width / 2, box.y + box.height / 2)
+        assertThat(weekDialog()).isVisible()
+
+    }
+
+
+    /** Clicks the Throughput column of the week starting [monday] (or where it would be, for a week of zero); no dialog is awaited. */
+    fun clickThroughputWeek(monday: String) {
+
+        val (x, y) = throughputColumnPoint(monday)
+        this.page.mouse().move(x, y, Mouse.MoveOptions().setSteps(5))
+        this.page.waitForTimeout(300.0)
+        this.page.mouse().click(x, y)
+
+    }
+
+
+    /** Clicks the week's Throughput column; the week's dialog opens. */
+    fun openThroughputWeekByClickingColumn(monday: String) {
+
+        clickThroughputWeek(monday)
+        assertThat(weekDialog()).isVisible()
+
+    }
+
+
+    /** Moves onto the week's Throughput column and returns its tooltip's text, or null when none opens. */
+    fun hoverThroughputWeek(monday: String): String? {
+
+        val before = tooltipText()
+        val (x, y) = throughputColumnPoint(monday)
+        var waits = 0
+        do {
+            this.page.mouse().move(x, y, Mouse.MoveOptions().setSteps(5))
+            this.page.waitForTimeout(300.0)
+        } while (tooltipText().let { it == null || it == before } && waits++ < 10)
+        return tooltipText()
+
+    }
+
+
+    /** A page point inside the week's Throughput column; for a week of zero, where its column would be. */
+    private fun throughputColumnPoint(monday: String): Pair<Double, Double> {
+
+        val weeks = throughputWeeks()
+        val index = weeks.indexOfFirst { it.monday == monday }
+        org.assertj.core.api.Assertions.assertThat(index).`as`("week $monday in the Throughput table").isGreaterThanOrEqualTo(0)
+
+        val bars = settledColumnCentres("throughput-chart")
+        val filled = weeks.indices.filter { weeks[it].count > 0 }
+        org.assertj.core.api.Assertions.assertThat(bars).`as`("Throughput columns found").hasSameSizeAs(filled)
+
+        val at = filled.indexOf(index)
+        if (at >= 0) return bars[at]
+
+        // A zero week has nothing drawn: place it by the spacing of the columns that are
+        org.assertj.core.api.Assertions.assertThat(bars.size).`as`("columns to measure spacing from").isGreaterThanOrEqualTo(2)
+        val pitch = (bars[1].first - bars[0].first) / (filled[1] - filled[0])
+        return (bars[0].first + (index - filled[0]) * pitch) to bars[0].second
+
+    }
+
+
+    /** The page point at the middle of each Throughput column, left to right, once the library has finished animating them in. */
+    private fun settledColumnCentres(chart: String): List<Pair<Double, Double>> {
+
+        this.page.mouse().move(0.0, 0.0)
+        this.page.waitForTimeout(300.0)
+
+        var centres = columnCentres(chart)
+        var attempts = 0
+        while (attempts++ < 20) {
+            this.page.waitForTimeout(200.0)
+            val again = columnCentres(chart)
+            val settled = again.isNotEmpty() && again == centres
+            centres = again
+            if (settled) break
+        }
+        return centres
+
+    }
+
+
+    /**
+     * Finds the columns by colour: every column stands on the axis, so the lowest coloured row is the baseline, and the
+     * coloured runs a little above it are the columns. Columns can be closer than markers are, so they are not clustered.
+     */
+    private fun columnCentres(chart: String): List<Pair<Double, Double>> {
+
+        val canvas = this.page.locator("[data-testid='$chart'] canvas").first()
+        canvas.scrollIntoViewIfNeeded()
+        val box = canvas.boundingBox()
+
+        val flat = canvas.evaluate(
+            """
+            c => {
+              const ctx = c.getContext('2d');
+              const scale = c.width / c.getBoundingClientRect().width;
+              const data = ctx.getImageData(0, 0, c.width, c.height).data;
+              const coloured = (x, y) => {
+                const i = (y * c.width + x) * 4;
+                return Math.max(data[i], data[i + 1], data[i + 2]) - Math.min(data[i], data[i + 1], data[i + 2]) > 60 && data[i + 3] > 200;
+              };
+              let baseline = -1;
+              for (let y = c.height - 1; y >= 0 && baseline < 0; y--) {
+                for (let x = 0; x < c.width; x++) if (coloured(x, y)) { baseline = y; break; }
+              }
+              if (baseline < 0) return [];
+              const row = baseline - Math.ceil(2 * scale);
+              const out = [];
+              let start = -1;
+              for (let x = 0; x <= c.width; x++) {
+                const on = x < c.width && coloured(x, row);
+                if (on && start < 0) start = x;
+                if (!on && start >= 0) {
+                  const mid = Math.floor((start + x - 1) / 2);
+                  let top = row;
+                  while (top > 0 && coloured(mid, top - 1)) top--;
+                  out.push(mid / scale, ((top + baseline) / 2) / scale);
+                  start = -1;
+                }
+              }
+              return out;
+            }
+            """.trimIndent()
+        ) as List<*>
+
+        return flat.chunked(2).map { (x, y) -> (box.x + (x as Number).toDouble()) to (box.y + (y as Number).toDouble()) }
+
+    }
+
+
+    fun assertNoWeekDialog() {
+
+        assertThat(weekDialog()).hasCount(0)
+
+    }
 
 
     /** The dialog's list area scrolls when its content is taller than the room. */
@@ -422,7 +569,7 @@ class ProjectDashboardPage(
 
     fun closeWeekDialog() {
 
-        this.page.getByTestId("correctness-week-close").click()
+        this.page.getByTestId("week-dialog-close").click()
         assertThat(weekDialog()).hasCount(0)
 
     }

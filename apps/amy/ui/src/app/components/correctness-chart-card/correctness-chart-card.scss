@@ -40,21 +40,3 @@
 .empty {
   color: var(--mat-sys-on-surface-variant);
 }
-
-
-// The tooltip is rendered by AG Charts outside this component's view, so these need ::ng-deep
-::ng-deep .correctness-tooltip-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-::ng-deep .correctness-tooltip-details {
-  margin-left: 0.75rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  cursor: pointer;
-  line-height: 0;
-}

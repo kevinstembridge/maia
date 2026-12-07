@@ -1,0 +1,23 @@
+<div data-testid="week-dialog">
+    <h2 mat-dialog-title data-testid="week-dialog-title">{{ week.title }}</h2>
+    <mat-dialog-content class="content">
+        @for (group of groups; track group.key) {
+            <section data-testid="week-dialog-group" [attr.data-group]="group.key">
+                <h3 data-testid="week-dialog-group-heading">{{ group.heading }} ({{ group.tickets.length }})</h3>
+                <ul>
+                    @for (ticket of group.tickets; track ticket.key) {
+                        <li data-testid="week-dialog-row" [attr.data-key]="ticket.key">
+                            <a [href]="ticket.url" target="_blank" rel="noopener noreferrer"
+                               data-testid="week-dialog-link">{{ ticket.key }}</a>
+                            <span class="summary" data-testid="week-dialog-summary">{{ ticket.summary }}</span>
+                            <span class="date" data-testid="week-dialog-date">{{ ticket.countedLabel }}</span>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+    </mat-dialog-content>
+    <mat-dialog-actions>
+        <button mat-flat-button type="button" mat-dialog-close data-testid="week-dialog-close">Close</button>
+    </mat-dialog-actions>
+</div>

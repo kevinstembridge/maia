@@ -5,9 +5,9 @@ import {AgCartesianChartOptions, AgChartInstance, AgCharts, AllCommunityModule, 
 import {MatDialog} from '@angular/material/dialog';
 import {DateTime} from 'luxon';
 import {ChartData, ChartIssue} from '@app/services/amy-project-api';
-import {INTERACTIVE_TOOLTIP} from '../chart-tooltip';
+import {INTERACTIVE_TOOLTIP, weekTooltipHeading} from '../chart-tooltip';
 import {DashboardDateRange} from '@app/state/dashboard-date-range';
-import {CorrectnessTicket, CorrectnessWeekDialog, CorrectnessWeekDialogData} from '../correctness-week-dialog/correctness-week-dialog';
+import {WeekTicket, WeekTicketsDialog, WeekTicketsDialogData} from '../week-tickets-dialog/week-tickets-dialog';
 
 
 /** One plotted week: Correctness is non-bugs finished over non-bugs finished plus bugs logged. */
@@ -23,8 +23,8 @@ interface CorrectnessWeek {
     /** The same percentage unrounded (0 to 100); this is what is plotted. */
     percentExact: number;
     /** The tickets counted, for the week's dialog. */
-    nonBugTickets: CorrectnessTicket[];
-    bugTickets: CorrectnessTicket[];
+    nonBugTickets: WeekTicket[];
+    bugTickets: WeekTicket[];
 }
 
 
@@ -76,7 +76,7 @@ export class CorrectnessChartCard implements OnDestroy {
     protected readonly weeks = computed((): CorrectnessWeek[] => {
 
         const {start, end} = this.dateRange.applied();
-        const counts = new Map<string, {monday: DateTime; nonBugs: CorrectnessTicket[]; bugs: CorrectnessTicket[]}>();
+        const counts = new Map<string, {monday: DateTime; nonBugs: WeekTicket[]; bugs: WeekTicket[]}>();
 
         const count = (timestamp: string, bug: boolean, issue: ChartIssue) => {
             const at = DateTime.fromISO(timestamp);
@@ -86,7 +86,7 @@ export class CorrectnessChartCard implements OnDestroy {
             const monday = at.startOf('week');
             const key = monday.toISODate()!;
             const entry = counts.get(key) ?? {monday, nonBugs: [], bugs: []};
-            const ticket: CorrectnessTicket = {
+            const ticket: WeekTicket = {
                 key: issue.key, summary: issue.summary, url: issue.url, countedAt: timestamp,
                 countedLabel: at.toLocaleString(DateTime.DATE_MED),
             };
@@ -134,13 +134,14 @@ export class CorrectnessChartCard implements OnDestroy {
 
 
     private openWeek(week: CorrectnessWeek): void {
-        const data: CorrectnessWeekDialogData = {
-            label: DateTime.fromMillis(week.mondayMs).toLocaleString(DateTime.DATE_MED),
-            percent: week.percent,
-            nonBugsFinished: week.nonBugTickets,
-            bugsLogged: week.bugTickets,
+        const data: WeekTicketsDialogData = {
+            title: `Week of ${DateTime.fromMillis(week.mondayMs).toLocaleString(DateTime.DATE_MED)} · ${week.percent}%`,
+            groups: [
+                {key: 'non-bugs', heading: 'Non-bugs finished', tickets: week.nonBugTickets},
+                {key: 'bugs', heading: 'Bugs logged', tickets: week.bugTickets},
+            ],
         };
-        this.dialog.open(CorrectnessWeekDialog, {data});
+        this.dialog.open(WeekTicketsDialog, {data});
     }
 
 
@@ -189,13 +190,7 @@ export class CorrectnessChartCard implements OnDestroy {
                         const nonBugs = `${datum.nonBugsFinished} ${datum.nonBugsFinished === 1 ? 'non-bug' : 'non-bugs'} finished`;
                         const bugs = `${datum.bugsLogged} ${datum.bugsLogged === 1 ? 'bug' : 'bugs'} logged`;
                         return `<div class="ag-charts-tooltip-content correctness-tooltip-body">`
-                            + `<div class="ag-charts-tooltip-heading correctness-tooltip-heading">`
-                            + `<span>Week of ${week}</span>`
-                            + `<button type="button" class="correctness-tooltip-details" data-testid="correctness-week-details"`
-                            + ` data-correctness-week="${datum.monday}" aria-label="Show the tickets counted this week">`
-                            + `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor">`
-                            + `<path d="M3 5h2v2H3zm4 0h14v2H7zM3 11h2v2H3zm4 0h14v2H7zM3 17h2v2H3zm4 0h14v2H7z"/></svg>`
-                            + `</button></div>`
+                            + weekTooltipHeading(`Week of ${week}`, datum.monday, 'data-correctness-week', 'correctness-week-details')
                             + `<div class="correctness-tooltip-row">${datum.percent}%</div>`
                             + `<div class="correctness-tooltip-row">${nonBugs}</div>`
                             + `<div class="correctness-tooltip-row">${bugs}</div></div>`;

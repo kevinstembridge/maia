@@ -57,3 +57,20 @@ body {
   display: flex;
   gap: 8px;
 }
+
+// Chart tooltips are rendered by AG Charts outside any component view, so their styles are global
+.chart-tooltip-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.chart-tooltip-details {
+  margin-left: 0.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  line-height: 0;
+}

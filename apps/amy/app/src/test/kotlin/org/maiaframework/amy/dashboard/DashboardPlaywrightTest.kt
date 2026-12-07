@@ -503,6 +503,117 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
 
     @Test
+    fun `hovering a throughput column shows the week and the count, and the tooltip stays open under the pointer`() {
+
+        `sign in and open the dashboard`()
+
+        projectDashboardPage.apply {
+            assertThroughputChartIsShown()
+            showAllWeeks()
+
+            assertThat(hoverThroughputWeek("2026-06-01")).contains("Week of Jun 1").contains("2 issues completed")
+            assertThat(moveOntoTooltipAndReadIt()).isNotNull().contains("Week of Jun 1")
+        }
+
+    }
+
+
+    @Test
+    fun `the tooltip of the current week says week in progress`() {
+
+        val original = fakeJira.site
+        fakeJira.site = original.copy(issues = original.issues + FakeIssue(
+            id = "20031", key = "EDG-31", summary = "Finished just now", issueType = "Story", statusId = "20005",
+            created = Instant.parse("2026-06-01T09:00:00Z"),
+            transitions = listOf(
+                FakeTransition(Instant.parse("2026-06-01T09:00:00Z"), null, "20001"),
+                FakeTransition(Instant.now().minusSeconds(60), "20001", "20005")
+            )
+        ))
+        try {
+            val project = createProject("Edge current")
+            `sign in and open the dashboard`(openProject = project, projectCount = 2)
+
+            projectDashboardPage.apply {
+                assertThroughputChartIsShown()
+                showAllWeeks()
+                val thisMonday = java.time.LocalDate.now().with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY)).toString()
+                assertThat(hoverThroughputWeek(thisMonday)).containsIgnoringCase("week in progress").contains("1 issue completed")
+            }
+        } finally {
+            fakeJira.site = original
+        }
+
+    }
+
+
+    @Test
+    fun `the throughput tooltip icon opens the week's dialog, with key, summary and Jira link, sorted by day then key`() {
+
+        `sign in and open the dashboard`()
+
+        projectDashboardPage.apply {
+            assertThroughputChartIsShown()
+            showAllWeeks()
+
+            openThroughputWeekByIcon("2026-06-01")
+
+            assertThat(weekDialogTitle()).isEqualTo("Week of Jun 1, 2026 · 2 issues completed")
+            val rows = weekDialogGroups().single().rows
+            assertThat(rows.map { it.key }).containsExactly("EDG-2", "EDG-7")
+            assertThat(rows.map { it.date }).containsExactly("Jun 4, 2026", "Jun 7, 2026")
+            assertThat(rows[0].summary).isEqualTo("Skips in progress: To Do straight to Done")
+            assertThat(rows[0].href).endsWith("/browse/EDG-2")
+
+            closeWeekDialog()
+        }
+
+    }
+
+
+    @Test
+    fun `clicking a throughput column opens the dialog, listing only the selected types`() {
+
+        `sign in and open the dashboard`()
+
+        projectDashboardPage.apply {
+            assertThroughputChartIsShown()
+            showAllWeeks()
+
+            // EDG-10 finished on 11 June and EDG-8 on 12 June; the Bug EDG-9 (9 June) is off by default
+            openThroughputWeekByClickingColumn("2026-06-08")
+            assertThat(weekDialogTitle()).isEqualTo("Week of Jun 8, 2026 · 2 issues completed")
+            assertThat(weekDialogGroups().single().rows.map { it.key }).containsExactly("EDG-10", "EDG-8")
+            closeWeekDialog()
+
+            chooseThroughputIssueTypes("Epic", "Story", "Task", "Bug")
+            openThroughputWeekByClickingColumn("2026-06-08")
+            assertThat(weekDialogTitle()).isEqualTo("Week of Jun 8, 2026 · 3 issues completed")
+            assertThat(weekDialogGroups().single().rows.map { it.key }).containsExactly("EDG-9", "EDG-10", "EDG-8")
+            closeWeekDialog()
+        }
+
+    }
+
+
+    @Test
+    fun `a throughput week of zero opens no dialog`() {
+
+        `sign in and open the dashboard`()
+
+        projectDashboardPage.apply {
+            assertThroughputChartIsShown()
+            showAllWeeks()
+
+            assertThat(throughputWeeks().first { it.monday == "2026-06-15" }.count).isEqualTo(0)
+            clickThroughputWeek("2026-06-15")
+            assertNoWeekDialog()
+        }
+
+    }
+
+
+    @Test
     fun `a range with no completions says so`() {
 
         `sign in and open the dashboard`()
