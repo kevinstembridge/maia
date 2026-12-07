@@ -705,17 +705,24 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
     fun `refreshing updates both charts from one fetch`() {
 
         `sign in and open the dashboard`()
-        val before = searches()
 
         projectDashboardPage.apply {
             showAllFinished()
             assertCycleTimeKeys("EDG-7", "EDG-8", "EDG-10")
+            // The first load makes more than one Jira search, so count from once the charts are up and it has settled
+            Thread.sleep(1000)
+            val before = searches()
+
             clickRefresh()
             assertPlottedKeys("EDG-1", "EDG-3", "EDG-5")
             assertCycleTimeKeys("EDG-7", "EDG-8", "EDG-10")
-        }
 
-        assertThat(searches() - before).isEqualTo(1)
+            // The refresh's search arrives asynchronously: wait for it, then check nothing more follows
+            val deadline = System.currentTimeMillis() + 5000
+            while (searches() == before && System.currentTimeMillis() < deadline) Thread.sleep(50)
+            Thread.sleep(1000)
+            assertThat(searches() - before).isEqualTo(1)
+        }
 
     }
 
