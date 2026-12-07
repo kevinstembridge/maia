@@ -1,0 +1,27 @@
+<section class="card" data-testid="throughput-card">
+    <header class="card-header">
+        <div class="title">
+            <h2>Throughput</h2>
+        </div>
+    </header>
+
+    @if (isEmpty()) {
+        <p class="empty" data-testid="throughput-empty">No issues completed in this date range</p>
+    }
+
+    <div #chart class="chart" data-testid="throughput-chart"></div>
+
+    <!-- The same weeks as a table: it is what screen readers get, and what the tests read, since a canvas has no text -->
+    <table class="sr-only" data-testid="throughput-weeks" aria-label="Weekly Throughput plotted in the Throughput chart">
+        <thead>
+        <tr><th>Week</th><th>Throughput</th><th>In progress</th></tr>
+        </thead>
+        <tbody>
+            @for (week of weeks(); track week.monday) {
+                <tr [attr.data-week]="week.monday" [attr.data-count]="week.count" [attr.data-in-progress]="week.inProgress">
+                    <td>{{ week.monday }}</td><td>{{ week.count }}</td><td>{{ week.inProgress ? 'Yes' : 'No' }}</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</section>

@@ -1,6 +1,7 @@
 import {Type} from '@angular/core';
 import {AgeingChartCard} from '@app/components/ageing-chart-card/ageing-chart-card';
 import {CorrectnessChartCard} from '@app/components/correctness-chart-card/correctness-chart-card';
+import {ThroughputChartCard} from '@app/components/throughput-chart-card/throughput-chart-card';
 import {CycleTimeChartCard} from '@app/components/cycle-time-chart-card/cycle-time-chart-card';
 
 
@@ -18,5 +19,6 @@ export interface DashboardCardDefinition {
 export const DASHBOARD_CARDS: readonly DashboardCardDefinition[] = [
     {id: 'ageing', component: AgeingChartCard},
     {id: 'correctness', component: CorrectnessChartCard},
+    {id: 'throughput', component: ThroughputChartCard},
     {id: 'cycle-time', component: CycleTimeChartCard},
 ];

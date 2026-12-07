@@ -11,6 +11,7 @@ import org.maiaframework.amy.jira.fake.FakeIssue
 import org.maiaframework.amy.jira.fake.FakeJiraSites
 import org.maiaframework.amy.jira.fake.FakeTransition
 import org.maiaframework.amy.testing.pages.ProjectDashboardPage.CorrectnessWeek
+import org.maiaframework.amy.testing.pages.ProjectDashboardPage.ThroughputWeek
 import org.maiaframework.amy.jira.fake.ScriptedResponse
 import org.maiaframework.amy.user.UserEntity
 import org.maiaframework.amy.user.UserRepo
@@ -106,11 +107,11 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
 
     @Test
-    fun `the dashboard shows Ageing, Correctness, Cycle time in that order`() {
+    fun `the dashboard shows Ageing, Correctness, Throughput, Cycle time in that order`() {
 
         `sign in and open the dashboard`()
 
-        assertThat(projectDashboardPage.cardIdsInOrder()).containsExactly("ageing-card", "correctness-card", "cycle-time-card")
+        assertThat(projectDashboardPage.cardIdsInOrder()).containsExactly("ageing-card", "correctness-card", "throughput-card", "cycle-time-card")
 
     }
 
@@ -345,6 +346,114 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
             // Custom dates that hold nothing
             chooseCycleTimeRange("1/1/2026", "1/31/2026")
             assertCorrectnessEmptyMessage("No issues finished or bugs logged in this range.")
+        }
+
+    }
+
+
+    @Test
+    fun `throughput counts non-bugs per week by their latest finish, with zero weeks as real rows and the current week flagged`() {
+
+        `sign in and open the dashboard`()
+
+        projectDashboardPage.apply {
+            assertThroughputChartIsShown()
+            showAllWeeks()
+
+            assertThat(throughputTableHeadings()).containsExactly("Week", "Throughput", "In progress")
+            val weeks = throughputWeeks().associateBy { it.monday }
+
+            // Week of Mon 1 June: EDG-2 (4 June) and EDG-7 (7 June). EDG-1 was reopened, so it counts nowhere, and EDG-3 and
+            // EDG-5 never finished. Week of Mon 8 June: EDG-8 (reopened, finished again 12 June, counted once) and the off-board
+            // Epic EDG-10 (11 June). The Bug EDG-9 finished on 9 June but bugs are not counted
+            assertThat(weeks["2026-06-01"]).isEqualTo(ThroughputWeek("2026-06-01", 2, false))
+            assertThat(weeks["2026-06-08"]).isEqualTo(ThroughputWeek("2026-06-08", 2, false))
+            // A quiet week is a row of zero, not a gap
+            assertThat(weeks["2026-06-15"]).isEqualTo(ThroughputWeek("2026-06-15", 0, false))
+
+            // Only the week containing today is in progress, and it is the last one
+            val all = throughputWeeks()
+            val thisMonday = java.time.LocalDate.now().with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY)).toString()
+            assertThat(all.last().monday).isEqualTo(thisMonday)
+            assertThat(all.filter { it.inProgress }.map { it.monday }).containsExactly(thisMonday)
+            assertThat(all.sumOf { it.count }).isEqualTo(4)
+        }
+
+    }
+
+
+    @Test
+    fun `throughput counts every type but Bug in any letter case`() {
+
+        val original = fakeJira.site
+        fun finished(n: Int, type: String, day: String) = FakeIssue(
+            id = "2002$n", key = "EDG-2$n", summary = "$type finished", issueType = type, statusId = "20005",
+            created = Instant.parse("2026-06-01T09:00:00Z"),
+            transitions = listOf(
+                FakeTransition(Instant.parse("2026-06-01T09:00:00Z"), null, "20001"),
+                FakeTransition(Instant.parse("${day}T12:00:00Z"), "20001", "20005")
+            )
+        )
+        fakeJira.site = original.copy(issues = original.issues + listOf(
+            finished(1, "Story", "2026-06-23"), finished(2, "Task", "2026-06-24"),
+            finished(3, "Epic", "2026-06-25"), finished(4, "BUG", "2026-06-24")
+        ))
+        try {
+            val project = createProject("Edge several")
+            `sign in and open the dashboard`(openProject = project, projectCount = 2)
+
+            projectDashboardPage.apply {
+                assertThroughputChartIsShown()
+                showAllWeeks()
+                assertThat(throughputWeeks().first { it.monday == "2026-06-22" }.count).isEqualTo(3)
+            }
+        } finally {
+            fakeJira.site = original
+        }
+
+    }
+
+
+    @Test
+    fun `the date range limits the throughput weeks and the dates counted`() {
+
+        `sign in and open the dashboard`()
+
+        projectDashboardPage.apply {
+            assertThroughputChartIsShown()
+
+            // 1 to 9 June touches two weeks; only the first holds a completion in the range
+            chooseCycleTimeRange("6/1/2026", "6/9/2026")
+            assertThat(throughputWeeks()).containsExactly(ThroughputWeek("2026-06-01", 2, false), ThroughputWeek("2026-06-08", 0, false))
+
+            // 3 to 5 June catches EDG-2 only
+            chooseCycleTimeRange("6/3/2026", "6/5/2026")
+            assertThat(throughputWeeks()).containsExactly(ThroughputWeek("2026-06-01", 1, false))
+
+            chooseCycleTimeRange("6/8/2026", "6/14/2026")
+            assertThat(throughputWeeks()).containsExactly(ThroughputWeek("2026-06-08", 2, false))
+        }
+
+    }
+
+
+    @Test
+    fun `a range with no completions says so`() {
+
+        `sign in and open the dashboard`()
+
+        projectDashboardPage.apply {
+            assertThroughputChartIsShown()
+
+            // The fixtures are from June 2026, long before the last four weeks
+            chooseCycleTimeQuickRange("4-weeks")
+            assertThroughputEmptyMessage("No issues completed in this date range")
+
+            chooseCycleTimeQuickRange("52-weeks")
+            assertNoThroughputEmptyMessage()
+
+            chooseCycleTimeRange("1/1/2026", "1/31/2026")
+            assertThroughputEmptyMessage("No issues completed in this date range")
         }
 
     }

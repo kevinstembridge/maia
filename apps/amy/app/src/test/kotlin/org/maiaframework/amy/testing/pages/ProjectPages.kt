@@ -300,6 +300,58 @@ class ProjectDashboardPage(
     fun correctnessCardHasIssueTypeFilter(): Boolean = this.page.getByTestId("correctness-options").count() > 0
 
 
+    // ---- the throughput card -------------------------------------------------------------------------------------
+
+
+    fun assertThroughputChartIsShown() {
+
+        assertThat(this.page.locator("[data-testid='throughput-chart'] canvas").first()).isVisible()
+
+    }
+
+
+    /** One plotted week of the Throughput chart as its hidden table holds it. */
+    data class ThroughputWeek(val monday: String, val count: Int, val inProgress: Boolean)
+
+
+    private fun throughputRows() = this.page.locator("[data-testid='throughput-weeks'] tbody tr")
+
+
+    fun throughputWeeks(): List<ThroughputWeek> {
+
+        this.page.getByTestId("throughput-card").waitFor()
+        return throughputRows().all().map {
+            ThroughputWeek(it.getAttribute("data-week"), it.getAttribute("data-count").toInt(), it.getAttribute("data-in-progress").toBoolean())
+        }
+
+    }
+
+
+    fun assertThroughputWeekCount(count: Int) {
+
+        assertThat(throughputRows()).hasCount(count)
+
+    }
+
+
+    fun throughputTableHeadings(): List<String> =
+        this.page.locator("[data-testid='throughput-weeks'] thead th").allTextContents().map { it.trim() }
+
+
+    fun assertThroughputEmptyMessage(text: String) {
+
+        assertThat(this.page.getByTestId("throughput-empty")).hasText(text)
+
+    }
+
+
+    fun assertNoThroughputEmptyMessage() {
+
+        assertThat(this.page.getByTestId("throughput-empty")).hasCount(0)
+
+    }
+
+
     /** One ticket row of the week dialog: the key, where its link goes, the summary and the date counted as shown. */
     data class WeekDialogRow(val key: String, val href: String, val summary: String, val date: String)
 
