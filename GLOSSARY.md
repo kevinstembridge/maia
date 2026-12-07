@@ -264,6 +264,10 @@ _Avoid_: Quality, defect rate
 An issue whose Jira issue type is named "Bug", compared case-insensitively. Every other issue is a non-bug.
 _Avoid_: Defect
 
+**Throughput**:
+For a week, the number of issues of the chosen issue types whose most recent entry into the Done column or a later one fell in that week. Weeks run Monday to Sunday in the viewer's time zone. An issue that left the board still counts; an issue reopened since is counted again only when it re-enters the Done column or a later one.
+_Avoid_: Velocity, completion rate
+
 **System admin**:
 A user with the system-wide admin role, who administers users, user groups and every Amy project, as distinct from a project admin.
 _Avoid_: Super admin, global admin
