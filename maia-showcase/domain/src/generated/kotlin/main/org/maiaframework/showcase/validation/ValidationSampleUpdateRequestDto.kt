@@ -56,6 +56,8 @@ class ValidationSampleUpdateRequestDto
     val notEmptyTextNullable: String?,
     @param:JsonProperty("optionalNote", access = JsonProperty.Access.READ_WRITE) 
     val optionalNote: String?,
+    @param:JsonProperty("optionalRef", access = JsonProperty.Access.READ_WRITE) 
+    val optionalRef: UUID?,
     @param:JsonProperty("requiredNote", access = JsonProperty.Access.READ_WRITE) 
     val requiredNote: String?,
     @param:JsonProperty("sampleEnum", access = JsonProperty.Access.READ_WRITE) 
@@ -229,6 +231,7 @@ class ValidationSampleUpdateRequestDto
                 "notBlankTextNullable = '" + this.notBlankTextNullable + '\'' + ", " + 
                 "notEmptyTextNullable = '" + this.notEmptyTextNullable + '\'' + ", " + 
                 "optionalNote = '" + this.optionalNote + '\'' + ", " + 
+                "optionalRef = '" + this.optionalRef + '\'' + ", " + 
                 "requiredNote = '" + this.requiredNote + '\'' + ", " + 
                 "sampleEnumNullable = '" + this.sampleEnumNullable_raw + '\'' + ", " + 
                 "samplePeriodNullable = '" + this.samplePeriodNullable_raw + '\'' + ", " + 

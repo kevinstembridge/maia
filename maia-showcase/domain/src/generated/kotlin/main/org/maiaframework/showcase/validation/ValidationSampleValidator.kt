@@ -10,7 +10,11 @@ import org.maiaframework.common.entityvalidation.isValidEmail
 import org.maiaframework.common.entityvalidation.isValidUrl
 
 
-class ValidationSampleValidator(private val uniqueCodeLookup: ValidationSampleUniqueCodeLookup) {
+class ValidationSampleValidator(
+    private val optionalRefExistsLookup: ValidationSampleOptionalRefExistsLookup,
+    private val refExistsLookup: ValidationSampleRefExistsLookup,
+    private val uniqueCodeLookup: ValidationSampleUniqueCodeLookup
+) {
 
 
     fun validate(entity: ValidationSampleEntity): ValidationResult {
@@ -87,6 +91,14 @@ class ValidationSampleValidator(private val uniqueCodeLookup: ValidationSampleUn
 
         entity.notEmptyTextNullable.let { value ->
             if (value == null || value.isEmpty()) { violations.add(Violation(ConstraintKind.NOT_EMPTY, "notEmptyTextNullable", emptyMap(), "Not Empty Text Nullable must not be empty")) }
+        }
+
+        entity.optionalRef.let { value ->
+            if (value != null && !this.optionalRefExistsLookup.optionalRefExists(value)) { violations.add(Violation(ConstraintKind.FOREIGN_KEY, "optionalRef", emptyMap(), "Optional Ref must reference an existing record")) }
+        }
+
+        entity.ref.let { value ->
+            if (!this.refExistsLookup.refExists(value)) { violations.add(Violation(ConstraintKind.FOREIGN_KEY, "ref", emptyMap(), "Ref must reference an existing record")) }
         }
 
         entity.requiredNote.let { value ->

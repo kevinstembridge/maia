@@ -30,6 +30,7 @@ class ValidationSampleEntity(
     val notEmptyText: String,
     val notEmptyTextNullable: String?,
     val optionalNote: String?,
+    val optionalRef: UUID?,
     val ref: UUID,
     val requiredNote: String?,
     val sampleEnum: SomeEnum,
@@ -69,6 +70,7 @@ class ValidationSampleEntity(
                 "notEmptyText = '" + this.notEmptyText + '\'' + ", " + 
                 "notEmptyTextNullable = '" + this.notEmptyTextNullable + '\'' + ", " + 
                 "optionalNote = '" + this.optionalNote + '\'' + ", " + 
+                "optionalRef = '" + this.optionalRef + '\'' + ", " + 
                 "ref = '" + this.ref + '\'' + ", " + 
                 "requiredNote = '" + this.requiredNote + '\'' + ", " + 
                 "sampleEnum = '" + this.sampleEnum + '\'' + ", " + 
@@ -110,6 +112,7 @@ class ValidationSampleEntity(
             notEmptyText: String,
             notEmptyTextNullable: String?,
             optionalNote: String?,
+            optionalRef: UUID?,
             ref: UUID,
             requiredNote: String?,
             sampleEnum: SomeEnum,
@@ -144,6 +147,7 @@ class ValidationSampleEntity(
                 notEmptyText,
                 notEmptyTextNullable,
                 optionalNote,
+                optionalRef,
                 ref,
                 requiredNote,
                 sampleEnum,

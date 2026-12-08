@@ -57,6 +57,8 @@ class ValidationSampleEntityFieldConverter : EntityFieldConverter {
                 return inputValue
             "optional_note" -> // optionalNote
                 return inputValue
+            "optional_ref_id" -> // optionalRef
+                return (inputValue as UUID).toString()
             "ref_id" -> // ref
                 return (inputValue as UUID).toString()
             "required_note" -> // requiredNote

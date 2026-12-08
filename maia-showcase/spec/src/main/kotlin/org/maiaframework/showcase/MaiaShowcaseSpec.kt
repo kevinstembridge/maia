@@ -2545,6 +2545,11 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
             fieldDisplayName("Ref")
             modifiableBySystem()
         }
+        foreignKey("optionalRef", validationRefEntityDef) {
+            fieldDisplayName("Optional Ref")
+            nullable()
+            editableByUser()
+        }
         field("requiredNote", FieldTypes.string) {
             fieldDisplayName("Required Note")
             editableByUser()

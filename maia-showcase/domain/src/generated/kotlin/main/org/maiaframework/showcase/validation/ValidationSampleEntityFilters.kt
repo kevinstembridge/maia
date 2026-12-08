@@ -195,6 +195,14 @@ class ValidationSampleEntityFilters {
         }
 
 
+    val optionalRef: FieldFilter<UUID?> 
+        get() {
+
+            return FieldFilter("optional_ref_id", Types.OTHER, this.sqlParamCounter) { value -> value?.toString() }
+
+        }
+
+
     val ref: FieldFilter<UUID> 
         get() {
 

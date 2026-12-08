@@ -47,6 +47,7 @@ class ValidationBaseEntityRowMapper : MaiaRowMapper<ValidationBaseEntity> {
         val notEmptyText = rsa.readString("not_empty_text")
         val notEmptyTextNullable = rsa.readStringOrNull("not_empty_text_nullable")
         val optionalNote = rsa.readStringOrNull("optional_note")
+        val optionalRef = rsa.readUuidOrNull("optional_ref_id")
         val ref = rsa.readUuid("ref_id")
         val requiredNote = rsa.readStringOrNull("required_note")
         val sampleEnum = rsa.readEnum("sample_enum", SomeEnum::class.java)
@@ -77,6 +78,7 @@ class ValidationBaseEntityRowMapper : MaiaRowMapper<ValidationBaseEntity> {
                 notEmptyText,
                 notEmptyTextNullable,
                 optionalNote,
+                optionalRef,
                 ref,
                 requiredNote,
                 sampleEnum,

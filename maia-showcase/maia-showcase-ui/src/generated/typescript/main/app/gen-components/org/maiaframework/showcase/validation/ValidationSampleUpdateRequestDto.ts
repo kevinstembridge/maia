@@ -23,6 +23,7 @@ export interface ValidationSampleUpdateRequestDto {
     notEmptyText: string;
     notEmptyTextNullable?: string;
     optionalNote?: string;
+    optionalRef?: string;
     requiredNote?: string;
     sampleEnum: SomeEnum;
     sampleEnumNullable?: SomeEnum;

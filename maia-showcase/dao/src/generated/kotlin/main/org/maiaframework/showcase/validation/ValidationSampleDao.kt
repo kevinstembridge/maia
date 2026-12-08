@@ -60,6 +60,7 @@ class ValidationSampleDao(
                 not_empty_text,
                 not_empty_text_nullable,
                 optional_note,
+                optional_ref_id,
                 ref_id,
                 required_note,
                 sample_enum,
@@ -90,6 +91,7 @@ class ValidationSampleDao(
                 :notEmptyText,
                 :notEmptyTextNullable,
                 :optionalNote,
+                :optionalRef,
                 :ref,
                 :requiredNote,
                 :sampleEnum,
@@ -121,6 +123,7 @@ class ValidationSampleDao(
                 addValue("notEmptyText", entity.notEmptyText)
                 addValue("notEmptyTextNullable", entity.notEmptyTextNullable)
                 addValue("optionalNote", entity.optionalNote)
+                addValue("optionalRef", entity.optionalRef)
                 addValue("ref", entity.ref)
                 addValue("requiredNote", entity.requiredNote)
                 addValue("sampleEnum", entity.sampleEnum)
@@ -161,6 +164,7 @@ class ValidationSampleDao(
                 not_empty_text,
                 not_empty_text_nullable,
                 optional_note,
+                optional_ref_id,
                 ref_id,
                 required_note,
                 sample_enum,
@@ -191,6 +195,7 @@ class ValidationSampleDao(
                 :notEmptyText,
                 :notEmptyTextNullable,
                 :optionalNote,
+                :optionalRef,
                 :ref,
                 :requiredNote,
                 :sampleEnum,
@@ -223,6 +228,7 @@ class ValidationSampleDao(
                     addValue("notEmptyText", entity.notEmptyText)
                     addValue("notEmptyTextNullable", entity.notEmptyTextNullable)
                     addValue("optionalNote", entity.optionalNote)
+                    addValue("optionalRef", entity.optionalRef)
                     addValue("ref", entity.ref)
                     addValue("requiredNote", entity.requiredNote)
                     addValue("sampleEnum", entity.sampleEnum)
@@ -542,6 +548,24 @@ class ValidationSampleDao(
     }
 
 
+    fun existsByOptionalRef(optionalRef: UUID): Boolean {
+
+        val count = jdbcOps.queryForInt(
+            """
+            select count(*)
+            from maia.validation_base
+            where optional_ref_id = :optionalRef
+            """.trimIndent(),
+            SqlParams().apply {
+                addValue("optionalRef", optionalRef)
+            }
+        )
+
+        return count > 0
+
+    }
+
+
     fun existsByUniqueCodeExcludingPrimaryKey(
         uniqueCode: String,
         id: UUID
@@ -589,8 +613,10 @@ class ValidationSampleDao(
                 maia.validation_base.not_empty_text as notEmptyText,
                 maia.validation_base.not_empty_text_nullable as notEmptyTextNullable,
                 maia.validation_base.optional_note as optionalNote,
-                maia.validation_ref.id as refId,
-                maia.validation_ref.name as refName,
+                optional_ref_validation_ref.id as optionalRefId,
+                optional_ref_validation_ref.name as optionalRefName,
+                ref_validation_ref.id as refId,
+                ref_validation_ref.name as refName,
                 maia.validation_base.required_note as requiredNote,
                 maia.validation_base.sample_enum as sampleEnum,
                 maia.validation_base.sample_enum_nullable as sampleEnumNullable,
@@ -600,8 +626,10 @@ class ValidationSampleDao(
                 maia.validation_base.website as website,
                 maia.validation_base.website_nullable as websiteNullable
             from maia.validation_base
-            join maia.validation_ref
-                on maia.validation_ref.id = maia.validation_base.ref_id
+            join maia.validation_ref ref_validation_ref
+                on ref_validation_ref.id = maia.validation_base.ref_id
+            join maia.validation_ref optional_ref_validation_ref
+                on optional_ref_validation_ref.id = maia.validation_base.optional_ref_id
             where maia.validation_base.id = :id
             """,
             SqlParams().apply {
@@ -639,6 +667,7 @@ class ValidationSampleDao(
                 not_empty_text,
                 not_empty_text_nullable,
                 optional_note,
+                optional_ref_id,
                 ref_id,
                 required_note,
                 sample_enum,
@@ -669,6 +698,7 @@ class ValidationSampleDao(
                 :notEmptyText,
                 :notEmptyTextNullable,
                 :optionalNote,
+                :optionalRef,
                 :ref,
                 :requiredNote,
                 :sampleEnum,
@@ -698,6 +728,7 @@ class ValidationSampleDao(
                 not_empty_text = :notEmptyText,
                 not_empty_text_nullable = :notEmptyTextNullable,
                 optional_note = :optionalNote,
+                optional_ref_id = :optionalRef,
                 ref_id = :ref,
                 required_note = :requiredNote,
                 sample_enum = :sampleEnum,
@@ -729,6 +760,7 @@ class ValidationSampleDao(
                 addValue("notEmptyText", upsertEntity.notEmptyText)
                 addValue("notEmptyTextNullable", upsertEntity.notEmptyTextNullable)
                 addValue("optionalNote", upsertEntity.optionalNote)
+                addValue("optionalRef", upsertEntity.optionalRef)
                 addValue("ref", upsertEntity.ref)
                 addValue("requiredNote", upsertEntity.requiredNote)
                 addValue("sampleEnum", upsertEntity.sampleEnum)
@@ -776,6 +808,7 @@ class ValidationSampleDao(
                 not_empty_text,
                 not_empty_text_nullable,
                 optional_note,
+                optional_ref_id,
                 ref_id,
                 required_note,
                 sample_enum,
@@ -806,6 +839,7 @@ class ValidationSampleDao(
                 :notEmptyText,
                 :notEmptyTextNullable,
                 :optionalNote,
+                :optionalRef,
                 :ref,
                 :requiredNote,
                 :sampleEnum,
@@ -835,6 +869,7 @@ class ValidationSampleDao(
                 not_empty_text = :notEmptyText,
                 not_empty_text_nullable = :notEmptyTextNullable,
                 optional_note = :optionalNote,
+                optional_ref_id = :optionalRef,
                 ref_id = :ref,
                 required_note = :requiredNote,
                 sample_enum = :sampleEnum,
@@ -866,6 +901,7 @@ class ValidationSampleDao(
                 addValue("notEmptyText", upsertEntity.notEmptyText)
                 addValue("notEmptyTextNullable", upsertEntity.notEmptyTextNullable)
                 addValue("optionalNote", upsertEntity.optionalNote)
+                addValue("optionalRef", upsertEntity.optionalRef)
                 addValue("ref", upsertEntity.ref)
                 addValue("requiredNote", upsertEntity.requiredNote)
                 addValue("sampleEnum", upsertEntity.sampleEnum)
@@ -940,6 +976,7 @@ class ValidationSampleDao(
             "notEmptyText" -> sqlParams.addValue("notEmptyText", field.value as String)
             "notEmptyTextNullable" -> sqlParams.addValue("notEmptyTextNullable", field.value as String?)
             "optionalNote" -> sqlParams.addValue("optionalNote", field.value as String?)
+            "optionalRef" -> sqlParams.addValue("optionalRef", field.value as UUID?)
             "ref" -> sqlParams.addValue("ref", field.value as UUID)
             "requiredNote" -> sqlParams.addValue("requiredNote", field.value as String?)
             "sampleEnum" -> sqlParams.addValue("sampleEnum", field.value as SomeEnum)
