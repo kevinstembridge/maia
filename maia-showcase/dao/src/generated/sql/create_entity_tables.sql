@@ -713,6 +713,7 @@ CREATE TABLE maia.validation_base (
     not_empty_text text NULL,
     not_empty_text_nullable text NULL,
     optional_note text NULL,
+    optional_ref_id uuid NULL REFERENCES maia.validation_ref(id),
     ref_id uuid NULL REFERENCES maia.validation_ref(id),
     required_note text NULL,
     unique_code text NULL,

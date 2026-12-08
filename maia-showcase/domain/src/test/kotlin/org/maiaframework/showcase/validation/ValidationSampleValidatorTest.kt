@@ -25,7 +25,36 @@ class ValidationSampleValidatorTest {
     }
 
 
-    private val validator = ValidationSampleValidator(uniqueCodeLookup)
+    private val existingRefs = mutableSetOf<UUID>()
+
+
+    private val lookedUpRefs = mutableListOf<UUID>()
+
+
+    private val refExistsLookup = object : ValidationSampleRefExistsLookup {
+        override fun refExists(ref: UUID): Boolean {
+            lookedUpRefs.add(ref)
+            return ref in existingRefs
+        }
+    }
+
+
+    private val optionalRefExistsLookup = object : ValidationSampleOptionalRefExistsLookup {
+        override fun optionalRefExists(optionalRef: UUID): Boolean {
+            lookedUpRefs.add(optionalRef)
+            return optionalRef in existingRefs
+        }
+    }
+
+
+    private val knownRef = UUID.randomUUID().also { existingRefs.add(it) }
+
+
+    private val validator = ValidationSampleValidator(
+        uniqueCodeLookup = uniqueCodeLookup,
+        refExistsLookup = refExistsLookup,
+        optionalRefExistsLookup = optionalRefExistsLookup
+    )
 
 
     private fun sample(
@@ -46,7 +75,9 @@ class ValidationSampleValidatorTest {
         requiredNote: String? = "note",
         website: String = "https://example.com",
         websiteNullable: String? = null,
-        uniqueCode: String = "u"
+        uniqueCode: String = "u",
+        ref: UUID = knownRef,
+        optionalRef: UUID? = null
     ) = ValidationSampleEntity.newInstance(
         baseCode = baseCode,
         baseName = baseName,
@@ -65,7 +96,8 @@ class ValidationSampleValidatorTest {
         notEmptyText = notEmptyText,
         notEmptyTextNullable = notEmptyTextNullable,
         optionalNote = null,
-        ref = UUID.randomUUID(),
+        optionalRef = optionalRef,
+        ref = ref,
         requiredNote = requiredNote,
         uniqueCode = uniqueCode,
         website = website,
@@ -232,6 +264,49 @@ class ValidationSampleValidatorTest {
         takenCodes["mine"] = entity.id
 
         assertThat(validator.validate(entity).isValid).isTrue()
+
+    }
+
+
+    @Test
+    fun `a foreign key whose target is missing is a field-level FOREIGN_KEY violation`() {
+
+        val result = validator.validate(sample(ref = UUID.randomUUID()))
+
+        val violation = result.violations.single()
+        assertThat(violation.code).isEqualTo(ConstraintKind.FOREIGN_KEY)
+        assertThat(violation.field).isEqualTo("ref")
+        assertThat(violation.isFieldLevel).isTrue()
+
+    }
+
+
+    @Test
+    fun `a foreign key whose target exists is valid`() {
+
+        assertThat(validator.validate(sample(ref = knownRef)).isValid).isTrue()
+
+    }
+
+
+    @Test
+    fun `a null nullable foreign key is not looked up and is not an error`() {
+
+        val result = validator.validate(sample(optionalRef = null))
+
+        assertThat(result.isValid).isTrue()
+        assertThat(lookedUpRefs).containsExactly(knownRef)
+
+    }
+
+
+    @Test
+    fun `a non-null nullable foreign key with a missing target is a violation on that field`() {
+
+        val result = validator.validate(sample(optionalRef = UUID.randomUUID()))
+
+        assertThat(result.violations.single().field).isEqualTo("optionalRef")
+        assertThat(result.codesFor("optionalRef")).containsExactly(ConstraintKind.FOREIGN_KEY)
 
     }
 

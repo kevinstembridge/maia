@@ -31,6 +31,10 @@ class ValidationSampleFetchForEditDtoRowMapper : MaiaRowMapper<ValidationSampleF
         val notEmptyText = rsa.readString("notEmptyText")
         val notEmptyTextNullable = rsa.readStringOrNull("notEmptyTextNullable")
         val optionalNote = rsa.readStringOrNull("optionalNote")
+        val optionalRef = if (rsa.readUuidOrNull("optionalRefId") == null) null else ValidationRefRefDto(
+            id = rsa.readUuid("optionalRefId"),
+            displayName = rsa.readString("optionalRefName"),
+        )
         val ref = ValidationRefRefDto(
             id = rsa.readUuid("refId"),
             displayName = rsa.readString("refName"),
@@ -60,6 +64,7 @@ class ValidationSampleFetchForEditDtoRowMapper : MaiaRowMapper<ValidationSampleF
             notEmptyText,
             notEmptyTextNullable,
             optionalNote,
+            optionalRef,
             ref,
             requiredNote,
             uniqueCode,

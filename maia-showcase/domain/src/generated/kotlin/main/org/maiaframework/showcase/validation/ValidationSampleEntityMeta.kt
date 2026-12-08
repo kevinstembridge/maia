@@ -50,6 +50,8 @@ object ValidationSampleEntityMeta {
 
     const val optionalNote = "optional_note"
 
+    const val optionalRef = "optional_ref_id"
+
     const val ref = "ref_id"
 
     const val requiredNote = "required_note"
@@ -104,6 +106,7 @@ object ValidationSampleEntityMeta {
             "notEmptyText" -> "not_empty_text"
             "notEmptyTextNullable" -> "not_empty_text_nullable"
             "optionalNote" -> "optional_note"
+            "optionalRef" -> "optional_ref_id"
             "ref" -> "ref_id"
             "requiredNote" -> "required_note"
             "uniqueCode" -> "unique_code"

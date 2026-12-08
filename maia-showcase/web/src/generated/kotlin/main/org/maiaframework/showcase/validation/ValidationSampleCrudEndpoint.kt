@@ -242,6 +242,15 @@ class ValidationSampleCrudEndpoint(val crudService: ValidationSampleCrudService)
     }
 
 
+    @PutMapping("/api/validation-sample/inline/optional-ref", produces = [MediaType.APPLICATION_JSON_VALUE])
+    @PreAuthorize("hasAuthority('WRITE')")
+    fun updateOptionalRef(@RequestBody @Valid editDto: ValidationSampleUpdate_optionalRefRequestDto) {
+
+        this.crudService.updateOptionalRef(editDto)
+
+    }
+
+
     @PutMapping("/api/validation-sample/inline/base-name", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
     fun updateBaseName(@RequestBody @Valid editDto: ValidationSampleUpdate_baseNameRequestDto) {

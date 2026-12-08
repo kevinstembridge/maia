@@ -24,6 +24,7 @@ export interface ValidationSampleFetchForEditDto {
     notEmptyText: string;
     notEmptyTextNullable?: string;
     optionalNote?: string;
+    optionalRef?: ValidationRefRefDto;
     ref: ValidationRefRefDto;
     requiredNote?: string;
     uniqueCode: string;

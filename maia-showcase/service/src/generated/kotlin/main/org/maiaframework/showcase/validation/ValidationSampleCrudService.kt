@@ -18,6 +18,8 @@ import java.util.UUID
 class ValidationSampleCrudService(
     private val entityRepo: ValidationSampleRepo,
     private val maiaProblems: MaiaProblems,
+    private val optionalRefExistsLookup: ValidationSampleOptionalRefExistsLookup,
+    private val refExistsLookup: ValidationSampleRefExistsLookup,
     private val uniqueCodeLookup: ValidationSampleUniqueCodeLookup,
     private val validationSampleCrudNotifier: ValidationSampleCrudNotifier
 ) {
@@ -26,7 +28,7 @@ class ValidationSampleCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
-    private val entityValidator = ValidationSampleValidator(uniqueCodeLookup)
+    private val entityValidator = ValidationSampleValidator(uniqueCodeLookup = uniqueCodeLookup, refExistsLookup = refExistsLookup, optionalRefExistsLookup = optionalRefExistsLookup)
 
 
     @Transactional
@@ -61,6 +63,7 @@ class ValidationSampleCrudService(
         val notEmptyText: String = createDto.notEmptyText
         val notEmptyTextNullable: String? = createDto.notEmptyTextNullable
         val optionalNote: String? = createDto.optionalNote
+        val optionalRef: UUID? = createDto.optionalRef
         val ref: UUID = createDto.ref
         val requiredNote: String? = createDto.requiredNote
         val uniqueCode: String = createDto.uniqueCode
@@ -89,6 +92,7 @@ class ValidationSampleCrudService(
             notEmptyText,
             notEmptyTextNullable,
             optionalNote,
+            optionalRef,
             ref,
             requiredNote,
             uniqueCode,
@@ -157,6 +161,7 @@ class ValidationSampleCrudService(
                     notEmptyText = editDto.notEmptyText,
                     notEmptyTextNullable = editDto.notEmptyTextNullable,
                     optionalNote = editDto.optionalNote,
+                    optionalRef = editDto.optionalRef,
                     ref = existing.ref,
                     requiredNote = editDto.requiredNote,
                     uniqueCode = editDto.uniqueCode,
@@ -185,6 +190,7 @@ class ValidationSampleCrudService(
             notBlankTextNullable(editDto.notBlankTextNullable)
             notEmptyTextNullable(editDto.notEmptyTextNullable)
             optionalNote(editDto.optionalNote)
+            optionalRef(editDto.optionalRef)
             requiredNote(editDto.requiredNote)
             websiteNullable(editDto.websiteNullable)
         }
@@ -226,6 +232,7 @@ class ValidationSampleCrudService(
                     notEmptyText = existing.notEmptyText,
                     notEmptyTextNullable = existing.notEmptyTextNullable,
                     optionalNote = existing.optionalNote,
+                    optionalRef = existing.optionalRef,
                     ref = existing.ref,
                     requiredNote = editDto.requiredNote,
                     uniqueCode = existing.uniqueCode,
@@ -276,6 +283,7 @@ class ValidationSampleCrudService(
                     notEmptyText = existing.notEmptyText,
                     notEmptyTextNullable = existing.notEmptyTextNullable,
                     optionalNote = editDto.optionalNote,
+                    optionalRef = existing.optionalRef,
                     ref = existing.ref,
                     requiredNote = existing.requiredNote,
                     uniqueCode = existing.uniqueCode,
@@ -326,6 +334,7 @@ class ValidationSampleCrudService(
                     notEmptyText = existing.notEmptyText,
                     notEmptyTextNullable = existing.notEmptyTextNullable,
                     optionalNote = existing.optionalNote,
+                    optionalRef = existing.optionalRef,
                     ref = existing.ref,
                     requiredNote = existing.requiredNote,
                     uniqueCode = existing.uniqueCode,
@@ -376,6 +385,7 @@ class ValidationSampleCrudService(
                     notEmptyText = existing.notEmptyText,
                     notEmptyTextNullable = existing.notEmptyTextNullable,
                     optionalNote = existing.optionalNote,
+                    optionalRef = existing.optionalRef,
                     ref = existing.ref,
                     requiredNote = existing.requiredNote,
                     uniqueCode = existing.uniqueCode,
@@ -426,6 +436,7 @@ class ValidationSampleCrudService(
                     notEmptyText = editDto.notEmptyText,
                     notEmptyTextNullable = existing.notEmptyTextNullable,
                     optionalNote = existing.optionalNote,
+                    optionalRef = existing.optionalRef,
                     ref = existing.ref,
                     requiredNote = existing.requiredNote,
                     uniqueCode = existing.uniqueCode,
@@ -476,6 +487,7 @@ class ValidationSampleCrudService(
                     notEmptyText = existing.notEmptyText,
                     notEmptyTextNullable = editDto.notEmptyTextNullable,
                     optionalNote = existing.optionalNote,
+                    optionalRef = existing.optionalRef,
                     ref = existing.ref,
                     requiredNote = existing.requiredNote,
                     uniqueCode = existing.uniqueCode,
@@ -526,6 +538,7 @@ class ValidationSampleCrudService(
                     notEmptyText = existing.notEmptyText,
                     notEmptyTextNullable = existing.notEmptyTextNullable,
                     optionalNote = existing.optionalNote,
+                    optionalRef = existing.optionalRef,
                     ref = existing.ref,
                     requiredNote = existing.requiredNote,
                     uniqueCode = existing.uniqueCode,
@@ -576,6 +589,7 @@ class ValidationSampleCrudService(
                     notEmptyText = existing.notEmptyText,
                     notEmptyTextNullable = existing.notEmptyTextNullable,
                     optionalNote = existing.optionalNote,
+                    optionalRef = existing.optionalRef,
                     ref = existing.ref,
                     requiredNote = existing.requiredNote,
                     uniqueCode = existing.uniqueCode,
@@ -626,6 +640,7 @@ class ValidationSampleCrudService(
                     notEmptyText = existing.notEmptyText,
                     notEmptyTextNullable = existing.notEmptyTextNullable,
                     optionalNote = existing.optionalNote,
+                    optionalRef = existing.optionalRef,
                     ref = existing.ref,
                     requiredNote = existing.requiredNote,
                     uniqueCode = existing.uniqueCode,
@@ -676,6 +691,7 @@ class ValidationSampleCrudService(
                     notEmptyText = existing.notEmptyText,
                     notEmptyTextNullable = existing.notEmptyTextNullable,
                     optionalNote = existing.optionalNote,
+                    optionalRef = existing.optionalRef,
                     ref = existing.ref,
                     requiredNote = existing.requiredNote,
                     uniqueCode = existing.uniqueCode,
@@ -726,6 +742,7 @@ class ValidationSampleCrudService(
                     notEmptyText = existing.notEmptyText,
                     notEmptyTextNullable = existing.notEmptyTextNullable,
                     optionalNote = existing.optionalNote,
+                    optionalRef = existing.optionalRef,
                     ref = existing.ref,
                     requiredNote = existing.requiredNote,
                     uniqueCode = existing.uniqueCode,
@@ -776,6 +793,7 @@ class ValidationSampleCrudService(
                     notEmptyText = existing.notEmptyText,
                     notEmptyTextNullable = existing.notEmptyTextNullable,
                     optionalNote = existing.optionalNote,
+                    optionalRef = existing.optionalRef,
                     ref = existing.ref,
                     requiredNote = existing.requiredNote,
                     uniqueCode = existing.uniqueCode,
@@ -826,6 +844,7 @@ class ValidationSampleCrudService(
                     notEmptyText = existing.notEmptyText,
                     notEmptyTextNullable = existing.notEmptyTextNullable,
                     optionalNote = existing.optionalNote,
+                    optionalRef = existing.optionalRef,
                     ref = existing.ref,
                     requiredNote = existing.requiredNote,
                     uniqueCode = existing.uniqueCode,
@@ -876,6 +895,7 @@ class ValidationSampleCrudService(
                     notEmptyText = existing.notEmptyText,
                     notEmptyTextNullable = existing.notEmptyTextNullable,
                     optionalNote = existing.optionalNote,
+                    optionalRef = existing.optionalRef,
                     ref = existing.ref,
                     requiredNote = existing.requiredNote,
                     uniqueCode = existing.uniqueCode,
@@ -926,6 +946,7 @@ class ValidationSampleCrudService(
                     notEmptyText = existing.notEmptyText,
                     notEmptyTextNullable = existing.notEmptyTextNullable,
                     optionalNote = existing.optionalNote,
+                    optionalRef = existing.optionalRef,
                     ref = existing.ref,
                     requiredNote = existing.requiredNote,
                     uniqueCode = existing.uniqueCode,
@@ -976,6 +997,7 @@ class ValidationSampleCrudService(
                     notEmptyText = existing.notEmptyText,
                     notEmptyTextNullable = existing.notEmptyTextNullable,
                     optionalNote = existing.optionalNote,
+                    optionalRef = existing.optionalRef,
                     ref = existing.ref,
                     requiredNote = existing.requiredNote,
                     uniqueCode = existing.uniqueCode,
@@ -1026,6 +1048,7 @@ class ValidationSampleCrudService(
                     notEmptyText = existing.notEmptyText,
                     notEmptyTextNullable = existing.notEmptyTextNullable,
                     optionalNote = existing.optionalNote,
+                    optionalRef = existing.optionalRef,
                     ref = existing.ref,
                     requiredNote = existing.requiredNote,
                     uniqueCode = editDto.uniqueCode,
@@ -1076,6 +1099,7 @@ class ValidationSampleCrudService(
                     notEmptyText = existing.notEmptyText,
                     notEmptyTextNullable = existing.notEmptyTextNullable,
                     optionalNote = existing.optionalNote,
+                    optionalRef = existing.optionalRef,
                     ref = existing.ref,
                     requiredNote = existing.requiredNote,
                     uniqueCode = existing.uniqueCode,
@@ -1126,6 +1150,7 @@ class ValidationSampleCrudService(
                     notEmptyText = existing.notEmptyText,
                     notEmptyTextNullable = existing.notEmptyTextNullable,
                     optionalNote = existing.optionalNote,
+                    optionalRef = existing.optionalRef,
                     ref = existing.ref,
                     requiredNote = existing.requiredNote,
                     uniqueCode = existing.uniqueCode,
@@ -1137,6 +1162,57 @@ class ValidationSampleCrudService(
 
         val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
             itemCode(editDto.itemCode)
+        }
+
+        setFields(updater)
+
+    }
+
+
+    @Transactional
+    @PreAuthorize("hasAuthority('WRITE')")
+    fun updateOptionalRef(editDto: ValidationSampleUpdate_optionalRefRequestDto) {
+
+        val currentUsername = CurrentUserHolder.currentUsername
+
+        logger.info("BEGIN: updateOptionalRef. currentUsername=${currentUsername}, dto=$editDto")
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                ValidationSampleEntity(
+                    baseCode = existing.baseCode,
+                    baseName = existing.baseName,
+                    createdTimestamp = existing.createdTimestamp,
+                    email = existing.email,
+                    emailNullable = existing.emailNullable,
+                    groupCode = existing.groupCode,
+                    id = existing.id,
+                    itemCode = existing.itemCode,
+                    lengthText = existing.lengthText,
+                    lengthTextNullable = existing.lengthTextNullable,
+                    maxCount = existing.maxCount,
+                    maxCountNullable = existing.maxCountNullable,
+                    minCount = existing.minCount,
+                    minCountNullable = existing.minCountNullable,
+                    notBlankText = existing.notBlankText,
+                    notBlankTextNullable = existing.notBlankTextNullable,
+                    notEmptyText = existing.notEmptyText,
+                    notEmptyTextNullable = existing.notEmptyTextNullable,
+                    optionalNote = existing.optionalNote,
+                    optionalRef = editDto.optionalRef,
+                    ref = existing.ref,
+                    requiredNote = existing.requiredNote,
+                    uniqueCode = existing.uniqueCode,
+                    website = existing.website,
+                    websiteNullable = existing.websiteNullable
+                )
+            ).throwIfInvalid()
+        }
+
+        val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
+            optionalRef(editDto.optionalRef)
         }
 
         setFields(updater)
@@ -1176,6 +1252,7 @@ class ValidationSampleCrudService(
                     notEmptyText = existing.notEmptyText,
                     notEmptyTextNullable = existing.notEmptyTextNullable,
                     optionalNote = existing.optionalNote,
+                    optionalRef = existing.optionalRef,
                     ref = existing.ref,
                     requiredNote = existing.requiredNote,
                     uniqueCode = existing.uniqueCode,
@@ -1226,6 +1303,7 @@ class ValidationSampleCrudService(
                     notEmptyText = existing.notEmptyText,
                     notEmptyTextNullable = existing.notEmptyTextNullable,
                     optionalNote = existing.optionalNote,
+                    optionalRef = existing.optionalRef,
                     ref = existing.ref,
                     requiredNote = existing.requiredNote,
                     uniqueCode = existing.uniqueCode,

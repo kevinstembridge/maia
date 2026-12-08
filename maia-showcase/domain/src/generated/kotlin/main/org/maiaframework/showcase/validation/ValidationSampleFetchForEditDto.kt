@@ -27,6 +27,7 @@ data class ValidationSampleFetchForEditDto(
     val notEmptyText: String,
     val notEmptyTextNullable: String?,
     val optionalNote: String?,
+    val optionalRef: ValidationRefRefDto?,
     val ref: ValidationRefRefDto,
     val requiredNote: String?,
     val uniqueCode: String,

@@ -90,6 +90,10 @@ class CrudServiceRenderer(
             addConstructorArg(ClassFieldDef.aClassField(this.entityDef.uniqueLookupFieldName(index), this.entityDef.uniqueLookupClassDef(index).fqcn).privat().build())
         }
 
+        this.entityDef.validatorForeignKeyFieldDefs.forEach { field ->
+            addConstructorArg(ClassFieldDef.aClassField(this.entityDef.foreignKeyExistsLookupFieldName(field), this.entityDef.foreignKeyExistsLookupClassDef(field).fqcn).privat().build())
+        }
+
         if (this.entityDef.crudDef.withCrudListener.value) {
             addConstructorArg(ClassFieldDef.aClassField(this.entityDef.crudNotifierClassDef.uqcn.firstToLower(), this.entityDef.crudNotifierClassDef.fqcn).privat().build())
         }
@@ -110,7 +114,7 @@ class CrudServiceRenderer(
         if (this.entityDef.hasEntityValidator) {
             blankLine()
             blankLine()
-            appendLine("    private val entityValidator = ${this.entityDef.entityValidatorClassDef.uqcn}(${this.entityDef.validatorUniqueIndexDefs.joinToString(", ") { this.entityDef.uniqueLookupFieldName(it) }})")
+            appendLine("    private val entityValidator = ${this.entityDef.entityValidatorClassDef.uqcn}(${(this.entityDef.validatorUniqueIndexDefs.map { this.entityDef.uniqueLookupFieldName(it) } + this.entityDef.validatorForeignKeyFieldDefs.map { this.entityDef.foreignKeyExistsLookupFieldName(it) }).joinToString(", ") { "$it = $it" }})")
         }
 
     }

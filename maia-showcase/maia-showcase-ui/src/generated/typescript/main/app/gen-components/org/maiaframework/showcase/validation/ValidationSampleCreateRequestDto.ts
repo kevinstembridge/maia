@@ -20,6 +20,7 @@ export interface ValidationSampleCreateRequestDto {
     notEmptyText: string;
     notEmptyTextNullable?: string;
     optionalNote?: string;
+    optionalRef?: string;
     ref: string;
     requiredNote?: string;
     uniqueCode: string;

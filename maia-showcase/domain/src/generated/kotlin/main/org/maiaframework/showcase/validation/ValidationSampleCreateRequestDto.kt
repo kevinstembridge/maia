@@ -57,6 +57,8 @@ class ValidationSampleCreateRequestDto
     val notEmptyTextNullable: String?,
     @param:JsonProperty("optionalNote", access = JsonProperty.Access.READ_WRITE) 
     val optionalNote: String?,
+    @param:JsonProperty("optionalRef", access = JsonProperty.Access.READ_WRITE) 
+    val optionalRef: UUID?,
     @field:NotNull
     @param:JsonProperty("ref", access = JsonProperty.Access.READ_WRITE) 
     private val ref_raw: UUID?,
@@ -144,6 +146,7 @@ class ValidationSampleCreateRequestDto
                 "notBlankTextNullable = '" + this.notBlankTextNullable + '\'' + ", " + 
                 "notEmptyTextNullable = '" + this.notEmptyTextNullable + '\'' + ", " + 
                 "optionalNote = '" + this.optionalNote + '\'' + ", " + 
+                "optionalRef = '" + this.optionalRef + '\'' + ", " + 
                 "requiredNote = '" + this.requiredNote + '\'' + ", " + 
                 "websiteNullable = '" + this.websiteNullable + '\'' +
                 "}"

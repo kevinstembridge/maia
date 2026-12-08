@@ -173,6 +173,13 @@ data class ValidationSampleEntityUpdater(
         }
 
 
+        fun optionalRef(optionalRef: UUID?) {
+
+            this.fields.add(FieldUpdate("optionalRef", "optional_ref_id", optionalRef))
+
+        }
+
+
         fun baseName(baseName: String) {
 
             this.fields.add(FieldUpdate("baseName", "base_name", baseName))
