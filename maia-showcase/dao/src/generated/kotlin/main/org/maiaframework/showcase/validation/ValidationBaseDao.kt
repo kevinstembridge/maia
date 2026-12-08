@@ -62,6 +62,7 @@ class ValidationBaseDao(
                 not_empty_text,
                 not_empty_text_nullable,
                 optional_note,
+                optional_ref_id,
                 ref_id,
                 required_note,
                 sample_enum,
@@ -92,6 +93,7 @@ class ValidationBaseDao(
                 :notEmptyText,
                 :notEmptyTextNullable,
                 :optionalNote,
+                :optionalRef,
                 :ref,
                 :requiredNote,
                 :sampleEnum,
@@ -124,6 +126,7 @@ class ValidationBaseDao(
                 addValue("notEmptyText", entity.notEmptyText)
                 addValue("notEmptyTextNullable", entity.notEmptyTextNullable)
                 addValue("optionalNote", entity.optionalNote)
+                addValue("optionalRef", entity.optionalRef)
                 addValue("ref", entity.ref)
                 addValue("requiredNote", entity.requiredNote)
                 addValue("sampleEnum", entity.sampleEnum)

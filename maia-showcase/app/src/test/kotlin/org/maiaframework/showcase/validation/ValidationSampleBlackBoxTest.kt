@@ -401,6 +401,66 @@ class ValidationSampleBlackBoxTest : AbstractBlackBoxTest() {
     }
 
 
+    @Test
+    fun `creating with a foreign key whose target is missing returns 422 against that field and persists nothing`() {
+
+        assertThat_POST("/api/validation-sample/create", createJson("ref" to UUID.randomUUID()))
+            .hasStatus(422)
+            .bodyJson()
+            .isLenientlyEqualTo("""
+                {
+                    "status": 422,
+                    "fieldErrors": { "ref": ["Ref must reference an existing record"] },
+                    "violations": [ { "code": "FOREIGN_KEY", "field": "ref", "parameters": {} } ]
+                }
+            """.trimIndent())
+
+        assertThat(sampleRepo.findAllAsSequence().toList()).isEmpty()
+
+    }
+
+
+    @Test
+    fun `a nullable foreign key that is null or present and valid succeeds`() {
+
+        assertThat_POST("/api/validation-sample/create", createJson("optionalRef" to null)).hasStatus(HttpStatus.CREATED)
+        assertThat_POST("/api/validation-sample/create", createJson("optionalRef" to refId, "uniqueCode" to "second", "groupCode" to "other")).hasStatus(HttpStatus.CREATED)
+
+        assertThat(sampleRepo.findAllAsSequence().toList()).hasSize(2)
+
+    }
+
+
+    @Test
+    fun `a nullable foreign key pointing at a missing target returns 422 against that field`() {
+
+        assertThat_POST("/api/validation-sample/create", createJson("optionalRef" to UUID.randomUUID()))
+            .hasStatus(422)
+            .bodyJson()
+            .isLenientlyEqualTo("""{ "violations": [ { "code": "FOREIGN_KEY", "field": "optionalRef" } ] }""")
+
+    }
+
+
+    @Test
+    fun `updating re-checks the foreign key and leaves the stored row unchanged on a missing target`() {
+
+        assertThat_POST("/api/validation-sample/create", createJson()).hasStatus(HttpStatus.CREATED)
+        val id = sampleRepo.findAllAsSequence().single().id
+
+        assertThat_PUT("/api/validation-sample/update", updateJson(id, "optionalRef" to UUID.randomUUID()))
+            .hasStatus(422)
+            .bodyJson()
+            .isLenientlyEqualTo("""{ "violations": [ { "code": "FOREIGN_KEY", "field": "optionalRef" } ] }""")
+
+        assertThat(sampleRepo.findByPrimaryKey(id).optionalRef).isNull()
+
+        assertThat_PUT("/api/validation-sample/update", updateJson(id, "optionalRef" to refId)).hasStatus(HttpStatus.OK)
+        assertThat(sampleRepo.findByPrimaryKey(id).optionalRef).isEqualTo(refId)
+
+    }
+
+
     private fun validFields(): MutableMap<String, Any?> = mutableMapOf(
         "baseCode" to "BC",
         "baseName" to "base name",
@@ -419,6 +479,7 @@ class ValidationSampleBlackBoxTest : AbstractBlackBoxTest() {
         "notEmptyText" to "x",
         "notEmptyTextNullable" to "x",
         "optionalNote" to null,
+        "optionalRef" to null,
         "ref" to refId,
         "requiredNote" to "note",
         "sampleEnum" to "OK",

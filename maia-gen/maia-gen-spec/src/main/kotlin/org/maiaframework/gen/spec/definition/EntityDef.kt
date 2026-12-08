@@ -733,6 +733,34 @@ class EntityDef(
             .build()
 
 
+    /**
+     * The foreign key fields the Entity validator checks through a generated foreign-key-exists lookup. Empty unless
+     * the Entity has an Entity validator.
+     */
+    val validatorForeignKeyFieldDefs: List<EntityFieldDef>
+        get() = if (hasEntityValidator) allForeignKeyEntityFieldDefs else emptyList()
+
+
+    /** The domain-layer interface answering "does the row this foreign key points at exist?". */
+    fun foreignKeyExistsLookupClassDef(field: EntityFieldDef) =
+        aClassDef(packageName.uqcn("${entityBaseName}${field.classFieldName.value.replaceFirstChar { it.uppercase() }}ExistsLookup"))
+            .ofType(ClassType.INTERFACE)
+            .build()
+
+
+    /** The constructor parameter name the validator and the CRUD service use for a foreign-key-exists lookup. */
+    fun foreignKeyExistsLookupFieldName(field: EntityFieldDef): String =
+        "${field.classFieldName.value}ExistsLookup"
+
+
+    /** The repo-layer Spring bean implementing every foreign-key-exists lookup of this Entity. */
+    val foreignKeyLookupsImplClassDef: ClassDef
+        get() = aClassDef(packageName.uqcn("${entityBaseName}ForeignKeyLookups"))
+            .withClassAnnotation(AnnotationDefs.SPRING_REPOSITORY)
+            .withInterfaces(*validatorForeignKeyFieldDefs.map { ParameterizedType(foreignKeyExistsLookupClassDef(it).fqcn) }.toTypedArray())
+            .build()
+
+
     private var _manyToManyAssociations: List<ManyToManyEntityDef> = emptyList()
 
 

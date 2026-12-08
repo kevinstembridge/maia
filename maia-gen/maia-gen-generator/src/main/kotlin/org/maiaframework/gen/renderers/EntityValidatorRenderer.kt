@@ -41,6 +41,10 @@ class EntityValidatorRenderer(
             addConstructorArg(ClassFieldDef.aClassField(entityDef.uniqueLookupFieldName(index), entityDef.uniqueLookupClassDef(index).fqcn).privat().build())
         }
 
+        this.entityDef.validatorForeignKeyFieldDefs.forEach { field ->
+            addConstructorArg(ClassFieldDef.aClassField(entityDef.foreignKeyExistsLookupFieldName(field), entityDef.foreignKeyExistsLookupClassDef(field).fqcn).privat().build())
+        }
+
     }
 
 
@@ -177,6 +181,12 @@ class EntityValidatorRenderer(
             val primaryKey = if (this.entityDef.hasCompositePrimaryKey) "entity.primaryKey" else "entity.${this.entityDef.primaryKeyClassFields.single().classFieldName}"
             val test = if (nullable) "value != null && this.$lookup.isTaken(value, $primaryKey)" else "this.$lookup.isTaken(value, $primaryKey)"
             checks.add("if ($test) { ${violation("UNIQUE", "emptyMap()", "is already in use")} }")
+        }
+
+        if (field in this.entityDef.validatorForeignKeyFieldDefs) {
+            val lookup = this.entityDef.foreignKeyExistsLookupFieldName(field)
+            val test = if (nullable) "value != null && !this.$lookup.${field.classFieldName}Exists(value)" else "!this.$lookup.${field.classFieldName}Exists(value)"
+            checks.add("if ($test) { ${violation("FOREIGN_KEY", "emptyMap()", "must reference an existing record")} }")
         }
 
         if (checks.isNotEmpty()) {

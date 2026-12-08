@@ -8,6 +8,7 @@ import org.maiaframework.gen.renderers.EntityDetailDtoRepoRenderer
 import org.maiaframework.gen.renderers.EntityHistoryBlotterRowDtoRepoRenderer
 import org.maiaframework.gen.renderers.TimelineBlotterRowDtoRepoRenderer
 import org.maiaframework.gen.renderers.EntityRepoRenderer
+import org.maiaframework.gen.renderers.ForeignKeyLookupsRenderer
 import org.maiaframework.gen.renderers.UniqueLookupsRenderer
 import org.maiaframework.gen.renderers.ResponseDtoRepoRenderer
 import org.maiaframework.gen.renderers.SearchableDtoRepoRenderer
@@ -58,6 +59,11 @@ class RepoLayerModuleGenerator(
             .map { it.entityDef }
             .filter { it.validatorUniqueIndexDefs.isNotEmpty() }
             .forEach { UniqueLookupsRenderer(it).renderToDir(this.kotlinOutputDir) }
+
+        this.applicationModelDef.entityHierarchies
+            .map { it.entityDef }
+            .filter { it.validatorForeignKeyFieldDefs.isNotEmpty() }
+            .forEach { ForeignKeyLookupsRenderer(it).renderToDir(this.kotlinOutputDir) }
 
     }
 

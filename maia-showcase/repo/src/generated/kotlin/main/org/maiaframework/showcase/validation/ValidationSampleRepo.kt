@@ -122,6 +122,13 @@ class ValidationSampleRepo(private val dao: ValidationSampleDao) {
     }
 
 
+    fun existsByOptionalRef(optionalRef: UUID): Boolean {
+
+        return dao.existsByOptionalRef(optionalRef)
+
+    }
+
+
     fun existsByUniqueCodeExcludingPrimaryKey(
         uniqueCode: String,
         id: UUID
