@@ -103,6 +103,12 @@ class CrudServiceRenderer(
         blankLine()
         appendLine("    private val logger = LoggerFactory.getLogger(javaClass)")
 
+        if (this.entityDef.hasEntityValidator) {
+            blankLine()
+            blankLine()
+            appendLine("    private val entityValidator = ${this.entityDef.entityValidatorClassDef.uqcn}()")
+        }
+
     }
 
 
@@ -197,6 +203,12 @@ class CrudServiceRenderer(
         appendTransactional()
         appendLine("    fun create(entity: ${this.entityDef.entityUqcn}): ${this.entityDef.entityUqcn} {")
         blankLine()
+
+        if (this.entityDef.hasEntityValidator) {
+            appendLine("        this.entityValidator.validate(entity).throwIfInvalid()")
+            blankLine()
+        }
+
         appendLine("        this.entityRepo.insert(entity)")
 
         if (this.entityDef.crudDef.withCrudListener.value) {
@@ -506,6 +518,17 @@ class CrudServiceRenderer(
             if (this.entityDef.hasCompositePrimaryKey) {
                 val pkConstructorArgs = entityDef.primaryKeyClassFields.joinToString(", ") { it.classFieldName.value }
                 appendLine("        val primaryKey = ${entityDef.entityPkClassDef.uqcn}($pkConstructorArgs)")
+            }
+
+            if (this.entityDef.hasEntityValidator) {
+
+                val overridden = dtoDef.classFieldDefs
+                    .filterNot { entityDef.isPrimaryKey(it.classFieldName) }
+                    .filterNot { it.isVersionField }
+                    .map { it.classFieldName.value }
+
+                `render validation of the updated entity`(overridden, primaryKeyFieldNamesCsv)
+
             }
 
             if (this.entityDef.versioned.value) {
@@ -875,6 +898,33 @@ class CrudServiceRenderer(
     }
 
 
+    /**
+     * The update path builds an updater rather than an Entity, so to run the Entity validator we load the stored
+     * Entity and overlay the values from the edit DTO, then validate that candidate before anything is written.
+     */
+    private fun `render validation of the updated entity`(overriddenFieldNames: Collection<String>, primaryKeyArgs: String) {
+
+        val overridden = overriddenFieldNames.toSet()
+        val args = this.entityDef.allClassFieldsSorted.map { it.classFieldName.value }
+            .joinToString(",\n") { name ->
+                val source = if (name in overridden) "editDto" else "existing"
+                "                    $name = $source.$name"
+            }
+
+        blankLine()
+        appendLine("        val existing = this.entityRepo.findByPrimaryKeyOrNull($primaryKeyArgs)")
+        blankLine()
+        appendLine("        if (existing != null) {")
+        appendLine("            this.entityValidator.validate(")
+        appendLine("                ${this.entityDef.entityUqcn}(")
+        appendLine(args)
+        appendLine("                )")
+        appendLine("            ).throwIfInvalid()")
+        appendLine("        }")
+
+    }
+
+
     private fun `render inline update function`(dtoDef: InlineEditDtoDef) {
 
         addImportFor(Fqcns.MAIA_CURRENT_USER_HOLDER)
@@ -893,6 +943,10 @@ class CrudServiceRenderer(
         appendLine("        val currentUsername = CurrentUserHolder.currentUsername")
         blankLine()
         appendLine($$"        logger.info(\"BEGIN: update$${fieldName.firstToUpper()}. currentUsername=${currentUsername}, dto=$editDto\")")
+
+        if (this.entityDef.hasEntityValidator) {
+            `render validation of the updated entity`(listOf(fieldName.value), primaryKeyEditDtoFieldNamesCsv)
+        }
 
         if (this.entityDef.versioned.value) {
 

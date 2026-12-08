@@ -183,7 +183,8 @@ class EntityUpdateApiDef(
         packageName = entityDef.packageName,
         dtoFieldDefs = this.dtoFields,
         preAuthorizeExpression = preAuthorizeExpression,
-        moduleName = moduleName
+        moduleName = moduleName,
+        useJakartaValueConstraints = !entityDef.hasEntityValidator
     ) }
 
 
@@ -208,7 +209,8 @@ class EntityUpdateApiDef(
                     packageName = this.entityDef.packageName,
                     dtoFieldDefs = requestDtoFieldDefs,
                     preAuthorizeExpression = this.preAuthorizeExpression,
-                    moduleName = moduleName
+                    moduleName = moduleName,
+                    useJakartaValueConstraints = !this.entityDef.hasEntityValidator
                 )
                 InlineEditDtoDef(requestDtoDef, entityFieldDef)
 

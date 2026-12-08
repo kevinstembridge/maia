@@ -4,6 +4,7 @@
 package org.maiaframework.showcase.validation
 
 import org.maiaframework.domain.EntityClassAndPk
+import org.maiaframework.domain.persist.FieldUpdate
 import org.maiaframework.jdbc.EntityNotFoundException
 import org.maiaframework.jdbc.JdbcOps
 import org.maiaframework.jdbc.MaiaRowMapper
@@ -335,6 +336,79 @@ class ValidationBaseDao(
             SqlParams(),
             this.entityRowMapper,
         )
+
+    }
+
+
+    fun setFields(updaters: List<ValidationBaseEntityUpdater>) {
+
+        updaters.forEach { setFields(it) }
+
+    }
+
+
+    fun setFields(updater: ValidationBaseEntityUpdater): Int {
+
+        val sql = StringBuilder()
+        val sqlParams = SqlParams()
+
+        sql.append("update maia.validation_base set ")
+
+        val fieldClauses = updater.fields
+            .map { field ->
+
+                addField(field, sqlParams)
+                "${field.dbColumnName} = :${field.classFieldName}"
+
+            }.joinToString(", ")
+
+        sql.append(fieldClauses)
+        sql.append(" where id = :id")
+
+        sqlParams.addValue("id", updater.id)
+
+        return this.jdbcOps.update(sql.toString(), sqlParams)
+
+    }
+
+
+    private fun addField(field: FieldUpdate, sqlParams: SqlParams) {
+
+        when (field.classFieldName) {
+            "baseCode" -> sqlParams.addValue("baseCode", field.value as String?)
+            "baseName" -> sqlParams.addValue("baseName", field.value as String)
+        }
+
+    }
+
+
+    fun bulkSetFields(updaters: List<ValidationBaseEntityUpdater>) {
+
+        val groups = updaters.groupBy { updater -> updater.fields.map { it.classFieldName }.toSet() }
+
+        groups.values.forEach { group ->
+
+            val representative = group.first()
+            val sql = StringBuilder()
+            sql.append("update maia.validation_base set ")
+
+            val fieldClauses = representative.fields
+                .joinToString(", ") { field -> "${field.dbColumnName} = :${field.classFieldName}" }
+
+            sql.append(fieldClauses)
+            sql.append(" where id = :id")
+
+            val sqlParamsList = group.map { updater ->
+                val sqlParams = SqlParams()
+                updater.fields.forEach { field -> addField(field, sqlParams) }
+
+                sqlParams.addValue("id", updater.id)
+                sqlParams
+            }
+
+            this.jdbcOps.batchUpdate(sql.toString(), sqlParamsList)
+
+        }
 
     }
 

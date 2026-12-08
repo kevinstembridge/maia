@@ -4,6 +4,7 @@
 package org.maiaframework.showcase.validation
 
 import org.maiaframework.domain.EntityClassAndPk
+import org.maiaframework.domain.persist.FieldUpdate
 import org.maiaframework.jdbc.EntityNotFoundException
 import org.maiaframework.jdbc.JdbcOps
 import org.maiaframework.jdbc.MaiaRowMapper
@@ -29,7 +30,7 @@ class ValidationSampleDao(
     private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
-    private val idRowMapper = MaiaRowMapper { rs -> rs.readUuid("id") }
+    private val fetchForEditDtoRowMapper = ValidationSampleFetchForEditDtoRowMapper()
 
 
     fun insert(entity: ValidationSampleEntity) {
@@ -515,142 +516,57 @@ class ValidationSampleDao(
     }
 
 
-    fun upsertByUniqueCode(upsertEntity: ValidationSampleEntity): UUID {
+    fun fetchForEdit(id: UUID): ValidationSampleFetchForEditDto {
 
-        return jdbcOps.execute(
+        return this.jdbcOps.queryForList(
             """
-            with input_rows(
-                base_code,
-                base_name,
-                created_timestamp,
-                email,
-                email_nullable,
-                group_code,
-                id,
-                item_code,
-                length_text,
-                length_text_nullable,
-                max_count,
-                max_count_nullable,
-                min_count,
-                min_count_nullable,
-                not_blank_text,
-                not_blank_text_nullable,
-                not_empty_text,
-                not_empty_text_nullable,
-                optional_note,
-                ref_id,
-                required_note,
-                unique_code,
-                website,
-                website_nullable
-            ) as (
-                values (
-                    cast(:baseCode as text),
-                    cast(:baseName as text),
-                    cast(:createdTimestamp as timestamp(3) with time zone),
-                    cast(:email as text),
-                    cast(:emailNullable as text),
-                    cast(:groupCode as text),
-                    cast(:id as uuid),
-                    cast(:itemCode as text),
-                    cast(:lengthText as text),
-                    cast(:lengthTextNullable as text),
-                    cast(:maxCount as bigint),
-                    cast(:maxCountNullable as bigint),
-                    cast(:minCount as integer),
-                    cast(:minCountNullable as integer),
-                    cast(:notBlankText as text),
-                    cast(:notBlankTextNullable as text),
-                    cast(:notEmptyText as text),
-                    cast(:notEmptyTextNullable as text),
-                    cast(:optionalNote as text),
-                    cast(:ref as uuid),
-                    cast(:requiredNote as text),
-                    cast(:uniqueCode as text),
-                    cast(:website as text),
-                    cast(:websiteNullable as text)
-                )
-            )
-            , ins as (
-                insert into maia.validation_base (
-                    base_code,
-                    base_name,
-                    created_timestamp,
-                    email,
-                    email_nullable,
-                    group_code,
-                    id,
-                    item_code,
-                    length_text,
-                    length_text_nullable,
-                    max_count,
-                    max_count_nullable,
-                    min_count,
-                    min_count_nullable,
-                    not_blank_text,
-                    not_blank_text_nullable,
-                    not_empty_text,
-                    not_empty_text_nullable,
-                    optional_note,
-                    ref_id,
-                    required_note,
-                    unique_code,
-                    website,
-                    website_nullable
-                )
-                select * from input_rows
-                on conflict (unique_code) do nothing
-                returning id
-            )
-            select 'i' as source, id
-            from ins
-            union all
-            select 's' as source, c.id
-            from input_rows
-            join maia.validation_base c using (unique_code);
-            """.trimIndent(),
+            select
+                maia.validation_base.base_code as baseCode,
+                maia.validation_base.base_name as baseName,
+                maia.validation_base.created_timestamp as createdTimestamp,
+                maia.validation_base.email as email,
+                maia.validation_base.email_nullable as emailNullable,
+                maia.validation_base.group_code as groupCode,
+                maia.validation_base.id as id,
+                maia.validation_base.item_code as itemCode,
+                maia.validation_base.length_text as lengthText,
+                maia.validation_base.length_text_nullable as lengthTextNullable,
+                maia.validation_base.max_count as maxCount,
+                maia.validation_base.max_count_nullable as maxCountNullable,
+                maia.validation_base.min_count as minCount,
+                maia.validation_base.min_count_nullable as minCountNullable,
+                maia.validation_base.not_blank_text as notBlankText,
+                maia.validation_base.not_blank_text_nullable as notBlankTextNullable,
+                maia.validation_base.not_empty_text as notEmptyText,
+                maia.validation_base.not_empty_text_nullable as notEmptyTextNullable,
+                maia.validation_base.optional_note as optionalNote,
+                maia.validation_ref.id as refId,
+                maia.validation_ref.name as refName,
+                maia.validation_base.required_note as requiredNote,
+                maia.validation_base.unique_code as uniqueCode,
+                maia.validation_base.website as website,
+                maia.validation_base.website_nullable as websiteNullable
+            from maia.validation_base
+            join maia.validation_ref
+                on maia.validation_ref.id = maia.validation_base.ref_id
+            where maia.validation_base.id = :id
+            """,
             SqlParams().apply {
-            addValue("baseCode", upsertEntity.baseCode)
-            addValue("baseName", upsertEntity.baseName)
-            addValue("createdTimestamp", upsertEntity.createdTimestamp)
-            addValue("email", upsertEntity.email)
-            addValue("emailNullable", upsertEntity.emailNullable)
-            addValue("groupCode", upsertEntity.groupCode)
-            addValue("id", upsertEntity.id)
-            addValue("itemCode", upsertEntity.itemCode)
-            addValue("lengthText", upsertEntity.lengthText)
-            addValue("lengthTextNullable", upsertEntity.lengthTextNullable)
-            addValue("maxCount", upsertEntity.maxCount)
-            addValue("maxCountNullable", upsertEntity.maxCountNullable)
-            addValue("minCount", upsertEntity.minCount)
-            addValue("minCountNullable", upsertEntity.minCountNullable)
-            addValue("notBlankText", upsertEntity.notBlankText)
-            addValue("notBlankTextNullable", upsertEntity.notBlankTextNullable)
-            addValue("notEmptyText", upsertEntity.notEmptyText)
-            addValue("notEmptyTextNullable", upsertEntity.notEmptyTextNullable)
-            addValue("optionalNote", upsertEntity.optionalNote)
-            addValue("ref", upsertEntity.ref)
-            addValue("requiredNote", upsertEntity.requiredNote)
-            addValue("uniqueCode", upsertEntity.uniqueCode)
-            addValue("website", upsertEntity.website)
-            addValue("websiteNullable", upsertEntity.websiteNullable)
+                addValue("id", id)
             },
-            { ps: PreparedStatement ->
-                val rs = ps.executeQuery()
-                rs.next()
-                primaryKeyRowMapper.mapRow(ResultSetAdapter(rs))
-            }
-        )!!
+            this.fetchForEditDtoRowMapper
+        ).firstOrNull()
+            ?: throw EntityNotFoundException(EntityClassAndPk(ValidationSampleEntity::class.java, mapOf("id" to id)), ValidationSampleEntityMeta.TABLE_NAME)
 
     }
 
 
-    fun upsertByGroupCodeAndItemCode(upsertEntity: ValidationSampleEntity): UUID {
+    fun upsertByUniqueCode(upsertEntity: ValidationSampleEntity): ValidationSampleEntity {
 
-        return jdbcOps.execute(
+        val persistedEntity = jdbcOps.execute(
             """
-            with input_rows(
+            insert into maia.validation_base (
+                type_discriminator,
                 base_code,
                 base_name,
                 created_timestamp,
@@ -675,104 +591,307 @@ class ValidationSampleDao(
                 unique_code,
                 website,
                 website_nullable
-            ) as (
-                values (
-                    cast(:baseCode as text),
-                    cast(:baseName as text),
-                    cast(:createdTimestamp as timestamp(3) with time zone),
-                    cast(:email as text),
-                    cast(:emailNullable as text),
-                    cast(:groupCode as text),
-                    cast(:id as uuid),
-                    cast(:itemCode as text),
-                    cast(:lengthText as text),
-                    cast(:lengthTextNullable as text),
-                    cast(:maxCount as bigint),
-                    cast(:maxCountNullable as bigint),
-                    cast(:minCount as integer),
-                    cast(:minCountNullable as integer),
-                    cast(:notBlankText as text),
-                    cast(:notBlankTextNullable as text),
-                    cast(:notEmptyText as text),
-                    cast(:notEmptyTextNullable as text),
-                    cast(:optionalNote as text),
-                    cast(:ref as uuid),
-                    cast(:requiredNote as text),
-                    cast(:uniqueCode as text),
-                    cast(:website as text),
-                    cast(:websiteNullable as text)
-                )
+            ) values (
+                'SAMPLE',
+                :baseCode,
+                :baseName,
+                :createdTimestamp,
+                :email,
+                :emailNullable,
+                :groupCode,
+                :id,
+                :itemCode,
+                :lengthText,
+                :lengthTextNullable,
+                :maxCount,
+                :maxCountNullable,
+                :minCount,
+                :minCountNullable,
+                :notBlankText,
+                :notBlankTextNullable,
+                :notEmptyText,
+                :notEmptyTextNullable,
+                :optionalNote,
+                :ref,
+                :requiredNote,
+                :uniqueCode,
+                :website,
+                :websiteNullable
             )
-            , ins as (
-                insert into maia.validation_base (
-                    base_code,
-                    base_name,
-                    created_timestamp,
-                    email,
-                    email_nullable,
-                    group_code,
-                    id,
-                    item_code,
-                    length_text,
-                    length_text_nullable,
-                    max_count,
-                    max_count_nullable,
-                    min_count,
-                    min_count_nullable,
-                    not_blank_text,
-                    not_blank_text_nullable,
-                    not_empty_text,
-                    not_empty_text_nullable,
-                    optional_note,
-                    ref_id,
-                    required_note,
-                    unique_code,
-                    website,
-                    website_nullable
-                )
-                select * from input_rows
-                on conflict (group_code, item_code) do nothing
-                returning id
-            )
-            select 'i' as source, id
-            from ins
-            union all
-            select 's' as source, c.id
-            from input_rows
-            join maia.validation_base c using (group_code, item_code);
+            on conflict (unique_code, type_discriminator)
+            do update set
+                base_code = :baseCode,
+                base_name = :baseName,
+                email = :email,
+                email_nullable = :emailNullable,
+                group_code = :groupCode,
+                item_code = :itemCode,
+                length_text = :lengthText,
+                length_text_nullable = :lengthTextNullable,
+                max_count = :maxCount,
+                max_count_nullable = :maxCountNullable,
+                min_count = :minCount,
+                min_count_nullable = :minCountNullable,
+                not_blank_text = :notBlankText,
+                not_blank_text_nullable = :notBlankTextNullable,
+                not_empty_text = :notEmptyText,
+                not_empty_text_nullable = :notEmptyTextNullable,
+                optional_note = :optionalNote,
+                ref_id = :ref,
+                required_note = :requiredNote,
+                unique_code = :uniqueCode,
+                website = :website,
+                website_nullable = :websiteNullable
+            returning *;
             """.trimIndent(),
             SqlParams().apply {
-            addValue("baseCode", upsertEntity.baseCode)
-            addValue("baseName", upsertEntity.baseName)
-            addValue("createdTimestamp", upsertEntity.createdTimestamp)
-            addValue("email", upsertEntity.email)
-            addValue("emailNullable", upsertEntity.emailNullable)
-            addValue("groupCode", upsertEntity.groupCode)
-            addValue("id", upsertEntity.id)
-            addValue("itemCode", upsertEntity.itemCode)
-            addValue("lengthText", upsertEntity.lengthText)
-            addValue("lengthTextNullable", upsertEntity.lengthTextNullable)
-            addValue("maxCount", upsertEntity.maxCount)
-            addValue("maxCountNullable", upsertEntity.maxCountNullable)
-            addValue("minCount", upsertEntity.minCount)
-            addValue("minCountNullable", upsertEntity.minCountNullable)
-            addValue("notBlankText", upsertEntity.notBlankText)
-            addValue("notBlankTextNullable", upsertEntity.notBlankTextNullable)
-            addValue("notEmptyText", upsertEntity.notEmptyText)
-            addValue("notEmptyTextNullable", upsertEntity.notEmptyTextNullable)
-            addValue("optionalNote", upsertEntity.optionalNote)
-            addValue("ref", upsertEntity.ref)
-            addValue("requiredNote", upsertEntity.requiredNote)
-            addValue("uniqueCode", upsertEntity.uniqueCode)
-            addValue("website", upsertEntity.website)
-            addValue("websiteNullable", upsertEntity.websiteNullable)
+                addValue("baseCode", upsertEntity.baseCode)
+                addValue("baseName", upsertEntity.baseName)
+                addValue("createdTimestamp", upsertEntity.createdTimestamp)
+                addValue("email", upsertEntity.email)
+                addValue("emailNullable", upsertEntity.emailNullable)
+                addValue("groupCode", upsertEntity.groupCode)
+                addValue("id", upsertEntity.id)
+                addValue("itemCode", upsertEntity.itemCode)
+                addValue("lengthText", upsertEntity.lengthText)
+                addValue("lengthTextNullable", upsertEntity.lengthTextNullable)
+                addValue("maxCount", upsertEntity.maxCount)
+                addValue("maxCountNullable", upsertEntity.maxCountNullable)
+                addValue("minCount", upsertEntity.minCount)
+                addValue("minCountNullable", upsertEntity.minCountNullable)
+                addValue("notBlankText", upsertEntity.notBlankText)
+                addValue("notBlankTextNullable", upsertEntity.notBlankTextNullable)
+                addValue("notEmptyText", upsertEntity.notEmptyText)
+                addValue("notEmptyTextNullable", upsertEntity.notEmptyTextNullable)
+                addValue("optionalNote", upsertEntity.optionalNote)
+                addValue("ref", upsertEntity.ref)
+                addValue("requiredNote", upsertEntity.requiredNote)
+                addValue("uniqueCode", upsertEntity.uniqueCode)
+                addValue("website", upsertEntity.website)
+                addValue("websiteNullable", upsertEntity.websiteNullable)
             },
             { ps: PreparedStatement ->
                 val rs = ps.executeQuery()
                 rs.next()
-                primaryKeyRowMapper.mapRow(ResultSetAdapter(rs))
+                entityRowMapper.mapRow(ResultSetAdapter(rs))
             }
-        )!!
+        )
+
+        return persistedEntity!!
+
+    }
+
+
+    fun upsertByGroupCodeAndItemCode(upsertEntity: ValidationSampleEntity): ValidationSampleEntity {
+
+        val persistedEntity = jdbcOps.execute(
+            """
+            insert into maia.validation_base (
+                type_discriminator,
+                base_code,
+                base_name,
+                created_timestamp,
+                email,
+                email_nullable,
+                group_code,
+                id,
+                item_code,
+                length_text,
+                length_text_nullable,
+                max_count,
+                max_count_nullable,
+                min_count,
+                min_count_nullable,
+                not_blank_text,
+                not_blank_text_nullable,
+                not_empty_text,
+                not_empty_text_nullable,
+                optional_note,
+                ref_id,
+                required_note,
+                unique_code,
+                website,
+                website_nullable
+            ) values (
+                'SAMPLE',
+                :baseCode,
+                :baseName,
+                :createdTimestamp,
+                :email,
+                :emailNullable,
+                :groupCode,
+                :id,
+                :itemCode,
+                :lengthText,
+                :lengthTextNullable,
+                :maxCount,
+                :maxCountNullable,
+                :minCount,
+                :minCountNullable,
+                :notBlankText,
+                :notBlankTextNullable,
+                :notEmptyText,
+                :notEmptyTextNullable,
+                :optionalNote,
+                :ref,
+                :requiredNote,
+                :uniqueCode,
+                :website,
+                :websiteNullable
+            )
+            on conflict (group_code, item_code, type_discriminator)
+            do update set
+                base_code = :baseCode,
+                base_name = :baseName,
+                email = :email,
+                email_nullable = :emailNullable,
+                group_code = :groupCode,
+                item_code = :itemCode,
+                length_text = :lengthText,
+                length_text_nullable = :lengthTextNullable,
+                max_count = :maxCount,
+                max_count_nullable = :maxCountNullable,
+                min_count = :minCount,
+                min_count_nullable = :minCountNullable,
+                not_blank_text = :notBlankText,
+                not_blank_text_nullable = :notBlankTextNullable,
+                not_empty_text = :notEmptyText,
+                not_empty_text_nullable = :notEmptyTextNullable,
+                optional_note = :optionalNote,
+                ref_id = :ref,
+                required_note = :requiredNote,
+                unique_code = :uniqueCode,
+                website = :website,
+                website_nullable = :websiteNullable
+            returning *;
+            """.trimIndent(),
+            SqlParams().apply {
+                addValue("baseCode", upsertEntity.baseCode)
+                addValue("baseName", upsertEntity.baseName)
+                addValue("createdTimestamp", upsertEntity.createdTimestamp)
+                addValue("email", upsertEntity.email)
+                addValue("emailNullable", upsertEntity.emailNullable)
+                addValue("groupCode", upsertEntity.groupCode)
+                addValue("id", upsertEntity.id)
+                addValue("itemCode", upsertEntity.itemCode)
+                addValue("lengthText", upsertEntity.lengthText)
+                addValue("lengthTextNullable", upsertEntity.lengthTextNullable)
+                addValue("maxCount", upsertEntity.maxCount)
+                addValue("maxCountNullable", upsertEntity.maxCountNullable)
+                addValue("minCount", upsertEntity.minCount)
+                addValue("minCountNullable", upsertEntity.minCountNullable)
+                addValue("notBlankText", upsertEntity.notBlankText)
+                addValue("notBlankTextNullable", upsertEntity.notBlankTextNullable)
+                addValue("notEmptyText", upsertEntity.notEmptyText)
+                addValue("notEmptyTextNullable", upsertEntity.notEmptyTextNullable)
+                addValue("optionalNote", upsertEntity.optionalNote)
+                addValue("ref", upsertEntity.ref)
+                addValue("requiredNote", upsertEntity.requiredNote)
+                addValue("uniqueCode", upsertEntity.uniqueCode)
+                addValue("website", upsertEntity.website)
+                addValue("websiteNullable", upsertEntity.websiteNullable)
+            },
+            { ps: PreparedStatement ->
+                val rs = ps.executeQuery()
+                rs.next()
+                entityRowMapper.mapRow(ResultSetAdapter(rs))
+            }
+        )
+
+        return persistedEntity!!
+
+    }
+
+
+    fun setFields(updaters: List<ValidationSampleEntityUpdater>) {
+
+        updaters.forEach { setFields(it) }
+
+    }
+
+
+    fun setFields(updater: ValidationSampleEntityUpdater): Int {
+
+        val sql = StringBuilder()
+        val sqlParams = SqlParams()
+
+        sql.append("update maia.validation_base set ")
+
+        val fieldClauses = updater.fields
+            .map { field ->
+
+                addField(field, sqlParams)
+                "${field.dbColumnName} = :${field.classFieldName}"
+
+            }.joinToString(", ")
+
+        sql.append(fieldClauses)
+        sql.append(" where id = :id")
+
+        sqlParams.addValue("id", updater.id)
+
+        return this.jdbcOps.update(sql.toString(), sqlParams)
+
+    }
+
+
+    private fun addField(field: FieldUpdate, sqlParams: SqlParams) {
+
+        when (field.classFieldName) {
+            "baseCode" -> sqlParams.addValue("baseCode", field.value as String?)
+            "baseName" -> sqlParams.addValue("baseName", field.value as String)
+            "email" -> sqlParams.addValue("email", field.value as String)
+            "emailNullable" -> sqlParams.addValue("emailNullable", field.value as String?)
+            "groupCode" -> sqlParams.addValue("groupCode", field.value as String)
+            "itemCode" -> sqlParams.addValue("itemCode", field.value as String)
+            "lengthText" -> sqlParams.addValue("lengthText", field.value as String)
+            "lengthTextNullable" -> sqlParams.addValue("lengthTextNullable", field.value as String?)
+            "maxCount" -> sqlParams.addValue("maxCount", field.value as Long)
+            "maxCountNullable" -> sqlParams.addValue("maxCountNullable", field.value as Long?)
+            "minCount" -> sqlParams.addValue("minCount", field.value as Int)
+            "minCountNullable" -> sqlParams.addValue("minCountNullable", field.value as Int?)
+            "notBlankText" -> sqlParams.addValue("notBlankText", field.value as String)
+            "notBlankTextNullable" -> sqlParams.addValue("notBlankTextNullable", field.value as String?)
+            "notEmptyText" -> sqlParams.addValue("notEmptyText", field.value as String)
+            "notEmptyTextNullable" -> sqlParams.addValue("notEmptyTextNullable", field.value as String?)
+            "optionalNote" -> sqlParams.addValue("optionalNote", field.value as String?)
+            "ref" -> sqlParams.addValue("ref", field.value as UUID)
+            "requiredNote" -> sqlParams.addValue("requiredNote", field.value as String?)
+            "uniqueCode" -> sqlParams.addValue("uniqueCode", field.value as String)
+            "website" -> sqlParams.addValue("website", field.value as String)
+            "websiteNullable" -> sqlParams.addValue("websiteNullable", field.value as String?)
+        }
+
+    }
+
+
+    fun bulkSetFields(updaters: List<ValidationSampleEntityUpdater>) {
+
+        val groups = updaters.groupBy { updater -> updater.fields.map { it.classFieldName }.toSet() }
+
+        groups.values.forEach { group ->
+
+            val representative = group.first()
+            val sql = StringBuilder()
+            sql.append("update maia.validation_base set ")
+
+            val fieldClauses = representative.fields
+                .joinToString(", ") { field -> "${field.dbColumnName} = :${field.classFieldName}" }
+
+            sql.append(fieldClauses)
+            sql.append(" where id = :id")
+
+            val sqlParamsList = group.map { updater ->
+                val sqlParams = SqlParams()
+                updater.fields.forEach { field -> addField(field, sqlParams) }
+
+                sqlParams.addValue("id", updater.id)
+                sqlParams
+            }
+
+            this.jdbcOps.batchUpdate(sql.toString(), sqlParamsList)
+
+        }
 
     }
 

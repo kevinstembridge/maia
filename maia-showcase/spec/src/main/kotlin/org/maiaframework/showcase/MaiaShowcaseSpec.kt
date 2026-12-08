@@ -2505,6 +2505,7 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
         "ValidationRef",
         recordVersionHistory = false
     ) {
+        refDtoFieldNames("name")
         field("name", FieldTypes.string) {
             fieldDisplayName("Name")
             lengthConstraint(max = 100)
@@ -2520,10 +2521,12 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
         isAbstract = true
         field("baseName", FieldTypes.string) {
             fieldDisplayName("Base Name")
+            editableByUser()
             lengthConstraint(min = 2, max = 20)
         }
         field("baseCode", FieldTypes.string) {
             fieldDisplayName("Base Code")
+            editableByUser()
             nullable()
             lengthConstraint(max = 10)
         }
@@ -2540,95 +2543,124 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
         typeDiscriminator("SAMPLE")
         foreignKey("ref", validationRefEntityDef) {
             fieldDisplayName("Ref")
+            modifiableBySystem()
         }
         field("requiredNote", FieldTypes.string) {
             fieldDisplayName("Required Note")
+            editableByUser()
             nullable()
             notNullConstraint()
         }
         field("optionalNote", FieldTypes.string) {
             fieldDisplayName("Optional Note")
+            editableByUser()
             nullable()
         }
         field("notBlankText", FieldTypes.string) {
             fieldDisplayName("Not Blank Text")
+            editableByUser()
         }
         field("notBlankTextNullable", FieldTypes.string) {
             fieldDisplayName("Not Blank Text Nullable")
+            editableByUser()
             nullable()
             notBlankConstraint()
         }
         field("notEmptyText", FieldTypes.string) {
             fieldDisplayName("Not Empty Text")
+            editableByUser()
             notEmptyConstraint()
         }
         field("notEmptyTextNullable", FieldTypes.string) {
             fieldDisplayName("Not Empty Text Nullable")
+            editableByUser()
             nullable()
             notEmptyConstraint()
         }
         field("lengthText", FieldTypes.string) {
             fieldDisplayName("Length Text")
+            editableByUser()
             lengthConstraint(min = 3, max = 8)
         }
         field("lengthTextNullable", FieldTypes.string) {
             fieldDisplayName("Length Text Nullable")
+            editableByUser()
             nullable()
             lengthConstraint(min = 3, max = 8)
         }
         field("minCount", FieldTypes.int) {
             fieldDisplayName("Min Count")
+            editableByUser()
             minConstraint(1)
         }
         field("minCountNullable", FieldTypes.int) {
             fieldDisplayName("Min Count Nullable")
+            editableByUser()
             nullable()
             minConstraint(1)
         }
         field("maxCount", FieldTypes.long) {
             fieldDisplayName("Max Count")
+            editableByUser()
             maxConstraint(100)
         }
         field("maxCountNullable", FieldTypes.long) {
             fieldDisplayName("Max Count Nullable")
+            editableByUser()
             nullable()
             maxConstraint(100)
         }
         field("email", FieldTypes.string) {
             fieldDisplayName("Email")
+            editableByUser()
             withEmailConstraint()
         }
         field("emailNullable", FieldTypes.string) {
             fieldDisplayName("Email Nullable")
+            editableByUser()
             nullable()
             withEmailConstraint()
         }
         field("website", FieldTypes.string) {
             fieldDisplayName("Website")
+            editableByUser()
             withUrlConstraint()
         }
         field("websiteNullable", FieldTypes.string) {
             fieldDisplayName("Website Nullable")
+            editableByUser()
             nullable()
             withUrlConstraint()
         }
         field("uniqueCode", FieldTypes.string) {
             fieldDisplayName("Unique Code")
+            editableByUser()
             unique()
             lengthConstraint(max = 50)
         }
         field("groupCode", FieldTypes.string) {
             fieldDisplayName("Group Code")
+            editableByUser()
             lengthConstraint(max = 50)
         }
         field("itemCode", FieldTypes.string) {
             fieldDisplayName("Item Code")
+            editableByUser()
             lengthConstraint(max = 50)
         }
         index {
             unique()
             withFieldAscending("groupCode")
             withFieldAscending("itemCode")
+        }
+        crud {
+            authority(partySpec.writeAuthority)
+            create {
+                api {}
+            }
+            update {
+                api {}
+            }
         }
     }
 

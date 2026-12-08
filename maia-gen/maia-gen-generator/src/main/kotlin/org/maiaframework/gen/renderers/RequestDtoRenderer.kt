@@ -1,5 +1,6 @@
 package org.maiaframework.gen.renderers
 
+import org.maiaframework.gen.spec.definition.AnnotationDefs
 import org.maiaframework.gen.spec.definition.Fqcns
 import org.maiaframework.gen.spec.definition.RequestDtoDef
 import org.maiaframework.gen.spec.definition.lang.AnnotationUsageSite
@@ -52,7 +53,10 @@ class RequestDtoRenderer(
 
         this.requestDtoDef.classFieldDefs.forEach { classField ->
 
-            val annotations = if (classField.fieldType.isStringBased()) {
+            val annotations = if (!this.requestDtoDef.useJakartaValueConstraints) {
+                // Entity validator in charge: keep only the presence check that protects the `_raw!!` accessors
+                if (classField.nullable) emptyList() else listOf(AnnotationDefs.VALIDATION_CONSTRAINT_NOT_NULL)
+            } else if (classField.fieldType.isStringBased()) {
                 classField.validationAnnotations
             } else {
                 classField.validationAnnotations.filter { it.fqcn != Fqcns.VALIDATOR_CONSTRAINT_LENGTH }

@@ -3,28 +3,1255 @@
 
 package org.maiaframework.showcase.validation
 
+import org.maiaframework.domain.UUIDFactory
 import org.maiaframework.problem.MaiaProblems
+import org.maiaframework.webapp.domain.auth.CurrentUserHolder
 import org.slf4j.LoggerFactory
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
+import java.time.Instant
 import java.util.UUID
 
 
 @Component
 class ValidationSampleCrudService(
     private val entityRepo: ValidationSampleRepo,
-    private val maiaProblems: MaiaProblems
+    private val maiaProblems: MaiaProblems,
+    private val validationSampleCrudNotifier: ValidationSampleCrudNotifier
 ) {
 
 
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
+    private val entityValidator = ValidationSampleValidator()
+
+
+    @Transactional
+    @PreAuthorize("hasAuthority('WRITE')")
+    fun create(createDto: ValidationSampleCreateRequestDto): ValidationSampleEntity {
+
+        logger.info("BEGIN: create ValidationSample. dto=$createDto")
+
+        val entity: ValidationSampleEntity = buildEntity(createDto)
+
+        return create(entity)
+
+    }
+
+
+    private fun buildEntity(createDto: ValidationSampleCreateRequestDto): ValidationSampleEntity {
+
+        val baseCode: String? = createDto.baseCode
+        val baseName: String = createDto.baseName
+        val email: String = createDto.email
+        val emailNullable: String? = createDto.emailNullable
+        val groupCode: String = createDto.groupCode
+        val itemCode: String = createDto.itemCode
+        val lengthText: String = createDto.lengthText
+        val lengthTextNullable: String? = createDto.lengthTextNullable
+        val maxCount: Long = createDto.maxCount
+        val maxCountNullable: Long? = createDto.maxCountNullable
+        val minCount: Int = createDto.minCount
+        val minCountNullable: Int? = createDto.minCountNullable
+        val notBlankText: String = createDto.notBlankText
+        val notBlankTextNullable: String? = createDto.notBlankTextNullable
+        val notEmptyText: String = createDto.notEmptyText
+        val notEmptyTextNullable: String? = createDto.notEmptyTextNullable
+        val optionalNote: String? = createDto.optionalNote
+        val ref: UUID = createDto.ref
+        val requiredNote: String? = createDto.requiredNote
+        val uniqueCode: String = createDto.uniqueCode
+        val website: String = createDto.website
+        val websiteNullable: String? = createDto.websiteNullable
+        val id = UUIDFactory.newId()
+        val createdTimestamp = Instant.now()
+
+        return ValidationSampleEntity(
+            baseCode,
+            baseName,
+            createdTimestamp,
+            email,
+            emailNullable,
+            groupCode,
+            id,
+            itemCode,
+            lengthText,
+            lengthTextNullable,
+            maxCount,
+            maxCountNullable,
+            minCount,
+            minCountNullable,
+            notBlankText,
+            notBlankTextNullable,
+            notEmptyText,
+            notEmptyTextNullable,
+            optionalNote,
+            ref,
+            requiredNote,
+            uniqueCode,
+            website,
+            websiteNullable
+        )
+
+    }
+
+
     @Transactional
     fun create(entity: ValidationSampleEntity): ValidationSampleEntity {
 
+        this.entityValidator.validate(entity).throwIfInvalid()
+
         this.entityRepo.insert(entity)
+        this.validationSampleCrudNotifier.onEntityCreated(entity)
         return entity
+
+    }
+
+
+    @Transactional(readOnly = true)
+    fun fetchForEdit(id: UUID): ValidationSampleFetchForEditDto {
+
+        return this.entityRepo.fetchForEdit(id)
+
+    }
+
+
+    @Transactional
+    @PreAuthorize("hasAuthority('WRITE')")
+    fun update(editDto: ValidationSampleUpdateRequestDto) {
+
+        val id = editDto.id
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                ValidationSampleEntity(
+                    baseCode = editDto.baseCode,
+                    baseName = editDto.baseName,
+                    createdTimestamp = existing.createdTimestamp,
+                    email = editDto.email,
+                    emailNullable = editDto.emailNullable,
+                    groupCode = editDto.groupCode,
+                    id = existing.id,
+                    itemCode = editDto.itemCode,
+                    lengthText = editDto.lengthText,
+                    lengthTextNullable = editDto.lengthTextNullable,
+                    maxCount = editDto.maxCount,
+                    maxCountNullable = editDto.maxCountNullable,
+                    minCount = editDto.minCount,
+                    minCountNullable = editDto.minCountNullable,
+                    notBlankText = editDto.notBlankText,
+                    notBlankTextNullable = editDto.notBlankTextNullable,
+                    notEmptyText = editDto.notEmptyText,
+                    notEmptyTextNullable = editDto.notEmptyTextNullable,
+                    optionalNote = editDto.optionalNote,
+                    ref = existing.ref,
+                    requiredNote = editDto.requiredNote,
+                    uniqueCode = editDto.uniqueCode,
+                    website = editDto.website,
+                    websiteNullable = editDto.websiteNullable
+                )
+            ).throwIfInvalid()
+        }
+        val updater = ValidationSampleEntityUpdater.forPrimaryKey(id) {
+            baseName(editDto.baseName)
+            email(editDto.email)
+            groupCode(editDto.groupCode)
+            itemCode(editDto.itemCode)
+            lengthText(editDto.lengthText)
+            maxCount(editDto.maxCount)
+            minCount(editDto.minCount)
+            notBlankText(editDto.notBlankText)
+            notEmptyText(editDto.notEmptyText)
+            uniqueCode(editDto.uniqueCode)
+            website(editDto.website)
+            baseCode(editDto.baseCode)
+            emailNullable(editDto.emailNullable)
+            lengthTextNullable(editDto.lengthTextNullable)
+            maxCountNullable(editDto.maxCountNullable)
+            minCountNullable(editDto.minCountNullable)
+            notBlankTextNullable(editDto.notBlankTextNullable)
+            notEmptyTextNullable(editDto.notEmptyTextNullable)
+            optionalNote(editDto.optionalNote)
+            requiredNote(editDto.requiredNote)
+            websiteNullable(editDto.websiteNullable)
+        }
+
+        setFields(updater)
+
+    }
+
+
+    @Transactional
+    @PreAuthorize("hasAuthority('WRITE')")
+    fun updateRequiredNote(editDto: ValidationSampleUpdate_requiredNoteRequestDto) {
+
+        val currentUsername = CurrentUserHolder.currentUsername
+
+        logger.info("BEGIN: updateRequiredNote. currentUsername=${currentUsername}, dto=$editDto")
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                ValidationSampleEntity(
+                    baseCode = existing.baseCode,
+                    baseName = existing.baseName,
+                    createdTimestamp = existing.createdTimestamp,
+                    email = existing.email,
+                    emailNullable = existing.emailNullable,
+                    groupCode = existing.groupCode,
+                    id = existing.id,
+                    itemCode = existing.itemCode,
+                    lengthText = existing.lengthText,
+                    lengthTextNullable = existing.lengthTextNullable,
+                    maxCount = existing.maxCount,
+                    maxCountNullable = existing.maxCountNullable,
+                    minCount = existing.minCount,
+                    minCountNullable = existing.minCountNullable,
+                    notBlankText = existing.notBlankText,
+                    notBlankTextNullable = existing.notBlankTextNullable,
+                    notEmptyText = existing.notEmptyText,
+                    notEmptyTextNullable = existing.notEmptyTextNullable,
+                    optionalNote = existing.optionalNote,
+                    ref = existing.ref,
+                    requiredNote = editDto.requiredNote,
+                    uniqueCode = existing.uniqueCode,
+                    website = existing.website,
+                    websiteNullable = existing.websiteNullable
+                )
+            ).throwIfInvalid()
+        }
+
+        val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
+            requiredNote(editDto.requiredNote)
+        }
+
+        setFields(updater)
+
+    }
+
+
+    @Transactional
+    @PreAuthorize("hasAuthority('WRITE')")
+    fun updateOptionalNote(editDto: ValidationSampleUpdate_optionalNoteRequestDto) {
+
+        val currentUsername = CurrentUserHolder.currentUsername
+
+        logger.info("BEGIN: updateOptionalNote. currentUsername=${currentUsername}, dto=$editDto")
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                ValidationSampleEntity(
+                    baseCode = existing.baseCode,
+                    baseName = existing.baseName,
+                    createdTimestamp = existing.createdTimestamp,
+                    email = existing.email,
+                    emailNullable = existing.emailNullable,
+                    groupCode = existing.groupCode,
+                    id = existing.id,
+                    itemCode = existing.itemCode,
+                    lengthText = existing.lengthText,
+                    lengthTextNullable = existing.lengthTextNullable,
+                    maxCount = existing.maxCount,
+                    maxCountNullable = existing.maxCountNullable,
+                    minCount = existing.minCount,
+                    minCountNullable = existing.minCountNullable,
+                    notBlankText = existing.notBlankText,
+                    notBlankTextNullable = existing.notBlankTextNullable,
+                    notEmptyText = existing.notEmptyText,
+                    notEmptyTextNullable = existing.notEmptyTextNullable,
+                    optionalNote = editDto.optionalNote,
+                    ref = existing.ref,
+                    requiredNote = existing.requiredNote,
+                    uniqueCode = existing.uniqueCode,
+                    website = existing.website,
+                    websiteNullable = existing.websiteNullable
+                )
+            ).throwIfInvalid()
+        }
+
+        val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
+            optionalNote(editDto.optionalNote)
+        }
+
+        setFields(updater)
+
+    }
+
+
+    @Transactional
+    @PreAuthorize("hasAuthority('WRITE')")
+    fun updateNotBlankText(editDto: ValidationSampleUpdate_notBlankTextRequestDto) {
+
+        val currentUsername = CurrentUserHolder.currentUsername
+
+        logger.info("BEGIN: updateNotBlankText. currentUsername=${currentUsername}, dto=$editDto")
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                ValidationSampleEntity(
+                    baseCode = existing.baseCode,
+                    baseName = existing.baseName,
+                    createdTimestamp = existing.createdTimestamp,
+                    email = existing.email,
+                    emailNullable = existing.emailNullable,
+                    groupCode = existing.groupCode,
+                    id = existing.id,
+                    itemCode = existing.itemCode,
+                    lengthText = existing.lengthText,
+                    lengthTextNullable = existing.lengthTextNullable,
+                    maxCount = existing.maxCount,
+                    maxCountNullable = existing.maxCountNullable,
+                    minCount = existing.minCount,
+                    minCountNullable = existing.minCountNullable,
+                    notBlankText = editDto.notBlankText,
+                    notBlankTextNullable = existing.notBlankTextNullable,
+                    notEmptyText = existing.notEmptyText,
+                    notEmptyTextNullable = existing.notEmptyTextNullable,
+                    optionalNote = existing.optionalNote,
+                    ref = existing.ref,
+                    requiredNote = existing.requiredNote,
+                    uniqueCode = existing.uniqueCode,
+                    website = existing.website,
+                    websiteNullable = existing.websiteNullable
+                )
+            ).throwIfInvalid()
+        }
+
+        val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
+            notBlankText(editDto.notBlankText)
+        }
+
+        setFields(updater)
+
+    }
+
+
+    @Transactional
+    @PreAuthorize("hasAuthority('WRITE')")
+    fun updateNotBlankTextNullable(editDto: ValidationSampleUpdate_notBlankTextNullableRequestDto) {
+
+        val currentUsername = CurrentUserHolder.currentUsername
+
+        logger.info("BEGIN: updateNotBlankTextNullable. currentUsername=${currentUsername}, dto=$editDto")
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                ValidationSampleEntity(
+                    baseCode = existing.baseCode,
+                    baseName = existing.baseName,
+                    createdTimestamp = existing.createdTimestamp,
+                    email = existing.email,
+                    emailNullable = existing.emailNullable,
+                    groupCode = existing.groupCode,
+                    id = existing.id,
+                    itemCode = existing.itemCode,
+                    lengthText = existing.lengthText,
+                    lengthTextNullable = existing.lengthTextNullable,
+                    maxCount = existing.maxCount,
+                    maxCountNullable = existing.maxCountNullable,
+                    minCount = existing.minCount,
+                    minCountNullable = existing.minCountNullable,
+                    notBlankText = existing.notBlankText,
+                    notBlankTextNullable = editDto.notBlankTextNullable,
+                    notEmptyText = existing.notEmptyText,
+                    notEmptyTextNullable = existing.notEmptyTextNullable,
+                    optionalNote = existing.optionalNote,
+                    ref = existing.ref,
+                    requiredNote = existing.requiredNote,
+                    uniqueCode = existing.uniqueCode,
+                    website = existing.website,
+                    websiteNullable = existing.websiteNullable
+                )
+            ).throwIfInvalid()
+        }
+
+        val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
+            notBlankTextNullable(editDto.notBlankTextNullable)
+        }
+
+        setFields(updater)
+
+    }
+
+
+    @Transactional
+    @PreAuthorize("hasAuthority('WRITE')")
+    fun updateNotEmptyText(editDto: ValidationSampleUpdate_notEmptyTextRequestDto) {
+
+        val currentUsername = CurrentUserHolder.currentUsername
+
+        logger.info("BEGIN: updateNotEmptyText. currentUsername=${currentUsername}, dto=$editDto")
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                ValidationSampleEntity(
+                    baseCode = existing.baseCode,
+                    baseName = existing.baseName,
+                    createdTimestamp = existing.createdTimestamp,
+                    email = existing.email,
+                    emailNullable = existing.emailNullable,
+                    groupCode = existing.groupCode,
+                    id = existing.id,
+                    itemCode = existing.itemCode,
+                    lengthText = existing.lengthText,
+                    lengthTextNullable = existing.lengthTextNullable,
+                    maxCount = existing.maxCount,
+                    maxCountNullable = existing.maxCountNullable,
+                    minCount = existing.minCount,
+                    minCountNullable = existing.minCountNullable,
+                    notBlankText = existing.notBlankText,
+                    notBlankTextNullable = existing.notBlankTextNullable,
+                    notEmptyText = editDto.notEmptyText,
+                    notEmptyTextNullable = existing.notEmptyTextNullable,
+                    optionalNote = existing.optionalNote,
+                    ref = existing.ref,
+                    requiredNote = existing.requiredNote,
+                    uniqueCode = existing.uniqueCode,
+                    website = existing.website,
+                    websiteNullable = existing.websiteNullable
+                )
+            ).throwIfInvalid()
+        }
+
+        val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
+            notEmptyText(editDto.notEmptyText)
+        }
+
+        setFields(updater)
+
+    }
+
+
+    @Transactional
+    @PreAuthorize("hasAuthority('WRITE')")
+    fun updateNotEmptyTextNullable(editDto: ValidationSampleUpdate_notEmptyTextNullableRequestDto) {
+
+        val currentUsername = CurrentUserHolder.currentUsername
+
+        logger.info("BEGIN: updateNotEmptyTextNullable. currentUsername=${currentUsername}, dto=$editDto")
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                ValidationSampleEntity(
+                    baseCode = existing.baseCode,
+                    baseName = existing.baseName,
+                    createdTimestamp = existing.createdTimestamp,
+                    email = existing.email,
+                    emailNullable = existing.emailNullable,
+                    groupCode = existing.groupCode,
+                    id = existing.id,
+                    itemCode = existing.itemCode,
+                    lengthText = existing.lengthText,
+                    lengthTextNullable = existing.lengthTextNullable,
+                    maxCount = existing.maxCount,
+                    maxCountNullable = existing.maxCountNullable,
+                    minCount = existing.minCount,
+                    minCountNullable = existing.minCountNullable,
+                    notBlankText = existing.notBlankText,
+                    notBlankTextNullable = existing.notBlankTextNullable,
+                    notEmptyText = existing.notEmptyText,
+                    notEmptyTextNullable = editDto.notEmptyTextNullable,
+                    optionalNote = existing.optionalNote,
+                    ref = existing.ref,
+                    requiredNote = existing.requiredNote,
+                    uniqueCode = existing.uniqueCode,
+                    website = existing.website,
+                    websiteNullable = existing.websiteNullable
+                )
+            ).throwIfInvalid()
+        }
+
+        val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
+            notEmptyTextNullable(editDto.notEmptyTextNullable)
+        }
+
+        setFields(updater)
+
+    }
+
+
+    @Transactional
+    @PreAuthorize("hasAuthority('WRITE')")
+    fun updateLengthText(editDto: ValidationSampleUpdate_lengthTextRequestDto) {
+
+        val currentUsername = CurrentUserHolder.currentUsername
+
+        logger.info("BEGIN: updateLengthText. currentUsername=${currentUsername}, dto=$editDto")
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                ValidationSampleEntity(
+                    baseCode = existing.baseCode,
+                    baseName = existing.baseName,
+                    createdTimestamp = existing.createdTimestamp,
+                    email = existing.email,
+                    emailNullable = existing.emailNullable,
+                    groupCode = existing.groupCode,
+                    id = existing.id,
+                    itemCode = existing.itemCode,
+                    lengthText = editDto.lengthText,
+                    lengthTextNullable = existing.lengthTextNullable,
+                    maxCount = existing.maxCount,
+                    maxCountNullable = existing.maxCountNullable,
+                    minCount = existing.minCount,
+                    minCountNullable = existing.minCountNullable,
+                    notBlankText = existing.notBlankText,
+                    notBlankTextNullable = existing.notBlankTextNullable,
+                    notEmptyText = existing.notEmptyText,
+                    notEmptyTextNullable = existing.notEmptyTextNullable,
+                    optionalNote = existing.optionalNote,
+                    ref = existing.ref,
+                    requiredNote = existing.requiredNote,
+                    uniqueCode = existing.uniqueCode,
+                    website = existing.website,
+                    websiteNullable = existing.websiteNullable
+                )
+            ).throwIfInvalid()
+        }
+
+        val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
+            lengthText(editDto.lengthText)
+        }
+
+        setFields(updater)
+
+    }
+
+
+    @Transactional
+    @PreAuthorize("hasAuthority('WRITE')")
+    fun updateLengthTextNullable(editDto: ValidationSampleUpdate_lengthTextNullableRequestDto) {
+
+        val currentUsername = CurrentUserHolder.currentUsername
+
+        logger.info("BEGIN: updateLengthTextNullable. currentUsername=${currentUsername}, dto=$editDto")
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                ValidationSampleEntity(
+                    baseCode = existing.baseCode,
+                    baseName = existing.baseName,
+                    createdTimestamp = existing.createdTimestamp,
+                    email = existing.email,
+                    emailNullable = existing.emailNullable,
+                    groupCode = existing.groupCode,
+                    id = existing.id,
+                    itemCode = existing.itemCode,
+                    lengthText = existing.lengthText,
+                    lengthTextNullable = editDto.lengthTextNullable,
+                    maxCount = existing.maxCount,
+                    maxCountNullable = existing.maxCountNullable,
+                    minCount = existing.minCount,
+                    minCountNullable = existing.minCountNullable,
+                    notBlankText = existing.notBlankText,
+                    notBlankTextNullable = existing.notBlankTextNullable,
+                    notEmptyText = existing.notEmptyText,
+                    notEmptyTextNullable = existing.notEmptyTextNullable,
+                    optionalNote = existing.optionalNote,
+                    ref = existing.ref,
+                    requiredNote = existing.requiredNote,
+                    uniqueCode = existing.uniqueCode,
+                    website = existing.website,
+                    websiteNullable = existing.websiteNullable
+                )
+            ).throwIfInvalid()
+        }
+
+        val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
+            lengthTextNullable(editDto.lengthTextNullable)
+        }
+
+        setFields(updater)
+
+    }
+
+
+    @Transactional
+    @PreAuthorize("hasAuthority('WRITE')")
+    fun updateMinCount(editDto: ValidationSampleUpdate_minCountRequestDto) {
+
+        val currentUsername = CurrentUserHolder.currentUsername
+
+        logger.info("BEGIN: updateMinCount. currentUsername=${currentUsername}, dto=$editDto")
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                ValidationSampleEntity(
+                    baseCode = existing.baseCode,
+                    baseName = existing.baseName,
+                    createdTimestamp = existing.createdTimestamp,
+                    email = existing.email,
+                    emailNullable = existing.emailNullable,
+                    groupCode = existing.groupCode,
+                    id = existing.id,
+                    itemCode = existing.itemCode,
+                    lengthText = existing.lengthText,
+                    lengthTextNullable = existing.lengthTextNullable,
+                    maxCount = existing.maxCount,
+                    maxCountNullable = existing.maxCountNullable,
+                    minCount = editDto.minCount,
+                    minCountNullable = existing.minCountNullable,
+                    notBlankText = existing.notBlankText,
+                    notBlankTextNullable = existing.notBlankTextNullable,
+                    notEmptyText = existing.notEmptyText,
+                    notEmptyTextNullable = existing.notEmptyTextNullable,
+                    optionalNote = existing.optionalNote,
+                    ref = existing.ref,
+                    requiredNote = existing.requiredNote,
+                    uniqueCode = existing.uniqueCode,
+                    website = existing.website,
+                    websiteNullable = existing.websiteNullable
+                )
+            ).throwIfInvalid()
+        }
+
+        val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
+            minCount(editDto.minCount)
+        }
+
+        setFields(updater)
+
+    }
+
+
+    @Transactional
+    @PreAuthorize("hasAuthority('WRITE')")
+    fun updateMinCountNullable(editDto: ValidationSampleUpdate_minCountNullableRequestDto) {
+
+        val currentUsername = CurrentUserHolder.currentUsername
+
+        logger.info("BEGIN: updateMinCountNullable. currentUsername=${currentUsername}, dto=$editDto")
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                ValidationSampleEntity(
+                    baseCode = existing.baseCode,
+                    baseName = existing.baseName,
+                    createdTimestamp = existing.createdTimestamp,
+                    email = existing.email,
+                    emailNullable = existing.emailNullable,
+                    groupCode = existing.groupCode,
+                    id = existing.id,
+                    itemCode = existing.itemCode,
+                    lengthText = existing.lengthText,
+                    lengthTextNullable = existing.lengthTextNullable,
+                    maxCount = existing.maxCount,
+                    maxCountNullable = existing.maxCountNullable,
+                    minCount = existing.minCount,
+                    minCountNullable = editDto.minCountNullable,
+                    notBlankText = existing.notBlankText,
+                    notBlankTextNullable = existing.notBlankTextNullable,
+                    notEmptyText = existing.notEmptyText,
+                    notEmptyTextNullable = existing.notEmptyTextNullable,
+                    optionalNote = existing.optionalNote,
+                    ref = existing.ref,
+                    requiredNote = existing.requiredNote,
+                    uniqueCode = existing.uniqueCode,
+                    website = existing.website,
+                    websiteNullable = existing.websiteNullable
+                )
+            ).throwIfInvalid()
+        }
+
+        val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
+            minCountNullable(editDto.minCountNullable)
+        }
+
+        setFields(updater)
+
+    }
+
+
+    @Transactional
+    @PreAuthorize("hasAuthority('WRITE')")
+    fun updateMaxCount(editDto: ValidationSampleUpdate_maxCountRequestDto) {
+
+        val currentUsername = CurrentUserHolder.currentUsername
+
+        logger.info("BEGIN: updateMaxCount. currentUsername=${currentUsername}, dto=$editDto")
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                ValidationSampleEntity(
+                    baseCode = existing.baseCode,
+                    baseName = existing.baseName,
+                    createdTimestamp = existing.createdTimestamp,
+                    email = existing.email,
+                    emailNullable = existing.emailNullable,
+                    groupCode = existing.groupCode,
+                    id = existing.id,
+                    itemCode = existing.itemCode,
+                    lengthText = existing.lengthText,
+                    lengthTextNullable = existing.lengthTextNullable,
+                    maxCount = editDto.maxCount,
+                    maxCountNullable = existing.maxCountNullable,
+                    minCount = existing.minCount,
+                    minCountNullable = existing.minCountNullable,
+                    notBlankText = existing.notBlankText,
+                    notBlankTextNullable = existing.notBlankTextNullable,
+                    notEmptyText = existing.notEmptyText,
+                    notEmptyTextNullable = existing.notEmptyTextNullable,
+                    optionalNote = existing.optionalNote,
+                    ref = existing.ref,
+                    requiredNote = existing.requiredNote,
+                    uniqueCode = existing.uniqueCode,
+                    website = existing.website,
+                    websiteNullable = existing.websiteNullable
+                )
+            ).throwIfInvalid()
+        }
+
+        val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
+            maxCount(editDto.maxCount)
+        }
+
+        setFields(updater)
+
+    }
+
+
+    @Transactional
+    @PreAuthorize("hasAuthority('WRITE')")
+    fun updateMaxCountNullable(editDto: ValidationSampleUpdate_maxCountNullableRequestDto) {
+
+        val currentUsername = CurrentUserHolder.currentUsername
+
+        logger.info("BEGIN: updateMaxCountNullable. currentUsername=${currentUsername}, dto=$editDto")
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                ValidationSampleEntity(
+                    baseCode = existing.baseCode,
+                    baseName = existing.baseName,
+                    createdTimestamp = existing.createdTimestamp,
+                    email = existing.email,
+                    emailNullable = existing.emailNullable,
+                    groupCode = existing.groupCode,
+                    id = existing.id,
+                    itemCode = existing.itemCode,
+                    lengthText = existing.lengthText,
+                    lengthTextNullable = existing.lengthTextNullable,
+                    maxCount = existing.maxCount,
+                    maxCountNullable = editDto.maxCountNullable,
+                    minCount = existing.minCount,
+                    minCountNullable = existing.minCountNullable,
+                    notBlankText = existing.notBlankText,
+                    notBlankTextNullable = existing.notBlankTextNullable,
+                    notEmptyText = existing.notEmptyText,
+                    notEmptyTextNullable = existing.notEmptyTextNullable,
+                    optionalNote = existing.optionalNote,
+                    ref = existing.ref,
+                    requiredNote = existing.requiredNote,
+                    uniqueCode = existing.uniqueCode,
+                    website = existing.website,
+                    websiteNullable = existing.websiteNullable
+                )
+            ).throwIfInvalid()
+        }
+
+        val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
+            maxCountNullable(editDto.maxCountNullable)
+        }
+
+        setFields(updater)
+
+    }
+
+
+    @Transactional
+    @PreAuthorize("hasAuthority('WRITE')")
+    fun updateEmail(editDto: ValidationSampleUpdate_emailRequestDto) {
+
+        val currentUsername = CurrentUserHolder.currentUsername
+
+        logger.info("BEGIN: updateEmail. currentUsername=${currentUsername}, dto=$editDto")
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                ValidationSampleEntity(
+                    baseCode = existing.baseCode,
+                    baseName = existing.baseName,
+                    createdTimestamp = existing.createdTimestamp,
+                    email = editDto.email,
+                    emailNullable = existing.emailNullable,
+                    groupCode = existing.groupCode,
+                    id = existing.id,
+                    itemCode = existing.itemCode,
+                    lengthText = existing.lengthText,
+                    lengthTextNullable = existing.lengthTextNullable,
+                    maxCount = existing.maxCount,
+                    maxCountNullable = existing.maxCountNullable,
+                    minCount = existing.minCount,
+                    minCountNullable = existing.minCountNullable,
+                    notBlankText = existing.notBlankText,
+                    notBlankTextNullable = existing.notBlankTextNullable,
+                    notEmptyText = existing.notEmptyText,
+                    notEmptyTextNullable = existing.notEmptyTextNullable,
+                    optionalNote = existing.optionalNote,
+                    ref = existing.ref,
+                    requiredNote = existing.requiredNote,
+                    uniqueCode = existing.uniqueCode,
+                    website = existing.website,
+                    websiteNullable = existing.websiteNullable
+                )
+            ).throwIfInvalid()
+        }
+
+        val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
+            email(editDto.email)
+        }
+
+        setFields(updater)
+
+    }
+
+
+    @Transactional
+    @PreAuthorize("hasAuthority('WRITE')")
+    fun updateEmailNullable(editDto: ValidationSampleUpdate_emailNullableRequestDto) {
+
+        val currentUsername = CurrentUserHolder.currentUsername
+
+        logger.info("BEGIN: updateEmailNullable. currentUsername=${currentUsername}, dto=$editDto")
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                ValidationSampleEntity(
+                    baseCode = existing.baseCode,
+                    baseName = existing.baseName,
+                    createdTimestamp = existing.createdTimestamp,
+                    email = existing.email,
+                    emailNullable = editDto.emailNullable,
+                    groupCode = existing.groupCode,
+                    id = existing.id,
+                    itemCode = existing.itemCode,
+                    lengthText = existing.lengthText,
+                    lengthTextNullable = existing.lengthTextNullable,
+                    maxCount = existing.maxCount,
+                    maxCountNullable = existing.maxCountNullable,
+                    minCount = existing.minCount,
+                    minCountNullable = existing.minCountNullable,
+                    notBlankText = existing.notBlankText,
+                    notBlankTextNullable = existing.notBlankTextNullable,
+                    notEmptyText = existing.notEmptyText,
+                    notEmptyTextNullable = existing.notEmptyTextNullable,
+                    optionalNote = existing.optionalNote,
+                    ref = existing.ref,
+                    requiredNote = existing.requiredNote,
+                    uniqueCode = existing.uniqueCode,
+                    website = existing.website,
+                    websiteNullable = existing.websiteNullable
+                )
+            ).throwIfInvalid()
+        }
+
+        val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
+            emailNullable(editDto.emailNullable)
+        }
+
+        setFields(updater)
+
+    }
+
+
+    @Transactional
+    @PreAuthorize("hasAuthority('WRITE')")
+    fun updateWebsite(editDto: ValidationSampleUpdate_websiteRequestDto) {
+
+        val currentUsername = CurrentUserHolder.currentUsername
+
+        logger.info("BEGIN: updateWebsite. currentUsername=${currentUsername}, dto=$editDto")
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                ValidationSampleEntity(
+                    baseCode = existing.baseCode,
+                    baseName = existing.baseName,
+                    createdTimestamp = existing.createdTimestamp,
+                    email = existing.email,
+                    emailNullable = existing.emailNullable,
+                    groupCode = existing.groupCode,
+                    id = existing.id,
+                    itemCode = existing.itemCode,
+                    lengthText = existing.lengthText,
+                    lengthTextNullable = existing.lengthTextNullable,
+                    maxCount = existing.maxCount,
+                    maxCountNullable = existing.maxCountNullable,
+                    minCount = existing.minCount,
+                    minCountNullable = existing.minCountNullable,
+                    notBlankText = existing.notBlankText,
+                    notBlankTextNullable = existing.notBlankTextNullable,
+                    notEmptyText = existing.notEmptyText,
+                    notEmptyTextNullable = existing.notEmptyTextNullable,
+                    optionalNote = existing.optionalNote,
+                    ref = existing.ref,
+                    requiredNote = existing.requiredNote,
+                    uniqueCode = existing.uniqueCode,
+                    website = editDto.website,
+                    websiteNullable = existing.websiteNullable
+                )
+            ).throwIfInvalid()
+        }
+
+        val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
+            website(editDto.website)
+        }
+
+        setFields(updater)
+
+    }
+
+
+    @Transactional
+    @PreAuthorize("hasAuthority('WRITE')")
+    fun updateWebsiteNullable(editDto: ValidationSampleUpdate_websiteNullableRequestDto) {
+
+        val currentUsername = CurrentUserHolder.currentUsername
+
+        logger.info("BEGIN: updateWebsiteNullable. currentUsername=${currentUsername}, dto=$editDto")
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                ValidationSampleEntity(
+                    baseCode = existing.baseCode,
+                    baseName = existing.baseName,
+                    createdTimestamp = existing.createdTimestamp,
+                    email = existing.email,
+                    emailNullable = existing.emailNullable,
+                    groupCode = existing.groupCode,
+                    id = existing.id,
+                    itemCode = existing.itemCode,
+                    lengthText = existing.lengthText,
+                    lengthTextNullable = existing.lengthTextNullable,
+                    maxCount = existing.maxCount,
+                    maxCountNullable = existing.maxCountNullable,
+                    minCount = existing.minCount,
+                    minCountNullable = existing.minCountNullable,
+                    notBlankText = existing.notBlankText,
+                    notBlankTextNullable = existing.notBlankTextNullable,
+                    notEmptyText = existing.notEmptyText,
+                    notEmptyTextNullable = existing.notEmptyTextNullable,
+                    optionalNote = existing.optionalNote,
+                    ref = existing.ref,
+                    requiredNote = existing.requiredNote,
+                    uniqueCode = existing.uniqueCode,
+                    website = existing.website,
+                    websiteNullable = editDto.websiteNullable
+                )
+            ).throwIfInvalid()
+        }
+
+        val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
+            websiteNullable(editDto.websiteNullable)
+        }
+
+        setFields(updater)
+
+    }
+
+
+    @Transactional
+    @PreAuthorize("hasAuthority('WRITE')")
+    fun updateUniqueCode(editDto: ValidationSampleUpdate_uniqueCodeRequestDto) {
+
+        val currentUsername = CurrentUserHolder.currentUsername
+
+        logger.info("BEGIN: updateUniqueCode. currentUsername=${currentUsername}, dto=$editDto")
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                ValidationSampleEntity(
+                    baseCode = existing.baseCode,
+                    baseName = existing.baseName,
+                    createdTimestamp = existing.createdTimestamp,
+                    email = existing.email,
+                    emailNullable = existing.emailNullable,
+                    groupCode = existing.groupCode,
+                    id = existing.id,
+                    itemCode = existing.itemCode,
+                    lengthText = existing.lengthText,
+                    lengthTextNullable = existing.lengthTextNullable,
+                    maxCount = existing.maxCount,
+                    maxCountNullable = existing.maxCountNullable,
+                    minCount = existing.minCount,
+                    minCountNullable = existing.minCountNullable,
+                    notBlankText = existing.notBlankText,
+                    notBlankTextNullable = existing.notBlankTextNullable,
+                    notEmptyText = existing.notEmptyText,
+                    notEmptyTextNullable = existing.notEmptyTextNullable,
+                    optionalNote = existing.optionalNote,
+                    ref = existing.ref,
+                    requiredNote = existing.requiredNote,
+                    uniqueCode = editDto.uniqueCode,
+                    website = existing.website,
+                    websiteNullable = existing.websiteNullable
+                )
+            ).throwIfInvalid()
+        }
+
+        val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
+            uniqueCode(editDto.uniqueCode)
+        }
+
+        setFields(updater)
+
+    }
+
+
+    @Transactional
+    @PreAuthorize("hasAuthority('WRITE')")
+    fun updateGroupCode(editDto: ValidationSampleUpdate_groupCodeRequestDto) {
+
+        val currentUsername = CurrentUserHolder.currentUsername
+
+        logger.info("BEGIN: updateGroupCode. currentUsername=${currentUsername}, dto=$editDto")
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                ValidationSampleEntity(
+                    baseCode = existing.baseCode,
+                    baseName = existing.baseName,
+                    createdTimestamp = existing.createdTimestamp,
+                    email = existing.email,
+                    emailNullable = existing.emailNullable,
+                    groupCode = editDto.groupCode,
+                    id = existing.id,
+                    itemCode = existing.itemCode,
+                    lengthText = existing.lengthText,
+                    lengthTextNullable = existing.lengthTextNullable,
+                    maxCount = existing.maxCount,
+                    maxCountNullable = existing.maxCountNullable,
+                    minCount = existing.minCount,
+                    minCountNullable = existing.minCountNullable,
+                    notBlankText = existing.notBlankText,
+                    notBlankTextNullable = existing.notBlankTextNullable,
+                    notEmptyText = existing.notEmptyText,
+                    notEmptyTextNullable = existing.notEmptyTextNullable,
+                    optionalNote = existing.optionalNote,
+                    ref = existing.ref,
+                    requiredNote = existing.requiredNote,
+                    uniqueCode = existing.uniqueCode,
+                    website = existing.website,
+                    websiteNullable = existing.websiteNullable
+                )
+            ).throwIfInvalid()
+        }
+
+        val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
+            groupCode(editDto.groupCode)
+        }
+
+        setFields(updater)
+
+    }
+
+
+    @Transactional
+    @PreAuthorize("hasAuthority('WRITE')")
+    fun updateItemCode(editDto: ValidationSampleUpdate_itemCodeRequestDto) {
+
+        val currentUsername = CurrentUserHolder.currentUsername
+
+        logger.info("BEGIN: updateItemCode. currentUsername=${currentUsername}, dto=$editDto")
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                ValidationSampleEntity(
+                    baseCode = existing.baseCode,
+                    baseName = existing.baseName,
+                    createdTimestamp = existing.createdTimestamp,
+                    email = existing.email,
+                    emailNullable = existing.emailNullable,
+                    groupCode = existing.groupCode,
+                    id = existing.id,
+                    itemCode = editDto.itemCode,
+                    lengthText = existing.lengthText,
+                    lengthTextNullable = existing.lengthTextNullable,
+                    maxCount = existing.maxCount,
+                    maxCountNullable = existing.maxCountNullable,
+                    minCount = existing.minCount,
+                    minCountNullable = existing.minCountNullable,
+                    notBlankText = existing.notBlankText,
+                    notBlankTextNullable = existing.notBlankTextNullable,
+                    notEmptyText = existing.notEmptyText,
+                    notEmptyTextNullable = existing.notEmptyTextNullable,
+                    optionalNote = existing.optionalNote,
+                    ref = existing.ref,
+                    requiredNote = existing.requiredNote,
+                    uniqueCode = existing.uniqueCode,
+                    website = existing.website,
+                    websiteNullable = existing.websiteNullable
+                )
+            ).throwIfInvalid()
+        }
+
+        val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
+            itemCode(editDto.itemCode)
+        }
+
+        setFields(updater)
+
+    }
+
+
+    @Transactional
+    @PreAuthorize("hasAuthority('WRITE')")
+    fun updateBaseName(editDto: ValidationSampleUpdate_baseNameRequestDto) {
+
+        val currentUsername = CurrentUserHolder.currentUsername
+
+        logger.info("BEGIN: updateBaseName. currentUsername=${currentUsername}, dto=$editDto")
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                ValidationSampleEntity(
+                    baseCode = existing.baseCode,
+                    baseName = editDto.baseName,
+                    createdTimestamp = existing.createdTimestamp,
+                    email = existing.email,
+                    emailNullable = existing.emailNullable,
+                    groupCode = existing.groupCode,
+                    id = existing.id,
+                    itemCode = existing.itemCode,
+                    lengthText = existing.lengthText,
+                    lengthTextNullable = existing.lengthTextNullable,
+                    maxCount = existing.maxCount,
+                    maxCountNullable = existing.maxCountNullable,
+                    minCount = existing.minCount,
+                    minCountNullable = existing.minCountNullable,
+                    notBlankText = existing.notBlankText,
+                    notBlankTextNullable = existing.notBlankTextNullable,
+                    notEmptyText = existing.notEmptyText,
+                    notEmptyTextNullable = existing.notEmptyTextNullable,
+                    optionalNote = existing.optionalNote,
+                    ref = existing.ref,
+                    requiredNote = existing.requiredNote,
+                    uniqueCode = existing.uniqueCode,
+                    website = existing.website,
+                    websiteNullable = existing.websiteNullable
+                )
+            ).throwIfInvalid()
+        }
+
+        val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
+            baseName(editDto.baseName)
+        }
+
+        setFields(updater)
+
+    }
+
+
+    @Transactional
+    @PreAuthorize("hasAuthority('WRITE')")
+    fun updateBaseCode(editDto: ValidationSampleUpdate_baseCodeRequestDto) {
+
+        val currentUsername = CurrentUserHolder.currentUsername
+
+        logger.info("BEGIN: updateBaseCode. currentUsername=${currentUsername}, dto=$editDto")
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                ValidationSampleEntity(
+                    baseCode = editDto.baseCode,
+                    baseName = existing.baseName,
+                    createdTimestamp = existing.createdTimestamp,
+                    email = existing.email,
+                    emailNullable = existing.emailNullable,
+                    groupCode = existing.groupCode,
+                    id = existing.id,
+                    itemCode = existing.itemCode,
+                    lengthText = existing.lengthText,
+                    lengthTextNullable = existing.lengthTextNullable,
+                    maxCount = existing.maxCount,
+                    maxCountNullable = existing.maxCountNullable,
+                    minCount = existing.minCount,
+                    minCountNullable = existing.minCountNullable,
+                    notBlankText = existing.notBlankText,
+                    notBlankTextNullable = existing.notBlankTextNullable,
+                    notEmptyText = existing.notEmptyText,
+                    notEmptyTextNullable = existing.notEmptyTextNullable,
+                    optionalNote = existing.optionalNote,
+                    ref = existing.ref,
+                    requiredNote = existing.requiredNote,
+                    uniqueCode = existing.uniqueCode,
+                    website = existing.website,
+                    websiteNullable = existing.websiteNullable
+                )
+            ).throwIfInvalid()
+        }
+
+        val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
+            baseCode(editDto.baseCode)
+        }
+
+        setFields(updater)
+
+    }
+
+
+    @Transactional
+    fun setFields(updater: ValidationSampleEntityUpdater): Int {
+
+        val before = this.entityRepo.findByPrimaryKeyOrNull(updater.id)
+
+        if (before != null) {
+            this.validationSampleCrudNotifier.onEntityBeforeUpdate(before)
+        }
+
+        val count = this.entityRepo.setFields(updater)
+
+        if (count > 0 && before != null) {
+            val after = this.entityRepo.findByPrimaryKey(updater.id)
+            this.validationSampleCrudNotifier.onEntityUpdated(before, after)
+        }
+
+        return count
 
     }
 

@@ -164,6 +164,26 @@ abstract class AbstractBlackBoxTest {
     }
 
 
+    protected fun assertThat_PUT(
+        path: String,
+        requestBody: String,
+    ): MvcTestResultAssert {
+
+        val csrfCookie = `fetch CSRF cookie`()
+
+        return assertThat(
+            mockMvc.put().uri(path)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestBody)
+                .header("X-XSRF-TOKEN", csrfCookie.value)
+                .with(user("nigel").authorities(SimpleGrantedAuthority("ROLE_ADMIN"), SimpleGrantedAuthority("WRITE")))
+                .cookie(csrfCookie)
+                .exchange()
+        ).debug()
+
+    }
+
+
     protected fun `fetch CSRF cookie`(): Cookie {
 
         val result = mockMvc.get().uri("/csrf").exchange()

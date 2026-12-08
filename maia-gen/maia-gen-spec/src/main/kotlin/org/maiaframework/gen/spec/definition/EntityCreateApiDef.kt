@@ -169,7 +169,8 @@ class EntityCreateApiDef(
         packageName = entityDef.packageName,
         dtoFieldDefs = this.dtoFields,
         preAuthorizeExpression = preAuthorizeExpression,
-        moduleName = moduleName
+        moduleName = moduleName,
+        useJakartaValueConstraints = !entityDef.hasEntityValidator
     ) }
 
 

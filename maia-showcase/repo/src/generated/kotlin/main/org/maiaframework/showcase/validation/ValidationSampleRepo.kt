@@ -122,6 +122,13 @@ class ValidationSampleRepo(private val dao: ValidationSampleDao) {
     }
 
 
+    fun fetchForEdit(id: UUID): ValidationSampleFetchForEditDto {
+
+        return this.dao.fetchForEdit(id)
+
+    }
+
+
     fun insert(entity: ValidationSampleEntity) {
 
         logger.debug("insert {}", entity)
@@ -138,7 +145,34 @@ class ValidationSampleRepo(private val dao: ValidationSampleDao) {
     }
 
 
-    fun upsertByUniqueCode(upsertEntity: ValidationSampleEntity): UUID {
+    fun setFields(updaters: List<ValidationSampleEntityUpdater>) {
+
+        logger.debug("setFields {}", updaters)
+
+        this.bulkSetFields(updaters)
+
+    }
+
+
+    fun setFields(updater: ValidationSampleEntityUpdater): Int {
+
+        logger.debug("setFields {}", updater)
+
+        return this.dao.setFields(updater)
+
+    }
+
+
+    fun bulkSetFields(updaters: List<ValidationSampleEntityUpdater>) {
+
+        logger.debug("bulkSetFields {}", updaters)
+
+        this.dao.bulkSetFields(updaters)
+
+    }
+
+
+    fun upsertByUniqueCode(upsertEntity: ValidationSampleEntity): ValidationSampleEntity {
 
         logger.debug("upsert {}", upsertEntity)
 
@@ -147,7 +181,7 @@ class ValidationSampleRepo(private val dao: ValidationSampleDao) {
     }
 
 
-    fun upsertByGroupCodeAndItemCode(upsertEntity: ValidationSampleEntity): UUID {
+    fun upsertByGroupCodeAndItemCode(upsertEntity: ValidationSampleEntity): ValidationSampleEntity {
 
         logger.debug("upsert {}", upsertEntity)
 

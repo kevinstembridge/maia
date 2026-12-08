@@ -80,5 +80,32 @@ class ValidationBaseRepo(private val dao: ValidationBaseDao) {
     }
 
 
+    fun setFields(updaters: List<ValidationBaseEntityUpdater>) {
+
+        logger.debug("setFields {}", updaters)
+
+        this.bulkSetFields(updaters)
+
+    }
+
+
+    fun setFields(updater: ValidationBaseEntityUpdater): Int {
+
+        logger.debug("setFields {}", updater)
+
+        return this.dao.setFields(updater)
+
+    }
+
+
+    fun bulkSetFields(updaters: List<ValidationBaseEntityUpdater>) {
+
+        logger.debug("bulkSetFields {}", updaters)
+
+        this.dao.bulkSetFields(updaters)
+
+    }
+
+
 }
 
