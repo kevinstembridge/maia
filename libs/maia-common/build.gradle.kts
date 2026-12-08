@@ -12,4 +12,9 @@ dependencies {
 
     implementation("org.hibernate.validator:hibernate-validator") // TODO KNS use jakarta.validation directly instead of hibernate
 
+    testImplementation("org.assertj:assertj-core")
+    testImplementation("org.junit.jupiter:junit-jupiter")
+
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+
 }
