@@ -54,6 +54,14 @@ object ValidationSampleEntityMeta {
 
     const val requiredNote = "required_note"
 
+    const val sampleEnum = "sample_enum"
+
+    const val sampleEnumNullable = "sample_enum_nullable"
+
+    const val samplePeriod = "sample_period"
+
+    const val samplePeriodNullable = "sample_period_nullable"
+
     const val uniqueCode = "unique_code"
 
     const val website = "website"
@@ -106,6 +114,10 @@ object ValidationSampleEntityMeta {
             "optionalNote" -> "optional_note"
             "ref" -> "ref_id"
             "requiredNote" -> "required_note"
+            "sampleEnum" -> "sample_enum"
+            "sampleEnumNullable" -> "sample_enum_nullable"
+            "samplePeriod" -> "sample_period"
+            "samplePeriodNullable" -> "sample_period_nullable"
             "uniqueCode" -> "unique_code"
             "website" -> "website"
             "websiteNullable" -> "website_nullable"

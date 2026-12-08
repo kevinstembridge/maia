@@ -6,6 +6,7 @@ import org.maiaframework.gen.spec.definition.EntityCrudApiDef
 import org.maiaframework.gen.spec.definition.EntityDef
 import org.maiaframework.gen.spec.definition.DatabaseIndexDef
 import org.maiaframework.gen.spec.definition.Fqcns
+import org.maiaframework.gen.spec.definition.RequestDtoDef
 import org.maiaframework.gen.spec.definition.InlineEditDtoDef
 import org.maiaframework.gen.spec.definition.lang.ClassFieldDef.Companion.aClassField
 import org.maiaframework.lang.text.StringFunctions
@@ -54,7 +55,6 @@ class CrudEndpointRenderer(
 
         val createApiDef = this.entityCrudApiDef.createApiDef ?: return
 
-        addImportFor(Fqcns.JAKARTA_VALIDATION_VALID)
         addImportFor(Fqcns.SPRING_HTTP_STATUS)
         addImportFor(Fqcns.SPRING_POST_MAPPING)
         addImportFor(Fqcns.SPRING_REQUEST_BODY)
@@ -76,7 +76,7 @@ class CrudEndpointRenderer(
         appendLine("    @PostMapping(\"${createApiDef.endpointUrl}\")")
         appendLine("    @ResponseStatus(HttpStatus.CREATED)")
         appendPreAuthorize(createApiDef.crudApiDef)
-        appendLine("    fun create(@RequestBody @Valid createDto: $createDtoUqcn): $returnType {")
+        appendLine("    fun create(@RequestBody ${validAnnotation(createApiDef.requestDtoDef)}createDto: $createDtoUqcn): $returnType {")
         blankLine()
         appendLine("        val entity = this.crudService.create(createDto)")
 
@@ -166,14 +166,13 @@ class CrudEndpointRenderer(
 
             addImportFor(Fqcns.SPRING_PUT_MAPPING)
             addImportFor(Fqcns.SPRING_REQUEST_BODY)
-            addImportFor(Fqcns.JAKARTA_VALIDATION_VALID)
             addImportFor(Fqcns.SPRING_MEDIA_TYPE)
 
             blankLine()
             blankLine()
             appendLine("    @PutMapping(\"${apiDef.endpointUrl}\", produces = [MediaType.APPLICATION_JSON_VALUE])")
             appendPreAuthorize(apiDef.crudApiDef)
-            appendLine("    fun update(@RequestBody @Valid editDto: ${dtoDef.uqcn}) {")
+            appendLine("    fun update(@RequestBody ${validAnnotation(dtoDef)}editDto: ${dtoDef.uqcn}) {")
             blankLine()
             appendLine("        this.crudService.update(editDto)")
             blankLine()
@@ -237,7 +236,6 @@ class CrudEndpointRenderer(
 
     private fun `render inline endpoint`(dtoDef: InlineEditDtoDef, crudApiDef: CrudApiDef) {
 
-        addImportFor(Fqcns.JAKARTA_VALIDATION_VALID)
         addImportFor(Fqcns.SPRING_MEDIA_TYPE)
         addImportFor(Fqcns.SPRING_PUT_MAPPING)
         addImportFor(Fqcns.SPRING_REQUEST_BODY)
@@ -250,11 +248,27 @@ class CrudEndpointRenderer(
         blankLine()
         appendLine("    @PutMapping(\"/api/$modulePath${this.entityDef.entityBaseName.toKebabCase()}/inline/${fieldName.toKebabCase()}\", produces = [MediaType.APPLICATION_JSON_VALUE])")
         appendPreAuthorize(crudApiDef)
-        appendLine("    fun update${fieldName.firstToUpper()}(@RequestBody @Valid editDto: $dtoUqcn) {")
+        appendLine("    fun update${fieldName.firstToUpper()}(@RequestBody ${validAnnotation(dtoDef.requestDtoDef)}editDto: $dtoUqcn) {")
         blankLine()
         appendLine("        this.crudService.update${fieldName.firstToUpper()}(editDto)")
         blankLine()
         appendLine("    }")
+
+    }
+
+
+    /**
+     * Request DTOs of an Entity with an Entity validator carry no Jakarta annotations, so `@Valid` is dropped; the
+     * generated service calls the DTO's validateStructure() instead.
+     */
+    private fun validAnnotation(dtoDef: RequestDtoDef): String {
+
+        if (!dtoDef.useJakartaValueConstraints) {
+            return ""
+        }
+
+        addImportFor(Fqcns.JAKARTA_VALIDATION_VALID)
+        return "@Valid "
 
     }
 

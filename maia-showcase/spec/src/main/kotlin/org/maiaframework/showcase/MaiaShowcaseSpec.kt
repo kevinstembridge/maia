@@ -2632,6 +2632,24 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
             nullable()
             withUrlConstraint()
         }
+        field("sampleEnum", someEnumDef) {
+            fieldDisplayName("Sample Enum")
+            editableByUser()
+        }
+        field("sampleEnumNullable", someEnumDef) {
+            fieldDisplayName("Sample Enum Nullable")
+            editableByUser()
+            nullable()
+        }
+        field("samplePeriod", FieldTypes.period) {
+            fieldDisplayName("Sample Period")
+            editableByUser()
+        }
+        field("samplePeriodNullable", FieldTypes.period) {
+            fieldDisplayName("Sample Period Nullable")
+            editableByUser()
+            nullable()
+        }
         field("uniqueCode", FieldTypes.string) {
             fieldDisplayName("Unique Code")
             editableByUser()

@@ -7,17 +7,17 @@ import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty
-import jakarta.validation.constraints.NotNull
+import org.maiaframework.common.entityvalidation.ConstraintKind
+import org.maiaframework.common.entityvalidation.ValidationResult
+import org.maiaframework.common.entityvalidation.Violation
 import java.util.UUID
 
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 class ValidationSampleUpdate_maxCountRequestDto
 @JsonCreator constructor(
-    @field:NotNull
     @param:JsonProperty("id", access = JsonProperty.Access.READ_WRITE) 
     private val id_raw: UUID?,
-    @field:NotNull
     @param:JsonProperty("maxCount", access = JsonProperty.Access.READ_WRITE) 
     private val maxCount_raw: Long?
 ) {
@@ -31,11 +31,28 @@ class ValidationSampleUpdate_maxCountRequestDto
     val maxCount: Long by lazy { maxCount_raw!! }
 
 
+    /**
+     * Reports missing required fields and values that do not parse (enum names, periods). When this is valid the
+     * accessors for the required fields are safe to use.
+     */
+    fun validateStructure(): ValidationResult {
+
+        val violations = mutableListOf<Violation>()
+
+        if (this.id_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "id", emptyMap(), "ID is required")) }
+
+        if (this.maxCount_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "maxCount", emptyMap(), "Max Count is required")) }
+
+        return ValidationResult.of(violations)
+
+    }
+
+
     override fun toString(): String {
 
         return "ValidationSampleUpdate_maxCountRequestDto{" +
-                "id = '" + this.id + '\'' + ", " + 
-                "maxCount = '" + this.maxCount + '\'' +
+                "id = '" + this.id_raw + '\'' + ", " + 
+                "maxCount = '" + this.maxCount_raw + '\'' +
                 "}"
 
     }

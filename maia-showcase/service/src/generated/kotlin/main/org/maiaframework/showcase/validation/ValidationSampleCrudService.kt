@@ -5,12 +5,14 @@ package org.maiaframework.showcase.validation
 
 import org.maiaframework.domain.UUIDFactory
 import org.maiaframework.problem.MaiaProblems
+import org.maiaframework.showcase.enums.SomeEnum
 import org.maiaframework.webapp.domain.auth.CurrentUserHolder
 import org.slf4j.LoggerFactory
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import java.time.Instant
+import java.time.Period
 import java.util.UUID
 
 
@@ -33,6 +35,8 @@ class ValidationSampleCrudService(
     fun create(createDto: ValidationSampleCreateRequestDto): ValidationSampleEntity {
 
         logger.info("BEGIN: create ValidationSample. dto=$createDto")
+
+        createDto.validateStructure().throwIfInvalid()
 
         val entity: ValidationSampleEntity = buildEntity(createDto)
 
@@ -62,6 +66,10 @@ class ValidationSampleCrudService(
         val optionalNote: String? = createDto.optionalNote
         val ref: UUID = createDto.ref
         val requiredNote: String? = createDto.requiredNote
+        val sampleEnum: SomeEnum = createDto.sampleEnum
+        val sampleEnumNullable: SomeEnum? = createDto.sampleEnumNullable
+        val samplePeriod: Period = createDto.samplePeriod
+        val samplePeriodNullable: Period? = createDto.samplePeriodNullable
         val uniqueCode: String = createDto.uniqueCode
         val website: String = createDto.website
         val websiteNullable: String? = createDto.websiteNullable
@@ -90,6 +98,10 @@ class ValidationSampleCrudService(
             optionalNote,
             ref,
             requiredNote,
+            sampleEnum,
+            sampleEnumNullable,
+            samplePeriod,
+            samplePeriodNullable,
             uniqueCode,
             website,
             websiteNullable
@@ -122,6 +134,9 @@ class ValidationSampleCrudService(
     @PreAuthorize("hasAuthority('WRITE')")
     fun update(editDto: ValidationSampleUpdateRequestDto) {
 
+
+        editDto.validateStructure().throwIfInvalid()
+
         val id = editDto.id
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
@@ -150,6 +165,10 @@ class ValidationSampleCrudService(
                     optionalNote = editDto.optionalNote,
                     ref = existing.ref,
                     requiredNote = editDto.requiredNote,
+                    sampleEnum = editDto.sampleEnum,
+                    sampleEnumNullable = editDto.sampleEnumNullable,
+                    samplePeriod = editDto.samplePeriod,
+                    samplePeriodNullable = editDto.samplePeriodNullable,
                     uniqueCode = editDto.uniqueCode,
                     website = editDto.website,
                     websiteNullable = editDto.websiteNullable
@@ -166,6 +185,8 @@ class ValidationSampleCrudService(
             minCount(editDto.minCount)
             notBlankText(editDto.notBlankText)
             notEmptyText(editDto.notEmptyText)
+            sampleEnum(editDto.sampleEnum)
+            samplePeriod(editDto.samplePeriod)
             uniqueCode(editDto.uniqueCode)
             website(editDto.website)
             baseCode(editDto.baseCode)
@@ -177,6 +198,8 @@ class ValidationSampleCrudService(
             notEmptyTextNullable(editDto.notEmptyTextNullable)
             optionalNote(editDto.optionalNote)
             requiredNote(editDto.requiredNote)
+            sampleEnumNullable(editDto.sampleEnumNullable)
+            samplePeriodNullable(editDto.samplePeriodNullable)
             websiteNullable(editDto.websiteNullable)
         }
 
@@ -192,6 +215,8 @@ class ValidationSampleCrudService(
         val currentUsername = CurrentUserHolder.currentUsername
 
         logger.info("BEGIN: updateRequiredNote. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
 
@@ -219,6 +244,10 @@ class ValidationSampleCrudService(
                     optionalNote = existing.optionalNote,
                     ref = existing.ref,
                     requiredNote = editDto.requiredNote,
+                    sampleEnum = existing.sampleEnum,
+                    sampleEnumNullable = existing.sampleEnumNullable,
+                    samplePeriod = existing.samplePeriod,
+                    samplePeriodNullable = existing.samplePeriodNullable,
                     uniqueCode = existing.uniqueCode,
                     website = existing.website,
                     websiteNullable = existing.websiteNullable
@@ -242,6 +271,8 @@ class ValidationSampleCrudService(
         val currentUsername = CurrentUserHolder.currentUsername
 
         logger.info("BEGIN: updateOptionalNote. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
 
@@ -269,6 +300,10 @@ class ValidationSampleCrudService(
                     optionalNote = editDto.optionalNote,
                     ref = existing.ref,
                     requiredNote = existing.requiredNote,
+                    sampleEnum = existing.sampleEnum,
+                    sampleEnumNullable = existing.sampleEnumNullable,
+                    samplePeriod = existing.samplePeriod,
+                    samplePeriodNullable = existing.samplePeriodNullable,
                     uniqueCode = existing.uniqueCode,
                     website = existing.website,
                     websiteNullable = existing.websiteNullable
@@ -292,6 +327,8 @@ class ValidationSampleCrudService(
         val currentUsername = CurrentUserHolder.currentUsername
 
         logger.info("BEGIN: updateNotBlankText. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
 
@@ -319,6 +356,10 @@ class ValidationSampleCrudService(
                     optionalNote = existing.optionalNote,
                     ref = existing.ref,
                     requiredNote = existing.requiredNote,
+                    sampleEnum = existing.sampleEnum,
+                    sampleEnumNullable = existing.sampleEnumNullable,
+                    samplePeriod = existing.samplePeriod,
+                    samplePeriodNullable = existing.samplePeriodNullable,
                     uniqueCode = existing.uniqueCode,
                     website = existing.website,
                     websiteNullable = existing.websiteNullable
@@ -342,6 +383,8 @@ class ValidationSampleCrudService(
         val currentUsername = CurrentUserHolder.currentUsername
 
         logger.info("BEGIN: updateNotBlankTextNullable. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
 
@@ -369,6 +412,10 @@ class ValidationSampleCrudService(
                     optionalNote = existing.optionalNote,
                     ref = existing.ref,
                     requiredNote = existing.requiredNote,
+                    sampleEnum = existing.sampleEnum,
+                    sampleEnumNullable = existing.sampleEnumNullable,
+                    samplePeriod = existing.samplePeriod,
+                    samplePeriodNullable = existing.samplePeriodNullable,
                     uniqueCode = existing.uniqueCode,
                     website = existing.website,
                     websiteNullable = existing.websiteNullable
@@ -392,6 +439,8 @@ class ValidationSampleCrudService(
         val currentUsername = CurrentUserHolder.currentUsername
 
         logger.info("BEGIN: updateNotEmptyText. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
 
@@ -419,6 +468,10 @@ class ValidationSampleCrudService(
                     optionalNote = existing.optionalNote,
                     ref = existing.ref,
                     requiredNote = existing.requiredNote,
+                    sampleEnum = existing.sampleEnum,
+                    sampleEnumNullable = existing.sampleEnumNullable,
+                    samplePeriod = existing.samplePeriod,
+                    samplePeriodNullable = existing.samplePeriodNullable,
                     uniqueCode = existing.uniqueCode,
                     website = existing.website,
                     websiteNullable = existing.websiteNullable
@@ -442,6 +495,8 @@ class ValidationSampleCrudService(
         val currentUsername = CurrentUserHolder.currentUsername
 
         logger.info("BEGIN: updateNotEmptyTextNullable. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
 
@@ -469,6 +524,10 @@ class ValidationSampleCrudService(
                     optionalNote = existing.optionalNote,
                     ref = existing.ref,
                     requiredNote = existing.requiredNote,
+                    sampleEnum = existing.sampleEnum,
+                    sampleEnumNullable = existing.sampleEnumNullable,
+                    samplePeriod = existing.samplePeriod,
+                    samplePeriodNullable = existing.samplePeriodNullable,
                     uniqueCode = existing.uniqueCode,
                     website = existing.website,
                     websiteNullable = existing.websiteNullable
@@ -492,6 +551,8 @@ class ValidationSampleCrudService(
         val currentUsername = CurrentUserHolder.currentUsername
 
         logger.info("BEGIN: updateLengthText. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
 
@@ -519,6 +580,10 @@ class ValidationSampleCrudService(
                     optionalNote = existing.optionalNote,
                     ref = existing.ref,
                     requiredNote = existing.requiredNote,
+                    sampleEnum = existing.sampleEnum,
+                    sampleEnumNullable = existing.sampleEnumNullable,
+                    samplePeriod = existing.samplePeriod,
+                    samplePeriodNullable = existing.samplePeriodNullable,
                     uniqueCode = existing.uniqueCode,
                     website = existing.website,
                     websiteNullable = existing.websiteNullable
@@ -542,6 +607,8 @@ class ValidationSampleCrudService(
         val currentUsername = CurrentUserHolder.currentUsername
 
         logger.info("BEGIN: updateLengthTextNullable. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
 
@@ -569,6 +636,10 @@ class ValidationSampleCrudService(
                     optionalNote = existing.optionalNote,
                     ref = existing.ref,
                     requiredNote = existing.requiredNote,
+                    sampleEnum = existing.sampleEnum,
+                    sampleEnumNullable = existing.sampleEnumNullable,
+                    samplePeriod = existing.samplePeriod,
+                    samplePeriodNullable = existing.samplePeriodNullable,
                     uniqueCode = existing.uniqueCode,
                     website = existing.website,
                     websiteNullable = existing.websiteNullable
@@ -592,6 +663,8 @@ class ValidationSampleCrudService(
         val currentUsername = CurrentUserHolder.currentUsername
 
         logger.info("BEGIN: updateMinCount. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
 
@@ -619,6 +692,10 @@ class ValidationSampleCrudService(
                     optionalNote = existing.optionalNote,
                     ref = existing.ref,
                     requiredNote = existing.requiredNote,
+                    sampleEnum = existing.sampleEnum,
+                    sampleEnumNullable = existing.sampleEnumNullable,
+                    samplePeriod = existing.samplePeriod,
+                    samplePeriodNullable = existing.samplePeriodNullable,
                     uniqueCode = existing.uniqueCode,
                     website = existing.website,
                     websiteNullable = existing.websiteNullable
@@ -642,6 +719,8 @@ class ValidationSampleCrudService(
         val currentUsername = CurrentUserHolder.currentUsername
 
         logger.info("BEGIN: updateMinCountNullable. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
 
@@ -669,6 +748,10 @@ class ValidationSampleCrudService(
                     optionalNote = existing.optionalNote,
                     ref = existing.ref,
                     requiredNote = existing.requiredNote,
+                    sampleEnum = existing.sampleEnum,
+                    sampleEnumNullable = existing.sampleEnumNullable,
+                    samplePeriod = existing.samplePeriod,
+                    samplePeriodNullable = existing.samplePeriodNullable,
                     uniqueCode = existing.uniqueCode,
                     website = existing.website,
                     websiteNullable = existing.websiteNullable
@@ -692,6 +775,8 @@ class ValidationSampleCrudService(
         val currentUsername = CurrentUserHolder.currentUsername
 
         logger.info("BEGIN: updateMaxCount. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
 
@@ -719,6 +804,10 @@ class ValidationSampleCrudService(
                     optionalNote = existing.optionalNote,
                     ref = existing.ref,
                     requiredNote = existing.requiredNote,
+                    sampleEnum = existing.sampleEnum,
+                    sampleEnumNullable = existing.sampleEnumNullable,
+                    samplePeriod = existing.samplePeriod,
+                    samplePeriodNullable = existing.samplePeriodNullable,
                     uniqueCode = existing.uniqueCode,
                     website = existing.website,
                     websiteNullable = existing.websiteNullable
@@ -742,6 +831,8 @@ class ValidationSampleCrudService(
         val currentUsername = CurrentUserHolder.currentUsername
 
         logger.info("BEGIN: updateMaxCountNullable. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
 
@@ -769,6 +860,10 @@ class ValidationSampleCrudService(
                     optionalNote = existing.optionalNote,
                     ref = existing.ref,
                     requiredNote = existing.requiredNote,
+                    sampleEnum = existing.sampleEnum,
+                    sampleEnumNullable = existing.sampleEnumNullable,
+                    samplePeriod = existing.samplePeriod,
+                    samplePeriodNullable = existing.samplePeriodNullable,
                     uniqueCode = existing.uniqueCode,
                     website = existing.website,
                     websiteNullable = existing.websiteNullable
@@ -792,6 +887,8 @@ class ValidationSampleCrudService(
         val currentUsername = CurrentUserHolder.currentUsername
 
         logger.info("BEGIN: updateEmail. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
 
@@ -819,6 +916,10 @@ class ValidationSampleCrudService(
                     optionalNote = existing.optionalNote,
                     ref = existing.ref,
                     requiredNote = existing.requiredNote,
+                    sampleEnum = existing.sampleEnum,
+                    sampleEnumNullable = existing.sampleEnumNullable,
+                    samplePeriod = existing.samplePeriod,
+                    samplePeriodNullable = existing.samplePeriodNullable,
                     uniqueCode = existing.uniqueCode,
                     website = existing.website,
                     websiteNullable = existing.websiteNullable
@@ -842,6 +943,8 @@ class ValidationSampleCrudService(
         val currentUsername = CurrentUserHolder.currentUsername
 
         logger.info("BEGIN: updateEmailNullable. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
 
@@ -869,6 +972,10 @@ class ValidationSampleCrudService(
                     optionalNote = existing.optionalNote,
                     ref = existing.ref,
                     requiredNote = existing.requiredNote,
+                    sampleEnum = existing.sampleEnum,
+                    sampleEnumNullable = existing.sampleEnumNullable,
+                    samplePeriod = existing.samplePeriod,
+                    samplePeriodNullable = existing.samplePeriodNullable,
                     uniqueCode = existing.uniqueCode,
                     website = existing.website,
                     websiteNullable = existing.websiteNullable
@@ -893,6 +1000,8 @@ class ValidationSampleCrudService(
 
         logger.info("BEGIN: updateWebsite. currentUsername=${currentUsername}, dto=$editDto")
 
+        editDto.validateStructure().throwIfInvalid()
+
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
 
         if (existing != null) {
@@ -919,6 +1028,10 @@ class ValidationSampleCrudService(
                     optionalNote = existing.optionalNote,
                     ref = existing.ref,
                     requiredNote = existing.requiredNote,
+                    sampleEnum = existing.sampleEnum,
+                    sampleEnumNullable = existing.sampleEnumNullable,
+                    samplePeriod = existing.samplePeriod,
+                    samplePeriodNullable = existing.samplePeriodNullable,
                     uniqueCode = existing.uniqueCode,
                     website = editDto.website,
                     websiteNullable = existing.websiteNullable
@@ -943,6 +1056,8 @@ class ValidationSampleCrudService(
 
         logger.info("BEGIN: updateWebsiteNullable. currentUsername=${currentUsername}, dto=$editDto")
 
+        editDto.validateStructure().throwIfInvalid()
+
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
 
         if (existing != null) {
@@ -969,6 +1084,10 @@ class ValidationSampleCrudService(
                     optionalNote = existing.optionalNote,
                     ref = existing.ref,
                     requiredNote = existing.requiredNote,
+                    sampleEnum = existing.sampleEnum,
+                    sampleEnumNullable = existing.sampleEnumNullable,
+                    samplePeriod = existing.samplePeriod,
+                    samplePeriodNullable = existing.samplePeriodNullable,
                     uniqueCode = existing.uniqueCode,
                     website = existing.website,
                     websiteNullable = editDto.websiteNullable
@@ -987,11 +1106,13 @@ class ValidationSampleCrudService(
 
     @Transactional
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateUniqueCode(editDto: ValidationSampleUpdate_uniqueCodeRequestDto) {
+    fun updateSampleEnum(editDto: ValidationSampleUpdate_sampleEnumRequestDto) {
 
         val currentUsername = CurrentUserHolder.currentUsername
 
-        logger.info("BEGIN: updateUniqueCode. currentUsername=${currentUsername}, dto=$editDto")
+        logger.info("BEGIN: updateSampleEnum. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
 
@@ -1019,6 +1140,234 @@ class ValidationSampleCrudService(
                     optionalNote = existing.optionalNote,
                     ref = existing.ref,
                     requiredNote = existing.requiredNote,
+                    sampleEnum = editDto.sampleEnum,
+                    sampleEnumNullable = existing.sampleEnumNullable,
+                    samplePeriod = existing.samplePeriod,
+                    samplePeriodNullable = existing.samplePeriodNullable,
+                    uniqueCode = existing.uniqueCode,
+                    website = existing.website,
+                    websiteNullable = existing.websiteNullable
+                )
+            ).throwIfInvalid()
+        }
+
+        val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
+            sampleEnum(editDto.sampleEnum)
+        }
+
+        setFields(updater)
+
+    }
+
+
+    @Transactional
+    @PreAuthorize("hasAuthority('WRITE')")
+    fun updateSampleEnumNullable(editDto: ValidationSampleUpdate_sampleEnumNullableRequestDto) {
+
+        val currentUsername = CurrentUserHolder.currentUsername
+
+        logger.info("BEGIN: updateSampleEnumNullable. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                ValidationSampleEntity(
+                    baseCode = existing.baseCode,
+                    baseName = existing.baseName,
+                    createdTimestamp = existing.createdTimestamp,
+                    email = existing.email,
+                    emailNullable = existing.emailNullable,
+                    groupCode = existing.groupCode,
+                    id = existing.id,
+                    itemCode = existing.itemCode,
+                    lengthText = existing.lengthText,
+                    lengthTextNullable = existing.lengthTextNullable,
+                    maxCount = existing.maxCount,
+                    maxCountNullable = existing.maxCountNullable,
+                    minCount = existing.minCount,
+                    minCountNullable = existing.minCountNullable,
+                    notBlankText = existing.notBlankText,
+                    notBlankTextNullable = existing.notBlankTextNullable,
+                    notEmptyText = existing.notEmptyText,
+                    notEmptyTextNullable = existing.notEmptyTextNullable,
+                    optionalNote = existing.optionalNote,
+                    ref = existing.ref,
+                    requiredNote = existing.requiredNote,
+                    sampleEnum = existing.sampleEnum,
+                    sampleEnumNullable = editDto.sampleEnumNullable,
+                    samplePeriod = existing.samplePeriod,
+                    samplePeriodNullable = existing.samplePeriodNullable,
+                    uniqueCode = existing.uniqueCode,
+                    website = existing.website,
+                    websiteNullable = existing.websiteNullable
+                )
+            ).throwIfInvalid()
+        }
+
+        val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
+            sampleEnumNullable(editDto.sampleEnumNullable)
+        }
+
+        setFields(updater)
+
+    }
+
+
+    @Transactional
+    @PreAuthorize("hasAuthority('WRITE')")
+    fun updateSamplePeriod(editDto: ValidationSampleUpdate_samplePeriodRequestDto) {
+
+        val currentUsername = CurrentUserHolder.currentUsername
+
+        logger.info("BEGIN: updateSamplePeriod. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                ValidationSampleEntity(
+                    baseCode = existing.baseCode,
+                    baseName = existing.baseName,
+                    createdTimestamp = existing.createdTimestamp,
+                    email = existing.email,
+                    emailNullable = existing.emailNullable,
+                    groupCode = existing.groupCode,
+                    id = existing.id,
+                    itemCode = existing.itemCode,
+                    lengthText = existing.lengthText,
+                    lengthTextNullable = existing.lengthTextNullable,
+                    maxCount = existing.maxCount,
+                    maxCountNullable = existing.maxCountNullable,
+                    minCount = existing.minCount,
+                    minCountNullable = existing.minCountNullable,
+                    notBlankText = existing.notBlankText,
+                    notBlankTextNullable = existing.notBlankTextNullable,
+                    notEmptyText = existing.notEmptyText,
+                    notEmptyTextNullable = existing.notEmptyTextNullable,
+                    optionalNote = existing.optionalNote,
+                    ref = existing.ref,
+                    requiredNote = existing.requiredNote,
+                    sampleEnum = existing.sampleEnum,
+                    sampleEnumNullable = existing.sampleEnumNullable,
+                    samplePeriod = editDto.samplePeriod,
+                    samplePeriodNullable = existing.samplePeriodNullable,
+                    uniqueCode = existing.uniqueCode,
+                    website = existing.website,
+                    websiteNullable = existing.websiteNullable
+                )
+            ).throwIfInvalid()
+        }
+
+        val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
+            samplePeriod(editDto.samplePeriod)
+        }
+
+        setFields(updater)
+
+    }
+
+
+    @Transactional
+    @PreAuthorize("hasAuthority('WRITE')")
+    fun updateSamplePeriodNullable(editDto: ValidationSampleUpdate_samplePeriodNullableRequestDto) {
+
+        val currentUsername = CurrentUserHolder.currentUsername
+
+        logger.info("BEGIN: updateSamplePeriodNullable. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                ValidationSampleEntity(
+                    baseCode = existing.baseCode,
+                    baseName = existing.baseName,
+                    createdTimestamp = existing.createdTimestamp,
+                    email = existing.email,
+                    emailNullable = existing.emailNullable,
+                    groupCode = existing.groupCode,
+                    id = existing.id,
+                    itemCode = existing.itemCode,
+                    lengthText = existing.lengthText,
+                    lengthTextNullable = existing.lengthTextNullable,
+                    maxCount = existing.maxCount,
+                    maxCountNullable = existing.maxCountNullable,
+                    minCount = existing.minCount,
+                    minCountNullable = existing.minCountNullable,
+                    notBlankText = existing.notBlankText,
+                    notBlankTextNullable = existing.notBlankTextNullable,
+                    notEmptyText = existing.notEmptyText,
+                    notEmptyTextNullable = existing.notEmptyTextNullable,
+                    optionalNote = existing.optionalNote,
+                    ref = existing.ref,
+                    requiredNote = existing.requiredNote,
+                    sampleEnum = existing.sampleEnum,
+                    sampleEnumNullable = existing.sampleEnumNullable,
+                    samplePeriod = existing.samplePeriod,
+                    samplePeriodNullable = editDto.samplePeriodNullable,
+                    uniqueCode = existing.uniqueCode,
+                    website = existing.website,
+                    websiteNullable = existing.websiteNullable
+                )
+            ).throwIfInvalid()
+        }
+
+        val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
+            samplePeriodNullable(editDto.samplePeriodNullable)
+        }
+
+        setFields(updater)
+
+    }
+
+
+    @Transactional
+    @PreAuthorize("hasAuthority('WRITE')")
+    fun updateUniqueCode(editDto: ValidationSampleUpdate_uniqueCodeRequestDto) {
+
+        val currentUsername = CurrentUserHolder.currentUsername
+
+        logger.info("BEGIN: updateUniqueCode. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                ValidationSampleEntity(
+                    baseCode = existing.baseCode,
+                    baseName = existing.baseName,
+                    createdTimestamp = existing.createdTimestamp,
+                    email = existing.email,
+                    emailNullable = existing.emailNullable,
+                    groupCode = existing.groupCode,
+                    id = existing.id,
+                    itemCode = existing.itemCode,
+                    lengthText = existing.lengthText,
+                    lengthTextNullable = existing.lengthTextNullable,
+                    maxCount = existing.maxCount,
+                    maxCountNullable = existing.maxCountNullable,
+                    minCount = existing.minCount,
+                    minCountNullable = existing.minCountNullable,
+                    notBlankText = existing.notBlankText,
+                    notBlankTextNullable = existing.notBlankTextNullable,
+                    notEmptyText = existing.notEmptyText,
+                    notEmptyTextNullable = existing.notEmptyTextNullable,
+                    optionalNote = existing.optionalNote,
+                    ref = existing.ref,
+                    requiredNote = existing.requiredNote,
+                    sampleEnum = existing.sampleEnum,
+                    sampleEnumNullable = existing.sampleEnumNullable,
+                    samplePeriod = existing.samplePeriod,
+                    samplePeriodNullable = existing.samplePeriodNullable,
                     uniqueCode = editDto.uniqueCode,
                     website = existing.website,
                     websiteNullable = existing.websiteNullable
@@ -1042,6 +1391,8 @@ class ValidationSampleCrudService(
         val currentUsername = CurrentUserHolder.currentUsername
 
         logger.info("BEGIN: updateGroupCode. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
 
@@ -1069,6 +1420,10 @@ class ValidationSampleCrudService(
                     optionalNote = existing.optionalNote,
                     ref = existing.ref,
                     requiredNote = existing.requiredNote,
+                    sampleEnum = existing.sampleEnum,
+                    sampleEnumNullable = existing.sampleEnumNullable,
+                    samplePeriod = existing.samplePeriod,
+                    samplePeriodNullable = existing.samplePeriodNullable,
                     uniqueCode = existing.uniqueCode,
                     website = existing.website,
                     websiteNullable = existing.websiteNullable
@@ -1092,6 +1447,8 @@ class ValidationSampleCrudService(
         val currentUsername = CurrentUserHolder.currentUsername
 
         logger.info("BEGIN: updateItemCode. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
 
@@ -1119,6 +1476,10 @@ class ValidationSampleCrudService(
                     optionalNote = existing.optionalNote,
                     ref = existing.ref,
                     requiredNote = existing.requiredNote,
+                    sampleEnum = existing.sampleEnum,
+                    sampleEnumNullable = existing.sampleEnumNullable,
+                    samplePeriod = existing.samplePeriod,
+                    samplePeriodNullable = existing.samplePeriodNullable,
                     uniqueCode = existing.uniqueCode,
                     website = existing.website,
                     websiteNullable = existing.websiteNullable
@@ -1142,6 +1503,8 @@ class ValidationSampleCrudService(
         val currentUsername = CurrentUserHolder.currentUsername
 
         logger.info("BEGIN: updateBaseName. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
 
@@ -1169,6 +1532,10 @@ class ValidationSampleCrudService(
                     optionalNote = existing.optionalNote,
                     ref = existing.ref,
                     requiredNote = existing.requiredNote,
+                    sampleEnum = existing.sampleEnum,
+                    sampleEnumNullable = existing.sampleEnumNullable,
+                    samplePeriod = existing.samplePeriod,
+                    samplePeriodNullable = existing.samplePeriodNullable,
                     uniqueCode = existing.uniqueCode,
                     website = existing.website,
                     websiteNullable = existing.websiteNullable
@@ -1192,6 +1559,8 @@ class ValidationSampleCrudService(
         val currentUsername = CurrentUserHolder.currentUsername
 
         logger.info("BEGIN: updateBaseCode. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
 
@@ -1219,6 +1588,10 @@ class ValidationSampleCrudService(
                     optionalNote = existing.optionalNote,
                     ref = existing.ref,
                     requiredNote = existing.requiredNote,
+                    sampleEnum = existing.sampleEnum,
+                    sampleEnumNullable = existing.sampleEnumNullable,
+                    samplePeriod = existing.samplePeriod,
+                    samplePeriodNullable = existing.samplePeriodNullable,
                     uniqueCode = existing.uniqueCode,
                     website = existing.website,
                     websiteNullable = existing.websiteNullable
