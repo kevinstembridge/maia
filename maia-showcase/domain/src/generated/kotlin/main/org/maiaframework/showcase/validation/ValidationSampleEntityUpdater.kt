@@ -4,6 +4,8 @@
 package org.maiaframework.showcase.validation
 
 import org.maiaframework.domain.persist.FieldUpdate
+import org.maiaframework.showcase.enums.SomeEnum
+import java.time.Period
 import java.util.UUID
 
 
@@ -141,6 +143,34 @@ data class ValidationSampleEntityUpdater(
         fun websiteNullable(websiteNullable: String?) {
 
             this.fields.add(FieldUpdate("websiteNullable", "website_nullable", websiteNullable))
+
+        }
+
+
+        fun sampleEnum(sampleEnum: SomeEnum) {
+
+            this.fields.add(FieldUpdate("sampleEnum", "sample_enum", sampleEnum))
+
+        }
+
+
+        fun sampleEnumNullable(sampleEnumNullable: SomeEnum?) {
+
+            this.fields.add(FieldUpdate("sampleEnumNullable", "sample_enum_nullable", sampleEnumNullable))
+
+        }
+
+
+        fun samplePeriod(samplePeriod: Period) {
+
+            this.fields.add(FieldUpdate("samplePeriod", "sample_period", samplePeriod))
+
+        }
+
+
+        fun samplePeriodNullable(samplePeriodNullable: Period?) {
+
+            this.fields.add(FieldUpdate("samplePeriodNullable", "sample_period_nullable", samplePeriodNullable))
 
         }
 

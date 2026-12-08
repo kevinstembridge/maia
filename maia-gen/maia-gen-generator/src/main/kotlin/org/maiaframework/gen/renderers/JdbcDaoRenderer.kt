@@ -2707,7 +2707,7 @@ class JdbcDaoRenderer(
             is BooleanValueClassFieldType -> fieldValueAsClauseForValueWrapper(classFieldDef)
             is DataClassFieldType -> TODO()
             is DoubleFieldType -> TODO()
-            is EnumFieldType -> "field.value as ${fieldType.unqualifiedToString}"
+            is EnumFieldType -> "field.value as ${fieldType.unqualifiedToString}${q}"
             is EsDocFieldType -> TODO()
             is ForeignKeyFieldType -> when (fieldType.pkFieldType) {
                 is StringTypeFieldType -> fieldValueAsClauseForValueWrapper(classFieldDef)
@@ -2728,7 +2728,7 @@ class JdbcDaoRenderer(
             is LongTypeFieldType -> fieldValueAsClauseForValueWrapper(classFieldDef)
             is MapFieldType -> "this.jsonMapper.writeValueAsString(field.value as Map<*, *>${q})"
             is ObjectIdFieldType -> TODO()
-            is PeriodFieldType -> "field.value as Period"
+            is PeriodFieldType -> "field.value as Period${q}"
             is RequestDtoFieldType -> TODO()
             is SetFieldType -> TODO()
             is SimpleResponseDtoFieldType -> TODO()

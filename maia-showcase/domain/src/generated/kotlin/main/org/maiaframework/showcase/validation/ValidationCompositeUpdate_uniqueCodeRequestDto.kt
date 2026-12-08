@@ -7,22 +7,20 @@ import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty
-import jakarta.validation.constraints.NotNull
+import org.maiaframework.common.entityvalidation.ConstraintKind
+import org.maiaframework.common.entityvalidation.ValidationResult
+import org.maiaframework.common.entityvalidation.Violation
 
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 class ValidationCompositeUpdate_uniqueCodeRequestDto
 @JsonCreator constructor(
-    @field:NotNull
     @param:JsonProperty("keyNumber", access = JsonProperty.Access.READ_WRITE) 
     private val keyNumber_raw: Int?,
-    @field:NotNull
     @param:JsonProperty("keyPart", access = JsonProperty.Access.READ_WRITE) 
     private val keyPart_raw: String?,
-    @field:NotNull
     @param:JsonProperty("uniqueCode", access = JsonProperty.Access.READ_WRITE) 
     private val uniqueCode_raw: String?,
-    @field:NotNull
     @param:JsonProperty("version", access = JsonProperty.Access.READ_WRITE) 
     private val version_raw: Long?
 ) {
@@ -44,13 +42,34 @@ class ValidationCompositeUpdate_uniqueCodeRequestDto
     val version: Long by lazy { version_raw!! }
 
 
+    /**
+     * Reports missing required fields and values that do not parse (enum names, periods). When this is valid the
+     * accessors for the required fields are safe to use.
+     */
+    fun validateStructure(): ValidationResult {
+
+        val violations = mutableListOf<Violation>()
+
+        if (this.keyNumber_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "keyNumber", emptyMap(), "Key Number is required")) }
+
+        if (this.keyPart_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "keyPart", emptyMap(), "Key Part is required")) }
+
+        if (this.uniqueCode_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "uniqueCode", emptyMap(), "Unique Code is required")) }
+
+        if (this.version_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "version", emptyMap(), "Version is required")) }
+
+        return ValidationResult.of(violations)
+
+    }
+
+
     override fun toString(): String {
 
         return "ValidationCompositeUpdate_uniqueCodeRequestDto{" +
-                "keyNumber = '" + this.keyNumber + '\'' + ", " + 
-                "keyPart = '" + this.keyPart + '\'' + ", " + 
-                "uniqueCode = '" + this.uniqueCode + '\'' + ", " + 
-                "version = '" + this.version + '\'' +
+                "keyNumber = '" + this.keyNumber_raw + '\'' + ", " + 
+                "keyPart = '" + this.keyPart_raw + '\'' + ", " + 
+                "uniqueCode = '" + this.uniqueCode_raw + '\'' + ", " + 
+                "version = '" + this.version_raw + '\'' +
                 "}"
 
     }

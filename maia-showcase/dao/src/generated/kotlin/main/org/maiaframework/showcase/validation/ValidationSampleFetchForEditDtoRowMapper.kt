@@ -5,6 +5,7 @@ package org.maiaframework.showcase.validation
 
 import org.maiaframework.jdbc.MaiaRowMapper
 import org.maiaframework.jdbc.ResultSetAdapter
+import org.maiaframework.showcase.enums.SomeEnum
 
 
 class ValidationSampleFetchForEditDtoRowMapper : MaiaRowMapper<ValidationSampleFetchForEditDto> {
@@ -36,6 +37,10 @@ class ValidationSampleFetchForEditDtoRowMapper : MaiaRowMapper<ValidationSampleF
             displayName = rsa.readString("refName"),
         )
         val requiredNote = rsa.readStringOrNull("requiredNote")
+        val sampleEnum = rsa.readEnum("sampleEnum", SomeEnum::class.java)
+        val sampleEnumNullable = rsa.readEnumOrNull("sampleEnumNullable", SomeEnum::class.java)
+        val samplePeriod = rsa.readPeriod("samplePeriod")
+        val samplePeriodNullable = rsa.readPeriodOrNull("samplePeriodNullable")
         val uniqueCode = rsa.readString("uniqueCode")
         val website = rsa.readString("website")
         val websiteNullable = rsa.readStringOrNull("websiteNullable")
@@ -62,6 +67,10 @@ class ValidationSampleFetchForEditDtoRowMapper : MaiaRowMapper<ValidationSampleF
             optionalNote,
             ref,
             requiredNote,
+            sampleEnum,
+            sampleEnumNullable,
+            samplePeriod,
+            samplePeriodNullable,
             uniqueCode,
             website,
             websiteNullable,

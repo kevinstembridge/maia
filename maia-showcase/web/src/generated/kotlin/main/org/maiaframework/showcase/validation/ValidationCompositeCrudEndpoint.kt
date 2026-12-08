@@ -26,7 +26,7 @@ class ValidationCompositeCrudEndpoint(val crudService: ValidationCompositeCrudSe
     @PostMapping("/api/validation-composite/create")
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAuthority('WRITE')")
-    fun create(@RequestBody @Valid createDto: ValidationCompositeCreateRequestDto): EntityCreatedResponseDto {
+    fun create(@RequestBody createDto: ValidationCompositeCreateRequestDto): EntityCreatedResponseDto {
 
         val entity = this.crudService.create(createDto)
         val id = listOf(entity.keyNumber, entity.keyPart).joinToString(":") { encode(it.toString(), "UTF-8") }
@@ -64,7 +64,7 @@ class ValidationCompositeCrudEndpoint(val crudService: ValidationCompositeCrudSe
 
     @PutMapping("/api/validation-composite/update", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun update(@RequestBody @Valid editDto: ValidationCompositeUpdateRequestDto) {
+    fun update(@RequestBody editDto: ValidationCompositeUpdateRequestDto) {
 
         this.crudService.update(editDto)
 
@@ -73,7 +73,7 @@ class ValidationCompositeCrudEndpoint(val crudService: ValidationCompositeCrudSe
 
     @PutMapping("/api/validation-composite/inline/unique-code", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateUniqueCode(@RequestBody @Valid editDto: ValidationCompositeUpdate_uniqueCodeRequestDto) {
+    fun updateUniqueCode(@RequestBody editDto: ValidationCompositeUpdate_uniqueCodeRequestDto) {
 
         this.crudService.updateUniqueCode(editDto)
 

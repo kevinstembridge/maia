@@ -10,10 +10,12 @@ import org.maiaframework.jdbc.JdbcOps
 import org.maiaframework.jdbc.MaiaRowMapper
 import org.maiaframework.jdbc.ResultSetAdapter
 import org.maiaframework.jdbc.SqlParams
+import org.maiaframework.showcase.enums.SomeEnum
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
 import java.sql.PreparedStatement
 import java.sql.Types
+import java.time.Period
 import java.util.UUID
 
 
@@ -60,6 +62,10 @@ class ValidationSampleDao(
                 optional_note,
                 ref_id,
                 required_note,
+                sample_enum,
+                sample_enum_nullable,
+                sample_period,
+                sample_period_nullable,
                 unique_code,
                 website,
                 website_nullable
@@ -86,6 +92,10 @@ class ValidationSampleDao(
                 :optionalNote,
                 :ref,
                 :requiredNote,
+                :sampleEnum,
+                :sampleEnumNullable,
+                :samplePeriod,
+                :samplePeriodNullable,
                 :uniqueCode,
                 :website,
                 :websiteNullable
@@ -113,6 +123,10 @@ class ValidationSampleDao(
                 addValue("optionalNote", entity.optionalNote)
                 addValue("ref", entity.ref)
                 addValue("requiredNote", entity.requiredNote)
+                addValue("sampleEnum", entity.sampleEnum)
+                addValue("sampleEnumNullable", entity.sampleEnumNullable)
+                addValue("samplePeriod", entity.samplePeriod)
+                addValue("samplePeriodNullable", entity.samplePeriodNullable)
                 addValue("uniqueCode", entity.uniqueCode)
                 addValue("website", entity.website)
                 addValue("websiteNullable", entity.websiteNullable)
@@ -149,6 +163,10 @@ class ValidationSampleDao(
                 optional_note,
                 ref_id,
                 required_note,
+                sample_enum,
+                sample_enum_nullable,
+                sample_period,
+                sample_period_nullable,
                 unique_code,
                 website,
                 website_nullable
@@ -175,6 +193,10 @@ class ValidationSampleDao(
                 :optionalNote,
                 :ref,
                 :requiredNote,
+                :sampleEnum,
+                :sampleEnumNullable,
+                :samplePeriod,
+                :samplePeriodNullable,
                 :uniqueCode,
                 :website,
                 :websiteNullable
@@ -203,6 +225,10 @@ class ValidationSampleDao(
                     addValue("optionalNote", entity.optionalNote)
                     addValue("ref", entity.ref)
                     addValue("requiredNote", entity.requiredNote)
+                    addValue("sampleEnum", entity.sampleEnum)
+                    addValue("sampleEnumNullable", entity.sampleEnumNullable)
+                    addValue("samplePeriod", entity.samplePeriod)
+                    addValue("samplePeriodNullable", entity.samplePeriodNullable)
                     addValue("uniqueCode", entity.uniqueCode)
                     addValue("website", entity.website)
                     addValue("websiteNullable", entity.websiteNullable)
@@ -566,6 +592,10 @@ class ValidationSampleDao(
                 maia.validation_ref.id as refId,
                 maia.validation_ref.name as refName,
                 maia.validation_base.required_note as requiredNote,
+                maia.validation_base.sample_enum as sampleEnum,
+                maia.validation_base.sample_enum_nullable as sampleEnumNullable,
+                maia.validation_base.sample_period as samplePeriod,
+                maia.validation_base.sample_period_nullable as samplePeriodNullable,
                 maia.validation_base.unique_code as uniqueCode,
                 maia.validation_base.website as website,
                 maia.validation_base.website_nullable as websiteNullable
@@ -611,6 +641,10 @@ class ValidationSampleDao(
                 optional_note,
                 ref_id,
                 required_note,
+                sample_enum,
+                sample_enum_nullable,
+                sample_period,
+                sample_period_nullable,
                 unique_code,
                 website,
                 website_nullable
@@ -637,6 +671,10 @@ class ValidationSampleDao(
                 :optionalNote,
                 :ref,
                 :requiredNote,
+                :sampleEnum,
+                :sampleEnumNullable,
+                :samplePeriod,
+                :samplePeriodNullable,
                 :uniqueCode,
                 :website,
                 :websiteNullable
@@ -662,6 +700,10 @@ class ValidationSampleDao(
                 optional_note = :optionalNote,
                 ref_id = :ref,
                 required_note = :requiredNote,
+                sample_enum = :sampleEnum,
+                sample_enum_nullable = :sampleEnumNullable,
+                sample_period = :samplePeriod,
+                sample_period_nullable = :samplePeriodNullable,
                 unique_code = :uniqueCode,
                 website = :website,
                 website_nullable = :websiteNullable
@@ -689,6 +731,10 @@ class ValidationSampleDao(
                 addValue("optionalNote", upsertEntity.optionalNote)
                 addValue("ref", upsertEntity.ref)
                 addValue("requiredNote", upsertEntity.requiredNote)
+                addValue("sampleEnum", upsertEntity.sampleEnum)
+                addValue("sampleEnumNullable", upsertEntity.sampleEnumNullable)
+                addValue("samplePeriod", upsertEntity.samplePeriod)
+                addValue("samplePeriodNullable", upsertEntity.samplePeriodNullable)
                 addValue("uniqueCode", upsertEntity.uniqueCode)
                 addValue("website", upsertEntity.website)
                 addValue("websiteNullable", upsertEntity.websiteNullable)
@@ -732,6 +778,10 @@ class ValidationSampleDao(
                 optional_note,
                 ref_id,
                 required_note,
+                sample_enum,
+                sample_enum_nullable,
+                sample_period,
+                sample_period_nullable,
                 unique_code,
                 website,
                 website_nullable
@@ -758,6 +808,10 @@ class ValidationSampleDao(
                 :optionalNote,
                 :ref,
                 :requiredNote,
+                :sampleEnum,
+                :sampleEnumNullable,
+                :samplePeriod,
+                :samplePeriodNullable,
                 :uniqueCode,
                 :website,
                 :websiteNullable
@@ -783,6 +837,10 @@ class ValidationSampleDao(
                 optional_note = :optionalNote,
                 ref_id = :ref,
                 required_note = :requiredNote,
+                sample_enum = :sampleEnum,
+                sample_enum_nullable = :sampleEnumNullable,
+                sample_period = :samplePeriod,
+                sample_period_nullable = :samplePeriodNullable,
                 unique_code = :uniqueCode,
                 website = :website,
                 website_nullable = :websiteNullable
@@ -810,6 +868,10 @@ class ValidationSampleDao(
                 addValue("optionalNote", upsertEntity.optionalNote)
                 addValue("ref", upsertEntity.ref)
                 addValue("requiredNote", upsertEntity.requiredNote)
+                addValue("sampleEnum", upsertEntity.sampleEnum)
+                addValue("sampleEnumNullable", upsertEntity.sampleEnumNullable)
+                addValue("samplePeriod", upsertEntity.samplePeriod)
+                addValue("samplePeriodNullable", upsertEntity.samplePeriodNullable)
                 addValue("uniqueCode", upsertEntity.uniqueCode)
                 addValue("website", upsertEntity.website)
                 addValue("websiteNullable", upsertEntity.websiteNullable)
@@ -880,6 +942,10 @@ class ValidationSampleDao(
             "optionalNote" -> sqlParams.addValue("optionalNote", field.value as String?)
             "ref" -> sqlParams.addValue("ref", field.value as UUID)
             "requiredNote" -> sqlParams.addValue("requiredNote", field.value as String?)
+            "sampleEnum" -> sqlParams.addValue("sampleEnum", field.value as SomeEnum)
+            "sampleEnumNullable" -> sqlParams.addValue("sampleEnumNullable", field.value as SomeEnum?)
+            "samplePeriod" -> sqlParams.addValue("samplePeriod", field.value as Period)
+            "samplePeriodNullable" -> sqlParams.addValue("samplePeriodNullable", field.value as Period?)
             "uniqueCode" -> sqlParams.addValue("uniqueCode", field.value as String)
             "website" -> sqlParams.addValue("website", field.value as String)
             "websiteNullable" -> sqlParams.addValue("websiteNullable", field.value as String?)
