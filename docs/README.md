@@ -26,3 +26,24 @@ why we think the good outweighs the bad, see
 See the [Getting Started](getting_started.md) section to begin creating your first application.
 
 
+
+## Entity validators in a batch Job
+
+A generated Entity validator (for example `ValidationSampleValidator`) is a plain class. It takes its lookups through
+its constructor: one interface per unique index and per foreign key, all in the domain layer. REST uses the repo-backed
+defaults (`ValidationSampleUniqueLookups`, `ValidationSampleForeignKeyLookups`). A Job builds the same validator with
+its own lookups, for example wrapping the repo-backed ones in a cache that lives for one run:
+
+```kotlin
+val caching = CachingValidationSampleForeignKeyLookups(foreignKeyLookups, foreignKeyLookups)
+val validator = ValidationSampleValidator(
+    groupCodeAndItemCodeLookup = uniqueLookups, uniqueCodeLookup = uniqueLookups,
+    refExistsLookup = caching, optionalRefExistsLookup = caching
+)
+rows.map { validator.validate(it) }   // a ValidationResult per row; validate() never throws
+```
+
+Cache only for the length of one run, and do not cache unique lookups (earlier rows of the run can change the answer).
+`validate()` returns a `ValidationResult`, so the Job records each row's Violations and carries on; call
+`throwIfInvalid()` only if a failure should stop the run. The worked, tested example is `ValidationSampleBatchValidation`
+in `maia-showcase/service`.
