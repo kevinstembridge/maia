@@ -25,14 +25,14 @@ class UserValidator {
         }
 
         entity.firstName.let { value ->
-            val raw = value?.value
-            if (raw != null && (raw.length > 100L)) { violations.add(Violation(ConstraintKind.LENGTH, "firstName", mapOf("max" to 100L), "First Name length must be at most 100")) }
+            val text = value?.value
+            if (text != null && (text.length > 100L)) { violations.add(Violation(ConstraintKind.LENGTH, "firstName", mapOf("max" to 100L), "First Name length must be at most 100")) }
         }
 
         entity.lastName.let { value ->
-            val raw = value.value
-            if (raw.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "lastName", emptyMap(), "Last Name must not be blank")) }
-            if (raw.length > 100L) { violations.add(Violation(ConstraintKind.LENGTH, "lastName", mapOf("max" to 100L), "Last Name length must be at most 100")) }
+            val text = value.value
+            if (text.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "lastName", emptyMap(), "Last Name must not be blank")) }
+            if (text.length > 100L) { violations.add(Violation(ConstraintKind.LENGTH, "lastName", mapOf("max" to 100L), "Last Name length must be at most 100")) }
         }
 
         return ValidationResult.of(violations)

@@ -21,10 +21,10 @@ class EmailAddressValidator(private val createdByExistsLookup: EmailAddressCreat
         }
 
         entity.emailAddress.let { value ->
-            val raw = value.value
-            if (raw.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "emailAddress", emptyMap(), "emailAddress must not be blank")) }
-            if (raw.length < 5L || raw.length > 500L) { violations.add(Violation(ConstraintKind.LENGTH, "emailAddress", mapOf("min" to 5L, "max" to 500L), "emailAddress length must be between 5 and 500")) }
-            if (!isValidEmail(raw)) { violations.add(Violation(ConstraintKind.EMAIL, "emailAddress", emptyMap(), "emailAddress must be a valid email address")) }
+            val text = value.value
+            if (text.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "emailAddress", emptyMap(), "emailAddress must not be blank")) }
+            if (text.length < 5L || text.length > 500L) { violations.add(Violation(ConstraintKind.LENGTH, "emailAddress", mapOf("min" to 5L, "max" to 500L), "emailAddress length must be between 5 and 500")) }
+            if (!isValidEmail(text)) { violations.add(Violation(ConstraintKind.EMAIL, "emailAddress", emptyMap(), "emailAddress must be a valid email address")) }
         }
 
         return ValidationResult.of(violations)

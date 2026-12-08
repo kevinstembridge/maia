@@ -16,19 +16,19 @@ class WithOptionalIndexFieldValidator {
         val violations = mutableListOf<Violation>()
 
         entity.someOptionalString1.let { value ->
-            val raw = value?.value
-            if (raw != null && (raw.length > 100L)) { violations.add(Violation(ConstraintKind.LENGTH, "someOptionalString1", mapOf("max" to 100L), "someOptionalString1 length must be at most 100")) }
+            val text = value?.value
+            if (text != null && (text.length > 100L)) { violations.add(Violation(ConstraintKind.LENGTH, "someOptionalString1", mapOf("max" to 100L), "someOptionalString1 length must be at most 100")) }
         }
 
         entity.someOptionalString2.let { value ->
-            val raw = value?.value
-            if (raw != null && (raw.length > 100L)) { violations.add(Violation(ConstraintKind.LENGTH, "someOptionalString2", mapOf("max" to 100L), "someOptionalString2 length must be at most 100")) }
+            val text = value?.value
+            if (text != null && (text.length > 100L)) { violations.add(Violation(ConstraintKind.LENGTH, "someOptionalString2", mapOf("max" to 100L), "someOptionalString2 length must be at most 100")) }
         }
 
         entity.someString.let { value ->
-            val raw = value.value
-            if (raw.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "someString", emptyMap(), "someString must not be blank")) }
-            if (raw.length > 100L) { violations.add(Violation(ConstraintKind.LENGTH, "someString", mapOf("max" to 100L), "someString length must be at most 100")) }
+            val text = value.value
+            if (text.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "someString", emptyMap(), "someString must not be blank")) }
+            if (text.length > 100L) { violations.add(Violation(ConstraintKind.LENGTH, "someString", mapOf("max" to 100L), "someString length must be at most 100")) }
         }
 
         return ValidationResult.of(violations)

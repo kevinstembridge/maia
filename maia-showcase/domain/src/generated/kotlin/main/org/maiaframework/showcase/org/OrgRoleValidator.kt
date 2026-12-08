@@ -32,8 +32,8 @@ class OrgRoleValidator(
         }
 
         entity.key.let { value ->
-            val raw = value.value
-            if (raw.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "key", emptyMap(), "key must not be blank")) }
+            val text = value.value
+            if (text.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "key", emptyMap(), "key must not be blank")) }
             if (this.keyLookup.isTaken(value, entity.id)) { violations.add(Violation(ConstraintKind.UNIQUE, "key", emptyMap(), "key is already in use")) }
         }
 

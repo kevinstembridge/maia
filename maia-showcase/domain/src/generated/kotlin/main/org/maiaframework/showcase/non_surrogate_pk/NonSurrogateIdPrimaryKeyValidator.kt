@@ -16,9 +16,9 @@ class NonSurrogateIdPrimaryKeyValidator {
         val violations = mutableListOf<Violation>()
 
         entity.id.let { value ->
-            val raw = value.value
-            if (raw.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "id", emptyMap(), "id must not be blank")) }
-            if (raw.length > 100L) { violations.add(Violation(ConstraintKind.LENGTH, "id", mapOf("max" to 100L), "id length must be at most 100")) }
+            val text = value.value
+            if (text.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "id", emptyMap(), "id must not be blank")) }
+            if (text.length > 100L) { violations.add(Violation(ConstraintKind.LENGTH, "id", mapOf("max" to 100L), "id length must be at most 100")) }
         }
 
         entity.someModifiableString.let { value ->

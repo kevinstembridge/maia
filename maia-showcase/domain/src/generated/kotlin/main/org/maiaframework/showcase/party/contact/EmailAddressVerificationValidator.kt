@@ -28,8 +28,8 @@ class EmailAddressVerificationValidator(
         }
 
         entity.ipAddress.let { value ->
-            val raw = value?.value
-            if (raw != null && (raw.length < 11L || raw.length > 20L)) { violations.add(Violation(ConstraintKind.LENGTH, "ipAddress", mapOf("min" to 11L, "max" to 20L), "ipAddress length must be between 11 and 20")) }
+            val text = value?.value
+            if (text != null && (text.length < 11L || text.length > 20L)) { violations.add(Violation(ConstraintKind.LENGTH, "ipAddress", mapOf("min" to 11L, "max" to 20L), "ipAddress length must be between 11 and 20")) }
         }
 
         entity.lastModifiedBy.let { value ->
