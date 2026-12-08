@@ -28,6 +28,7 @@ class ToggleCrudService(
 
     fun update(editDto: FeatureToggleUpdateRequestDto) {
 
+        editDto.validateStructure().throwIfInvalid()
         validate(editDto.activationStrategies)
         this.delegate.update(editDto)
 
@@ -36,6 +37,7 @@ class ToggleCrudService(
 
     fun updateActivationStrategies(editDto: FeatureToggleUpdate_activationStrategiesRequestDto) {
 
+        editDto.validateStructure().throwIfInvalid()
         validate(editDto.activationStrategies)
         this.delegate.updateActivationStrategies(editDto)
 

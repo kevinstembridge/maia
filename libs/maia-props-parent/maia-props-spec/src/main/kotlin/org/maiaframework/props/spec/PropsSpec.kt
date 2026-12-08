@@ -8,6 +8,7 @@ import org.maiaframework.gen.spec.AbstractSpec
 import org.maiaframework.gen.spec.definition.AppKey
 import org.maiaframework.gen.spec.definition.flags.AllowFindAll
 import org.maiaframework.gen.spec.definition.flags.Deletable
+import org.maiaframework.gen.spec.definition.flags.WithEntityValidator
 import org.maiaframework.gen.spec.definition.lang.FieldTypes
 
 @Suppress("unused")
@@ -30,6 +31,7 @@ class PropsSpec : AbstractSpec(appKey = AppKey("maia_props"), defaultSchemaName 
         "org.maiaframework.props", "Props",
         deletable = Deletable.TRUE,
         allowFindAll = AllowFindAll.TRUE,
+        withEntityValidator = WithEntityValidator.TRUE,
     ) {
         moduleName("sys_ops")
         tableName(name = "props")

@@ -106,6 +106,16 @@ class FeatureToggleRepo(
     }
 
 
+    fun existsByFeatureNameExcludingPrimaryKey(
+        featureName: FeatureName,
+        id: UUID
+    ): Boolean {
+
+        return dao.existsByFeatureNameExcludingPrimaryKey(featureName, id)
+
+    }
+
+
     fun fetchForEdit(id: UUID): FeatureToggleFetchForEditDto {
 
         return this.dao.fetchForEdit(id)

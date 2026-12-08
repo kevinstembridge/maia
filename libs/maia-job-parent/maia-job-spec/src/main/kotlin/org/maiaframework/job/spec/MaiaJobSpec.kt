@@ -6,6 +6,7 @@ package org.maiaframework.job.spec
 import org.maiaframework.domain.persist.SchemaName
 import org.maiaframework.gen.spec.AbstractSpec
 import org.maiaframework.gen.spec.definition.AppKey
+import org.maiaframework.gen.spec.definition.flags.WithEntityValidator
 import org.maiaframework.gen.spec.definition.lang.FieldTypes
 
 @Suppress("unused")
@@ -32,7 +33,7 @@ class MaiaJobSpec: AbstractSpec(appKey = AppKey("jobs"), defaultSchemaName = Sch
         value("ABANDONED")
     }
 
-    val jobExecutionEntityDef = entity("org.maiaframework.job", "JobExecution", recordVersionHistory = false) {
+    val jobExecutionEntityDef = entity("org.maiaframework.job", "JobExecution", recordVersionHistory = false, withEntityValidator = WithEntityValidator.TRUE) {
         daoHasSpringAnnotation = false
         field("jobName", jobNameStringType) {
             lengthConstraint(max = 100)

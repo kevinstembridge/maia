@@ -177,6 +177,39 @@ class FeatureToggleBlackBoxTest : AbstractBlackBoxTest() {
 
     @Test
     @WithMockUser(username = "writer", authorities = ["MAIA_TOGGLES_READ", "MAIA_TOGGLES_WRITE"])
+    fun `a request missing required fields is rejected with a 422 listing every missing field`(@Autowired mockMvc: MockMvcTester) {
+
+        assertThat(
+            mockMvc.post()
+                .uri("/api/ops/toggles/set-feature-toggle")
+                .with(csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{}")
+        )
+            .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
+            .bodyJson()
+            .extractingPath("$.fieldErrors")
+            .convertTo(Map::class.java)
+            .satisfies({ assertThat(it.keys).containsExactlyInAnyOrder("enabled", "featureName", "version") })
+
+        assertThat(
+            mockMvc.put()
+                .uri("/api/ops/toggles/feature-toggle/update")
+                .with(csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{}")
+        )
+            .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
+            .bodyJson()
+            .extractingPath("$.fieldErrors")
+            .convertTo(Map::class.java)
+            .satisfies({ assertThat(it.keys).containsExactlyInAnyOrder("activationStrategies", "id", "version") })
+
+    }
+
+
+    @Test
+    @WithMockUser(username = "writer", authorities = ["MAIA_TOGGLES_READ", "MAIA_TOGGLES_WRITE"])
     fun `rejects invalid activation strategies with a 400`(@Autowired mockMvc: MockMvcTester) {
 
         val featureId = `id of`("SampleFeatureTwo", mockMvc)

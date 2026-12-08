@@ -7,6 +7,7 @@ plugins {
 dependencies {
 
     api(project(":libs:maia-common"))
+    implementation(project(":libs:maia-webapp:maia-webapp-app"))
 
     api("org.springframework.boot:spring-boot-starter-hazelcast")
     api("org.springframework.boot:spring-boot-starter-jackson")

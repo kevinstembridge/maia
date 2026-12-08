@@ -3,7 +3,6 @@
 
 package org.maiaframework.toggles
 
-import jakarta.validation.Valid
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
@@ -16,7 +15,9 @@ class SetFeatureToggleRequestDtoEndpoint(val handler: SetFeatureToggleRequestDto
 
     @PostMapping("/api/ops/toggles/set-feature-toggle")
     @PreAuthorize("hasAuthority('MAIA_TOGGLES_WRITE')")
-    fun post(@RequestBody @Valid requestDto: SetFeatureToggleRequestDto) {
+    fun post(@RequestBody requestDto: SetFeatureToggleRequestDto) {
+
+        requestDto.validateStructure().throwIfInvalid()
 
         this.handler.handleSetFeatureToggleRequestDto(requestDto)
 

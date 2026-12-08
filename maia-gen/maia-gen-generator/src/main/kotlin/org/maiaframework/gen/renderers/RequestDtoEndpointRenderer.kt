@@ -27,16 +27,26 @@ class RequestDtoEndpointRenderer(private val requestDtoDef: RequestDtoDef) : Abs
 
         addImportFor(Fqcns.SPRING_POST_MAPPING)
         addImportFor(Fqcns.SPRING_REQUEST_BODY)
-        addImportFor(Fqcns.JAKARTA_VALIDATION_VALID)
 
         val dtoUqcn = this.requestDtoDef.uqcn
+        val structural = !this.requestDtoDef.useJakartaValueConstraints
+        val valid = if (structural) "" else "@Valid "
+
+        if (!structural) {
+            addImportFor(Fqcns.JAKARTA_VALIDATION_VALID)
+        }
 
         blankLine()
         blankLine()
         appendLine("    @PostMapping(\"${this.requestDtoDef.requestMappingPath}\")")
         appendPreAuthorize()
-        appendLine("    fun post(@RequestBody @Valid requestDto: $dtoUqcn) {")
+        appendLine("    fun post(@RequestBody ${valid}requestDto: $dtoUqcn) {")
         blankLine()
+        if (structural) {
+            appendLine("        requestDto.validateStructure().throwIfInvalid()")
+            blankLine()
+        }
+
         appendLine("        this.handler.handle${dtoUqcn}(requestDto)")
         blankLine()
         appendLine("    }")

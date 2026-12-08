@@ -3,17 +3,20 @@ package org.maiaframework.toggles
 import com.hazelcast.config.Config
 import com.hazelcast.config.YamlConfigBuilder
 import org.maiaframework.jdbc.JdbcOps
+import org.maiaframework.webapp.MaiaValidationExceptionHandler
 import org.maiaframework.toggles.activation.ActivationStrategy
 import org.maiaframework.toggles.hazelcast.HazelcastConfig
 import org.maiaframework.toggles.sample.SampleFeatureOne
 import org.maiaframework.toggles.sample.SampleFeatureTwo
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
+import org.springframework.context.annotation.Import
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcOperations
 
 @Configuration
 @EnableMethodSecurity
+@Import(MaiaValidationExceptionHandler::class)
 class ToggleShowcaseConfiguration {
 
 

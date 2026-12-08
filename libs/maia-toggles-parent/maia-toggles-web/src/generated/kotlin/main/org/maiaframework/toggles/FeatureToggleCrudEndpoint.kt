@@ -3,7 +3,6 @@
 
 package org.maiaframework.toggles
 
-import jakarta.validation.Valid
 import org.springframework.http.MediaType
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.GetMapping
@@ -28,7 +27,7 @@ class FeatureToggleCrudEndpoint(val crudService: ToggleCrudService) {
 
     @PutMapping("/api/ops/toggles/feature-toggle/update", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('MAIA_TOGGLES_WRITE')")
-    fun update(@RequestBody @Valid editDto: FeatureToggleUpdateRequestDto) {
+    fun update(@RequestBody editDto: FeatureToggleUpdateRequestDto) {
 
         this.crudService.update(editDto)
 
@@ -37,7 +36,7 @@ class FeatureToggleCrudEndpoint(val crudService: ToggleCrudService) {
 
     @PutMapping("/api/ops/toggles/feature-toggle/inline/activation-strategies", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('MAIA_TOGGLES_WRITE')")
-    fun updateActivationStrategies(@RequestBody @Valid editDto: FeatureToggleUpdate_activationStrategiesRequestDto) {
+    fun updateActivationStrategies(@RequestBody editDto: FeatureToggleUpdate_activationStrategiesRequestDto) {
 
         this.crudService.updateActivationStrategies(editDto)
 
