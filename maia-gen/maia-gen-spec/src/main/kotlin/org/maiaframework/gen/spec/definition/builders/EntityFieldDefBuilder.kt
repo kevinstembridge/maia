@@ -302,8 +302,15 @@ class EntityFieldDefBuilder(
     }
 
 
-    /** Rejects null and empty strings or collections. */
+    /**
+     * Rejects null and empty strings. Like [notBlankConstraint], it is refused on a non-string field at
+     * generation time, so the two behave the same.
+     */
     fun notEmptyConstraint() {
+
+        if (this.fieldType.canHaveLengthConstraint() == false) {
+            throw RuntimeException("Cannot specify a notEmptyConstraint for a non-string field '${this.classFieldName}' of type $fieldType on entity '${this.entityBaseName}'.")
+        }
 
         addValidationConstraint(NotEmptyConstraintDef.INSTANCE)
 

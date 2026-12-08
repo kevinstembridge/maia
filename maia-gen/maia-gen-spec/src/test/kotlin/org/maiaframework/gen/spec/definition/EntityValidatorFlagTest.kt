@@ -58,4 +58,46 @@ class EntityValidatorFlagTest {
     }
 
 
+    private class NotEmptyOnIntSpec : AbstractSpec(AppKey("Test")) {
+
+        init {
+            entity("com.example", "Counted", recordVersionHistory = false) {
+                field("count", FieldTypes.int) {
+                    notEmptyConstraint()
+                }
+            }
+        }
+
+    }
+
+
+    private class NotBlankOnIntSpec : AbstractSpec(AppKey("Test")) {
+
+        init {
+            entity("com.example", "Counted", recordVersionHistory = false) {
+                field("count", FieldTypes.int) {
+                    notBlankConstraint()
+                }
+            }
+        }
+
+    }
+
+
+    @Test
+    fun `notEmptyConstraint and notBlankConstraint both reject a non-string field naming the entity and field`() {
+
+        assertThatThrownBy { NotEmptyOnIntSpec() }
+            .hasMessageContaining("notEmptyConstraint")
+            .hasMessageContaining("count")
+            .hasMessageContaining("Counted")
+
+        assertThatThrownBy { NotBlankOnIntSpec() }
+            .hasMessageContaining("notBlankConstraint")
+            .hasMessageContaining("count")
+            .hasMessageContaining("Counted")
+
+    }
+
+
 }
