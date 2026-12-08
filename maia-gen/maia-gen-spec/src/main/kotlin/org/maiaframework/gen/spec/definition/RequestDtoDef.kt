@@ -21,9 +21,8 @@ class RequestDtoDef(
     val preAuthorizeExpression: PreAuthorizeExpression?,
     val withGeneratedEndpoint: WithGeneratedEndpoint = WithGeneratedEndpoint.TRUE,
     /**
-     * False for the request DTOs of an Entity that has an Entity validator: they then carry only the presence
-     * checks needed to keep the `_raw` accessors safe, and the value rules are left to the Entity validator
-     * (which reports them as a 422). Ticket 07 replaces the presence checks with `validateStructure()`.
+     * False for the request DTOs of an Entity that has an Entity validator: they then carry no Jakarta annotations,
+     * their endpoints do not use `@Valid`, and the generated service calls the DTO's `validateStructure()` instead.
      */
     val useJakartaValueConstraints: Boolean = true
 ) {

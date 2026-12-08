@@ -7,9 +7,11 @@ import org.maiaframework.common.BlankStringException
 import org.maiaframework.jdbc.SqlParams
 import org.maiaframework.jdbc.sql.conditions.AndOr
 import org.maiaframework.jdbc.sql.conditions.SqlConditionOperator
+import org.maiaframework.showcase.enums.SomeEnum
 import java.sql.Timestamp
 import java.sql.Types
 import java.time.Instant
+import java.time.Period
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -213,6 +215,38 @@ class ValidationSampleEntityFilters {
         get() {
 
             return FieldFilter("required_note", Types.VARCHAR, this.sqlParamCounter) { value -> value }
+
+        }
+
+
+    val sampleEnum: FieldFilter<SomeEnum> 
+        get() {
+
+            return FieldFilter("sample_enum", Types.VARCHAR, this.sqlParamCounter) { value -> value?.name }
+
+        }
+
+
+    val sampleEnumNullable: FieldFilter<SomeEnum?> 
+        get() {
+
+            return FieldFilter("sample_enum_nullable", Types.VARCHAR, this.sqlParamCounter) { value -> value?.name }
+
+        }
+
+
+    val samplePeriod: FieldFilter<Period> 
+        get() {
+
+            return FieldFilter("sample_period", Types.VARCHAR, this.sqlParamCounter) { value -> value?.toString() }
+
+        }
+
+
+    val samplePeriodNullable: FieldFilter<Period?> 
+        get() {
+
+            return FieldFilter("sample_period_nullable", Types.VARCHAR, this.sqlParamCounter) { value -> value?.toString() }
 
         }
 

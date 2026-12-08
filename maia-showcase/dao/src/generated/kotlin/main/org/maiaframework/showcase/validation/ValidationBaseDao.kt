@@ -65,6 +65,10 @@ class ValidationBaseDao(
                 optional_ref_id,
                 ref_id,
                 required_note,
+                sample_enum,
+                sample_enum_nullable,
+                sample_period,
+                sample_period_nullable,
                 unique_code,
                 website,
                 website_nullable
@@ -92,6 +96,10 @@ class ValidationBaseDao(
                 :optionalRef,
                 :ref,
                 :requiredNote,
+                :sampleEnum,
+                :sampleEnumNullable,
+                :samplePeriod,
+                :samplePeriodNullable,
                 :uniqueCode,
                 :website,
                 :websiteNullable
@@ -121,6 +129,10 @@ class ValidationBaseDao(
                 addValue("optionalRef", entity.optionalRef)
                 addValue("ref", entity.ref)
                 addValue("requiredNote", entity.requiredNote)
+                addValue("sampleEnum", entity.sampleEnum)
+                addValue("sampleEnumNullable", entity.sampleEnumNullable)
+                addValue("samplePeriod", entity.samplePeriod)
+                addValue("samplePeriodNullable", entity.samplePeriodNullable)
                 addValue("uniqueCode", entity.uniqueCode)
                 addValue("website", entity.website)
                 addValue("websiteNullable", entity.websiteNullable)

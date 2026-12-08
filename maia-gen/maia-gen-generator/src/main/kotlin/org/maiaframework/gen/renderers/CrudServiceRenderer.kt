@@ -168,6 +168,10 @@ class CrudServiceRenderer(
             ""
         }
 
+        if (this.entityDef.hasEntityValidator) {
+            `render the structure check`("createDto")
+        }
+
         blankLine()
         appendLine("        val entity: ${this.entityDef.entityUqcn} = buildEntity(createDto${currentUserOrBlank})")
         blankLine()
@@ -522,6 +526,11 @@ class CrudServiceRenderer(
             appendPreAuthorize(apiDef.crudApiDef.authorityDef)
             appendLine("    fun update(editDto: ${dtoDef.uqcn}) {")
             blankLine()
+
+            if (this.entityDef.hasEntityValidator) {
+                `render the structure check`("editDto")
+                blankLine()
+            }
 
             this.entityDef.primaryKeyClassFields.forEach { field ->
                 appendLine("        val ${field.classFieldName.value} = editDto.${field.classFieldName.value}")
@@ -911,6 +920,18 @@ class CrudServiceRenderer(
 
 
     /**
+     * The request DTO is checked first. When it is structurally invalid there is no Entity to validate, so the
+     * exception is thrown straight away and the Entity stage is skipped.
+     */
+    private fun `render the structure check`(dtoName: String) {
+
+        blankLine()
+        appendLine("        $dtoName.validateStructure().throwIfInvalid()")
+
+    }
+
+
+    /**
      * The update path builds an updater rather than an Entity, so to run the Entity validator we load the stored
      * Entity and overlay the values from the edit DTO, then validate that candidate before anything is written.
      */
@@ -957,6 +978,7 @@ class CrudServiceRenderer(
         appendLine($$"        logger.info(\"BEGIN: update$${fieldName.firstToUpper()}. currentUsername=${currentUsername}, dto=$editDto\")")
 
         if (this.entityDef.hasEntityValidator) {
+            `render the structure check`("editDto")
             `render validation of the updated entity`(listOf(fieldName.value), primaryKeyEditDtoFieldNamesCsv)
         }
 

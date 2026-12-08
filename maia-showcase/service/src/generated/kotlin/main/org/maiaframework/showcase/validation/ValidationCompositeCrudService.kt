@@ -33,6 +33,8 @@ class ValidationCompositeCrudService(
 
         logger.info("BEGIN: create ValidationComposite. dto=$createDto")
 
+        createDto.validateStructure().throwIfInvalid()
+
         val entity: ValidationCompositeEntity = buildEntity(createDto)
 
         return create(entity)
@@ -91,6 +93,9 @@ class ValidationCompositeCrudService(
     @PreAuthorize("hasAuthority('WRITE')")
     fun update(editDto: ValidationCompositeUpdateRequestDto) {
 
+
+        editDto.validateStructure().throwIfInvalid()
+
         val keyNumber = editDto.keyNumber
         val keyPart = editDto.keyPart
         val primaryKey = ValidationCompositeEntityPk(keyNumber, keyPart)
@@ -125,6 +130,8 @@ class ValidationCompositeCrudService(
         val currentUsername = CurrentUserHolder.currentUsername
 
         logger.info("BEGIN: updateUniqueCode. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(ValidationCompositeEntityPk(editDto.keyNumber, editDto.keyPart))
 

@@ -4,8 +4,10 @@
 package org.maiaframework.showcase.validation
 
 import org.maiaframework.domain.EntityFieldConverter
+import org.maiaframework.showcase.enums.SomeEnum
 import org.springframework.stereotype.Component
 import java.time.Instant
+import java.time.Period
 import java.util.UUID
 
 
@@ -61,6 +63,14 @@ class ValidationSampleEntityFieldConverter : EntityFieldConverter {
                 return (inputValue as UUID).toString()
             "required_note" -> // requiredNote
                 return inputValue
+            "sample_enum" -> // sampleEnum
+                return (inputValue as SomeEnum).name
+            "sample_enum_nullable" -> // sampleEnumNullable
+                return (inputValue as SomeEnum).name
+            "sample_period" -> // samplePeriod
+                return inputValue.toString()
+            "sample_period_nullable" -> // samplePeriodNullable
+                return inputValue.toString()
             "unique_code" -> // uniqueCode
                 return inputValue
             "website" -> // website

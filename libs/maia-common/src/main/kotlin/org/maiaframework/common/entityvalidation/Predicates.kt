@@ -1,10 +1,10 @@
 package org.maiaframework.common.entityvalidation
 
 import java.net.MalformedURLException
-import java.net.URL
+import java.net.URI
+import java.net.URISyntaxException
 import java.time.Period
 import java.time.format.DateTimeParseException
-import java.util.Locale
 import kotlin.reflect.KClass
 
 /*
@@ -56,9 +56,13 @@ fun isValidUrl(value: String?): Boolean {
     }
 
     return try {
-        URL(value)
+        URI(value).toURL()
         true
     } catch (_: MalformedURLException) {
+        false
+    } catch (_: URISyntaxException) {
+        false
+    } catch (_: IllegalArgumentException) {
         false
     }
 
@@ -83,7 +87,11 @@ fun isValidPeriod(value: String?): Boolean {
 
 
 /** Valid if [value] is the name of a constant of [enumClass]. */
-fun <E : Enum<E>> isValidEnum(value: String?, enumClass: KClass<E>, ignoreCase: Boolean = false): Boolean {
+fun <E : Enum<E>> isValidEnum(
+    value: String?,
+    enumClass: KClass<E>,
+    ignoreCase: Boolean = false
+): Boolean {
 
     if (value.isNullOrBlank()) {
         return true
@@ -91,7 +99,7 @@ fun <E : Enum<E>> isValidEnum(value: String?, enumClass: KClass<E>, ignoreCase: 
 
     return enumClass.java.enumConstants.any { constant ->
         if (ignoreCase) {
-            constant.name.uppercase(Locale.ENGLISH) == value.uppercase(Locale.ENGLISH)
+            constant.name.equals(value, ignoreCase = true)
         } else {
             constant.name == value
         }

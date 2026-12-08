@@ -3,7 +3,9 @@
 
 package org.maiaframework.showcase.validation
 
+import org.maiaframework.showcase.enums.SomeEnum
 import java.time.Instant
+import java.time.Period
 import java.util.UUID
 
 
@@ -30,6 +32,10 @@ data class ValidationSampleFetchForEditDto(
     val optionalRef: ValidationRefRefDto?,
     val ref: ValidationRefRefDto,
     val requiredNote: String?,
+    val sampleEnum: SomeEnum,
+    val sampleEnumNullable: SomeEnum?,
+    val samplePeriod: Period,
+    val samplePeriodNullable: Period?,
     val uniqueCode: String,
     val website: String,
     val websiteNullable: String?

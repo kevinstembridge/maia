@@ -4,6 +4,7 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.maiaframework.common.entityvalidation.ConstraintKind
 import org.maiaframework.common.entityvalidation.ValidationResult
+import org.maiaframework.showcase.enums.SomeEnum
 import java.util.UUID
 
 
@@ -99,6 +100,10 @@ class ValidationSampleValidatorTest {
         optionalRef = optionalRef,
         ref = ref,
         requiredNote = requiredNote,
+        sampleEnum = SomeEnum.OK,
+        sampleEnumNullable = null,
+        samplePeriod = java.time.Period.ofYears(1),
+        samplePeriodNullable = null,
         uniqueCode = uniqueCode,
         website = website,
         websiteNullable = websiteNullable

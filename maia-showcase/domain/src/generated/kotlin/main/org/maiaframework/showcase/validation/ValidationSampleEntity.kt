@@ -4,7 +4,9 @@
 package org.maiaframework.showcase.validation
 
 import org.maiaframework.domain.UUIDFactory
+import org.maiaframework.showcase.enums.SomeEnum
 import java.time.Instant
+import java.time.Period
 import java.util.UUID
 
 
@@ -31,6 +33,10 @@ class ValidationSampleEntity(
     val optionalRef: UUID?,
     val ref: UUID,
     val requiredNote: String?,
+    val sampleEnum: SomeEnum,
+    val sampleEnumNullable: SomeEnum?,
+    val samplePeriod: Period,
+    val samplePeriodNullable: Period?,
     val uniqueCode: String,
     val website: String,
     val websiteNullable: String?
@@ -67,6 +73,10 @@ class ValidationSampleEntity(
                 "optionalRef = '" + this.optionalRef + '\'' + ", " + 
                 "ref = '" + this.ref + '\'' + ", " + 
                 "requiredNote = '" + this.requiredNote + '\'' + ", " + 
+                "sampleEnum = '" + this.sampleEnum + '\'' + ", " + 
+                "sampleEnumNullable = '" + this.sampleEnumNullable + '\'' + ", " + 
+                "samplePeriod = '" + this.samplePeriod + '\'' + ", " + 
+                "samplePeriodNullable = '" + this.samplePeriodNullable + '\'' + ", " + 
                 "uniqueCode = '" + this.uniqueCode + '\'' + ", " + 
                 "website = '" + this.website + '\'' + ", " + 
                 "websiteNullable = '" + this.websiteNullable + '\'' +
@@ -105,6 +115,10 @@ class ValidationSampleEntity(
             optionalRef: UUID?,
             ref: UUID,
             requiredNote: String?,
+            sampleEnum: SomeEnum,
+            sampleEnumNullable: SomeEnum?,
+            samplePeriod: Period,
+            samplePeriodNullable: Period?,
             uniqueCode: String,
             website: String,
             websiteNullable: String?
@@ -136,6 +150,10 @@ class ValidationSampleEntity(
                 optionalRef,
                 ref,
                 requiredNote,
+                sampleEnum,
+                sampleEnumNullable,
+                samplePeriod,
+                samplePeriodNullable,
                 uniqueCode,
                 website,
                 websiteNullable

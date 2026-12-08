@@ -7,7 +7,13 @@ import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty
-import jakarta.validation.constraints.NotNull
+import org.maiaframework.common.entityvalidation.ConstraintKind
+import org.maiaframework.common.entityvalidation.ValidationResult
+import org.maiaframework.common.entityvalidation.Violation
+import org.maiaframework.common.entityvalidation.isValidEnum
+import org.maiaframework.common.entityvalidation.isValidPeriod
+import org.maiaframework.showcase.enums.SomeEnum
+import java.time.Period
 import java.util.UUID
 
 
@@ -16,44 +22,34 @@ class ValidationSampleUpdateRequestDto
 @JsonCreator constructor(
     @param:JsonProperty("baseCode", access = JsonProperty.Access.READ_WRITE) 
     val baseCode: String?,
-    @field:NotNull
     @param:JsonProperty("baseName", access = JsonProperty.Access.READ_WRITE) 
     private val baseName_raw: String?,
-    @field:NotNull
     @param:JsonProperty("email", access = JsonProperty.Access.READ_WRITE) 
     private val email_raw: String?,
     @param:JsonProperty("emailNullable", access = JsonProperty.Access.READ_WRITE) 
     val emailNullable: String?,
-    @field:NotNull
     @param:JsonProperty("groupCode", access = JsonProperty.Access.READ_WRITE) 
     private val groupCode_raw: String?,
-    @field:NotNull
     @param:JsonProperty("id", access = JsonProperty.Access.READ_WRITE) 
     private val id_raw: UUID?,
-    @field:NotNull
     @param:JsonProperty("itemCode", access = JsonProperty.Access.READ_WRITE) 
     private val itemCode_raw: String?,
-    @field:NotNull
     @param:JsonProperty("lengthText", access = JsonProperty.Access.READ_WRITE) 
     private val lengthText_raw: String?,
     @param:JsonProperty("lengthTextNullable", access = JsonProperty.Access.READ_WRITE) 
     val lengthTextNullable: String?,
-    @field:NotNull
     @param:JsonProperty("maxCount", access = JsonProperty.Access.READ_WRITE) 
     private val maxCount_raw: Long?,
     @param:JsonProperty("maxCountNullable", access = JsonProperty.Access.READ_WRITE) 
     val maxCountNullable: Long?,
-    @field:NotNull
     @param:JsonProperty("minCount", access = JsonProperty.Access.READ_WRITE) 
     private val minCount_raw: Int?,
     @param:JsonProperty("minCountNullable", access = JsonProperty.Access.READ_WRITE) 
     val minCountNullable: Int?,
-    @field:NotNull
     @param:JsonProperty("notBlankText", access = JsonProperty.Access.READ_WRITE) 
     private val notBlankText_raw: String?,
     @param:JsonProperty("notBlankTextNullable", access = JsonProperty.Access.READ_WRITE) 
     val notBlankTextNullable: String?,
-    @field:NotNull
     @param:JsonProperty("notEmptyText", access = JsonProperty.Access.READ_WRITE) 
     private val notEmptyText_raw: String?,
     @param:JsonProperty("notEmptyTextNullable", access = JsonProperty.Access.READ_WRITE) 
@@ -64,10 +60,16 @@ class ValidationSampleUpdateRequestDto
     val optionalRef: UUID?,
     @param:JsonProperty("requiredNote", access = JsonProperty.Access.READ_WRITE) 
     val requiredNote: String?,
-    @field:NotNull
+    @param:JsonProperty("sampleEnum", access = JsonProperty.Access.READ_WRITE) 
+    private val sampleEnum_raw: String?,
+    @param:JsonProperty("sampleEnumNullable", access = JsonProperty.Access.READ_WRITE) 
+    private val sampleEnumNullable_raw: String?,
+    @param:JsonProperty("samplePeriod", access = JsonProperty.Access.READ_WRITE) 
+    private val samplePeriod_raw: String?,
+    @param:JsonProperty("samplePeriodNullable", access = JsonProperty.Access.READ_WRITE) 
+    private val samplePeriodNullable_raw: String?,
     @param:JsonProperty("uniqueCode", access = JsonProperty.Access.READ_WRITE) 
     private val uniqueCode_raw: String?,
-    @field:NotNull
     @param:JsonProperty("website", access = JsonProperty.Access.READ_WRITE) 
     private val website_raw: String?,
     @param:JsonProperty("websiteNullable", access = JsonProperty.Access.READ_WRITE) 
@@ -116,6 +118,16 @@ class ValidationSampleUpdateRequestDto
 
 
     @get:JsonIgnore
+    val sampleEnum
+        get() = SomeEnum.valueOf(sampleEnum_raw!!)
+
+
+    @get:JsonIgnore
+    val samplePeriod
+        get() = samplePeriod_raw!!.let { Period.parse(it) }
+
+
+    @get:JsonIgnore
     val uniqueCode: String by lazy { uniqueCode_raw!! }
 
 
@@ -123,21 +135,94 @@ class ValidationSampleUpdateRequestDto
     val website: String by lazy { website_raw!! }
 
 
+    @get:JsonIgnore
+    val sampleEnumNullable
+        get() = sampleEnumNullable_raw?.let { SomeEnum.valueOf(it) }
+
+
+    @get:JsonIgnore
+    val samplePeriodNullable
+        get() = samplePeriodNullable_raw?.let { Period.parse(it) }
+
+
+    /**
+     * Reports missing required fields and values that do not parse (enum names, periods). When this is valid the
+     * accessors for the required fields are safe to use.
+     */
+    fun validateStructure(): ValidationResult {
+
+        val violations = mutableListOf<Violation>()
+
+        if (this.baseName_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "baseName", emptyMap(), "Base Name is required")) }
+
+        if (this.email_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "email", emptyMap(), "Email is required")) }
+
+        if (this.groupCode_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "groupCode", emptyMap(), "Group Code is required")) }
+
+        if (this.id_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "id", emptyMap(), "ID is required")) }
+
+        if (this.itemCode_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "itemCode", emptyMap(), "Item Code is required")) }
+
+        if (this.lengthText_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "lengthText", emptyMap(), "Length Text is required")) }
+
+        if (this.maxCount_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "maxCount", emptyMap(), "Max Count is required")) }
+
+        if (this.minCount_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "minCount", emptyMap(), "Min Count is required")) }
+
+        if (this.notBlankText_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "notBlankText", emptyMap(), "Not Blank Text is required")) }
+
+        if (this.notEmptyText_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "notEmptyText", emptyMap(), "Not Empty Text is required")) }
+
+        val sampleEnumValue = this.sampleEnum_raw
+        if (sampleEnumValue == null) {
+            violations.add(Violation(ConstraintKind.REQUIRED, "sampleEnum", emptyMap(), "Sample Enum is required"))
+        } else {
+            val value = sampleEnumValue
+            if (!isValidEnum(value, SomeEnum::class)) { violations.add(Violation(ConstraintKind.ENUM, "sampleEnum", mapOf("allowed" to SomeEnum.entries.map { it.name }), "Sample Enum must be one of: " + SomeEnum.entries.joinToString { it.name })) }
+        }
+
+        val samplePeriodValue = this.samplePeriod_raw
+        if (samplePeriodValue == null) {
+            violations.add(Violation(ConstraintKind.REQUIRED, "samplePeriod", emptyMap(), "Sample Period is required"))
+        } else {
+            val value = samplePeriodValue
+            if (!isValidPeriod(value)) { violations.add(Violation(ConstraintKind.PERIOD, "samplePeriod", emptyMap(), "Sample Period must be a valid period, for example P1Y2M3D")) }
+        }
+
+        if (this.uniqueCode_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "uniqueCode", emptyMap(), "Unique Code is required")) }
+
+        if (this.website_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "website", emptyMap(), "Website is required")) }
+
+        this.sampleEnumNullable_raw?.let { value ->
+            if (!isValidEnum(value, SomeEnum::class)) { violations.add(Violation(ConstraintKind.ENUM, "sampleEnumNullable", mapOf("allowed" to SomeEnum.entries.map { it.name }), "Sample Enum Nullable must be one of: " + SomeEnum.entries.joinToString { it.name })) }
+        }
+
+        this.samplePeriodNullable_raw?.let { value ->
+            if (!isValidPeriod(value)) { violations.add(Violation(ConstraintKind.PERIOD, "samplePeriodNullable", emptyMap(), "Sample Period Nullable must be a valid period, for example P1Y2M3D")) }
+        }
+
+        return ValidationResult.of(violations)
+
+    }
+
+
     override fun toString(): String {
 
         return "ValidationSampleUpdateRequestDto{" +
-                "baseName = '" + this.baseName + '\'' + ", " + 
-                "email = '" + this.email + '\'' + ", " + 
-                "groupCode = '" + this.groupCode + '\'' + ", " + 
-                "id = '" + this.id + '\'' + ", " + 
-                "itemCode = '" + this.itemCode + '\'' + ", " + 
-                "lengthText = '" + this.lengthText + '\'' + ", " + 
-                "maxCount = '" + this.maxCount + '\'' + ", " + 
-                "minCount = '" + this.minCount + '\'' + ", " + 
-                "notBlankText = '" + this.notBlankText + '\'' + ", " + 
-                "notEmptyText = '" + this.notEmptyText + '\'' + ", " + 
-                "uniqueCode = '" + this.uniqueCode + '\'' + ", " + 
-                "website = '" + this.website + '\'' + ", " + 
+                "baseName = '" + this.baseName_raw + '\'' + ", " + 
+                "email = '" + this.email_raw + '\'' + ", " + 
+                "groupCode = '" + this.groupCode_raw + '\'' + ", " + 
+                "id = '" + this.id_raw + '\'' + ", " + 
+                "itemCode = '" + this.itemCode_raw + '\'' + ", " + 
+                "lengthText = '" + this.lengthText_raw + '\'' + ", " + 
+                "maxCount = '" + this.maxCount_raw + '\'' + ", " + 
+                "minCount = '" + this.minCount_raw + '\'' + ", " + 
+                "notBlankText = '" + this.notBlankText_raw + '\'' + ", " + 
+                "notEmptyText = '" + this.notEmptyText_raw + '\'' + ", " + 
+                "sampleEnum = '" + this.sampleEnum_raw + '\'' + ", " + 
+                "samplePeriod = '" + this.samplePeriod_raw + '\'' + ", " + 
+                "uniqueCode = '" + this.uniqueCode_raw + '\'' + ", " + 
+                "website = '" + this.website_raw + '\'' + ", " + 
                 "baseCode = '" + this.baseCode + '\'' + ", " + 
                 "emailNullable = '" + this.emailNullable + '\'' + ", " + 
                 "lengthTextNullable = '" + this.lengthTextNullable + '\'' + ", " + 
@@ -148,6 +233,8 @@ class ValidationSampleUpdateRequestDto
                 "optionalNote = '" + this.optionalNote + '\'' + ", " + 
                 "optionalRef = '" + this.optionalRef + '\'' + ", " + 
                 "requiredNote = '" + this.requiredNote + '\'' + ", " + 
+                "sampleEnumNullable = '" + this.sampleEnumNullable_raw + '\'' + ", " + 
+                "samplePeriodNullable = '" + this.samplePeriodNullable_raw + '\'' + ", " + 
                 "websiteNullable = '" + this.websiteNullable + '\'' +
                 "}"
 

@@ -49,13 +49,17 @@ class RequestDtoRenderer(
 ) {
 
 
+    /** True for the request DTOs of an Entity that has an Entity validator: they get validateStructure() and no Jakarta annotations. */
+    private val structural = !requestDtoDef.useJakartaValueConstraints
+
+
     init {
 
         this.requestDtoDef.classFieldDefs.forEach { classField ->
 
-            val annotations = if (!this.requestDtoDef.useJakartaValueConstraints) {
-                // Entity validator in charge: keep only the presence check that protects the `_raw!!` accessors
-                if (classField.nullable) emptyList() else listOf(AnnotationDefs.VALIDATION_CONSTRAINT_NOT_NULL)
+            val annotations = if (this.structural) {
+                // Entity validator in charge: no Jakarta annotations; validateStructure() reports the structural problems
+                emptyList()
             } else if (classField.fieldType.isStringBased()) {
                 classField.validationAnnotations
             } else {
@@ -113,10 +117,11 @@ class RequestDtoRenderer(
 
             val isPeriod = classField.fieldType is PeriodFieldType
             val isNullableList = fieldIsNullable && classField.fieldType is ListFieldType
-            val visibility = if ((fieldIsNullable && !isPeriod) && !isNullableList) "" else "private "
+            val isRawNullableEnum = this.structural && isEnum && fieldIsNullable
+            val visibility = if ((fieldIsNullable && !isPeriod) && !isNullableList && !isRawNullableEnum) "" else "private "
 
             val variableType = if (isEnum || isValueFieldWrapper) {
-                if (fieldIsNullable) {
+                if (fieldIsNullable && !isRawNullableEnum) {
                     ""
                 } else {
                     "val "
@@ -126,7 +131,7 @@ class RequestDtoRenderer(
             }
 
             val constructorArgName =
-                if (fieldIsNullable == false || isUrl || isPeriod || isNullableList) "${fieldName}_raw" else fieldName
+                if (fieldIsNullable == false || isUrl || isPeriod || isNullableList || isRawNullableEnum) "${fieldName}_raw" else fieldName
             val unwrappedFieldType =
                 if (isPeriod) classField.copy(fieldType = FieldTypes.string) else classField.unWrapIfComplexType()
             addImportFor(unwrappedFieldType.fieldType)
@@ -150,6 +155,11 @@ class RequestDtoRenderer(
     override fun renderFunctions() {
 
         renderGetters()
+
+        if (this.structural) {
+            renderFunction_validateStructure()
+        }
+
         renderFunction_toString()
 
     }
@@ -244,7 +254,10 @@ class RequestDtoRenderer(
         blankLine()
         appendLine("    @get:JsonIgnore")
 
-        if (fieldDef.nullable) {
+        if (fieldDef.nullable && this.structural) {
+            appendLine("    val ${fieldDef.classFieldName}")
+            appendLine("        get() = ${fieldDef.classFieldName}_raw?.let { ${fieldDef.fieldType.unqualifiedToString}.valueOf(it) }")
+        } else if (fieldDef.nullable) {
             appendLine("    val ${fieldDef.classFieldName} = ${fieldDef.classFieldName}?.let { ${fieldDef.fieldType.unqualifiedToString}.valueOf(it) }")
         } else {
             appendLine("    val ${fieldDef.classFieldName}")
@@ -287,7 +300,7 @@ class RequestDtoRenderer(
                 if (fd.isMasked) {
                     "\"${fd.classFieldName} = 'MASKED'\" +"
                 } else {
-                    "\"${fd.classFieldName} = '\" + this.${fd.classFieldName} + '\\'' +"
+                    "\"${fd.classFieldName} = '\" + this.${toStringSource(fd)} + '\\'' +"
                 }
 
             }.joinToString(" \", \" + \n                ")
@@ -295,6 +308,99 @@ class RequestDtoRenderer(
         append(lines)
 
         appendLine("\n                \"}\"")
+        blankLine()
+        appendLine("    }")
+
+    }
+
+
+    /**
+     * With validateStructure() the DTO can legitimately hold a missing or unparseable value (it is logged before it is
+     * validated), so toString reads the raw backing value rather than a getter that could throw.
+     */
+    private fun toStringSource(fd: ClassFieldDef): String {
+
+        if (!this.structural) {
+            return fd.classFieldName.value
+        }
+
+        val isEnum = fd.fieldType is EnumFieldType
+        val isPeriod = fd.fieldType is PeriodFieldType
+        val isUrl = fd.fieldType is UrlFieldType
+        val isNullableList = fd.nullable && fd.fieldType is ListFieldType
+        val raw = !fd.nullable || isUrl || isPeriod || isNullableList || isEnum
+        return if (raw) "${fd.classFieldName}_raw" else fd.classFieldName.value
+
+    }
+
+
+    private fun renderFunction_validateStructure() {
+
+        addImportFor("org.maiaframework.common.entityvalidation.ConstraintKind")
+        addImportFor("org.maiaframework.common.entityvalidation.ValidationResult")
+        addImportFor("org.maiaframework.common.entityvalidation.Violation")
+
+        blankLine()
+        blankLine()
+        appendLine("    /**")
+        appendLine("     * Reports missing required fields and values that do not parse (enum names, periods). When this is valid the")
+        appendLine("     * accessors for the required fields are safe to use.")
+        appendLine("     */")
+        appendLine("    fun validateStructure(): ValidationResult {")
+        blankLine()
+        appendLine("        val violations = mutableListOf<Violation>()")
+
+        this.requestDtoDef.classFieldDefs.forEach { fd ->
+
+            val raw = toStringSource(fd)
+            val name = fd.classFieldName.value
+            val label = (fd.displayName?.value ?: name).replace("\\", "\\\\").replace("\"", "\\\"").replace("$", "\\$")
+            val requiredCheck = "violations.add(Violation(ConstraintKind.REQUIRED, \"$name\", emptyMap(), \"$label is required\"))"
+
+            val parseCheck: String? = when (fd.fieldType) {
+                is EnumFieldType -> {
+                    addImportFor("org.maiaframework.common.entityvalidation.isValidEnum")
+                    val enumType = fd.fieldType.unqualifiedToString
+                    "if (!isValidEnum(value, $enumType::class)) { violations.add(Violation(ConstraintKind.ENUM, \"$name\", mapOf(\"allowed\" to $enumType.entries.map { it.name }), \"$label must be one of: \" + $enumType.entries.joinToString { it.name })) }"
+                }
+                is PeriodFieldType -> {
+                    addImportFor("org.maiaframework.common.entityvalidation.isValidPeriod")
+                    "if (!isValidPeriod(value)) { violations.add(Violation(ConstraintKind.PERIOD, \"$name\", emptyMap(), \"$label must be a valid period, for example P1Y2M3D\")) }"
+                }
+                else -> null
+            }
+
+            if (fd.nullable) {
+
+                if (parseCheck != null) {
+                    blankLine()
+                    appendLine("        this.$raw?.let { value ->")
+                    appendLine("            $parseCheck")
+                    appendLine("        }")
+                }
+
+            } else if (parseCheck != null) {
+
+                blankLine()
+                appendLine("        val ${name}Value = this.$raw")
+                appendLine("        if (${name}Value == null) {")
+                appendLine("            $requiredCheck")
+                appendLine("        } else {")
+                appendLine("            val value = ${name}Value")
+                appendLine("            $parseCheck")
+                appendLine("        }")
+
+            } else {
+
+                blankLine()
+                appendLine("        if (this.$raw == null) { $requiredCheck }")
+
+            }
+
+        }
+
+        blankLine()
+        appendLine("        return ValidationResult.of(violations)")
         blankLine()
         appendLine("    }")
 
