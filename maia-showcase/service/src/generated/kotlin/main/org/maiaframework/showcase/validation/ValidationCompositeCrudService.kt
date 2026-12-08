@@ -101,18 +101,18 @@ class ValidationCompositeCrudService(
         val primaryKey = ValidationCompositeEntityPk(keyNumber, keyPart)
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(primaryKey)
+            ?: throw this.maiaProblems.recordNotFound("ValidationComposite")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                ValidationCompositeEntity(
-                    createdTimestamp = existing.createdTimestamp,
-                    keyNumber = existing.keyNumber,
-                    keyPart = existing.keyPart,
-                    uniqueCode = editDto.uniqueCode,
-                    version = existing.version
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            ValidationCompositeEntity(
+                createdTimestamp = existing.createdTimestamp,
+                keyNumber = existing.keyNumber,
+                keyPart = existing.keyPart,
+                uniqueCode = editDto.uniqueCode,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
         val version = editDto.version
         val updater = ValidationCompositeEntityUpdater.forPrimaryKey(primaryKey, version) {
             uniqueCode(editDto.uniqueCode)
@@ -134,18 +134,18 @@ class ValidationCompositeCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(ValidationCompositeEntityPk(editDto.keyNumber, editDto.keyPart))
+            ?: throw this.maiaProblems.recordNotFound("ValidationComposite")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                ValidationCompositeEntity(
-                    createdTimestamp = existing.createdTimestamp,
-                    keyNumber = existing.keyNumber,
-                    keyPart = existing.keyPart,
-                    uniqueCode = editDto.uniqueCode,
-                    version = existing.version
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            ValidationCompositeEntity(
+                createdTimestamp = existing.createdTimestamp,
+                keyNumber = existing.keyNumber,
+                keyPart = existing.keyPart,
+                uniqueCode = editDto.uniqueCode,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
 
         val version = editDto.version
 

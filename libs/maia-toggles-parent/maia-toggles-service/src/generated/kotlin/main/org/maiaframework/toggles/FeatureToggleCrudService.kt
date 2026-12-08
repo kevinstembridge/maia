@@ -56,28 +56,28 @@ class FeatureToggleCrudService(
         val id = editDto.id
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
+            ?: throw this.maiaProblems.recordNotFound("FeatureToggle")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                FeatureToggleEntity(
-                    activationStrategies = editDto.activationStrategies,
-                    attributes = existing.attributes,
-                    comment = existing.comment,
-                    contactPerson = existing.contactPerson,
-                    createdTimestamp = existing.createdTimestamp,
-                    description = existing.description,
-                    enabled = existing.enabled,
-                    featureName = existing.featureName,
-                    id = existing.id,
-                    infoLink = existing.infoLink,
-                    lastModifiedByUsername = existing.lastModifiedByUsername,
-                    lastModifiedTimestamp = existing.lastModifiedTimestamp,
-                    reviewDate = existing.reviewDate,
-                    ticketKey = existing.ticketKey,
-                    version = existing.version
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            FeatureToggleEntity(
+                activationStrategies = editDto.activationStrategies,
+                attributes = existing.attributes,
+                comment = existing.comment,
+                contactPerson = existing.contactPerson,
+                createdTimestamp = existing.createdTimestamp,
+                description = existing.description,
+                enabled = existing.enabled,
+                featureName = existing.featureName,
+                id = existing.id,
+                infoLink = existing.infoLink,
+                lastModifiedByUsername = existing.lastModifiedByUsername,
+                lastModifiedTimestamp = existing.lastModifiedTimestamp,
+                reviewDate = existing.reviewDate,
+                ticketKey = existing.ticketKey,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
         val version = editDto.version
         val updater = FeatureToggleEntityUpdater.forPrimaryKey(id, version) {
             activationStrategies(editDto.activationStrategies)
@@ -100,28 +100,28 @@ class FeatureToggleCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("FeatureToggle")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                FeatureToggleEntity(
-                    activationStrategies = editDto.activationStrategies,
-                    attributes = existing.attributes,
-                    comment = existing.comment,
-                    contactPerson = existing.contactPerson,
-                    createdTimestamp = existing.createdTimestamp,
-                    description = existing.description,
-                    enabled = existing.enabled,
-                    featureName = existing.featureName,
-                    id = existing.id,
-                    infoLink = existing.infoLink,
-                    lastModifiedByUsername = existing.lastModifiedByUsername,
-                    lastModifiedTimestamp = existing.lastModifiedTimestamp,
-                    reviewDate = existing.reviewDate,
-                    ticketKey = existing.ticketKey,
-                    version = existing.version
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            FeatureToggleEntity(
+                activationStrategies = editDto.activationStrategies,
+                attributes = existing.attributes,
+                comment = existing.comment,
+                contactPerson = existing.contactPerson,
+                createdTimestamp = existing.createdTimestamp,
+                description = existing.description,
+                enabled = existing.enabled,
+                featureName = existing.featureName,
+                id = existing.id,
+                infoLink = existing.infoLink,
+                lastModifiedByUsername = existing.lastModifiedByUsername,
+                lastModifiedTimestamp = existing.lastModifiedTimestamp,
+                reviewDate = existing.reviewDate,
+                ticketKey = existing.ticketKey,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
 
         val version = editDto.version
 

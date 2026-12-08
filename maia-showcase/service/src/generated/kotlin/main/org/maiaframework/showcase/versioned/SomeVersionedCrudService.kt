@@ -93,18 +93,18 @@ class SomeVersionedCrudService(
         val id = editDto.id
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
+            ?: throw this.maiaProblems.recordNotFound("SomeVersioned")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                SomeVersionedEntity(
-                    createdTimestamp = existing.createdTimestamp,
-                    id = existing.id,
-                    someInt = editDto.someInt,
-                    someString = editDto.someString,
-                    version = existing.version
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            SomeVersionedEntity(
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                someInt = editDto.someInt,
+                someString = editDto.someString,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
         val version = editDto.version
         val updater = SomeVersionedEntityUpdater.forPrimaryKey(id, version) {
             someInt(editDto.someInt)
@@ -127,18 +127,18 @@ class SomeVersionedCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("SomeVersioned")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                SomeVersionedEntity(
-                    createdTimestamp = existing.createdTimestamp,
-                    id = existing.id,
-                    someInt = existing.someInt,
-                    someString = editDto.someString,
-                    version = existing.version
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            SomeVersionedEntity(
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                someInt = existing.someInt,
+                someString = editDto.someString,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
 
         val version = editDto.version
 
@@ -162,18 +162,18 @@ class SomeVersionedCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("SomeVersioned")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                SomeVersionedEntity(
-                    createdTimestamp = existing.createdTimestamp,
-                    id = existing.id,
-                    someInt = editDto.someInt,
-                    someString = existing.someString,
-                    version = existing.version
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            SomeVersionedEntity(
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                someInt = editDto.someInt,
+                someString = existing.someString,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
 
         val version = editDto.version
 

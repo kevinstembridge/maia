@@ -2537,7 +2537,8 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
     val validationRefEntityDef = entity(
         "org.maiaframework.showcase.validation",
         "ValidationRef",
-        recordVersionHistory = false
+        recordVersionHistory = false,
+        withEntityValidator = WithEntityValidator.TRUE
     ) {
         refDtoFieldNames("name")
         field("name", FieldTypes.string) {

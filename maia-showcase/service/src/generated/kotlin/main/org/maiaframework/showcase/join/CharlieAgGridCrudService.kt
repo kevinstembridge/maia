@@ -93,18 +93,18 @@ class CharlieAgGridCrudService(
         val id = editDto.id
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
+            ?: throw this.maiaProblems.recordNotFound("CharlieAgGrid")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                CharlieAgGridEntity(
-                    bravo = editDto.bravo,
-                    createdTimestamp = existing.createdTimestamp,
-                    id = existing.id,
-                    someInt = existing.someInt,
-                    someString = existing.someString
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            CharlieAgGridEntity(
+                bravo = editDto.bravo,
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                someInt = existing.someInt,
+                someString = existing.someString
+            )
+        ).throwIfInvalid()
+
         val updater = CharlieAgGridEntityUpdater.forPrimaryKey(id) {
             bravo(editDto.bravo)
         }
@@ -125,18 +125,18 @@ class CharlieAgGridCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("CharlieAgGrid")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                CharlieAgGridEntity(
-                    bravo = editDto.bravo,
-                    createdTimestamp = existing.createdTimestamp,
-                    id = existing.id,
-                    someInt = existing.someInt,
-                    someString = existing.someString
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            CharlieAgGridEntity(
+                bravo = editDto.bravo,
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                someInt = existing.someInt,
+                someString = existing.someString
+            )
+        ).throwIfInvalid()
+
 
         val updater = CharlieAgGridEntityUpdater.forPrimaryKey(editDto.id) {
             bravo(editDto.bravo)

@@ -203,18 +203,18 @@ class RightManyCrudService(
         val id = editDto.id
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
+            ?: throw this.maiaProblems.recordNotFound("RightMany")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                RightManyEntity(
-                    createdTimestamp = existing.createdTimestamp,
-                    id = existing.id,
-                    someInt = editDto.someInt,
-                    someString = editDto.someString,
-                    version = existing.version
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            RightManyEntity(
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                someInt = editDto.someInt,
+                someString = editDto.someString,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
         val version = editDto.version
         val updater = RightManyEntityUpdater.forPrimaryKey(id, version) {
             someInt(editDto.someInt)
@@ -468,18 +468,18 @@ class RightManyCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("RightMany")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                RightManyEntity(
-                    createdTimestamp = existing.createdTimestamp,
-                    id = existing.id,
-                    someInt = editDto.someInt,
-                    someString = existing.someString,
-                    version = existing.version
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            RightManyEntity(
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                someInt = editDto.someInt,
+                someString = existing.someString,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
 
         val version = editDto.version
 
@@ -503,18 +503,18 @@ class RightManyCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("RightMany")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                RightManyEntity(
-                    createdTimestamp = existing.createdTimestamp,
-                    id = existing.id,
-                    someInt = existing.someInt,
-                    someString = editDto.someString,
-                    version = existing.version
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            RightManyEntity(
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                someInt = existing.someInt,
+                someString = editDto.someString,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
 
         val version = editDto.version
 

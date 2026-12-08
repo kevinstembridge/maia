@@ -94,18 +94,18 @@ class AlphaWithHistoryCrudService(
         val id = editDto.id
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
+            ?: throw this.maiaProblems.recordNotFound("AlphaWithHistory")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                AlphaWithHistoryEntity(
-                    createdTimestamp = existing.createdTimestamp,
-                    id = existing.id,
-                    someInt = editDto.someInt,
-                    someString = editDto.someString,
-                    version = existing.version
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            AlphaWithHistoryEntity(
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                someInt = editDto.someInt,
+                someString = editDto.someString,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
         val version = editDto.version
         val updater = AlphaWithHistoryEntityUpdater.forPrimaryKey(id, version) {
             someInt(editDto.someInt)
@@ -128,18 +128,18 @@ class AlphaWithHistoryCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("AlphaWithHistory")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                AlphaWithHistoryEntity(
-                    createdTimestamp = existing.createdTimestamp,
-                    id = existing.id,
-                    someInt = editDto.someInt,
-                    someString = existing.someString,
-                    version = existing.version
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            AlphaWithHistoryEntity(
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                someInt = editDto.someInt,
+                someString = existing.someString,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
 
         val version = editDto.version
 
@@ -163,18 +163,18 @@ class AlphaWithHistoryCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("AlphaWithHistory")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                AlphaWithHistoryEntity(
-                    createdTimestamp = existing.createdTimestamp,
-                    id = existing.id,
-                    someInt = existing.someInt,
-                    someString = editDto.someString,
-                    version = existing.version
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            AlphaWithHistoryEntity(
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                someInt = existing.someInt,
+                someString = editDto.someString,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
 
         val version = editDto.version
 

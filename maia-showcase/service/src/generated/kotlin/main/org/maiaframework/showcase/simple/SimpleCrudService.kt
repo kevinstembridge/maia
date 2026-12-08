@@ -97,16 +97,16 @@ class SimpleCrudService(
         val id = editDto.id
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
+            ?: throw this.maiaProblems.recordNotFound("Simple")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                SimpleEntity(
-                    createdTimestamp = existing.createdTimestamp,
-                    id = existing.id,
-                    someString = editDto.someString
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            SimpleEntity(
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                someString = editDto.someString
+            )
+        ).throwIfInvalid()
+
         val updater = SimpleEntityUpdater.forPrimaryKey(id) {
             someString(editDto.someString)
         }
@@ -127,16 +127,16 @@ class SimpleCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("Simple")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                SimpleEntity(
-                    createdTimestamp = existing.createdTimestamp,
-                    id = existing.id,
-                    someString = editDto.someString
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            SimpleEntity(
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                someString = editDto.someString
+            )
+        ).throwIfInvalid()
+
 
         val updater = SimpleEntityUpdater.forPrimaryKey(editDto.id) {
             someString(editDto.someString)

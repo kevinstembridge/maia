@@ -92,17 +92,17 @@ class AlphaCrudService(
         val id = editDto.id
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
+            ?: throw this.maiaProblems.recordNotFound("Alpha")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                AlphaEntity(
-                    createdTimestamp = existing.createdTimestamp,
-                    id = existing.id,
-                    someInt = editDto.someInt,
-                    someString = editDto.someString
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            AlphaEntity(
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                someInt = editDto.someInt,
+                someString = editDto.someString
+            )
+        ).throwIfInvalid()
+
         val updater = AlphaEntityUpdater.forPrimaryKey(id) {
             someInt(editDto.someInt)
             someString(editDto.someString)
@@ -124,17 +124,17 @@ class AlphaCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("Alpha")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                AlphaEntity(
-                    createdTimestamp = existing.createdTimestamp,
-                    id = existing.id,
-                    someInt = editDto.someInt,
-                    someString = existing.someString
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            AlphaEntity(
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                someInt = editDto.someInt,
+                someString = existing.someString
+            )
+        ).throwIfInvalid()
+
 
         val updater = AlphaEntityUpdater.forPrimaryKey(editDto.id) {
             someInt(editDto.someInt)
@@ -156,17 +156,17 @@ class AlphaCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("Alpha")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                AlphaEntity(
-                    createdTimestamp = existing.createdTimestamp,
-                    id = existing.id,
-                    someInt = existing.someInt,
-                    someString = editDto.someString
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            AlphaEntity(
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                someInt = existing.someInt,
+                someString = editDto.someString
+            )
+        ).throwIfInvalid()
+
 
         val updater = AlphaEntityUpdater.forPrimaryKey(editDto.id) {
             someString(editDto.someString)

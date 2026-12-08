@@ -130,22 +130,22 @@ class OrganizationCrudService(
         val id = editDto.id
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
+            ?: throw this.maiaProblems.recordNotFound("Organization")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                OrganizationEntity(
-                    createdBy = existing.createdBy,
-                    createdTimestamp = existing.createdTimestamp,
-                    displayName = existing.displayName,
-                    id = existing.id,
-                    lastModifiedBy = existing.lastModifiedBy,
-                    lastModifiedTimestamp = existing.lastModifiedTimestamp,
-                    lifecycleState = existing.lifecycleState,
-                    orgName = editDto.orgName,
-                    version = existing.version
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            OrganizationEntity(
+                createdBy = existing.createdBy,
+                createdTimestamp = existing.createdTimestamp,
+                displayName = existing.displayName,
+                id = existing.id,
+                lastModifiedBy = existing.lastModifiedBy,
+                lastModifiedTimestamp = existing.lastModifiedTimestamp,
+                lifecycleState = existing.lifecycleState,
+                orgName = editDto.orgName,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
         val version = editDto.version
         val updater = OrganizationEntityUpdater.forPrimaryKey(id, version) {
             orgName(editDto.orgName)
@@ -216,22 +216,22 @@ class OrganizationCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("Organization")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                OrganizationEntity(
-                    createdBy = existing.createdBy,
-                    createdTimestamp = existing.createdTimestamp,
-                    displayName = existing.displayName,
-                    id = existing.id,
-                    lastModifiedBy = existing.lastModifiedBy,
-                    lastModifiedTimestamp = existing.lastModifiedTimestamp,
-                    lifecycleState = existing.lifecycleState,
-                    orgName = editDto.orgName,
-                    version = existing.version
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            OrganizationEntity(
+                createdBy = existing.createdBy,
+                createdTimestamp = existing.createdTimestamp,
+                displayName = existing.displayName,
+                id = existing.id,
+                lastModifiedBy = existing.lastModifiedBy,
+                lastModifiedTimestamp = existing.lastModifiedTimestamp,
+                lifecycleState = existing.lifecycleState,
+                orgName = editDto.orgName,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
 
         val version = editDto.version
 

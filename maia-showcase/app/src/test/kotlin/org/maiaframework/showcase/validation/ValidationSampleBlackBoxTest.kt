@@ -461,6 +461,30 @@ class ValidationSampleBlackBoxTest : AbstractBlackBoxTest() {
     }
 
 
+    @Test
+    fun `updating a row that does not exist returns 404 rather than silently skipping validation, and persists nothing`() {
+
+        val missingId = UUID.randomUUID()
+
+        assertThat_PUT("/api/validation-sample/update", updateJson(missingId))
+            .hasStatus(HttpStatus.NOT_FOUND)
+
+        assertThat(sampleRepo.findAllAsSequence().toList()).isEmpty()
+
+    }
+
+
+    @Test
+    fun `an inline update of a row that does not exist returns 404 and persists nothing`() {
+
+        assertThat_PUT("/api/validation-sample/inline/required-note", """{ "id": "${UUID.randomUUID()}", "requiredNote": "note" }""")
+            .hasStatus(HttpStatus.NOT_FOUND)
+
+        assertThat(sampleRepo.findAllAsSequence().toList()).isEmpty()
+
+    }
+
+
     private fun validFields(): MutableMap<String, Any?> = mutableMapOf(
         "baseCode" to "BC",
         "baseName" to "base name",

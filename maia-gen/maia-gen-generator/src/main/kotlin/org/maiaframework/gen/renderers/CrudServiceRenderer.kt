@@ -952,19 +952,19 @@ class CrudServiceRenderer(
         val args = this.entityDef.allClassFieldsSorted.map { it.classFieldName.value }
             .joinToString(",\n") { name ->
                 val source = if (name in overridden) "editDto" else "existing"
-                "                    $name = $source.$name"
+                "                $name = $source.$name"
             }
 
         blankLine()
         appendLine("        val existing = this.entityRepo.findByPrimaryKeyOrNull($primaryKeyArgs)")
+        appendLine("            ?: throw this.maiaProblems.recordNotFound(\"${this.entityDef.entityBaseName}\")")
         blankLine()
-        appendLine("        if (existing != null) {")
-        appendLine("            this.entityValidator.validate(")
-        appendLine("                ${this.entityDef.entityUqcn}(")
+        appendLine("        this.entityValidator.validate(")
+        appendLine("            ${this.entityDef.entityUqcn}(")
         appendLine(args)
-        appendLine("                )")
-        appendLine("            ).throwIfInvalid()")
-        appendLine("        }")
+        appendLine("            )")
+        appendLine("        ).throwIfInvalid()")
+        blankLine()
 
     }
 

@@ -91,18 +91,18 @@ class CharlieCrudService(
         val id = editDto.id
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
+            ?: throw this.maiaProblems.recordNotFound("Charlie")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                CharlieEntity(
-                    bravo = editDto.bravo,
-                    createdTimestamp = existing.createdTimestamp,
-                    id = existing.id,
-                    someInt = existing.someInt,
-                    someString = existing.someString
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            CharlieEntity(
+                bravo = editDto.bravo,
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                someInt = existing.someInt,
+                someString = existing.someString
+            )
+        ).throwIfInvalid()
+
         val updater = CharlieEntityUpdater.forPrimaryKey(id) {
             bravo(editDto.bravo)
         }
@@ -122,18 +122,18 @@ class CharlieCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("Charlie")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                CharlieEntity(
-                    bravo = editDto.bravo,
-                    createdTimestamp = existing.createdTimestamp,
-                    id = existing.id,
-                    someInt = existing.someInt,
-                    someString = existing.someString
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            CharlieEntity(
+                bravo = editDto.bravo,
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                someInt = existing.someInt,
+                someString = existing.someString
+            )
+        ).throwIfInvalid()
+
 
         val updater = CharlieEntityUpdater.forPrimaryKey(editDto.id) {
             bravo(editDto.bravo)

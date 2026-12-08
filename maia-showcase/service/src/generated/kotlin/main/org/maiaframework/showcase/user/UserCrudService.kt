@@ -140,25 +140,25 @@ class UserCrudService(
         val id = editDto.id
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
+            ?: throw this.maiaProblems.recordNotFound("User")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                UserEntity(
-                    authorities = editDto.authorities,
-                    createdBy = existing.createdBy,
-                    createdTimestamp = existing.createdTimestamp,
-                    displayName = existing.displayName,
-                    encryptedPassword = existing.encryptedPassword,
-                    firstName = editDto.firstName,
-                    id = existing.id,
-                    lastModifiedBy = existing.lastModifiedBy,
-                    lastModifiedTimestamp = existing.lastModifiedTimestamp,
-                    lastName = editDto.lastName,
-                    lifecycleState = existing.lifecycleState,
-                    version = existing.version
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            UserEntity(
+                authorities = editDto.authorities,
+                createdBy = existing.createdBy,
+                createdTimestamp = existing.createdTimestamp,
+                displayName = existing.displayName,
+                encryptedPassword = existing.encryptedPassword,
+                firstName = editDto.firstName,
+                id = existing.id,
+                lastModifiedBy = existing.lastModifiedBy,
+                lastModifiedTimestamp = existing.lastModifiedTimestamp,
+                lastName = editDto.lastName,
+                lifecycleState = existing.lifecycleState,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
         val version = editDto.version
         val updater = UserEntityUpdater.forPrimaryKey(id, version) {
             authorities(editDto.authorities)
@@ -192,25 +192,25 @@ class UserCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("User")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                UserEntity(
-                    authorities = editDto.authorities,
-                    createdBy = existing.createdBy,
-                    createdTimestamp = existing.createdTimestamp,
-                    displayName = existing.displayName,
-                    encryptedPassword = existing.encryptedPassword,
-                    firstName = existing.firstName,
-                    id = existing.id,
-                    lastModifiedBy = existing.lastModifiedBy,
-                    lastModifiedTimestamp = existing.lastModifiedTimestamp,
-                    lastName = existing.lastName,
-                    lifecycleState = existing.lifecycleState,
-                    version = existing.version
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            UserEntity(
+                authorities = editDto.authorities,
+                createdBy = existing.createdBy,
+                createdTimestamp = existing.createdTimestamp,
+                displayName = existing.displayName,
+                encryptedPassword = existing.encryptedPassword,
+                firstName = existing.firstName,
+                id = existing.id,
+                lastModifiedBy = existing.lastModifiedBy,
+                lastModifiedTimestamp = existing.lastModifiedTimestamp,
+                lastName = existing.lastName,
+                lifecycleState = existing.lifecycleState,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
 
         val version = editDto.version
 
@@ -236,25 +236,25 @@ class UserCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("User")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                UserEntity(
-                    authorities = existing.authorities,
-                    createdBy = existing.createdBy,
-                    createdTimestamp = existing.createdTimestamp,
-                    displayName = existing.displayName,
-                    encryptedPassword = existing.encryptedPassword,
-                    firstName = editDto.firstName,
-                    id = existing.id,
-                    lastModifiedBy = existing.lastModifiedBy,
-                    lastModifiedTimestamp = existing.lastModifiedTimestamp,
-                    lastName = existing.lastName,
-                    lifecycleState = existing.lifecycleState,
-                    version = existing.version
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            UserEntity(
+                authorities = existing.authorities,
+                createdBy = existing.createdBy,
+                createdTimestamp = existing.createdTimestamp,
+                displayName = existing.displayName,
+                encryptedPassword = existing.encryptedPassword,
+                firstName = editDto.firstName,
+                id = existing.id,
+                lastModifiedBy = existing.lastModifiedBy,
+                lastModifiedTimestamp = existing.lastModifiedTimestamp,
+                lastName = existing.lastName,
+                lifecycleState = existing.lifecycleState,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
 
         val version = editDto.version
 
@@ -280,25 +280,25 @@ class UserCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("User")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                UserEntity(
-                    authorities = existing.authorities,
-                    createdBy = existing.createdBy,
-                    createdTimestamp = existing.createdTimestamp,
-                    displayName = existing.displayName,
-                    encryptedPassword = existing.encryptedPassword,
-                    firstName = existing.firstName,
-                    id = existing.id,
-                    lastModifiedBy = existing.lastModifiedBy,
-                    lastModifiedTimestamp = existing.lastModifiedTimestamp,
-                    lastName = editDto.lastName,
-                    lifecycleState = existing.lifecycleState,
-                    version = existing.version
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            UserEntity(
+                authorities = existing.authorities,
+                createdBy = existing.createdBy,
+                createdTimestamp = existing.createdTimestamp,
+                displayName = existing.displayName,
+                encryptedPassword = existing.encryptedPassword,
+                firstName = existing.firstName,
+                id = existing.id,
+                lastModifiedBy = existing.lastModifiedBy,
+                lastModifiedTimestamp = existing.lastModifiedTimestamp,
+                lastName = editDto.lastName,
+                lifecycleState = existing.lifecycleState,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
 
         val version = editDto.version
 

@@ -95,19 +95,19 @@ class BravoWithHistoryCrudService(
         val id = editDto.id
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
+            ?: throw this.maiaProblems.recordNotFound("BravoWithHistory")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                BravoWithHistoryEntity(
-                    alpha = editDto.alpha,
-                    createdTimestamp = existing.createdTimestamp,
-                    id = existing.id,
-                    someInt = editDto.someInt,
-                    someString = editDto.someString,
-                    version = existing.version
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            BravoWithHistoryEntity(
+                alpha = editDto.alpha,
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                someInt = editDto.someInt,
+                someString = editDto.someString,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
         val version = editDto.version
         val updater = BravoWithHistoryEntityUpdater.forPrimaryKey(id, version) {
             alpha(editDto.alpha)
@@ -131,19 +131,19 @@ class BravoWithHistoryCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("BravoWithHistory")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                BravoWithHistoryEntity(
-                    alpha = existing.alpha,
-                    createdTimestamp = existing.createdTimestamp,
-                    id = existing.id,
-                    someInt = editDto.someInt,
-                    someString = existing.someString,
-                    version = existing.version
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            BravoWithHistoryEntity(
+                alpha = existing.alpha,
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                someInt = editDto.someInt,
+                someString = existing.someString,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
 
         val version = editDto.version
 
@@ -167,19 +167,19 @@ class BravoWithHistoryCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("BravoWithHistory")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                BravoWithHistoryEntity(
-                    alpha = existing.alpha,
-                    createdTimestamp = existing.createdTimestamp,
-                    id = existing.id,
-                    someInt = existing.someInt,
-                    someString = editDto.someString,
-                    version = existing.version
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            BravoWithHistoryEntity(
+                alpha = existing.alpha,
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                someInt = existing.someInt,
+                someString = editDto.someString,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
 
         val version = editDto.version
 
@@ -203,19 +203,19 @@ class BravoWithHistoryCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("BravoWithHistory")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                BravoWithHistoryEntity(
-                    alpha = editDto.alpha,
-                    createdTimestamp = existing.createdTimestamp,
-                    id = existing.id,
-                    someInt = existing.someInt,
-                    someString = existing.someString,
-                    version = existing.version
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            BravoWithHistoryEntity(
+                alpha = editDto.alpha,
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                someInt = existing.someInt,
+                someString = existing.someString,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
 
         val version = editDto.version
 

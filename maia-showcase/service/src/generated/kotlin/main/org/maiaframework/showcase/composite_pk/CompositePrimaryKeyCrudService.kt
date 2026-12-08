@@ -92,18 +92,18 @@ class CompositePrimaryKeyCrudService(
         val primaryKey = CompositePrimaryKeyEntityPk(someInt, someString)
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(primaryKey)
+            ?: throw this.maiaProblems.recordNotFound("CompositePrimaryKey")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                CompositePrimaryKeyEntity(
-                    createdTimestamp = existing.createdTimestamp,
-                    someInt = existing.someInt,
-                    someModifiableString = editDto.someModifiableString,
-                    someString = existing.someString,
-                    version = existing.version
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            CompositePrimaryKeyEntity(
+                createdTimestamp = existing.createdTimestamp,
+                someInt = existing.someInt,
+                someModifiableString = editDto.someModifiableString,
+                someString = existing.someString,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
         val version = editDto.version
         val updater = CompositePrimaryKeyEntityUpdater.forPrimaryKey(primaryKey, version) {
             someModifiableString(editDto.someModifiableString)
@@ -125,18 +125,18 @@ class CompositePrimaryKeyCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(CompositePrimaryKeyEntityPk(editDto.someInt, editDto.someString))
+            ?: throw this.maiaProblems.recordNotFound("CompositePrimaryKey")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                CompositePrimaryKeyEntity(
-                    createdTimestamp = existing.createdTimestamp,
-                    someInt = existing.someInt,
-                    someModifiableString = editDto.someModifiableString,
-                    someString = existing.someString,
-                    version = existing.version
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            CompositePrimaryKeyEntity(
+                createdTimestamp = existing.createdTimestamp,
+                someInt = existing.someInt,
+                someModifiableString = editDto.someModifiableString,
+                someString = existing.someString,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
 
         val version = editDto.version
 

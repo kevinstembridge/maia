@@ -154,42 +154,42 @@ class ValidationSampleCrudService(
         val id = editDto.id
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
+            ?: throw this.maiaProblems.recordNotFound("ValidationSample")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                ValidationSampleEntity(
-                    baseCode = editDto.baseCode,
-                    baseName = editDto.baseName,
-                    createdTimestamp = existing.createdTimestamp,
-                    email = editDto.email,
-                    emailNullable = editDto.emailNullable,
-                    groupCode = editDto.groupCode,
-                    id = existing.id,
-                    itemCode = editDto.itemCode,
-                    lengthText = editDto.lengthText,
-                    lengthTextNullable = editDto.lengthTextNullable,
-                    maxCount = editDto.maxCount,
-                    maxCountNullable = editDto.maxCountNullable,
-                    minCount = editDto.minCount,
-                    minCountNullable = editDto.minCountNullable,
-                    notBlankText = editDto.notBlankText,
-                    notBlankTextNullable = editDto.notBlankTextNullable,
-                    notEmptyText = editDto.notEmptyText,
-                    notEmptyTextNullable = editDto.notEmptyTextNullable,
-                    optionalNote = editDto.optionalNote,
-                    optionalRef = editDto.optionalRef,
-                    ref = existing.ref,
-                    requiredNote = editDto.requiredNote,
-                    sampleEnum = editDto.sampleEnum,
-                    sampleEnumNullable = editDto.sampleEnumNullable,
-                    samplePeriod = editDto.samplePeriod,
-                    samplePeriodNullable = editDto.samplePeriodNullable,
-                    uniqueCode = editDto.uniqueCode,
-                    website = editDto.website,
-                    websiteNullable = editDto.websiteNullable
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            ValidationSampleEntity(
+                baseCode = editDto.baseCode,
+                baseName = editDto.baseName,
+                createdTimestamp = existing.createdTimestamp,
+                email = editDto.email,
+                emailNullable = editDto.emailNullable,
+                groupCode = editDto.groupCode,
+                id = existing.id,
+                itemCode = editDto.itemCode,
+                lengthText = editDto.lengthText,
+                lengthTextNullable = editDto.lengthTextNullable,
+                maxCount = editDto.maxCount,
+                maxCountNullable = editDto.maxCountNullable,
+                minCount = editDto.minCount,
+                minCountNullable = editDto.minCountNullable,
+                notBlankText = editDto.notBlankText,
+                notBlankTextNullable = editDto.notBlankTextNullable,
+                notEmptyText = editDto.notEmptyText,
+                notEmptyTextNullable = editDto.notEmptyTextNullable,
+                optionalNote = editDto.optionalNote,
+                optionalRef = editDto.optionalRef,
+                ref = existing.ref,
+                requiredNote = editDto.requiredNote,
+                sampleEnum = editDto.sampleEnum,
+                sampleEnumNullable = editDto.sampleEnumNullable,
+                samplePeriod = editDto.samplePeriod,
+                samplePeriodNullable = editDto.samplePeriodNullable,
+                uniqueCode = editDto.uniqueCode,
+                website = editDto.website,
+                websiteNullable = editDto.websiteNullable
+            )
+        ).throwIfInvalid()
+
         val updater = ValidationSampleEntityUpdater.forPrimaryKey(id) {
             baseName(editDto.baseName)
             email(editDto.email)
@@ -235,42 +235,42 @@ class ValidationSampleCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("ValidationSample")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                ValidationSampleEntity(
-                    baseCode = existing.baseCode,
-                    baseName = existing.baseName,
-                    createdTimestamp = existing.createdTimestamp,
-                    email = existing.email,
-                    emailNullable = existing.emailNullable,
-                    groupCode = existing.groupCode,
-                    id = existing.id,
-                    itemCode = existing.itemCode,
-                    lengthText = existing.lengthText,
-                    lengthTextNullable = existing.lengthTextNullable,
-                    maxCount = existing.maxCount,
-                    maxCountNullable = existing.maxCountNullable,
-                    minCount = existing.minCount,
-                    minCountNullable = existing.minCountNullable,
-                    notBlankText = existing.notBlankText,
-                    notBlankTextNullable = existing.notBlankTextNullable,
-                    notEmptyText = existing.notEmptyText,
-                    notEmptyTextNullable = existing.notEmptyTextNullable,
-                    optionalNote = existing.optionalNote,
-                    optionalRef = existing.optionalRef,
-                    ref = existing.ref,
-                    requiredNote = editDto.requiredNote,
-                    sampleEnum = existing.sampleEnum,
-                    sampleEnumNullable = existing.sampleEnumNullable,
-                    samplePeriod = existing.samplePeriod,
-                    samplePeriodNullable = existing.samplePeriodNullable,
-                    uniqueCode = existing.uniqueCode,
-                    website = existing.website,
-                    websiteNullable = existing.websiteNullable
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            ValidationSampleEntity(
+                baseCode = existing.baseCode,
+                baseName = existing.baseName,
+                createdTimestamp = existing.createdTimestamp,
+                email = existing.email,
+                emailNullable = existing.emailNullable,
+                groupCode = existing.groupCode,
+                id = existing.id,
+                itemCode = existing.itemCode,
+                lengthText = existing.lengthText,
+                lengthTextNullable = existing.lengthTextNullable,
+                maxCount = existing.maxCount,
+                maxCountNullable = existing.maxCountNullable,
+                minCount = existing.minCount,
+                minCountNullable = existing.minCountNullable,
+                notBlankText = existing.notBlankText,
+                notBlankTextNullable = existing.notBlankTextNullable,
+                notEmptyText = existing.notEmptyText,
+                notEmptyTextNullable = existing.notEmptyTextNullable,
+                optionalNote = existing.optionalNote,
+                optionalRef = existing.optionalRef,
+                ref = existing.ref,
+                requiredNote = editDto.requiredNote,
+                sampleEnum = existing.sampleEnum,
+                sampleEnumNullable = existing.sampleEnumNullable,
+                samplePeriod = existing.samplePeriod,
+                samplePeriodNullable = existing.samplePeriodNullable,
+                uniqueCode = existing.uniqueCode,
+                website = existing.website,
+                websiteNullable = existing.websiteNullable
+            )
+        ).throwIfInvalid()
+
 
         val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
             requiredNote(editDto.requiredNote)
@@ -292,42 +292,42 @@ class ValidationSampleCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("ValidationSample")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                ValidationSampleEntity(
-                    baseCode = existing.baseCode,
-                    baseName = existing.baseName,
-                    createdTimestamp = existing.createdTimestamp,
-                    email = existing.email,
-                    emailNullable = existing.emailNullable,
-                    groupCode = existing.groupCode,
-                    id = existing.id,
-                    itemCode = existing.itemCode,
-                    lengthText = existing.lengthText,
-                    lengthTextNullable = existing.lengthTextNullable,
-                    maxCount = existing.maxCount,
-                    maxCountNullable = existing.maxCountNullable,
-                    minCount = existing.minCount,
-                    minCountNullable = existing.minCountNullable,
-                    notBlankText = existing.notBlankText,
-                    notBlankTextNullable = existing.notBlankTextNullable,
-                    notEmptyText = existing.notEmptyText,
-                    notEmptyTextNullable = existing.notEmptyTextNullable,
-                    optionalNote = editDto.optionalNote,
-                    optionalRef = existing.optionalRef,
-                    ref = existing.ref,
-                    requiredNote = existing.requiredNote,
-                    sampleEnum = existing.sampleEnum,
-                    sampleEnumNullable = existing.sampleEnumNullable,
-                    samplePeriod = existing.samplePeriod,
-                    samplePeriodNullable = existing.samplePeriodNullable,
-                    uniqueCode = existing.uniqueCode,
-                    website = existing.website,
-                    websiteNullable = existing.websiteNullable
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            ValidationSampleEntity(
+                baseCode = existing.baseCode,
+                baseName = existing.baseName,
+                createdTimestamp = existing.createdTimestamp,
+                email = existing.email,
+                emailNullable = existing.emailNullable,
+                groupCode = existing.groupCode,
+                id = existing.id,
+                itemCode = existing.itemCode,
+                lengthText = existing.lengthText,
+                lengthTextNullable = existing.lengthTextNullable,
+                maxCount = existing.maxCount,
+                maxCountNullable = existing.maxCountNullable,
+                minCount = existing.minCount,
+                minCountNullable = existing.minCountNullable,
+                notBlankText = existing.notBlankText,
+                notBlankTextNullable = existing.notBlankTextNullable,
+                notEmptyText = existing.notEmptyText,
+                notEmptyTextNullable = existing.notEmptyTextNullable,
+                optionalNote = editDto.optionalNote,
+                optionalRef = existing.optionalRef,
+                ref = existing.ref,
+                requiredNote = existing.requiredNote,
+                sampleEnum = existing.sampleEnum,
+                sampleEnumNullable = existing.sampleEnumNullable,
+                samplePeriod = existing.samplePeriod,
+                samplePeriodNullable = existing.samplePeriodNullable,
+                uniqueCode = existing.uniqueCode,
+                website = existing.website,
+                websiteNullable = existing.websiteNullable
+            )
+        ).throwIfInvalid()
+
 
         val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
             optionalNote(editDto.optionalNote)
@@ -349,42 +349,42 @@ class ValidationSampleCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("ValidationSample")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                ValidationSampleEntity(
-                    baseCode = existing.baseCode,
-                    baseName = existing.baseName,
-                    createdTimestamp = existing.createdTimestamp,
-                    email = existing.email,
-                    emailNullable = existing.emailNullable,
-                    groupCode = existing.groupCode,
-                    id = existing.id,
-                    itemCode = existing.itemCode,
-                    lengthText = existing.lengthText,
-                    lengthTextNullable = existing.lengthTextNullable,
-                    maxCount = existing.maxCount,
-                    maxCountNullable = existing.maxCountNullable,
-                    minCount = existing.minCount,
-                    minCountNullable = existing.minCountNullable,
-                    notBlankText = editDto.notBlankText,
-                    notBlankTextNullable = existing.notBlankTextNullable,
-                    notEmptyText = existing.notEmptyText,
-                    notEmptyTextNullable = existing.notEmptyTextNullable,
-                    optionalNote = existing.optionalNote,
-                    optionalRef = existing.optionalRef,
-                    ref = existing.ref,
-                    requiredNote = existing.requiredNote,
-                    sampleEnum = existing.sampleEnum,
-                    sampleEnumNullable = existing.sampleEnumNullable,
-                    samplePeriod = existing.samplePeriod,
-                    samplePeriodNullable = existing.samplePeriodNullable,
-                    uniqueCode = existing.uniqueCode,
-                    website = existing.website,
-                    websiteNullable = existing.websiteNullable
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            ValidationSampleEntity(
+                baseCode = existing.baseCode,
+                baseName = existing.baseName,
+                createdTimestamp = existing.createdTimestamp,
+                email = existing.email,
+                emailNullable = existing.emailNullable,
+                groupCode = existing.groupCode,
+                id = existing.id,
+                itemCode = existing.itemCode,
+                lengthText = existing.lengthText,
+                lengthTextNullable = existing.lengthTextNullable,
+                maxCount = existing.maxCount,
+                maxCountNullable = existing.maxCountNullable,
+                minCount = existing.minCount,
+                minCountNullable = existing.minCountNullable,
+                notBlankText = editDto.notBlankText,
+                notBlankTextNullable = existing.notBlankTextNullable,
+                notEmptyText = existing.notEmptyText,
+                notEmptyTextNullable = existing.notEmptyTextNullable,
+                optionalNote = existing.optionalNote,
+                optionalRef = existing.optionalRef,
+                ref = existing.ref,
+                requiredNote = existing.requiredNote,
+                sampleEnum = existing.sampleEnum,
+                sampleEnumNullable = existing.sampleEnumNullable,
+                samplePeriod = existing.samplePeriod,
+                samplePeriodNullable = existing.samplePeriodNullable,
+                uniqueCode = existing.uniqueCode,
+                website = existing.website,
+                websiteNullable = existing.websiteNullable
+            )
+        ).throwIfInvalid()
+
 
         val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
             notBlankText(editDto.notBlankText)
@@ -406,42 +406,42 @@ class ValidationSampleCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("ValidationSample")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                ValidationSampleEntity(
-                    baseCode = existing.baseCode,
-                    baseName = existing.baseName,
-                    createdTimestamp = existing.createdTimestamp,
-                    email = existing.email,
-                    emailNullable = existing.emailNullable,
-                    groupCode = existing.groupCode,
-                    id = existing.id,
-                    itemCode = existing.itemCode,
-                    lengthText = existing.lengthText,
-                    lengthTextNullable = existing.lengthTextNullable,
-                    maxCount = existing.maxCount,
-                    maxCountNullable = existing.maxCountNullable,
-                    minCount = existing.minCount,
-                    minCountNullable = existing.minCountNullable,
-                    notBlankText = existing.notBlankText,
-                    notBlankTextNullable = editDto.notBlankTextNullable,
-                    notEmptyText = existing.notEmptyText,
-                    notEmptyTextNullable = existing.notEmptyTextNullable,
-                    optionalNote = existing.optionalNote,
-                    optionalRef = existing.optionalRef,
-                    ref = existing.ref,
-                    requiredNote = existing.requiredNote,
-                    sampleEnum = existing.sampleEnum,
-                    sampleEnumNullable = existing.sampleEnumNullable,
-                    samplePeriod = existing.samplePeriod,
-                    samplePeriodNullable = existing.samplePeriodNullable,
-                    uniqueCode = existing.uniqueCode,
-                    website = existing.website,
-                    websiteNullable = existing.websiteNullable
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            ValidationSampleEntity(
+                baseCode = existing.baseCode,
+                baseName = existing.baseName,
+                createdTimestamp = existing.createdTimestamp,
+                email = existing.email,
+                emailNullable = existing.emailNullable,
+                groupCode = existing.groupCode,
+                id = existing.id,
+                itemCode = existing.itemCode,
+                lengthText = existing.lengthText,
+                lengthTextNullable = existing.lengthTextNullable,
+                maxCount = existing.maxCount,
+                maxCountNullable = existing.maxCountNullable,
+                minCount = existing.minCount,
+                minCountNullable = existing.minCountNullable,
+                notBlankText = existing.notBlankText,
+                notBlankTextNullable = editDto.notBlankTextNullable,
+                notEmptyText = existing.notEmptyText,
+                notEmptyTextNullable = existing.notEmptyTextNullable,
+                optionalNote = existing.optionalNote,
+                optionalRef = existing.optionalRef,
+                ref = existing.ref,
+                requiredNote = existing.requiredNote,
+                sampleEnum = existing.sampleEnum,
+                sampleEnumNullable = existing.sampleEnumNullable,
+                samplePeriod = existing.samplePeriod,
+                samplePeriodNullable = existing.samplePeriodNullable,
+                uniqueCode = existing.uniqueCode,
+                website = existing.website,
+                websiteNullable = existing.websiteNullable
+            )
+        ).throwIfInvalid()
+
 
         val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
             notBlankTextNullable(editDto.notBlankTextNullable)
@@ -463,42 +463,42 @@ class ValidationSampleCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("ValidationSample")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                ValidationSampleEntity(
-                    baseCode = existing.baseCode,
-                    baseName = existing.baseName,
-                    createdTimestamp = existing.createdTimestamp,
-                    email = existing.email,
-                    emailNullable = existing.emailNullable,
-                    groupCode = existing.groupCode,
-                    id = existing.id,
-                    itemCode = existing.itemCode,
-                    lengthText = existing.lengthText,
-                    lengthTextNullable = existing.lengthTextNullable,
-                    maxCount = existing.maxCount,
-                    maxCountNullable = existing.maxCountNullable,
-                    minCount = existing.minCount,
-                    minCountNullable = existing.minCountNullable,
-                    notBlankText = existing.notBlankText,
-                    notBlankTextNullable = existing.notBlankTextNullable,
-                    notEmptyText = editDto.notEmptyText,
-                    notEmptyTextNullable = existing.notEmptyTextNullable,
-                    optionalNote = existing.optionalNote,
-                    optionalRef = existing.optionalRef,
-                    ref = existing.ref,
-                    requiredNote = existing.requiredNote,
-                    sampleEnum = existing.sampleEnum,
-                    sampleEnumNullable = existing.sampleEnumNullable,
-                    samplePeriod = existing.samplePeriod,
-                    samplePeriodNullable = existing.samplePeriodNullable,
-                    uniqueCode = existing.uniqueCode,
-                    website = existing.website,
-                    websiteNullable = existing.websiteNullable
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            ValidationSampleEntity(
+                baseCode = existing.baseCode,
+                baseName = existing.baseName,
+                createdTimestamp = existing.createdTimestamp,
+                email = existing.email,
+                emailNullable = existing.emailNullable,
+                groupCode = existing.groupCode,
+                id = existing.id,
+                itemCode = existing.itemCode,
+                lengthText = existing.lengthText,
+                lengthTextNullable = existing.lengthTextNullable,
+                maxCount = existing.maxCount,
+                maxCountNullable = existing.maxCountNullable,
+                minCount = existing.minCount,
+                minCountNullable = existing.minCountNullable,
+                notBlankText = existing.notBlankText,
+                notBlankTextNullable = existing.notBlankTextNullable,
+                notEmptyText = editDto.notEmptyText,
+                notEmptyTextNullable = existing.notEmptyTextNullable,
+                optionalNote = existing.optionalNote,
+                optionalRef = existing.optionalRef,
+                ref = existing.ref,
+                requiredNote = existing.requiredNote,
+                sampleEnum = existing.sampleEnum,
+                sampleEnumNullable = existing.sampleEnumNullable,
+                samplePeriod = existing.samplePeriod,
+                samplePeriodNullable = existing.samplePeriodNullable,
+                uniqueCode = existing.uniqueCode,
+                website = existing.website,
+                websiteNullable = existing.websiteNullable
+            )
+        ).throwIfInvalid()
+
 
         val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
             notEmptyText(editDto.notEmptyText)
@@ -520,42 +520,42 @@ class ValidationSampleCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("ValidationSample")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                ValidationSampleEntity(
-                    baseCode = existing.baseCode,
-                    baseName = existing.baseName,
-                    createdTimestamp = existing.createdTimestamp,
-                    email = existing.email,
-                    emailNullable = existing.emailNullable,
-                    groupCode = existing.groupCode,
-                    id = existing.id,
-                    itemCode = existing.itemCode,
-                    lengthText = existing.lengthText,
-                    lengthTextNullable = existing.lengthTextNullable,
-                    maxCount = existing.maxCount,
-                    maxCountNullable = existing.maxCountNullable,
-                    minCount = existing.minCount,
-                    minCountNullable = existing.minCountNullable,
-                    notBlankText = existing.notBlankText,
-                    notBlankTextNullable = existing.notBlankTextNullable,
-                    notEmptyText = existing.notEmptyText,
-                    notEmptyTextNullable = editDto.notEmptyTextNullable,
-                    optionalNote = existing.optionalNote,
-                    optionalRef = existing.optionalRef,
-                    ref = existing.ref,
-                    requiredNote = existing.requiredNote,
-                    sampleEnum = existing.sampleEnum,
-                    sampleEnumNullable = existing.sampleEnumNullable,
-                    samplePeriod = existing.samplePeriod,
-                    samplePeriodNullable = existing.samplePeriodNullable,
-                    uniqueCode = existing.uniqueCode,
-                    website = existing.website,
-                    websiteNullable = existing.websiteNullable
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            ValidationSampleEntity(
+                baseCode = existing.baseCode,
+                baseName = existing.baseName,
+                createdTimestamp = existing.createdTimestamp,
+                email = existing.email,
+                emailNullable = existing.emailNullable,
+                groupCode = existing.groupCode,
+                id = existing.id,
+                itemCode = existing.itemCode,
+                lengthText = existing.lengthText,
+                lengthTextNullable = existing.lengthTextNullable,
+                maxCount = existing.maxCount,
+                maxCountNullable = existing.maxCountNullable,
+                minCount = existing.minCount,
+                minCountNullable = existing.minCountNullable,
+                notBlankText = existing.notBlankText,
+                notBlankTextNullable = existing.notBlankTextNullable,
+                notEmptyText = existing.notEmptyText,
+                notEmptyTextNullable = editDto.notEmptyTextNullable,
+                optionalNote = existing.optionalNote,
+                optionalRef = existing.optionalRef,
+                ref = existing.ref,
+                requiredNote = existing.requiredNote,
+                sampleEnum = existing.sampleEnum,
+                sampleEnumNullable = existing.sampleEnumNullable,
+                samplePeriod = existing.samplePeriod,
+                samplePeriodNullable = existing.samplePeriodNullable,
+                uniqueCode = existing.uniqueCode,
+                website = existing.website,
+                websiteNullable = existing.websiteNullable
+            )
+        ).throwIfInvalid()
+
 
         val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
             notEmptyTextNullable(editDto.notEmptyTextNullable)
@@ -577,42 +577,42 @@ class ValidationSampleCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("ValidationSample")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                ValidationSampleEntity(
-                    baseCode = existing.baseCode,
-                    baseName = existing.baseName,
-                    createdTimestamp = existing.createdTimestamp,
-                    email = existing.email,
-                    emailNullable = existing.emailNullable,
-                    groupCode = existing.groupCode,
-                    id = existing.id,
-                    itemCode = existing.itemCode,
-                    lengthText = editDto.lengthText,
-                    lengthTextNullable = existing.lengthTextNullable,
-                    maxCount = existing.maxCount,
-                    maxCountNullable = existing.maxCountNullable,
-                    minCount = existing.minCount,
-                    minCountNullable = existing.minCountNullable,
-                    notBlankText = existing.notBlankText,
-                    notBlankTextNullable = existing.notBlankTextNullable,
-                    notEmptyText = existing.notEmptyText,
-                    notEmptyTextNullable = existing.notEmptyTextNullable,
-                    optionalNote = existing.optionalNote,
-                    optionalRef = existing.optionalRef,
-                    ref = existing.ref,
-                    requiredNote = existing.requiredNote,
-                    sampleEnum = existing.sampleEnum,
-                    sampleEnumNullable = existing.sampleEnumNullable,
-                    samplePeriod = existing.samplePeriod,
-                    samplePeriodNullable = existing.samplePeriodNullable,
-                    uniqueCode = existing.uniqueCode,
-                    website = existing.website,
-                    websiteNullable = existing.websiteNullable
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            ValidationSampleEntity(
+                baseCode = existing.baseCode,
+                baseName = existing.baseName,
+                createdTimestamp = existing.createdTimestamp,
+                email = existing.email,
+                emailNullable = existing.emailNullable,
+                groupCode = existing.groupCode,
+                id = existing.id,
+                itemCode = existing.itemCode,
+                lengthText = editDto.lengthText,
+                lengthTextNullable = existing.lengthTextNullable,
+                maxCount = existing.maxCount,
+                maxCountNullable = existing.maxCountNullable,
+                minCount = existing.minCount,
+                minCountNullable = existing.minCountNullable,
+                notBlankText = existing.notBlankText,
+                notBlankTextNullable = existing.notBlankTextNullable,
+                notEmptyText = existing.notEmptyText,
+                notEmptyTextNullable = existing.notEmptyTextNullable,
+                optionalNote = existing.optionalNote,
+                optionalRef = existing.optionalRef,
+                ref = existing.ref,
+                requiredNote = existing.requiredNote,
+                sampleEnum = existing.sampleEnum,
+                sampleEnumNullable = existing.sampleEnumNullable,
+                samplePeriod = existing.samplePeriod,
+                samplePeriodNullable = existing.samplePeriodNullable,
+                uniqueCode = existing.uniqueCode,
+                website = existing.website,
+                websiteNullable = existing.websiteNullable
+            )
+        ).throwIfInvalid()
+
 
         val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
             lengthText(editDto.lengthText)
@@ -634,42 +634,42 @@ class ValidationSampleCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("ValidationSample")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                ValidationSampleEntity(
-                    baseCode = existing.baseCode,
-                    baseName = existing.baseName,
-                    createdTimestamp = existing.createdTimestamp,
-                    email = existing.email,
-                    emailNullable = existing.emailNullable,
-                    groupCode = existing.groupCode,
-                    id = existing.id,
-                    itemCode = existing.itemCode,
-                    lengthText = existing.lengthText,
-                    lengthTextNullable = editDto.lengthTextNullable,
-                    maxCount = existing.maxCount,
-                    maxCountNullable = existing.maxCountNullable,
-                    minCount = existing.minCount,
-                    minCountNullable = existing.minCountNullable,
-                    notBlankText = existing.notBlankText,
-                    notBlankTextNullable = existing.notBlankTextNullable,
-                    notEmptyText = existing.notEmptyText,
-                    notEmptyTextNullable = existing.notEmptyTextNullable,
-                    optionalNote = existing.optionalNote,
-                    optionalRef = existing.optionalRef,
-                    ref = existing.ref,
-                    requiredNote = existing.requiredNote,
-                    sampleEnum = existing.sampleEnum,
-                    sampleEnumNullable = existing.sampleEnumNullable,
-                    samplePeriod = existing.samplePeriod,
-                    samplePeriodNullable = existing.samplePeriodNullable,
-                    uniqueCode = existing.uniqueCode,
-                    website = existing.website,
-                    websiteNullable = existing.websiteNullable
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            ValidationSampleEntity(
+                baseCode = existing.baseCode,
+                baseName = existing.baseName,
+                createdTimestamp = existing.createdTimestamp,
+                email = existing.email,
+                emailNullable = existing.emailNullable,
+                groupCode = existing.groupCode,
+                id = existing.id,
+                itemCode = existing.itemCode,
+                lengthText = existing.lengthText,
+                lengthTextNullable = editDto.lengthTextNullable,
+                maxCount = existing.maxCount,
+                maxCountNullable = existing.maxCountNullable,
+                minCount = existing.minCount,
+                minCountNullable = existing.minCountNullable,
+                notBlankText = existing.notBlankText,
+                notBlankTextNullable = existing.notBlankTextNullable,
+                notEmptyText = existing.notEmptyText,
+                notEmptyTextNullable = existing.notEmptyTextNullable,
+                optionalNote = existing.optionalNote,
+                optionalRef = existing.optionalRef,
+                ref = existing.ref,
+                requiredNote = existing.requiredNote,
+                sampleEnum = existing.sampleEnum,
+                sampleEnumNullable = existing.sampleEnumNullable,
+                samplePeriod = existing.samplePeriod,
+                samplePeriodNullable = existing.samplePeriodNullable,
+                uniqueCode = existing.uniqueCode,
+                website = existing.website,
+                websiteNullable = existing.websiteNullable
+            )
+        ).throwIfInvalid()
+
 
         val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
             lengthTextNullable(editDto.lengthTextNullable)
@@ -691,42 +691,42 @@ class ValidationSampleCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("ValidationSample")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                ValidationSampleEntity(
-                    baseCode = existing.baseCode,
-                    baseName = existing.baseName,
-                    createdTimestamp = existing.createdTimestamp,
-                    email = existing.email,
-                    emailNullable = existing.emailNullable,
-                    groupCode = existing.groupCode,
-                    id = existing.id,
-                    itemCode = existing.itemCode,
-                    lengthText = existing.lengthText,
-                    lengthTextNullable = existing.lengthTextNullable,
-                    maxCount = existing.maxCount,
-                    maxCountNullable = existing.maxCountNullable,
-                    minCount = editDto.minCount,
-                    minCountNullable = existing.minCountNullable,
-                    notBlankText = existing.notBlankText,
-                    notBlankTextNullable = existing.notBlankTextNullable,
-                    notEmptyText = existing.notEmptyText,
-                    notEmptyTextNullable = existing.notEmptyTextNullable,
-                    optionalNote = existing.optionalNote,
-                    optionalRef = existing.optionalRef,
-                    ref = existing.ref,
-                    requiredNote = existing.requiredNote,
-                    sampleEnum = existing.sampleEnum,
-                    sampleEnumNullable = existing.sampleEnumNullable,
-                    samplePeriod = existing.samplePeriod,
-                    samplePeriodNullable = existing.samplePeriodNullable,
-                    uniqueCode = existing.uniqueCode,
-                    website = existing.website,
-                    websiteNullable = existing.websiteNullable
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            ValidationSampleEntity(
+                baseCode = existing.baseCode,
+                baseName = existing.baseName,
+                createdTimestamp = existing.createdTimestamp,
+                email = existing.email,
+                emailNullable = existing.emailNullable,
+                groupCode = existing.groupCode,
+                id = existing.id,
+                itemCode = existing.itemCode,
+                lengthText = existing.lengthText,
+                lengthTextNullable = existing.lengthTextNullable,
+                maxCount = existing.maxCount,
+                maxCountNullable = existing.maxCountNullable,
+                minCount = editDto.minCount,
+                minCountNullable = existing.minCountNullable,
+                notBlankText = existing.notBlankText,
+                notBlankTextNullable = existing.notBlankTextNullable,
+                notEmptyText = existing.notEmptyText,
+                notEmptyTextNullable = existing.notEmptyTextNullable,
+                optionalNote = existing.optionalNote,
+                optionalRef = existing.optionalRef,
+                ref = existing.ref,
+                requiredNote = existing.requiredNote,
+                sampleEnum = existing.sampleEnum,
+                sampleEnumNullable = existing.sampleEnumNullable,
+                samplePeriod = existing.samplePeriod,
+                samplePeriodNullable = existing.samplePeriodNullable,
+                uniqueCode = existing.uniqueCode,
+                website = existing.website,
+                websiteNullable = existing.websiteNullable
+            )
+        ).throwIfInvalid()
+
 
         val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
             minCount(editDto.minCount)
@@ -748,42 +748,42 @@ class ValidationSampleCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("ValidationSample")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                ValidationSampleEntity(
-                    baseCode = existing.baseCode,
-                    baseName = existing.baseName,
-                    createdTimestamp = existing.createdTimestamp,
-                    email = existing.email,
-                    emailNullable = existing.emailNullable,
-                    groupCode = existing.groupCode,
-                    id = existing.id,
-                    itemCode = existing.itemCode,
-                    lengthText = existing.lengthText,
-                    lengthTextNullable = existing.lengthTextNullable,
-                    maxCount = existing.maxCount,
-                    maxCountNullable = existing.maxCountNullable,
-                    minCount = existing.minCount,
-                    minCountNullable = editDto.minCountNullable,
-                    notBlankText = existing.notBlankText,
-                    notBlankTextNullable = existing.notBlankTextNullable,
-                    notEmptyText = existing.notEmptyText,
-                    notEmptyTextNullable = existing.notEmptyTextNullable,
-                    optionalNote = existing.optionalNote,
-                    optionalRef = existing.optionalRef,
-                    ref = existing.ref,
-                    requiredNote = existing.requiredNote,
-                    sampleEnum = existing.sampleEnum,
-                    sampleEnumNullable = existing.sampleEnumNullable,
-                    samplePeriod = existing.samplePeriod,
-                    samplePeriodNullable = existing.samplePeriodNullable,
-                    uniqueCode = existing.uniqueCode,
-                    website = existing.website,
-                    websiteNullable = existing.websiteNullable
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            ValidationSampleEntity(
+                baseCode = existing.baseCode,
+                baseName = existing.baseName,
+                createdTimestamp = existing.createdTimestamp,
+                email = existing.email,
+                emailNullable = existing.emailNullable,
+                groupCode = existing.groupCode,
+                id = existing.id,
+                itemCode = existing.itemCode,
+                lengthText = existing.lengthText,
+                lengthTextNullable = existing.lengthTextNullable,
+                maxCount = existing.maxCount,
+                maxCountNullable = existing.maxCountNullable,
+                minCount = existing.minCount,
+                minCountNullable = editDto.minCountNullable,
+                notBlankText = existing.notBlankText,
+                notBlankTextNullable = existing.notBlankTextNullable,
+                notEmptyText = existing.notEmptyText,
+                notEmptyTextNullable = existing.notEmptyTextNullable,
+                optionalNote = existing.optionalNote,
+                optionalRef = existing.optionalRef,
+                ref = existing.ref,
+                requiredNote = existing.requiredNote,
+                sampleEnum = existing.sampleEnum,
+                sampleEnumNullable = existing.sampleEnumNullable,
+                samplePeriod = existing.samplePeriod,
+                samplePeriodNullable = existing.samplePeriodNullable,
+                uniqueCode = existing.uniqueCode,
+                website = existing.website,
+                websiteNullable = existing.websiteNullable
+            )
+        ).throwIfInvalid()
+
 
         val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
             minCountNullable(editDto.minCountNullable)
@@ -805,42 +805,42 @@ class ValidationSampleCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("ValidationSample")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                ValidationSampleEntity(
-                    baseCode = existing.baseCode,
-                    baseName = existing.baseName,
-                    createdTimestamp = existing.createdTimestamp,
-                    email = existing.email,
-                    emailNullable = existing.emailNullable,
-                    groupCode = existing.groupCode,
-                    id = existing.id,
-                    itemCode = existing.itemCode,
-                    lengthText = existing.lengthText,
-                    lengthTextNullable = existing.lengthTextNullable,
-                    maxCount = editDto.maxCount,
-                    maxCountNullable = existing.maxCountNullable,
-                    minCount = existing.minCount,
-                    minCountNullable = existing.minCountNullable,
-                    notBlankText = existing.notBlankText,
-                    notBlankTextNullable = existing.notBlankTextNullable,
-                    notEmptyText = existing.notEmptyText,
-                    notEmptyTextNullable = existing.notEmptyTextNullable,
-                    optionalNote = existing.optionalNote,
-                    optionalRef = existing.optionalRef,
-                    ref = existing.ref,
-                    requiredNote = existing.requiredNote,
-                    sampleEnum = existing.sampleEnum,
-                    sampleEnumNullable = existing.sampleEnumNullable,
-                    samplePeriod = existing.samplePeriod,
-                    samplePeriodNullable = existing.samplePeriodNullable,
-                    uniqueCode = existing.uniqueCode,
-                    website = existing.website,
-                    websiteNullable = existing.websiteNullable
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            ValidationSampleEntity(
+                baseCode = existing.baseCode,
+                baseName = existing.baseName,
+                createdTimestamp = existing.createdTimestamp,
+                email = existing.email,
+                emailNullable = existing.emailNullable,
+                groupCode = existing.groupCode,
+                id = existing.id,
+                itemCode = existing.itemCode,
+                lengthText = existing.lengthText,
+                lengthTextNullable = existing.lengthTextNullable,
+                maxCount = editDto.maxCount,
+                maxCountNullable = existing.maxCountNullable,
+                minCount = existing.minCount,
+                minCountNullable = existing.minCountNullable,
+                notBlankText = existing.notBlankText,
+                notBlankTextNullable = existing.notBlankTextNullable,
+                notEmptyText = existing.notEmptyText,
+                notEmptyTextNullable = existing.notEmptyTextNullable,
+                optionalNote = existing.optionalNote,
+                optionalRef = existing.optionalRef,
+                ref = existing.ref,
+                requiredNote = existing.requiredNote,
+                sampleEnum = existing.sampleEnum,
+                sampleEnumNullable = existing.sampleEnumNullable,
+                samplePeriod = existing.samplePeriod,
+                samplePeriodNullable = existing.samplePeriodNullable,
+                uniqueCode = existing.uniqueCode,
+                website = existing.website,
+                websiteNullable = existing.websiteNullable
+            )
+        ).throwIfInvalid()
+
 
         val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
             maxCount(editDto.maxCount)
@@ -862,42 +862,42 @@ class ValidationSampleCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("ValidationSample")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                ValidationSampleEntity(
-                    baseCode = existing.baseCode,
-                    baseName = existing.baseName,
-                    createdTimestamp = existing.createdTimestamp,
-                    email = existing.email,
-                    emailNullable = existing.emailNullable,
-                    groupCode = existing.groupCode,
-                    id = existing.id,
-                    itemCode = existing.itemCode,
-                    lengthText = existing.lengthText,
-                    lengthTextNullable = existing.lengthTextNullable,
-                    maxCount = existing.maxCount,
-                    maxCountNullable = editDto.maxCountNullable,
-                    minCount = existing.minCount,
-                    minCountNullable = existing.minCountNullable,
-                    notBlankText = existing.notBlankText,
-                    notBlankTextNullable = existing.notBlankTextNullable,
-                    notEmptyText = existing.notEmptyText,
-                    notEmptyTextNullable = existing.notEmptyTextNullable,
-                    optionalNote = existing.optionalNote,
-                    optionalRef = existing.optionalRef,
-                    ref = existing.ref,
-                    requiredNote = existing.requiredNote,
-                    sampleEnum = existing.sampleEnum,
-                    sampleEnumNullable = existing.sampleEnumNullable,
-                    samplePeriod = existing.samplePeriod,
-                    samplePeriodNullable = existing.samplePeriodNullable,
-                    uniqueCode = existing.uniqueCode,
-                    website = existing.website,
-                    websiteNullable = existing.websiteNullable
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            ValidationSampleEntity(
+                baseCode = existing.baseCode,
+                baseName = existing.baseName,
+                createdTimestamp = existing.createdTimestamp,
+                email = existing.email,
+                emailNullable = existing.emailNullable,
+                groupCode = existing.groupCode,
+                id = existing.id,
+                itemCode = existing.itemCode,
+                lengthText = existing.lengthText,
+                lengthTextNullable = existing.lengthTextNullable,
+                maxCount = existing.maxCount,
+                maxCountNullable = editDto.maxCountNullable,
+                minCount = existing.minCount,
+                minCountNullable = existing.minCountNullable,
+                notBlankText = existing.notBlankText,
+                notBlankTextNullable = existing.notBlankTextNullable,
+                notEmptyText = existing.notEmptyText,
+                notEmptyTextNullable = existing.notEmptyTextNullable,
+                optionalNote = existing.optionalNote,
+                optionalRef = existing.optionalRef,
+                ref = existing.ref,
+                requiredNote = existing.requiredNote,
+                sampleEnum = existing.sampleEnum,
+                sampleEnumNullable = existing.sampleEnumNullable,
+                samplePeriod = existing.samplePeriod,
+                samplePeriodNullable = existing.samplePeriodNullable,
+                uniqueCode = existing.uniqueCode,
+                website = existing.website,
+                websiteNullable = existing.websiteNullable
+            )
+        ).throwIfInvalid()
+
 
         val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
             maxCountNullable(editDto.maxCountNullable)
@@ -919,42 +919,42 @@ class ValidationSampleCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("ValidationSample")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                ValidationSampleEntity(
-                    baseCode = existing.baseCode,
-                    baseName = existing.baseName,
-                    createdTimestamp = existing.createdTimestamp,
-                    email = editDto.email,
-                    emailNullable = existing.emailNullable,
-                    groupCode = existing.groupCode,
-                    id = existing.id,
-                    itemCode = existing.itemCode,
-                    lengthText = existing.lengthText,
-                    lengthTextNullable = existing.lengthTextNullable,
-                    maxCount = existing.maxCount,
-                    maxCountNullable = existing.maxCountNullable,
-                    minCount = existing.minCount,
-                    minCountNullable = existing.minCountNullable,
-                    notBlankText = existing.notBlankText,
-                    notBlankTextNullable = existing.notBlankTextNullable,
-                    notEmptyText = existing.notEmptyText,
-                    notEmptyTextNullable = existing.notEmptyTextNullable,
-                    optionalNote = existing.optionalNote,
-                    optionalRef = existing.optionalRef,
-                    ref = existing.ref,
-                    requiredNote = existing.requiredNote,
-                    sampleEnum = existing.sampleEnum,
-                    sampleEnumNullable = existing.sampleEnumNullable,
-                    samplePeriod = existing.samplePeriod,
-                    samplePeriodNullable = existing.samplePeriodNullable,
-                    uniqueCode = existing.uniqueCode,
-                    website = existing.website,
-                    websiteNullable = existing.websiteNullable
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            ValidationSampleEntity(
+                baseCode = existing.baseCode,
+                baseName = existing.baseName,
+                createdTimestamp = existing.createdTimestamp,
+                email = editDto.email,
+                emailNullable = existing.emailNullable,
+                groupCode = existing.groupCode,
+                id = existing.id,
+                itemCode = existing.itemCode,
+                lengthText = existing.lengthText,
+                lengthTextNullable = existing.lengthTextNullable,
+                maxCount = existing.maxCount,
+                maxCountNullable = existing.maxCountNullable,
+                minCount = existing.minCount,
+                minCountNullable = existing.minCountNullable,
+                notBlankText = existing.notBlankText,
+                notBlankTextNullable = existing.notBlankTextNullable,
+                notEmptyText = existing.notEmptyText,
+                notEmptyTextNullable = existing.notEmptyTextNullable,
+                optionalNote = existing.optionalNote,
+                optionalRef = existing.optionalRef,
+                ref = existing.ref,
+                requiredNote = existing.requiredNote,
+                sampleEnum = existing.sampleEnum,
+                sampleEnumNullable = existing.sampleEnumNullable,
+                samplePeriod = existing.samplePeriod,
+                samplePeriodNullable = existing.samplePeriodNullable,
+                uniqueCode = existing.uniqueCode,
+                website = existing.website,
+                websiteNullable = existing.websiteNullable
+            )
+        ).throwIfInvalid()
+
 
         val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
             email(editDto.email)
@@ -976,42 +976,42 @@ class ValidationSampleCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("ValidationSample")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                ValidationSampleEntity(
-                    baseCode = existing.baseCode,
-                    baseName = existing.baseName,
-                    createdTimestamp = existing.createdTimestamp,
-                    email = existing.email,
-                    emailNullable = editDto.emailNullable,
-                    groupCode = existing.groupCode,
-                    id = existing.id,
-                    itemCode = existing.itemCode,
-                    lengthText = existing.lengthText,
-                    lengthTextNullable = existing.lengthTextNullable,
-                    maxCount = existing.maxCount,
-                    maxCountNullable = existing.maxCountNullable,
-                    minCount = existing.minCount,
-                    minCountNullable = existing.minCountNullable,
-                    notBlankText = existing.notBlankText,
-                    notBlankTextNullable = existing.notBlankTextNullable,
-                    notEmptyText = existing.notEmptyText,
-                    notEmptyTextNullable = existing.notEmptyTextNullable,
-                    optionalNote = existing.optionalNote,
-                    optionalRef = existing.optionalRef,
-                    ref = existing.ref,
-                    requiredNote = existing.requiredNote,
-                    sampleEnum = existing.sampleEnum,
-                    sampleEnumNullable = existing.sampleEnumNullable,
-                    samplePeriod = existing.samplePeriod,
-                    samplePeriodNullable = existing.samplePeriodNullable,
-                    uniqueCode = existing.uniqueCode,
-                    website = existing.website,
-                    websiteNullable = existing.websiteNullable
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            ValidationSampleEntity(
+                baseCode = existing.baseCode,
+                baseName = existing.baseName,
+                createdTimestamp = existing.createdTimestamp,
+                email = existing.email,
+                emailNullable = editDto.emailNullable,
+                groupCode = existing.groupCode,
+                id = existing.id,
+                itemCode = existing.itemCode,
+                lengthText = existing.lengthText,
+                lengthTextNullable = existing.lengthTextNullable,
+                maxCount = existing.maxCount,
+                maxCountNullable = existing.maxCountNullable,
+                minCount = existing.minCount,
+                minCountNullable = existing.minCountNullable,
+                notBlankText = existing.notBlankText,
+                notBlankTextNullable = existing.notBlankTextNullable,
+                notEmptyText = existing.notEmptyText,
+                notEmptyTextNullable = existing.notEmptyTextNullable,
+                optionalNote = existing.optionalNote,
+                optionalRef = existing.optionalRef,
+                ref = existing.ref,
+                requiredNote = existing.requiredNote,
+                sampleEnum = existing.sampleEnum,
+                sampleEnumNullable = existing.sampleEnumNullable,
+                samplePeriod = existing.samplePeriod,
+                samplePeriodNullable = existing.samplePeriodNullable,
+                uniqueCode = existing.uniqueCode,
+                website = existing.website,
+                websiteNullable = existing.websiteNullable
+            )
+        ).throwIfInvalid()
+
 
         val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
             emailNullable(editDto.emailNullable)
@@ -1033,42 +1033,42 @@ class ValidationSampleCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("ValidationSample")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                ValidationSampleEntity(
-                    baseCode = existing.baseCode,
-                    baseName = existing.baseName,
-                    createdTimestamp = existing.createdTimestamp,
-                    email = existing.email,
-                    emailNullable = existing.emailNullable,
-                    groupCode = existing.groupCode,
-                    id = existing.id,
-                    itemCode = existing.itemCode,
-                    lengthText = existing.lengthText,
-                    lengthTextNullable = existing.lengthTextNullable,
-                    maxCount = existing.maxCount,
-                    maxCountNullable = existing.maxCountNullable,
-                    minCount = existing.minCount,
-                    minCountNullable = existing.minCountNullable,
-                    notBlankText = existing.notBlankText,
-                    notBlankTextNullable = existing.notBlankTextNullable,
-                    notEmptyText = existing.notEmptyText,
-                    notEmptyTextNullable = existing.notEmptyTextNullable,
-                    optionalNote = existing.optionalNote,
-                    optionalRef = existing.optionalRef,
-                    ref = existing.ref,
-                    requiredNote = existing.requiredNote,
-                    sampleEnum = existing.sampleEnum,
-                    sampleEnumNullable = existing.sampleEnumNullable,
-                    samplePeriod = existing.samplePeriod,
-                    samplePeriodNullable = existing.samplePeriodNullable,
-                    uniqueCode = existing.uniqueCode,
-                    website = editDto.website,
-                    websiteNullable = existing.websiteNullable
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            ValidationSampleEntity(
+                baseCode = existing.baseCode,
+                baseName = existing.baseName,
+                createdTimestamp = existing.createdTimestamp,
+                email = existing.email,
+                emailNullable = existing.emailNullable,
+                groupCode = existing.groupCode,
+                id = existing.id,
+                itemCode = existing.itemCode,
+                lengthText = existing.lengthText,
+                lengthTextNullable = existing.lengthTextNullable,
+                maxCount = existing.maxCount,
+                maxCountNullable = existing.maxCountNullable,
+                minCount = existing.minCount,
+                minCountNullable = existing.minCountNullable,
+                notBlankText = existing.notBlankText,
+                notBlankTextNullable = existing.notBlankTextNullable,
+                notEmptyText = existing.notEmptyText,
+                notEmptyTextNullable = existing.notEmptyTextNullable,
+                optionalNote = existing.optionalNote,
+                optionalRef = existing.optionalRef,
+                ref = existing.ref,
+                requiredNote = existing.requiredNote,
+                sampleEnum = existing.sampleEnum,
+                sampleEnumNullable = existing.sampleEnumNullable,
+                samplePeriod = existing.samplePeriod,
+                samplePeriodNullable = existing.samplePeriodNullable,
+                uniqueCode = existing.uniqueCode,
+                website = editDto.website,
+                websiteNullable = existing.websiteNullable
+            )
+        ).throwIfInvalid()
+
 
         val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
             website(editDto.website)
@@ -1090,42 +1090,42 @@ class ValidationSampleCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("ValidationSample")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                ValidationSampleEntity(
-                    baseCode = existing.baseCode,
-                    baseName = existing.baseName,
-                    createdTimestamp = existing.createdTimestamp,
-                    email = existing.email,
-                    emailNullable = existing.emailNullable,
-                    groupCode = existing.groupCode,
-                    id = existing.id,
-                    itemCode = existing.itemCode,
-                    lengthText = existing.lengthText,
-                    lengthTextNullable = existing.lengthTextNullable,
-                    maxCount = existing.maxCount,
-                    maxCountNullable = existing.maxCountNullable,
-                    minCount = existing.minCount,
-                    minCountNullable = existing.minCountNullable,
-                    notBlankText = existing.notBlankText,
-                    notBlankTextNullable = existing.notBlankTextNullable,
-                    notEmptyText = existing.notEmptyText,
-                    notEmptyTextNullable = existing.notEmptyTextNullable,
-                    optionalNote = existing.optionalNote,
-                    optionalRef = existing.optionalRef,
-                    ref = existing.ref,
-                    requiredNote = existing.requiredNote,
-                    sampleEnum = existing.sampleEnum,
-                    sampleEnumNullable = existing.sampleEnumNullable,
-                    samplePeriod = existing.samplePeriod,
-                    samplePeriodNullable = existing.samplePeriodNullable,
-                    uniqueCode = existing.uniqueCode,
-                    website = existing.website,
-                    websiteNullable = editDto.websiteNullable
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            ValidationSampleEntity(
+                baseCode = existing.baseCode,
+                baseName = existing.baseName,
+                createdTimestamp = existing.createdTimestamp,
+                email = existing.email,
+                emailNullable = existing.emailNullable,
+                groupCode = existing.groupCode,
+                id = existing.id,
+                itemCode = existing.itemCode,
+                lengthText = existing.lengthText,
+                lengthTextNullable = existing.lengthTextNullable,
+                maxCount = existing.maxCount,
+                maxCountNullable = existing.maxCountNullable,
+                minCount = existing.minCount,
+                minCountNullable = existing.minCountNullable,
+                notBlankText = existing.notBlankText,
+                notBlankTextNullable = existing.notBlankTextNullable,
+                notEmptyText = existing.notEmptyText,
+                notEmptyTextNullable = existing.notEmptyTextNullable,
+                optionalNote = existing.optionalNote,
+                optionalRef = existing.optionalRef,
+                ref = existing.ref,
+                requiredNote = existing.requiredNote,
+                sampleEnum = existing.sampleEnum,
+                sampleEnumNullable = existing.sampleEnumNullable,
+                samplePeriod = existing.samplePeriod,
+                samplePeriodNullable = existing.samplePeriodNullable,
+                uniqueCode = existing.uniqueCode,
+                website = existing.website,
+                websiteNullable = editDto.websiteNullable
+            )
+        ).throwIfInvalid()
+
 
         val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
             websiteNullable(editDto.websiteNullable)
@@ -1147,42 +1147,42 @@ class ValidationSampleCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("ValidationSample")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                ValidationSampleEntity(
-                    baseCode = existing.baseCode,
-                    baseName = existing.baseName,
-                    createdTimestamp = existing.createdTimestamp,
-                    email = existing.email,
-                    emailNullable = existing.emailNullable,
-                    groupCode = existing.groupCode,
-                    id = existing.id,
-                    itemCode = existing.itemCode,
-                    lengthText = existing.lengthText,
-                    lengthTextNullable = existing.lengthTextNullable,
-                    maxCount = existing.maxCount,
-                    maxCountNullable = existing.maxCountNullable,
-                    minCount = existing.minCount,
-                    minCountNullable = existing.minCountNullable,
-                    notBlankText = existing.notBlankText,
-                    notBlankTextNullable = existing.notBlankTextNullable,
-                    notEmptyText = existing.notEmptyText,
-                    notEmptyTextNullable = existing.notEmptyTextNullable,
-                    optionalNote = existing.optionalNote,
-                    optionalRef = existing.optionalRef,
-                    ref = existing.ref,
-                    requiredNote = existing.requiredNote,
-                    sampleEnum = editDto.sampleEnum,
-                    sampleEnumNullable = existing.sampleEnumNullable,
-                    samplePeriod = existing.samplePeriod,
-                    samplePeriodNullable = existing.samplePeriodNullable,
-                    uniqueCode = existing.uniqueCode,
-                    website = existing.website,
-                    websiteNullable = existing.websiteNullable
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            ValidationSampleEntity(
+                baseCode = existing.baseCode,
+                baseName = existing.baseName,
+                createdTimestamp = existing.createdTimestamp,
+                email = existing.email,
+                emailNullable = existing.emailNullable,
+                groupCode = existing.groupCode,
+                id = existing.id,
+                itemCode = existing.itemCode,
+                lengthText = existing.lengthText,
+                lengthTextNullable = existing.lengthTextNullable,
+                maxCount = existing.maxCount,
+                maxCountNullable = existing.maxCountNullable,
+                minCount = existing.minCount,
+                minCountNullable = existing.minCountNullable,
+                notBlankText = existing.notBlankText,
+                notBlankTextNullable = existing.notBlankTextNullable,
+                notEmptyText = existing.notEmptyText,
+                notEmptyTextNullable = existing.notEmptyTextNullable,
+                optionalNote = existing.optionalNote,
+                optionalRef = existing.optionalRef,
+                ref = existing.ref,
+                requiredNote = existing.requiredNote,
+                sampleEnum = editDto.sampleEnum,
+                sampleEnumNullable = existing.sampleEnumNullable,
+                samplePeriod = existing.samplePeriod,
+                samplePeriodNullable = existing.samplePeriodNullable,
+                uniqueCode = existing.uniqueCode,
+                website = existing.website,
+                websiteNullable = existing.websiteNullable
+            )
+        ).throwIfInvalid()
+
 
         val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
             sampleEnum(editDto.sampleEnum)
@@ -1204,42 +1204,42 @@ class ValidationSampleCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("ValidationSample")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                ValidationSampleEntity(
-                    baseCode = existing.baseCode,
-                    baseName = existing.baseName,
-                    createdTimestamp = existing.createdTimestamp,
-                    email = existing.email,
-                    emailNullable = existing.emailNullable,
-                    groupCode = existing.groupCode,
-                    id = existing.id,
-                    itemCode = existing.itemCode,
-                    lengthText = existing.lengthText,
-                    lengthTextNullable = existing.lengthTextNullable,
-                    maxCount = existing.maxCount,
-                    maxCountNullable = existing.maxCountNullable,
-                    minCount = existing.minCount,
-                    minCountNullable = existing.minCountNullable,
-                    notBlankText = existing.notBlankText,
-                    notBlankTextNullable = existing.notBlankTextNullable,
-                    notEmptyText = existing.notEmptyText,
-                    notEmptyTextNullable = existing.notEmptyTextNullable,
-                    optionalNote = existing.optionalNote,
-                    optionalRef = existing.optionalRef,
-                    ref = existing.ref,
-                    requiredNote = existing.requiredNote,
-                    sampleEnum = existing.sampleEnum,
-                    sampleEnumNullable = editDto.sampleEnumNullable,
-                    samplePeriod = existing.samplePeriod,
-                    samplePeriodNullable = existing.samplePeriodNullable,
-                    uniqueCode = existing.uniqueCode,
-                    website = existing.website,
-                    websiteNullable = existing.websiteNullable
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            ValidationSampleEntity(
+                baseCode = existing.baseCode,
+                baseName = existing.baseName,
+                createdTimestamp = existing.createdTimestamp,
+                email = existing.email,
+                emailNullable = existing.emailNullable,
+                groupCode = existing.groupCode,
+                id = existing.id,
+                itemCode = existing.itemCode,
+                lengthText = existing.lengthText,
+                lengthTextNullable = existing.lengthTextNullable,
+                maxCount = existing.maxCount,
+                maxCountNullable = existing.maxCountNullable,
+                minCount = existing.minCount,
+                minCountNullable = existing.minCountNullable,
+                notBlankText = existing.notBlankText,
+                notBlankTextNullable = existing.notBlankTextNullable,
+                notEmptyText = existing.notEmptyText,
+                notEmptyTextNullable = existing.notEmptyTextNullable,
+                optionalNote = existing.optionalNote,
+                optionalRef = existing.optionalRef,
+                ref = existing.ref,
+                requiredNote = existing.requiredNote,
+                sampleEnum = existing.sampleEnum,
+                sampleEnumNullable = editDto.sampleEnumNullable,
+                samplePeriod = existing.samplePeriod,
+                samplePeriodNullable = existing.samplePeriodNullable,
+                uniqueCode = existing.uniqueCode,
+                website = existing.website,
+                websiteNullable = existing.websiteNullable
+            )
+        ).throwIfInvalid()
+
 
         val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
             sampleEnumNullable(editDto.sampleEnumNullable)
@@ -1261,42 +1261,42 @@ class ValidationSampleCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("ValidationSample")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                ValidationSampleEntity(
-                    baseCode = existing.baseCode,
-                    baseName = existing.baseName,
-                    createdTimestamp = existing.createdTimestamp,
-                    email = existing.email,
-                    emailNullable = existing.emailNullable,
-                    groupCode = existing.groupCode,
-                    id = existing.id,
-                    itemCode = existing.itemCode,
-                    lengthText = existing.lengthText,
-                    lengthTextNullable = existing.lengthTextNullable,
-                    maxCount = existing.maxCount,
-                    maxCountNullable = existing.maxCountNullable,
-                    minCount = existing.minCount,
-                    minCountNullable = existing.minCountNullable,
-                    notBlankText = existing.notBlankText,
-                    notBlankTextNullable = existing.notBlankTextNullable,
-                    notEmptyText = existing.notEmptyText,
-                    notEmptyTextNullable = existing.notEmptyTextNullable,
-                    optionalNote = existing.optionalNote,
-                    optionalRef = existing.optionalRef,
-                    ref = existing.ref,
-                    requiredNote = existing.requiredNote,
-                    sampleEnum = existing.sampleEnum,
-                    sampleEnumNullable = existing.sampleEnumNullable,
-                    samplePeriod = editDto.samplePeriod,
-                    samplePeriodNullable = existing.samplePeriodNullable,
-                    uniqueCode = existing.uniqueCode,
-                    website = existing.website,
-                    websiteNullable = existing.websiteNullable
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            ValidationSampleEntity(
+                baseCode = existing.baseCode,
+                baseName = existing.baseName,
+                createdTimestamp = existing.createdTimestamp,
+                email = existing.email,
+                emailNullable = existing.emailNullable,
+                groupCode = existing.groupCode,
+                id = existing.id,
+                itemCode = existing.itemCode,
+                lengthText = existing.lengthText,
+                lengthTextNullable = existing.lengthTextNullable,
+                maxCount = existing.maxCount,
+                maxCountNullable = existing.maxCountNullable,
+                minCount = existing.minCount,
+                minCountNullable = existing.minCountNullable,
+                notBlankText = existing.notBlankText,
+                notBlankTextNullable = existing.notBlankTextNullable,
+                notEmptyText = existing.notEmptyText,
+                notEmptyTextNullable = existing.notEmptyTextNullable,
+                optionalNote = existing.optionalNote,
+                optionalRef = existing.optionalRef,
+                ref = existing.ref,
+                requiredNote = existing.requiredNote,
+                sampleEnum = existing.sampleEnum,
+                sampleEnumNullable = existing.sampleEnumNullable,
+                samplePeriod = editDto.samplePeriod,
+                samplePeriodNullable = existing.samplePeriodNullable,
+                uniqueCode = existing.uniqueCode,
+                website = existing.website,
+                websiteNullable = existing.websiteNullable
+            )
+        ).throwIfInvalid()
+
 
         val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
             samplePeriod(editDto.samplePeriod)
@@ -1318,42 +1318,42 @@ class ValidationSampleCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("ValidationSample")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                ValidationSampleEntity(
-                    baseCode = existing.baseCode,
-                    baseName = existing.baseName,
-                    createdTimestamp = existing.createdTimestamp,
-                    email = existing.email,
-                    emailNullable = existing.emailNullable,
-                    groupCode = existing.groupCode,
-                    id = existing.id,
-                    itemCode = existing.itemCode,
-                    lengthText = existing.lengthText,
-                    lengthTextNullable = existing.lengthTextNullable,
-                    maxCount = existing.maxCount,
-                    maxCountNullable = existing.maxCountNullable,
-                    minCount = existing.minCount,
-                    minCountNullable = existing.minCountNullable,
-                    notBlankText = existing.notBlankText,
-                    notBlankTextNullable = existing.notBlankTextNullable,
-                    notEmptyText = existing.notEmptyText,
-                    notEmptyTextNullable = existing.notEmptyTextNullable,
-                    optionalNote = existing.optionalNote,
-                    optionalRef = existing.optionalRef,
-                    ref = existing.ref,
-                    requiredNote = existing.requiredNote,
-                    sampleEnum = existing.sampleEnum,
-                    sampleEnumNullable = existing.sampleEnumNullable,
-                    samplePeriod = existing.samplePeriod,
-                    samplePeriodNullable = editDto.samplePeriodNullable,
-                    uniqueCode = existing.uniqueCode,
-                    website = existing.website,
-                    websiteNullable = existing.websiteNullable
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            ValidationSampleEntity(
+                baseCode = existing.baseCode,
+                baseName = existing.baseName,
+                createdTimestamp = existing.createdTimestamp,
+                email = existing.email,
+                emailNullable = existing.emailNullable,
+                groupCode = existing.groupCode,
+                id = existing.id,
+                itemCode = existing.itemCode,
+                lengthText = existing.lengthText,
+                lengthTextNullable = existing.lengthTextNullable,
+                maxCount = existing.maxCount,
+                maxCountNullable = existing.maxCountNullable,
+                minCount = existing.minCount,
+                minCountNullable = existing.minCountNullable,
+                notBlankText = existing.notBlankText,
+                notBlankTextNullable = existing.notBlankTextNullable,
+                notEmptyText = existing.notEmptyText,
+                notEmptyTextNullable = existing.notEmptyTextNullable,
+                optionalNote = existing.optionalNote,
+                optionalRef = existing.optionalRef,
+                ref = existing.ref,
+                requiredNote = existing.requiredNote,
+                sampleEnum = existing.sampleEnum,
+                sampleEnumNullable = existing.sampleEnumNullable,
+                samplePeriod = existing.samplePeriod,
+                samplePeriodNullable = editDto.samplePeriodNullable,
+                uniqueCode = existing.uniqueCode,
+                website = existing.website,
+                websiteNullable = existing.websiteNullable
+            )
+        ).throwIfInvalid()
+
 
         val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
             samplePeriodNullable(editDto.samplePeriodNullable)
@@ -1375,42 +1375,42 @@ class ValidationSampleCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("ValidationSample")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                ValidationSampleEntity(
-                    baseCode = existing.baseCode,
-                    baseName = existing.baseName,
-                    createdTimestamp = existing.createdTimestamp,
-                    email = existing.email,
-                    emailNullable = existing.emailNullable,
-                    groupCode = existing.groupCode,
-                    id = existing.id,
-                    itemCode = existing.itemCode,
-                    lengthText = existing.lengthText,
-                    lengthTextNullable = existing.lengthTextNullable,
-                    maxCount = existing.maxCount,
-                    maxCountNullable = existing.maxCountNullable,
-                    minCount = existing.minCount,
-                    minCountNullable = existing.minCountNullable,
-                    notBlankText = existing.notBlankText,
-                    notBlankTextNullable = existing.notBlankTextNullable,
-                    notEmptyText = existing.notEmptyText,
-                    notEmptyTextNullable = existing.notEmptyTextNullable,
-                    optionalNote = existing.optionalNote,
-                    optionalRef = existing.optionalRef,
-                    ref = existing.ref,
-                    requiredNote = existing.requiredNote,
-                    sampleEnum = existing.sampleEnum,
-                    sampleEnumNullable = existing.sampleEnumNullable,
-                    samplePeriod = existing.samplePeriod,
-                    samplePeriodNullable = existing.samplePeriodNullable,
-                    uniqueCode = editDto.uniqueCode,
-                    website = existing.website,
-                    websiteNullable = existing.websiteNullable
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            ValidationSampleEntity(
+                baseCode = existing.baseCode,
+                baseName = existing.baseName,
+                createdTimestamp = existing.createdTimestamp,
+                email = existing.email,
+                emailNullable = existing.emailNullable,
+                groupCode = existing.groupCode,
+                id = existing.id,
+                itemCode = existing.itemCode,
+                lengthText = existing.lengthText,
+                lengthTextNullable = existing.lengthTextNullable,
+                maxCount = existing.maxCount,
+                maxCountNullable = existing.maxCountNullable,
+                minCount = existing.minCount,
+                minCountNullable = existing.minCountNullable,
+                notBlankText = existing.notBlankText,
+                notBlankTextNullable = existing.notBlankTextNullable,
+                notEmptyText = existing.notEmptyText,
+                notEmptyTextNullable = existing.notEmptyTextNullable,
+                optionalNote = existing.optionalNote,
+                optionalRef = existing.optionalRef,
+                ref = existing.ref,
+                requiredNote = existing.requiredNote,
+                sampleEnum = existing.sampleEnum,
+                sampleEnumNullable = existing.sampleEnumNullable,
+                samplePeriod = existing.samplePeriod,
+                samplePeriodNullable = existing.samplePeriodNullable,
+                uniqueCode = editDto.uniqueCode,
+                website = existing.website,
+                websiteNullable = existing.websiteNullable
+            )
+        ).throwIfInvalid()
+
 
         val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
             uniqueCode(editDto.uniqueCode)
@@ -1432,42 +1432,42 @@ class ValidationSampleCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("ValidationSample")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                ValidationSampleEntity(
-                    baseCode = existing.baseCode,
-                    baseName = existing.baseName,
-                    createdTimestamp = existing.createdTimestamp,
-                    email = existing.email,
-                    emailNullable = existing.emailNullable,
-                    groupCode = editDto.groupCode,
-                    id = existing.id,
-                    itemCode = existing.itemCode,
-                    lengthText = existing.lengthText,
-                    lengthTextNullable = existing.lengthTextNullable,
-                    maxCount = existing.maxCount,
-                    maxCountNullable = existing.maxCountNullable,
-                    minCount = existing.minCount,
-                    minCountNullable = existing.minCountNullable,
-                    notBlankText = existing.notBlankText,
-                    notBlankTextNullable = existing.notBlankTextNullable,
-                    notEmptyText = existing.notEmptyText,
-                    notEmptyTextNullable = existing.notEmptyTextNullable,
-                    optionalNote = existing.optionalNote,
-                    optionalRef = existing.optionalRef,
-                    ref = existing.ref,
-                    requiredNote = existing.requiredNote,
-                    sampleEnum = existing.sampleEnum,
-                    sampleEnumNullable = existing.sampleEnumNullable,
-                    samplePeriod = existing.samplePeriod,
-                    samplePeriodNullable = existing.samplePeriodNullable,
-                    uniqueCode = existing.uniqueCode,
-                    website = existing.website,
-                    websiteNullable = existing.websiteNullable
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            ValidationSampleEntity(
+                baseCode = existing.baseCode,
+                baseName = existing.baseName,
+                createdTimestamp = existing.createdTimestamp,
+                email = existing.email,
+                emailNullable = existing.emailNullable,
+                groupCode = editDto.groupCode,
+                id = existing.id,
+                itemCode = existing.itemCode,
+                lengthText = existing.lengthText,
+                lengthTextNullable = existing.lengthTextNullable,
+                maxCount = existing.maxCount,
+                maxCountNullable = existing.maxCountNullable,
+                minCount = existing.minCount,
+                minCountNullable = existing.minCountNullable,
+                notBlankText = existing.notBlankText,
+                notBlankTextNullable = existing.notBlankTextNullable,
+                notEmptyText = existing.notEmptyText,
+                notEmptyTextNullable = existing.notEmptyTextNullable,
+                optionalNote = existing.optionalNote,
+                optionalRef = existing.optionalRef,
+                ref = existing.ref,
+                requiredNote = existing.requiredNote,
+                sampleEnum = existing.sampleEnum,
+                sampleEnumNullable = existing.sampleEnumNullable,
+                samplePeriod = existing.samplePeriod,
+                samplePeriodNullable = existing.samplePeriodNullable,
+                uniqueCode = existing.uniqueCode,
+                website = existing.website,
+                websiteNullable = existing.websiteNullable
+            )
+        ).throwIfInvalid()
+
 
         val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
             groupCode(editDto.groupCode)
@@ -1489,42 +1489,42 @@ class ValidationSampleCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("ValidationSample")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                ValidationSampleEntity(
-                    baseCode = existing.baseCode,
-                    baseName = existing.baseName,
-                    createdTimestamp = existing.createdTimestamp,
-                    email = existing.email,
-                    emailNullable = existing.emailNullable,
-                    groupCode = existing.groupCode,
-                    id = existing.id,
-                    itemCode = editDto.itemCode,
-                    lengthText = existing.lengthText,
-                    lengthTextNullable = existing.lengthTextNullable,
-                    maxCount = existing.maxCount,
-                    maxCountNullable = existing.maxCountNullable,
-                    minCount = existing.minCount,
-                    minCountNullable = existing.minCountNullable,
-                    notBlankText = existing.notBlankText,
-                    notBlankTextNullable = existing.notBlankTextNullable,
-                    notEmptyText = existing.notEmptyText,
-                    notEmptyTextNullable = existing.notEmptyTextNullable,
-                    optionalNote = existing.optionalNote,
-                    optionalRef = existing.optionalRef,
-                    ref = existing.ref,
-                    requiredNote = existing.requiredNote,
-                    sampleEnum = existing.sampleEnum,
-                    sampleEnumNullable = existing.sampleEnumNullable,
-                    samplePeriod = existing.samplePeriod,
-                    samplePeriodNullable = existing.samplePeriodNullable,
-                    uniqueCode = existing.uniqueCode,
-                    website = existing.website,
-                    websiteNullable = existing.websiteNullable
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            ValidationSampleEntity(
+                baseCode = existing.baseCode,
+                baseName = existing.baseName,
+                createdTimestamp = existing.createdTimestamp,
+                email = existing.email,
+                emailNullable = existing.emailNullable,
+                groupCode = existing.groupCode,
+                id = existing.id,
+                itemCode = editDto.itemCode,
+                lengthText = existing.lengthText,
+                lengthTextNullable = existing.lengthTextNullable,
+                maxCount = existing.maxCount,
+                maxCountNullable = existing.maxCountNullable,
+                minCount = existing.minCount,
+                minCountNullable = existing.minCountNullable,
+                notBlankText = existing.notBlankText,
+                notBlankTextNullable = existing.notBlankTextNullable,
+                notEmptyText = existing.notEmptyText,
+                notEmptyTextNullable = existing.notEmptyTextNullable,
+                optionalNote = existing.optionalNote,
+                optionalRef = existing.optionalRef,
+                ref = existing.ref,
+                requiredNote = existing.requiredNote,
+                sampleEnum = existing.sampleEnum,
+                sampleEnumNullable = existing.sampleEnumNullable,
+                samplePeriod = existing.samplePeriod,
+                samplePeriodNullable = existing.samplePeriodNullable,
+                uniqueCode = existing.uniqueCode,
+                website = existing.website,
+                websiteNullable = existing.websiteNullable
+            )
+        ).throwIfInvalid()
+
 
         val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
             itemCode(editDto.itemCode)
@@ -1546,42 +1546,42 @@ class ValidationSampleCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("ValidationSample")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                ValidationSampleEntity(
-                    baseCode = existing.baseCode,
-                    baseName = existing.baseName,
-                    createdTimestamp = existing.createdTimestamp,
-                    email = existing.email,
-                    emailNullable = existing.emailNullable,
-                    groupCode = existing.groupCode,
-                    id = existing.id,
-                    itemCode = existing.itemCode,
-                    lengthText = existing.lengthText,
-                    lengthTextNullable = existing.lengthTextNullable,
-                    maxCount = existing.maxCount,
-                    maxCountNullable = existing.maxCountNullable,
-                    minCount = existing.minCount,
-                    minCountNullable = existing.minCountNullable,
-                    notBlankText = existing.notBlankText,
-                    notBlankTextNullable = existing.notBlankTextNullable,
-                    notEmptyText = existing.notEmptyText,
-                    notEmptyTextNullable = existing.notEmptyTextNullable,
-                    optionalNote = existing.optionalNote,
-                    optionalRef = editDto.optionalRef,
-                    ref = existing.ref,
-                    requiredNote = existing.requiredNote,
-                    sampleEnum = existing.sampleEnum,
-                    sampleEnumNullable = existing.sampleEnumNullable,
-                    samplePeriod = existing.samplePeriod,
-                    samplePeriodNullable = existing.samplePeriodNullable,
-                    uniqueCode = existing.uniqueCode,
-                    website = existing.website,
-                    websiteNullable = existing.websiteNullable
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            ValidationSampleEntity(
+                baseCode = existing.baseCode,
+                baseName = existing.baseName,
+                createdTimestamp = existing.createdTimestamp,
+                email = existing.email,
+                emailNullable = existing.emailNullable,
+                groupCode = existing.groupCode,
+                id = existing.id,
+                itemCode = existing.itemCode,
+                lengthText = existing.lengthText,
+                lengthTextNullable = existing.lengthTextNullable,
+                maxCount = existing.maxCount,
+                maxCountNullable = existing.maxCountNullable,
+                minCount = existing.minCount,
+                minCountNullable = existing.minCountNullable,
+                notBlankText = existing.notBlankText,
+                notBlankTextNullable = existing.notBlankTextNullable,
+                notEmptyText = existing.notEmptyText,
+                notEmptyTextNullable = existing.notEmptyTextNullable,
+                optionalNote = existing.optionalNote,
+                optionalRef = editDto.optionalRef,
+                ref = existing.ref,
+                requiredNote = existing.requiredNote,
+                sampleEnum = existing.sampleEnum,
+                sampleEnumNullable = existing.sampleEnumNullable,
+                samplePeriod = existing.samplePeriod,
+                samplePeriodNullable = existing.samplePeriodNullable,
+                uniqueCode = existing.uniqueCode,
+                website = existing.website,
+                websiteNullable = existing.websiteNullable
+            )
+        ).throwIfInvalid()
+
 
         val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
             optionalRef(editDto.optionalRef)
@@ -1603,42 +1603,42 @@ class ValidationSampleCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("ValidationSample")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                ValidationSampleEntity(
-                    baseCode = existing.baseCode,
-                    baseName = editDto.baseName,
-                    createdTimestamp = existing.createdTimestamp,
-                    email = existing.email,
-                    emailNullable = existing.emailNullable,
-                    groupCode = existing.groupCode,
-                    id = existing.id,
-                    itemCode = existing.itemCode,
-                    lengthText = existing.lengthText,
-                    lengthTextNullable = existing.lengthTextNullable,
-                    maxCount = existing.maxCount,
-                    maxCountNullable = existing.maxCountNullable,
-                    minCount = existing.minCount,
-                    minCountNullable = existing.minCountNullable,
-                    notBlankText = existing.notBlankText,
-                    notBlankTextNullable = existing.notBlankTextNullable,
-                    notEmptyText = existing.notEmptyText,
-                    notEmptyTextNullable = existing.notEmptyTextNullable,
-                    optionalNote = existing.optionalNote,
-                    optionalRef = existing.optionalRef,
-                    ref = existing.ref,
-                    requiredNote = existing.requiredNote,
-                    sampleEnum = existing.sampleEnum,
-                    sampleEnumNullable = existing.sampleEnumNullable,
-                    samplePeriod = existing.samplePeriod,
-                    samplePeriodNullable = existing.samplePeriodNullable,
-                    uniqueCode = existing.uniqueCode,
-                    website = existing.website,
-                    websiteNullable = existing.websiteNullable
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            ValidationSampleEntity(
+                baseCode = existing.baseCode,
+                baseName = editDto.baseName,
+                createdTimestamp = existing.createdTimestamp,
+                email = existing.email,
+                emailNullable = existing.emailNullable,
+                groupCode = existing.groupCode,
+                id = existing.id,
+                itemCode = existing.itemCode,
+                lengthText = existing.lengthText,
+                lengthTextNullable = existing.lengthTextNullable,
+                maxCount = existing.maxCount,
+                maxCountNullable = existing.maxCountNullable,
+                minCount = existing.minCount,
+                minCountNullable = existing.minCountNullable,
+                notBlankText = existing.notBlankText,
+                notBlankTextNullable = existing.notBlankTextNullable,
+                notEmptyText = existing.notEmptyText,
+                notEmptyTextNullable = existing.notEmptyTextNullable,
+                optionalNote = existing.optionalNote,
+                optionalRef = existing.optionalRef,
+                ref = existing.ref,
+                requiredNote = existing.requiredNote,
+                sampleEnum = existing.sampleEnum,
+                sampleEnumNullable = existing.sampleEnumNullable,
+                samplePeriod = existing.samplePeriod,
+                samplePeriodNullable = existing.samplePeriodNullable,
+                uniqueCode = existing.uniqueCode,
+                website = existing.website,
+                websiteNullable = existing.websiteNullable
+            )
+        ).throwIfInvalid()
+
 
         val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
             baseName(editDto.baseName)
@@ -1660,42 +1660,42 @@ class ValidationSampleCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("ValidationSample")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                ValidationSampleEntity(
-                    baseCode = editDto.baseCode,
-                    baseName = existing.baseName,
-                    createdTimestamp = existing.createdTimestamp,
-                    email = existing.email,
-                    emailNullable = existing.emailNullable,
-                    groupCode = existing.groupCode,
-                    id = existing.id,
-                    itemCode = existing.itemCode,
-                    lengthText = existing.lengthText,
-                    lengthTextNullable = existing.lengthTextNullable,
-                    maxCount = existing.maxCount,
-                    maxCountNullable = existing.maxCountNullable,
-                    minCount = existing.minCount,
-                    minCountNullable = existing.minCountNullable,
-                    notBlankText = existing.notBlankText,
-                    notBlankTextNullable = existing.notBlankTextNullable,
-                    notEmptyText = existing.notEmptyText,
-                    notEmptyTextNullable = existing.notEmptyTextNullable,
-                    optionalNote = existing.optionalNote,
-                    optionalRef = existing.optionalRef,
-                    ref = existing.ref,
-                    requiredNote = existing.requiredNote,
-                    sampleEnum = existing.sampleEnum,
-                    sampleEnumNullable = existing.sampleEnumNullable,
-                    samplePeriod = existing.samplePeriod,
-                    samplePeriodNullable = existing.samplePeriodNullable,
-                    uniqueCode = existing.uniqueCode,
-                    website = existing.website,
-                    websiteNullable = existing.websiteNullable
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            ValidationSampleEntity(
+                baseCode = editDto.baseCode,
+                baseName = existing.baseName,
+                createdTimestamp = existing.createdTimestamp,
+                email = existing.email,
+                emailNullable = existing.emailNullable,
+                groupCode = existing.groupCode,
+                id = existing.id,
+                itemCode = existing.itemCode,
+                lengthText = existing.lengthText,
+                lengthTextNullable = existing.lengthTextNullable,
+                maxCount = existing.maxCount,
+                maxCountNullable = existing.maxCountNullable,
+                minCount = existing.minCount,
+                minCountNullable = existing.minCountNullable,
+                notBlankText = existing.notBlankText,
+                notBlankTextNullable = existing.notBlankTextNullable,
+                notEmptyText = existing.notEmptyText,
+                notEmptyTextNullable = existing.notEmptyTextNullable,
+                optionalNote = existing.optionalNote,
+                optionalRef = existing.optionalRef,
+                ref = existing.ref,
+                requiredNote = existing.requiredNote,
+                sampleEnum = existing.sampleEnum,
+                sampleEnumNullable = existing.sampleEnumNullable,
+                samplePeriod = existing.samplePeriod,
+                samplePeriodNullable = existing.samplePeriodNullable,
+                uniqueCode = existing.uniqueCode,
+                website = existing.website,
+                websiteNullable = existing.websiteNullable
+            )
+        ).throwIfInvalid()
+
 
         val updater = ValidationSampleEntityUpdater.forPrimaryKey(editDto.id) {
             baseCode(editDto.baseCode)

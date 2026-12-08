@@ -96,19 +96,19 @@ class UserGroupMembershipCrudService(
         val id = editDto.id
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
+            ?: throw this.maiaProblems.recordNotFound("UserGroupMembership")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                UserGroupMembershipEntity(
-                    createdTimestamp = existing.createdTimestamp,
-                    effectiveFrom = existing.effectiveFrom,
-                    effectiveTo = existing.effectiveTo,
-                    id = existing.id,
-                    user = editDto.user,
-                    userGroup = editDto.userGroup
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            UserGroupMembershipEntity(
+                createdTimestamp = existing.createdTimestamp,
+                effectiveFrom = existing.effectiveFrom,
+                effectiveTo = existing.effectiveTo,
+                id = existing.id,
+                user = editDto.user,
+                userGroup = editDto.userGroup
+            )
+        ).throwIfInvalid()
+
         val updater = UserGroupMembershipEntityUpdater.forPrimaryKey(id) {
             user(editDto.user)
             userGroup(editDto.userGroup)
@@ -130,19 +130,19 @@ class UserGroupMembershipCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("UserGroupMembership")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                UserGroupMembershipEntity(
-                    createdTimestamp = existing.createdTimestamp,
-                    effectiveFrom = existing.effectiveFrom,
-                    effectiveTo = existing.effectiveTo,
-                    id = existing.id,
-                    user = existing.user,
-                    userGroup = editDto.userGroup
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            UserGroupMembershipEntity(
+                createdTimestamp = existing.createdTimestamp,
+                effectiveFrom = existing.effectiveFrom,
+                effectiveTo = existing.effectiveTo,
+                id = existing.id,
+                user = existing.user,
+                userGroup = editDto.userGroup
+            )
+        ).throwIfInvalid()
+
 
         val updater = UserGroupMembershipEntityUpdater.forPrimaryKey(editDto.id) {
             userGroup(editDto.userGroup)
@@ -164,19 +164,19 @@ class UserGroupMembershipCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("UserGroupMembership")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                UserGroupMembershipEntity(
-                    createdTimestamp = existing.createdTimestamp,
-                    effectiveFrom = existing.effectiveFrom,
-                    effectiveTo = existing.effectiveTo,
-                    id = existing.id,
-                    user = editDto.user,
-                    userGroup = existing.userGroup
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            UserGroupMembershipEntity(
+                createdTimestamp = existing.createdTimestamp,
+                effectiveFrom = existing.effectiveFrom,
+                effectiveTo = existing.effectiveTo,
+                id = existing.id,
+                user = editDto.user,
+                userGroup = existing.userGroup
+            )
+        ).throwIfInvalid()
+
 
         val updater = UserGroupMembershipEntityUpdater.forPrimaryKey(editDto.id) {
             user(editDto.user)

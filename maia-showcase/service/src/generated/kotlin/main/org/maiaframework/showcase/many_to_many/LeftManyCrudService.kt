@@ -205,19 +205,19 @@ class LeftManyCrudService(
         val id = editDto.id
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
+            ?: throw this.maiaProblems.recordNotFound("LeftMany")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                LeftManyEntity(
-                    createdTimestamp = existing.createdTimestamp,
-                    id = existing.id,
-                    lastModifiedTimestamp = existing.lastModifiedTimestamp,
-                    someInt = editDto.someInt,
-                    someString = editDto.someString,
-                    version = existing.version
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            LeftManyEntity(
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                lastModifiedTimestamp = existing.lastModifiedTimestamp,
+                someInt = editDto.someInt,
+                someString = editDto.someString,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
         val version = editDto.version
         val updater = LeftManyEntityUpdater.forPrimaryKey(id, version) {
             someInt(editDto.someInt)
@@ -472,19 +472,19 @@ class LeftManyCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("LeftMany")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                LeftManyEntity(
-                    createdTimestamp = existing.createdTimestamp,
-                    id = existing.id,
-                    lastModifiedTimestamp = existing.lastModifiedTimestamp,
-                    someInt = editDto.someInt,
-                    someString = existing.someString,
-                    version = existing.version
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            LeftManyEntity(
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                lastModifiedTimestamp = existing.lastModifiedTimestamp,
+                someInt = editDto.someInt,
+                someString = existing.someString,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
 
         val version = editDto.version
 
@@ -509,19 +509,19 @@ class LeftManyCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("LeftMany")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                LeftManyEntity(
-                    createdTimestamp = existing.createdTimestamp,
-                    id = existing.id,
-                    lastModifiedTimestamp = existing.lastModifiedTimestamp,
-                    someInt = existing.someInt,
-                    someString = editDto.someString,
-                    version = existing.version
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            LeftManyEntity(
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                lastModifiedTimestamp = existing.lastModifiedTimestamp,
+                someInt = existing.someInt,
+                someString = editDto.someString,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
 
         val version = editDto.version
 

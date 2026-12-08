@@ -100,21 +100,21 @@ class LeftToRightComplexCrudService(
         val id = editDto.id
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
+            ?: throw this.maiaProblems.recordNotFound("LeftToRightComplex")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                LeftToRightComplexEntity(
-                    createdTimestamp = existing.createdTimestamp,
-                    effectiveFrom = existing.effectiveFrom,
-                    effectiveTo = existing.effectiveTo,
-                    id = existing.id,
-                    lastModifiedTimestamp = existing.lastModifiedTimestamp,
-                    left = editDto.left,
-                    right = editDto.right,
-                    someIntOnComplex = editDto.someIntOnComplex
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            LeftToRightComplexEntity(
+                createdTimestamp = existing.createdTimestamp,
+                effectiveFrom = existing.effectiveFrom,
+                effectiveTo = existing.effectiveTo,
+                id = existing.id,
+                lastModifiedTimestamp = existing.lastModifiedTimestamp,
+                left = editDto.left,
+                right = editDto.right,
+                someIntOnComplex = editDto.someIntOnComplex
+            )
+        ).throwIfInvalid()
+
         val updater = LeftToRightComplexEntityUpdater.forPrimaryKey(id) {
             left(editDto.left)
             right(editDto.right)
@@ -138,21 +138,21 @@ class LeftToRightComplexCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("LeftToRightComplex")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                LeftToRightComplexEntity(
-                    createdTimestamp = existing.createdTimestamp,
-                    effectiveFrom = existing.effectiveFrom,
-                    effectiveTo = existing.effectiveTo,
-                    id = existing.id,
-                    lastModifiedTimestamp = existing.lastModifiedTimestamp,
-                    left = existing.left,
-                    right = existing.right,
-                    someIntOnComplex = editDto.someIntOnComplex
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            LeftToRightComplexEntity(
+                createdTimestamp = existing.createdTimestamp,
+                effectiveFrom = existing.effectiveFrom,
+                effectiveTo = existing.effectiveTo,
+                id = existing.id,
+                lastModifiedTimestamp = existing.lastModifiedTimestamp,
+                left = existing.left,
+                right = existing.right,
+                someIntOnComplex = editDto.someIntOnComplex
+            )
+        ).throwIfInvalid()
+
 
         val updater = LeftToRightComplexEntityUpdater.forPrimaryKey(editDto.id) {
             someIntOnComplex(editDto.someIntOnComplex)
@@ -175,21 +175,21 @@ class LeftToRightComplexCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("LeftToRightComplex")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                LeftToRightComplexEntity(
-                    createdTimestamp = existing.createdTimestamp,
-                    effectiveFrom = existing.effectiveFrom,
-                    effectiveTo = existing.effectiveTo,
-                    id = existing.id,
-                    lastModifiedTimestamp = existing.lastModifiedTimestamp,
-                    left = editDto.left,
-                    right = existing.right,
-                    someIntOnComplex = existing.someIntOnComplex
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            LeftToRightComplexEntity(
+                createdTimestamp = existing.createdTimestamp,
+                effectiveFrom = existing.effectiveFrom,
+                effectiveTo = existing.effectiveTo,
+                id = existing.id,
+                lastModifiedTimestamp = existing.lastModifiedTimestamp,
+                left = editDto.left,
+                right = existing.right,
+                someIntOnComplex = existing.someIntOnComplex
+            )
+        ).throwIfInvalid()
+
 
         val updater = LeftToRightComplexEntityUpdater.forPrimaryKey(editDto.id) {
             left(editDto.left)
@@ -212,21 +212,21 @@ class LeftToRightComplexCrudService(
         editDto.validateStructure().throwIfInvalid()
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("LeftToRightComplex")
 
-        if (existing != null) {
-            this.entityValidator.validate(
-                LeftToRightComplexEntity(
-                    createdTimestamp = existing.createdTimestamp,
-                    effectiveFrom = existing.effectiveFrom,
-                    effectiveTo = existing.effectiveTo,
-                    id = existing.id,
-                    lastModifiedTimestamp = existing.lastModifiedTimestamp,
-                    left = existing.left,
-                    right = editDto.right,
-                    someIntOnComplex = existing.someIntOnComplex
-                )
-            ).throwIfInvalid()
-        }
+        this.entityValidator.validate(
+            LeftToRightComplexEntity(
+                createdTimestamp = existing.createdTimestamp,
+                effectiveFrom = existing.effectiveFrom,
+                effectiveTo = existing.effectiveTo,
+                id = existing.id,
+                lastModifiedTimestamp = existing.lastModifiedTimestamp,
+                left = existing.left,
+                right = editDto.right,
+                someIntOnComplex = existing.someIntOnComplex
+            )
+        ).throwIfInvalid()
+
 
         val updater = LeftToRightComplexEntityUpdater.forPrimaryKey(editDto.id) {
             right(editDto.right)

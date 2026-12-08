@@ -26,6 +26,18 @@ class MaiaProblems(
     }
 
 
+    fun recordNotFound(entityName: String): Throwable {
+
+        return errorResponse(
+            "record_not_found",
+            "Record Not Found",
+            "No $entityName record exists with the given identity",
+            HttpStatus.NOT_FOUND,
+        )
+
+    }
+
+
     fun joinRecordNotFound(joinEntityName: String): Throwable {
 
         return errorResponse(

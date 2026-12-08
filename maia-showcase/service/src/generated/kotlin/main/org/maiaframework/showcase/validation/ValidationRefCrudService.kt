@@ -21,8 +21,13 @@ class ValidationRefCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
+    private val entityValidator = ValidationRefValidator()
+
+
     @Transactional
     fun create(entity: ValidationRefEntity): ValidationRefEntity {
+
+        this.entityValidator.validate(entity).throwIfInvalid()
 
         this.entityRepo.insert(entity)
         return entity
