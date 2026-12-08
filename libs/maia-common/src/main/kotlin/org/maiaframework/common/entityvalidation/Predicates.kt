@@ -2,6 +2,7 @@ package org.maiaframework.common.entityvalidation
 
 import java.net.MalformedURLException
 import java.net.URI
+import java.net.URISyntaxException
 import java.time.Period
 import java.time.format.DateTimeParseException
 import kotlin.reflect.KClass
@@ -58,6 +59,11 @@ fun isValidUrl(value: String?): Boolean {
         URI(value).toURL()
         true
     } catch (_: MalformedURLException) {
+        false
+    } catch (_: URISyntaxException) {
+        false
+    } catch (_: IllegalArgumentException) {
+        // thrown by URI.toURL() for a URI that is not absolute
         false
     }
 
