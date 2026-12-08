@@ -1,8 +1,7 @@
 package org.maiaframework.common.entityvalidation
 
 import java.net.MalformedURLException
-import java.net.URI
-import java.net.URISyntaxException
+import java.net.URL
 import java.time.Period
 import java.time.format.DateTimeParseException
 import kotlin.reflect.KClass
@@ -48,7 +47,14 @@ fun isValidEmail(value: String?): Boolean {
 }
 
 
-/** Valid if [java.net.URL] can parse it. */
+/**
+ * Valid if [java.net.URL] can parse it: the same answers as the old Jakarta-based UrlConstraintValidator.
+ *
+ * The deprecated `URL(String)` constructor is used on purpose. The non-deprecated route, `URI(value).toURL()`, is
+ * stricter (it rejects spaces, braces and a bare percent sign, which `URL(String)` accepts), and Url keeps the
+ * behaviour it had before the Entity validator.
+ */
+@Suppress("DEPRECATION")
 fun isValidUrl(value: String?): Boolean {
 
     if (value.isNullOrBlank()) {
@@ -56,14 +62,9 @@ fun isValidUrl(value: String?): Boolean {
     }
 
     return try {
-        URI(value).toURL()
+        URL(value)
         true
     } catch (_: MalformedURLException) {
-        false
-    } catch (_: URISyntaxException) {
-        false
-    } catch (_: IllegalArgumentException) {
-        // thrown by URI.toURL() for a URI that is not absolute
         false
     }
 

@@ -59,6 +59,13 @@ class PredicatesTest {
     }
 
 
+    @ParameterizedTest
+    @ValueSource(strings = ["http://x/a b", " http://example.com ", "http://x/{a}", "http://x/%zz", "http://x/a|b", "http://x/\"q\"", "http://x/a<b>"])
+    fun `url accepts strings java net URL accepts even though URI would reject them`(value: String) {
+        assertThat(isValidUrl(value)).isTrue()
+    }
+
+
     @Test
     fun `url treats null and blank as valid`() {
         assertThat(isValidUrl(null)).isTrue()
