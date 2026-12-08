@@ -16,6 +16,7 @@ import java.util.UUID
 @Component
 class FeatureToggleCrudService(
     private val entityRepo: FeatureToggleRepo,
+    private val featureNameLookup: FeatureToggleFeatureNameLookup,
     private val maiaProblems: MaiaProblems
 ) {
 
@@ -23,8 +24,13 @@ class FeatureToggleCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
+    private val entityValidator = FeatureToggleValidator(featureNameLookup = featureNameLookup)
+
+
     @Transactional
     fun create(entity: FeatureToggleEntity): FeatureToggleEntity {
+
+        this.entityValidator.validate(entity).throwIfInvalid()
 
         this.entityRepo.insert(entity)
         return entity
@@ -44,7 +50,34 @@ class FeatureToggleCrudService(
     @PreAuthorize("hasAuthority('MAIA_TOGGLES_WRITE')")
     fun update(editDto: FeatureToggleUpdateRequestDto) {
 
+
+        editDto.validateStructure().throwIfInvalid()
+
         val id = editDto.id
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                FeatureToggleEntity(
+                    activationStrategies = editDto.activationStrategies,
+                    attributes = existing.attributes,
+                    comment = existing.comment,
+                    contactPerson = existing.contactPerson,
+                    createdTimestamp = existing.createdTimestamp,
+                    description = existing.description,
+                    enabled = existing.enabled,
+                    featureName = existing.featureName,
+                    id = existing.id,
+                    infoLink = existing.infoLink,
+                    lastModifiedByUsername = existing.lastModifiedByUsername,
+                    lastModifiedTimestamp = existing.lastModifiedTimestamp,
+                    reviewDate = existing.reviewDate,
+                    ticketKey = existing.ticketKey,
+                    version = existing.version
+                )
+            ).throwIfInvalid()
+        }
         val version = editDto.version
         val updater = FeatureToggleEntityUpdater.forPrimaryKey(id, version) {
             activationStrategies(editDto.activationStrategies)
@@ -63,6 +96,32 @@ class FeatureToggleCrudService(
         val currentUsername = CurrentUserHolder.currentUsername
 
         logger.info("BEGIN: updateActivationStrategies. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                FeatureToggleEntity(
+                    activationStrategies = editDto.activationStrategies,
+                    attributes = existing.attributes,
+                    comment = existing.comment,
+                    contactPerson = existing.contactPerson,
+                    createdTimestamp = existing.createdTimestamp,
+                    description = existing.description,
+                    enabled = existing.enabled,
+                    featureName = existing.featureName,
+                    id = existing.id,
+                    infoLink = existing.infoLink,
+                    lastModifiedByUsername = existing.lastModifiedByUsername,
+                    lastModifiedTimestamp = existing.lastModifiedTimestamp,
+                    reviewDate = existing.reviewDate,
+                    ticketKey = existing.ticketKey,
+                    version = existing.version
+                )
+            ).throwIfInvalid()
+        }
 
         val version = editDto.version
 

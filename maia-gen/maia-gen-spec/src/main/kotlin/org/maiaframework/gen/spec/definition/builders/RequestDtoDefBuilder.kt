@@ -26,7 +26,9 @@ class RequestDtoDefBuilder(
     private val dtoSuffix: DtoSuffix = DtoSuffix("RequestDto"),
     private val moduleName: ModuleName?,
     private val requestMappingPath: String?,
-    private val withGeneratedEndpoint: WithGeneratedEndpoint
+    private val withGeneratedEndpoint: WithGeneratedEndpoint,
+    /** No Jakarta annotations and no `@Valid`: the DTO gets validateStructure() and the endpoint throws its failures. */
+    private val structuralValidationOnly: Boolean = false
 ) {
 
 
@@ -48,7 +50,8 @@ class RequestDtoDefBuilder(
             moduleName = this.moduleName,
             dtoFieldDefs = fieldDefs,
             preAuthorizeExpression = this.preAuthorizeExpression,
-            withGeneratedEndpoint = this.withGeneratedEndpoint
+            withGeneratedEndpoint = this.withGeneratedEndpoint,
+            useJakartaValueConstraints = !this.structuralValidationOnly
         )
 
     }

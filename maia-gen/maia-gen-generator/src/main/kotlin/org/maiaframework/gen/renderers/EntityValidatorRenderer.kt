@@ -9,6 +9,8 @@ import org.maiaframework.gen.spec.definition.lang.DoubleFieldType
 import org.maiaframework.gen.spec.definition.lang.IntFieldType
 import org.maiaframework.gen.spec.definition.lang.LongFieldType
 import org.maiaframework.gen.spec.definition.lang.StringFieldType
+import org.maiaframework.gen.spec.definition.lang.StringTypeFieldType
+import org.maiaframework.gen.spec.definition.lang.StringValueClassFieldType
 import org.maiaframework.gen.spec.definition.lang.UrlFieldType
 import org.maiaframework.gen.spec.definition.validation.EmailConstraintDef
 import org.maiaframework.gen.spec.definition.validation.LengthConstraintDef
@@ -111,7 +113,10 @@ class EntityValidatorRenderer(
         fun violation(kind: String, parameters: String, message: String) =
             "violations.add(Violation(ConstraintKind.$kind, \"$name\", $parameters, \"$label $message\"))"
 
-        val isText = field.fieldType is StringFieldType || field.fieldType is UrlFieldType
+        // A string microtype or value class is checked through its underlying string, bound as `text` below.
+        val isWrappedText = field.fieldType is StringTypeFieldType || field.fieldType is StringValueClassFieldType
+        val isText = field.fieldType is StringFieldType || field.fieldType is UrlFieldType || isWrappedText
+        val text = if (isWrappedText) "text" else "value"
 
         fun requireText(kind: String) {
             check(isText) {
@@ -125,13 +130,13 @@ class EntityValidatorRenderer(
 
         if (constraints.any { it is NotBlankConstraintDef } && isTextLike(field)) {
             requireText("NotBlank")
-            val test = if (nullable) "value == null || value.isBlank()" else "value.isBlank()"
+            val test = if (nullable) "$text == null || $text.isBlank()" else "$text.isBlank()"
             checks.add("if ($test) { ${violation("NOT_BLANK", "emptyMap()", "must not be blank")} }")
         }
 
         if (constraints.any { it is NotEmptyConstraintDef }) {
             requireText("NotEmpty")
-            val test = if (nullable) "value == null || value.isEmpty()" else "value.isEmpty()"
+            val test = if (nullable) "$text == null || $text.isEmpty()" else "$text.isEmpty()"
             checks.add("if ($test) { ${violation("NOT_EMPTY", "emptyMap()", "must not be empty")} }")
         }
 
@@ -139,7 +144,7 @@ class EntityValidatorRenderer(
             requireText("Length")
             val min = length.min
             val max = length.max
-            val bounds = listOfNotNull(min?.let { "value.length < ${it}L" }, max?.let { "value.length > ${it}L" }).joinToString(" || ")
+            val bounds = listOfNotNull(min?.let { "$text.length < ${it}L" }, max?.let { "$text.length > ${it}L" }).joinToString(" || ")
             if (bounds.isNotEmpty()) {
                 val parameters = "mapOf(" + listOfNotNull(min?.let { "\"min\" to ${it}L" }, max?.let { "\"max\" to ${it}L" }).joinToString(", ") + ")"
                 val message = when {
@@ -147,7 +152,7 @@ class EntityValidatorRenderer(
                     min != null -> "length must be at least $min"
                     else -> "length must be at most $max"
                 }
-                val test = if (nullable) "value != null && ($bounds)" else bounds
+                val test = if (nullable) "$text != null && ($bounds)" else bounds
                 checks.add("if ($test) { ${violation("LENGTH", parameters, message)} }")
             }
         }
@@ -167,13 +172,13 @@ class EntityValidatorRenderer(
         if (constraints.any { it is EmailConstraintDef }) {
             requireText("Email")
             addImportFor("org.maiaframework.common.entityvalidation.isValidEmail")
-            checks.add("if (!isValidEmail(value)) { ${violation("EMAIL", "emptyMap()", "must be a valid email address")} }")
+            checks.add("if (!isValidEmail($text)) { ${violation("EMAIL", "emptyMap()", "must be a valid email address")} }")
         }
 
         if (constraints.any { it is UrlConstraintDef }) {
             requireText("Url")
             addImportFor("org.maiaframework.common.entityvalidation.isValidUrl")
-            checks.add("if (!isValidUrl(value)) { ${violation("URL", "emptyMap()", "must be a valid URL")} }")
+            checks.add("if (!isValidUrl($text)) { ${violation("URL", "emptyMap()", "must be a valid URL")} }")
         }
 
         this.entityDef.validatorUniqueIndexDefs.firstOrNull { !it.isMultiField && it.indexDef.classFieldDefs.single().classFieldName == field.classFieldName }?.let { index ->
@@ -192,6 +197,9 @@ class EntityValidatorRenderer(
         if (checks.isNotEmpty()) {
             blankLine()
             appendLine("        entity.$name.let { value ->")
+            if (isWrappedText && constraints.any { it is NotBlankConstraintDef || it is NotEmptyConstraintDef || it is LengthConstraintDef || it is EmailConstraintDef || it is UrlConstraintDef }) {
+                appendLine("            val text = value${if (nullable) "?" else ""}.value")
+            }
             checks.forEach { appendLine("            $it") }
             appendLine("        }")
         }

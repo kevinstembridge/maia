@@ -9,6 +9,7 @@ import org.maiaframework.gen.spec.definition.AppKey
 import org.maiaframework.gen.spec.definition.ModuleName
 import org.maiaframework.gen.spec.definition.flags.AllowFindAll
 import org.maiaframework.gen.spec.definition.flags.Deletable
+import org.maiaframework.gen.spec.definition.flags.WithEntityValidator
 import org.maiaframework.gen.spec.definition.lang.FieldTypes
 import org.maiaframework.gen.spec.definition.lang.FieldTypes.mapFieldType
 
@@ -60,6 +61,7 @@ class TogglesSpec : AbstractSpec(appKey = AppKey("maia_toggles"), defaultSchemaN
         "org.maiaframework.toggles", "FeatureToggle",
         deletable = Deletable.TRUE,
         allowFindAll = AllowFindAll.TRUE,
+        withEntityValidator = WithEntityValidator.TRUE,
     ) {
         moduleName("ops/toggles")
         cacheable { }
@@ -153,7 +155,8 @@ class TogglesSpec : AbstractSpec(appKey = AppKey("maia_toggles"), defaultSchemaN
         "org.maiaframework.toggles",
         "SetFeatureToggle",
         requestMappingPath = "/api/ops/toggles/set-feature-toggle",
-        moduleName = moduleName
+        moduleName = moduleName,
+        structuralValidationOnly = true
     ) {
         withPreAuthorize("hasAuthority('MAIA_TOGGLES_WRITE')")
         field("featureName", featureNameValueDef)

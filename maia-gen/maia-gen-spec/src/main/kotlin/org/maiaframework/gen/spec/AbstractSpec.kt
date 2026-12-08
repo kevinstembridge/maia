@@ -878,6 +878,7 @@ abstract class AbstractSpec protected constructor(
         requestMappingPath: String? = null,
         moduleName: ModuleName? = null,
         withGeneratedEndpoint: Boolean = true,
+        structuralValidationOnly: Boolean = false,
         init: RequestDtoDefBuilder.() -> Unit
     ): RequestDtoDef {
 
@@ -886,7 +887,8 @@ abstract class AbstractSpec protected constructor(
             dtoBaseName = DtoBaseName(dtoBaseName),
             requestMappingPath = requestMappingPath,
             moduleName = moduleName,
-            withGeneratedEndpoint = WithGeneratedEndpoint(withGeneratedEndpoint)
+            withGeneratedEndpoint = WithGeneratedEndpoint(withGeneratedEndpoint),
+            structuralValidationOnly = structuralValidationOnly
         )
 
         builder.init()

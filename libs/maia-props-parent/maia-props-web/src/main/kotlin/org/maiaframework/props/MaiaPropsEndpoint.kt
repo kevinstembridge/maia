@@ -1,6 +1,5 @@
 package org.maiaframework.props
 
-import jakarta.validation.Valid
 import org.maiaframework.webapp.domain.auth.CurrentUserHolder
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
@@ -45,8 +44,10 @@ class MaiaPropsEndpoint(private val propsManager: PropsManager) {
     @PreAuthorize("hasAuthority('MAIA_PROPS_WRITE')")
     fun setProperty(
         @PathVariable propertyName: String,
-        @Valid @RequestBody request: SetPropertyRequestDto
+        @RequestBody request: SetPropertyRequestDto
     ): PropertyResponseDto {
+
+        request.validate().throwIfInvalid()
 
         val username = CurrentUserHolder.currentUsernameOrNull ?: "unknown"
         return this.propsManager.setProperty(propertyName, request.propertyValue, username, request.comment, request.reviewDate)

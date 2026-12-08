@@ -442,6 +442,29 @@ class PropsDao(
     }
 
 
+    fun existsByPropertyNameExcludingPrimaryKey(
+        propertyName: String,
+        id: UUID
+    ): Boolean {
+
+        val count = jdbcOps.queryForInt(
+            """
+            select count(*)
+            from props.props
+            where property_name = :propertyName
+            and not (id = :id)
+            """.trimIndent(),
+            SqlParams().apply {
+                addValue("propertyName", propertyName)
+                addValue("id", id)
+            }
+        )
+
+        return count > 0
+
+    }
+
+
     fun upsertByPropertyName(upsertEntity: PropsEntity): PropsEntity {
 
         val persistedEntity = jdbcOps.execute(
