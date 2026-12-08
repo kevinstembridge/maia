@@ -5,8 +5,9 @@ import {HttpClient, HttpHeaders} from '@angular/common/http';
 import {Injectable, inject} from '@angular/core';
 import {ValidationSampleCreateRequestDto} from '@app/gen-components/org/maiaframework/showcase/validation/ValidationSampleCreateRequestDto';
 import {ValidationSampleFetchForEditDto} from '@app/gen-components/org/maiaframework/showcase/validation/ValidationSampleFetchForEditDto';
+import {ValidationSampleUniqueCodeRequestDto} from '@app/gen-components/org/maiaframework/showcase/validation/ValidationSampleUniqueCodeRequestDto';
 import {ValidationSampleUpdateRequestDto} from '@app/gen-components/org/maiaframework/showcase/validation/ValidationSampleUpdateRequestDto';
-import {EntityCreatedResponseDto} from '@maia/maia-ui';
+import {EntityCreatedResponseDto, FormValidationResponseDto} from '@maia/maia-ui';
 import {Observable} from 'rxjs';
 
 
@@ -29,6 +30,13 @@ export class ValidationSampleCrudService {
                 '/api/validation-sample/create',
                 requestDto,
                 this.httpOptions);
+
+    }
+
+
+    public existsByUniqueCode(requestBody: ValidationSampleUniqueCodeRequestDto): Observable<FormValidationResponseDto> {
+
+        return this.http.post<FormValidationResponseDto>('/api/validation_sample/exists_by_unique_code', requestBody, this.httpOptions);
 
     }
 

@@ -122,6 +122,16 @@ class ValidationSampleRepo(private val dao: ValidationSampleDao) {
     }
 
 
+    fun existsByUniqueCodeExcludingPrimaryKey(
+        uniqueCode: String,
+        id: UUID
+    ): Boolean {
+
+        return dao.existsByUniqueCodeExcludingPrimaryKey(uniqueCode, id)
+
+    }
+
+
     fun fetchForEdit(id: UUID): ValidationSampleFetchForEditDto {
 
         return this.dao.fetchForEdit(id)

@@ -726,3 +726,14 @@ CREATE TABLE maia.validation_base (
 );
 CREATE UNIQUE INDEX validation_sample_unique_code_uidx ON maia.validation_base(unique_code, type_discriminator);
 CREATE UNIQUE INDEX validation_sample_group_code_item_code_uidx ON maia.validation_base(group_code, item_code, type_discriminator);
+
+
+CREATE TABLE maia.validation_composite (
+    created_timestamp timestamp(3) with time zone NOT NULL,
+    key_number integer NOT NULL,
+    key_part text NOT NULL,
+    unique_code text NOT NULL,
+    version bigint NOT NULL,
+    PRIMARY KEY(key_number, key_part)
+);
+CREATE UNIQUE INDEX validation_composite_unique_code_uidx ON maia.validation_composite(unique_code);

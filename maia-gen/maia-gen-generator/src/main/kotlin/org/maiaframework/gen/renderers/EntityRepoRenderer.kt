@@ -7,6 +7,7 @@ import org.maiaframework.gen.spec.definition.EntityHierarchy
 import org.maiaframework.gen.spec.definition.Fqcns
 import org.maiaframework.gen.spec.definition.IndexDef
 import org.maiaframework.gen.spec.definition.lang.ClassFieldDef.Companion.aClassField
+import org.maiaframework.gen.spec.definition.lang.ClassFieldDef
 import java.time.Instant
 
 class EntityRepoRenderer(
@@ -396,6 +397,27 @@ class EntityRepoRenderer(
         foreignKeyFields.forEach { fields.add(it) }
 
         fields.forEach { `render function existsByForFields`(it) }
+
+        this.entityDef.validatorUniqueIndexDefs.forEach { `render function existsByExcludingPrimaryKey`(it.indexDef.entityFieldDefs.map { f -> f.classFieldDef }, it.existsExcludingPrimaryKeyFunctionName) }
+
+    }
+
+
+    private fun `render function existsByExcludingPrimaryKey`(classFieldDefs: List<ClassFieldDef>, functionName: String) {
+
+        val allFields = classFieldDefs + this.entityDef.primaryKeyClassFields
+        val parameters = buildFunctionParameters(allFields)
+
+        blankLine()
+        blankLine()
+        appendLine("    fun $functionName(")
+        renderStrings(parameters, indent = 8)
+        newLine()
+        appendLine("    ): Boolean {")
+        blankLine()
+        appendLine("        return dao.$functionName(${fieldNamesCsv(allFields)})")
+        blankLine()
+        appendLine("    }")
 
     }
 

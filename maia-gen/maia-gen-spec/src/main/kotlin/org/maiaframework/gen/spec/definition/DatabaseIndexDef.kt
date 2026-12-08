@@ -26,6 +26,9 @@ class DatabaseIndexDef(
     val existsByFunctionName = "existsBy$fieldNamesAnded"
 
 
+    val existsExcludingPrimaryKeyFunctionName = "${existsByFunctionName}ExcludingPrimaryKey"
+
+
     val existsByFunctionNameSnakeCase = StringFunctions.toSnakeCase(existsByFunctionName)
 
 

@@ -20,6 +20,7 @@ import java.util.UUID
 class ValidationSampleCrudService(
     private val entityRepo: ValidationSampleRepo,
     private val maiaProblems: MaiaProblems,
+    private val uniqueCodeLookup: ValidationSampleUniqueCodeLookup,
     private val validationSampleCrudNotifier: ValidationSampleCrudNotifier
 ) {
 
@@ -27,7 +28,7 @@ class ValidationSampleCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
-    private val entityValidator = ValidationSampleValidator()
+    private val entityValidator = ValidationSampleValidator(uniqueCodeLookup)
 
 
     @Transactional
@@ -118,6 +119,14 @@ class ValidationSampleCrudService(
         this.entityRepo.insert(entity)
         this.validationSampleCrudNotifier.onEntityCreated(entity)
         return entity
+
+    }
+
+
+    @Transactional(readOnly = true)
+    fun existsByUniqueCode(uniqueCode: String): Boolean {
+
+        return this.uniqueCodeLookup.isTaken(uniqueCode, null)
 
     }
 

@@ -1,5 +1,6 @@
 package org.maiaframework.gen.renderers
 
+import org.maiaframework.gen.spec.definition.lang.ClassFieldDef
 import org.maiaframework.gen.spec.definition.EntityDef
 import org.maiaframework.gen.spec.definition.EntityFieldDef
 import org.maiaframework.gen.spec.definition.lang.BigDecimalFieldType
@@ -31,6 +32,15 @@ class EntityValidatorRenderer(
 ) : AbstractKotlinRenderer(
     entityDef.entityValidatorClassDef
 ) {
+
+
+    init {
+
+        this.entityDef.validatorUniqueIndexDefs.forEach { index ->
+            addConstructorArg(ClassFieldDef.aClassField(entityDef.uniqueLookupFieldName(index), entityDef.uniqueLookupClassDef(index).fqcn).privat().build())
+        }
+
+    }
 
 
     override fun renderFunctions() {
@@ -132,6 +142,13 @@ class EntityValidatorRenderer(
             requireText("Url")
             addImportFor("org.maiaframework.common.entityvalidation.isValidUrl")
             checks.add("if (!isValidUrl(value)) { ${violation("URL", "emptyMap()", "must be a valid URL")} }")
+        }
+
+        this.entityDef.validatorUniqueIndexDefs.firstOrNull { it.indexDef.classFieldDefs.single().classFieldName == field.classFieldName }?.let { index ->
+            val lookup = this.entityDef.uniqueLookupFieldName(index)
+            val primaryKey = if (this.entityDef.hasCompositePrimaryKey) "entity.primaryKey" else "entity.${this.entityDef.primaryKeyClassFields.single().classFieldName}"
+            val test = if (nullable) "value != null && this.$lookup.isTaken(value, $primaryKey)" else "this.$lookup.isTaken(value, $primaryKey)"
+            checks.add("if ($test) { ${violation("UNIQUE", "emptyMap()", "is already in use")} }")
         }
 
         if (checks.isNotEmpty()) {

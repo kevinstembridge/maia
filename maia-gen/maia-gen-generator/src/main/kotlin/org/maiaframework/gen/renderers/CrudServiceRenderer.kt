@@ -86,6 +86,10 @@ class CrudServiceRenderer(
             addConstructorArg(ClassFieldDef.aClassField(referencingEntityDef.entityRepoFqcn.uqcn.firstToLower(), referencingEntityDef.entityRepoFqcn).privat().build())
         }
 
+        this.entityDef.validatorUniqueIndexDefs.forEach { index ->
+            addConstructorArg(ClassFieldDef.aClassField(this.entityDef.uniqueLookupFieldName(index), this.entityDef.uniqueLookupClassDef(index).fqcn).privat().build())
+        }
+
         if (this.entityDef.crudDef.withCrudListener.value) {
             addConstructorArg(ClassFieldDef.aClassField(this.entityDef.crudNotifierClassDef.uqcn.firstToLower(), this.entityDef.crudNotifierClassDef.fqcn).privat().build())
         }
@@ -106,7 +110,7 @@ class CrudServiceRenderer(
         if (this.entityDef.hasEntityValidator) {
             blankLine()
             blankLine()
-            appendLine("    private val entityValidator = ${this.entityDef.entityValidatorClassDef.uqcn}()")
+            appendLine("    private val entityValidator = ${this.entityDef.entityValidatorClassDef.uqcn}(${this.entityDef.validatorUniqueIndexDefs.joinToString(", ") { this.entityDef.uniqueLookupFieldName(it) }})")
         }
 
     }
@@ -474,7 +478,11 @@ class CrudServiceRenderer(
         appendTransactional(readOnly = true)
         appendLine("    fun $functionName($fieldNameAndTypesCsv): Boolean {")
         blankLine()
-        appendLine("        return this.entityRepo.$functionName(${fieldNamesCsv})")
+        if (this.entityDef.validatorUniqueIndexDefs.any { it.indexDef.indexName == databaseIndexDef.indexDef.indexName }) {
+            appendLine("        return this.${this.entityDef.uniqueLookupFieldName(databaseIndexDef)}.isTaken(${fieldNamesCsv}, null)")
+        } else {
+            appendLine("        return this.entityRepo.$functionName(${fieldNamesCsv})")
+        }
         blankLine()
         appendLine("    }")
 

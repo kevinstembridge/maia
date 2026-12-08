@@ -132,6 +132,83 @@ class ValidationSampleBlackBoxTest : AbstractBlackBoxTest() {
 
 
     @Test
+    fun `creating with a unique value that already exists returns 422 against that field and persists nothing`() {
+
+        assertThat_POST("/api/validation-sample/create", createJson("uniqueCode" to "taken")).hasStatus(HttpStatus.CREATED)
+
+        assertThat_POST("/api/validation-sample/create", createJson("uniqueCode" to "taken", "groupCode" to "other"))
+            .hasStatus(422)
+            .bodyJson()
+            .isLenientlyEqualTo("""
+                {
+                    "status": 422,
+                    "fieldErrors": { "uniqueCode": ["Unique Code is already in use"] },
+                    "violations": [
+                        { "code": "UNIQUE", "field": "uniqueCode", "parameters": {} }
+                    ]
+                }
+            """.trimIndent())
+
+        assertThat(sampleRepo.findAllAsSequence().toList()).hasSize(1)
+
+    }
+
+
+    @Test
+    fun `updating without changing the unique value succeeds because the row excludes itself`() {
+
+        assertThat_POST("/api/validation-sample/create", createJson("uniqueCode" to "mine")).hasStatus(HttpStatus.CREATED)
+        val id = sampleRepo.findAllAsSequence().single().id
+
+        assertThat_PUT("/api/validation-sample/update", updateJson(id, "uniqueCode" to "mine", "baseName" to "renamed"))
+            .hasStatus(HttpStatus.OK)
+
+        assertThat(sampleRepo.findByPrimaryKey(id).baseName).isEqualTo("renamed")
+
+    }
+
+
+    @Test
+    fun `updating to a unique value held by a different row returns 422`() {
+
+        assertThat_POST("/api/validation-sample/create", createJson("uniqueCode" to "first")).hasStatus(HttpStatus.CREATED)
+        assertThat_POST("/api/validation-sample/create", createJson("uniqueCode" to "second", "groupCode" to "other")).hasStatus(HttpStatus.CREATED)
+        val second = sampleRepo.findAllAsSequence().single { it.uniqueCode == "second" }
+
+        assertThat_PUT("/api/validation-sample/update", updateJson(second.id, "uniqueCode" to "first", "groupCode" to "other"))
+            .hasStatus(422)
+            .bodyJson()
+            .isLenientlyEqualTo("""
+                {
+                    "fieldErrors": { "uniqueCode": ["Unique Code is already in use"] },
+                    "violations": [ { "code": "UNIQUE", "field": "uniqueCode" } ]
+                }
+            """.trimIndent())
+
+        assertThat(sampleRepo.findByPrimaryKey(second.id).uniqueCode).isEqualTo("second")
+
+    }
+
+
+    @Test
+    fun `the exists endpoint agrees with the validator for the same value`() {
+
+        assertThat_POST("/api/validation-sample/create", createJson("uniqueCode" to "taken")).hasStatus(HttpStatus.CREATED)
+
+        assertThat_POST("/api/validation_sample/exists_by_unique_code", asJson(mapOf("uniqueCode" to "taken")))
+            .hasStatus(HttpStatus.OK)
+            .bodyJson()
+            .isLenientlyEqualTo("""{ "invalid": true }""")
+
+        assertThat_POST("/api/validation_sample/exists_by_unique_code", asJson(mapOf("uniqueCode" to "free")))
+            .hasStatus(HttpStatus.OK)
+            .bodyJson()
+            .isLenientlyEqualTo("""{ "invalid": false }""")
+
+    }
+
+
+    @Test
     fun `a create that omits a required field returns 422 with a field-level violation`() {
 
         val fields = validFields().apply { remove("lengthText") }

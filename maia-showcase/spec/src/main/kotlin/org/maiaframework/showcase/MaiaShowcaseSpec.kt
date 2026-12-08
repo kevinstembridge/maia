@@ -2653,7 +2653,7 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
         field("uniqueCode", FieldTypes.string) {
             fieldDisplayName("Unique Code")
             editableByUser()
-            unique()
+            unique(withExistsEndpoint = true)
             lengthConstraint(max = 50)
         }
         field("groupCode", FieldTypes.string) {
@@ -2670,6 +2670,45 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
             unique()
             withFieldAscending("groupCode")
             withFieldAscending("itemCode")
+        }
+        crud {
+            authority(partySpec.writeAuthority)
+            create {
+                api {}
+            }
+            update {
+                api {}
+            }
+        }
+    }
+
+
+
+
+    /**
+     * An opted-in Entity with a composite primary key, to prove the unique lookup excludes a whole composite key.
+     */
+    val validationCompositeEntityDef = entity(
+        "org.maiaframework.showcase.validation",
+        "ValidationComposite",
+        versioned = true,
+        recordVersionHistory = false,
+        withEntityValidator = WithEntityValidator.TRUE
+    ) {
+        field("keyPart", FieldTypes.string) {
+            fieldDisplayName("Key Part")
+            primaryKey()
+            lengthConstraint(max = 50)
+        }
+        field("keyNumber", FieldTypes.int) {
+            fieldDisplayName("Key Number")
+            primaryKey()
+        }
+        field("uniqueCode", FieldTypes.string) {
+            fieldDisplayName("Unique Code")
+            editableByUser()
+            unique(withExistsEndpoint = true)
+            lengthConstraint(max = 50)
         }
         crud {
             authority(partySpec.writeAuthority)

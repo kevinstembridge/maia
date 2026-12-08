@@ -10,7 +10,7 @@ import org.maiaframework.common.entityvalidation.isValidEmail
 import org.maiaframework.common.entityvalidation.isValidUrl
 
 
-class ValidationSampleValidator {
+class ValidationSampleValidator(private val uniqueCodeLookup: ValidationSampleUniqueCodeLookup) {
 
 
     fun validate(entity: ValidationSampleEntity): ValidationResult {
@@ -96,6 +96,7 @@ class ValidationSampleValidator {
         entity.uniqueCode.let { value ->
             if (value.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "uniqueCode", emptyMap(), "Unique Code must not be blank")) }
             if (value.length > 50L) { violations.add(Violation(ConstraintKind.LENGTH, "uniqueCode", mapOf("max" to 50L), "Unique Code length must be at most 50")) }
+            if (this.uniqueCodeLookup.isTaken(value, entity.id)) { violations.add(Violation(ConstraintKind.UNIQUE, "uniqueCode", emptyMap(), "Unique Code is already in use")) }
         }
 
         entity.website.let { value ->

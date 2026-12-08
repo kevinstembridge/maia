@@ -701,6 +701,38 @@ class EntityDef(
         .build()
 
 
+    /**
+     * The single-field unique indexes the Entity validator checks through a generated unique-value lookup. Empty
+     * unless the Entity has an Entity validator.
+     */
+    val validatorUniqueIndexDefs: List<DatabaseIndexDef>
+        get() = if (hasEntityValidator) {
+            databaseIndexDefs.filter { it.isUnique && it.isNotIdAndVersionIndex && !it.isMultiField }
+        } else {
+            emptyList()
+        }
+
+
+    /** The domain-layer interface answering "does any row other than this primary key hold this value?". */
+    fun uniqueLookupClassDef(databaseIndexDef: DatabaseIndexDef) =
+        aClassDef(packageName.uqcn("${entityBaseName}${databaseIndexDef.fieldNamesAnded}Lookup"))
+            .ofType(ClassType.INTERFACE)
+            .build()
+
+
+    /** The constructor parameter name the validator and the CRUD service use for a unique-value lookup. */
+    fun uniqueLookupFieldName(databaseIndexDef: DatabaseIndexDef): String =
+        databaseIndexDef.fieldNamesAnded.replaceFirstChar { it.lowercase() } + "Lookup"
+
+
+    /** The repo-layer Spring bean implementing every unique-value lookup of this Entity. */
+    val uniqueLookupsImplClassDef: ClassDef
+        get() = aClassDef(packageName.uqcn("${entityBaseName}UniqueLookups"))
+            .withClassAnnotation(AnnotationDefs.SPRING_REPOSITORY)
+            .withInterfaces(*validatorUniqueIndexDefs.map { ParameterizedType(uniqueLookupClassDef(it).fqcn) }.toTypedArray())
+            .build()
+
+
     private var _manyToManyAssociations: List<ManyToManyEntityDef> = emptyList()
 
 

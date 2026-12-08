@@ -542,6 +542,29 @@ class ValidationSampleDao(
     }
 
 
+    fun existsByUniqueCodeExcludingPrimaryKey(
+        uniqueCode: String,
+        id: UUID
+    ): Boolean {
+
+        val count = jdbcOps.queryForInt(
+            """
+            select count(*)
+            from maia.validation_base
+            where unique_code = :uniqueCode
+            and not (id = :id)
+            """.trimIndent(),
+            SqlParams().apply {
+                addValue("uniqueCode", uniqueCode)
+                addValue("id", id)
+            }
+        )
+
+        return count > 0
+
+    }
+
+
     fun fetchForEdit(id: UUID): ValidationSampleFetchForEditDto {
 
         return this.jdbcOps.queryForList(

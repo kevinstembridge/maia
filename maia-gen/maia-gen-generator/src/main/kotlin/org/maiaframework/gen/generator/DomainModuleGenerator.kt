@@ -4,6 +4,7 @@ import org.maiaframework.gen.renderers.AuthorityEnumRenderer
 import org.maiaframework.gen.renderers.CrudListenerRenderer
 import org.maiaframework.gen.renderers.DataClassRenderer
 import org.maiaframework.gen.renderers.EntityValidatorRenderer
+import org.maiaframework.gen.renderers.UniqueLookupRenderer
 import org.maiaframework.gen.renderers.DtoRenderer
 import org.maiaframework.gen.renderers.EntityFieldConverterRenderer
 import org.maiaframework.gen.renderers.EntityFilterRenderer
@@ -664,7 +665,10 @@ class DomainModuleGenerator(
         this.applicationModelDef.entityHierarchies
             .map { it.entityDef }
             .filter { it.hasEntityValidator }
-            .forEach { EntityValidatorRenderer(it).renderToDir(this.kotlinOutputDir) }
+            .forEach { entityDef ->
+                EntityValidatorRenderer(entityDef).renderToDir(this.kotlinOutputDir)
+                entityDef.validatorUniqueIndexDefs.forEach { UniqueLookupRenderer(entityDef, it).renderToDir(this.kotlinOutputDir) }
+            }
 
     }
 

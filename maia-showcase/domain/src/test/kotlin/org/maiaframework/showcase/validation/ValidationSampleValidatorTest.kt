@@ -15,7 +15,18 @@ import java.util.UUID
 class ValidationSampleValidatorTest {
 
 
-    private val validator = ValidationSampleValidator()
+    private val takenCodes = mutableMapOf<String, UUID>()
+
+
+    private val uniqueCodeLookup = object : ValidationSampleUniqueCodeLookup {
+        override fun isTaken(uniqueCode: String, excludingPrimaryKey: UUID?): Boolean {
+            val holder = takenCodes[uniqueCode]
+            return holder != null && holder != excludingPrimaryKey
+        }
+    }
+
+
+    private val validator = ValidationSampleValidator(uniqueCodeLookup)
 
 
     private fun sample(
@@ -35,7 +46,8 @@ class ValidationSampleValidatorTest {
         notEmptyTextNullable: String? = "x",
         requiredNote: String? = "note",
         website: String = "https://example.com",
-        websiteNullable: String? = null
+        websiteNullable: String? = null,
+        uniqueCode: String = "u"
     ) = ValidationSampleEntity.newInstance(
         baseCode = baseCode,
         baseName = baseName,
@@ -60,7 +72,7 @@ class ValidationSampleValidatorTest {
         sampleEnumNullable = null,
         samplePeriod = java.time.Period.ofYears(1),
         samplePeriodNullable = null,
-        uniqueCode = "u",
+        uniqueCode = uniqueCode,
         website = website,
         websiteNullable = websiteNullable
     )
@@ -199,6 +211,32 @@ class ValidationSampleValidatorTest {
         )
         assertThat(result.objectViolations).isEmpty()
         assertThat(result.violations).allMatch { it.isFieldLevel }
+
+    }
+
+
+    @Test
+    fun `a unique value held by another row is a field-level UNIQUE violation`() {
+
+        takenCodes["dup"] = UUID.randomUUID()
+
+        val result = validator.validate(sample(uniqueCode = "dup"))
+
+        val violation = result.violations.single()
+        assertThat(violation.code).isEqualTo(ConstraintKind.UNIQUE)
+        assertThat(violation.field).isEqualTo("uniqueCode")
+        assertThat(violation.message).isEqualTo("Unique Code is already in use")
+
+    }
+
+
+    @Test
+    fun `a unique value held only by the entity's own row is not a violation`() {
+
+        val entity = sample(uniqueCode = "mine")
+        takenCodes["mine"] = entity.id
+
+        assertThat(validator.validate(entity).isValid).isTrue()
 
     }
 
