@@ -720,6 +720,18 @@ class EntityDef(
             .build()
 
 
+    /**
+     * The parameter list of a unique-value lookup's `isTaken`: the index's fields, then the primary key to
+     * exclude. Shared by the lookup interface and its repo-layer implementation so they cannot drift apart.
+     */
+    fun uniqueLookupParameters(databaseIndexDef: DatabaseIndexDef): String {
+
+        val fieldParameters = databaseIndexDef.indexDef.classFieldDefs.joinToString("") { "${it.classFieldName}: ${it.fqcn.uqcn}, " }
+        return "${fieldParameters}excludingPrimaryKey: ${this.primaryKeyType}?"
+
+    }
+
+
     /** The constructor parameter name the validator and the CRUD service use for a unique-value lookup. */
     fun uniqueLookupFieldName(databaseIndexDef: DatabaseIndexDef): String =
         databaseIndexDef.fieldNamesAnded.replaceFirstChar { it.lowercase() } + "Lookup"
@@ -843,7 +855,7 @@ class EntityDef(
                 ?: throw IllegalStateException("shortcodeFieldForEntityRef references a non-existent field $it on entity $entityBaseName")
         }
 
-        if (withEntityValidator.value) {
+        if (hasEntityValidator) {
             check(!this.isAbstract) { "Entity $entityBaseName cannot opt in to an Entity validator because it is abstract: only concrete Entities get a validator." }
             check(!this.isHistoryEntity) { "Entity $entityBaseName cannot opt in to an Entity validator because it is a history Entity." }
         }

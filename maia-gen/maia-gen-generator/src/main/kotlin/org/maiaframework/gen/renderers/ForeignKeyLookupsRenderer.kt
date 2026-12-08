@@ -1,9 +1,7 @@
 package org.maiaframework.gen.renderers
 
 import org.maiaframework.gen.spec.definition.EntityDef
-import org.maiaframework.gen.spec.definition.EntityFieldDef
 import org.maiaframework.gen.spec.definition.lang.ClassFieldDef
-import org.maiaframework.gen.spec.definition.lang.ForeignKeyFieldType
 
 
 /**
@@ -20,7 +18,7 @@ class ForeignKeyLookupsRenderer(
     init {
 
         this.entityDef.validatorForeignKeyFieldDefs
-            .map { foreignEntityDef(it) }
+            .map { it.requireForeignEntityDef() }
             .distinctBy { it.entityBaseName }
             .forEach { addConstructorArg(ClassFieldDef.aClassField(it.entityRepoFqcn.uqcn.firstToLower(), it.entityRepoFqcn).privat().build()) }
 
@@ -32,7 +30,7 @@ class ForeignKeyLookupsRenderer(
         this.entityDef.validatorForeignKeyFieldDefs.forEach { field ->
 
             addImportFor(field.fieldType)
-            val repo = foreignEntityDef(field).entityRepoFqcn.uqcn.firstToLower()
+            val repo = field.requireForeignEntityDef().entityRepoFqcn.uqcn.firstToLower()
 
             blankLine()
             blankLine()
@@ -45,10 +43,5 @@ class ForeignKeyLookupsRenderer(
         }
 
     }
-
-
-    private fun foreignEntityDef(field: EntityFieldDef) =
-        (field.fieldType as ForeignKeyFieldType).foreignKeyFieldDef.foreignEntityDef
-
 
 }

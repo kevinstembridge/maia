@@ -78,6 +78,11 @@ class EntityFieldDef(
     val foreignKeyFieldDef = classFieldDef.foreignKeyFieldDef
 
 
+    /** The Entity this foreign key field points at. Fails if the field is not a foreign key. */
+    fun requireForeignEntityDef(): EntityDef =
+        checkNotNull(foreignKeyFieldDef) { "Field '$classFieldName' is not a foreign key." }.foreignEntityDef
+
+
     val nullable = classFieldDef.nullable
 
 

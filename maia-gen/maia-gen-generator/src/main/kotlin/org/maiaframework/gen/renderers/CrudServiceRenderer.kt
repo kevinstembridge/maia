@@ -114,7 +114,7 @@ class CrudServiceRenderer(
         if (this.entityDef.hasEntityValidator) {
             blankLine()
             blankLine()
-            appendLine("    private val entityValidator = ${this.entityDef.entityValidatorClassDef.uqcn}(${(this.entityDef.validatorUniqueIndexDefs.map { this.entityDef.uniqueLookupFieldName(it) } + this.entityDef.validatorForeignKeyFieldDefs.map { this.entityDef.foreignKeyExistsLookupFieldName(it) }).joinToString(", ") { "$it = $it" }})")
+            appendLine("    private val entityValidator = ${this.entityDef.entityValidatorClassDef.uqcn}(${`entity validator constructor arguments`()})")
         }
 
     }
@@ -915,6 +915,17 @@ class CrudServiceRenderer(
         this.entityDef.entityCrudApiDef?.updateApiDef?.let { apiDef ->
             apiDef.inlineEditDtoDefs.forEach { `render inline update function`(it) }
         }
+
+    }
+
+
+    /** The lookups the Entity validator needs, passed by name from the service's own constructor parameters. */
+    private fun `entity validator constructor arguments`(): String {
+
+        val lookupNames = this.entityDef.validatorUniqueIndexDefs.map { this.entityDef.uniqueLookupFieldName(it) } +
+            this.entityDef.validatorForeignKeyFieldDefs.map { this.entityDef.foreignKeyExistsLookupFieldName(it) }
+
+        return lookupNames.joinToString(", ") { "$it = $it" }
 
     }
 

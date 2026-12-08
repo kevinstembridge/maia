@@ -86,9 +86,9 @@ class EntityValidatorRenderer(
 
         val fields = index.indexDef.entityFieldDefs
         val lookup = this.entityDef.uniqueLookupFieldName(index)
-        val primaryKey = if (this.entityDef.hasCompositePrimaryKey) "entity.primaryKey" else "entity.${this.entityDef.primaryKeyClassFields.single().classFieldName}"
+        val primaryKey = `primary key argument`()
         val names = fields.map { it.classFieldName.value }
-        val labels = fields.map { field -> (field.classFieldDef.displayName?.value ?: field.classFieldName.value).replace("\\", "\\\\").replace("\"", "\\\"").replace("$", "\\$") }
+        val labels = fields.map { `escaped label of`(it) }
         val nullChecks = fields.filter { it.nullable }.map { "${it.classFieldName} != null" }
         val arguments = names.joinToString(", ") { "entity.$it" }
         val takenTest = "this.$lookup.isTaken($arguments, $primaryKey)"
@@ -108,14 +108,14 @@ class EntityValidatorRenderer(
         val nullable = field.nullable
         val checks = mutableListOf<String>()
         val name = field.classFieldName.value
-        val label = (field.classFieldDef.displayName?.value ?: name).replace("\\", "\\\\").replace("\"", "\\\"").replace("$", "\\$")
+        val label = `escaped label of`(field)
 
         fun violation(kind: String, parameters: String, message: String) =
             "violations.add(Violation(ConstraintKind.$kind, \"$name\", $parameters, \"$label $message\"))"
 
         // A string microtype or value class is checked through its underlying string, bound as `text` below.
-        val isWrappedText = field.fieldType is StringTypeFieldType || field.fieldType is StringValueClassFieldType
-        val isText = field.fieldType is StringFieldType || field.fieldType is UrlFieldType || isWrappedText
+        val isWrappedText = `is wrapped string`(field)
+        val isText = isTextLike(field)
         val text = if (isWrappedText) "text" else "value"
 
         fun requireText(kind: String) {
@@ -152,20 +152,20 @@ class EntityValidatorRenderer(
                     min != null -> "length must be at least $min"
                     else -> "length must be at most $max"
                 }
-                val test = if (nullable) "$text != null && ($bounds)" else bounds
+                val test = `guard against null`(nullable, text, bounds, parenthesised = true)
                 checks.add("if ($test) { ${violation("LENGTH", parameters, message)} }")
             }
         }
 
         constraints.filterIsInstance<MinConstraintDef>().firstOrNull()?.let { min ->
             val bound = numericLiteral(field, min.minValue)
-            val test = if (nullable) "value != null && value < $bound" else "value < $bound"
+            val test = `guard against null`(nullable, "value", "value < $bound")
             checks.add("if ($test) { ${violation("MIN", "mapOf(\"value\" to ${min.minValue}L)", "must be at least ${min.minValue}")} }")
         }
 
         constraints.filterIsInstance<MaxConstraintDef>().firstOrNull()?.let { max ->
             val bound = numericLiteral(field, max.maxValue)
-            val test = if (nullable) "value != null && value > $bound" else "value > $bound"
+            val test = `guard against null`(nullable, "value", "value > $bound")
             checks.add("if ($test) { ${violation("MAX", "mapOf(\"value\" to ${max.maxValue}L)", "must be at most ${max.maxValue}")} }")
         }
 
@@ -183,14 +183,13 @@ class EntityValidatorRenderer(
 
         this.entityDef.validatorUniqueIndexDefs.firstOrNull { !it.isMultiField && it.indexDef.classFieldDefs.single().classFieldName == field.classFieldName }?.let { index ->
             val lookup = this.entityDef.uniqueLookupFieldName(index)
-            val primaryKey = if (this.entityDef.hasCompositePrimaryKey) "entity.primaryKey" else "entity.${this.entityDef.primaryKeyClassFields.single().classFieldName}"
-            val test = if (nullable) "value != null && this.$lookup.isTaken(value, $primaryKey)" else "this.$lookup.isTaken(value, $primaryKey)"
+            val test = `guard against null`(nullable, "value", "this.$lookup.isTaken(value, ${`primary key argument`()})")
             checks.add("if ($test) { ${violation("UNIQUE", "emptyMap()", "is already in use")} }")
         }
 
         if (field in this.entityDef.validatorForeignKeyFieldDefs) {
             val lookup = this.entityDef.foreignKeyExistsLookupFieldName(field)
-            val test = if (nullable) "value != null && !this.$lookup.${field.classFieldName}Exists(value)" else "!this.$lookup.${field.classFieldName}Exists(value)"
+            val test = `guard against null`(nullable, "value", "!this.$lookup.${field.classFieldName}Exists(value)")
             checks.add("if ($test) { ${violation("FOREIGN_KEY", "emptyMap()", "must reference an existing record")} }")
         }
 
@@ -207,12 +206,53 @@ class EntityValidatorRenderer(
     }
 
 
+    /** A string microtype or value class: checked through its underlying string rather than the field itself. */
+    private fun `is wrapped string`(field: EntityFieldDef): Boolean {
+
+        return field.fieldType is StringTypeFieldType || field.fieldType is StringValueClassFieldType
+
+    }
+
+
     /** Text constraints only make sense on string-valued fields; enum, period, uuid and similar are skipped. */
     private fun isTextLike(field: EntityFieldDef): Boolean {
 
-        return field.fieldType is StringFieldType
-            || field.fieldType is UrlFieldType
-            || field.fieldType.javaClass.simpleName.let { it == "StringTypeFieldType" || it == "StringValueClassFieldType" }
+        return field.fieldType is StringFieldType || field.fieldType is UrlFieldType || `is wrapped string`(field)
+
+    }
+
+
+    /** The field's display name (or its name), escaped so it can sit inside a generated Kotlin string literal. */
+    private fun `escaped label of`(field: EntityFieldDef): String {
+
+        return (field.classFieldDef.displayName?.value ?: field.classFieldName.value)
+            .replace("\\", "\\\\")
+            .replace("\"", "\\\"")
+            .replace("$", "\\$")
+
+    }
+
+
+    /** The expression naming the Entity's primary key, whether it is a single field or a composite. */
+    private fun `primary key argument`(): String {
+
+        return if (this.entityDef.hasCompositePrimaryKey) {
+            "entity.primaryKey"
+        } else {
+            "entity.${this.entityDef.primaryKeyClassFields.single().classFieldName}"
+        }
+
+    }
+
+
+    /** Prefixes [test] with a null check on [variable] when the field is nullable, so a null value passes. */
+    private fun `guard against null`(nullable: Boolean, variable: String, test: String, parenthesised: Boolean = false): String {
+
+        return when {
+            !nullable -> test
+            parenthesised -> "$variable != null && ($test)"
+            else -> "$variable != null && $test"
+        }
 
     }
 

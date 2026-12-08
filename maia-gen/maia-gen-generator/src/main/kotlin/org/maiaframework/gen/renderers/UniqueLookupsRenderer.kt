@@ -30,7 +30,6 @@ class UniqueLookupsRenderer(
 
             val fields = index.indexDef.classFieldDefs
             fields.forEach { addImportFor(it.fieldType) }
-            val parameters = fields.joinToString("") { "${it.classFieldName}: ${it.fqcn.uqcn}, " }
             val names = fields.joinToString(", ") { it.classFieldName.value }
 
             val primaryKeyArgs = if (this.entityDef.hasCompositePrimaryKey) {
@@ -41,7 +40,7 @@ class UniqueLookupsRenderer(
 
             blankLine()
             blankLine()
-            appendLine("    override fun isTaken(${parameters}excludingPrimaryKey: ${this.entityDef.primaryKeyType}?): Boolean {")
+            appendLine("    override fun isTaken(${this.entityDef.uniqueLookupParameters(index)}): Boolean {")
             blankLine()
             appendLine("        return if (excludingPrimaryKey == null) {")
             appendLine("            this.repo.${index.existsByFunctionName}($names)")
