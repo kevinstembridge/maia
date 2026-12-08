@@ -47,3 +47,28 @@ Cache only for the length of one run, and do not cache unique lookups (earlier r
 `validate()` returns a `ValidationResult`, so the Job records each row's Violations and carries on; call
 `throwIfInvalid()` only if a failure should stop the run. The worked, tested example is `ValidationSampleBatchValidation`
 in `maia-showcase/service`.
+
+
+
+## Migrating to Entity validators
+
+Opting an Entity in with `withEntityValidator = WithEntityValidator.TRUE` changes behaviour for that Entity's clients.
+Entities that have not opted in are unchanged. See ADR 0014 for the reasoning.
+
+- **Status code.** A failed validation on create or update now returns **422**, not 400. Update any client or test that
+  checks for 400.
+- **Body.** The response keeps `fieldErrors` and `globalErrors`, and adds `violations`: a list of objects with `code`
+  (for example `LENGTH`, `UNIQUE`, `FOREIGN_KEY`), `field` (null for an object-level rule such as a multi-field unique
+  index), `parameters` and `message`.
+- **Email.** `withEmailConstraint()` is checked by a pragmatic rule, not Hibernate's grammar: exactly one `@`, a
+  non-empty local part with no whitespace, a domain of at least two dot-separated labels made of letters, digits and
+  hyphens, and at most 254 characters. Some addresses Hibernate accepted (quoted local parts containing spaces, IP-literal domains,
+  single-label domains) are now rejected.
+- **Url.** `withUrlConstraint()` gives the same answers as before: a value is valid when `java.net.URL(value)` accepts
+  it, and null or blank is valid. It is not checked with the stricter `java.net.URI`, so a value with a space or
+  braces still passes.
+- **Updating a missing row.** For an opted-in Entity, an update (including an inline update) of a row that does not
+  exist returns **404** with a `record_not_found` problem, because the merged Entity has to be validated before
+  anything is written. Without the opt-in, such an update is still a silent no-op.
+- **Field constraints.** `notEmptyConstraint()` is refused at generation time on a non-string field, the same as
+  `notBlankConstraint()`; the error names the Entity and field.
