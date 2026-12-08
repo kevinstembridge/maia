@@ -8,7 +8,7 @@ import java.util.UUID
 
 
 @Repository
-class ValidationSampleUniqueLookups(private val repo: ValidationSampleRepo) : ValidationSampleUniqueCodeLookup {
+class ValidationSampleUniqueLookups(private val repo: ValidationSampleRepo) : ValidationSampleUniqueCodeLookup, ValidationSampleGroupCodeAndItemCodeLookup {
 
 
     override fun isTaken(uniqueCode: String, excludingPrimaryKey: UUID?): Boolean {
@@ -17,6 +17,17 @@ class ValidationSampleUniqueLookups(private val repo: ValidationSampleRepo) : Va
             this.repo.existsByUniqueCode(uniqueCode)
         } else {
             this.repo.existsByUniqueCodeExcludingPrimaryKey(uniqueCode, excludingPrimaryKey)
+        }
+
+    }
+
+
+    override fun isTaken(groupCode: String, itemCode: String, excludingPrimaryKey: UUID?): Boolean {
+
+        return if (excludingPrimaryKey == null) {
+            this.repo.existsByGroupCodeAndItemCode(groupCode, itemCode)
+        } else {
+            this.repo.existsByGroupCodeAndItemCodeExcludingPrimaryKey(groupCode, itemCode, excludingPrimaryKey)
         }
 
     }

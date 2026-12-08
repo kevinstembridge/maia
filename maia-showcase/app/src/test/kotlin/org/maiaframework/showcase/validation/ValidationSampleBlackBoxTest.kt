@@ -191,6 +191,64 @@ class ValidationSampleBlackBoxTest : AbstractBlackBoxTest() {
 
 
     @Test
+    fun `creating with a tuple of values that already exists returns 422 as an object-level error`() {
+
+        assertThat_POST("/api/validation-sample/create", createJson("groupCode" to "g", "itemCode" to "i")).hasStatus(HttpStatus.CREATED)
+
+        assertThat_POST("/api/validation-sample/create", createJson("groupCode" to "g", "itemCode" to "i"))
+            .hasStatus(422)
+            .bodyJson()
+            .isLenientlyEqualTo("""
+                {
+                    "status": 422,
+                    "fieldErrors": {},
+                    "globalErrors": ["Group Code and Item Code combination is already in use"],
+                    "violations": [
+                        { "code": "UNIQUE", "parameters": { "fields": ["groupCode", "itemCode"] } }
+                    ]
+                }
+            """.trimIndent())
+
+        assertThat(sampleRepo.findAllAsSequence().toList()).hasSize(1)
+
+    }
+
+
+    @Test
+    fun `updating without changing the tuple succeeds because the row excludes itself`() {
+
+        assertThat_POST("/api/validation-sample/create", createJson("groupCode" to "g", "itemCode" to "i")).hasStatus(HttpStatus.CREATED)
+        val id = sampleRepo.findAllAsSequence().single().id
+
+        assertThat_PUT("/api/validation-sample/update", updateJson(id, "groupCode" to "g", "itemCode" to "i", "baseName" to "renamed"))
+            .hasStatus(HttpStatus.OK)
+
+    }
+
+
+    @Test
+    fun `updating to a tuple held by a different row returns 422`() {
+
+        assertThat_POST("/api/validation-sample/create", createJson("groupCode" to "g", "itemCode" to "first")).hasStatus(HttpStatus.CREATED)
+        assertThat_POST("/api/validation-sample/create", createJson("groupCode" to "g", "itemCode" to "second")).hasStatus(HttpStatus.CREATED)
+        val second = sampleRepo.findAllAsSequence().single { it.itemCode == "second" }
+
+        assertThat_PUT("/api/validation-sample/update", updateJson(second.id, "groupCode" to "g", "itemCode" to "first"))
+            .hasStatus(422)
+            .bodyJson()
+            .isLenientlyEqualTo("""
+                {
+                    "globalErrors": ["Group Code and Item Code combination is already in use"],
+                    "violations": [ { "code": "UNIQUE" } ]
+                }
+            """.trimIndent())
+
+        assertThat(sampleRepo.findByPrimaryKey(second.id).itemCode).isEqualTo("second")
+
+    }
+
+
+    @Test
     fun `the exists endpoint agrees with the validator for the same value`() {
 
         assertThat_POST("/api/validation-sample/create", createJson("uniqueCode" to "taken")).hasStatus(HttpStatus.CREATED)

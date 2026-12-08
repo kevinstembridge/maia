@@ -132,6 +132,17 @@ class ValidationSampleRepo(private val dao: ValidationSampleDao) {
     }
 
 
+    fun existsByGroupCodeAndItemCodeExcludingPrimaryKey(
+        groupCode: String,
+        itemCode: String,
+        id: UUID
+    ): Boolean {
+
+        return dao.existsByGroupCodeAndItemCodeExcludingPrimaryKey(groupCode, itemCode, id)
+
+    }
+
+
     fun fetchForEdit(id: UUID): ValidationSampleFetchForEditDto {
 
         return this.dao.fetchForEdit(id)

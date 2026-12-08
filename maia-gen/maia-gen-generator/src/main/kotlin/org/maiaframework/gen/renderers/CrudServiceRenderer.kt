@@ -110,7 +110,7 @@ class CrudServiceRenderer(
         if (this.entityDef.hasEntityValidator) {
             blankLine()
             blankLine()
-            appendLine("    private val entityValidator = ${this.entityDef.entityValidatorClassDef.uqcn}(${this.entityDef.validatorUniqueIndexDefs.joinToString(", ") { this.entityDef.uniqueLookupFieldName(it) }})")
+            appendLine("    private val entityValidator = ${this.entityDef.entityValidatorClassDef.uqcn}(${this.entityDef.validatorUniqueIndexDefs.joinToString(", ") { this.entityDef.uniqueLookupFieldName(it).let { name -> "$name = $name" } }})")
         }
 
     }

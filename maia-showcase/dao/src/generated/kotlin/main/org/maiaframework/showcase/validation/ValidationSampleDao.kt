@@ -539,6 +539,32 @@ class ValidationSampleDao(
     }
 
 
+    fun existsByGroupCodeAndItemCodeExcludingPrimaryKey(
+        groupCode: String,
+        itemCode: String,
+        id: UUID
+    ): Boolean {
+
+        val count = jdbcOps.queryForInt(
+            """
+            select count(*)
+            from maia.validation_base
+            where group_code = :groupCode
+            and item_code = :itemCode
+            and not (id = :id)
+            """.trimIndent(),
+            SqlParams().apply {
+                addValue("groupCode", groupCode)
+                addValue("itemCode", itemCode)
+                addValue("id", id)
+            }
+        )
+
+        return count > 0
+
+    }
+
+
     fun fetchForEdit(id: UUID): ValidationSampleFetchForEditDto {
 
         return this.jdbcOps.queryForList(

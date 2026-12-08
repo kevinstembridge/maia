@@ -17,6 +17,7 @@ import java.util.UUID
 @Component
 class ValidationSampleCrudService(
     private val entityRepo: ValidationSampleRepo,
+    private val groupCodeAndItemCodeLookup: ValidationSampleGroupCodeAndItemCodeLookup,
     private val maiaProblems: MaiaProblems,
     private val uniqueCodeLookup: ValidationSampleUniqueCodeLookup,
     private val validationSampleCrudNotifier: ValidationSampleCrudNotifier
@@ -26,7 +27,7 @@ class ValidationSampleCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
-    private val entityValidator = ValidationSampleValidator(uniqueCodeLookup)
+    private val entityValidator = ValidationSampleValidator(uniqueCodeLookup = uniqueCodeLookup, groupCodeAndItemCodeLookup = groupCodeAndItemCodeLookup)
 
 
     @Transactional

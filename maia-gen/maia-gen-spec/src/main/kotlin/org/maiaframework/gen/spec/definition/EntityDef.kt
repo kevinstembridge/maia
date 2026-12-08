@@ -702,12 +702,12 @@ class EntityDef(
 
 
     /**
-     * The single-field unique indexes the Entity validator checks through a generated unique-value lookup. Empty
+     * The unique indexes the Entity validator checks through a generated unique-value lookup. Empty
      * unless the Entity has an Entity validator.
      */
     val validatorUniqueIndexDefs: List<DatabaseIndexDef>
         get() = if (hasEntityValidator) {
-            databaseIndexDefs.filter { it.isUnique && it.isNotIdAndVersionIndex && !it.isMultiField }
+            databaseIndexDefs.filter { it.isUnique && it.isNotIdAndVersionIndex }
         } else {
             emptyList()
         }

@@ -1,6 +1,7 @@
 package org.maiaframework.gen.renderers
 
 import org.maiaframework.gen.spec.definition.lang.ClassFieldDef
+import org.maiaframework.gen.spec.definition.DatabaseIndexDef
 import org.maiaframework.gen.spec.definition.EntityDef
 import org.maiaframework.gen.spec.definition.EntityFieldDef
 import org.maiaframework.gen.spec.definition.lang.BigDecimalFieldType
@@ -60,10 +61,37 @@ class EntityValidatorRenderer(
 
         this.entityDef.allEntityFieldsSorted.forEach { renderFieldChecks(it) }
 
+        this.entityDef.validatorUniqueIndexDefs.filter { it.isMultiField }.forEach { renderMultiFieldUniqueCheck(it) }
+
         blankLine()
         appendLine("        return ValidationResult.of(violations)")
         blankLine()
         appendLine("    }")
+
+    }
+
+
+    /**
+     * A multi-field unique index clash is about the combination, so it is an object-level Violation: no field,
+     * the field names as parameters. A nullable member that is null skips the check, as the database treats
+     * nulls in a unique index as distinct.
+     */
+    private fun renderMultiFieldUniqueCheck(index: DatabaseIndexDef) {
+
+        val fields = index.indexDef.entityFieldDefs
+        val lookup = this.entityDef.uniqueLookupFieldName(index)
+        val primaryKey = if (this.entityDef.hasCompositePrimaryKey) "entity.primaryKey" else "entity.${this.entityDef.primaryKeyClassFields.single().classFieldName}"
+        val names = fields.map { it.classFieldName.value }
+        val labels = fields.map { field -> (field.classFieldDef.displayName?.value ?: field.classFieldName.value).replace("\\", "\\\\").replace("\"", "\\\"").replace("$", "\\$") }
+        val nullChecks = fields.filter { it.nullable }.map { "${it.classFieldName} != null" }
+        val arguments = names.joinToString(", ") { "entity.$it" }
+        val takenTest = "this.$lookup.isTaken($arguments, $primaryKey)"
+        val test = (nullChecks.map { "entity.${it}" } + takenTest).joinToString(" && ")
+        val parameters = "mapOf(\"fields\" to listOf(${names.joinToString(", ") { "\"$it\"" }}))"
+        val message = "${labels.joinToString(" and ")} combination is already in use"
+
+        blankLine()
+        appendLine("        if ($test) { violations.add(Violation(ConstraintKind.UNIQUE, null, $parameters, \"$message\")) }")
 
     }
 
@@ -144,7 +172,7 @@ class EntityValidatorRenderer(
             checks.add("if (!isValidUrl(value)) { ${violation("URL", "emptyMap()", "must be a valid URL")} }")
         }
 
-        this.entityDef.validatorUniqueIndexDefs.firstOrNull { it.indexDef.classFieldDefs.single().classFieldName == field.classFieldName }?.let { index ->
+        this.entityDef.validatorUniqueIndexDefs.firstOrNull { !it.isMultiField && it.indexDef.classFieldDefs.single().classFieldName == field.classFieldName }?.let { index ->
             val lookup = this.entityDef.uniqueLookupFieldName(index)
             val primaryKey = if (this.entityDef.hasCompositePrimaryKey) "entity.primaryKey" else "entity.${this.entityDef.primaryKeyClassFields.single().classFieldName}"
             val test = if (nullable) "value != null && this.$lookup.isTaken(value, $primaryKey)" else "this.$lookup.isTaken(value, $primaryKey)"

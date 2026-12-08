@@ -10,7 +10,10 @@ import org.maiaframework.common.entityvalidation.isValidEmail
 import org.maiaframework.common.entityvalidation.isValidUrl
 
 
-class ValidationSampleValidator(private val uniqueCodeLookup: ValidationSampleUniqueCodeLookup) {
+class ValidationSampleValidator(
+    private val groupCodeAndItemCodeLookup: ValidationSampleGroupCodeAndItemCodeLookup,
+    private val uniqueCodeLookup: ValidationSampleUniqueCodeLookup
+) {
 
 
     fun validate(entity: ValidationSampleEntity): ValidationResult {
@@ -109,6 +112,8 @@ class ValidationSampleValidator(private val uniqueCodeLookup: ValidationSampleUn
             if (value != null && (value.length < 5L || value.length > 500L)) { violations.add(Violation(ConstraintKind.LENGTH, "websiteNullable", mapOf("min" to 5L, "max" to 500L), "Website Nullable length must be between 5 and 500")) }
             if (!isValidUrl(value)) { violations.add(Violation(ConstraintKind.URL, "websiteNullable", emptyMap(), "Website Nullable must be a valid URL")) }
         }
+
+        if (this.groupCodeAndItemCodeLookup.isTaken(entity.groupCode, entity.itemCode, entity.id)) { violations.add(Violation(ConstraintKind.UNIQUE, null, mapOf("fields" to listOf("groupCode", "itemCode")), "Group Code and Item Code combination is already in use")) }
 
         return ValidationResult.of(violations)
 

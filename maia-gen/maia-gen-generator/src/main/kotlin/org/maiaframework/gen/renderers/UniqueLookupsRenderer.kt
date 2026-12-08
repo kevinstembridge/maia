@@ -28,9 +28,10 @@ class UniqueLookupsRenderer(
 
         this.entityDef.validatorUniqueIndexDefs.forEach { index ->
 
-            val field = index.indexDef.classFieldDefs.single()
-            addImportFor(field.fieldType)
-            val name = field.classFieldName
+            val fields = index.indexDef.classFieldDefs
+            fields.forEach { addImportFor(it.fieldType) }
+            val parameters = fields.joinToString("") { "${it.classFieldName}: ${it.fqcn.uqcn}, " }
+            val names = fields.joinToString(", ") { it.classFieldName.value }
 
             val primaryKeyArgs = if (this.entityDef.hasCompositePrimaryKey) {
                 this.entityDef.primaryKeyClassFields.joinToString(", ") { "excludingPrimaryKey.${it.classFieldName}" }
@@ -40,12 +41,12 @@ class UniqueLookupsRenderer(
 
             blankLine()
             blankLine()
-            appendLine("    override fun isTaken($name: ${field.fqcn.uqcn}, excludingPrimaryKey: ${this.entityDef.primaryKeyType}?): Boolean {")
+            appendLine("    override fun isTaken(${parameters}excludingPrimaryKey: ${this.entityDef.primaryKeyType}?): Boolean {")
             blankLine()
             appendLine("        return if (excludingPrimaryKey == null) {")
-            appendLine("            this.repo.${index.existsByFunctionName}($name)")
+            appendLine("            this.repo.${index.existsByFunctionName}($names)")
             appendLine("        } else {")
-            appendLine("            this.repo.${index.existsExcludingPrimaryKeyFunctionName}($name, $primaryKeyArgs)")
+            appendLine("            this.repo.${index.existsExcludingPrimaryKeyFunctionName}($names, $primaryKeyArgs)")
             appendLine("        }")
             blankLine()
             appendLine("    }")

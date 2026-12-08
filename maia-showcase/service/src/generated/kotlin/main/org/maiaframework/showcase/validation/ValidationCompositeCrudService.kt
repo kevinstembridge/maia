@@ -24,7 +24,7 @@ class ValidationCompositeCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
-    private val entityValidator = ValidationCompositeValidator(uniqueCodeLookup)
+    private val entityValidator = ValidationCompositeValidator(uniqueCodeLookup = uniqueCodeLookup)
 
 
     @Transactional

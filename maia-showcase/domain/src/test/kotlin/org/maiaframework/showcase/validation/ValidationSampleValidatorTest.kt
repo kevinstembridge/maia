@@ -25,7 +25,18 @@ class ValidationSampleValidatorTest {
     }
 
 
-    private val validator = ValidationSampleValidator(uniqueCodeLookup)
+    private val takenTuples = mutableMapOf<Pair<String, String>, UUID>()
+
+
+    private val groupCodeAndItemCodeLookup = object : ValidationSampleGroupCodeAndItemCodeLookup {
+        override fun isTaken(groupCode: String, itemCode: String, excludingPrimaryKey: UUID?): Boolean {
+            val holder = takenTuples[groupCode to itemCode]
+            return holder != null && holder != excludingPrimaryKey
+        }
+    }
+
+
+    private val validator = ValidationSampleValidator(groupCodeAndItemCodeLookup, uniqueCodeLookup)
 
 
     private fun sample(
@@ -46,14 +57,16 @@ class ValidationSampleValidatorTest {
         requiredNote: String? = "note",
         website: String = "https://example.com",
         websiteNullable: String? = null,
-        uniqueCode: String = "u"
+        uniqueCode: String = "u",
+        groupCode: String = "g",
+        itemCode: String = "i"
     ) = ValidationSampleEntity.newInstance(
         baseCode = baseCode,
         baseName = baseName,
         email = email,
         emailNullable = emailNullable,
-        groupCode = "g",
-        itemCode = "i",
+        groupCode = groupCode,
+        itemCode = itemCode,
         lengthText = lengthText,
         lengthTextNullable = lengthTextNullable,
         maxCount = maxCount,
@@ -232,6 +245,43 @@ class ValidationSampleValidatorTest {
         takenCodes["mine"] = entity.id
 
         assertThat(validator.validate(entity).isValid).isTrue()
+
+    }
+
+
+    @Test
+    fun `a multi-field unique clash is one object-level UNIQUE violation carrying the field names`() {
+
+        takenTuples["g1" to "i1"] = UUID.randomUUID()
+
+        val result = validator.validate(sample(groupCode = "g1", itemCode = "i1"))
+
+        val violation = result.violations.single()
+        assertThat(violation.code).isEqualTo(ConstraintKind.UNIQUE)
+        assertThat(violation.field).isNull()
+        assertThat(violation.parameters).isEqualTo(mapOf("fields" to listOf("groupCode", "itemCode")))
+        assertThat(violation.message).isEqualTo("Group Code and Item Code combination is already in use")
+
+    }
+
+
+    @Test
+    fun `a multi-field tuple held only by the entity's own row is not a violation`() {
+
+        val entity = sample(groupCode = "g1", itemCode = "i1")
+        takenTuples["g1" to "i1"] = entity.id
+
+        assertThat(validator.validate(entity).isValid).isTrue()
+
+    }
+
+
+    @Test
+    fun `a multi-field tuple that differs in one field is not a violation`() {
+
+        takenTuples["g1" to "i1"] = UUID.randomUUID()
+
+        assertThat(validator.validate(sample(groupCode = "g1", itemCode = "i2")).isValid).isTrue()
 
     }
 

@@ -19,13 +19,14 @@ class UniqueLookupRenderer(
 
     override fun renderFunctions() {
 
-        val field = this.databaseIndexDef.indexDef.classFieldDefs.single()
-        addImportFor(field.fieldType)
+        val fields = this.databaseIndexDef.indexDef.classFieldDefs
+        fields.forEach { addImportFor(it.fieldType) }
         this.entityDef.primaryKeyClassFields.forEach { addImportFor(it.fieldType) }
+        val parameters = fields.joinToString("") { "${it.classFieldName}: ${it.fqcn.uqcn}, " }
 
         blankLine()
         blankLine()
-        appendLine("    fun isTaken(${field.classFieldName}: ${field.fqcn.uqcn}, excludingPrimaryKey: ${this.entityDef.primaryKeyType}?): Boolean")
+        appendLine("    fun isTaken(${parameters}excludingPrimaryKey: ${this.entityDef.primaryKeyType}?): Boolean")
 
     }
 
