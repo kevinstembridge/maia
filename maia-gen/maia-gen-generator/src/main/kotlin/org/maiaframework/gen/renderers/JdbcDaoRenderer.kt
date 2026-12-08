@@ -1833,6 +1833,51 @@ class JdbcDaoRenderer(
 
         fields.forEach { `render function existsByForFields`(it) }
 
+        this.entityDef.validatorUniqueIndexDefs.forEach { `render function existsByExcludingPrimaryKey`(it.indexDef.entityFieldDefs) }
+
+    }
+
+
+    /**
+     * Like existsBy, but ignores the row with the given primary key, so an Entity never collides with itself.
+     * A composite primary key is excluded as a whole.
+     */
+    private fun `render function existsByExcludingPrimaryKey`(entityFieldDefs: List<EntityFieldDef>) {
+
+        val classFieldDefs = entityFieldDefs.map { it.classFieldDef }
+        val fieldNamesAnded = fieldNamesAnded(classFieldDefs)
+        val parameters = buildFunctionParameters(classFieldDefs + this.entityDef.primaryKeyClassFields)
+        val primaryKeyColumns = this.entityDef.primaryKeyFields.joinToString(" and ") { "${it.tableColumnName} = :${it.classFieldName}" }
+
+        blankLine()
+        blankLine()
+        appendLine("    fun existsBy${fieldNamesAnded}ExcludingPrimaryKey(")
+        renderStrings(parameters, indent = 8)
+        newLine()
+        appendLine("    ): Boolean {")
+        blankLine()
+        appendLine("        val count = jdbcOps.queryForInt(")
+        appendLine("            \"\"\"")
+        appendLine("            select count(*)")
+        appendLine("            from ${this.entityDef.schemaAndTableName}")
+
+        appendWhereOrAndClauses(entityFieldDefs)
+
+        appendLine("            and not ($primaryKeyColumns)")
+        appendLine("            \"\"\".trimIndent(),")
+        appendLine("            SqlParams().apply {")
+
+        (entityFieldDefs + this.entityDef.primaryKeyFields).forEach { entityFieldDef ->
+            renderSqlParamAddValueFor(entityFieldDef, "                ", entityParameterName = null, 8, { line -> appendLine(line) })
+        }
+
+        appendLine("            }")
+        appendLine("        )")
+        blankLine()
+        appendLine("        return count > 0")
+        blankLine()
+        appendLine("    }")
+
     }
 
 

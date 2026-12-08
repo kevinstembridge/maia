@@ -5,6 +5,7 @@ package org.maiaframework.showcase.validation
 
 import jakarta.validation.Valid
 import org.maiaframework.webapp.domain.EntityCreatedResponseDto
+import org.maiaframework.webapp.domain.FormValidationResponseDto
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.security.access.prepost.PreAuthorize
@@ -31,6 +32,24 @@ class ValidationSampleCrudEndpoint(val crudService: ValidationSampleCrudService)
         val id = entity.id.toString()
 
         return EntityCreatedResponseDto(id)
+
+    }
+
+
+    @PostMapping("/api/validation_sample/exists_by_unique_code", produces = [MediaType.APPLICATION_JSON_VALUE])
+    fun existsByUniqueCode(@RequestBody @Valid dto: ValidationSampleUniqueCodeRequestDto): FormValidationResponseDto {
+
+        val uniqueCode = dto.uniqueCode
+
+        val invalid = this.crudService.existsByUniqueCode(uniqueCode)
+
+        val message = if (invalid) {
+            "This Unique Code is already in use."
+        } else {
+            null
+        }
+
+        return FormValidationResponseDto(invalid = invalid, message = message)
 
     }
 

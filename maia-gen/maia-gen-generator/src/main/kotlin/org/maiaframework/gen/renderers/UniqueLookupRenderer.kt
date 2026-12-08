@@ -1,0 +1,33 @@
+package org.maiaframework.gen.renderers
+
+import org.maiaframework.gen.spec.definition.DatabaseIndexDef
+import org.maiaframework.gen.spec.definition.EntityDef
+
+
+/**
+ * Renders the domain-layer unique-value lookup for one single-field unique index of an Entity that has an Entity
+ * validator. It answers "does any row other than this primary key hold this value?"; a null primary key excludes
+ * nothing, which is what the async "exists" endpoint needs.
+ */
+class UniqueLookupRenderer(
+    private val entityDef: EntityDef,
+    private val databaseIndexDef: DatabaseIndexDef
+) : AbstractKotlinRenderer(
+    entityDef.uniqueLookupClassDef(databaseIndexDef)
+) {
+
+
+    override fun renderFunctions() {
+
+        val field = this.databaseIndexDef.indexDef.classFieldDefs.single()
+        addImportFor(field.fieldType)
+        this.entityDef.primaryKeyClassFields.forEach { addImportFor(it.fieldType) }
+
+        blankLine()
+        blankLine()
+        appendLine("    fun isTaken(${field.classFieldName}: ${field.fqcn.uqcn}, excludingPrimaryKey: ${this.entityDef.primaryKeyType}?): Boolean")
+
+    }
+
+
+}
