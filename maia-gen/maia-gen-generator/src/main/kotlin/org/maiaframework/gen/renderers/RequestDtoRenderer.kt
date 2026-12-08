@@ -1,6 +1,5 @@
 package org.maiaframework.gen.renderers
 
-import org.maiaframework.gen.spec.definition.AnnotationDefs
 import org.maiaframework.gen.spec.definition.Fqcns
 import org.maiaframework.gen.spec.definition.RequestDtoDef
 import org.maiaframework.gen.spec.definition.lang.AnnotationUsageSite
@@ -157,10 +156,10 @@ class RequestDtoRenderer(
         renderGetters()
 
         if (this.structural) {
-            renderFunction_validateStructure()
+            `render the validateStructure function`()
         }
 
-        renderFunction_toString()
+        `render the toString function`()
 
     }
 
@@ -285,7 +284,7 @@ class RequestDtoRenderer(
     }
 
 
-    private fun renderFunction_toString() {
+    private fun `render the toString function`() {
 
         blankLine()
         blankLine()
@@ -334,7 +333,7 @@ class RequestDtoRenderer(
     }
 
 
-    private fun renderFunction_validateStructure() {
+    private fun `render the validateStructure function`() {
 
         addImportFor("org.maiaframework.common.entityvalidation.ConstraintKind")
         addImportFor("org.maiaframework.common.entityvalidation.ValidationResult")
