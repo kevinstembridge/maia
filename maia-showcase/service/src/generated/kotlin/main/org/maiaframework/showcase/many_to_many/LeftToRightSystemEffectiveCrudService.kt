@@ -13,15 +13,22 @@ import java.util.UUID
 @Component
 class LeftToRightSystemEffectiveCrudService(
     private val entityRepo: LeftToRightSystemEffectiveRepo,
-    private val maiaProblems: MaiaProblems
+    private val leftSystemEffectiveExistsLookup: LeftToRightSystemEffectiveLeftSystemEffectiveExistsLookup,
+    private val maiaProblems: MaiaProblems,
+    private val rightSystemEffectiveExistsLookup: LeftToRightSystemEffectiveRightSystemEffectiveExistsLookup
 ) {
 
 
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
+    private val entityValidator = LeftToRightSystemEffectiveValidator(leftSystemEffectiveExistsLookup = leftSystemEffectiveExistsLookup, rightSystemEffectiveExistsLookup = rightSystemEffectiveExistsLookup)
+
+
     @Transactional
     fun create(entity: LeftToRightSystemEffectiveEntity): LeftToRightSystemEffectiveEntity {
+
+        this.entityValidator.validate(entity).throwIfInvalid()
 
         this.entityRepo.insert(entity)
         return entity

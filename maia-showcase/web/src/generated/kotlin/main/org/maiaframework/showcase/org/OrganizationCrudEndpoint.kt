@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.org
 
-import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.web.bind.annotation.GetMapping
@@ -22,7 +21,7 @@ class OrganizationCrudEndpoint(val crudService: OrganizationCrudService) {
 
     @PostMapping("/api/organization/create")
     @ResponseStatus(HttpStatus.CREATED)
-    fun create(@RequestBody @Valid createDto: OrganizationCreateRequestDto): OrganizationRefDto {
+    fun create(@RequestBody createDto: OrganizationCreateRequestDto): OrganizationRefDto {
 
         val entity = this.crudService.create(createDto)
 
@@ -43,7 +42,7 @@ class OrganizationCrudEndpoint(val crudService: OrganizationCrudService) {
 
 
     @PutMapping("/api/organization/update", produces = [MediaType.APPLICATION_JSON_VALUE])
-    fun update(@RequestBody @Valid editDto: OrganizationUpdateRequestDto) {
+    fun update(@RequestBody editDto: OrganizationUpdateRequestDto) {
 
         this.crudService.update(editDto)
 
@@ -51,7 +50,7 @@ class OrganizationCrudEndpoint(val crudService: OrganizationCrudService) {
 
 
     @PutMapping("/api/organization/inline/org-name", produces = [MediaType.APPLICATION_JSON_VALUE])
-    fun updateOrgName(@RequestBody @Valid editDto: OrganizationUpdate_orgNameRequestDto) {
+    fun updateOrgName(@RequestBody editDto: OrganizationUpdate_orgNameRequestDto) {
 
         this.crudService.updateOrgName(editDto)
 

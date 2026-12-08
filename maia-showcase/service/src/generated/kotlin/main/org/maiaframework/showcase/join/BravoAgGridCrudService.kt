@@ -12,6 +12,7 @@ import java.util.UUID
 
 @Component
 class BravoAgGridCrudService(
+    private val alphaExistsLookup: BravoAgGridAlphaExistsLookup,
     private val charlieAgGridRepo: CharlieAgGridRepo,
     private val entityRepo: BravoAgGridRepo,
     private val maiaProblems: MaiaProblems
@@ -21,8 +22,13 @@ class BravoAgGridCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
+    private val entityValidator = BravoAgGridValidator(alphaExistsLookup = alphaExistsLookup)
+
+
     @Transactional
     fun create(entity: BravoAgGridEntity): BravoAgGridEntity {
+
+        this.entityValidator.validate(entity).throwIfInvalid()
 
         this.entityRepo.insert(entity)
         return entity

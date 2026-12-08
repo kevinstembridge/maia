@@ -12,7 +12,9 @@ import java.util.UUID
 
 @Component
 class HistorySubTwoCrudService(
+    private val createdByExistsLookup: HistorySubTwoCreatedByExistsLookup,
     private val entityRepo: HistorySubTwoRepo,
+    private val lastModifiedByExistsLookup: HistorySubTwoLastModifiedByExistsLookup,
     private val maiaProblems: MaiaProblems
 ) {
 
@@ -20,8 +22,13 @@ class HistorySubTwoCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
+    private val entityValidator = HistorySubTwoValidator(createdByExistsLookup = createdByExistsLookup, lastModifiedByExistsLookup = lastModifiedByExistsLookup)
+
+
     @Transactional
     fun create(entity: HistorySubTwoEntity): HistorySubTwoEntity {
+
+        this.entityValidator.validate(entity).throwIfInvalid()
 
         this.entityRepo.insert(entity)
         return entity

@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.join
 
-import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.security.access.prepost.PreAuthorize
@@ -25,7 +24,7 @@ class AlphaWithHistoryCrudEndpoint(val crudService: AlphaWithHistoryCrudService)
     @PostMapping("/api/alpha-with-history/create")
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAuthority('WRITE')")
-    fun create(@RequestBody @Valid createDto: AlphaWithHistoryCreateRequestDto): AlphaWithHistoryRefDto {
+    fun create(@RequestBody createDto: AlphaWithHistoryCreateRequestDto): AlphaWithHistoryRefDto {
 
         val entity = this.crudService.create(createDto)
 
@@ -47,7 +46,7 @@ class AlphaWithHistoryCrudEndpoint(val crudService: AlphaWithHistoryCrudService)
 
     @PutMapping("/api/alpha-with-history/update", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun update(@RequestBody @Valid editDto: AlphaWithHistoryUpdateRequestDto) {
+    fun update(@RequestBody editDto: AlphaWithHistoryUpdateRequestDto) {
 
         this.crudService.update(editDto)
 
@@ -56,7 +55,7 @@ class AlphaWithHistoryCrudEndpoint(val crudService: AlphaWithHistoryCrudService)
 
     @PutMapping("/api/alpha-with-history/inline/some-int", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateSomeInt(@RequestBody @Valid editDto: AlphaWithHistoryUpdate_someIntRequestDto) {
+    fun updateSomeInt(@RequestBody editDto: AlphaWithHistoryUpdate_someIntRequestDto) {
 
         this.crudService.updateSomeInt(editDto)
 
@@ -65,7 +64,7 @@ class AlphaWithHistoryCrudEndpoint(val crudService: AlphaWithHistoryCrudService)
 
     @PutMapping("/api/alpha-with-history/inline/some-string", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateSomeString(@RequestBody @Valid editDto: AlphaWithHistoryUpdate_someStringRequestDto) {
+    fun updateSomeString(@RequestBody editDto: AlphaWithHistoryUpdate_someStringRequestDto) {
 
         this.crudService.updateSomeString(editDto)
 

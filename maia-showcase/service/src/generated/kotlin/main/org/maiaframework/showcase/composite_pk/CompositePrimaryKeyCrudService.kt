@@ -23,11 +23,16 @@ class CompositePrimaryKeyCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
+    private val entityValidator = CompositePrimaryKeyValidator()
+
+
     @Transactional
     @PreAuthorize("hasAuthority('WRITE')")
     fun create(createDto: CompositePrimaryKeyCreateRequestDto): CompositePrimaryKeyEntity {
 
         logger.info("BEGIN: create CompositePrimaryKey. dto=$createDto")
+
+        createDto.validateStructure().throwIfInvalid()
 
         val entity: CompositePrimaryKeyEntity = buildEntity(createDto)
 
@@ -58,6 +63,8 @@ class CompositePrimaryKeyCrudService(
     @Transactional
     fun create(entity: CompositePrimaryKeyEntity): CompositePrimaryKeyEntity {
 
+        this.entityValidator.validate(entity).throwIfInvalid()
+
         this.entityRepo.insert(entity)
         this.compositePrimaryKeyCrudNotifier.onEntityCreated(entity)
         return entity
@@ -77,9 +84,26 @@ class CompositePrimaryKeyCrudService(
     @PreAuthorize("hasAuthority('WRITE')")
     fun update(editDto: CompositePrimaryKeyUpdateRequestDto) {
 
+
+        editDto.validateStructure().throwIfInvalid()
+
         val someInt = editDto.someInt
         val someString = editDto.someString
         val primaryKey = CompositePrimaryKeyEntityPk(someInt, someString)
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(primaryKey)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                CompositePrimaryKeyEntity(
+                    createdTimestamp = existing.createdTimestamp,
+                    someInt = existing.someInt,
+                    someModifiableString = editDto.someModifiableString,
+                    someString = existing.someString,
+                    version = existing.version
+                )
+            ).throwIfInvalid()
+        }
         val version = editDto.version
         val updater = CompositePrimaryKeyEntityUpdater.forPrimaryKey(primaryKey, version) {
             someModifiableString(editDto.someModifiableString)
@@ -97,6 +121,22 @@ class CompositePrimaryKeyCrudService(
         val currentUsername = CurrentUserHolder.currentUsername
 
         logger.info("BEGIN: updateSomeModifiableString. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(CompositePrimaryKeyEntityPk(editDto.someInt, editDto.someString))
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                CompositePrimaryKeyEntity(
+                    createdTimestamp = existing.createdTimestamp,
+                    someInt = existing.someInt,
+                    someModifiableString = editDto.someModifiableString,
+                    someString = existing.someString,
+                    version = existing.version
+                )
+            ).throwIfInvalid()
+        }
 
         val version = editDto.version
 

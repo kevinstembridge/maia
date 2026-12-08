@@ -169,7 +169,8 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
         "EffectiveTimestamp",
         deletable = Deletable.TRUE,
         allowDeleteAll = AllowDeleteAll.TRUE,
-        recordVersionHistory = false
+        recordVersionHistory = false,
+        withEntityValidator = WithEntityValidator.TRUE
     ) {
         withEffectiveTimestamps(hasSingleEffectiveRecord = true)
         field("someString", FieldTypes.string) {
@@ -519,7 +520,8 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
         "CachedBigDecimal",
         deletable = Deletable.TRUE,
         allowDeleteAll = AllowDeleteAll.TRUE,
-        recordVersionHistory = false
+        recordVersionHistory = false,
+        withEntityValidator = WithEntityValidator.TRUE
     ) {
         cacheable {  }
         field("someBigDecimal", FieldTypes.bigDecimal)
@@ -533,7 +535,8 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
         "Simple",
         deletable = Deletable.TRUE,
         allowDeleteAll = AllowDeleteAll.TRUE,
-        recordVersionHistory = false
+        recordVersionHistory = false,
+        withEntityValidator = WithEntityValidator.TRUE
     ) {
         cacheable {  }
         field("someString", FieldTypes.string) {
@@ -610,7 +613,8 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
     val historySampleEntityDef = entity(
         "org.maiaframework.showcase.history",
         "HistorySample",
-        deletable = Deletable.TRUE
+        deletable = Deletable.TRUE,
+        withEntityValidator = WithEntityValidator.TRUE
     ) {
         field("someString", FieldTypes.string) {
             fieldDisplayName("Some String")
@@ -709,7 +713,8 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
         "ParentOne",
         deletable = Deletable.TRUE,
         allowDeleteAll = AllowDeleteAll.TRUE,
-        recordVersionHistory = false
+        recordVersionHistory = false,
+        withEntityValidator = WithEntityValidator.TRUE
     ) {
         superclass(grandparentEntityDef)
         typeDiscriminator("SUB1")
@@ -743,7 +748,8 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
         "ChildOne",
         deletable = Deletable.TRUE,
         allowDeleteAll = AllowDeleteAll.TRUE,
-        recordVersionHistory = false
+        recordVersionHistory = false,
+        withEntityValidator = WithEntityValidator.TRUE
     ) {
         superclass(parentOneEntityDef)
         typeDiscriminator("CHILD1")
@@ -772,7 +778,8 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
         "ParentTwo",
         deletable = Deletable.TRUE,
         allowDeleteAll = AllowDeleteAll.TRUE,
-        recordVersionHistory = false
+        recordVersionHistory = false,
+        withEntityValidator = WithEntityValidator.TRUE
     ) {
         superclass(grandparentEntityDef)
         typeDiscriminator("SUB2")
@@ -815,7 +822,8 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
     val historySubOneEntityDef = entity(
         "org.maiaframework.showcase.history",
         "HistorySubOne",
-        deletable = Deletable.TRUE
+        deletable = Deletable.TRUE,
+        withEntityValidator = WithEntityValidator.TRUE
     ) {
         superclass(historySuperEntityDef)
         typeDiscriminator("SUB1")
@@ -829,7 +837,8 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
     val historySubTwoEntityDef = entity(
         "org.maiaframework.showcase.history",
         "HistorySubTwo",
-        deletable = Deletable.TRUE
+        deletable = Deletable.TRUE,
+        withEntityValidator = WithEntityValidator.TRUE
     ) {
         superclass(historySuperEntityDef)
         typeDiscriminator("SUB2")
@@ -844,7 +853,8 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
         "SomeVersioned",
         versioned = true,
         deletable = Deletable.TRUE,
-        recordVersionHistory = false
+        recordVersionHistory = false,
+        withEntityValidator = WithEntityValidator.TRUE
     ) {
         field("someString", FieldTypes.string) {
             fieldDisplayName("Some String")
@@ -920,7 +930,8 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
     val withOptionalIndexFieldEntityDef = entity(
         "org.maiaframework.showcase.indexed",
         "WithOptionalIndexField",
-        recordVersionHistory = false
+        recordVersionHistory = false,
+        withEntityValidator = WithEntityValidator.TRUE
     ) {
         field("someOptionalString1", someStringTypeDef) {
             nullable()
@@ -946,7 +957,8 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
     val foreignKeyParentEntityDef = entity(
         "org.maiaframework.showcase.fk",
         "ForeignKeyParent",
-        recordVersionHistory = false
+        recordVersionHistory = false,
+        withEntityValidator = WithEntityValidator.TRUE
     ) {
         field("someString", FieldTypes.string) {
             lengthConstraint(max = 100)
@@ -958,7 +970,8 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
     val foreignKeyEntityDef = entity(
         "org.maiaframework.showcase.fk",
         "ForeignKeyChild",
-        recordVersionHistory = false
+        recordVersionHistory = false,
+        withEntityValidator = WithEntityValidator.TRUE
     ) {
         field("parentId", FieldTypes.uuid)
         field("someString", FieldTypes.string) {
@@ -985,7 +998,8 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
         "Alpha",
         deletable = Deletable.TRUE,
         allowDeleteAll = AllowDeleteAll.TRUE,
-        recordVersionHistory = false
+        recordVersionHistory = false,
+        withEntityValidator = WithEntityValidator.TRUE
     ) {
         refDtoFieldNames("someString")
         field("someInt", FieldTypes.int) {
@@ -1079,7 +1093,8 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
         "Bravo",
         deletable = Deletable.TRUE,
         allowDeleteAll = AllowDeleteAll.TRUE,
-        recordVersionHistory = false
+        recordVersionHistory = false,
+        withEntityValidator = WithEntityValidator.TRUE
     ) {
         refDtoFieldNames("someString")
         foreignKey("alpha", alphaEntityDef) {
@@ -1116,7 +1131,8 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
         "Charlie",
         deletable = Deletable.TRUE,
         allowDeleteAll = AllowDeleteAll.TRUE,
-        recordVersionHistory = false
+        recordVersionHistory = false,
+        withEntityValidator = WithEntityValidator.TRUE
     ) {
         foreignKey("bravo", bravoEntityDef) {
             fieldDisplayName("Bravo")
@@ -1400,7 +1416,8 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
         "Delta",
         deletable = Deletable.TRUE,
         allowDeleteAll = AllowDeleteAll.TRUE,
-        recordVersionHistory = false
+        recordVersionHistory = false,
+        withEntityValidator = WithEntityValidator.TRUE
     ) {
         foreignKey("alpha", alphaEntityDef) {
             fieldDisplayName("Alpha")
@@ -1478,7 +1495,8 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
         "AgGridFilterSample",
         deletable = Deletable.TRUE,
         allowDeleteAll = AllowDeleteAll.TRUE,
-        recordVersionHistory = false
+        recordVersionHistory = false,
+        withEntityValidator = WithEntityValidator.TRUE
     ) {
         field("textRequired", FieldTypes.string) {
             fieldDisplayName("Text Required")
@@ -1657,7 +1675,8 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
         "AlphaAgGrid",
         deletable = Deletable.TRUE,
         allowDeleteAll = AllowDeleteAll.TRUE,
-        recordVersionHistory = false
+        recordVersionHistory = false,
+        withEntityValidator = WithEntityValidator.TRUE
     ) {
         refDtoFieldNames("someString")
         field("someInt", FieldTypes.int)
@@ -1672,7 +1691,8 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
         "BravoAgGrid",
         deletable = Deletable.TRUE,
         allowDeleteAll = AllowDeleteAll.TRUE,
-        recordVersionHistory = false
+        recordVersionHistory = false,
+        withEntityValidator = WithEntityValidator.TRUE
     ) {
         refDtoFieldNames("someString")
         foreignKey("alpha", alphaAgGridEntityDef)
@@ -1688,7 +1708,8 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
         "CharlieAgGrid",
         deletable = Deletable.TRUE,
         allowDeleteAll = AllowDeleteAll.TRUE,
-        recordVersionHistory = false
+        recordVersionHistory = false,
+        withEntityValidator = WithEntityValidator.TRUE
     ) {
         foreignKey("bravo", bravoAgGridEntityDef) {
             fieldDisplayName("Bravo")
@@ -1763,6 +1784,7 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
         "AlphaWithHistory",
         deletable = Deletable.TRUE,
         allowDeleteAll = AllowDeleteAll.TRUE,
+        withEntityValidator = WithEntityValidator.TRUE
     ) {
         refDtoFieldNames("someString")
         field("someInt", FieldTypes.int) {
@@ -1852,6 +1874,7 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
         "BravoWithHistory",
         deletable = Deletable.TRUE,
         allowDeleteAll = AllowDeleteAll.TRUE,
+        withEntityValidator = WithEntityValidator.TRUE
     ) {
         refDtoFieldNames("someString")
         foreignKey("alpha", alphaWithHistoryEntityDef) {
@@ -1927,6 +1950,7 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
         "LeftMany",
         deletable = Deletable.TRUE,
         allowDeleteAll = AllowDeleteAll.TRUE,
+        withEntityValidator = WithEntityValidator.TRUE
     ) {
         refDtoFieldNames("someString")
         field("someInt", FieldTypes.int) {
@@ -1980,6 +2004,7 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
         "RightMany",
         deletable = Deletable.TRUE,
         allowDeleteAll = AllowDeleteAll.TRUE,
+        withEntityValidator = WithEntityValidator.TRUE
     ) {
         refDtoFieldNames("someString")
         field("someInt", FieldTypes.int) {
@@ -2009,6 +2034,7 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
     val leftToRightSimpleEntityDef = simpleManyToManyEntity(
         "org.maiaframework.showcase.many_to_many",
         "LeftToRightSimple",
+        withEntityValidator = WithEntityValidator.TRUE,
         leftEntity = ReferencedEntity(
             fieldName = "leftSimple",
             displayName = "Left Simple",
@@ -2055,6 +2081,7 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
     val leftToRightSystemManagedEffectiveRangeEntityDef = simpleManyToManyEntity(
         "org.maiaframework.showcase.many_to_many",
         "LeftToRightSystemEffective",
+        withEntityValidator = WithEntityValidator.TRUE,
         leftEntity = ReferencedEntity(
             fieldName = "leftSystemEffective",
             displayName = "Left System Effective",
@@ -2076,6 +2103,7 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
     val leftToRightSystemManagedSingleEffectiveRangeEntityDef = simpleManyToManyEntity(
         "org.maiaframework.showcase.many_to_many",
         "LeftToRightSystemSingleEffective",
+        withEntityValidator = WithEntityValidator.TRUE,
         leftEntity = ReferencedEntity(
             fieldName = "leftSystemSingleEffective",
             displayName = "Left System Single Effective",
@@ -2099,6 +2127,7 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
     val leftToRightUserManagedEffectiveRangeEntityDef = simpleManyToManyEntity(
         "org.maiaframework.showcase.many_to_many",
         "LeftToRightUserEffective",
+        withEntityValidator = WithEntityValidator.TRUE,
         leftEntity = ReferencedEntity(
             fieldName = "leftUserEffective",
             displayName = "Left User Effective",
@@ -2120,6 +2149,7 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
     val leftToRightComplexEntityDef = manyToManyEntity(
         "org.maiaframework.showcase.many_to_many",
         "LeftToRightComplex",
+        withEntityValidator = WithEntityValidator.TRUE,
         deletable = Deletable.TRUE,
         allowDeleteAll = AllowDeleteAll.TRUE,
         leftEntity = ReferencedEntity(
@@ -2365,7 +2395,8 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
     val unmodifiableEntityDef = entity(
         "org.maiaframework.showcase.unmodifiable",
         "Unmodifiable",
-        recordVersionHistory = false
+        recordVersionHistory = false,
+        withEntityValidator = WithEntityValidator.TRUE
     ) {
         field("someUniqueInt", FieldTypes.int) { unique() }
     }
@@ -2377,7 +2408,8 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
         deletable = Deletable.TRUE,
         allowDeleteAll = AllowDeleteAll.TRUE,
         versioned = true,
-        recordVersionHistory = false
+        recordVersionHistory = false,
+        withEntityValidator = WithEntityValidator.TRUE
     ) {
         cacheable {  }
         field("someString", FieldTypes.string) {
@@ -2462,7 +2494,8 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
         deletable = Deletable.TRUE,
         allowDeleteAll = AllowDeleteAll.TRUE,
         versioned = true,
-        recordVersionHistory = false
+        recordVersionHistory = false,
+        withEntityValidator = WithEntityValidator.TRUE
     ) {
         field("someString", someStringValueClassDef) {
             primaryKey()
@@ -2482,7 +2515,8 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
         deletable = Deletable.TRUE,
         allowDeleteAll = AllowDeleteAll.TRUE,
         versioned = true,
-        recordVersionHistory = false
+        recordVersionHistory = false,
+        withEntityValidator = WithEntityValidator.TRUE
     ) {
         field("id", someStringValueClassDef) {
             primaryKey()

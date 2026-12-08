@@ -16,6 +16,7 @@ import java.util.UUID
 
 @Component
 class BravoWithHistoryCrudService(
+    private val alphaExistsLookup: BravoWithHistoryAlphaExistsLookup,
     private val bravoWithHistoryCrudNotifier: BravoWithHistoryCrudNotifier,
     private val entityRepo: BravoWithHistoryRepo,
     private val maiaProblems: MaiaProblems
@@ -25,11 +26,16 @@ class BravoWithHistoryCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
+    private val entityValidator = BravoWithHistoryValidator(alphaExistsLookup = alphaExistsLookup)
+
+
     @Transactional
     @PreAuthorize("hasAuthority('WRITE')")
     fun create(createDto: BravoWithHistoryCreateRequestDto): BravoWithHistoryEntity {
 
         logger.info("BEGIN: create BravoWithHistory. dto=$createDto")
+
+        createDto.validateStructure().throwIfInvalid()
 
         val entity: BravoWithHistoryEntity = buildEntity(createDto)
 
@@ -62,6 +68,8 @@ class BravoWithHistoryCrudService(
     @Transactional
     fun create(entity: BravoWithHistoryEntity): BravoWithHistoryEntity {
 
+        this.entityValidator.validate(entity).throwIfInvalid()
+
         this.entityRepo.insert(entity)
         this.bravoWithHistoryCrudNotifier.onEntityCreated(entity)
         return entity
@@ -81,7 +89,25 @@ class BravoWithHistoryCrudService(
     @PreAuthorize("hasAuthority('WRITE')")
     fun update(editDto: BravoWithHistoryUpdateRequestDto) {
 
+
+        editDto.validateStructure().throwIfInvalid()
+
         val id = editDto.id
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                BravoWithHistoryEntity(
+                    alpha = editDto.alpha,
+                    createdTimestamp = existing.createdTimestamp,
+                    id = existing.id,
+                    someInt = editDto.someInt,
+                    someString = editDto.someString,
+                    version = existing.version
+                )
+            ).throwIfInvalid()
+        }
         val version = editDto.version
         val updater = BravoWithHistoryEntityUpdater.forPrimaryKey(id, version) {
             alpha(editDto.alpha)
@@ -102,6 +128,23 @@ class BravoWithHistoryCrudService(
 
         logger.info("BEGIN: updateSomeInt. currentUsername=${currentUsername}, dto=$editDto")
 
+        editDto.validateStructure().throwIfInvalid()
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                BravoWithHistoryEntity(
+                    alpha = existing.alpha,
+                    createdTimestamp = existing.createdTimestamp,
+                    id = existing.id,
+                    someInt = editDto.someInt,
+                    someString = existing.someString,
+                    version = existing.version
+                )
+            ).throwIfInvalid()
+        }
+
         val version = editDto.version
 
         val updater = BravoWithHistoryEntityUpdater.forPrimaryKey(editDto.id, version) {
@@ -121,6 +164,23 @@ class BravoWithHistoryCrudService(
 
         logger.info("BEGIN: updateSomeString. currentUsername=${currentUsername}, dto=$editDto")
 
+        editDto.validateStructure().throwIfInvalid()
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                BravoWithHistoryEntity(
+                    alpha = existing.alpha,
+                    createdTimestamp = existing.createdTimestamp,
+                    id = existing.id,
+                    someInt = existing.someInt,
+                    someString = editDto.someString,
+                    version = existing.version
+                )
+            ).throwIfInvalid()
+        }
+
         val version = editDto.version
 
         val updater = BravoWithHistoryEntityUpdater.forPrimaryKey(editDto.id, version) {
@@ -139,6 +199,23 @@ class BravoWithHistoryCrudService(
         val currentUsername = CurrentUserHolder.currentUsername
 
         logger.info("BEGIN: updateAlpha. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                BravoWithHistoryEntity(
+                    alpha = editDto.alpha,
+                    createdTimestamp = existing.createdTimestamp,
+                    id = existing.id,
+                    someInt = existing.someInt,
+                    someString = existing.someString,
+                    version = existing.version
+                )
+            ).throwIfInvalid()
+        }
 
         val version = editDto.version
 

@@ -379,6 +379,29 @@ class ChildOneDao(
     }
 
 
+    fun existsBySomeUniqueStringExcludingPrimaryKey(
+        someUniqueString: String,
+        id: UUID
+    ): Boolean {
+
+        val count = jdbcOps.queryForInt(
+            """
+            select count(*)
+            from maia.grandparent
+            where some_unique_string = :someUniqueString
+            and not (id = :id)
+            """.trimIndent(),
+            SqlParams().apply {
+                addValue("someUniqueString", someUniqueString)
+                addValue("id", id)
+            }
+        )
+
+        return count > 0
+
+    }
+
+
     fun upsertBySomeUniqueString(upsertEntity: ChildOneEntity): ChildOneEntity {
 
         val persistedEntity = jdbcOps.execute(

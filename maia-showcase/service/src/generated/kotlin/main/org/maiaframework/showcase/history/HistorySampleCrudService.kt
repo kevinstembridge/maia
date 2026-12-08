@@ -17,13 +17,19 @@ import java.util.UUID
 
 @Component
 class HistorySampleCrudService(
+    private val createdByExistsLookup: HistorySampleCreatedByExistsLookup,
     private val entityRepo: HistorySampleRepo,
     private val historySampleCrudNotifier: HistorySampleCrudNotifier,
-    private val maiaProblems: MaiaProblems
+    private val lastModifiedByExistsLookup: HistorySampleLastModifiedByExistsLookup,
+    private val maiaProblems: MaiaProblems,
+    private val someStringLookup: HistorySampleSomeStringLookup
 ) {
 
 
     private val logger = LoggerFactory.getLogger(javaClass)
+
+
+    private val entityValidator = HistorySampleValidator(someStringLookup = someStringLookup, createdByExistsLookup = createdByExistsLookup, lastModifiedByExistsLookup = lastModifiedByExistsLookup)
 
 
     @Transactional
@@ -33,6 +39,8 @@ class HistorySampleCrudService(
         val currentUser = CurrentUserHolder.currentUser
 
         logger.info("BEGIN: create HistorySample. createdBy=${currentUser.username}, dto=$createDto")
+
+        createDto.validateStructure().throwIfInvalid()
 
         val entity: HistorySampleEntity = buildEntity(createDto, currentUser)
 
@@ -72,6 +80,8 @@ class HistorySampleCrudService(
     @Transactional
     fun create(entity: HistorySampleEntity): HistorySampleEntity {
 
+        this.entityValidator.validate(entity).throwIfInvalid()
+
         this.entityRepo.insert(entity)
         this.historySampleCrudNotifier.onEntityCreated(entity)
         return entity
@@ -91,7 +101,27 @@ class HistorySampleCrudService(
     @PreAuthorize("hasAuthority('WRITE')")
     fun update(editDto: HistorySampleUpdateRequestDto) {
 
+
+        editDto.validateStructure().throwIfInvalid()
+
         val id = editDto.id
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                HistorySampleEntity(
+                    createdBy = existing.createdBy,
+                    createdTimestamp = existing.createdTimestamp,
+                    id = existing.id,
+                    lastModifiedBy = existing.lastModifiedBy,
+                    lastModifiedTimestamp = existing.lastModifiedTimestamp,
+                    someInt = editDto.someInt,
+                    someString = editDto.someString,
+                    version = existing.version
+                )
+            ).throwIfInvalid()
+        }
         val version = editDto.version
         val updater = HistorySampleEntityUpdater.forPrimaryKey(id, version) {
             someInt(editDto.someInt)
@@ -113,6 +143,25 @@ class HistorySampleCrudService(
 
         logger.info("BEGIN: updateSomeString. currentUsername=${currentUsername}, dto=$editDto")
 
+        editDto.validateStructure().throwIfInvalid()
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                HistorySampleEntity(
+                    createdBy = existing.createdBy,
+                    createdTimestamp = existing.createdTimestamp,
+                    id = existing.id,
+                    lastModifiedBy = existing.lastModifiedBy,
+                    lastModifiedTimestamp = existing.lastModifiedTimestamp,
+                    someInt = existing.someInt,
+                    someString = editDto.someString,
+                    version = existing.version
+                )
+            ).throwIfInvalid()
+        }
+
         val version = editDto.version
 
         val updater = HistorySampleEntityUpdater.forPrimaryKey(editDto.id, version) {
@@ -133,6 +182,25 @@ class HistorySampleCrudService(
         val currentUsername = CurrentUserHolder.currentUsername
 
         logger.info("BEGIN: updateSomeInt. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                HistorySampleEntity(
+                    createdBy = existing.createdBy,
+                    createdTimestamp = existing.createdTimestamp,
+                    id = existing.id,
+                    lastModifiedBy = existing.lastModifiedBy,
+                    lastModifiedTimestamp = existing.lastModifiedTimestamp,
+                    someInt = editDto.someInt,
+                    someString = existing.someString,
+                    version = existing.version
+                )
+            ).throwIfInvalid()
+        }
 
         val version = editDto.version
 

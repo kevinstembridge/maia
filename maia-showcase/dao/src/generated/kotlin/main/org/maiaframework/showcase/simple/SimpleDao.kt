@@ -310,6 +310,29 @@ class SimpleDao(
     }
 
 
+    fun existsBySomeStringExcludingPrimaryKey(
+        someString: String,
+        id: UUID
+    ): Boolean {
+
+        val count = jdbcOps.queryForInt(
+            """
+            select count(*)
+            from maia.simple
+            where some_string = :someString
+            and not (id = :id)
+            """.trimIndent(),
+            SqlParams().apply {
+                addValue("someString", someString)
+                addValue("id", id)
+            }
+        )
+
+        return count > 0
+
+    }
+
+
     fun fetchForEdit(id: UUID): SimpleFetchForEditDto {
 
         return this.jdbcOps.queryForList(

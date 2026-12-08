@@ -30,11 +30,16 @@ class RightManyCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
+    private val entityValidator = RightManyValidator()
+
+
     @Transactional
     @PreAuthorize("hasAuthority('WRITE')")
     fun create(createDto: RightManyCreateRequestDto): RightManyEntity {
 
         logger.info("BEGIN: create RightMany. dto=$createDto")
+
+        createDto.validateStructure().throwIfInvalid()
 
         val entity: RightManyEntity = buildEntity(createDto)
 
@@ -76,6 +81,8 @@ class RightManyCrudService(
 
     @Transactional
     fun create(entity: RightManyEntity): RightManyEntity {
+
+        this.entityValidator.validate(entity).throwIfInvalid()
 
         this.entityRepo.insert(entity)
         this.rightManyCrudNotifier.onEntityCreated(entity)
@@ -190,7 +197,24 @@ class RightManyCrudService(
     @PreAuthorize("hasAuthority('WRITE')")
     fun update(editDto: RightManyUpdateRequestDto) {
 
+
+        editDto.validateStructure().throwIfInvalid()
+
         val id = editDto.id
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                RightManyEntity(
+                    createdTimestamp = existing.createdTimestamp,
+                    id = existing.id,
+                    someInt = editDto.someInt,
+                    someString = editDto.someString,
+                    version = existing.version
+                )
+            ).throwIfInvalid()
+        }
         val version = editDto.version
         val updater = RightManyEntityUpdater.forPrimaryKey(id, version) {
             someInt(editDto.someInt)
@@ -441,6 +465,22 @@ class RightManyCrudService(
 
         logger.info("BEGIN: updateSomeInt. currentUsername=${currentUsername}, dto=$editDto")
 
+        editDto.validateStructure().throwIfInvalid()
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                RightManyEntity(
+                    createdTimestamp = existing.createdTimestamp,
+                    id = existing.id,
+                    someInt = editDto.someInt,
+                    someString = existing.someString,
+                    version = existing.version
+                )
+            ).throwIfInvalid()
+        }
+
         val version = editDto.version
 
         val updater = RightManyEntityUpdater.forPrimaryKey(editDto.id, version) {
@@ -459,6 +499,22 @@ class RightManyCrudService(
         val currentUsername = CurrentUserHolder.currentUsername
 
         logger.info("BEGIN: updateSomeString. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                RightManyEntity(
+                    createdTimestamp = existing.createdTimestamp,
+                    id = existing.id,
+                    someInt = existing.someInt,
+                    someString = editDto.someString,
+                    version = existing.version
+                )
+            ).throwIfInvalid()
+        }
 
         val version = editDto.version
 

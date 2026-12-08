@@ -27,7 +27,7 @@ class SimpleCrudEndpoint(val crudService: SimpleCrudService) {
     @PostMapping("/api/simple/create")
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAuthority('WRITE')")
-    fun create(@RequestBody @Valid createDto: SimpleCreateRequestDto): EntityCreatedResponseDto {
+    fun create(@RequestBody createDto: SimpleCreateRequestDto): EntityCreatedResponseDto {
 
         val entity = this.crudService.create(createDto)
         val id = entity.id.toString()
@@ -65,7 +65,7 @@ class SimpleCrudEndpoint(val crudService: SimpleCrudService) {
 
     @PutMapping("/api/simple/update", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun update(@RequestBody @Valid editDto: SimpleUpdateRequestDto) {
+    fun update(@RequestBody editDto: SimpleUpdateRequestDto) {
 
         this.crudService.update(editDto)
 
@@ -74,7 +74,7 @@ class SimpleCrudEndpoint(val crudService: SimpleCrudService) {
 
     @PutMapping("/api/simple/inline/some-string", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateSomeString(@RequestBody @Valid editDto: SimpleUpdate_someStringRequestDto) {
+    fun updateSomeString(@RequestBody editDto: SimpleUpdate_someStringRequestDto) {
 
         this.crudService.updateSomeString(editDto)
 

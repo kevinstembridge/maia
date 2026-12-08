@@ -8,7 +8,12 @@ import org.maiaframework.gen.spec.definition.lang.BigDecimalFieldType
 import org.maiaframework.gen.spec.definition.lang.DoubleFieldType
 import org.maiaframework.gen.spec.definition.lang.IntFieldType
 import org.maiaframework.gen.spec.definition.lang.LongFieldType
+import org.maiaframework.gen.spec.definition.lang.IntTypeFieldType
+import org.maiaframework.gen.spec.definition.lang.IntValueClassFieldType
+import org.maiaframework.gen.spec.definition.lang.LongTypeFieldType
 import org.maiaframework.gen.spec.definition.lang.StringFieldType
+import org.maiaframework.gen.spec.definition.lang.StringTypeFieldType
+import org.maiaframework.gen.spec.definition.lang.StringValueClassFieldType
 import org.maiaframework.gen.spec.definition.lang.UrlFieldType
 import org.maiaframework.gen.spec.definition.validation.EmailConstraintDef
 import org.maiaframework.gen.spec.definition.validation.LengthConstraintDef
@@ -111,7 +116,12 @@ class EntityValidatorRenderer(
         fun violation(kind: String, parameters: String, message: String) =
             "violations.add(Violation(ConstraintKind.$kind, \"$name\", $parameters, \"$label $message\"))"
 
-        val isText = field.fieldType is StringFieldType || field.fieldType is UrlFieldType
+        val isText = isTextLike(field)
+        val wrapped = field.fieldType is StringTypeFieldType || field.fieldType is StringValueClassFieldType
+            || field.fieldType is IntTypeFieldType || field.fieldType is IntValueClassFieldType
+            || field.fieldType is LongTypeFieldType
+        // rules on a microtype or value class apply to its underlying value, named `raw`
+        val v = if (wrapped) "raw" else "value"
 
         fun requireText(kind: String) {
             check(isText) {
@@ -125,13 +135,13 @@ class EntityValidatorRenderer(
 
         if (constraints.any { it is NotBlankConstraintDef } && isTextLike(field)) {
             requireText("NotBlank")
-            val test = if (nullable) "value == null || value.isBlank()" else "value.isBlank()"
+            val test = if (nullable) "$v == null || $v.isBlank()" else "$v.isBlank()"
             checks.add("if ($test) { ${violation("NOT_BLANK", "emptyMap()", "must not be blank")} }")
         }
 
         if (constraints.any { it is NotEmptyConstraintDef }) {
             requireText("NotEmpty")
-            val test = if (nullable) "value == null || value.isEmpty()" else "value.isEmpty()"
+            val test = if (nullable) "$v == null || $v.isEmpty()" else "$v.isEmpty()"
             checks.add("if ($test) { ${violation("NOT_EMPTY", "emptyMap()", "must not be empty")} }")
         }
 
@@ -139,7 +149,7 @@ class EntityValidatorRenderer(
             requireText("Length")
             val min = length.min
             val max = length.max
-            val bounds = listOfNotNull(min?.let { "value.length < ${it}L" }, max?.let { "value.length > ${it}L" }).joinToString(" || ")
+            val bounds = listOfNotNull(min?.let { "$v.length < ${it}L" }, max?.let { "$v.length > ${it}L" }).joinToString(" || ")
             if (bounds.isNotEmpty()) {
                 val parameters = "mapOf(" + listOfNotNull(min?.let { "\"min\" to ${it}L" }, max?.let { "\"max\" to ${it}L" }).joinToString(", ") + ")"
                 val message = when {
@@ -147,33 +157,33 @@ class EntityValidatorRenderer(
                     min != null -> "length must be at least $min"
                     else -> "length must be at most $max"
                 }
-                val test = if (nullable) "value != null && ($bounds)" else bounds
+                val test = if (nullable) "$v != null && ($bounds)" else bounds
                 checks.add("if ($test) { ${violation("LENGTH", parameters, message)} }")
             }
         }
 
         constraints.filterIsInstance<MinConstraintDef>().firstOrNull()?.let { min ->
             val bound = numericLiteral(field, min.minValue)
-            val test = if (nullable) "value != null && value < $bound" else "value < $bound"
+            val test = if (nullable) "$v != null && $v < $bound" else "$v < $bound"
             checks.add("if ($test) { ${violation("MIN", "mapOf(\"value\" to ${min.minValue}L)", "must be at least ${min.minValue}")} }")
         }
 
         constraints.filterIsInstance<MaxConstraintDef>().firstOrNull()?.let { max ->
             val bound = numericLiteral(field, max.maxValue)
-            val test = if (nullable) "value != null && value > $bound" else "value > $bound"
+            val test = if (nullable) "$v != null && $v > $bound" else "$v > $bound"
             checks.add("if ($test) { ${violation("MAX", "mapOf(\"value\" to ${max.maxValue}L)", "must be at most ${max.maxValue}")} }")
         }
 
         if (constraints.any { it is EmailConstraintDef }) {
             requireText("Email")
             addImportFor("org.maiaframework.common.entityvalidation.isValidEmail")
-            checks.add("if (!isValidEmail(value)) { ${violation("EMAIL", "emptyMap()", "must be a valid email address")} }")
+            checks.add("if (!isValidEmail($v)) { ${violation("EMAIL", "emptyMap()", "must be a valid email address")} }")
         }
 
         if (constraints.any { it is UrlConstraintDef }) {
             requireText("Url")
             addImportFor("org.maiaframework.common.entityvalidation.isValidUrl")
-            checks.add("if (!isValidUrl(value)) { ${violation("URL", "emptyMap()", "must be a valid URL")} }")
+            checks.add("if (!isValidUrl($v)) { ${violation("URL", "emptyMap()", "must be a valid URL")} }")
         }
 
         this.entityDef.validatorUniqueIndexDefs.firstOrNull { !it.isMultiField && it.indexDef.classFieldDefs.single().classFieldName == field.classFieldName }?.let { index ->
@@ -192,6 +202,9 @@ class EntityValidatorRenderer(
         if (checks.isNotEmpty()) {
             blankLine()
             appendLine("        entity.$name.let { value ->")
+            if (wrapped && checks.any { it.contains("raw") }) {
+                appendLine("            val raw = value${if (nullable) "?" else ""}.value")
+            }
             checks.forEach { appendLine("            $it") }
             appendLine("        }")
         }
@@ -202,16 +215,16 @@ class EntityValidatorRenderer(
     /** Text constraints only make sense on string-valued fields; enum, period, uuid and similar are skipped. */
     private fun isTextLike(field: EntityFieldDef): Boolean {
 
-        return field.fieldType is StringFieldType
-            || field.fieldType is UrlFieldType
-            || field.fieldType.javaClass.simpleName.let { it == "StringTypeFieldType" || it == "StringValueClassFieldType" }
+        return field.fieldType.let {
+            it is StringFieldType || it is UrlFieldType || it is StringTypeFieldType || it is StringValueClassFieldType
+        }
 
     }
 
 
     private fun numericLiteral(field: EntityFieldDef, bound: Long): String {
 
-        return when (field.fieldType) {
+        return when (field.fieldType.unwrap()) {
             is IntFieldType, is LongFieldType -> "${bound}L"
             is DoubleFieldType -> "$bound.0"
             is BigDecimalFieldType -> {

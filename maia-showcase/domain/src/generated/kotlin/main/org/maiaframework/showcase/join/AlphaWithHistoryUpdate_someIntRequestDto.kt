@@ -7,20 +7,19 @@ import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty
-import jakarta.validation.constraints.NotNull
+import org.maiaframework.common.entityvalidation.ConstraintKind
+import org.maiaframework.common.entityvalidation.ValidationResult
+import org.maiaframework.common.entityvalidation.Violation
 import java.util.UUID
 
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 class AlphaWithHistoryUpdate_someIntRequestDto
 @JsonCreator constructor(
-    @field:NotNull
     @param:JsonProperty("id", access = JsonProperty.Access.READ_WRITE) 
     private val id_raw: UUID?,
-    @field:NotNull
     @param:JsonProperty("someInt", access = JsonProperty.Access.READ_WRITE) 
     private val someInt_raw: Int?,
-    @field:NotNull
     @param:JsonProperty("version", access = JsonProperty.Access.READ_WRITE) 
     private val version_raw: Long?
 ) {
@@ -38,12 +37,31 @@ class AlphaWithHistoryUpdate_someIntRequestDto
     val version: Long by lazy { version_raw!! }
 
 
+    /**
+     * Reports missing required fields and values that do not parse (enum names, periods). When this is valid the
+     * accessors for the required fields are safe to use.
+     */
+    fun validateStructure(): ValidationResult {
+
+        val violations = mutableListOf<Violation>()
+
+        if (this.id_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "id", emptyMap(), "ID is required")) }
+
+        if (this.someInt_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "someInt", emptyMap(), "Some Int is required")) }
+
+        if (this.version_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "version", emptyMap(), "Version is required")) }
+
+        return ValidationResult.of(violations)
+
+    }
+
+
     override fun toString(): String {
 
         return "AlphaWithHistoryUpdate_someIntRequestDto{" +
-                "id = '" + this.id + '\'' + ", " + 
-                "someInt = '" + this.someInt + '\'' + ", " + 
-                "version = '" + this.version + '\'' +
+                "id = '" + this.id_raw + '\'' + ", " + 
+                "someInt = '" + this.someInt_raw + '\'' + ", " + 
+                "version = '" + this.version_raw + '\'' +
                 "}"
 
     }

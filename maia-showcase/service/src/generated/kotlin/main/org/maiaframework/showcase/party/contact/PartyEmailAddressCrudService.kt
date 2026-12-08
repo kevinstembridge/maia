@@ -12,16 +12,25 @@ import java.util.UUID
 
 @Component
 class PartyEmailAddressCrudService(
+    private val createdByExistsLookup: PartyEmailAddressCreatedByExistsLookup,
+    private val emailAddressExistsLookup: PartyEmailAddressEmailAddressExistsLookup,
     private val entityRepo: PartyEmailAddressRepo,
-    private val maiaProblems: MaiaProblems
+    private val lastModifiedByExistsLookup: PartyEmailAddressLastModifiedByExistsLookup,
+    private val maiaProblems: MaiaProblems,
+    private val partyExistsLookup: PartyEmailAddressPartyExistsLookup
 ) {
 
 
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
+    private val entityValidator = PartyEmailAddressValidator(partyExistsLookup = partyExistsLookup, emailAddressExistsLookup = emailAddressExistsLookup, createdByExistsLookup = createdByExistsLookup, lastModifiedByExistsLookup = lastModifiedByExistsLookup)
+
+
     @Transactional
     fun create(entity: PartyEmailAddressEntity): PartyEmailAddressEntity {
+
+        this.entityValidator.validate(entity).throwIfInvalid()
 
         this.entityRepo.insert(entity)
         return entity

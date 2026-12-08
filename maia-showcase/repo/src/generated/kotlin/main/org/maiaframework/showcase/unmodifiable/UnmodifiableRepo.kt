@@ -85,6 +85,16 @@ class UnmodifiableRepo(private val dao: UnmodifiableDao) {
     }
 
 
+    fun existsBySomeUniqueIntExcludingPrimaryKey(
+        someUniqueInt: Int,
+        id: UUID
+    ): Boolean {
+
+        return dao.existsBySomeUniqueIntExcludingPrimaryKey(someUniqueInt, id)
+
+    }
+
+
     fun insert(entity: UnmodifiableEntity) {
 
         logger.debug("insert {}", entity)

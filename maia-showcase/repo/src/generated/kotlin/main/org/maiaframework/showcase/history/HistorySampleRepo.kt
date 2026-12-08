@@ -99,6 +99,16 @@ class HistorySampleRepo(private val dao: HistorySampleDao) {
     }
 
 
+    fun existsBySomeStringExcludingPrimaryKey(
+        someString: String,
+        id: UUID
+    ): Boolean {
+
+        return dao.existsBySomeStringExcludingPrimaryKey(someString, id)
+
+    }
+
+
     fun fetchForEdit(id: UUID): HistorySampleFetchForEditDto {
 
         return this.dao.fetchForEdit(id)

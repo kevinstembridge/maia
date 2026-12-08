@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.user
 
-import jakarta.validation.Valid
 import org.maiaframework.webapp.domain.EntityCreatedResponseDto
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
@@ -25,7 +24,7 @@ class UserGroupMembershipCrudEndpoint(val crudService: UserGroupMembershipCrudSe
     @PostMapping("/api/ops/user-group-membership/create")
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAuthority('WRITE')")
-    fun create(@RequestBody @Valid createDto: UserGroupMembershipCreateRequestDto): EntityCreatedResponseDto {
+    fun create(@RequestBody createDto: UserGroupMembershipCreateRequestDto): EntityCreatedResponseDto {
 
         val entity = this.crudService.create(createDto)
         val id = entity.id.toString()
@@ -45,7 +44,7 @@ class UserGroupMembershipCrudEndpoint(val crudService: UserGroupMembershipCrudSe
 
     @PutMapping("/api/ops/user-group-membership/update", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun update(@RequestBody @Valid editDto: UserGroupMembershipUpdateRequestDto) {
+    fun update(@RequestBody editDto: UserGroupMembershipUpdateRequestDto) {
 
         this.crudService.update(editDto)
 
@@ -54,7 +53,7 @@ class UserGroupMembershipCrudEndpoint(val crudService: UserGroupMembershipCrudSe
 
     @PutMapping("/api/ops/user-group-membership/inline/user-group", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateUserGroup(@RequestBody @Valid editDto: UserGroupMembershipUpdate_userGroupRequestDto) {
+    fun updateUserGroup(@RequestBody editDto: UserGroupMembershipUpdate_userGroupRequestDto) {
 
         this.crudService.updateUserGroup(editDto)
 
@@ -63,7 +62,7 @@ class UserGroupMembershipCrudEndpoint(val crudService: UserGroupMembershipCrudSe
 
     @PutMapping("/api/ops/user-group-membership/inline/user", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateUser(@RequestBody @Valid editDto: UserGroupMembershipUpdate_userRequestDto) {
+    fun updateUser(@RequestBody editDto: UserGroupMembershipUpdate_userRequestDto) {
 
         this.crudService.updateUser(editDto)
 

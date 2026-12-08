@@ -21,8 +21,13 @@ class AlphaAgGridCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
+    private val entityValidator = AlphaAgGridValidator()
+
+
     @Transactional
     fun create(entity: AlphaAgGridEntity): AlphaAgGridEntity {
+
+        this.entityValidator.validate(entity).throwIfInvalid()
 
         this.entityRepo.insert(entity)
         return entity

@@ -323,6 +323,29 @@ class SomeVersionedDao(
     }
 
 
+    fun existsBySomeIntExcludingPrimaryKey(
+        someInt: Int,
+        id: UUID
+    ): Boolean {
+
+        val count = jdbcOps.queryForInt(
+            """
+            select count(*)
+            from maia.some_versioned
+            where some_int = :someInt
+            and not (id = :id)
+            """.trimIndent(),
+            SqlParams().apply {
+                addValue("someInt", someInt)
+                addValue("id", id)
+            }
+        )
+
+        return count > 0
+
+    }
+
+
     fun fetchForEdit(id: UUID): SomeVersionedFetchForEditDto {
 
         return this.jdbcOps.queryForList(

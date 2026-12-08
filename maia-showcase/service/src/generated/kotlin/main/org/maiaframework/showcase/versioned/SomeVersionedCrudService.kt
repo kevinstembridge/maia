@@ -18,6 +18,7 @@ import java.util.UUID
 class SomeVersionedCrudService(
     private val entityRepo: SomeVersionedRepo,
     private val maiaProblems: MaiaProblems,
+    private val someIntLookup: SomeVersionedSomeIntLookup,
     private val someVersionedCrudNotifier: SomeVersionedCrudNotifier
 ) {
 
@@ -25,11 +26,16 @@ class SomeVersionedCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
+    private val entityValidator = SomeVersionedValidator(someIntLookup = someIntLookup)
+
+
     @Transactional
     @PreAuthorize("hasAuthority('WRITE')")
     fun create(createDto: SomeVersionedCreateRequestDto): SomeVersionedEntity {
 
         logger.info("BEGIN: create SomeVersioned. dto=$createDto")
+
+        createDto.validateStructure().throwIfInvalid()
 
         val entity: SomeVersionedEntity = buildEntity(createDto)
 
@@ -60,6 +66,8 @@ class SomeVersionedCrudService(
     @Transactional
     fun create(entity: SomeVersionedEntity): SomeVersionedEntity {
 
+        this.entityValidator.validate(entity).throwIfInvalid()
+
         this.entityRepo.insert(entity)
         this.someVersionedCrudNotifier.onEntityCreated(entity)
         return entity
@@ -79,7 +87,24 @@ class SomeVersionedCrudService(
     @PreAuthorize("hasAuthority('WRITE')")
     fun update(editDto: SomeVersionedUpdateRequestDto) {
 
+
+        editDto.validateStructure().throwIfInvalid()
+
         val id = editDto.id
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                SomeVersionedEntity(
+                    createdTimestamp = existing.createdTimestamp,
+                    id = existing.id,
+                    someInt = editDto.someInt,
+                    someString = editDto.someString,
+                    version = existing.version
+                )
+            ).throwIfInvalid()
+        }
         val version = editDto.version
         val updater = SomeVersionedEntityUpdater.forPrimaryKey(id, version) {
             someInt(editDto.someInt)
@@ -99,6 +124,22 @@ class SomeVersionedCrudService(
 
         logger.info("BEGIN: updateSomeString. currentUsername=${currentUsername}, dto=$editDto")
 
+        editDto.validateStructure().throwIfInvalid()
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                SomeVersionedEntity(
+                    createdTimestamp = existing.createdTimestamp,
+                    id = existing.id,
+                    someInt = existing.someInt,
+                    someString = editDto.someString,
+                    version = existing.version
+                )
+            ).throwIfInvalid()
+        }
+
         val version = editDto.version
 
         val updater = SomeVersionedEntityUpdater.forPrimaryKey(editDto.id, version) {
@@ -117,6 +158,22 @@ class SomeVersionedCrudService(
         val currentUsername = CurrentUserHolder.currentUsername
 
         logger.info("BEGIN: updateSomeInt. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                SomeVersionedEntity(
+                    createdTimestamp = existing.createdTimestamp,
+                    id = existing.id,
+                    someInt = editDto.someInt,
+                    someString = existing.someString,
+                    version = existing.version
+                )
+            ).throwIfInvalid()
+        }
 
         val version = editDto.version
 

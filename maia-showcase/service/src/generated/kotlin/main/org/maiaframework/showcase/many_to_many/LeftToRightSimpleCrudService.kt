@@ -13,15 +13,22 @@ import java.util.UUID
 @Component
 class LeftToRightSimpleCrudService(
     private val entityRepo: LeftToRightSimpleRepo,
-    private val maiaProblems: MaiaProblems
+    private val leftSimpleExistsLookup: LeftToRightSimpleLeftSimpleExistsLookup,
+    private val maiaProblems: MaiaProblems,
+    private val rightSimpleExistsLookup: LeftToRightSimpleRightSimpleExistsLookup
 ) {
 
 
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
+    private val entityValidator = LeftToRightSimpleValidator(leftSimpleExistsLookup = leftSimpleExistsLookup, rightSimpleExistsLookup = rightSimpleExistsLookup)
+
+
     @Transactional
     fun create(entity: LeftToRightSimpleEntity): LeftToRightSimpleEntity {
+
+        this.entityValidator.validate(entity).throwIfInvalid()
 
         this.entityRepo.insert(entity)
         return entity

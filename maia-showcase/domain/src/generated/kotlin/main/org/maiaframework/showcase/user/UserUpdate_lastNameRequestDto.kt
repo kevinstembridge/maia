@@ -7,9 +7,9 @@ import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty
-import jakarta.validation.constraints.NotBlank
-import jakarta.validation.constraints.NotNull
-import org.hibernate.validator.constraints.Length
+import org.maiaframework.common.entityvalidation.ConstraintKind
+import org.maiaframework.common.entityvalidation.ValidationResult
+import org.maiaframework.common.entityvalidation.Violation
 import org.maiaframework.domain.party.LastName
 import java.util.UUID
 
@@ -17,14 +17,10 @@ import java.util.UUID
 @JsonIgnoreProperties(ignoreUnknown = true)
 class UserUpdate_lastNameRequestDto
 @JsonCreator constructor(
-    @field:NotNull
     @param:JsonProperty("id", access = JsonProperty.Access.READ_WRITE) 
     private val id_raw: UUID?,
-    @field:NotBlank
-    @field:Length(max = 100)
     @param:JsonProperty("lastName", access = JsonProperty.Access.READ_WRITE) 
     private val lastName_raw: String?,
-    @field:NotNull
     @param:JsonProperty("version", access = JsonProperty.Access.READ_WRITE) 
     private val version_raw: Long?
 ) {
@@ -43,12 +39,31 @@ class UserUpdate_lastNameRequestDto
     val version: Long by lazy { version_raw!! }
 
 
+    /**
+     * Reports missing required fields and values that do not parse (enum names, periods). When this is valid the
+     * accessors for the required fields are safe to use.
+     */
+    fun validateStructure(): ValidationResult {
+
+        val violations = mutableListOf<Violation>()
+
+        if (this.id_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "id", emptyMap(), "ID is required")) }
+
+        if (this.lastName_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "lastName", emptyMap(), "Last Name is required")) }
+
+        if (this.version_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "version", emptyMap(), "Version is required")) }
+
+        return ValidationResult.of(violations)
+
+    }
+
+
     override fun toString(): String {
 
         return "UserUpdate_lastNameRequestDto{" +
-                "id = '" + this.id + '\'' + ", " + 
-                "lastName = '" + this.lastName + '\'' + ", " + 
-                "version = '" + this.version + '\'' +
+                "id = '" + this.id_raw + '\'' + ", " + 
+                "lastName = '" + this.lastName_raw + '\'' + ", " + 
+                "version = '" + this.version_raw + '\'' +
                 "}"
 
     }

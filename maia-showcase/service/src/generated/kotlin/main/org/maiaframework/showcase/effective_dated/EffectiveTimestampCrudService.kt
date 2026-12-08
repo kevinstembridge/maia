@@ -20,8 +20,13 @@ class EffectiveTimestampCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
+    private val entityValidator = EffectiveTimestampValidator()
+
+
     @Transactional
     fun create(entity: EffectiveTimestampEntity): EffectiveTimestampEntity {
+
+        this.entityValidator.validate(entity).throwIfInvalid()
 
         this.entityRepo.insert(entity)
         return entity

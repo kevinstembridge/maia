@@ -7,9 +7,9 @@ import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty
-import jakarta.validation.constraints.NotBlank
-import jakarta.validation.constraints.NotNull
-import org.hibernate.validator.constraints.Length
+import org.maiaframework.common.entityvalidation.ConstraintKind
+import org.maiaframework.common.entityvalidation.ValidationResult
+import org.maiaframework.common.entityvalidation.Violation
 import org.maiaframework.domain.auth.Authority
 import org.maiaframework.domain.party.FirstName
 import org.maiaframework.domain.party.LastName
@@ -18,18 +18,12 @@ import org.maiaframework.domain.party.LastName
 @JsonIgnoreProperties(ignoreUnknown = true)
 class UserCreateRequestDto
 @JsonCreator constructor(
-    @field:NotNull
     @param:JsonProperty("authorities", access = JsonProperty.Access.READ_WRITE) 
     private val authorities_raw: List<Authority>?,
-    @field:NotBlank
-    @field:Length(max = 100)
     @param:JsonProperty("encryptedPassword", access = JsonProperty.Access.READ_WRITE) 
     private val encryptedPassword_raw: String?,
-    @field:Length(max = 100)
     @param:JsonProperty("firstName", access = JsonProperty.Access.READ_WRITE) 
     firstName: String?,
-    @field:NotBlank
-    @field:Length(max = 100)
     @param:JsonProperty("lastName", access = JsonProperty.Access.READ_WRITE) 
     private val lastName_raw: String?,
     @param:JsonProperty("userGroupEntities", access = JsonProperty.Access.READ_WRITE) 
@@ -58,14 +52,33 @@ class UserCreateRequestDto
     val userGroupEntities: List<UserGroupJoinRequestDto> by lazy { userGroupEntities_raw ?: emptyList() }
 
 
+    /**
+     * Reports missing required fields and values that do not parse (enum names, periods). When this is valid the
+     * accessors for the required fields are safe to use.
+     */
+    fun validateStructure(): ValidationResult {
+
+        val violations = mutableListOf<Violation>()
+
+        if (this.authorities_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "authorities", emptyMap(), "Authorities is required")) }
+
+        if (this.encryptedPassword_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "encryptedPassword", emptyMap(), "encryptedPassword is required")) }
+
+        if (this.lastName_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "lastName", emptyMap(), "Last Name is required")) }
+
+        return ValidationResult.of(violations)
+
+    }
+
+
     override fun toString(): String {
 
         return "UserCreateRequestDto{" +
-                "authorities = '" + this.authorities + '\'' + ", " + 
+                "authorities = '" + this.authorities_raw + '\'' + ", " + 
                 "encryptedPassword = 'MASKED'" + ", " + 
-                "lastName = '" + this.lastName + '\'' + ", " + 
+                "lastName = '" + this.lastName_raw + '\'' + ", " + 
                 "firstName = '" + this.firstName + '\'' + ", " + 
-                "userGroupEntities = '" + this.userGroupEntities + '\'' +
+                "userGroupEntities = '" + this.userGroupEntities_raw + '\'' +
                 "}"
 
     }

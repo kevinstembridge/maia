@@ -18,11 +18,15 @@ import java.util.UUID
 class SimpleCrudService(
     private val entityRepo: SimpleRepo,
     private val maiaProblems: MaiaProblems,
-    private val simpleCrudNotifier: SimpleCrudNotifier
+    private val simpleCrudNotifier: SimpleCrudNotifier,
+    private val someStringLookup: SimpleSomeStringLookup
 ) {
 
 
     private val logger = LoggerFactory.getLogger(javaClass)
+
+
+    private val entityValidator = SimpleValidator(someStringLookup = someStringLookup)
 
 
     @Transactional
@@ -30,6 +34,8 @@ class SimpleCrudService(
     fun create(createDto: SimpleCreateRequestDto): SimpleEntity {
 
         logger.info("BEGIN: create Simple. dto=$createDto")
+
+        createDto.validateStructure().throwIfInvalid()
 
         val entity: SimpleEntity = buildEntity(createDto)
 
@@ -56,6 +62,8 @@ class SimpleCrudService(
     @Transactional
     fun create(entity: SimpleEntity): SimpleEntity {
 
+        this.entityValidator.validate(entity).throwIfInvalid()
+
         this.entityRepo.insert(entity)
         this.simpleCrudNotifier.onEntityCreated(entity)
         return entity
@@ -66,7 +74,7 @@ class SimpleCrudService(
     @Transactional(readOnly = true)
     fun existsBySomeString(someString: String): Boolean {
 
-        return this.entityRepo.existsBySomeString(someString)
+        return this.someStringLookup.isTaken(someString, null)
 
     }
 
@@ -83,7 +91,22 @@ class SimpleCrudService(
     @PreAuthorize("hasAuthority('WRITE')")
     fun update(editDto: SimpleUpdateRequestDto) {
 
+
+        editDto.validateStructure().throwIfInvalid()
+
         val id = editDto.id
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                SimpleEntity(
+                    createdTimestamp = existing.createdTimestamp,
+                    id = existing.id,
+                    someString = editDto.someString
+                )
+            ).throwIfInvalid()
+        }
         val updater = SimpleEntityUpdater.forPrimaryKey(id) {
             someString(editDto.someString)
         }
@@ -100,6 +123,20 @@ class SimpleCrudService(
         val currentUsername = CurrentUserHolder.currentUsername
 
         logger.info("BEGIN: updateSomeString. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                SimpleEntity(
+                    createdTimestamp = existing.createdTimestamp,
+                    id = existing.id,
+                    someString = editDto.someString
+                )
+            ).throwIfInvalid()
+        }
 
         val updater = SimpleEntityUpdater.forPrimaryKey(editDto.id) {
             someString(editDto.someString)

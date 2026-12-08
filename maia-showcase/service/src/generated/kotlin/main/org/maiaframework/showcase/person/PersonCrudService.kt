@@ -20,8 +20,13 @@ class PersonCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
+    private val entityValidator = PersonValidator()
+
+
     @Transactional
     fun create(entity: PersonEntity): PersonEntity {
+
+        this.entityValidator.validate(entity).throwIfInvalid()
 
         this.entityRepo.insert(entity)
         return entity

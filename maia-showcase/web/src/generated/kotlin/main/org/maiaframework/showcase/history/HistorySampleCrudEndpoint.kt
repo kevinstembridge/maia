@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.history
 
-import jakarta.validation.Valid
 import org.maiaframework.webapp.domain.EntityCreatedResponseDto
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
@@ -26,7 +25,7 @@ class HistorySampleCrudEndpoint(val crudService: HistorySampleCrudService) {
     @PostMapping("/api/history-sample/create")
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAuthority('WRITE')")
-    fun create(@RequestBody @Valid createDto: HistorySampleCreateRequestDto): EntityCreatedResponseDto {
+    fun create(@RequestBody createDto: HistorySampleCreateRequestDto): EntityCreatedResponseDto {
 
         val entity = this.crudService.create(createDto)
         val id = entity.id.toString()
@@ -46,7 +45,7 @@ class HistorySampleCrudEndpoint(val crudService: HistorySampleCrudService) {
 
     @PutMapping("/api/history-sample/update", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun update(@RequestBody @Valid editDto: HistorySampleUpdateRequestDto) {
+    fun update(@RequestBody editDto: HistorySampleUpdateRequestDto) {
 
         this.crudService.update(editDto)
 
@@ -55,7 +54,7 @@ class HistorySampleCrudEndpoint(val crudService: HistorySampleCrudService) {
 
     @PutMapping("/api/history-sample/inline/some-string", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateSomeString(@RequestBody @Valid editDto: HistorySampleUpdate_someStringRequestDto) {
+    fun updateSomeString(@RequestBody editDto: HistorySampleUpdate_someStringRequestDto) {
 
         this.crudService.updateSomeString(editDto)
 
@@ -64,7 +63,7 @@ class HistorySampleCrudEndpoint(val crudService: HistorySampleCrudService) {
 
     @PutMapping("/api/history-sample/inline/some-int", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateSomeInt(@RequestBody @Valid editDto: HistorySampleUpdate_someIntRequestDto) {
+    fun updateSomeInt(@RequestBody editDto: HistorySampleUpdate_someIntRequestDto) {
 
         this.crudService.updateSomeInt(editDto)
 

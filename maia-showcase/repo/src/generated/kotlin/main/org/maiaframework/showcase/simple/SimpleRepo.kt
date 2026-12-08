@@ -99,6 +99,16 @@ class SimpleRepo(
     }
 
 
+    fun existsBySomeStringExcludingPrimaryKey(
+        someString: String,
+        id: UUID
+    ): Boolean {
+
+        return dao.existsBySomeStringExcludingPrimaryKey(someString, id)
+
+    }
+
+
     fun fetchForEdit(id: UUID): SimpleFetchForEditDto {
 
         return this.dao.fetchForEdit(id)

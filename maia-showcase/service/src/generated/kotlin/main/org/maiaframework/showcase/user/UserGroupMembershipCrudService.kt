@@ -18,6 +18,8 @@ import java.util.UUID
 class UserGroupMembershipCrudService(
     private val entityRepo: UserGroupMembershipRepo,
     private val maiaProblems: MaiaProblems,
+    private val userExistsLookup: UserGroupMembershipUserExistsLookup,
+    private val userGroupExistsLookup: UserGroupMembershipUserGroupExistsLookup,
     private val userGroupMembershipCrudNotifier: UserGroupMembershipCrudNotifier
 ) {
 
@@ -25,11 +27,16 @@ class UserGroupMembershipCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
+    private val entityValidator = UserGroupMembershipValidator(userGroupExistsLookup = userGroupExistsLookup, userExistsLookup = userExistsLookup)
+
+
     @Transactional
     @PreAuthorize("hasAuthority('WRITE')")
     fun create(createDto: UserGroupMembershipCreateRequestDto): UserGroupMembershipEntity {
 
         logger.info("BEGIN: create UserGroupMembership. dto=$createDto")
+
+        createDto.validateStructure().throwIfInvalid()
 
         val entity: UserGroupMembershipEntity = buildEntity(createDto)
 
@@ -62,6 +69,8 @@ class UserGroupMembershipCrudService(
     @Transactional
     fun create(entity: UserGroupMembershipEntity): UserGroupMembershipEntity {
 
+        this.entityValidator.validate(entity).throwIfInvalid()
+
         this.entityRepo.insert(entity)
         this.userGroupMembershipCrudNotifier.onEntityCreated(entity)
         return entity
@@ -81,7 +90,25 @@ class UserGroupMembershipCrudService(
     @PreAuthorize("hasAuthority('WRITE')")
     fun update(editDto: UserGroupMembershipUpdateRequestDto) {
 
+
+        editDto.validateStructure().throwIfInvalid()
+
         val id = editDto.id
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                UserGroupMembershipEntity(
+                    createdTimestamp = existing.createdTimestamp,
+                    effectiveFrom = existing.effectiveFrom,
+                    effectiveTo = existing.effectiveTo,
+                    id = existing.id,
+                    user = editDto.user,
+                    userGroup = editDto.userGroup
+                )
+            ).throwIfInvalid()
+        }
         val updater = UserGroupMembershipEntityUpdater.forPrimaryKey(id) {
             user(editDto.user)
             userGroup(editDto.userGroup)
@@ -100,6 +127,23 @@ class UserGroupMembershipCrudService(
 
         logger.info("BEGIN: updateUserGroup. currentUsername=${currentUsername}, dto=$editDto")
 
+        editDto.validateStructure().throwIfInvalid()
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                UserGroupMembershipEntity(
+                    createdTimestamp = existing.createdTimestamp,
+                    effectiveFrom = existing.effectiveFrom,
+                    effectiveTo = existing.effectiveTo,
+                    id = existing.id,
+                    user = existing.user,
+                    userGroup = editDto.userGroup
+                )
+            ).throwIfInvalid()
+        }
+
         val updater = UserGroupMembershipEntityUpdater.forPrimaryKey(editDto.id) {
             userGroup(editDto.userGroup)
         }
@@ -116,6 +160,23 @@ class UserGroupMembershipCrudService(
         val currentUsername = CurrentUserHolder.currentUsername
 
         logger.info("BEGIN: updateUser. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                UserGroupMembershipEntity(
+                    createdTimestamp = existing.createdTimestamp,
+                    effectiveFrom = existing.effectiveFrom,
+                    effectiveTo = existing.effectiveTo,
+                    id = existing.id,
+                    user = editDto.user,
+                    userGroup = existing.userGroup
+                )
+            ).throwIfInvalid()
+        }
 
         val updater = UserGroupMembershipEntityUpdater.forPrimaryKey(editDto.id) {
             user(editDto.user)

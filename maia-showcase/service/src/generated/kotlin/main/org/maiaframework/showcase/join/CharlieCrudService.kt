@@ -15,6 +15,7 @@ import java.util.UUID
 
 @Component
 class CharlieCrudService(
+    private val bravoExistsLookup: CharlieBravoExistsLookup,
     private val charlieCrudNotifier: CharlieCrudNotifier,
     private val deltaRepo: DeltaRepo,
     private val entityRepo: CharlieRepo,
@@ -25,10 +26,15 @@ class CharlieCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
+    private val entityValidator = CharlieValidator(bravoExistsLookup = bravoExistsLookup)
+
+
     @Transactional
     fun create(createDto: CharlieCreateRequestDto): CharlieEntity {
 
         logger.info("BEGIN: create Charlie. dto=$createDto")
+
+        createDto.validateStructure().throwIfInvalid()
 
         val entity: CharlieEntity = buildEntity(createDto)
 
@@ -59,6 +65,8 @@ class CharlieCrudService(
     @Transactional
     fun create(entity: CharlieEntity): CharlieEntity {
 
+        this.entityValidator.validate(entity).throwIfInvalid()
+
         this.entityRepo.insert(entity)
         this.charlieCrudNotifier.onEntityCreated(entity)
         return entity
@@ -77,7 +85,24 @@ class CharlieCrudService(
     @Transactional
     fun update(editDto: CharlieUpdateRequestDto) {
 
+
+        editDto.validateStructure().throwIfInvalid()
+
         val id = editDto.id
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                CharlieEntity(
+                    bravo = editDto.bravo,
+                    createdTimestamp = existing.createdTimestamp,
+                    id = existing.id,
+                    someInt = existing.someInt,
+                    someString = existing.someString
+                )
+            ).throwIfInvalid()
+        }
         val updater = CharlieEntityUpdater.forPrimaryKey(id) {
             bravo(editDto.bravo)
         }
@@ -93,6 +118,22 @@ class CharlieCrudService(
         val currentUsername = CurrentUserHolder.currentUsername
 
         logger.info("BEGIN: updateBravo. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                CharlieEntity(
+                    bravo = editDto.bravo,
+                    createdTimestamp = existing.createdTimestamp,
+                    id = existing.id,
+                    someInt = existing.someInt,
+                    someString = existing.someString
+                )
+            ).throwIfInvalid()
+        }
 
         val updater = CharlieEntityUpdater.forPrimaryKey(editDto.id) {
             bravo(editDto.bravo)

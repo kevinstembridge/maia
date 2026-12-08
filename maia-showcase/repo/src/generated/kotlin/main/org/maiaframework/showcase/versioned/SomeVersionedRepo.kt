@@ -85,6 +85,16 @@ class SomeVersionedRepo(private val dao: SomeVersionedDao) {
     }
 
 
+    fun existsBySomeIntExcludingPrimaryKey(
+        someInt: Int,
+        id: UUID
+    ): Boolean {
+
+        return dao.existsBySomeIntExcludingPrimaryKey(someInt, id)
+
+    }
+
+
     fun fetchForEdit(id: UUID): SomeVersionedFetchForEditDto {
 
         return this.dao.fetchForEdit(id)

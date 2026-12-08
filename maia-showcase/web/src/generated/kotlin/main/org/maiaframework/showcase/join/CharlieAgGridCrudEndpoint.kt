@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.join
 
-import jakarta.validation.Valid
 import org.maiaframework.webapp.domain.EntityCreatedResponseDto
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
@@ -26,7 +25,7 @@ class CharlieAgGridCrudEndpoint(val crudService: CharlieAgGridCrudService) {
     @PostMapping("/api/charlie-ag-grid/create")
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAuthority('WRITE')")
-    fun create(@RequestBody @Valid createDto: CharlieAgGridCreateRequestDto): EntityCreatedResponseDto {
+    fun create(@RequestBody createDto: CharlieAgGridCreateRequestDto): EntityCreatedResponseDto {
 
         val entity = this.crudService.create(createDto)
         val id = entity.id.toString()
@@ -46,7 +45,7 @@ class CharlieAgGridCrudEndpoint(val crudService: CharlieAgGridCrudService) {
 
     @PutMapping("/api/charlie-ag-grid/update", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun update(@RequestBody @Valid editDto: CharlieAgGridUpdateRequestDto) {
+    fun update(@RequestBody editDto: CharlieAgGridUpdateRequestDto) {
 
         this.crudService.update(editDto)
 
@@ -55,7 +54,7 @@ class CharlieAgGridCrudEndpoint(val crudService: CharlieAgGridCrudService) {
 
     @PutMapping("/api/charlie-ag-grid/inline/bravo", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateBravo(@RequestBody @Valid editDto: CharlieAgGridUpdate_bravoRequestDto) {
+    fun updateBravo(@RequestBody editDto: CharlieAgGridUpdate_bravoRequestDto) {
 
         this.crudService.updateBravo(editDto)
 

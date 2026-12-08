@@ -17,12 +17,17 @@ import java.util.UUID
 @Component
 class LeftToRightComplexCrudService(
     private val entityRepo: LeftToRightComplexRepo,
+    private val leftExistsLookup: LeftToRightComplexLeftExistsLookup,
     private val leftToRightComplexCrudNotifier: LeftToRightComplexCrudNotifier,
-    private val maiaProblems: MaiaProblems
+    private val maiaProblems: MaiaProblems,
+    private val rightExistsLookup: LeftToRightComplexRightExistsLookup
 ) {
 
 
     private val logger = LoggerFactory.getLogger(javaClass)
+
+
+    private val entityValidator = LeftToRightComplexValidator(leftExistsLookup = leftExistsLookup, rightExistsLookup = rightExistsLookup)
 
 
     @Transactional
@@ -30,6 +35,8 @@ class LeftToRightComplexCrudService(
     fun create(createDto: LeftToRightComplexCreateRequestDto): LeftToRightComplexEntity {
 
         logger.info("BEGIN: create LeftToRightComplex. dto=$createDto")
+
+        createDto.validateStructure().throwIfInvalid()
 
         val entity: LeftToRightComplexEntity = buildEntity(createDto)
 
@@ -66,6 +73,8 @@ class LeftToRightComplexCrudService(
     @Transactional
     fun create(entity: LeftToRightComplexEntity): LeftToRightComplexEntity {
 
+        this.entityValidator.validate(entity).throwIfInvalid()
+
         this.entityRepo.insert(entity)
         this.leftToRightComplexCrudNotifier.onEntityCreated(entity)
         return entity
@@ -85,7 +94,27 @@ class LeftToRightComplexCrudService(
     @PreAuthorize("hasAuthority('WRITE')")
     fun update(editDto: LeftToRightComplexUpdateRequestDto) {
 
+
+        editDto.validateStructure().throwIfInvalid()
+
         val id = editDto.id
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                LeftToRightComplexEntity(
+                    createdTimestamp = existing.createdTimestamp,
+                    effectiveFrom = existing.effectiveFrom,
+                    effectiveTo = existing.effectiveTo,
+                    id = existing.id,
+                    lastModifiedTimestamp = existing.lastModifiedTimestamp,
+                    left = editDto.left,
+                    right = editDto.right,
+                    someIntOnComplex = editDto.someIntOnComplex
+                )
+            ).throwIfInvalid()
+        }
         val updater = LeftToRightComplexEntityUpdater.forPrimaryKey(id) {
             left(editDto.left)
             right(editDto.right)
@@ -106,6 +135,25 @@ class LeftToRightComplexCrudService(
 
         logger.info("BEGIN: updateSomeIntOnComplex. currentUsername=${currentUsername}, dto=$editDto")
 
+        editDto.validateStructure().throwIfInvalid()
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                LeftToRightComplexEntity(
+                    createdTimestamp = existing.createdTimestamp,
+                    effectiveFrom = existing.effectiveFrom,
+                    effectiveTo = existing.effectiveTo,
+                    id = existing.id,
+                    lastModifiedTimestamp = existing.lastModifiedTimestamp,
+                    left = existing.left,
+                    right = existing.right,
+                    someIntOnComplex = editDto.someIntOnComplex
+                )
+            ).throwIfInvalid()
+        }
+
         val updater = LeftToRightComplexEntityUpdater.forPrimaryKey(editDto.id) {
             someIntOnComplex(editDto.someIntOnComplex)
             lastModifiedTimestamp(Instant.now())
@@ -124,6 +172,25 @@ class LeftToRightComplexCrudService(
 
         logger.info("BEGIN: updateLeft. currentUsername=${currentUsername}, dto=$editDto")
 
+        editDto.validateStructure().throwIfInvalid()
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                LeftToRightComplexEntity(
+                    createdTimestamp = existing.createdTimestamp,
+                    effectiveFrom = existing.effectiveFrom,
+                    effectiveTo = existing.effectiveTo,
+                    id = existing.id,
+                    lastModifiedTimestamp = existing.lastModifiedTimestamp,
+                    left = editDto.left,
+                    right = existing.right,
+                    someIntOnComplex = existing.someIntOnComplex
+                )
+            ).throwIfInvalid()
+        }
+
         val updater = LeftToRightComplexEntityUpdater.forPrimaryKey(editDto.id) {
             left(editDto.left)
             lastModifiedTimestamp(Instant.now())
@@ -141,6 +208,25 @@ class LeftToRightComplexCrudService(
         val currentUsername = CurrentUserHolder.currentUsername
 
         logger.info("BEGIN: updateRight. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                LeftToRightComplexEntity(
+                    createdTimestamp = existing.createdTimestamp,
+                    effectiveFrom = existing.effectiveFrom,
+                    effectiveTo = existing.effectiveTo,
+                    id = existing.id,
+                    lastModifiedTimestamp = existing.lastModifiedTimestamp,
+                    left = existing.left,
+                    right = editDto.right,
+                    someIntOnComplex = existing.someIntOnComplex
+                )
+            ).throwIfInvalid()
+        }
 
         val updater = LeftToRightComplexEntityUpdater.forPrimaryKey(editDto.id) {
             right(editDto.right)

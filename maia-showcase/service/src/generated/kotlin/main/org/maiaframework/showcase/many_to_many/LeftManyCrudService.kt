@@ -30,11 +30,16 @@ class LeftManyCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
+    private val entityValidator = LeftManyValidator()
+
+
     @Transactional
     @PreAuthorize("hasAuthority('WRITE')")
     fun create(createDto: LeftManyCreateRequestDto): LeftManyEntity {
 
         logger.info("BEGIN: create LeftMany. dto=$createDto")
+
+        createDto.validateStructure().throwIfInvalid()
 
         val entity: LeftManyEntity = buildEntity(createDto)
 
@@ -78,6 +83,8 @@ class LeftManyCrudService(
 
     @Transactional
     fun create(entity: LeftManyEntity): LeftManyEntity {
+
+        this.entityValidator.validate(entity).throwIfInvalid()
 
         this.entityRepo.insert(entity)
         this.leftManyCrudNotifier.onEntityCreated(entity)
@@ -192,7 +199,25 @@ class LeftManyCrudService(
     @PreAuthorize("hasAuthority('WRITE')")
     fun update(editDto: LeftManyUpdateRequestDto) {
 
+
+        editDto.validateStructure().throwIfInvalid()
+
         val id = editDto.id
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                LeftManyEntity(
+                    createdTimestamp = existing.createdTimestamp,
+                    id = existing.id,
+                    lastModifiedTimestamp = existing.lastModifiedTimestamp,
+                    someInt = editDto.someInt,
+                    someString = editDto.someString,
+                    version = existing.version
+                )
+            ).throwIfInvalid()
+        }
         val version = editDto.version
         val updater = LeftManyEntityUpdater.forPrimaryKey(id, version) {
             someInt(editDto.someInt)
@@ -444,6 +469,23 @@ class LeftManyCrudService(
 
         logger.info("BEGIN: updateSomeInt. currentUsername=${currentUsername}, dto=$editDto")
 
+        editDto.validateStructure().throwIfInvalid()
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                LeftManyEntity(
+                    createdTimestamp = existing.createdTimestamp,
+                    id = existing.id,
+                    lastModifiedTimestamp = existing.lastModifiedTimestamp,
+                    someInt = editDto.someInt,
+                    someString = existing.someString,
+                    version = existing.version
+                )
+            ).throwIfInvalid()
+        }
+
         val version = editDto.version
 
         val updater = LeftManyEntityUpdater.forPrimaryKey(editDto.id, version) {
@@ -463,6 +505,23 @@ class LeftManyCrudService(
         val currentUsername = CurrentUserHolder.currentUsername
 
         logger.info("BEGIN: updateSomeString. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                LeftManyEntity(
+                    createdTimestamp = existing.createdTimestamp,
+                    id = existing.id,
+                    lastModifiedTimestamp = existing.lastModifiedTimestamp,
+                    someInt = existing.someInt,
+                    someString = editDto.someString,
+                    version = existing.version
+                )
+            ).throwIfInvalid()
+        }
 
         val version = editDto.version
 

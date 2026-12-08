@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.user
 
-import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.security.access.prepost.PreAuthorize
@@ -24,7 +23,7 @@ class UserCrudEndpoint(val crudService: UserCrudService) {
     @PostMapping("/api/user/create")
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAuthority('WRITE')")
-    fun create(@RequestBody @Valid createDto: UserCreateRequestDto): UserRefDto {
+    fun create(@RequestBody createDto: UserCreateRequestDto): UserRefDto {
 
         val entity = this.crudService.create(createDto)
 
@@ -46,7 +45,7 @@ class UserCrudEndpoint(val crudService: UserCrudService) {
 
     @PutMapping("/api/user/update", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun update(@RequestBody @Valid editDto: UserUpdateRequestDto) {
+    fun update(@RequestBody editDto: UserUpdateRequestDto) {
 
         this.crudService.update(editDto)
 
@@ -55,7 +54,7 @@ class UserCrudEndpoint(val crudService: UserCrudService) {
 
     @PutMapping("/api/user/inline/authorities", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateAuthorities(@RequestBody @Valid editDto: UserUpdate_authoritiesRequestDto) {
+    fun updateAuthorities(@RequestBody editDto: UserUpdate_authoritiesRequestDto) {
 
         this.crudService.updateAuthorities(editDto)
 
@@ -64,7 +63,7 @@ class UserCrudEndpoint(val crudService: UserCrudService) {
 
     @PutMapping("/api/user/inline/first-name", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateFirstName(@RequestBody @Valid editDto: UserUpdate_firstNameRequestDto) {
+    fun updateFirstName(@RequestBody editDto: UserUpdate_firstNameRequestDto) {
 
         this.crudService.updateFirstName(editDto)
 
@@ -73,7 +72,7 @@ class UserCrudEndpoint(val crudService: UserCrudService) {
 
     @PutMapping("/api/user/inline/last-name", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateLastName(@RequestBody @Valid editDto: UserUpdate_lastNameRequestDto) {
+    fun updateLastName(@RequestBody editDto: UserUpdate_lastNameRequestDto) {
 
         this.crudService.updateLastName(editDto)
 

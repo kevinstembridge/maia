@@ -12,7 +12,10 @@ import java.util.UUID
 
 @Component
 class EmailAddressVerificationCrudService(
+    private val createdByExistsLookup: EmailAddressVerificationCreatedByExistsLookup,
+    private val emailAddressExistsLookup: EmailAddressVerificationEmailAddressExistsLookup,
     private val entityRepo: EmailAddressVerificationRepo,
+    private val lastModifiedByExistsLookup: EmailAddressVerificationLastModifiedByExistsLookup,
     private val maiaProblems: MaiaProblems
 ) {
 
@@ -20,8 +23,13 @@ class EmailAddressVerificationCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
+    private val entityValidator = EmailAddressVerificationValidator(emailAddressExistsLookup = emailAddressExistsLookup, createdByExistsLookup = createdByExistsLookup, lastModifiedByExistsLookup = lastModifiedByExistsLookup)
+
+
     @Transactional
     fun create(entity: EmailAddressVerificationEntity): EmailAddressVerificationEntity {
+
+        this.entityValidator.validate(entity).throwIfInvalid()
 
         this.entityRepo.insert(entity)
         return entity

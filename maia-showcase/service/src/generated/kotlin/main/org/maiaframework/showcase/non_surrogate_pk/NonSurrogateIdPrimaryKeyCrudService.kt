@@ -20,8 +20,13 @@ class NonSurrogateIdPrimaryKeyCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
+    private val entityValidator = NonSurrogateIdPrimaryKeyValidator()
+
+
     @Transactional
     fun create(entity: NonSurrogateIdPrimaryKeyEntity): NonSurrogateIdPrimaryKeyEntity {
+
+        this.entityValidator.validate(entity).throwIfInvalid()
 
         this.entityRepo.insert(entity)
         return entity

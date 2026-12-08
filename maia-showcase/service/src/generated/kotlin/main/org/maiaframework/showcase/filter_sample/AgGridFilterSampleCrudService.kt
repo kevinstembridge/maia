@@ -20,8 +20,13 @@ class AgGridFilterSampleCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
+    private val entityValidator = AgGridFilterSampleValidator()
+
+
     @Transactional
     fun create(entity: AgGridFilterSampleEntity): AgGridFilterSampleEntity {
+
+        this.entityValidator.validate(entity).throwIfInvalid()
 
         this.entityRepo.insert(entity)
         return entity

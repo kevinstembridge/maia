@@ -27,11 +27,16 @@ class AlphaWithHistoryCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
+    private val entityValidator = AlphaWithHistoryValidator()
+
+
     @Transactional
     @PreAuthorize("hasAuthority('WRITE')")
     fun create(createDto: AlphaWithHistoryCreateRequestDto): AlphaWithHistoryEntity {
 
         logger.info("BEGIN: create AlphaWithHistory. dto=$createDto")
+
+        createDto.validateStructure().throwIfInvalid()
 
         val entity: AlphaWithHistoryEntity = buildEntity(createDto)
 
@@ -62,6 +67,8 @@ class AlphaWithHistoryCrudService(
     @Transactional
     fun create(entity: AlphaWithHistoryEntity): AlphaWithHistoryEntity {
 
+        this.entityValidator.validate(entity).throwIfInvalid()
+
         this.entityRepo.insert(entity)
         this.alphaWithHistoryCrudNotifier.onEntityCreated(entity)
         return entity
@@ -81,7 +88,24 @@ class AlphaWithHistoryCrudService(
     @PreAuthorize("hasAuthority('WRITE')")
     fun update(editDto: AlphaWithHistoryUpdateRequestDto) {
 
+
+        editDto.validateStructure().throwIfInvalid()
+
         val id = editDto.id
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                AlphaWithHistoryEntity(
+                    createdTimestamp = existing.createdTimestamp,
+                    id = existing.id,
+                    someInt = editDto.someInt,
+                    someString = editDto.someString,
+                    version = existing.version
+                )
+            ).throwIfInvalid()
+        }
         val version = editDto.version
         val updater = AlphaWithHistoryEntityUpdater.forPrimaryKey(id, version) {
             someInt(editDto.someInt)
@@ -101,6 +125,22 @@ class AlphaWithHistoryCrudService(
 
         logger.info("BEGIN: updateSomeInt. currentUsername=${currentUsername}, dto=$editDto")
 
+        editDto.validateStructure().throwIfInvalid()
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                AlphaWithHistoryEntity(
+                    createdTimestamp = existing.createdTimestamp,
+                    id = existing.id,
+                    someInt = editDto.someInt,
+                    someString = existing.someString,
+                    version = existing.version
+                )
+            ).throwIfInvalid()
+        }
+
         val version = editDto.version
 
         val updater = AlphaWithHistoryEntityUpdater.forPrimaryKey(editDto.id, version) {
@@ -119,6 +159,22 @@ class AlphaWithHistoryCrudService(
         val currentUsername = CurrentUserHolder.currentUsername
 
         logger.info("BEGIN: updateSomeString. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                AlphaWithHistoryEntity(
+                    createdTimestamp = existing.createdTimestamp,
+                    id = existing.id,
+                    someInt = existing.someInt,
+                    someString = editDto.someString,
+                    version = existing.version
+                )
+            ).throwIfInvalid()
+        }
 
         val version = editDto.version
 

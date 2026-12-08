@@ -13,15 +13,21 @@ import java.util.UUID
 @Component
 class UnmodifiableCrudService(
     private val entityRepo: UnmodifiableRepo,
-    private val maiaProblems: MaiaProblems
+    private val maiaProblems: MaiaProblems,
+    private val someUniqueIntLookup: UnmodifiableSomeUniqueIntLookup
 ) {
 
 
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
+    private val entityValidator = UnmodifiableValidator(someUniqueIntLookup = someUniqueIntLookup)
+
+
     @Transactional
     fun create(entity: UnmodifiableEntity): UnmodifiableEntity {
+
+        this.entityValidator.validate(entity).throwIfInvalid()
 
         this.entityRepo.insert(entity)
         return entity

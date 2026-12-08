@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.join
 
-import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.security.access.prepost.PreAuthorize
@@ -25,7 +24,7 @@ class BravoCrudEndpoint(val crudService: BravoCrudService) {
     @PostMapping("/api/bravo/create")
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAuthority('WRITE')")
-    fun create(@RequestBody @Valid createDto: BravoCreateRequestDto): BravoRefDto {
+    fun create(@RequestBody createDto: BravoCreateRequestDto): BravoRefDto {
 
         val entity = this.crudService.create(createDto)
 
@@ -47,7 +46,7 @@ class BravoCrudEndpoint(val crudService: BravoCrudService) {
 
     @PutMapping("/api/bravo/update", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun update(@RequestBody @Valid editDto: BravoUpdateRequestDto) {
+    fun update(@RequestBody editDto: BravoUpdateRequestDto) {
 
         this.crudService.update(editDto)
 
@@ -56,7 +55,7 @@ class BravoCrudEndpoint(val crudService: BravoCrudService) {
 
     @PutMapping("/api/bravo/inline/some-int", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateSomeInt(@RequestBody @Valid editDto: BravoUpdate_someIntRequestDto) {
+    fun updateSomeInt(@RequestBody editDto: BravoUpdate_someIntRequestDto) {
 
         this.crudService.updateSomeInt(editDto)
 
@@ -65,7 +64,7 @@ class BravoCrudEndpoint(val crudService: BravoCrudService) {
 
     @PutMapping("/api/bravo/inline/some-string", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateSomeString(@RequestBody @Valid editDto: BravoUpdate_someStringRequestDto) {
+    fun updateSomeString(@RequestBody editDto: BravoUpdate_someStringRequestDto) {
 
         this.crudService.updateSomeString(editDto)
 
@@ -74,7 +73,7 @@ class BravoCrudEndpoint(val crudService: BravoCrudService) {
 
     @PutMapping("/api/bravo/inline/alpha", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateAlpha(@RequestBody @Valid editDto: BravoUpdate_alphaRequestDto) {
+    fun updateAlpha(@RequestBody editDto: BravoUpdate_alphaRequestDto) {
 
         this.crudService.updateAlpha(editDto)
 

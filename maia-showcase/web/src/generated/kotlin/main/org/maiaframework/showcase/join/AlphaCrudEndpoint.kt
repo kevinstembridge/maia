@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.join
 
-import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.security.access.prepost.PreAuthorize
@@ -25,7 +24,7 @@ class AlphaCrudEndpoint(val crudService: AlphaCrudService) {
     @PostMapping("/api/alpha/create")
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAuthority('WRITE')")
-    fun create(@RequestBody @Valid createDto: AlphaCreateRequestDto): AlphaRefDto {
+    fun create(@RequestBody createDto: AlphaCreateRequestDto): AlphaRefDto {
 
         val entity = this.crudService.create(createDto)
 
@@ -47,7 +46,7 @@ class AlphaCrudEndpoint(val crudService: AlphaCrudService) {
 
     @PutMapping("/api/alpha/update", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun update(@RequestBody @Valid editDto: AlphaUpdateRequestDto) {
+    fun update(@RequestBody editDto: AlphaUpdateRequestDto) {
 
         this.crudService.update(editDto)
 
@@ -56,7 +55,7 @@ class AlphaCrudEndpoint(val crudService: AlphaCrudService) {
 
     @PutMapping("/api/alpha/inline/some-int", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateSomeInt(@RequestBody @Valid editDto: AlphaUpdate_someIntRequestDto) {
+    fun updateSomeInt(@RequestBody editDto: AlphaUpdate_someIntRequestDto) {
 
         this.crudService.updateSomeInt(editDto)
 
@@ -65,7 +64,7 @@ class AlphaCrudEndpoint(val crudService: AlphaCrudService) {
 
     @PutMapping("/api/alpha/inline/some-string", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateSomeString(@RequestBody @Valid editDto: AlphaUpdate_someStringRequestDto) {
+    fun updateSomeString(@RequestBody editDto: AlphaUpdate_someStringRequestDto) {
 
         this.crudService.updateSomeString(editDto)
 

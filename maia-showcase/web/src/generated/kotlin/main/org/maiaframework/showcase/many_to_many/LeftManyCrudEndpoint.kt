@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.many_to_many
 
-import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.security.access.prepost.PreAuthorize
@@ -25,7 +24,7 @@ class LeftManyCrudEndpoint(val crudService: LeftManyCrudService) {
     @PostMapping("/api/left-many/create")
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAuthority('WRITE')")
-    fun create(@RequestBody @Valid createDto: LeftManyCreateRequestDto): LeftManyRefDto {
+    fun create(@RequestBody createDto: LeftManyCreateRequestDto): LeftManyRefDto {
 
         val entity = this.crudService.create(createDto)
 
@@ -47,7 +46,7 @@ class LeftManyCrudEndpoint(val crudService: LeftManyCrudService) {
 
     @PutMapping("/api/left-many/update", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun update(@RequestBody @Valid editDto: LeftManyUpdateRequestDto) {
+    fun update(@RequestBody editDto: LeftManyUpdateRequestDto) {
 
         this.crudService.update(editDto)
 
@@ -56,7 +55,7 @@ class LeftManyCrudEndpoint(val crudService: LeftManyCrudService) {
 
     @PutMapping("/api/left-many/inline/some-int", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateSomeInt(@RequestBody @Valid editDto: LeftManyUpdate_someIntRequestDto) {
+    fun updateSomeInt(@RequestBody editDto: LeftManyUpdate_someIntRequestDto) {
 
         this.crudService.updateSomeInt(editDto)
 
@@ -65,7 +64,7 @@ class LeftManyCrudEndpoint(val crudService: LeftManyCrudService) {
 
     @PutMapping("/api/left-many/inline/some-string", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateSomeString(@RequestBody @Valid editDto: LeftManyUpdate_someStringRequestDto) {
+    fun updateSomeString(@RequestBody editDto: LeftManyUpdate_someStringRequestDto) {
 
         this.crudService.updateSomeString(editDto)
 

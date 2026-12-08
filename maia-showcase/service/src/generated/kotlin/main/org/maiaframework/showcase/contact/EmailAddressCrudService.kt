@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional
 
 @Component
 class EmailAddressCrudService(
+    private val createdByExistsLookup: EmailAddressCreatedByExistsLookup,
     private val emailAddressVerificationRepo: EmailAddressVerificationRepo,
     private val entityRepo: EmailAddressRepo,
     private val maiaProblems: MaiaProblems,
@@ -24,8 +25,13 @@ class EmailAddressCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
+    private val entityValidator = EmailAddressValidator(createdByExistsLookup = createdByExistsLookup)
+
+
     @Transactional
     fun create(entity: EmailAddressEntity): EmailAddressEntity {
+
+        this.entityValidator.validate(entity).throwIfInvalid()
 
         this.entityRepo.insert(entity)
         return entity

@@ -7,23 +7,18 @@ import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty
-import jakarta.validation.constraints.NotBlank
-import jakarta.validation.constraints.NotNull
-import org.hibernate.validator.constraints.Length
+import org.maiaframework.common.entityvalidation.ConstraintKind
+import org.maiaframework.common.entityvalidation.ValidationResult
+import org.maiaframework.common.entityvalidation.Violation
 
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 class CompositePrimaryKeyCreateRequestDto
 @JsonCreator constructor(
-    @field:NotNull
     @param:JsonProperty("someInt", access = JsonProperty.Access.READ_WRITE) 
     private val someInt_raw: Int?,
-    @field:NotBlank
-    @field:Length(max = 100)
     @param:JsonProperty("someModifiableString", access = JsonProperty.Access.READ_WRITE) 
     private val someModifiableString_raw: String?,
-    @field:NotBlank
-    @field:Length(max = 100)
     @param:JsonProperty("someString", access = JsonProperty.Access.READ_WRITE) 
     private val someString_raw: String?
 ) {
@@ -41,12 +36,31 @@ class CompositePrimaryKeyCreateRequestDto
     val someString: String by lazy { someString_raw!! }
 
 
+    /**
+     * Reports missing required fields and values that do not parse (enum names, periods). When this is valid the
+     * accessors for the required fields are safe to use.
+     */
+    fun validateStructure(): ValidationResult {
+
+        val violations = mutableListOf<Violation>()
+
+        if (this.someInt_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "someInt", emptyMap(), "Some Int is required")) }
+
+        if (this.someModifiableString_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "someModifiableString", emptyMap(), "Some Modifiable String is required")) }
+
+        if (this.someString_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "someString", emptyMap(), "Some String is required")) }
+
+        return ValidationResult.of(violations)
+
+    }
+
+
     override fun toString(): String {
 
         return "CompositePrimaryKeyCreateRequestDto{" +
-                "someInt = '" + this.someInt + '\'' + ", " + 
-                "someModifiableString = '" + this.someModifiableString + '\'' + ", " + 
-                "someString = '" + this.someString + '\'' +
+                "someInt = '" + this.someInt_raw + '\'' + ", " + 
+                "someModifiableString = '" + this.someModifiableString_raw + '\'' + ", " + 
+                "someString = '" + this.someString_raw + '\'' +
                 "}"
 
     }

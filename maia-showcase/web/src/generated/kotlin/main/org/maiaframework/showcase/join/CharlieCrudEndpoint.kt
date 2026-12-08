@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.join
 
-import jakarta.validation.Valid
 import org.maiaframework.webapp.domain.EntityCreatedResponseDto
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
@@ -24,7 +23,7 @@ class CharlieCrudEndpoint(val crudService: CharlieCrudService) {
 
     @PostMapping("/api/charlie/create")
     @ResponseStatus(HttpStatus.CREATED)
-    fun create(@RequestBody @Valid createDto: CharlieCreateRequestDto): EntityCreatedResponseDto {
+    fun create(@RequestBody createDto: CharlieCreateRequestDto): EntityCreatedResponseDto {
 
         val entity = this.crudService.create(createDto)
         val id = entity.id.toString()
@@ -43,7 +42,7 @@ class CharlieCrudEndpoint(val crudService: CharlieCrudService) {
 
 
     @PutMapping("/api/charlie/update", produces = [MediaType.APPLICATION_JSON_VALUE])
-    fun update(@RequestBody @Valid editDto: CharlieUpdateRequestDto) {
+    fun update(@RequestBody editDto: CharlieUpdateRequestDto) {
 
         this.crudService.update(editDto)
 
@@ -51,7 +50,7 @@ class CharlieCrudEndpoint(val crudService: CharlieCrudService) {
 
 
     @PutMapping("/api/charlie/inline/bravo", produces = [MediaType.APPLICATION_JSON_VALUE])
-    fun updateBravo(@RequestBody @Valid editDto: CharlieUpdate_bravoRequestDto) {
+    fun updateBravo(@RequestBody editDto: CharlieUpdate_bravoRequestDto) {
 
         this.crudService.updateBravo(editDto)
 

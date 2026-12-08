@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.composite_pk
 
-import jakarta.validation.Valid
 import org.maiaframework.webapp.domain.EntityCreatedResponseDto
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
@@ -26,7 +25,7 @@ class CompositePrimaryKeyCrudEndpoint(val crudService: CompositePrimaryKeyCrudSe
     @PostMapping("/api/composite-primary-key/create")
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAuthority('WRITE')")
-    fun create(@RequestBody @Valid createDto: CompositePrimaryKeyCreateRequestDto): EntityCreatedResponseDto {
+    fun create(@RequestBody createDto: CompositePrimaryKeyCreateRequestDto): EntityCreatedResponseDto {
 
         val entity = this.crudService.create(createDto)
         val id = listOf(entity.someInt, entity.someString).joinToString(":") { encode(it.toString(), "UTF-8") }
@@ -46,7 +45,7 @@ class CompositePrimaryKeyCrudEndpoint(val crudService: CompositePrimaryKeyCrudSe
 
     @PutMapping("/api/composite-primary-key/update", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun update(@RequestBody @Valid editDto: CompositePrimaryKeyUpdateRequestDto) {
+    fun update(@RequestBody editDto: CompositePrimaryKeyUpdateRequestDto) {
 
         this.crudService.update(editDto)
 
@@ -55,7 +54,7 @@ class CompositePrimaryKeyCrudEndpoint(val crudService: CompositePrimaryKeyCrudSe
 
     @PutMapping("/api/composite-primary-key/inline/some-modifiable-string", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateSomeModifiableString(@RequestBody @Valid editDto: CompositePrimaryKeyUpdate_someModifiableStringRequestDto) {
+    fun updateSomeModifiableString(@RequestBody editDto: CompositePrimaryKeyUpdate_someModifiableStringRequestDto) {
 
         this.crudService.updateSomeModifiableString(editDto)
 

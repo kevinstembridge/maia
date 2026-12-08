@@ -7,9 +7,9 @@ import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty
-import jakarta.validation.constraints.NotBlank
-import jakarta.validation.constraints.NotNull
-import org.hibernate.validator.constraints.Length
+import org.maiaframework.common.entityvalidation.ConstraintKind
+import org.maiaframework.common.entityvalidation.ValidationResult
+import org.maiaframework.common.entityvalidation.Violation
 import java.util.UUID
 
 
@@ -26,11 +26,8 @@ class LeftManyCreateRequestDto
     private val rightSystemSingleEffectiveEntities_raw: List<RightSystemSingleEffectiveJoinRequestDto>?,
     @param:JsonProperty("rightUserEffectiveEntities", access = JsonProperty.Access.READ_WRITE) 
     private val rightUserEffectiveEntities_raw: List<RightUserEffectiveJoinRequestDto>?,
-    @field:NotNull
     @param:JsonProperty("someInt", access = JsonProperty.Access.READ_WRITE) 
     private val someInt_raw: Int?,
-    @field:NotBlank
-    @field:Length(max = 100)
     @param:JsonProperty("someString", access = JsonProperty.Access.READ_WRITE) 
     private val someString_raw: String?
 ) {
@@ -64,16 +61,33 @@ class LeftManyCreateRequestDto
     val rightUserEffectiveEntities: List<RightUserEffectiveJoinRequestDto> by lazy { rightUserEffectiveEntities_raw ?: emptyList() }
 
 
+    /**
+     * Reports missing required fields and values that do not parse (enum names, periods). When this is valid the
+     * accessors for the required fields are safe to use.
+     */
+    fun validateStructure(): ValidationResult {
+
+        val violations = mutableListOf<Violation>()
+
+        if (this.someInt_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "someInt", emptyMap(), "Some Int is required")) }
+
+        if (this.someString_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "someString", emptyMap(), "Some String is required")) }
+
+        return ValidationResult.of(violations)
+
+    }
+
+
     override fun toString(): String {
 
         return "LeftManyCreateRequestDto{" +
-                "someInt = '" + this.someInt + '\'' + ", " + 
-                "someString = '" + this.someString + '\'' + ", " + 
-                "rightEntities = '" + this.rightEntities + '\'' + ", " + 
-                "rightSimpleEntityIds = '" + this.rightSimpleEntityIds + '\'' + ", " + 
-                "rightSystemEffectiveEntities = '" + this.rightSystemEffectiveEntities + '\'' + ", " + 
-                "rightSystemSingleEffectiveEntities = '" + this.rightSystemSingleEffectiveEntities + '\'' + ", " + 
-                "rightUserEffectiveEntities = '" + this.rightUserEffectiveEntities + '\'' +
+                "someInt = '" + this.someInt_raw + '\'' + ", " + 
+                "someString = '" + this.someString_raw + '\'' + ", " + 
+                "rightEntities = '" + this.rightEntities_raw + '\'' + ", " + 
+                "rightSimpleEntityIds = '" + this.rightSimpleEntityIds_raw + '\'' + ", " + 
+                "rightSystemEffectiveEntities = '" + this.rightSystemEffectiveEntities_raw + '\'' + ", " + 
+                "rightSystemSingleEffectiveEntities = '" + this.rightSystemSingleEffectiveEntities_raw + '\'' + ", " + 
+                "rightUserEffectiveEntities = '" + this.rightUserEffectiveEntities_raw + '\'' +
                 "}"
 
     }

@@ -7,17 +7,17 @@ import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty
-import jakarta.validation.constraints.NotNull
+import org.maiaframework.common.entityvalidation.ConstraintKind
+import org.maiaframework.common.entityvalidation.ValidationResult
+import org.maiaframework.common.entityvalidation.Violation
 import java.util.UUID
 
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 class LeftToRightComplexUpdate_someIntOnComplexRequestDto
 @JsonCreator constructor(
-    @field:NotNull
     @param:JsonProperty("id", access = JsonProperty.Access.READ_WRITE) 
     private val id_raw: UUID?,
-    @field:NotNull
     @param:JsonProperty("someIntOnComplex", access = JsonProperty.Access.READ_WRITE) 
     private val someIntOnComplex_raw: Int?
 ) {
@@ -31,11 +31,28 @@ class LeftToRightComplexUpdate_someIntOnComplexRequestDto
     val someIntOnComplex: Int by lazy { someIntOnComplex_raw!! }
 
 
+    /**
+     * Reports missing required fields and values that do not parse (enum names, periods). When this is valid the
+     * accessors for the required fields are safe to use.
+     */
+    fun validateStructure(): ValidationResult {
+
+        val violations = mutableListOf<Violation>()
+
+        if (this.id_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "id", emptyMap(), "ID is required")) }
+
+        if (this.someIntOnComplex_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "someIntOnComplex", emptyMap(), "Some Int On Complex is required")) }
+
+        return ValidationResult.of(violations)
+
+    }
+
+
     override fun toString(): String {
 
         return "LeftToRightComplexUpdate_someIntOnComplexRequestDto{" +
-                "id = '" + this.id + '\'' + ", " + 
-                "someIntOnComplex = '" + this.someIntOnComplex + '\'' +
+                "id = '" + this.id_raw + '\'' + ", " + 
+                "someIntOnComplex = '" + this.someIntOnComplex_raw + '\'' +
                 "}"
 
     }

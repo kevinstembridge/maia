@@ -16,6 +16,7 @@ import java.util.UUID
 
 @Component
 class BravoCrudService(
+    private val alphaExistsLookup: BravoAlphaExistsLookup,
     private val bravoCrudNotifier: BravoCrudNotifier,
     private val charlieRepo: CharlieRepo,
     private val entityRepo: BravoRepo,
@@ -26,11 +27,16 @@ class BravoCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
+    private val entityValidator = BravoValidator(alphaExistsLookup = alphaExistsLookup)
+
+
     @Transactional
     @PreAuthorize("hasAuthority('WRITE')")
     fun create(createDto: BravoCreateRequestDto): BravoEntity {
 
         logger.info("BEGIN: create Bravo. dto=$createDto")
+
+        createDto.validateStructure().throwIfInvalid()
 
         val entity: BravoEntity = buildEntity(createDto)
 
@@ -61,6 +67,8 @@ class BravoCrudService(
     @Transactional
     fun create(entity: BravoEntity): BravoEntity {
 
+        this.entityValidator.validate(entity).throwIfInvalid()
+
         this.entityRepo.insert(entity)
         this.bravoCrudNotifier.onEntityCreated(entity)
         return entity
@@ -80,7 +88,24 @@ class BravoCrudService(
     @PreAuthorize("hasAuthority('WRITE')")
     fun update(editDto: BravoUpdateRequestDto) {
 
+
+        editDto.validateStructure().throwIfInvalid()
+
         val id = editDto.id
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                BravoEntity(
+                    alpha = editDto.alpha,
+                    createdTimestamp = existing.createdTimestamp,
+                    id = existing.id,
+                    someInt = editDto.someInt,
+                    someString = editDto.someString
+                )
+            ).throwIfInvalid()
+        }
         val updater = BravoEntityUpdater.forPrimaryKey(id) {
             alpha(editDto.alpha)
             someInt(editDto.someInt)
@@ -100,6 +125,22 @@ class BravoCrudService(
 
         logger.info("BEGIN: updateSomeInt. currentUsername=${currentUsername}, dto=$editDto")
 
+        editDto.validateStructure().throwIfInvalid()
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                BravoEntity(
+                    alpha = existing.alpha,
+                    createdTimestamp = existing.createdTimestamp,
+                    id = existing.id,
+                    someInt = editDto.someInt,
+                    someString = existing.someString
+                )
+            ).throwIfInvalid()
+        }
+
         val updater = BravoEntityUpdater.forPrimaryKey(editDto.id) {
             someInt(editDto.someInt)
         }
@@ -117,6 +158,22 @@ class BravoCrudService(
 
         logger.info("BEGIN: updateSomeString. currentUsername=${currentUsername}, dto=$editDto")
 
+        editDto.validateStructure().throwIfInvalid()
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                BravoEntity(
+                    alpha = existing.alpha,
+                    createdTimestamp = existing.createdTimestamp,
+                    id = existing.id,
+                    someInt = existing.someInt,
+                    someString = editDto.someString
+                )
+            ).throwIfInvalid()
+        }
+
         val updater = BravoEntityUpdater.forPrimaryKey(editDto.id) {
             someString(editDto.someString)
         }
@@ -133,6 +190,22 @@ class BravoCrudService(
         val currentUsername = CurrentUserHolder.currentUsername
 
         logger.info("BEGIN: updateAlpha. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                BravoEntity(
+                    alpha = editDto.alpha,
+                    createdTimestamp = existing.createdTimestamp,
+                    id = existing.id,
+                    someInt = existing.someInt,
+                    someString = existing.someString
+                )
+            ).throwIfInvalid()
+        }
 
         val updater = BravoEntityUpdater.forPrimaryKey(editDto.id) {
             alpha(editDto.alpha)

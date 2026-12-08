@@ -20,8 +20,13 @@ class ForeignKeyChildCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
+    private val entityValidator = ForeignKeyChildValidator()
+
+
     @Transactional
     fun create(entity: ForeignKeyChildEntity): ForeignKeyChildEntity {
+
+        this.entityValidator.validate(entity).throwIfInvalid()
 
         this.entityRepo.insert(entity)
         return entity

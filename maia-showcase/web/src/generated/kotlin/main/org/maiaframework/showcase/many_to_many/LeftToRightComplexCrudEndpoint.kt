@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.many_to_many
 
-import jakarta.validation.Valid
 import org.maiaframework.webapp.domain.EntityCreatedResponseDto
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
@@ -26,7 +25,7 @@ class LeftToRightComplexCrudEndpoint(val crudService: LeftToRightComplexCrudServ
     @PostMapping("/api/left-to-right-complex/create")
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAuthority('WRITE')")
-    fun create(@RequestBody @Valid createDto: LeftToRightComplexCreateRequestDto): EntityCreatedResponseDto {
+    fun create(@RequestBody createDto: LeftToRightComplexCreateRequestDto): EntityCreatedResponseDto {
 
         val entity = this.crudService.create(createDto)
         val id = entity.id.toString()
@@ -46,7 +45,7 @@ class LeftToRightComplexCrudEndpoint(val crudService: LeftToRightComplexCrudServ
 
     @PutMapping("/api/left-to-right-complex/update", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun update(@RequestBody @Valid editDto: LeftToRightComplexUpdateRequestDto) {
+    fun update(@RequestBody editDto: LeftToRightComplexUpdateRequestDto) {
 
         this.crudService.update(editDto)
 
@@ -55,7 +54,7 @@ class LeftToRightComplexCrudEndpoint(val crudService: LeftToRightComplexCrudServ
 
     @PutMapping("/api/left-to-right-complex/inline/some-int-on-complex", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateSomeIntOnComplex(@RequestBody @Valid editDto: LeftToRightComplexUpdate_someIntOnComplexRequestDto) {
+    fun updateSomeIntOnComplex(@RequestBody editDto: LeftToRightComplexUpdate_someIntOnComplexRequestDto) {
 
         this.crudService.updateSomeIntOnComplex(editDto)
 
@@ -64,7 +63,7 @@ class LeftToRightComplexCrudEndpoint(val crudService: LeftToRightComplexCrudServ
 
     @PutMapping("/api/left-to-right-complex/inline/left", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateLeft(@RequestBody @Valid editDto: LeftToRightComplexUpdate_leftRequestDto) {
+    fun updateLeft(@RequestBody editDto: LeftToRightComplexUpdate_leftRequestDto) {
 
         this.crudService.updateLeft(editDto)
 
@@ -73,7 +72,7 @@ class LeftToRightComplexCrudEndpoint(val crudService: LeftToRightComplexCrudServ
 
     @PutMapping("/api/left-to-right-complex/inline/right", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateRight(@RequestBody @Valid editDto: LeftToRightComplexUpdate_rightRequestDto) {
+    fun updateRight(@RequestBody editDto: LeftToRightComplexUpdate_rightRequestDto) {
 
         this.crudService.updateRight(editDto)
 

@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.versioned
 
-import jakarta.validation.Valid
 import org.maiaframework.webapp.domain.EntityCreatedResponseDto
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
@@ -26,7 +25,7 @@ class SomeVersionedCrudEndpoint(val crudService: SomeVersionedCrudService) {
     @PostMapping("/api/some-versioned/create")
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAuthority('WRITE')")
-    fun create(@RequestBody @Valid createDto: SomeVersionedCreateRequestDto): EntityCreatedResponseDto {
+    fun create(@RequestBody createDto: SomeVersionedCreateRequestDto): EntityCreatedResponseDto {
 
         val entity = this.crudService.create(createDto)
         val id = entity.id.toString()
@@ -46,7 +45,7 @@ class SomeVersionedCrudEndpoint(val crudService: SomeVersionedCrudService) {
 
     @PutMapping("/api/some-versioned/update", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun update(@RequestBody @Valid editDto: SomeVersionedUpdateRequestDto) {
+    fun update(@RequestBody editDto: SomeVersionedUpdateRequestDto) {
 
         this.crudService.update(editDto)
 
@@ -55,7 +54,7 @@ class SomeVersionedCrudEndpoint(val crudService: SomeVersionedCrudService) {
 
     @PutMapping("/api/some-versioned/inline/some-string", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateSomeString(@RequestBody @Valid editDto: SomeVersionedUpdate_someStringRequestDto) {
+    fun updateSomeString(@RequestBody editDto: SomeVersionedUpdate_someStringRequestDto) {
 
         this.crudService.updateSomeString(editDto)
 
@@ -64,7 +63,7 @@ class SomeVersionedCrudEndpoint(val crudService: SomeVersionedCrudService) {
 
     @PutMapping("/api/some-versioned/inline/some-int", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateSomeInt(@RequestBody @Valid editDto: SomeVersionedUpdate_someIntRequestDto) {
+    fun updateSomeInt(@RequestBody editDto: SomeVersionedUpdate_someIntRequestDto) {
 
         this.crudService.updateSomeInt(editDto)
 

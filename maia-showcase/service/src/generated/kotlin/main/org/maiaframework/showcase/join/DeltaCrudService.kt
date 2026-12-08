@@ -14,6 +14,8 @@ import java.util.UUID
 
 @Component
 class DeltaCrudService(
+    private val alphaExistsLookup: DeltaAlphaExistsLookup,
+    private val charlieExistsLookup: DeltaCharlieExistsLookup,
     private val deltaCrudNotifier: DeltaCrudNotifier,
     private val entityRepo: DeltaRepo,
     private val maiaProblems: MaiaProblems
@@ -23,10 +25,15 @@ class DeltaCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
+    private val entityValidator = DeltaValidator(alphaExistsLookup = alphaExistsLookup, charlieExistsLookup = charlieExistsLookup)
+
+
     @Transactional
     fun create(createDto: DeltaCreateRequestDto): DeltaEntity {
 
         logger.info("BEGIN: create Delta. dto=$createDto")
+
+        createDto.validateStructure().throwIfInvalid()
 
         val entity: DeltaEntity = buildEntity(createDto)
 
@@ -56,6 +63,8 @@ class DeltaCrudService(
 
     @Transactional
     fun create(entity: DeltaEntity): DeltaEntity {
+
+        this.entityValidator.validate(entity).throwIfInvalid()
 
         this.entityRepo.insert(entity)
         this.deltaCrudNotifier.onEntityCreated(entity)

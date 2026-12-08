@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.join
 
-import jakarta.validation.Valid
 import org.maiaframework.webapp.domain.EntityCreatedResponseDto
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.DeleteMapping
@@ -21,7 +20,7 @@ class DeltaCrudEndpoint(val crudService: DeltaCrudService) {
 
     @PostMapping("/api/delta/create")
     @ResponseStatus(HttpStatus.CREATED)
-    fun create(@RequestBody @Valid createDto: DeltaCreateRequestDto): EntityCreatedResponseDto {
+    fun create(@RequestBody createDto: DeltaCreateRequestDto): EntityCreatedResponseDto {
 
         val entity = this.crudService.create(createDto)
         val id = entity.id.toString()

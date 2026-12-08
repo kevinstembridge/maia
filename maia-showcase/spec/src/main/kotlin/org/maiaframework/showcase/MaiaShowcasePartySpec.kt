@@ -8,6 +8,7 @@ import org.maiaframework.gen.spec.definition.EffectiveRangeManagedBy
 import org.maiaframework.gen.spec.definition.ValueClassDefs
 import org.maiaframework.gen.spec.definition.flags.AllowDeleteAll
 import org.maiaframework.gen.spec.definition.flags.Deletable
+import org.maiaframework.gen.spec.definition.flags.WithEntityValidator
 import org.maiaframework.gen.spec.definition.flags.IsEditableByUser
 import org.maiaframework.gen.spec.definition.flags.WithGeneratedDto
 import org.maiaframework.gen.spec.definition.flags.WithGeneratedEndpoint
@@ -161,6 +162,7 @@ class MaiaShowcasePartySpec : AbstractSpec(appKey = AppKey("maia_party"), defaul
 
     val orgRoleEntityDef = entity(
         "org.maiaframework.showcase.org", "OrgRole",
+        withEntityValidator = WithEntityValidator.TRUE
     ) {
         refDtoFieldNames("displayName")
         field("key", orgRoleKeyStringType) {
@@ -181,7 +183,8 @@ class MaiaShowcasePartySpec : AbstractSpec(appKey = AppKey("maia_party"), defaul
     val orgEntityDef = entity(
         "org.maiaframework.showcase.org",
         "Organization",
-        recordVersionHistory = false
+        recordVersionHistory = false,
+        withEntityValidator = WithEntityValidator.TRUE
     ) {
         refDtoFieldNames("orgName")
         superclass(partyEntityDef)
@@ -219,6 +222,7 @@ class MaiaShowcasePartySpec : AbstractSpec(appKey = AppKey("maia_party"), defaul
     val orgToOrgRoleEntityDef = simpleManyToManyEntity(
         "org.maiaframework.showcase.org",
         "OrgToOrgRole",
+        withEntityValidator = WithEntityValidator.TRUE,
         leftEntity = ReferencedEntity(
             fieldName = "org",
             displayName = "Organization",
@@ -240,7 +244,8 @@ class MaiaShowcasePartySpec : AbstractSpec(appKey = AppKey("maia_party"), defaul
     val personEntityDef = entity(
         "org.maiaframework.showcase.person",
         "Person",
-        recordVersionHistory = false
+        recordVersionHistory = false,
+        withEntityValidator = WithEntityValidator.TRUE
     ) {
         superclass(partyEntityDef)
         typeDiscriminator("PER")
@@ -276,7 +281,8 @@ class MaiaShowcasePartySpec : AbstractSpec(appKey = AppKey("maia_party"), defaul
     val userEntityDef = entity(
         "org.maiaframework.showcase.user",
         "User",
-        recordVersionHistory = false
+        recordVersionHistory = false,
+        withEntityValidator = WithEntityValidator.TRUE
     ) {
         refDtoFieldNames("displayName")
         superclass(personEntityDef)
@@ -356,6 +362,7 @@ class MaiaShowcasePartySpec : AbstractSpec(appKey = AppKey("maia_party"), defaul
     val userGroupEntityDef = entity(
         "org.maiaframework.showcase.user",
         "UserGroup",
+        withEntityValidator = WithEntityValidator.TRUE
     ) {
         refDtoFieldNames("name")
         moduleName("ops")
@@ -381,6 +388,7 @@ class MaiaShowcasePartySpec : AbstractSpec(appKey = AppKey("maia_party"), defaul
     val orgUserGroupEntityDef = entity(
         "org.maiaframework.showcase.org",
         "OrgUserGroup",
+        withEntityValidator = WithEntityValidator.TRUE
     ) {
         moduleName("ops")
         superclass(userGroupEntityDef)
@@ -392,6 +400,7 @@ class MaiaShowcasePartySpec : AbstractSpec(appKey = AppKey("maia_party"), defaul
     val userGroupMembershipEntityDef = manyToManyEntity(
         "org.maiaframework.showcase.user",
         "UserGroupMembership",
+        withEntityValidator = WithEntityValidator.TRUE,
         leftEntity = ReferencedEntity("userGroup", "User Group", userGroupEntityDef, IsEditableByUser.TRUE),
         rightEntity = ReferencedEntity("user", "User", userEntityDef, IsEditableByUser.TRUE)
     ) {
@@ -462,7 +471,8 @@ class MaiaShowcasePartySpec : AbstractSpec(appKey = AppKey("maia_party"), defaul
     val emailAddressEntityDef = entity(
         "org.maiaframework.showcase.contact",
         "EmailAddress",
-        recordVersionHistory = false
+        recordVersionHistory = false,
+        withEntityValidator = WithEntityValidator.TRUE
     ) {
         refDtoFieldNames("emailAddress")
         moduleName("ops")
@@ -477,6 +487,7 @@ class MaiaShowcasePartySpec : AbstractSpec(appKey = AppKey("maia_party"), defaul
     val partyEmailAddressEntityDef = manyToManyEntity(
         "org.maiaframework.showcase.party.contact",
         "PartyEmailAddress",
+        withEntityValidator = WithEntityValidator.TRUE,
         leftEntity = ReferencedEntity("party", "Party", partyEntityDef, IsEditableByUser.TRUE),
         rightEntity = ReferencedEntity("emailAddress", "Email Address", emailAddressEntityDef, IsEditableByUser.TRUE),
         versioned = true
@@ -499,7 +510,8 @@ class MaiaShowcasePartySpec : AbstractSpec(appKey = AppKey("maia_party"), defaul
         "org.maiaframework.showcase.party.contact",
         "EmailAddressVerification",
         versioned = true,
-        recordVersionHistory = false
+        recordVersionHistory = false,
+        withEntityValidator = WithEntityValidator.TRUE
     ) {
         moduleName("ops")
         foreignKey("emailAddress", emailAddressEntityDef)

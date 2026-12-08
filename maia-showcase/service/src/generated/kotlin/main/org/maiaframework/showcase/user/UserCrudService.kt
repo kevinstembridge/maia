@@ -31,6 +31,9 @@ class UserCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
+    private val entityValidator = UserValidator()
+
+
     @Transactional
     @PreAuthorize("hasAuthority('WRITE')")
     fun create(createDto: UserCreateRequestDto): UserEntity {
@@ -38,6 +41,8 @@ class UserCrudService(
         val currentUser = CurrentUserHolder.currentUser
 
         logger.info("BEGIN: create User. createdBy=${currentUser.username}, dto=$createDto")
+
+        createDto.validateStructure().throwIfInvalid()
 
         val entity: UserEntity = buildEntity(createDto, currentUser)
 
@@ -89,6 +94,8 @@ class UserCrudService(
     @Transactional
     fun create(entity: UserEntity): UserEntity {
 
+        this.entityValidator.validate(entity).throwIfInvalid()
+
         this.entityRepo.insert(entity)
         this.userCrudNotifier.onEntityCreated(entity)
         return entity
@@ -127,7 +134,31 @@ class UserCrudService(
     @PreAuthorize("hasAuthority('WRITE')")
     fun update(editDto: UserUpdateRequestDto) {
 
+
+        editDto.validateStructure().throwIfInvalid()
+
         val id = editDto.id
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                UserEntity(
+                    authorities = editDto.authorities,
+                    createdBy = existing.createdBy,
+                    createdTimestamp = existing.createdTimestamp,
+                    displayName = existing.displayName,
+                    encryptedPassword = existing.encryptedPassword,
+                    firstName = editDto.firstName,
+                    id = existing.id,
+                    lastModifiedBy = existing.lastModifiedBy,
+                    lastModifiedTimestamp = existing.lastModifiedTimestamp,
+                    lastName = editDto.lastName,
+                    lifecycleState = existing.lifecycleState,
+                    version = existing.version
+                )
+            ).throwIfInvalid()
+        }
         val version = editDto.version
         val updater = UserEntityUpdater.forPrimaryKey(id, version) {
             authorities(editDto.authorities)
@@ -158,6 +189,29 @@ class UserCrudService(
 
         logger.info("BEGIN: updateAuthorities. currentUsername=${currentUsername}, dto=$editDto")
 
+        editDto.validateStructure().throwIfInvalid()
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                UserEntity(
+                    authorities = editDto.authorities,
+                    createdBy = existing.createdBy,
+                    createdTimestamp = existing.createdTimestamp,
+                    displayName = existing.displayName,
+                    encryptedPassword = existing.encryptedPassword,
+                    firstName = existing.firstName,
+                    id = existing.id,
+                    lastModifiedBy = existing.lastModifiedBy,
+                    lastModifiedTimestamp = existing.lastModifiedTimestamp,
+                    lastName = existing.lastName,
+                    lifecycleState = existing.lifecycleState,
+                    version = existing.version
+                )
+            ).throwIfInvalid()
+        }
+
         val version = editDto.version
 
         val updater = UserEntityUpdater.forPrimaryKey(editDto.id, version) {
@@ -179,6 +233,29 @@ class UserCrudService(
 
         logger.info("BEGIN: updateFirstName. currentUsername=${currentUsername}, dto=$editDto")
 
+        editDto.validateStructure().throwIfInvalid()
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                UserEntity(
+                    authorities = existing.authorities,
+                    createdBy = existing.createdBy,
+                    createdTimestamp = existing.createdTimestamp,
+                    displayName = existing.displayName,
+                    encryptedPassword = existing.encryptedPassword,
+                    firstName = editDto.firstName,
+                    id = existing.id,
+                    lastModifiedBy = existing.lastModifiedBy,
+                    lastModifiedTimestamp = existing.lastModifiedTimestamp,
+                    lastName = existing.lastName,
+                    lifecycleState = existing.lifecycleState,
+                    version = existing.version
+                )
+            ).throwIfInvalid()
+        }
+
         val version = editDto.version
 
         val updater = UserEntityUpdater.forPrimaryKey(editDto.id, version) {
@@ -199,6 +276,29 @@ class UserCrudService(
         val currentUsername = CurrentUserHolder.currentUsername
 
         logger.info("BEGIN: updateLastName. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                UserEntity(
+                    authorities = existing.authorities,
+                    createdBy = existing.createdBy,
+                    createdTimestamp = existing.createdTimestamp,
+                    displayName = existing.displayName,
+                    encryptedPassword = existing.encryptedPassword,
+                    firstName = existing.firstName,
+                    id = existing.id,
+                    lastModifiedBy = existing.lastModifiedBy,
+                    lastModifiedTimestamp = existing.lastModifiedTimestamp,
+                    lastName = editDto.lastName,
+                    lifecycleState = existing.lifecycleState,
+                    version = existing.version
+                )
+            ).throwIfInvalid()
+        }
 
         val version = editDto.version
 

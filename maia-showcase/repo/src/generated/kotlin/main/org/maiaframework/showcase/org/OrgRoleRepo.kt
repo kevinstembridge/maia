@@ -100,6 +100,16 @@ class OrgRoleRepo(private val dao: OrgRoleDao) {
     }
 
 
+    fun existsByKeyExcludingPrimaryKey(
+        key: OrgRoleKey,
+        id: UUID
+    ): Boolean {
+
+        return dao.existsByKeyExcludingPrimaryKey(key, id)
+
+    }
+
+
     fun insert(entity: OrgRoleEntity) {
 
         logger.debug("insert {}", entity)

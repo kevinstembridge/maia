@@ -21,8 +21,13 @@ class UserGroupCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
+    private val entityValidator = UserGroupValidator()
+
+
     @Transactional
     fun create(entity: UserGroupEntity): UserGroupEntity {
+
+        this.entityValidator.validate(entity).throwIfInvalid()
 
         this.entityRepo.insert(entity)
         return entity

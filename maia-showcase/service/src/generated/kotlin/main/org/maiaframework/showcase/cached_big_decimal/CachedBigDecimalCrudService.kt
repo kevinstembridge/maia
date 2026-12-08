@@ -20,8 +20,13 @@ class CachedBigDecimalCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
+    private val entityValidator = CachedBigDecimalValidator()
+
+
     @Transactional
     fun create(entity: CachedBigDecimalEntity): CachedBigDecimalEntity {
+
+        this.entityValidator.validate(entity).throwIfInvalid()
 
         this.entityRepo.insert(entity)
         return entity

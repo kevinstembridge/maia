@@ -16,6 +16,7 @@ import java.util.UUID
 
 @Component
 class CharlieAgGridCrudService(
+    private val bravoExistsLookup: CharlieAgGridBravoExistsLookup,
     private val charlieAgGridCrudNotifier: CharlieAgGridCrudNotifier,
     private val entityRepo: CharlieAgGridRepo,
     private val maiaProblems: MaiaProblems
@@ -25,11 +26,16 @@ class CharlieAgGridCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
+    private val entityValidator = CharlieAgGridValidator(bravoExistsLookup = bravoExistsLookup)
+
+
     @Transactional
     @PreAuthorize("hasAuthority('WRITE')")
     fun create(createDto: CharlieAgGridCreateRequestDto): CharlieAgGridEntity {
 
         logger.info("BEGIN: create CharlieAgGrid. dto=$createDto")
+
+        createDto.validateStructure().throwIfInvalid()
 
         val entity: CharlieAgGridEntity = buildEntity(createDto)
 
@@ -60,6 +66,8 @@ class CharlieAgGridCrudService(
     @Transactional
     fun create(entity: CharlieAgGridEntity): CharlieAgGridEntity {
 
+        this.entityValidator.validate(entity).throwIfInvalid()
+
         this.entityRepo.insert(entity)
         this.charlieAgGridCrudNotifier.onEntityCreated(entity)
         return entity
@@ -79,7 +87,24 @@ class CharlieAgGridCrudService(
     @PreAuthorize("hasAuthority('WRITE')")
     fun update(editDto: CharlieAgGridUpdateRequestDto) {
 
+
+        editDto.validateStructure().throwIfInvalid()
+
         val id = editDto.id
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                CharlieAgGridEntity(
+                    bravo = editDto.bravo,
+                    createdTimestamp = existing.createdTimestamp,
+                    id = existing.id,
+                    someInt = existing.someInt,
+                    someString = existing.someString
+                )
+            ).throwIfInvalid()
+        }
         val updater = CharlieAgGridEntityUpdater.forPrimaryKey(id) {
             bravo(editDto.bravo)
         }
@@ -96,6 +121,22 @@ class CharlieAgGridCrudService(
         val currentUsername = CurrentUserHolder.currentUsername
 
         logger.info("BEGIN: updateBravo. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                CharlieAgGridEntity(
+                    bravo = editDto.bravo,
+                    createdTimestamp = existing.createdTimestamp,
+                    id = existing.id,
+                    someInt = existing.someInt,
+                    someString = existing.someString
+                )
+            ).throwIfInvalid()
+        }
 
         val updater = CharlieAgGridEntityUpdater.forPrimaryKey(editDto.id) {
             bravo(editDto.bravo)

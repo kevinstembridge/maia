@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.many_to_many
 
-import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.security.access.prepost.PreAuthorize
@@ -25,7 +24,7 @@ class RightManyCrudEndpoint(val crudService: RightManyCrudService) {
     @PostMapping("/api/right-many/create")
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAuthority('WRITE')")
-    fun create(@RequestBody @Valid createDto: RightManyCreateRequestDto): RightManyRefDto {
+    fun create(@RequestBody createDto: RightManyCreateRequestDto): RightManyRefDto {
 
         val entity = this.crudService.create(createDto)
 
@@ -47,7 +46,7 @@ class RightManyCrudEndpoint(val crudService: RightManyCrudService) {
 
     @PutMapping("/api/right-many/update", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun update(@RequestBody @Valid editDto: RightManyUpdateRequestDto) {
+    fun update(@RequestBody editDto: RightManyUpdateRequestDto) {
 
         this.crudService.update(editDto)
 
@@ -56,7 +55,7 @@ class RightManyCrudEndpoint(val crudService: RightManyCrudService) {
 
     @PutMapping("/api/right-many/inline/some-int", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateSomeInt(@RequestBody @Valid editDto: RightManyUpdate_someIntRequestDto) {
+    fun updateSomeInt(@RequestBody editDto: RightManyUpdate_someIntRequestDto) {
 
         this.crudService.updateSomeInt(editDto)
 
@@ -65,7 +64,7 @@ class RightManyCrudEndpoint(val crudService: RightManyCrudService) {
 
     @PutMapping("/api/right-many/inline/some-string", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateSomeString(@RequestBody @Valid editDto: RightManyUpdate_someStringRequestDto) {
+    fun updateSomeString(@RequestBody editDto: RightManyUpdate_someStringRequestDto) {
 
         this.crudService.updateSomeString(editDto)
 

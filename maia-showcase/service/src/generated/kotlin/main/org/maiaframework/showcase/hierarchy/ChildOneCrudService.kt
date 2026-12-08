@@ -12,16 +12,24 @@ import java.util.UUID
 
 @Component
 class ChildOneCrudService(
+    private val createdByExistsLookup: ChildOneCreatedByExistsLookup,
     private val entityRepo: ChildOneRepo,
-    private val maiaProblems: MaiaProblems
+    private val lastModifiedByExistsLookup: ChildOneLastModifiedByExistsLookup,
+    private val maiaProblems: MaiaProblems,
+    private val someUniqueStringLookup: ChildOneSomeUniqueStringLookup
 ) {
 
 
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
+    private val entityValidator = ChildOneValidator(someUniqueStringLookup = someUniqueStringLookup, createdByExistsLookup = createdByExistsLookup, lastModifiedByExistsLookup = lastModifiedByExistsLookup)
+
+
     @Transactional
     fun create(entity: ChildOneEntity): ChildOneEntity {
+
+        this.entityValidator.validate(entity).throwIfInvalid()
 
         this.entityRepo.insert(entity)
         return entity

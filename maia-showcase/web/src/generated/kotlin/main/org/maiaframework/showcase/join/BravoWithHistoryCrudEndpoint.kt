@@ -3,7 +3,6 @@
 
 package org.maiaframework.showcase.join
 
-import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.security.access.prepost.PreAuthorize
@@ -25,7 +24,7 @@ class BravoWithHistoryCrudEndpoint(val crudService: BravoWithHistoryCrudService)
     @PostMapping("/api/bravo-with-history/create")
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAuthority('WRITE')")
-    fun create(@RequestBody @Valid createDto: BravoWithHistoryCreateRequestDto): BravoWithHistoryRefDto {
+    fun create(@RequestBody createDto: BravoWithHistoryCreateRequestDto): BravoWithHistoryRefDto {
 
         val entity = this.crudService.create(createDto)
 
@@ -47,7 +46,7 @@ class BravoWithHistoryCrudEndpoint(val crudService: BravoWithHistoryCrudService)
 
     @PutMapping("/api/bravo-with-history/update", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun update(@RequestBody @Valid editDto: BravoWithHistoryUpdateRequestDto) {
+    fun update(@RequestBody editDto: BravoWithHistoryUpdateRequestDto) {
 
         this.crudService.update(editDto)
 
@@ -56,7 +55,7 @@ class BravoWithHistoryCrudEndpoint(val crudService: BravoWithHistoryCrudService)
 
     @PutMapping("/api/bravo-with-history/inline/some-int", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateSomeInt(@RequestBody @Valid editDto: BravoWithHistoryUpdate_someIntRequestDto) {
+    fun updateSomeInt(@RequestBody editDto: BravoWithHistoryUpdate_someIntRequestDto) {
 
         this.crudService.updateSomeInt(editDto)
 
@@ -65,7 +64,7 @@ class BravoWithHistoryCrudEndpoint(val crudService: BravoWithHistoryCrudService)
 
     @PutMapping("/api/bravo-with-history/inline/some-string", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateSomeString(@RequestBody @Valid editDto: BravoWithHistoryUpdate_someStringRequestDto) {
+    fun updateSomeString(@RequestBody editDto: BravoWithHistoryUpdate_someStringRequestDto) {
 
         this.crudService.updateSomeString(editDto)
 
@@ -74,7 +73,7 @@ class BravoWithHistoryCrudEndpoint(val crudService: BravoWithHistoryCrudService)
 
     @PutMapping("/api/bravo-with-history/inline/alpha", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateAlpha(@RequestBody @Valid editDto: BravoWithHistoryUpdate_alphaRequestDto) {
+    fun updateAlpha(@RequestBody editDto: BravoWithHistoryUpdate_alphaRequestDto) {
 
         this.crudService.updateAlpha(editDto)
 

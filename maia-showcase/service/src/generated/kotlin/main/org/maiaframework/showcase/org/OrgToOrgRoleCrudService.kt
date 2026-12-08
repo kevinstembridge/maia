@@ -13,15 +13,22 @@ import java.util.UUID
 @Component
 class OrgToOrgRoleCrudService(
     private val entityRepo: OrgToOrgRoleRepo,
-    private val maiaProblems: MaiaProblems
+    private val maiaProblems: MaiaProblems,
+    private val orgExistsLookup: OrgToOrgRoleOrgExistsLookup,
+    private val roleExistsLookup: OrgToOrgRoleRoleExistsLookup
 ) {
 
 
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
+    private val entityValidator = OrgToOrgRoleValidator(orgExistsLookup = orgExistsLookup, roleExistsLookup = roleExistsLookup)
+
+
     @Transactional
     fun create(entity: OrgToOrgRoleEntity): OrgToOrgRoleEntity {
+
+        this.entityValidator.validate(entity).throwIfInvalid()
 
         this.entityRepo.insert(entity)
         return entity

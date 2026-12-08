@@ -27,11 +27,16 @@ class AlphaCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
+    private val entityValidator = AlphaValidator()
+
+
     @Transactional
     @PreAuthorize("hasAuthority('WRITE')")
     fun create(createDto: AlphaCreateRequestDto): AlphaEntity {
 
         logger.info("BEGIN: create Alpha. dto=$createDto")
+
+        createDto.validateStructure().throwIfInvalid()
 
         val entity: AlphaEntity = buildEntity(createDto)
 
@@ -60,6 +65,8 @@ class AlphaCrudService(
     @Transactional
     fun create(entity: AlphaEntity): AlphaEntity {
 
+        this.entityValidator.validate(entity).throwIfInvalid()
+
         this.entityRepo.insert(entity)
         this.alphaCrudNotifier.onEntityCreated(entity)
         return entity
@@ -79,7 +86,23 @@ class AlphaCrudService(
     @PreAuthorize("hasAuthority('WRITE')")
     fun update(editDto: AlphaUpdateRequestDto) {
 
+
+        editDto.validateStructure().throwIfInvalid()
+
         val id = editDto.id
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                AlphaEntity(
+                    createdTimestamp = existing.createdTimestamp,
+                    id = existing.id,
+                    someInt = editDto.someInt,
+                    someString = editDto.someString
+                )
+            ).throwIfInvalid()
+        }
         val updater = AlphaEntityUpdater.forPrimaryKey(id) {
             someInt(editDto.someInt)
             someString(editDto.someString)
@@ -98,6 +121,21 @@ class AlphaCrudService(
 
         logger.info("BEGIN: updateSomeInt. currentUsername=${currentUsername}, dto=$editDto")
 
+        editDto.validateStructure().throwIfInvalid()
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                AlphaEntity(
+                    createdTimestamp = existing.createdTimestamp,
+                    id = existing.id,
+                    someInt = editDto.someInt,
+                    someString = existing.someString
+                )
+            ).throwIfInvalid()
+        }
+
         val updater = AlphaEntityUpdater.forPrimaryKey(editDto.id) {
             someInt(editDto.someInt)
         }
@@ -114,6 +152,21 @@ class AlphaCrudService(
         val currentUsername = CurrentUserHolder.currentUsername
 
         logger.info("BEGIN: updateSomeString. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                AlphaEntity(
+                    createdTimestamp = existing.createdTimestamp,
+                    id = existing.id,
+                    someInt = existing.someInt,
+                    someString = editDto.someString
+                )
+            ).throwIfInvalid()
+        }
 
         val updater = AlphaEntityUpdater.forPrimaryKey(editDto.id) {
             someString(editDto.someString)

@@ -495,6 +495,7 @@ abstract class AbstractSpec protected constructor(
         packageName: String,
         entityBaseName: String,
         withHandcodedDao: WithHandCodedDao = WithHandCodedDao.FALSE,
+        withEntityValidator: WithEntityValidator = WithEntityValidator.FALSE,
         leftEntity: ReferencedEntity,
         rightEntity: ReferencedEntity,
         init: (ManyToManyEntityDefBuilder.() -> Unit)? = null
@@ -513,8 +514,9 @@ abstract class AbstractSpec protected constructor(
             allowFindAll = AllowFindAll.FALSE,
             withHandcodedDao,
             withHandCodedEntityDao = WithHandCodedEntityDao.FALSE,
-            leftEntity,
-            rightEntity
+            withEntityValidator = withEntityValidator,
+            leftEntity = leftEntity,
+            rightEntity = rightEntity
         ) {
 
             manyToManyBuilder.displayNameFieldForEntityRef?.let { refDtoFieldNames(it, manyToManyBuilder.shortcodeFieldForEntityRef) }
@@ -555,6 +557,7 @@ abstract class AbstractSpec protected constructor(
         allowFindAll: AllowFindAll = AllowFindAll.FALSE,
         withHandcodedDao: WithHandCodedDao = WithHandCodedDao.FALSE,
         withHandCodedEntityDao: WithHandCodedEntityDao = WithHandCodedEntityDao.FALSE,
+        withEntityValidator: WithEntityValidator = WithEntityValidator.FALSE,
         leftEntity: ReferencedEntity,
         rightEntity: ReferencedEntity,
         init: (EntityDefBuilder.() -> Unit)? = null
@@ -574,7 +577,8 @@ abstract class AbstractSpec protected constructor(
             withHandcodedDao,
             withHandCodedEntityDao,
             defaultSchemaName,
-            isManyToManyJoinEntity = true
+            isManyToManyJoinEntity = true,
+            withEntityValidator = withEntityValidator
         )
 
         builder.foreignKey(leftEntity.fieldName, leftEntity.entityDef) {

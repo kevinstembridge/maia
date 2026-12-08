@@ -7,15 +7,14 @@ import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty
-import jakarta.validation.constraints.NotBlank
-import org.hibernate.validator.constraints.Length
+import org.maiaframework.common.entityvalidation.ConstraintKind
+import org.maiaframework.common.entityvalidation.ValidationResult
+import org.maiaframework.common.entityvalidation.Violation
 
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 class OrganizationCreateRequestDto
 @JsonCreator constructor(
-    @field:NotBlank
-    @field:Length(max = 300)
     @param:JsonProperty("orgName", access = JsonProperty.Access.READ_WRITE) 
     private val orgName_raw: String?,
     @param:JsonProperty("roleEntities", access = JsonProperty.Access.READ_WRITE) 
@@ -31,11 +30,26 @@ class OrganizationCreateRequestDto
     val roleEntities: List<RoleJoinRequestDto> by lazy { roleEntities_raw ?: emptyList() }
 
 
+    /**
+     * Reports missing required fields and values that do not parse (enum names, periods). When this is valid the
+     * accessors for the required fields are safe to use.
+     */
+    fun validateStructure(): ValidationResult {
+
+        val violations = mutableListOf<Violation>()
+
+        if (this.orgName_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "orgName", emptyMap(), "Organization Name is required")) }
+
+        return ValidationResult.of(violations)
+
+    }
+
+
     override fun toString(): String {
 
         return "OrganizationCreateRequestDto{" +
-                "orgName = '" + this.orgName + '\'' + ", " + 
-                "roleEntities = '" + this.roleEntities + '\'' +
+                "orgName = '" + this.orgName_raw + '\'' + ", " + 
+                "roleEntities = '" + this.roleEntities_raw + '\'' +
                 "}"
 
     }

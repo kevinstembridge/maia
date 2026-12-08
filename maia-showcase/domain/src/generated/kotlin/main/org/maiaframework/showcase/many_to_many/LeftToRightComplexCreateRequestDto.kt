@@ -7,7 +7,9 @@ import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty
-import jakarta.validation.constraints.NotNull
+import org.maiaframework.common.entityvalidation.ConstraintKind
+import org.maiaframework.common.entityvalidation.ValidationResult
+import org.maiaframework.common.entityvalidation.Violation
 import java.time.Instant
 import java.util.UUID
 
@@ -19,13 +21,10 @@ class LeftToRightComplexCreateRequestDto
     val effectiveFrom: Instant?,
     @param:JsonProperty("effectiveTo", access = JsonProperty.Access.READ_WRITE) 
     val effectiveTo: Instant?,
-    @field:NotNull
     @param:JsonProperty("left", access = JsonProperty.Access.READ_WRITE) 
     private val left_raw: UUID?,
-    @field:NotNull
     @param:JsonProperty("right", access = JsonProperty.Access.READ_WRITE) 
     private val right_raw: UUID?,
-    @field:NotNull
     @param:JsonProperty("someIntOnComplex", access = JsonProperty.Access.READ_WRITE) 
     private val someIntOnComplex_raw: Int?
 ) {
@@ -43,12 +42,31 @@ class LeftToRightComplexCreateRequestDto
     val someIntOnComplex: Int by lazy { someIntOnComplex_raw!! }
 
 
+    /**
+     * Reports missing required fields and values that do not parse (enum names, periods). When this is valid the
+     * accessors for the required fields are safe to use.
+     */
+    fun validateStructure(): ValidationResult {
+
+        val violations = mutableListOf<Violation>()
+
+        if (this.left_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "left", emptyMap(), "Left is required")) }
+
+        if (this.right_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "right", emptyMap(), "Right is required")) }
+
+        if (this.someIntOnComplex_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "someIntOnComplex", emptyMap(), "Some Int On Complex is required")) }
+
+        return ValidationResult.of(violations)
+
+    }
+
+
     override fun toString(): String {
 
         return "LeftToRightComplexCreateRequestDto{" +
-                "left = '" + this.left + '\'' + ", " + 
-                "right = '" + this.right + '\'' + ", " + 
-                "someIntOnComplex = '" + this.someIntOnComplex + '\'' + ", " + 
+                "left = '" + this.left_raw + '\'' + ", " + 
+                "right = '" + this.right_raw + '\'' + ", " + 
+                "someIntOnComplex = '" + this.someIntOnComplex_raw + '\'' + ", " + 
                 "effectiveFrom = '" + this.effectiveFrom + '\'' + ", " + 
                 "effectiveTo = '" + this.effectiveTo + '\'' +
                 "}"

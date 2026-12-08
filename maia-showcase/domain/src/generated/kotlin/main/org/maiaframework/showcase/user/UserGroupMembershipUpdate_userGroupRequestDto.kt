@@ -7,17 +7,17 @@ import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty
-import jakarta.validation.constraints.NotNull
+import org.maiaframework.common.entityvalidation.ConstraintKind
+import org.maiaframework.common.entityvalidation.ValidationResult
+import org.maiaframework.common.entityvalidation.Violation
 import java.util.UUID
 
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 class UserGroupMembershipUpdate_userGroupRequestDto
 @JsonCreator constructor(
-    @field:NotNull
     @param:JsonProperty("id", access = JsonProperty.Access.READ_WRITE) 
     private val id_raw: UUID?,
-    @field:NotNull
     @param:JsonProperty("userGroup", access = JsonProperty.Access.READ_WRITE) 
     private val userGroup_raw: UUID?
 ) {
@@ -31,11 +31,28 @@ class UserGroupMembershipUpdate_userGroupRequestDto
     val userGroup: UUID by lazy { userGroup_raw!! }
 
 
+    /**
+     * Reports missing required fields and values that do not parse (enum names, periods). When this is valid the
+     * accessors for the required fields are safe to use.
+     */
+    fun validateStructure(): ValidationResult {
+
+        val violations = mutableListOf<Violation>()
+
+        if (this.id_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "id", emptyMap(), "ID is required")) }
+
+        if (this.userGroup_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "userGroup", emptyMap(), "User Group is required")) }
+
+        return ValidationResult.of(violations)
+
+    }
+
+
     override fun toString(): String {
 
         return "UserGroupMembershipUpdate_userGroupRequestDto{" +
-                "id = '" + this.id + '\'' + ", " + 
-                "userGroup = '" + this.userGroup + '\'' +
+                "id = '" + this.id_raw + '\'' + ", " + 
+                "userGroup = '" + this.userGroup_raw + '\'' +
                 "}"
 
     }

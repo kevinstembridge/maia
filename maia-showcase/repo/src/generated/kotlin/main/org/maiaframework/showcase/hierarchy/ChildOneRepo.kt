@@ -99,6 +99,16 @@ class ChildOneRepo(private val dao: ChildOneDao) {
     }
 
 
+    fun existsBySomeUniqueStringExcludingPrimaryKey(
+        someUniqueString: String,
+        id: UUID
+    ): Boolean {
+
+        return dao.existsBySomeUniqueStringExcludingPrimaryKey(someUniqueString, id)
+
+    }
+
+
     fun insert(entity: ChildOneEntity) {
 
         logger.debug("insert {}", entity)

@@ -29,12 +29,17 @@ class OrganizationCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
+    private val entityValidator = OrganizationValidator()
+
+
     @Transactional
     fun create(createDto: OrganizationCreateRequestDto): OrganizationEntity {
 
         val currentUser = CurrentUserHolder.currentUser
 
         logger.info("BEGIN: create Organization. createdBy=${currentUser.username}, dto=$createDto")
+
+        createDto.validateStructure().throwIfInvalid()
 
         val entity: OrganizationEntity = buildEntity(createDto, currentUser)
 
@@ -80,6 +85,8 @@ class OrganizationCrudService(
     @Transactional
     fun create(entity: OrganizationEntity): OrganizationEntity {
 
+        this.entityValidator.validate(entity).throwIfInvalid()
+
         this.entityRepo.insert(entity)
         this.organizationCrudNotifier.onEntityCreated(entity)
         return entity
@@ -117,7 +124,28 @@ class OrganizationCrudService(
     @Transactional
     fun update(editDto: OrganizationUpdateRequestDto) {
 
+
+        editDto.validateStructure().throwIfInvalid()
+
         val id = editDto.id
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                OrganizationEntity(
+                    createdBy = existing.createdBy,
+                    createdTimestamp = existing.createdTimestamp,
+                    displayName = existing.displayName,
+                    id = existing.id,
+                    lastModifiedBy = existing.lastModifiedBy,
+                    lastModifiedTimestamp = existing.lastModifiedTimestamp,
+                    lifecycleState = existing.lifecycleState,
+                    orgName = editDto.orgName,
+                    version = existing.version
+                )
+            ).throwIfInvalid()
+        }
         val version = editDto.version
         val updater = OrganizationEntityUpdater.forPrimaryKey(id, version) {
             orgName(editDto.orgName)
@@ -184,6 +212,26 @@ class OrganizationCrudService(
         val currentUsername = CurrentUserHolder.currentUsername
 
         logger.info("BEGIN: updateOrgName. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+
+        if (existing != null) {
+            this.entityValidator.validate(
+                OrganizationEntity(
+                    createdBy = existing.createdBy,
+                    createdTimestamp = existing.createdTimestamp,
+                    displayName = existing.displayName,
+                    id = existing.id,
+                    lastModifiedBy = existing.lastModifiedBy,
+                    lastModifiedTimestamp = existing.lastModifiedTimestamp,
+                    lifecycleState = existing.lifecycleState,
+                    orgName = editDto.orgName,
+                    version = existing.version
+                )
+            ).throwIfInvalid()
+        }
 
         val version = editDto.version
 
