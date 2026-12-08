@@ -26,7 +26,7 @@ class ValidationSampleCrudEndpoint(val crudService: ValidationSampleCrudService)
     @PostMapping("/api/validation-sample/create")
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAuthority('WRITE')")
-    fun create(@RequestBody @Valid createDto: ValidationSampleCreateRequestDto): EntityCreatedResponseDto {
+    fun create(@RequestBody createDto: ValidationSampleCreateRequestDto): EntityCreatedResponseDto {
 
         val entity = this.crudService.create(createDto)
         val id = entity.id.toString()
@@ -64,7 +64,7 @@ class ValidationSampleCrudEndpoint(val crudService: ValidationSampleCrudService)
 
     @PutMapping("/api/validation-sample/update", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun update(@RequestBody @Valid editDto: ValidationSampleUpdateRequestDto) {
+    fun update(@RequestBody editDto: ValidationSampleUpdateRequestDto) {
 
         this.crudService.update(editDto)
 
@@ -73,7 +73,7 @@ class ValidationSampleCrudEndpoint(val crudService: ValidationSampleCrudService)
 
     @PutMapping("/api/validation-sample/inline/required-note", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateRequiredNote(@RequestBody @Valid editDto: ValidationSampleUpdate_requiredNoteRequestDto) {
+    fun updateRequiredNote(@RequestBody editDto: ValidationSampleUpdate_requiredNoteRequestDto) {
 
         this.crudService.updateRequiredNote(editDto)
 
@@ -82,7 +82,7 @@ class ValidationSampleCrudEndpoint(val crudService: ValidationSampleCrudService)
 
     @PutMapping("/api/validation-sample/inline/optional-note", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateOptionalNote(@RequestBody @Valid editDto: ValidationSampleUpdate_optionalNoteRequestDto) {
+    fun updateOptionalNote(@RequestBody editDto: ValidationSampleUpdate_optionalNoteRequestDto) {
 
         this.crudService.updateOptionalNote(editDto)
 
@@ -91,7 +91,7 @@ class ValidationSampleCrudEndpoint(val crudService: ValidationSampleCrudService)
 
     @PutMapping("/api/validation-sample/inline/not-blank-text", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateNotBlankText(@RequestBody @Valid editDto: ValidationSampleUpdate_notBlankTextRequestDto) {
+    fun updateNotBlankText(@RequestBody editDto: ValidationSampleUpdate_notBlankTextRequestDto) {
 
         this.crudService.updateNotBlankText(editDto)
 
@@ -100,7 +100,7 @@ class ValidationSampleCrudEndpoint(val crudService: ValidationSampleCrudService)
 
     @PutMapping("/api/validation-sample/inline/not-blank-text-nullable", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateNotBlankTextNullable(@RequestBody @Valid editDto: ValidationSampleUpdate_notBlankTextNullableRequestDto) {
+    fun updateNotBlankTextNullable(@RequestBody editDto: ValidationSampleUpdate_notBlankTextNullableRequestDto) {
 
         this.crudService.updateNotBlankTextNullable(editDto)
 
@@ -109,7 +109,7 @@ class ValidationSampleCrudEndpoint(val crudService: ValidationSampleCrudService)
 
     @PutMapping("/api/validation-sample/inline/not-empty-text", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateNotEmptyText(@RequestBody @Valid editDto: ValidationSampleUpdate_notEmptyTextRequestDto) {
+    fun updateNotEmptyText(@RequestBody editDto: ValidationSampleUpdate_notEmptyTextRequestDto) {
 
         this.crudService.updateNotEmptyText(editDto)
 
@@ -118,7 +118,7 @@ class ValidationSampleCrudEndpoint(val crudService: ValidationSampleCrudService)
 
     @PutMapping("/api/validation-sample/inline/not-empty-text-nullable", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateNotEmptyTextNullable(@RequestBody @Valid editDto: ValidationSampleUpdate_notEmptyTextNullableRequestDto) {
+    fun updateNotEmptyTextNullable(@RequestBody editDto: ValidationSampleUpdate_notEmptyTextNullableRequestDto) {
 
         this.crudService.updateNotEmptyTextNullable(editDto)
 
@@ -127,7 +127,7 @@ class ValidationSampleCrudEndpoint(val crudService: ValidationSampleCrudService)
 
     @PutMapping("/api/validation-sample/inline/length-text", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateLengthText(@RequestBody @Valid editDto: ValidationSampleUpdate_lengthTextRequestDto) {
+    fun updateLengthText(@RequestBody editDto: ValidationSampleUpdate_lengthTextRequestDto) {
 
         this.crudService.updateLengthText(editDto)
 
@@ -136,7 +136,7 @@ class ValidationSampleCrudEndpoint(val crudService: ValidationSampleCrudService)
 
     @PutMapping("/api/validation-sample/inline/length-text-nullable", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateLengthTextNullable(@RequestBody @Valid editDto: ValidationSampleUpdate_lengthTextNullableRequestDto) {
+    fun updateLengthTextNullable(@RequestBody editDto: ValidationSampleUpdate_lengthTextNullableRequestDto) {
 
         this.crudService.updateLengthTextNullable(editDto)
 
@@ -145,7 +145,7 @@ class ValidationSampleCrudEndpoint(val crudService: ValidationSampleCrudService)
 
     @PutMapping("/api/validation-sample/inline/min-count", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateMinCount(@RequestBody @Valid editDto: ValidationSampleUpdate_minCountRequestDto) {
+    fun updateMinCount(@RequestBody editDto: ValidationSampleUpdate_minCountRequestDto) {
 
         this.crudService.updateMinCount(editDto)
 
@@ -154,7 +154,7 @@ class ValidationSampleCrudEndpoint(val crudService: ValidationSampleCrudService)
 
     @PutMapping("/api/validation-sample/inline/min-count-nullable", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateMinCountNullable(@RequestBody @Valid editDto: ValidationSampleUpdate_minCountNullableRequestDto) {
+    fun updateMinCountNullable(@RequestBody editDto: ValidationSampleUpdate_minCountNullableRequestDto) {
 
         this.crudService.updateMinCountNullable(editDto)
 
@@ -163,7 +163,7 @@ class ValidationSampleCrudEndpoint(val crudService: ValidationSampleCrudService)
 
     @PutMapping("/api/validation-sample/inline/max-count", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateMaxCount(@RequestBody @Valid editDto: ValidationSampleUpdate_maxCountRequestDto) {
+    fun updateMaxCount(@RequestBody editDto: ValidationSampleUpdate_maxCountRequestDto) {
 
         this.crudService.updateMaxCount(editDto)
 
@@ -172,7 +172,7 @@ class ValidationSampleCrudEndpoint(val crudService: ValidationSampleCrudService)
 
     @PutMapping("/api/validation-sample/inline/max-count-nullable", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateMaxCountNullable(@RequestBody @Valid editDto: ValidationSampleUpdate_maxCountNullableRequestDto) {
+    fun updateMaxCountNullable(@RequestBody editDto: ValidationSampleUpdate_maxCountNullableRequestDto) {
 
         this.crudService.updateMaxCountNullable(editDto)
 
@@ -181,7 +181,7 @@ class ValidationSampleCrudEndpoint(val crudService: ValidationSampleCrudService)
 
     @PutMapping("/api/validation-sample/inline/email", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateEmail(@RequestBody @Valid editDto: ValidationSampleUpdate_emailRequestDto) {
+    fun updateEmail(@RequestBody editDto: ValidationSampleUpdate_emailRequestDto) {
 
         this.crudService.updateEmail(editDto)
 
@@ -190,7 +190,7 @@ class ValidationSampleCrudEndpoint(val crudService: ValidationSampleCrudService)
 
     @PutMapping("/api/validation-sample/inline/email-nullable", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateEmailNullable(@RequestBody @Valid editDto: ValidationSampleUpdate_emailNullableRequestDto) {
+    fun updateEmailNullable(@RequestBody editDto: ValidationSampleUpdate_emailNullableRequestDto) {
 
         this.crudService.updateEmailNullable(editDto)
 
@@ -199,7 +199,7 @@ class ValidationSampleCrudEndpoint(val crudService: ValidationSampleCrudService)
 
     @PutMapping("/api/validation-sample/inline/website", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateWebsite(@RequestBody @Valid editDto: ValidationSampleUpdate_websiteRequestDto) {
+    fun updateWebsite(@RequestBody editDto: ValidationSampleUpdate_websiteRequestDto) {
 
         this.crudService.updateWebsite(editDto)
 
@@ -208,16 +208,52 @@ class ValidationSampleCrudEndpoint(val crudService: ValidationSampleCrudService)
 
     @PutMapping("/api/validation-sample/inline/website-nullable", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateWebsiteNullable(@RequestBody @Valid editDto: ValidationSampleUpdate_websiteNullableRequestDto) {
+    fun updateWebsiteNullable(@RequestBody editDto: ValidationSampleUpdate_websiteNullableRequestDto) {
 
         this.crudService.updateWebsiteNullable(editDto)
 
     }
 
 
+    @PutMapping("/api/validation-sample/inline/sample-enum", produces = [MediaType.APPLICATION_JSON_VALUE])
+    @PreAuthorize("hasAuthority('WRITE')")
+    fun updateSampleEnum(@RequestBody editDto: ValidationSampleUpdate_sampleEnumRequestDto) {
+
+        this.crudService.updateSampleEnum(editDto)
+
+    }
+
+
+    @PutMapping("/api/validation-sample/inline/sample-enum-nullable", produces = [MediaType.APPLICATION_JSON_VALUE])
+    @PreAuthorize("hasAuthority('WRITE')")
+    fun updateSampleEnumNullable(@RequestBody editDto: ValidationSampleUpdate_sampleEnumNullableRequestDto) {
+
+        this.crudService.updateSampleEnumNullable(editDto)
+
+    }
+
+
+    @PutMapping("/api/validation-sample/inline/sample-period", produces = [MediaType.APPLICATION_JSON_VALUE])
+    @PreAuthorize("hasAuthority('WRITE')")
+    fun updateSamplePeriod(@RequestBody editDto: ValidationSampleUpdate_samplePeriodRequestDto) {
+
+        this.crudService.updateSamplePeriod(editDto)
+
+    }
+
+
+    @PutMapping("/api/validation-sample/inline/sample-period-nullable", produces = [MediaType.APPLICATION_JSON_VALUE])
+    @PreAuthorize("hasAuthority('WRITE')")
+    fun updateSamplePeriodNullable(@RequestBody editDto: ValidationSampleUpdate_samplePeriodNullableRequestDto) {
+
+        this.crudService.updateSamplePeriodNullable(editDto)
+
+    }
+
+
     @PutMapping("/api/validation-sample/inline/unique-code", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateUniqueCode(@RequestBody @Valid editDto: ValidationSampleUpdate_uniqueCodeRequestDto) {
+    fun updateUniqueCode(@RequestBody editDto: ValidationSampleUpdate_uniqueCodeRequestDto) {
 
         this.crudService.updateUniqueCode(editDto)
 
@@ -226,7 +262,7 @@ class ValidationSampleCrudEndpoint(val crudService: ValidationSampleCrudService)
 
     @PutMapping("/api/validation-sample/inline/group-code", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateGroupCode(@RequestBody @Valid editDto: ValidationSampleUpdate_groupCodeRequestDto) {
+    fun updateGroupCode(@RequestBody editDto: ValidationSampleUpdate_groupCodeRequestDto) {
 
         this.crudService.updateGroupCode(editDto)
 
@@ -235,7 +271,7 @@ class ValidationSampleCrudEndpoint(val crudService: ValidationSampleCrudService)
 
     @PutMapping("/api/validation-sample/inline/item-code", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateItemCode(@RequestBody @Valid editDto: ValidationSampleUpdate_itemCodeRequestDto) {
+    fun updateItemCode(@RequestBody editDto: ValidationSampleUpdate_itemCodeRequestDto) {
 
         this.crudService.updateItemCode(editDto)
 
@@ -244,7 +280,7 @@ class ValidationSampleCrudEndpoint(val crudService: ValidationSampleCrudService)
 
     @PutMapping("/api/validation-sample/inline/base-name", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateBaseName(@RequestBody @Valid editDto: ValidationSampleUpdate_baseNameRequestDto) {
+    fun updateBaseName(@RequestBody editDto: ValidationSampleUpdate_baseNameRequestDto) {
 
         this.crudService.updateBaseName(editDto)
 
@@ -253,7 +289,7 @@ class ValidationSampleCrudEndpoint(val crudService: ValidationSampleCrudService)
 
     @PutMapping("/api/validation-sample/inline/base-code", produces = [MediaType.APPLICATION_JSON_VALUE])
     @PreAuthorize("hasAuthority('WRITE')")
-    fun updateBaseCode(@RequestBody @Valid editDto: ValidationSampleUpdate_baseCodeRequestDto) {
+    fun updateBaseCode(@RequestBody editDto: ValidationSampleUpdate_baseCodeRequestDto) {
 
         this.crudService.updateBaseCode(editDto)
 

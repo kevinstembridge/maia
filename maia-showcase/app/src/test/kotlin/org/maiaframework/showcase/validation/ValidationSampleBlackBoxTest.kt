@@ -266,6 +266,141 @@ class ValidationSampleBlackBoxTest : AbstractBlackBoxTest() {
     }
 
 
+    @Test
+    fun `a create that omits a required field returns 422 with a field-level violation`() {
+
+        val fields = validFields().apply { remove("lengthText") }
+
+        assertThat_POST("/api/validation-sample/create", asJson(fields))
+            .hasStatus(422)
+            .bodyJson()
+            .isLenientlyEqualTo("""
+                {
+                    "status": 422,
+                    "fieldErrors": { "lengthText": ["Length Text is required"] },
+                    "globalErrors": [],
+                    "violations": [
+                        { "code": "REQUIRED", "field": "lengthText", "parameters": {}, "message": "Length Text is required" }
+                    ]
+                }
+            """.trimIndent())
+
+        assertThat(sampleRepo.findAllAsSequence().toList()).isEmpty()
+
+    }
+
+
+    @Test
+    fun `a blank required string is reported as missing`() {
+
+        assertThat_POST("/api/validation-sample/create", createJson("lengthText" to "   "))
+            .hasStatus(422)
+            .bodyJson()
+            .isLenientlyEqualTo("""
+                {
+                    "fieldErrors": { "lengthText": ["Length Text is required"] },
+                    "violations": [ { "code": "REQUIRED", "field": "lengthText" } ]
+                }
+            """.trimIndent())
+
+    }
+
+
+    @Test
+    fun `an invalid enum name returns 422 with an ENUM violation`() {
+
+        assertThat_POST("/api/validation-sample/create", createJson("sampleEnum" to "NOPE"))
+            .hasStatus(422)
+            .bodyJson()
+            .isLenientlyEqualTo("""
+                {
+                    "fieldErrors": { "sampleEnum": ["Sample Enum must be one of: NOT_OK, OK"] },
+                    "violations": [
+                        { "code": "ENUM", "field": "sampleEnum", "parameters": { "allowed": ["NOT_OK", "OK"] } }
+                    ]
+                }
+            """.trimIndent())
+
+    }
+
+
+    @Test
+    fun `an invalid nullable enum name returns 422 rather than a server error`() {
+
+        assertThat_POST("/api/validation-sample/create", createJson("sampleEnumNullable" to "NOPE"))
+            .hasStatus(422)
+            .bodyJson()
+            .isLenientlyEqualTo("""{ "violations": [ { "code": "ENUM", "field": "sampleEnumNullable" } ] }""")
+
+    }
+
+
+    @Test
+    fun `an invalid period string returns 422 with a PERIOD violation`() {
+
+        assertThat_POST("/api/validation-sample/create", createJson("samplePeriod" to "soon", "samplePeriodNullable" to "later"))
+            .hasStatus(422)
+            .bodyJson()
+            .isLenientlyEqualTo("""
+                {
+                    "violations": [
+                        { "code": "PERIOD", "field": "samplePeriod" },
+                        { "code": "PERIOD", "field": "samplePeriodNullable" }
+                    ]
+                }
+            """.trimIndent())
+
+    }
+
+
+    @Test
+    fun `a structural problem and an entity rule problem report only the structural one`() {
+
+        val body = createJson("lengthText" to "ab", "sampleEnum" to "NOPE")  // lengthText is an Entity-stage violation
+
+        assertThat_POST("/api/validation-sample/create", body)
+            .hasStatus(422)
+            .bodyJson()
+            .isLenientlyEqualTo("""
+                {
+                    "fieldErrors": { "sampleEnum": ["Sample Enum must be one of: NOT_OK, OK"] },
+                    "violations": [ { "code": "ENUM", "field": "sampleEnum" } ]
+                }
+            """.trimIndent())
+            .extractingPath("$.violations").asList().hasSize(1)
+
+    }
+
+
+    @Test
+    fun `an update with a structural problem returns 422 and leaves the stored row unchanged`() {
+
+        assertThat_POST("/api/validation-sample/create", createJson()).hasStatus(HttpStatus.CREATED)
+        val id = sampleRepo.findAllAsSequence().single().id
+
+        assertThat_PUT("/api/validation-sample/update", updateJson(id, "samplePeriod" to "soon", "baseName" to "x"))
+            .hasStatus(422)
+            .bodyJson()
+            .isLenientlyEqualTo("""{ "violations": [ { "code": "PERIOD", "field": "samplePeriod" } ] }""")
+
+        assertThat(sampleRepo.findByPrimaryKey(id).baseName).isEqualTo("base name")
+
+    }
+
+
+    @Test
+    fun `valid enum and period values are persisted`() {
+
+        assertThat_POST("/api/validation-sample/create", createJson("sampleEnum" to "NOT_OK", "samplePeriodNullable" to "P2M"))
+            .hasStatus(HttpStatus.CREATED)
+
+        val stored = sampleRepo.findAllAsSequence().single()
+        assertThat(stored.sampleEnum.name).isEqualTo("NOT_OK")
+        assertThat(stored.samplePeriodNullable.toString()).isEqualTo("P2M")
+
+    }
+
+
     private fun validFields(): MutableMap<String, Any?> = mutableMapOf(
         "baseCode" to "BC",
         "baseName" to "base name",
@@ -286,6 +421,10 @@ class ValidationSampleBlackBoxTest : AbstractBlackBoxTest() {
         "optionalNote" to null,
         "ref" to refId,
         "requiredNote" to "note",
+        "sampleEnum" to "OK",
+        "sampleEnumNullable" to null,
+        "samplePeriod" to "P1Y",
+        "samplePeriodNullable" to null,
         "uniqueCode" to "u-${UUID.randomUUID()}",
         "website" to "https://example.com",
         "websiteNullable" to null
