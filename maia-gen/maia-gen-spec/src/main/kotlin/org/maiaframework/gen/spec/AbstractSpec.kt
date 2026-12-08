@@ -90,6 +90,7 @@ import org.maiaframework.gen.spec.definition.flags.WithGeneratedDto
 import org.maiaframework.gen.spec.definition.flags.WithGeneratedEndpoint
 import org.maiaframework.gen.spec.definition.flags.WithGeneratedFindAllFunction
 import org.maiaframework.gen.spec.definition.flags.WithGeneratedTypescriptService
+import org.maiaframework.gen.spec.definition.flags.WithEntityValidator
 import org.maiaframework.gen.spec.definition.flags.WithHandCodedDao
 import org.maiaframework.gen.spec.definition.flags.WithHandCodedEntityDao
 import org.maiaframework.gen.spec.definition.flags.WithHandCodedEsDocRepo
@@ -675,6 +676,7 @@ abstract class AbstractSpec protected constructor(
         allowFindAll: AllowFindAll = AllowFindAll.FALSE,
         withHandcodedDao: WithHandCodedDao = WithHandCodedDao.FALSE,
         withHandcodedEntityDao: WithHandCodedEntityDao = WithHandCodedEntityDao.FALSE,
+        withEntityValidator: WithEntityValidator = WithEntityValidator.FALSE,
         init: EntityDefBuilder.() -> Unit
     ): EntityDef {
 
@@ -691,7 +693,8 @@ abstract class AbstractSpec protected constructor(
             allowFindAll,
             withHandcodedDao,
             withHandcodedEntityDao,
-            this.defaultSchemaName
+            this.defaultSchemaName,
+            withEntityValidator = withEntityValidator
         )
 
         builder.init()

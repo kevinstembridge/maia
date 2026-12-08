@@ -3,6 +3,7 @@ package org.maiaframework.gen.generator
 import org.maiaframework.gen.renderers.AuthorityEnumRenderer
 import org.maiaframework.gen.renderers.CrudListenerRenderer
 import org.maiaframework.gen.renderers.DataClassRenderer
+import org.maiaframework.gen.renderers.EntityValidatorRenderer
 import org.maiaframework.gen.renderers.DtoRenderer
 import org.maiaframework.gen.renderers.EntityFieldConverterRenderer
 import org.maiaframework.gen.renderers.EntityFilterRenderer
@@ -95,6 +96,7 @@ class DomainModuleGenerator(
         `render StringTypes`()
         `render blotter DTOs`()
         `render CrudListeners`()
+        `render EntityValidators`()
         `render EntityHistoryBlotterDomainArtifacts`()
         `render TimelineBlotterDomainArtifacts`()
 
@@ -653,6 +655,16 @@ class DomainModuleGenerator(
             hazelcastDtoDef.dtoDef,
             hazelcastDtoDef.serializerClassDef
         ).renderToDir(this.kotlinOutputDir)
+
+    }
+
+
+    private fun `render EntityValidators`() {
+
+        this.applicationModelDef.entityHierarchies
+            .map { it.entityDef }
+            .filter { it.hasEntityValidator }
+            .forEach { EntityValidatorRenderer(it).renderToDir(this.kotlinOutputDir) }
 
     }
 

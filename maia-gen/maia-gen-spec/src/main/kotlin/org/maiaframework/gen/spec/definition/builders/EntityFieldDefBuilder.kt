@@ -32,6 +32,9 @@ import org.maiaframework.gen.spec.definition.validation.EmailConstraintDef
 import org.maiaframework.gen.spec.definition.validation.LengthConstraintDef
 import org.maiaframework.gen.spec.definition.validation.MaxConstraintDef
 import org.maiaframework.gen.spec.definition.validation.MinConstraintDef
+import org.maiaframework.gen.spec.definition.validation.NotBlankConstraintDef
+import org.maiaframework.gen.spec.definition.validation.NotEmptyConstraintDef
+import org.maiaframework.gen.spec.definition.validation.NotNullConstraintDef
 import org.maiaframework.gen.spec.definition.validation.UrlConstraintDef
 
 
@@ -275,6 +278,34 @@ class EntityFieldDefBuilder(
         }
 
         addValidationConstraint(MaxConstraintDef.of(max))
+
+    }
+
+
+    /** Marks a nullable field as required. Non-null fields are already required by their type. */
+    fun notNullConstraint() {
+
+        addValidationConstraint(NotNullConstraintDef.INSTANCE)
+
+    }
+
+
+    /** Rejects null and blank strings. Non-null string fields already get this implicitly. */
+    fun notBlankConstraint() {
+
+        if (this.fieldType.canHaveLengthConstraint() == false) {
+            throw RuntimeException("Cannot specify a notBlankConstraint for a non-string field '${this.classFieldName}' of type $fieldType on entity '${this.entityBaseName}'.")
+        }
+
+        addValidationConstraint(NotBlankConstraintDef.INSTANCE)
+
+    }
+
+
+    /** Rejects null and empty strings or collections. */
+    fun notEmptyConstraint() {
+
+        addValidationConstraint(NotEmptyConstraintDef.INSTANCE)
 
     }
 

@@ -34,6 +34,7 @@ import org.maiaframework.gen.spec.definition.flags.IsDeltaEntity
 import org.maiaframework.gen.spec.definition.flags.IsEditableByUser
 import org.maiaframework.gen.spec.definition.flags.Versioned
 import org.maiaframework.gen.spec.definition.flags.WithCrudListener
+import org.maiaframework.gen.spec.definition.flags.WithEntityValidator
 import org.maiaframework.gen.spec.definition.flags.WithHandCodedDao
 import org.maiaframework.gen.spec.definition.flags.WithHandCodedEntityDao
 import org.maiaframework.gen.spec.definition.flags.WithVersionHistory
@@ -62,7 +63,8 @@ class EntityDefBuilder(
     private val withHandcodedDao: WithHandCodedDao = WithHandCodedDao.FALSE,
     private val withHandcodedEntityDao: WithHandCodedEntityDao = WithHandCodedEntityDao.FALSE,
     defaultSchemaName: SchemaName,
-    private val isManyToManyJoinEntity: Boolean = false
+    private val isManyToManyJoinEntity: Boolean = false,
+    private val withEntityValidator: WithEntityValidator = WithEntityValidator.FALSE
 ) {
 
 
@@ -170,7 +172,8 @@ class EntityDefBuilder(
             this.angularFormSystem,
             isManyToManyJoinEntity = this.isManyToManyJoinEntity,
             historyBlotterConfig = this.historyBlotterConfig,
-            shortcodeFieldForEntityRef = this.shortcodeFieldForEntityRef
+            shortcodeFieldForEntityRef = this.shortcodeFieldForEntityRef,
+            withEntityValidator = this.withEntityValidator
         )
 
     }

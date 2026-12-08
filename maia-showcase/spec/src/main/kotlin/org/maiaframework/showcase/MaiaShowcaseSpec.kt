@@ -15,6 +15,7 @@ import org.maiaframework.gen.spec.definition.flags.Deletable
 import org.maiaframework.gen.spec.definition.flags.FormPurpose
 import org.maiaframework.gen.spec.definition.flags.HasSingleEffectiveRecord
 import org.maiaframework.gen.spec.definition.flags.IsEditableByUser
+import org.maiaframework.gen.spec.definition.flags.WithEntityValidator
 import org.maiaframework.gen.spec.definition.flags.WithGeneratedDto
 import org.maiaframework.gen.spec.definition.flags.WithGeneratedEndpoint
 import org.maiaframework.gen.spec.definition.flags.WithGeneratedFindAllFunction
@@ -2492,6 +2493,143 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
             modifiableBySystem()
         }
 
+    }
+
+
+    /*
+     * Fixture family for Entity validators. Only ValidationSample opts in.
+     */
+
+    val validationRefEntityDef = entity(
+        "org.maiaframework.showcase.validation",
+        "ValidationRef",
+        recordVersionHistory = false
+    ) {
+        field("name", FieldTypes.string) {
+            fieldDisplayName("Name")
+            lengthConstraint(max = 100)
+        }
+    }
+
+
+    val validationBaseEntityDef = entity(
+        "org.maiaframework.showcase.validation",
+        "ValidationBase",
+        recordVersionHistory = false
+    ) {
+        isAbstract = true
+        field("baseName", FieldTypes.string) {
+            fieldDisplayName("Base Name")
+            lengthConstraint(min = 2, max = 20)
+        }
+        field("baseCode", FieldTypes.string) {
+            fieldDisplayName("Base Code")
+            nullable()
+            lengthConstraint(max = 10)
+        }
+    }
+
+
+    val validationSampleEntityDef = entity(
+        "org.maiaframework.showcase.validation",
+        "ValidationSample",
+        recordVersionHistory = false,
+        withEntityValidator = WithEntityValidator.TRUE
+    ) {
+        superclass(validationBaseEntityDef)
+        typeDiscriminator("SAMPLE")
+        foreignKey("ref", validationRefEntityDef) {
+            fieldDisplayName("Ref")
+        }
+        field("requiredNote", FieldTypes.string) {
+            fieldDisplayName("Required Note")
+            nullable()
+            notNullConstraint()
+        }
+        field("optionalNote", FieldTypes.string) {
+            fieldDisplayName("Optional Note")
+            nullable()
+        }
+        field("notBlankText", FieldTypes.string) {
+            fieldDisplayName("Not Blank Text")
+        }
+        field("notBlankTextNullable", FieldTypes.string) {
+            fieldDisplayName("Not Blank Text Nullable")
+            nullable()
+            notBlankConstraint()
+        }
+        field("notEmptyText", FieldTypes.string) {
+            fieldDisplayName("Not Empty Text")
+            notEmptyConstraint()
+        }
+        field("notEmptyTextNullable", FieldTypes.string) {
+            fieldDisplayName("Not Empty Text Nullable")
+            nullable()
+            notEmptyConstraint()
+        }
+        field("lengthText", FieldTypes.string) {
+            fieldDisplayName("Length Text")
+            lengthConstraint(min = 3, max = 8)
+        }
+        field("lengthTextNullable", FieldTypes.string) {
+            fieldDisplayName("Length Text Nullable")
+            nullable()
+            lengthConstraint(min = 3, max = 8)
+        }
+        field("minCount", FieldTypes.int) {
+            fieldDisplayName("Min Count")
+            minConstraint(1)
+        }
+        field("minCountNullable", FieldTypes.int) {
+            fieldDisplayName("Min Count Nullable")
+            nullable()
+            minConstraint(1)
+        }
+        field("maxCount", FieldTypes.long) {
+            fieldDisplayName("Max Count")
+            maxConstraint(100)
+        }
+        field("maxCountNullable", FieldTypes.long) {
+            fieldDisplayName("Max Count Nullable")
+            nullable()
+            maxConstraint(100)
+        }
+        field("email", FieldTypes.string) {
+            fieldDisplayName("Email")
+            withEmailConstraint()
+        }
+        field("emailNullable", FieldTypes.string) {
+            fieldDisplayName("Email Nullable")
+            nullable()
+            withEmailConstraint()
+        }
+        field("website", FieldTypes.string) {
+            fieldDisplayName("Website")
+            withUrlConstraint()
+        }
+        field("websiteNullable", FieldTypes.string) {
+            fieldDisplayName("Website Nullable")
+            nullable()
+            withUrlConstraint()
+        }
+        field("uniqueCode", FieldTypes.string) {
+            fieldDisplayName("Unique Code")
+            unique()
+            lengthConstraint(max = 50)
+        }
+        field("groupCode", FieldTypes.string) {
+            fieldDisplayName("Group Code")
+            lengthConstraint(max = 50)
+        }
+        field("itemCode", FieldTypes.string) {
+            fieldDisplayName("Item Code")
+            lengthConstraint(max = 50)
+        }
+        index {
+            unique()
+            withFieldAscending("groupCode")
+            withFieldAscending("itemCode")
+        }
     }
 
 

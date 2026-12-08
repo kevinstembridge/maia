@@ -17,6 +17,7 @@ import org.maiaframework.gen.spec.definition.flags.IsDeltaKey
 import org.maiaframework.gen.spec.definition.flags.IsDerived
 import org.maiaframework.gen.spec.definition.flags.IsPrimaryKey
 import org.maiaframework.gen.spec.definition.flags.Versioned
+import org.maiaframework.gen.spec.definition.flags.WithEntityValidator
 import org.maiaframework.gen.spec.definition.flags.WithHandCodedDao
 import org.maiaframework.gen.spec.definition.flags.WithHandCodedEntityDao
 import org.maiaframework.gen.spec.definition.flags.WithVersionHistory
@@ -83,7 +84,9 @@ class EntityDef(
      * Optional. The name of the entity field to expose as `shortcode` in the EntityRef DTO.
      * Requires [displayNameFieldForEntityRef].
      */
-    private val shortcodeFieldForEntityRef: String? = null
+    private val shortcodeFieldForEntityRef: String? = null,
+    /** Opt-in: generate an Entity validator. Only concrete, non-history Entities are eligible. */
+    val withEntityValidator: WithEntityValidator = WithEntityValidator.FALSE
 ) {
 
 
@@ -691,6 +694,13 @@ class EntityDef(
         .build()
 
 
+    val hasEntityValidator: Boolean = withEntityValidator.value
+
+
+    val entityValidatorClassDef = aClassDef(packageName.uqcn("${entityBaseName}Validator"))
+        .build()
+
+
     private var _manyToManyAssociations: List<ManyToManyEntityDef> = emptyList()
 
 
@@ -771,6 +781,11 @@ class EntityDef(
             check(displayNameFieldForEntityRef != null) { "shortcodeFieldForEntityRef requires displayNameFieldForEntityRef on entity $entityBaseName" }
             findFieldByNameOrNull(it)
                 ?: throw IllegalStateException("shortcodeFieldForEntityRef references a non-existent field $it on entity $entityBaseName")
+        }
+
+        if (withEntityValidator.value) {
+            check(!this.isAbstract) { "Entity $entityBaseName cannot opt in to an Entity validator because it is abstract: only concrete Entities get a validator." }
+            check(!this.isHistoryEntity) { "Entity $entityBaseName cannot opt in to an Entity validator because it is a history Entity." }
         }
 
         if (withHandCodedDao.value) {
