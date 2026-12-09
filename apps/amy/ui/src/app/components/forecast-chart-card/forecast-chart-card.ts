@@ -7,7 +7,7 @@ import {ChartData} from '@app/services/amy-project-api';
 import {DashboardDateRange} from '@app/state/dashboard-date-range';
 import {ForecastRequest, ForecastResult, seedFrom, simulateForecast, simulateWhen, WhenResult} from '@app/state/forecast-simulation';
 import {checkForecastHistory, historyMessage} from '@app/state/forecast-history';
-import {dateBeforeForecastStart, forecastWindow, weekEnding, weeksThrough} from '@app/state/forecast-window';
+import {DEFAULT_WINDOW_WEEKS, dateBeforeForecastStart, forecastWindow, weekEnding, weeksThrough} from '@app/state/forecast-window';
 import {createIssueTypeSelection} from '@app/state/issue-type-selection';
 import {defaultIssueTypes} from '@app/state/weekly-throughput';
 import {IssueTypeMenu, IssueTypeSummary} from '../issue-type-filter/issue-type-filter';
@@ -110,8 +110,18 @@ export class ForecastChartCard implements OnDestroy {
 
     /** The Forecast window: the whole weeks the forecast learns from, and the Forecast start. */
     protected readonly forecastWindowData = computed(() =>
-        forecastWindow(this.data(), this.dateRange.applied(), this.issueTypeSelection.selected(), DateTime.now())
+        forecastWindow(this.data(), this.dateRange.explicitlyApplied(), this.issueTypeSelection.selected(), DateTime.now())
     );
+
+
+    /** Which weeks the forecast learns from: the last 12 complete weeks until the user chooses a date range, then that range. */
+    protected readonly windowNote = computed(() => {
+        if (!this.dateRange.explicitlyApplied()) {
+            return `Using the last ${DEFAULT_WINDOW_WEEKS} complete weeks`;
+        }
+        const {start, end} = this.dateRange.selected();
+        return `Using the date range ${start.toLocaleString(DateTime.DATE_SHORT)} \u2013 ${end.toLocaleString(DateTime.DATE_SHORT)}`;
+    });
 
 
     /** The Forecast start, as a short date for the note. */

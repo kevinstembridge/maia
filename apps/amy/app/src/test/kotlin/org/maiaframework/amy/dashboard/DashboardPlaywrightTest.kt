@@ -153,6 +153,26 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
 
     @Test
+    fun `the forecast card uses the last 12 complete weeks until a date range is chosen, the chosen range after, and 12 weeks again on Last 90 days`() {
+
+        `sign in and open the dashboard`()
+
+        projectDashboardPage.apply {
+            assertForecastCardIsShown()
+            assertThat(forecastWindowNote()).isEqualTo("Using the last 12 complete weeks")
+
+            chooseCycleTimeRange("5/18/2026", "6/14/2026")
+            assertThat(forecastWindowNote()).isEqualTo("Using the date range 5/18/2026 \u2013 6/14/2026")
+
+            // Last 90 days is the default range, which leaves the Forecast on its 12 weeks
+            clickLastNinetyDays()
+            assertThat(forecastWindowNote()).isEqualTo("Using the last 12 complete weeks")
+        }
+
+    }
+
+
+    @Test
     fun `the forecast card shows an empty state naming what to widen when the history is too thin`() {
 
         `sign in and open the dashboard`()

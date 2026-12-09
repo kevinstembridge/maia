@@ -25,7 +25,7 @@ Terms (Monte Carlo forecast, Forecast window, Forecast start, Confidence level, 
 9. As a project member, I want "when" results shown as a week-ending date, so that I am not given false day-level precision
 10. As a project member, I want a note saying the forecast starts the week of the next Monday, so that I understand why this week is not counted
 11. As a project member, I want the forecast to respect the dashboard's date range, so that I control how much history it learns from
-12. As a project member, I want the last 12 complete weeks used when no date range is set, so that I get a sensible forecast by default
+12. As a project member, I want the last 12 complete weeks used until I choose a date range (and again when I return to the default range, Last 90 days), and the card to say which window it uses, so that I get a sensible forecast by default
 13. As a project member, I want the current partial week left out of the history, so that an unfinished week does not drag the numbers down
 14. As a project member, I want weeks with no finished issues counted as real samples, so that quiet weeks are reflected honestly
 15. As a project member, I want an issue-type menu on the card with the same default as the Throughput card (every type but Bug), so that bugs do not inflate a feature forecast and the cards behave consistently
@@ -45,7 +45,7 @@ Terms (Monte Carlo forecast, Forecast window, Forecast start, Confidence level, 
 
 - **Modes:** both "how many" (issues done by a date) and "when" (the week in which N issues are done).
 - **Sample:** weekly Throughput only. Per-issue Cycle time is not resampled.
-- **Window:** the dashboard date range, else the last 12 complete Monday-to-Sunday weeks in the browser's time zone. The current partial week is excluded; zero weeks are included.
+- **Window:** the dashboard date range once the user has chosen one (`DashboardDateRange.explicitlyApplied`; the dashboard's initial 90-day range does not count, nor does returning to it), else the last 12 complete Monday-to-Sunday weeks in the browser's time zone. The current partial week is excluded; zero weeks are included.
 - **Issue types:** the Forecast card has its own issue-type menu, defaulting to every type but Bug (all types when there is no Bug), exactly as the Throughput card does. The date range is the only shared input (`DashboardDateRange`).
 - **Shared derivation:** the weekly Throughput counting that now lives inside the Throughput card is extracted into a pure function that both cards use. The Throughput card's behaviour must not change.
 - **Simulation module:** a pure module with no Angular. Inputs: weekly Throughput counts, mode and its parameter, a seed. Output: results at Confidence levels 50, 70, 85 and 95 from 10,000 trials. "How many" reports the count reached or exceeded in at least that share of trials. "When" reports the week-ending Sunday by which that share of trials had finished N issues.

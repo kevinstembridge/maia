@@ -27,6 +27,8 @@
         }
     </div>
 
+    <p class="note" data-testid="forecast-window-note">{{ windowNote() }}</p>
+
     <p class="note" data-testid="forecast-start-note" [attr.data-forecast-start]="forecastWindowData().forecastStart">
         forecast starts week of {{ forecastStartLabel() }}
     </p>
