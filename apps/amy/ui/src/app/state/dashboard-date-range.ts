@@ -4,6 +4,7 @@ import {DateTime} from 'luxon';
 
 /** The completion-date range the dashboard starts with (and returns to): this many days back from today. */
 const DEFAULT_RANGE_DAYS = 90;
+const DEFAULT_RANGE_KEY = '90-days';
 
 
 /** A completion-date range, both ends whole days in the browser's time zone. */
@@ -47,7 +48,7 @@ export function lastDays(days: number, presetKey?: string): DateRange {
 
 
 export function defaultDateRange(): DateRange {
-    return lastDays(DEFAULT_RANGE_DAYS, '90-days');
+    return lastDays(DEFAULT_RANGE_DAYS, DEFAULT_RANGE_KEY);
 }
 
 
@@ -62,6 +63,9 @@ export class DashboardDateRange {
     private readonly _selected = signal<DateRange>(defaultDateRange());
 
 
+    private readonly _explicit = signal(false);
+
+
     /** The range in force. */
     readonly selected = this._selected.asReadonly();
 
@@ -73,13 +77,22 @@ export class DashboardDateRange {
     });
 
 
+    /**
+     * [applied] when the user has chosen a range, null while the default is in force, which includes the user returning to it
+     * with its quick option. For cards that do their own thing by default, such as the Forecast with its last 12 complete weeks.
+     */
+    readonly explicitlyApplied = computed((): DateRangeMillis | null => this._explicit() ? this.applied() : null);
+
+
     set(range: DateRange): void {
         this._selected.set(range);
+        this._explicit.set(range.presetKey !== DEFAULT_RANGE_KEY);
     }
 
 
     reset(): void {
         this._selected.set(defaultDateRange());
+        this._explicit.set(false);
     }
 
 

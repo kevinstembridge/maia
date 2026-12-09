@@ -428,6 +428,10 @@ class ProjectDashboardPage(
     fun forecastStartNote(): String = this.page.getByTestId("forecast-start-note").innerText().trim()
 
 
+    /** The Forecast card's statement of the window it forecasts from. */
+    fun forecastWindowNote(): String = this.page.getByTestId("forecast-window-note").innerText().trim()
+
+
     // ---- the throughput card -------------------------------------------------------------------------------------
 
 
