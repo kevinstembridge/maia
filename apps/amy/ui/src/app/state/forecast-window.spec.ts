@@ -1,6 +1,16 @@
 import {DateTime, Settings} from 'luxon';
 import {ChartData, ChartIssue} from '@app/services/amy-project-api';
-import {forecastWindow, weeksThrough} from './forecast-window';
+import {forecastWindow, weekEnding, weeksThrough} from './forecast-window';
+
+
+describe('weekEnding', () => {
+
+    it('is the Sunday ending the nth week counted from the Forecast start', () => {
+        expect(weekEnding('2026-06-15', 1)).toEqual('2026-06-21');
+        expect(weekEnding('2026-06-15', 3)).toEqual('2026-07-05');
+    });
+
+});
 
 
 function issue(key: string, issueType: string, enteredDoneOrLaterAt: string | null): ChartIssue {
