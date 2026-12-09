@@ -4,6 +4,7 @@ import {DateTime} from 'luxon';
 import {ChartData} from '@app/services/amy-project-api';
 import {DashboardDateRange} from '@app/state/dashboard-date-range';
 import {ForecastRequest, ForecastResult, seedFrom, simulateForecast} from '@app/state/forecast-simulation';
+import {checkForecastHistory, historyMessage} from '@app/state/forecast-history';
 import {forecastWindow, weeksThrough} from '@app/state/forecast-window';
 import {defaultIssueTypes} from '@app/state/weekly-throughput';
 
@@ -75,6 +76,10 @@ export class ForecastChartCard implements OnDestroy {
     /** What the card is asked, or why it cannot be: the question, or a message for the user. */
     private readonly question = computed((): {request: ForecastRequest} | {problem: string} => {
 
+        const history = checkForecastHistory(this.window().weeks);
+        if (!history.enough) {
+            return {problem: historyMessage(history)};
+        }
         const date = this.date();
         if (!date) {
             return {problem: 'Enter a date to forecast how many issues will be done by then'};

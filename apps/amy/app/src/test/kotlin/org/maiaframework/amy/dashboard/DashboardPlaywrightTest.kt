@@ -122,27 +122,79 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
         `sign in and open the dashboard`()
 
-        // The fixtures finish 2 issues in each of the weeks of 1 and 8 June 2026, so each week resampled gives 2
+        // The fixtures finish 2 issues in each of the weeks of 1 and 8 June 2026; a 4-week range from 18 May holds two zero weeks
+        // before them, so every week resampled gives 0 or 2
         val forecastStart = java.time.LocalDate.now().with(java.time.temporal.TemporalAdjusters.next(java.time.DayOfWeek.MONDAY))
         val twoWeeksIn = forecastStart.plusDays(13)
 
         projectDashboardPage.apply {
             assertForecastCardIsShown()
-            chooseCycleTimeRange("6/1/2026", "6/14/2026")
+            chooseCycleTimeRange("5/18/2026", "6/14/2026")
 
             enterForecastDate(twoWeeksIn.toString())
-            assertThat(forecastLevels()).containsExactlyInAnyOrderEntriesOf(mapOf(50 to 4, 70 to 4, 85 to 4, 95 to 4))
-            assertThat(forecastLevelsText()).contains("50%").contains("95%").contains("4 issues")
+            val twoWeeks = forecastLevels()
+            assertThat(twoWeeks.keys).containsExactlyInAnyOrder(50, 70, 85, 95)
+            assertThat(twoWeeks.values).allMatch { it in 0..4 && it % 2 == 0 }
+            assertThat(twoWeeks[50]).isGreaterThanOrEqualTo(twoWeeks[70]!!)
+            assertThat(twoWeeks[70]).isGreaterThanOrEqualTo(twoWeeks[85]!!)
+            assertThat(twoWeeks[85]).isGreaterThanOrEqualTo(twoWeeks[95]!!)
+            assertThat(forecastLevelsText()).contains("50%").contains("95%")
             assertThat(forecastStartNote()).startsWith("forecast starts week of").contains(forecastStart.dayOfMonth.toString())
 
-            // One more week is two more issues in every trial
+            // One more week can only be as many or more issues at the median
             enterForecastDate(twoWeeksIn.plusDays(7).toString())
-            assertThat(forecastLevels()).containsExactlyInAnyOrderEntriesOf(mapOf(50 to 6, 70 to 6, 85 to 6, 95 to 6))
+            assertThat(forecastLevels()[50]).isGreaterThanOrEqualTo(twoWeeks[50]!!)
+        }
 
-            // 3 to 5 June holds only the one completion of that week: one issue a week, two weeks
-            enterForecastDate(twoWeeksIn.toString())
-            chooseCycleTimeRange("6/3/2026", "6/5/2026")
-            assertThat(forecastLevels()).containsExactlyInAnyOrderEntriesOf(mapOf(50 to 2, 70 to 2, 85 to 2, 95 to 2))
+    }
+
+
+    @Test
+    fun `the forecast card shows an empty state naming what to widen when the history is too thin`() {
+
+        `sign in and open the dashboard`()
+
+        val forecastStart = java.time.LocalDate.now().with(java.time.temporal.TemporalAdjusters.next(java.time.DayOfWeek.MONDAY))
+
+        projectDashboardPage.apply {
+            assertForecastCardIsShown()
+            enterForecastDate(forecastStart.plusDays(13).toString())
+
+            // 1 to 14 June is two weeks
+            chooseCycleTimeRange("6/1/2026", "6/14/2026")
+            assertForecastMessageContains("Only 2 weeks of history", "widen the date range")
+            assertNoForecastResult()
+
+            // Four weeks of April and May, in which the fixtures finish nothing
+            chooseCycleTimeRange("4/6/2026", "5/3/2026")
+            assertForecastMessageContains("No issues were done", "widen the date range", "issue types")
+            assertNoForecastResult()
+
+            // Widened to a range holding the fixtures' finishes, the forecast returns
+            chooseCycleTimeRange("5/18/2026", "6/14/2026")
+            assertThat(forecastLevels()).hasSize(4)
+        }
+
+    }
+
+
+    @Test
+    fun `the forecast card rejects a date before the forecast start with a message and no result`() {
+
+        `sign in and open the dashboard`()
+
+        val forecastStart = java.time.LocalDate.now().with(java.time.temporal.TemporalAdjusters.next(java.time.DayOfWeek.MONDAY))
+
+        projectDashboardPage.apply {
+            assertForecastCardIsShown()
+            chooseCycleTimeRange("5/18/2026", "6/14/2026")
+
+            enterForecastDate(forecastStart.plusDays(13).toString())
+            assertThat(forecastLevels()).hasSize(4)
+
+            enterForecastDate(forecastStart.minusDays(1).toString())
+            assertForecastMessageContains("on or after the forecast start")
+            assertNoForecastResult()
         }
 
     }

@@ -4,10 +4,11 @@
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Fewer than 4 weeks in the window shows the empty state naming the date range
-- [ ] A window of only zero weeks shows the empty state naming the date range and the issue types
-- [ ] A date in the past, and an issue count below 1 once ticket 03 has landed, show a message and no result
-- [ ] Vitest tests cover the history guard's two conditions as pure behaviour
-- [ ] Playwright test covers the empty state and a rejected input
+- [x] Fewer than 4 weeks in the window shows the empty state naming the date range
+- [x] A window of only zero weeks shows the empty state naming the date range and the issue types
+- [x] A date in the past shows a message and no result
+- [ ] An issue count below 1 shows a message and no result (not done here: ticket 03 owns rejecting a count below 1)
+- [x] Vitest tests cover the history guard's two conditions as pure behaviour
+- [x] Playwright test covers the empty state and a rejected input

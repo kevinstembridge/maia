@@ -333,6 +333,23 @@ class ProjectDashboardPage(
     fun forecastLevelsText(): String = this.page.getByTestId("forecast-levels").innerText()
 
 
+    /** Asserts the Forecast card shows a message containing every one of [fragments]. */
+    fun assertForecastMessageContains(vararg fragments: String) {
+
+        val message = this.page.getByTestId("forecast-message")
+        fragments.forEach { assertThat(message).containsText(it) }
+
+    }
+
+
+    /** Asserts the Forecast card shows no Confidence levels. */
+    fun assertNoForecastResult() {
+
+        assertThat(this.page.getByTestId("forecast-levels")).hasCount(0)
+
+    }
+
+
     fun forecastStartNote(): String = this.page.getByTestId("forecast-start-note").innerText().trim()
 
 
