@@ -2,39 +2,10 @@
     <header class="card-header">
         <div class="title">
             <h2>Forecast</h2>
-            @if (hiddenTypeCount() > 0) {
-                <p class="filter-summary" data-testid="forecast-filter-summary">
-                    Showing {{ issueTypes().length - hiddenTypeCount() }} of {{ issueTypes().length }} issue types
-                    · <button type="button" class="link-button" (click)="resetTypes()"
-                              data-testid="forecast-filter-reset">Reset</button>
-                </p>
-            }
+            <app-issue-type-summary [selection]="issueTypeSelection" testIdPrefix="forecast"/>
         </div>
 
-        <button mat-icon-button type="button" [matMenuTriggerFor]="optionsMenu"
-                [matBadge]="hiddenTypeCount()" [matBadgeHidden]="hiddenTypeCount() === 0" matBadgeSize="small"
-                [attr.aria-label]="hiddenTypeCount() > 0 ? 'Options, ' + hiddenTypeCount() + ' issue types hidden' : 'Options'"
-                title="Options" data-testid="forecast-options">
-            <mat-icon>tune</mat-icon>
-        </button>
-
-        <mat-menu #optionsMenu="matMenu">
-            <button mat-menu-item type="button" [matMenuTriggerFor]="typesMenu" data-testid="forecast-issue-types">
-                Issue types
-            </button>
-        </mat-menu>
-
-        <mat-menu #typesMenu="matMenu">
-            @for (type of issueTypes(); track type) {
-                <!-- Stopping the click keeps the menu open, so several types can be toggled in one visit -->
-                <button mat-menu-item type="button" role="menuitemcheckbox"
-                        [attr.aria-checked]="isTypeSelected(type)"
-                        (click)="$event.stopPropagation(); toggleType(type)">
-                    <mat-icon>{{ isTypeSelected(type) ? 'check_box' : 'check_box_outline_blank' }}</mat-icon>
-                    {{ type }}
-                </button>
-            }
-        </mat-menu>
+        <app-issue-type-menu [selection]="issueTypeSelection" testIdPrefix="forecast"/>
     </header>
 
     <div class="modes" role="group" aria-label="Forecast question">
@@ -47,7 +18,7 @@
     <div class="inputs">
         @if (mode() === 'howMany') {
             <label for="forecast-date">How many issues will be done by</label>
-            <input id="forecast-date" type="date" [value]="date()" (input)="setDate($any($event.target).value)"
+            <input id="forecast-date" type="date" [value]="date()" (input)="date.set($any($event.target).value)"
                    data-testid="forecast-date">
         } @else {
             <label for="forecast-issues">When will this many issues be done</label>
@@ -56,7 +27,7 @@
         }
     </div>
 
-    <p class="note" data-testid="forecast-start-note" [attr.data-forecast-start]="window().forecastStart">
+    <p class="note" data-testid="forecast-start-note" [attr.data-forecast-start]="forecastWindowData().forecastStart">
         forecast starts week of {{ forecastStartLabel() }}
     </p>
 
@@ -64,7 +35,7 @@
         <p class="message" data-testid="forecast-message">{{ message }}</p>
     }
 
-    @if (result(); as r) {
+    @if (howManyResult(); as r) {
         <p class="note">By the end of the week of {{ throughDate() }}, with the share of {{ r.trials }} trials that did at least as well</p>
         <ul class="levels" data-testid="forecast-levels">
             @for (l of r.levels; track l.level) {

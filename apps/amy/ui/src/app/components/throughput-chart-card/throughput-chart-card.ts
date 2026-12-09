@@ -1,18 +1,15 @@
 import {
-    ChangeDetectionStrategy, Component, computed, effect, ElementRef, HostListener, inject, input, OnDestroy, signal, untracked,
-    viewChild
+    ChangeDetectionStrategy, Component, computed, effect, ElementRef, HostListener, inject, input, OnDestroy, viewChild
 } from '@angular/core';
 import {MatDialog} from '@angular/material/dialog';
-import {MatBadgeModule} from '@angular/material/badge';
-import {MatButtonModule} from '@angular/material/button';
-import {MatIconModule} from '@angular/material/icon';
-import {MatMenuModule} from '@angular/material/menu';
 import {AgCartesianChartOptions, AgChartInstance, AgCharts, AllCommunityModule, ModuleRegistry} from 'ag-charts-community';
 import {DateTime} from 'luxon';
 import {ChartData} from '@app/services/amy-project-api';
 import {DashboardDateRange} from '@app/state/dashboard-date-range';
+import {createIssueTypeSelection} from '@app/state/issue-type-selection';
 import {defaultIssueTypes, weeklyThroughput} from '@app/state/weekly-throughput';
 import {escapeHtml, INTERACTIVE_TOOLTIP, weekTooltipHeading} from '../chart-tooltip';
+import {IssueTypeMenu, IssueTypeSummary} from '../issue-type-filter/issue-type-filter';
 import {WeekTicket, WeekTicketsDialog, WeekTicketsDialogData} from '../week-tickets-dialog/week-tickets-dialog';
 
 
@@ -47,7 +44,7 @@ const IN_PROGRESS_FILL = '#90caf9';
  */
 @Component({
     selector: 'app-throughput-chart-card',
-    imports: [MatBadgeModule, MatButtonModule, MatIconModule, MatMenuModule],
+    imports: [IssueTypeMenu, IssueTypeSummary],
     templateUrl: './throughput-chart-card.html',
     styleUrl: './throughput-chart-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -73,46 +70,17 @@ export class ThroughputChartCard implements OnDestroy {
     private readonly projectId = computed(() => this.data().projectId);
 
 
-    /** Every issue type the project's issues have. */
-    protected readonly issueTypes = computed(() => [...new Set(this.data().issues.map(i => i.issueType))].sort());
-
-
-    /** The types chosen by the viewer; null means the default, every type but Bug. */
-    private readonly chosenTypes = signal<string[] | null>(null);
-
-
-    /** The types counted: the viewer's choice, or by default every type but Bug (all of them when there is no Bug). */
-    protected readonly selectedTypes = computed(() => this.chosenTypes() ?? defaultIssueTypes(this.data()));
-
-
-    /** How many of the issue types present are not counted; 0 when all are. */
-    protected readonly hiddenTypeCount = computed(() => {
-        const selected = this.selectedTypes();
-        return this.issueTypes().filter(t => !selected.includes(t)).length;
-    });
-
-
-    protected resetTypes(): void {
-        this.chosenTypes.set(null);
-    }
-
-
-    protected isTypeSelected(type: string): boolean {
-        return this.selectedTypes().includes(type);
-    }
-
-
-    protected toggleType(type: string): void {
-        const current = this.selectedTypes();
-        this.chosenTypes.set(current.includes(type) ? current.filter(t => t !== type) : [...current, type]);
-    }
+    /** The types the viewer counts, by default every type but Bug. */
+    protected readonly issueTypeSelection = createIssueTypeSelection(
+        computed(() => this.data().issues.map(i => i.issueType)), computed(() => defaultIssueTypes(this.data())), this.projectId
+    );
 
 
     /** The weeks plotted, oldest first: every week the date range touches. */
     protected readonly weeks = computed((): ThroughputWeek[] => {
 
         const thisMonday = DateTime.now().startOf('week').toISODate();
-        return weeklyThroughput(this.data(), this.dateRange.applied(), this.selectedTypes()).map(week => ({
+        return weeklyThroughput(this.data(), this.dateRange.applied(), this.issueTypeSelection.selected()).map(week => ({
             ...week,
             label: DateTime.fromISO(week.monday).toLocaleString({month: 'short', day: 'numeric'}),
             inProgress: week.monday === thisMonday,
@@ -125,12 +93,6 @@ export class ThroughputChartCard implements OnDestroy {
 
 
     constructor() {
-
-        // Another project starts with the default selection
-        effect(() => {
-            this.projectId();
-            untracked(() => this.chosenTypes.set(null));
-        });
 
         effect(() => this.draw(this.weeks()));
     }

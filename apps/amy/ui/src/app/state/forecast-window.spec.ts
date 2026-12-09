@@ -1,6 +1,7 @@
 import {DateTime, Settings} from 'luxon';
 import {ChartData, ChartIssue} from '@app/services/amy-project-api';
-import {forecastWindow, weekEnding, weeksThrough} from './forecast-window';
+import {checkForecastHistory} from './forecast-history';
+import {dateBeforeForecastStart, forecastWindow, weekEnding, weeksThrough} from './forecast-window';
 
 
 describe('weekEnding', () => {
@@ -59,7 +60,7 @@ describe('forecastWindow', () => {
 
     it('leaves out the current week even when it holds completions or the range reaches it', () => {
         const data = chartData([issue('A-1', 'Story', '2024-03-05T12:00:00Z'), issue('A-2', 'Story', '2024-03-12T12:00:00Z')]);
-        const window = forecastWindow(data, {start: millis('2024-02-26T00:00:00Z'), end: millis('2024-03-17T23:59:59Z')}, everyType, today);
+        const window = forecastWindow(data, {start: millis('2024-02-26T00:00:00Z'), end: millis('2024-03-17T23:59:59.999Z')}, everyType, today);
 
         expect(window.weeks.map(w => w.monday)).toEqual(['2024-02-26', '2024-03-04']);
         expect(window.weeks.map(w => w.count)).toEqual([0, 1]);
@@ -77,14 +78,47 @@ describe('forecastWindow', () => {
             issue('A-1', 'Story', '2024-02-07T12:00:00Z'), issue('A-2', 'Bug', '2024-02-08T12:00:00Z'),
             issue('A-3', 'Story', '2024-02-14T12:00:00Z'), issue('A-4', 'Story', '2024-01-10T12:00:00Z'),
         ]);
-        const range = {start: millis('2024-02-05T00:00:00Z'), end: millis('2024-02-18T23:59:59Z')};
+        const range = {start: millis('2024-02-05T00:00:00Z'), end: millis('2024-02-18T23:59:59.999Z')};
 
         expect(forecastWindow(data, range, ['Story'], today).weeks.map(w => w.count)).toEqual([1, 1]);
         expect(forecastWindow(data, range, everyType, today).weeks.map(w => w.count)).toEqual([2, 1]);
     });
 
+    it('drops a week the range covers only partly at its start or end', () => {
+        // Wednesday 2024-02-07 to Wednesday 2024-03-06: the first week (5 Feb) and the last (4 Mar) are only partly covered
+        const data = chartData([issue('A-1', 'Story', '2024-02-08T12:00:00Z'), issue('A-2', 'Story', '2024-02-14T12:00:00Z'),
+            issue('A-3', 'Story', '2024-03-05T12:00:00Z')]);
+        const range = {start: millis('2024-02-07T00:00:00Z'), end: millis('2024-03-06T23:59:59.999Z')};
+
+        const window = forecastWindow(data, range, everyType, today);
+
+        expect(window.weeks.map(w => w.monday)).toEqual(['2024-02-12', '2024-02-19', '2024-02-26']);
+        expect(window.weeks.map(w => w.count)).toEqual([1, 0, 0]);
+    });
+
+    it('drops the partial first week of a 90-day range that starts mid-week', () => {
+        // 90 days ending Sunday 2024-03-10 start on Tuesday 2023-12-12, so the week of 11 Dec is only partly covered
+        const range = {start: millis('2023-12-12T00:00:00Z'), end: millis('2024-03-10T23:59:59.999Z')};
+
+        const window = forecastWindow(chartData([]), range, everyType, today);
+
+        expect(window.weeks[0].monday).toEqual('2023-12-18');
+        expect(window.weeks[window.weeks.length - 1].monday).toEqual('2024-03-04');
+        expect(window.weeks.length).toEqual(12);
+    });
+
+    it('fails the 4-week history guard when only 3 whole weeks sit between partial edges', () => {
+        // Wed 2024-02-07 to Tue 2024-03-05: whole weeks 12, 19 and 26 Feb, plus partial weeks of 5 Feb and 4 Mar
+        const range = {start: millis('2024-02-07T00:00:00Z'), end: millis('2024-03-05T23:59:59.999Z')};
+
+        const window = forecastWindow(chartData([issue('A-1', 'Story', '2024-02-14T12:00:00Z')]), range, everyType, today);
+
+        expect(window.weeks.length).toEqual(3);
+        expect(checkForecastHistory(window.weeks)).toEqual({enough: false, reason: 'tooFewWeeks', weeks: 3});
+    });
+
     it('is empty when the range lies wholly in the current week or later', () => {
-        const range = {start: millis('2024-03-12T00:00:00Z'), end: millis('2024-04-12T23:59:59Z')};
+        const range = {start: millis('2024-03-12T00:00:00Z'), end: millis('2024-04-12T23:59:59.999Z')};
 
         expect(forecastWindow(chartData([]), range, everyType, today).weeks).toEqual([]);
     });
@@ -104,6 +138,25 @@ describe('weeksThrough', () => {
     it('is 0 for a date before the Forecast start', () => {
         expect(weeksThrough('2024-03-18', '2024-03-17')).toEqual(0);
         expect(weeksThrough('2024-03-18', '2023-01-01')).toEqual(0);
+    });
+
+});
+
+
+describe('dateBeforeForecastStart', () => {
+
+    const today = DateTime.fromISO('2024-03-13T10:00:00Z');
+
+    it('tells a past date from a later date in the current week', () => {
+        expect(dateBeforeForecastStart('2024-03-18', '2024-03-12', today)).toEqual('past');
+        expect(dateBeforeForecastStart('2024-03-18', '2024-03-13', today)).toEqual('past');
+        expect(dateBeforeForecastStart('2024-03-18', '2024-03-14', today)).toEqual('currentWeek');
+        expect(dateBeforeForecastStart('2024-03-18', '2024-03-17', today)).toEqual('currentWeek');
+    });
+
+    it('accepts the Forecast start and later', () => {
+        expect(dateBeforeForecastStart('2024-03-18', '2024-03-18', today)).toBeNull();
+        expect(dateBeforeForecastStart('2024-03-18', '2025-01-01', today)).toBeNull();
     });
 
 });

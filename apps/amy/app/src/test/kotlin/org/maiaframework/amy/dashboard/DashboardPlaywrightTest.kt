@@ -21,8 +21,11 @@ import org.maiaframework.domain.contact.EmailAddress
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.security.crypto.password.PasswordEncoder
 import tools.jackson.databind.json.JsonMapper
+import java.time.DayOfWeek
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
+import java.time.temporal.TemporalAdjusters
 
 
 /** The project dashboard and its ageing chart, against the fake Jira's edge-case board. */
@@ -124,7 +127,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
         // The fixtures finish 2 issues in each of the weeks of 1 and 8 June 2026; a 4-week range from 18 May holds two zero weeks
         // before them, so every week resampled gives 0 or 2
-        val forecastStart = java.time.LocalDate.now().with(java.time.temporal.TemporalAdjusters.next(java.time.DayOfWeek.MONDAY))
+        val forecastStart = nextMonday()
         val twoWeeksIn = forecastStart.plusDays(13)
 
         projectDashboardPage.apply {
@@ -154,7 +157,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
         `sign in and open the dashboard`()
 
-        val forecastStart = java.time.LocalDate.now().with(java.time.temporal.TemporalAdjusters.next(java.time.DayOfWeek.MONDAY))
+        val forecastStart = nextMonday()
 
         projectDashboardPage.apply {
             assertForecastCardIsShown()
@@ -183,7 +186,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
         `sign in and open the dashboard`()
 
-        val forecastStart = java.time.LocalDate.now().with(java.time.temporal.TemporalAdjusters.next(java.time.DayOfWeek.MONDAY))
+        val forecastStart = nextMonday()
 
         projectDashboardPage.apply {
             assertForecastCardIsShown()
@@ -192,8 +195,18 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
             enterForecastDate(forecastStart.plusDays(13).toString())
             assertThat(forecastLevels()).hasSize(4)
 
+            // Yesterday has passed
+            enterForecastDate(LocalDate.now().minusDays(1).toString())
+            assertForecastMessageContains("has passed", "on or after the forecast start")
+            assertNoForecastResult()
+
+            // The day before the forecast starts is later than today, unless today is that Sunday: then it has passed too
             enterForecastDate(forecastStart.minusDays(1).toString())
-            assertForecastMessageContains("on or after the forecast start")
+            if (LocalDate.now() < forecastStart.minusDays(1)) {
+                assertForecastMessageContains("The forecast starts", "choose a date on or after it")
+            } else {
+                assertForecastMessageContains("has passed")
+            }
             assertNoForecastResult()
         }
 
@@ -208,7 +221,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
         // The week of 8 June finishes 2 issues that are not Bugs and 1 Bug; the week of 1 June finishes 2, no Bug. The Forecast window
         // needs 4 weeks, so the earlier weeks are zero and each trial resamples them: over 26 weeks the median is near 26 times the
         // mean weekly Throughput, which separates the cases below
-        val forecastStart = java.time.LocalDate.now().with(java.time.temporal.TemporalAdjusters.next(java.time.DayOfWeek.MONDAY))
+        val forecastStart = nextMonday()
         val twentySixWeeksIn = forecastStart.plusDays(26 * 7 - 1).toString()
 
         projectDashboardPage.apply {
@@ -249,7 +262,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
         // Two issues finished in each of the weeks of 1 and 8 June 2026 and none in the two weeks before, so a trial finishes 1 issue
         // a week on average: 5 issues take about 5 weeks, and more issues never come sooner
-        val forecastStart = java.time.LocalDate.now().with(java.time.temporal.TemporalAdjusters.next(java.time.DayOfWeek.MONDAY))
+        val forecastStart = nextMonday()
 
         projectDashboardPage.apply {
             assertForecastCardIsShown()
@@ -1301,6 +1314,10 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
         projectDashboardPage.chooseCycleTimeRange("1/1/2020", "12/31/2035")
 
     }
+
+
+    /** The Forecast start: the Monday after today. */
+    private fun nextMonday(): LocalDate = LocalDate.now().with(TemporalAdjusters.next(DayOfWeek.MONDAY))
 
 
     private fun daysSince(timestamp: String): Double {

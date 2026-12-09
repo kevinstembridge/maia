@@ -1,18 +1,16 @@
 import {
-    ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input, OnDestroy, signal, untracked, viewChild
+    ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input, OnDestroy, signal, viewChild
 } from '@angular/core';
-import {MatBadgeModule} from '@angular/material/badge';
-import {MatButtonModule} from '@angular/material/button';
-import {MatIconModule} from '@angular/material/icon';
-import {MatMenuModule} from '@angular/material/menu';
 import {AgCartesianChartOptions, AgChartInstance, AgCharts, AllCommunityModule, ModuleRegistry} from 'ag-charts-community';
 import {DateTime} from 'luxon';
 import {ChartData} from '@app/services/amy-project-api';
 import {DashboardDateRange} from '@app/state/dashboard-date-range';
 import {ForecastRequest, ForecastResult, seedFrom, simulateForecast, simulateWhen, WhenResult} from '@app/state/forecast-simulation';
 import {checkForecastHistory, historyMessage} from '@app/state/forecast-history';
-import {forecastWindow, weekEnding, weeksThrough} from '@app/state/forecast-window';
+import {dateBeforeForecastStart, forecastWindow, weekEnding, weeksThrough} from '@app/state/forecast-window';
+import {createIssueTypeSelection} from '@app/state/issue-type-selection';
 import {defaultIssueTypes} from '@app/state/weekly-throughput';
+import {IssueTypeMenu, IssueTypeSummary} from '../issue-type-filter/issue-type-filter';
 
 
 // Registering again is harmless; the card must not rely on another card having done it
@@ -70,7 +68,7 @@ interface WhenView {
  */
 @Component({
     selector: 'app-forecast-chart-card',
-    imports: [MatBadgeModule, MatButtonModule, MatIconModule, MatMenuModule],
+    imports: [IssueTypeMenu, IssueTypeSummary],
     templateUrl: './forecast-chart-card.html',
     styleUrl: './forecast-chart-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -102,54 +100,28 @@ export class ForecastChartCard implements OnDestroy {
     protected readonly date = signal('');
 
 
-    /** Every issue type the project's issues have. */
-    protected readonly issueTypes = computed(() => [...new Set(this.data().issues.map(i => i.issueType))].sort());
+    /** The types the viewer counts, by default every type but Bug. */
+    protected readonly issueTypeSelection = createIssueTypeSelection(
+        computed(() => this.data().issues.map(i => i.issueType)),
+        computed(() => defaultIssueTypes(this.data())),
+        computed(() => this.data().projectId)
+    );
 
 
-    /** The types chosen by the viewer; null means the default, every type but Bug. */
-    private readonly chosenTypes = signal<string[] | null>(null);
-
-
-    /** The types counted: the viewer's choice, or by default every type but Bug (all of them when there is no Bug). */
-    protected readonly selectedTypes = computed(() => this.chosenTypes() ?? defaultIssueTypes(this.data()));
-
-
-    /** How many of the issue types present are not counted; 0 when all are. */
-    protected readonly hiddenTypeCount = computed(() => {
-        const selected = this.selectedTypes();
-        return this.issueTypes().filter(t => !selected.includes(t)).length;
-    });
-
-
-    protected resetTypes(): void {
-        this.chosenTypes.set(null);
-    }
-
-
-    protected isTypeSelected(type: string): boolean {
-        return this.selectedTypes().includes(type);
-    }
-
-
-    protected toggleType(type: string): void {
-        const current = this.selectedTypes();
-        this.chosenTypes.set(current.includes(type) ? current.filter(t => t !== type) : [...current, type]);
-    }
-
-
-    protected readonly window = computed(() =>
-        forecastWindow(this.data(), this.dateRange.applied(), this.selectedTypes(), DateTime.now())
+    /** The Forecast window: the whole weeks the forecast learns from, and the Forecast start. */
+    protected readonly forecastWindowData = computed(() =>
+        forecastWindow(this.data(), this.dateRange.applied(), this.issueTypeSelection.selected(), DateTime.now())
     );
 
 
     /** The Forecast start, as a short date for the note. */
-    protected readonly forecastStartLabel = computed(() => DateTime.fromISO(this.window().forecastStart).toLocaleString(DateTime.DATE_MED));
+    protected readonly forecastStartLabel = computed(() => DateTime.fromISO(this.forecastWindowData().forecastStart).toLocaleString(DateTime.DATE_MED));
 
 
     /** What the card is asked, or why it cannot be: the question, or a message for the user. */
     private readonly question = computed((): {request: ForecastRequest} | {problem: string} => {
 
-        const history = checkForecastHistory(this.window().weeks);
+        const history = checkForecastHistory(this.forecastWindowData().weeks);
         if (!history.enough) {
             return {problem: historyMessage(history)};
         }
@@ -169,10 +141,15 @@ export class ForecastChartCard implements OnDestroy {
         if (!date) {
             return {problem: 'Enter a date to forecast how many issues will be done by then'};
         }
-        const weeks = weeksThrough(this.window().forecastStart, date);
-        if (weeks === 0) {
-            return {problem: `Enter a date on or after the forecast start, the week of ${this.forecastStartLabel()}`};
+        const {forecastStart} = this.forecastWindowData();
+        const early = dateBeforeForecastStart(forecastStart, date, DateTime.now());
+        if (early === 'past') {
+            return {problem: `That date has passed: enter a date on or after the forecast start, the week of ${this.forecastStartLabel()}`};
         }
+        if (early === 'currentWeek') {
+            return {problem: `The forecast starts ${this.forecastStartLabel()}; choose a date on or after it`};
+        }
+        const weeks = weeksThrough(forecastStart, date);
         return {request: {mode: 'howMany', weeks}};
 
     });
@@ -191,7 +168,7 @@ export class ForecastChartCard implements OnDestroy {
         if ('problem' in question) {
             return null;
         }
-        const weeks = this.window().weeks;
+        const weeks = this.forecastWindowData().weeks;
         if (weeks.length === 0) {
             return null;
         }
@@ -204,7 +181,8 @@ export class ForecastChartCard implements OnDestroy {
     });
 
 
-    protected readonly result = computed((): ForecastResult | null => {
+    /** "How many" mode: the issues done by the chosen date at each Confidence level. */
+    protected readonly howManyResult = computed((): ForecastResult | null => {
         const simulation = this.simulation();
         return simulation && !('cappedTrials' in simulation) ? simulation : null;
     });
@@ -217,7 +195,7 @@ export class ForecastChartCard implements OnDestroy {
         if (!simulation || !('cappedTrials' in simulation)) {
             return null;
         }
-        const start = this.window().forecastStart;
+        const start = this.forecastWindowData().forecastStart;
         const levels = simulation.levels.map(l => ({
             level: l.level,
             weekEnding: l.weeks === null ? null : weekEnding(start, l.weeks),
@@ -247,23 +225,12 @@ export class ForecastChartCard implements OnDestroy {
 
     constructor() {
 
-        // Another project starts with the default selection
-        effect(() => {
-            this.data().projectId;
-            untracked(() => this.chosenTypes.set(null));
-        });
-
-        effect(() => this.draw(this.result(), this.whenResult()));
+        effect(() => this.draw(this.howManyResult(), this.whenResult()));
     }
 
 
     ngOnDestroy(): void {
         this.chart?.destroy();
-    }
-
-
-    protected setDate(value: string): void {
-        this.date.set(value);
     }
 
 
@@ -283,38 +250,23 @@ export class ForecastChartCard implements OnDestroy {
     /** "When": the share of trials finished by each week-ending date, with the Confidence levels marked. */
     private whenOptions(when: WhenView): AgCartesianChartOptions {
 
-        return {
-            container: this.container().nativeElement,
-            data: when.curve,
-            legend: {enabled: false},
-            series: [
-                {
-                    type: 'line', xKey: 'date', yKey: 'share', stroke: LINE, strokeWidth: 2,
-                    marker: {enabled: true, size: 4, fill: LINE, stroke: LINE},
-                    tooltip: {renderer: ({datum}: {datum: WhenPoint}) => ({
-                        heading: `Week ending ${DateTime.fromJSDate(datum.date).toLocaleString(DateTime.DATE_MED)}`,
-                        data: [{label: 'Trials finished', value: `${datum.share.toFixed(0)}%`}],
-                    })},
-                },
-                {
-                    type: 'scatter', data: when.marks, xKey: 'date', yKey: 'share', labelKey: 'label',
-                    size: 10, fill: MARKER, stroke: MARKER,
-                    label: {enabled: true, color: MARKER},
-                    tooltip: {renderer: ({datum}: {datum: WhenMark}) => ({
-                        heading: `${datum.label} confidence`,
-                        data: [{label: 'By week ending', value: DateTime.fromJSDate(datum.date).toLocaleString(DateTime.DATE_MED)}],
-                    })},
-                },
-            ],
-            axes: {
-                x: {type: 'time', position: 'bottom', nice: false, title: {text: 'Week ending'}, gridLine: {enabled: false}},
-                y: {type: 'number', position: 'left', min: 0, max: 100, nice: false, interval: {step: 25}, title: {text: 'Trials finished (%)'}},
-            },
-        };
+        return this.curveOptions({
+            curve: when.curve, marks: when.marks, xKey: 'date',
+            xAxis: {type: 'time', title: {text: 'Week ending'}}, yTitle: 'Trials finished (%)',
+            curveTooltip: (datum: WhenPoint) => ({
+                heading: `Week ending ${DateTime.fromJSDate(datum.date).toLocaleString(DateTime.DATE_MED)}`,
+                data: [{label: 'Trials finished', value: `${datum.share.toFixed(0)}%`}],
+            }),
+            markTooltip: (datum: WhenMark) => ({
+                heading: `${datum.label} confidence`,
+                data: [{label: 'By week ending', value: DateTime.fromJSDate(datum.date).toLocaleString(DateTime.DATE_MED)}],
+            }),
+        });
 
     }
 
 
+    /** "How many": the share of trials reaching each count of issues, with the Confidence levels marked. */
     private howManyOptions(result: ForecastResult | null): AgCartesianChartOptions {
 
         const curve: CurvePoint[] = [];
@@ -329,32 +281,50 @@ export class ForecastChartCard implements OnDestroy {
             levels.push(...result.levels.map(l => ({value: l.value, share: l.level, label: `${l.level}%`})));
         }
 
+        return this.curveOptions({
+            curve, marks: levels, xKey: 'value',
+            xAxis: {type: 'number', title: {text: 'Issues done'}}, yTitle: 'Trials reaching it (%)',
+            curveTooltip: (datum: CurvePoint) => ({
+                heading: `${datum.value} issues`, data: [{label: 'Trials reaching it', value: `${datum.share.toFixed(0)}%`}],
+            }),
+            markTooltip: (datum: LevelPoint) => ({
+                heading: `${datum.label} confidence`, data: [{label: 'At least', value: `${datum.value} issues`}],
+            }),
+        });
+
+    }
+
+
+    /** What both modes share: a line of the share of trials against [xKey], with the Confidence levels as labelled markers. */
+    private curveOptions<C, M>(spec: {
+        curve: C[], marks: M[], xKey: string,
+        xAxis: {type: 'number' | 'time', title: {text: string}}, yTitle: string,
+        curveTooltip: (datum: C) => {heading: string, data: {label: string, value: string}[]},
+        markTooltip: (datum: M) => {heading: string, data: {label: string, value: string}[]},
+    }): AgCartesianChartOptions {
+
         return {
             container: this.container().nativeElement,
-            data: curve,
+            data: spec.curve,
             legend: {enabled: false},
             series: [
                 {
-                    type: 'line', xKey: 'value', yKey: 'share', stroke: LINE, strokeWidth: 2,
+                    type: 'line', xKey: spec.xKey, yKey: 'share', stroke: LINE, strokeWidth: 2,
                     marker: {enabled: true, size: 4, fill: LINE, stroke: LINE},
-                    tooltip: {renderer: ({datum}: {datum: CurvePoint}) => ({
-                        heading: `${datum.value} issues`, data: [{label: 'Trials reaching it', value: `${datum.share.toFixed(0)}%`}],
-                    })},
+                    tooltip: {renderer: ({datum}: {datum: C}) => spec.curveTooltip(datum)},
                 },
                 {
-                    type: 'scatter', data: levels, xKey: 'value', yKey: 'share', labelKey: 'label',
+                    type: 'scatter', data: spec.marks, xKey: spec.xKey, yKey: 'share', labelKey: 'label',
                     size: 10, fill: MARKER, stroke: MARKER,
                     label: {enabled: true, color: MARKER},
-                    tooltip: {renderer: ({datum}: {datum: LevelPoint}) => ({
-                        heading: `${datum.label} confidence`, data: [{label: 'At least', value: `${datum.value} issues`}],
-                    })},
+                    tooltip: {renderer: ({datum}: {datum: M}) => spec.markTooltip(datum)},
                 },
             ],
             axes: {
-                x: {type: 'number', position: 'bottom', nice: false, title: {text: 'Issues done'}, gridLine: {enabled: false}},
-                y: {type: 'number', position: 'left', min: 0, max: 100, nice: false, interval: {step: 25}, title: {text: 'Trials reaching it (%)'}},
+                x: {...spec.xAxis, position: 'bottom', nice: false, gridLine: {enabled: false}},
+                y: {type: 'number', position: 'left', min: 0, max: 100, nice: false, interval: {step: 25}, title: {text: spec.yTitle}},
             },
-        };
+        } as AgCartesianChartOptions;
 
     }
 

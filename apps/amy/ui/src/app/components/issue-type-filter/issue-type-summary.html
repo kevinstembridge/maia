@@ -1,0 +1,7 @@
+@if (selection().hiddenCount() > 0) {
+    <p class="filter-summary" [attr.data-testid]="testIdPrefix() + '-filter-summary'">
+        Showing {{ selection().types().length - selection().hiddenCount() }} of {{ selection().types().length }} issue types
+        · <button type="button" class="link-button" (click)="selection().reset()"
+                  [attr.data-testid]="testIdPrefix() + '-filter-' + resetLabel().toLowerCase()">{{ resetLabel() }}</button>
+    </p>
+}

@@ -8,6 +8,7 @@ import com.microsoft.playwright.options.AriaRole
 import org.maiaframework.webtesting.AbstractPage
 import org.maiaframework.webtesting.PageExtensions.inputForField
 import org.maiaframework.webtesting.UrlHelper
+import java.time.LocalDate
 
 
 class ProjectCreatePage(
@@ -318,29 +319,33 @@ class ProjectDashboardPage(
     }
 
 
-    /** Waits for the Forecast's chart, then returns its values by Confidence level, read from the text beside it. */
-    fun forecastLevels(): Map<Int, Int> {
+    /** Waits for the Forecast's chart and its Confidence level values, then returns the values' elements. */
+    private fun forecastLevelItems(): List<Locator> {
 
         assertThat(this.page.locator("[data-testid='forecast-chart'] canvas").first()).isVisible()
         this.page.locator("[data-testid='forecast-levels'] [data-level]").first().waitFor()
         return this.page.locator("[data-testid='forecast-levels'] [data-level]").all()
-            .associate { it.getAttribute("data-level").toInt() to it.getAttribute("data-value").toInt() }
 
     }
+
+
+    /** The element of the Forecast's 50 percent level, once it is shown. */
+    private fun forecastMedian(): Locator {
+
+        val median = this.page.locator("[data-testid='forecast-levels'] [data-level='50']")
+        median.waitFor()
+        return median
+
+    }
+
+
+    /** Waits for the Forecast's chart, then returns its values by Confidence level, read from the text beside it. */
+    fun forecastLevels(): Map<Int, Int> =
+        forecastLevelItems().associate { it.getAttribute("data-level").toInt() to it.getAttribute("data-value").toInt() }
 
 
     /** The visible text of the Forecast's Confidence level values, for example "50% 4 issues". */
     fun forecastLevelsText(): String = this.page.getByTestId("forecast-levels").innerText()
-
-
-    /** Asserts, retrying until the chart has caught up, that every Confidence level of the Forecast is [value] issues. */
-    fun assertForecastLevelsAre(value: Int) {
-
-        listOf(50, 70, 85, 95).forEach {
-            assertThat(this.page.locator("[data-testid='forecast-levels'] [data-level='$it']")).hasAttribute("data-value", value.toString())
-        }
-
-    }
 
 
     /** Switches the Forecast card to "When will N be done" (`when`) or "How many by date" (`howMany`). */
@@ -366,39 +371,27 @@ class ProjectDashboardPage(
     }
 
 
-    /** Waits for the Forecast's chart, then returns each Confidence level's week-ending date ("" when not reached), read from the text beside it. */
-    fun forecastWhenLevels(): Map<Int, String> {
-
-        assertThat(this.page.locator("[data-testid='forecast-chart'] canvas").first()).isVisible()
-        this.page.locator("[data-testid='forecast-levels'] [data-level]").first().waitFor()
-        return this.page.locator("[data-testid='forecast-levels'] [data-level]").all()
-            .associate { it.getAttribute("data-level").toInt() to (it.getAttribute("data-week-ending") ?: "") }
-
-    }
-
-
     fun forecastMessage(): String = this.page.getByTestId("forecast-message").innerText().trim()
 
 
     /** Asserts, retrying until the chart has caught up, that the Forecast's 50 percent level lies between [low] and [high] issues. */
     fun assertForecastMedianBetween(low: Int, high: Int) {
 
-        val median = this.page.locator("[data-testid='forecast-levels'] [data-level='50']")
-        median.waitFor()
+        val median = forecastMedian()
         eventually { median.getAttribute("data-value").toInt() in low..high }
 
     }
 
 
     /** Asserts, retrying, that the 50 percent level of "When will N be done" falls in week [lowWeek] to [highWeek] counted from [forecastStart]. */
-    fun assertForecastWhenMedianWeekBetween(forecastStart: java.time.LocalDate, lowWeek: Int, highWeek: Int) {
+    fun assertForecastWhenMedianWeekBetween(forecastStart: LocalDate, lowWeek: Int, highWeek: Int) {
 
         val earliest = forecastStart.plusDays(7L * lowWeek - 1)
         val latest = forecastStart.plusDays(7L * highWeek - 1)
-        val median = this.page.locator("[data-testid='forecast-levels'] [data-level='50']")
+        val median = forecastMedian()
         eventually {
             val weekEnding = median.getAttribute("data-week-ending")
-            !weekEnding.isNullOrEmpty() && java.time.LocalDate.parse(weekEnding) in earliest..latest
+            !weekEnding.isNullOrEmpty() && LocalDate.parse(weekEnding) in earliest..latest
         }
 
     }

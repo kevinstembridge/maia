@@ -295,7 +295,7 @@ The share of a Monte Carlo forecast's trials that did at least as well as a stat
 _Avoid_: Probability, percentile
 
 **Forecast window**:
-The past weeks whose Throughput a Monte Carlo forecast resamples: the weeks inside the dashboard's date range, or the last 12 complete weeks when none is set. The current, partial week is never part of it. Weeks with no Throughput count as samples. Only issues of the chosen issue types are counted.
+The past weeks whose Throughput a Monte Carlo forecast resamples: the weeks inside the dashboard's date range, or the last 12 complete weeks when none is set. Only whole Monday-to-Sunday weeks lying fully inside the range count: a week the range covers only partly at its start or end, and the current week, are never part of it. Weeks with no Throughput count as samples. Only issues of the chosen issue types are counted.
 _Avoid_: History, sample period
 
 **System admin**:
