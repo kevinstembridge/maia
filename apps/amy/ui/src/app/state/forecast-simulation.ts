@@ -6,8 +6,36 @@ export const CONFIDENCE_LEVELS: readonly number[] = [50, 70, 85, 95];
 export const TRIALS = 10_000;
 
 
-/** The question a forecast answers. Today only "how many by date"; "when will N be done" joins this union. */
-export type ForecastRequest = {mode: 'howMany', weeks: number};
+/** The most weeks a "when" trial runs: 2 years. */
+export const MAX_WEEKS = 104;
+
+
+/** The question a forecast answers: how many issues by a number of weeks, or in which week N issues are done. */
+export type ForecastRequest = {mode: 'howMany', weeks: number} | {mode: 'when', issues: number};
+
+
+/** The result at one Confidence level of "when": N issues done within [weeks] weeks of the Forecast start in at least [level] percent of the trials; null when not reached within [MAX_WEEKS]. */
+export interface WhenLevel {
+    level: number;
+    weeks: number | null;
+}
+
+
+/** How many trials finished their N issues in the given week, counted from the Forecast start (1 is the first week). */
+export interface WhenBucket {
+    weeks: number;
+    trials: number;
+}
+
+
+export interface WhenResult {
+    levels: WhenLevel[];
+    /** The spread of the trials that finished within [MAX_WEEKS], ascending by week. */
+    distribution: WhenBucket[];
+    /** The trials that had not finished after [MAX_WEEKS]. */
+    cappedTrials: number;
+    trials: number;
+}
 
 
 /** The result at one Confidence level: at least [value] issues done in at least [level] percent of the trials. */
@@ -61,7 +89,7 @@ function randomGenerator(seed: number): () => number {
  * Forecast window's weeks, once per week asked about. A pure function of its inputs: the same counts, request and [seed]
  * always give the same result. A level's value is the highest total reached or exceeded in at least that share of trials.
  */
-export function simulateForecast(weeklyCounts: readonly number[], request: ForecastRequest, seed: number): ForecastResult {
+export function simulateForecast(weeklyCounts: readonly number[], request: {mode: 'howMany', weeks: number}, seed: number): ForecastResult {
 
     const random = randomGenerator(seed);
     const totals: number[] = [];
@@ -89,5 +117,50 @@ export function simulateForecast(weeklyCounts: readonly number[], request: Forec
     const distribution = [...buckets].map(([value, trials]) => ({value, trials}));
 
     return {levels, distribution, trials: TRIALS};
+
+}
+
+
+/**
+ * A Monte Carlo forecast of "when will [issues] be done": [TRIALS] trials, each resampling (with replacement) the
+ * [weeklyCounts] week after week until [issues] are done or [MAX_WEEKS] have passed. A pure function of its inputs. A
+ * level's weeks is the week by which at least that share of trials had finished; null when that trial hit the cap, so
+ * when more than 5% of trials hit the cap the levels beyond it are not reached.
+ */
+export function simulateWhen(weeklyCounts: readonly number[], issues: number, seed: number): WhenResult {
+
+    const random = randomGenerator(seed);
+    const finishes: number[] = [];
+    let cappedTrials = 0;
+
+    for (let trial = 0; trial < TRIALS; trial++) {
+        let total = 0;
+        let weeks = 0;
+        while (total < issues && weeks < MAX_WEEKS) {
+            total += weeklyCounts[Math.floor(random() * weeklyCounts.length)];
+            weeks++;
+        }
+        if (total < issues) {
+            cappedTrials++;
+        } else {
+            finishes.push(weeks);
+        }
+    }
+
+    finishes.sort((a, b) => a - b);
+
+    const levels = CONFIDENCE_LEVELS.map(level => {
+        // The share of trials that finished must reach the level, so the trial at this rank must have finished
+        const rank = Math.ceil(TRIALS * level / 100) - 1;
+        return {level, weeks: rank < finishes.length ? finishes[rank] : null};
+    });
+
+    const buckets = new Map<number, number>();
+    for (const weeks of finishes) {
+        buckets.set(weeks, (buckets.get(weeks) ?? 0) + 1);
+    }
+    const distribution = [...buckets].map(([weeks, trials]) => ({weeks, trials}));
+
+    return {levels, distribution, cappedTrials, trials: TRIALS};
 
 }

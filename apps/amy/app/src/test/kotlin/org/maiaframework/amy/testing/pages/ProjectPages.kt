@@ -343,11 +343,41 @@ class ProjectDashboardPage(
     }
 
 
+    /** Switches the Forecast card to "When will N be done" (`when`) or "How many by date" (`howMany`). */
+    fun chooseForecastMode(mode: String) {
+
+        this.page.getByTestId("forecast-mode-$mode").click()
+
+    }
+
+
     fun chooseForecastIssueTypes(vararg types: String) = chooseTypesIn("forecast", *types)
 
 
     /** Opens the Forecast options menu's Issue types submenu and asserts that exactly the given types are checked. */
     fun assertForecastIssueTypesSelected(vararg types: String) = assertTypesSelectedIn("forecast", *types)
+
+
+    /** Types [issues] into the "When will N be done" input. */
+    fun enterForecastIssues(issues: String) {
+
+        this.page.getByTestId("forecast-issues").fill(issues)
+
+    }
+
+
+    /** Waits for the Forecast's chart, then returns each Confidence level's week-ending date ("" when not reached), read from the text beside it. */
+    fun forecastWhenLevels(): Map<Int, String> {
+
+        assertThat(this.page.locator("[data-testid='forecast-chart'] canvas").first()).isVisible()
+        this.page.locator("[data-testid='forecast-levels'] [data-level]").first().waitFor()
+        return this.page.locator("[data-testid='forecast-levels'] [data-level]").all()
+            .associate { it.getAttribute("data-level").toInt() to (it.getAttribute("data-week-ending") ?: "") }
+
+    }
+
+
+    fun forecastMessage(): String = this.page.getByTestId("forecast-message").innerText().trim()
 
 
     fun forecastStartNote(): String = this.page.getByTestId("forecast-start-note").innerText().trim()

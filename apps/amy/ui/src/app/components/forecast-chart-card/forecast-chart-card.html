@@ -37,10 +37,23 @@
         </mat-menu>
     </header>
 
+    <div class="modes" role="group" aria-label="Forecast question">
+        <button type="button" [class.active]="mode() === 'howMany'" [attr.aria-pressed]="mode() === 'howMany'"
+                (click)="mode.set('howMany')" data-testid="forecast-mode-howMany">How many by date</button>
+        <button type="button" [class.active]="mode() === 'when'" [attr.aria-pressed]="mode() === 'when'"
+                (click)="mode.set('when')" data-testid="forecast-mode-when">When will N be done</button>
+    </div>
+
     <div class="inputs">
-        <label for="forecast-date">How many issues will be done by</label>
-        <input id="forecast-date" type="date" [value]="date()" (input)="setDate($any($event.target).value)"
-               data-testid="forecast-date">
+        @if (mode() === 'howMany') {
+            <label for="forecast-date">How many issues will be done by</label>
+            <input id="forecast-date" type="date" [value]="date()" (input)="setDate($any($event.target).value)"
+                   data-testid="forecast-date">
+        } @else {
+            <label for="forecast-issues">When will this many issues be done</label>
+            <input id="forecast-issues" type="number" min="1" step="1" [value]="issues()"
+                   (input)="issues.set($any($event.target).value)" data-testid="forecast-issues">
+        }
     </div>
 
     <p class="note" data-testid="forecast-start-note" [attr.data-forecast-start]="window().forecastStart">
@@ -57,6 +70,17 @@
             @for (l of r.levels; track l.level) {
                 <li [attr.data-level]="l.level" [attr.data-value]="l.value">
                     <strong>{{ l.level }}%</strong> {{ l.value }} {{ l.value === 1 ? 'issue' : 'issues' }}
+                </li>
+            }
+        </ul>
+    }
+
+    @if (whenResult(); as w) {
+        <p class="note">Week-ending date by which the share of {{ w.trials }} trials had finished {{ issues() }} {{ +issues() === 1 ? 'issue' : 'issues' }}</p>
+        <ul class="levels" data-testid="forecast-levels">
+            @for (l of w.levels; track l.level) {
+                <li [attr.data-level]="l.level" [attr.data-week-ending]="l.weekEnding">
+                    <strong>{{ l.level }}%</strong> {{ l.label }}
                 </li>
             }
         </ul>
