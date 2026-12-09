@@ -9,5 +9,5 @@
 - [x] The card appears on the dashboard, registered by one entry in the card list
 - [x] Entering a date shows the four Confidence level values as text, the chart with them marked, and the Forecast start note
 - [x] Changing the dashboard date range changes the Forecast window and the result
-- [x] Vitest tests of the simulation: a constant-throughput window gives the known answer at every level; identical seed and inputs give identical output; levels never increase as confidence rises; the current week is not in the window and the Forecast start is the next Monday
+- [x] Vitest tests of the forecast run: a constant-throughput window gives the known answer at every level; identical seed and inputs give identical output; levels never increase as confidence rises; the current week is not in the window and the Forecast start is the next Monday
 - [x] Playwright test (existing dashboard seam, fake Jira) covers entering a date, the values shown, and a date-range change

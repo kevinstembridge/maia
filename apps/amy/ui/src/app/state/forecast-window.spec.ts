@@ -1,6 +1,6 @@
 import {DateTime, Settings} from 'luxon';
 import {ChartData, ChartIssue} from '@app/services/amy-project-api';
-import {checkForecastHistory} from './forecast-history';
+import {checkForecastWindow} from './forecast-window-check';
 import {dateBeforeForecastStart, forecastWindow, weekEnding, weeksThrough} from './forecast-window';
 
 
@@ -107,14 +107,14 @@ describe('forecastWindow', () => {
         expect(window.weeks.length).toEqual(12);
     });
 
-    it('fails the 4-week history guard when only 3 whole weeks sit between partial edges', () => {
+    it('fails the 4-week window guard when only 3 whole weeks sit between partial edges', () => {
         // Wed 2024-02-07 to Tue 2024-03-05: whole weeks 12, 19 and 26 Feb, plus partial weeks of 5 Feb and 4 Mar
         const range = {start: millis('2024-02-07T00:00:00Z'), end: millis('2024-03-05T23:59:59.999Z')};
 
         const window = forecastWindow(chartData([issue('A-1', 'Story', '2024-02-14T12:00:00Z')]), range, everyType, today);
 
         expect(window.weeks.length).toEqual(3);
-        expect(checkForecastHistory(window.weeks)).toEqual({enough: false, reason: 'tooFewWeeks', weeks: 3});
+        expect(checkForecastWindow(window.weeks)).toEqual({enough: false, reason: 'tooFewWeeks', weeks: 3});
     });
 
     it('is empty when the range lies wholly in the current week or later', () => {

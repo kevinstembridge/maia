@@ -89,7 +89,7 @@ function randomGenerator(seed: number): () => number {
  * Forecast window's weeks, once per week asked about. A pure function of its inputs: the same counts, request and [seed]
  * always give the same result. A level's value is the highest total reached or exceeded in at least that share of trials.
  */
-export function simulateForecast(weeklyCounts: readonly number[], request: {mode: 'howMany', weeks: number}, seed: number): ForecastResult {
+export function runForecast(weeklyCounts: readonly number[], request: {mode: 'howMany', weeks: number}, seed: number): ForecastResult {
 
     const random = randomGenerator(seed);
     const totals: number[] = [];
@@ -127,7 +127,7 @@ export function simulateForecast(weeklyCounts: readonly number[], request: {mode
  * level's weeks is the week by which at least that share of trials had finished; null when that trial hit the cap, so
  * when more than 5% of trials hit the cap the levels beyond it are not reached.
  */
-export function simulateWhen(weeklyCounts: readonly number[], issues: number, seed: number): WhenResult {
+export function runWhenForecast(weeklyCounts: readonly number[], issues: number, seed: number): WhenResult {
 
     const random = randomGenerator(seed);
     const finishes: number[] = [];

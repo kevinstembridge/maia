@@ -38,7 +38,7 @@ Terms (Monte Carlo forecast, Forecast window, Forecast start, Confidence level, 
 22. As a project member, I want an input that is out of range (a date in the past, an issue count below 1) rejected with a clear message, so that I do not read a meaningless result
 23. As a project member, I want the forecast to run in the browser over the data already loaded, so that it responds instantly and needs no refresh from Jira
 24. As a maintainer, I want the weekly Throughput derivation shared between the Throughput and Forecast cards, so that both always count the same issues the same way
-25. As a maintainer, I want the simulation to be a pure function of its inputs and a seed, so that it can be tested with exact expected values
+25. As a maintainer, I want the forecast run to be a pure function of its inputs and a seed, so that it can be tested with exact expected values
 26. As a maintainer, I want the Forecast card registered with one entry in the dashboard card list, so that adding it does not change the dashboard page
 
 ## Implementation Decisions
@@ -48,7 +48,7 @@ Terms (Monte Carlo forecast, Forecast window, Forecast start, Confidence level, 
 - **Window:** the dashboard date range once the user has chosen one (`DashboardDateRange.explicitlyApplied`; the dashboard's initial 90-day range does not count, nor does returning to it), else the last 12 complete Monday-to-Sunday weeks in the browser's time zone. The current partial week is excluded; zero weeks are included.
 - **Issue types:** the Forecast card has its own issue-type menu, defaulting to every type but Bug (all types when there is no Bug), exactly as the Throughput card does. The date range is the only shared input (`DashboardDateRange`).
 - **Shared derivation:** the weekly Throughput counting that now lives inside the Throughput card is extracted into a pure function that both cards use. The Throughput card's behaviour must not change.
-- **Simulation module:** a pure module with no Angular. Inputs: weekly Throughput counts, mode and its parameter, a seed. Output: results at Confidence levels 50, 70, 85 and 95 from 10,000 trials. "How many" reports the count reached or exceeded in at least that share of trials. "When" reports the week-ending Sunday by which that share of trials had finished N issues.
+- **Forecast module (`forecast-monte-carlo`):** a pure module with no Angular. Inputs: weekly Throughput counts, mode and its parameter, a seed. Output: results at Confidence levels 50, 70, 85 and 95 from 10,000 trials. "How many" reports the count reached or exceeded in at least that share of trials. "When" reports the week-ending Sunday by which that share of trials had finished N issues.
 - **Whole weeks and Forecast start:** the Forecast start is the Monday after today. The current week is neither history nor forecast. "How many by date X" counts weeks from the Forecast start through the week containing X. Results are labelled with week-ending dates, never a specific day.
 - **Guards:** forecasting needs at least 4 weeks in the window and at least one non-zero week; otherwise the card shows an empty state naming the problem and which filter to widen. "When" trials cap at 104 weeks; if more than 5% of trials hit the cap, levels beyond it show "not reached within 2 years".
 - **Fixed parameters:** Confidence levels 50/70/85/95 and 10,000 trials, not user-configurable. The random number generator is seeded from the window and inputs, so results are stable.
@@ -59,7 +59,7 @@ Terms (Monte Carlo forecast, Forecast window, Forecast start, Confidence level, 
 ## Testing Decisions
 
 - A good test checks external behaviour only: given weekly counts, mode, input and seed, the numbers returned; given a dashboard state, what the card shows. It never inspects internal signals or helper calls.
-- **Seam 1, pure forecast module (vitest):** weekly Throughput derivation and the simulation. Cases include a constant-throughput window with known answers, a window with zero weeks, a reopened issue counted in its latest Done week, the issue-type and date-range filters, the current week excluded, insufficient history (fewer than 4 weeks, all zero), the 104-week cap and the 5% rule, and identical output for identical seed and inputs. Prior art: `props-dashboard-filtering.spec.ts` in the maia-ui workspace; `apps/amy/ui` has no spec files yet, though vitest is configured.
+- **Seam 1, pure forecast module (vitest):** weekly Throughput derivation and the forecast run. Cases include a constant-throughput window with known answers, a window with zero weeks, a reopened issue counted in its latest Done week, the issue-type and date-range filters, the current week excluded, insufficient history (fewer than 4 weeks, all zero), the 104-week cap and the 5% rule, and identical output for identical seed and inputs. Prior art: `props-dashboard-filtering.spec.ts` in the maia-ui workspace; `apps/amy/ui` has no spec files yet, though vitest is configured.
 - **Seam 2, Playwright (existing):** `DashboardPlaywrightTest` and the project dashboard page object, against the fake Jira. Cover both modes, a date-range change, an issue-type change and the empty state. The existing Throughput Playwright test is the regression check for the extraction.
 - No backend tests, because there is no backend change.
 

@@ -5,8 +5,8 @@ import {AgCartesianChartOptions, AgChartInstance, AgCharts, AllCommunityModule, 
 import {DateTime} from 'luxon';
 import {ChartData} from '@app/services/amy-project-api';
 import {DashboardDateRange} from '@app/state/dashboard-date-range';
-import {ForecastRequest, ForecastResult, seedFrom, simulateForecast, simulateWhen, WhenResult} from '@app/state/forecast-simulation';
-import {checkForecastHistory, historyMessage} from '@app/state/forecast-history';
+import {ForecastRequest, ForecastResult, seedFrom, runForecast, runWhenForecast, WhenResult} from '@app/state/forecast-monte-carlo';
+import {checkForecastWindow, windowMessage} from '@app/state/forecast-window-check';
 import {DEFAULT_WINDOW_WEEKS, dateBeforeForecastStart, forecastWindow, weekEnding, weeksThrough} from '@app/state/forecast-window';
 import {createIssueTypeSelection} from '@app/state/issue-type-selection';
 import {defaultIssueTypes} from '@app/state/weekly-throughput';
@@ -60,7 +60,7 @@ interface WhenView {
 
 
 /**
- * The Forecast card: a Monte Carlo forecast of the project's Throughput (see [simulateForecast]) over the Forecast
+ * The Forecast card: a Monte Carlo forecast of the project's Throughput (see [runForecast]) over the Forecast
  * window, which is the dashboard date range minus the current week. "How many by date": the user enters a date and the
  * card shows how many issues will be done by the end of its week, at the 50, 70, 85 and 95 percent Confidence levels,
  * as text and marked on the chart of the share of trials reaching each count. Runs in the browser over the data already
@@ -131,9 +131,9 @@ export class ForecastChartCard implements OnDestroy {
     /** What the card is asked, or why it cannot be: the question, or a message for the user. */
     private readonly question = computed((): {request: ForecastRequest} | {problem: string} => {
 
-        const history = checkForecastHistory(this.forecastWindowData().weeks);
-        if (!history.enough) {
-            return {problem: historyMessage(history)};
+        const windowCheck = checkForecastWindow(this.forecastWindowData().weeks);
+        if (!windowCheck.enough) {
+            return {problem: windowMessage(windowCheck)};
         }
 
         if (this.mode() === 'when') {
@@ -171,8 +171,8 @@ export class ForecastChartCard implements OnDestroy {
     });
 
 
-    /** The simulation of the current question over the window, or null when it cannot be asked. */
-    private readonly simulation = computed((): ForecastResult | WhenResult | null => {
+    /** The forecast of the current question over the window, or null when it cannot be asked. */
+    private readonly forecast = computed((): ForecastResult | WhenResult | null => {
 
         const question = this.question();
         if ('problem' in question) {
@@ -185,28 +185,28 @@ export class ForecastChartCard implements OnDestroy {
         const counts = weeks.map(w => w.count);
         const seed = seedFrom(`${weeks.map(w => w.monday).join(',')}|${counts.join(',')}|${JSON.stringify(question.request)}`);
         return question.request.mode === 'when'
-            ? simulateWhen(counts, question.request.issues, seed)
-            : simulateForecast(counts, question.request, seed);
+            ? runWhenForecast(counts, question.request.issues, seed)
+            : runForecast(counts, question.request, seed);
 
     });
 
 
     /** "How many" mode: the issues done by the chosen date at each Confidence level. */
     protected readonly howManyResult = computed((): ForecastResult | null => {
-        const simulation = this.simulation();
-        return simulation && !('cappedTrials' in simulation) ? simulation : null;
+        const forecast = this.forecast();
+        return forecast && !('cappedTrials' in forecast) ? forecast : null;
     });
 
 
     /** "When" mode: each Confidence level as a week-ending date (or not reached), and the curve of trials finished by each week. */
     protected readonly whenResult = computed((): WhenView | null => {
 
-        const simulation = this.simulation();
-        if (!simulation || !('cappedTrials' in simulation)) {
+        const forecast = this.forecast();
+        if (!forecast || !('cappedTrials' in forecast)) {
             return null;
         }
         const start = this.forecastWindowData().forecastStart;
-        const levels = simulation.levels.map(l => ({
+        const levels = forecast.levels.map(l => ({
             level: l.level,
             weekEnding: l.weeks === null ? null : weekEnding(start, l.weeks),
             weeks: l.weeks,
@@ -215,14 +215,14 @@ export class ForecastChartCard implements OnDestroy {
 
         const curve: WhenPoint[] = [];
         let finished = 0;
-        for (const bucket of simulation.distribution) {
+        for (const bucket of forecast.distribution) {
             finished += bucket.trials;
-            curve.push({date: DateTime.fromISO(weekEnding(start, bucket.weeks)).toJSDate(), share: 100 * finished / simulation.trials});
+            curve.push({date: DateTime.fromISO(weekEnding(start, bucket.weeks)).toJSDate(), share: 100 * finished / forecast.trials});
         }
         const marks = levels.filter(l => l.weekEnding !== null)
             .map(l => ({date: DateTime.fromISO(l.weekEnding!).toJSDate(), share: l.level, label: `${l.level}%`}));
 
-        return {trials: simulation.trials, levels, curve, marks};
+        return {trials: forecast.trials, levels, curve, marks};
 
     });
 

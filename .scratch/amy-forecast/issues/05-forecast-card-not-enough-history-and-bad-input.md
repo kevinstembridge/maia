@@ -10,5 +10,5 @@
 - [x] A window of only zero weeks shows the empty state naming the date range and the issue types
 - [x] A date in the past shows a message and no result
 - [ ] An issue count below 1 shows a message and no result (not done here: ticket 03 owns rejecting a count below 1)
-- [x] Vitest tests cover the history guard's two conditions as pure behaviour
+- [x] Vitest tests cover the Forecast window guard's two conditions as pure behaviour
 - [x] Playwright test covers the empty state and a rejected input
