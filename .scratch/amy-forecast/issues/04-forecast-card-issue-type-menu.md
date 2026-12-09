@@ -4,9 +4,9 @@
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] The card has an issue-type menu listing every type the project's issues have, defaulting to every type but Bug
-- [ ] Changing the chosen types changes the forecast in both modes
-- [ ] The Forecast card's choice and the Throughput card's choice are independent
-- [ ] Playwright test covers excluding and including a type, and a date-range change, showing the result change
+- [x] The card has an issue-type menu listing every type the project's issues have, defaulting to every type but Bug
+- [x] Changing the chosen types changes the forecast in both modes
+- [x] The Forecast card's choice and the Throughput card's choice are independent
+- [x] Playwright test covers excluding and including a type, and a date-range change, showing the result change
