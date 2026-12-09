@@ -1,6 +1,6 @@
 import {Settings} from 'luxon';
 import {ChartData, ChartIssue} from '@app/services/amy-project-api';
-import {weeklyThroughput} from './weekly-throughput';
+import {defaultIssueTypes, weeklyThroughput} from './weekly-throughput';
 
 
 function issue(key: string, issueType: string, enteredDoneOrLaterAt: string | null): ChartIssue {
@@ -92,6 +92,21 @@ describe('weeklyThroughput', () => {
             key: 'A-1', summary: 'Summary A-1', url: 'https://jira/A-1', countedAt: '2024-01-09T10:00:00Z',
             countedLabel: 'Jan 9, 2024',
         }]);
+    });
+
+});
+
+
+describe('defaultIssueTypes', () => {
+
+    it('is every issue type but Bug in any letter case, sorted', () => {
+        const data = chartData([issue('A-1', 'Story', null), issue('A-2', 'BUG', null), issue('A-3', 'Epic', null), issue('A-4', 'Story', null)]);
+
+        expect(defaultIssueTypes(data)).toEqual(['Epic', 'Story']);
+    });
+
+    it('is every type when there is no Bug', () => {
+        expect(defaultIssueTypes(chartData([issue('A-1', 'Story', null)]))).toEqual(['Story']);
     });
 
 });

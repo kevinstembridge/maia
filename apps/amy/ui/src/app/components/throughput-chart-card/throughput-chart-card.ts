@@ -11,7 +11,7 @@ import {AgCartesianChartOptions, AgChartInstance, AgCharts, AllCommunityModule, 
 import {DateTime} from 'luxon';
 import {ChartData} from '@app/services/amy-project-api';
 import {DashboardDateRange} from '@app/state/dashboard-date-range';
-import {weeklyThroughput} from '@app/state/weekly-throughput';
+import {defaultIssueTypes, weeklyThroughput} from '@app/state/weekly-throughput';
 import {escapeHtml, INTERACTIVE_TOOLTIP, weekTooltipHeading} from '../chart-tooltip';
 import {WeekTicket, WeekTicketsDialog, WeekTicketsDialogData} from '../week-tickets-dialog/week-tickets-dialog';
 
@@ -36,12 +36,6 @@ ModuleRegistry.registerModules([AllCommunityModule]);
 
 const FILL = '#1976d2';
 const IN_PROGRESS_FILL = '#90caf9';
-
-
-/** A bug is an issue whose Jira type is named "Bug", in any letter case. */
-function isBug(issueType: string): boolean {
-    return issueType.toLowerCase() === 'bug';
-}
 
 
 /**
@@ -88,7 +82,7 @@ export class ThroughputChartCard implements OnDestroy {
 
 
     /** The types counted: the viewer's choice, or by default every type but Bug (all of them when there is no Bug). */
-    protected readonly selectedTypes = computed(() => this.chosenTypes() ?? this.issueTypes().filter(t => !isBug(t)));
+    protected readonly selectedTypes = computed(() => this.chosenTypes() ?? defaultIssueTypes(this.data()));
 
 
     /** How many of the issue types present are not counted; 0 when all are. */

@@ -14,6 +14,18 @@ export interface ThroughputWeekCount {
 }
 
 
+/** A bug is an issue whose Jira type is named "Bug", in any letter case. */
+export function isBug(issueType: string): boolean {
+    return issueType.toLowerCase() === 'bug';
+}
+
+
+/** The issue types the Throughput and Forecast cards count by default: every type but Bug (all of them when there is no Bug). */
+export function defaultIssueTypes(data: ChartData): string[] {
+    return [...new Set(data.issues.map(i => i.issueType))].sort().filter(t => !isBug(t));
+}
+
+
 /**
  * The Throughput of each Monday-to-Sunday week (browser time zone) that the range [start, end] (epoch millis) touches,
  * oldest first, zero weeks included. An issue of one of the [issueTypes] counts in the week of its most recent entry into
