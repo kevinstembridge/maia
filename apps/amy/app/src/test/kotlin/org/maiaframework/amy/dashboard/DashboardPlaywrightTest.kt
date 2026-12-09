@@ -149,6 +149,46 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
 
     @Test
+    fun `the forecast card has its own issue type menu, defaulting to every type but Bug, and the choice changes the forecast`() {
+
+        `sign in and open the dashboard`()
+
+        // The week of 8 June finishes 2 issues that are not Bugs and 1 Bug; the week of 1 June finishes 2, no Bug
+        val forecastStart = java.time.LocalDate.now().with(java.time.temporal.TemporalAdjusters.next(java.time.DayOfWeek.MONDAY))
+        val twoWeeksIn = forecastStart.plusDays(13).toString()
+
+        projectDashboardPage.apply {
+            assertForecastCardIsShown()
+            chooseCycleTimeRange("6/8/2026", "6/14/2026")
+            enterForecastDate(twoWeeksIn)
+
+            // The default leaves Bug out: 2 a week, 4 in two weeks
+            assertForecastIssueTypesSelected("Epic", "Story", "Task")
+            assertForecastLevelsAre(4)
+
+            // Including Bug: 3 a week
+            chooseForecastIssueTypes("Epic", "Story", "Task", "Bug")
+            assertForecastLevelsAre(6)
+
+            // A different date range changes the result: the week of 1 June has no Bug, so 2 a week
+            chooseCycleTimeRange("6/1/2026", "6/7/2026")
+            assertForecastLevelsAre(4)
+
+            // Only Bug: 1 a week
+            chooseCycleTimeRange("6/8/2026", "6/14/2026")
+            chooseForecastIssueTypes("Bug")
+            assertForecastLevelsAre(2)
+
+            // The Throughput card's choice is its own, and so is the Forecast's
+            assertThroughputIssueTypesSelected("Epic", "Story", "Task")
+            chooseThroughputIssueTypes("Task")
+            assertForecastIssueTypesSelected("Bug")
+        }
+
+    }
+
+
+    @Test
     fun `correctness is plotted per week from non-bugs finished and bugs logged, with off-board issues counted`() {
 
         `sign in and open the dashboard`()

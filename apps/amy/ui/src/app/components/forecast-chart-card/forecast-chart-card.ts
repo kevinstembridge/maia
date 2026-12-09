@@ -1,4 +1,10 @@
-import {ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input, OnDestroy, signal, viewChild} from '@angular/core';
+import {
+    ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input, OnDestroy, signal, untracked, viewChild
+} from '@angular/core';
+import {MatBadgeModule} from '@angular/material/badge';
+import {MatButtonModule} from '@angular/material/button';
+import {MatIconModule} from '@angular/material/icon';
+import {MatMenuModule} from '@angular/material/menu';
 import {AgCartesianChartOptions, AgChartInstance, AgCharts, AllCommunityModule, ModuleRegistry} from 'ag-charts-community';
 import {DateTime} from 'luxon';
 import {ChartData} from '@app/services/amy-project-api';
@@ -36,10 +42,11 @@ interface LevelPoint {
  * window, which is the dashboard date range minus the current week. "How many by date": the user enters a date and the
  * card shows how many issues will be done by the end of its week, at the 50, 70, 85 and 95 percent Confidence levels,
  * as text and marked on the chart of the share of trials reaching each count. Runs in the browser over the data already
- * loaded. Counts the default issue types (every type but Bug).
+ * loaded. Counts the chosen issue types, by default every type but Bug.
  */
 @Component({
     selector: 'app-forecast-chart-card',
+    imports: [MatBadgeModule, MatButtonModule, MatIconModule, MatMenuModule],
     templateUrl: './forecast-chart-card.html',
     styleUrl: './forecast-chart-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -63,8 +70,43 @@ export class ForecastChartCard implements OnDestroy {
     protected readonly date = signal('');
 
 
+    /** Every issue type the project's issues have. */
+    protected readonly issueTypes = computed(() => [...new Set(this.data().issues.map(i => i.issueType))].sort());
+
+
+    /** The types chosen by the viewer; null means the default, every type but Bug. */
+    private readonly chosenTypes = signal<string[] | null>(null);
+
+
+    /** The types counted: the viewer's choice, or by default every type but Bug (all of them when there is no Bug). */
+    protected readonly selectedTypes = computed(() => this.chosenTypes() ?? defaultIssueTypes(this.data()));
+
+
+    /** How many of the issue types present are not counted; 0 when all are. */
+    protected readonly hiddenTypeCount = computed(() => {
+        const selected = this.selectedTypes();
+        return this.issueTypes().filter(t => !selected.includes(t)).length;
+    });
+
+
+    protected resetTypes(): void {
+        this.chosenTypes.set(null);
+    }
+
+
+    protected isTypeSelected(type: string): boolean {
+        return this.selectedTypes().includes(type);
+    }
+
+
+    protected toggleType(type: string): void {
+        const current = this.selectedTypes();
+        this.chosenTypes.set(current.includes(type) ? current.filter(t => t !== type) : [...current, type]);
+    }
+
+
     protected readonly window = computed(() =>
-        forecastWindow(this.data(), this.dateRange.applied(), defaultIssueTypes(this.data()), DateTime.now())
+        forecastWindow(this.data(), this.dateRange.applied(), this.selectedTypes(), DateTime.now())
     );
 
 
@@ -118,6 +160,13 @@ export class ForecastChartCard implements OnDestroy {
 
 
     constructor() {
+
+        // Another project starts with the default selection
+        effect(() => {
+            this.data().projectId;
+            untracked(() => this.chosenTypes.set(null));
+        });
+
         effect(() => this.draw(this.result()));
     }
 
