@@ -333,12 +333,29 @@ class ProjectDashboardPage(
     fun forecastLevelsText(): String = this.page.getByTestId("forecast-levels").innerText()
 
 
+    /** Asserts, retrying until the chart has caught up, that every Confidence level of the Forecast is [value] issues. */
+    fun assertForecastLevelsAre(value: Int) {
+
+        listOf(50, 70, 85, 95).forEach {
+            assertThat(this.page.locator("[data-testid='forecast-levels'] [data-level='$it']")).hasAttribute("data-value", value.toString())
+        }
+
+    }
+
+
     /** Switches the Forecast card to "When will N be done" (`when`) or "How many by date" (`howMany`). */
     fun chooseForecastMode(mode: String) {
 
         this.page.getByTestId("forecast-mode-$mode").click()
 
     }
+
+
+    fun chooseForecastIssueTypes(vararg types: String) = chooseTypesIn("forecast", *types)
+
+
+    /** Opens the Forecast options menu's Issue types submenu and asserts that exactly the given types are checked. */
+    fun assertForecastIssueTypesSelected(vararg types: String) = assertTypesSelectedIn("forecast", *types)
 
 
     /** Types [issues] into the "When will N be done" input. */

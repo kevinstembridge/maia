@@ -11,8 +11,31 @@
   border-radius: 8px;
 }
 
-.card-header h2 {
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+
+  h2 {
+    margin: 0;
+  }
+}
+
+.filter-summary {
   margin: 0;
+  font-size: 0.85em;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--mat-sys-primary);
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .modes {

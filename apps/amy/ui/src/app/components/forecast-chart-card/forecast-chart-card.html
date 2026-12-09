@@ -1,6 +1,40 @@
 <section class="card" data-testid="forecast-card">
     <header class="card-header">
-        <h2>Forecast</h2>
+        <div class="title">
+            <h2>Forecast</h2>
+            @if (hiddenTypeCount() > 0) {
+                <p class="filter-summary" data-testid="forecast-filter-summary">
+                    Showing {{ issueTypes().length - hiddenTypeCount() }} of {{ issueTypes().length }} issue types
+                    · <button type="button" class="link-button" (click)="resetTypes()"
+                              data-testid="forecast-filter-reset">Reset</button>
+                </p>
+            }
+        </div>
+
+        <button mat-icon-button type="button" [matMenuTriggerFor]="optionsMenu"
+                [matBadge]="hiddenTypeCount()" [matBadgeHidden]="hiddenTypeCount() === 0" matBadgeSize="small"
+                [attr.aria-label]="hiddenTypeCount() > 0 ? 'Options, ' + hiddenTypeCount() + ' issue types hidden' : 'Options'"
+                title="Options" data-testid="forecast-options">
+            <mat-icon>tune</mat-icon>
+        </button>
+
+        <mat-menu #optionsMenu="matMenu">
+            <button mat-menu-item type="button" [matMenuTriggerFor]="typesMenu" data-testid="forecast-issue-types">
+                Issue types
+            </button>
+        </mat-menu>
+
+        <mat-menu #typesMenu="matMenu">
+            @for (type of issueTypes(); track type) {
+                <!-- Stopping the click keeps the menu open, so several types can be toggled in one visit -->
+                <button mat-menu-item type="button" role="menuitemcheckbox"
+                        [attr.aria-checked]="isTypeSelected(type)"
+                        (click)="$event.stopPropagation(); toggleType(type)">
+                    <mat-icon>{{ isTypeSelected(type) ? 'check_box' : 'check_box_outline_blank' }}</mat-icon>
+                    {{ type }}
+                </button>
+            }
+        </mat-menu>
     </header>
 
     <div class="modes" role="group" aria-label="Forecast question">
