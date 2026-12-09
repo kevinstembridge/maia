@@ -282,6 +282,22 @@ _Avoid_: Defect
 For a week, the number of issues of the chosen issue types whose most recent entry into the Done column or a later one fell in that week. Weeks run Monday to Sunday in the viewer's time zone. An issue that left the board still counts; an issue reopened since is counted again only when it re-enters the Done column or a later one.
 _Avoid_: Velocity, completion rate
 
+**Monte Carlo forecast**:
+A prediction of future delivery made by repeatedly resampling the weeks of the Forecast window and adding up their Throughput. It answers either "how many issues will be done by a date" or "when will a number of issues be done", each at a stated confidence.
+_Avoid_: Simulation, projection, estimate
+
+**Forecast start**:
+The Monday after today. A Monte Carlo forecast counts whole weeks from here; the current week is neither history nor forecast.
+_Avoid_: Start date
+
+**Confidence level**:
+The share of a Monte Carlo forecast's trials that did at least as well as a stated result: at least that many issues done by the date, or done by that week. The levels shown are 50, 70, 85 and 95 percent.
+_Avoid_: Probability, percentile
+
+**Forecast window**:
+The past weeks whose Throughput a Monte Carlo forecast resamples: the weeks inside the dashboard's date range, or the last 12 complete weeks when none is set. The current, partial week is never part of it. Weeks with no Throughput count as samples. Only issues of the chosen issue types are counted.
+_Avoid_: History, sample period
+
 **System admin**:
 A user with the system-wide admin role, who administers users, user groups and every Amy project, as distinct from a project admin.
 _Avoid_: Super admin, global admin
