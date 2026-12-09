@@ -122,27 +122,79 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
         `sign in and open the dashboard`()
 
-        // The fixtures finish 2 issues in each of the weeks of 1 and 8 June 2026, so each week resampled gives 2
+        // The fixtures finish 2 issues in each of the weeks of 1 and 8 June 2026; a 4-week range from 18 May holds two zero weeks
+        // before them, so every week resampled gives 0 or 2
         val forecastStart = java.time.LocalDate.now().with(java.time.temporal.TemporalAdjusters.next(java.time.DayOfWeek.MONDAY))
         val twoWeeksIn = forecastStart.plusDays(13)
 
         projectDashboardPage.apply {
             assertForecastCardIsShown()
-            chooseCycleTimeRange("6/1/2026", "6/14/2026")
+            chooseCycleTimeRange("5/18/2026", "6/14/2026")
 
             enterForecastDate(twoWeeksIn.toString())
-            assertThat(forecastLevels()).containsExactlyInAnyOrderEntriesOf(mapOf(50 to 4, 70 to 4, 85 to 4, 95 to 4))
-            assertThat(forecastLevelsText()).contains("50%").contains("95%").contains("4 issues")
+            val twoWeeks = forecastLevels()
+            assertThat(twoWeeks.keys).containsExactlyInAnyOrder(50, 70, 85, 95)
+            assertThat(twoWeeks.values).allMatch { it in 0..4 && it % 2 == 0 }
+            assertThat(twoWeeks[50]).isGreaterThanOrEqualTo(twoWeeks[70]!!)
+            assertThat(twoWeeks[70]).isGreaterThanOrEqualTo(twoWeeks[85]!!)
+            assertThat(twoWeeks[85]).isGreaterThanOrEqualTo(twoWeeks[95]!!)
+            assertThat(forecastLevelsText()).contains("50%").contains("95%")
             assertThat(forecastStartNote()).startsWith("forecast starts week of").contains(forecastStart.dayOfMonth.toString())
 
-            // One more week is two more issues in every trial
+            // One more week can only be as many or more issues at the median
             enterForecastDate(twoWeeksIn.plusDays(7).toString())
-            assertThat(forecastLevels()).containsExactlyInAnyOrderEntriesOf(mapOf(50 to 6, 70 to 6, 85 to 6, 95 to 6))
+            assertThat(forecastLevels()[50]).isGreaterThanOrEqualTo(twoWeeks[50]!!)
+        }
 
-            // 3 to 5 June holds only the one completion of that week: one issue a week, two weeks
-            enterForecastDate(twoWeeksIn.toString())
-            chooseCycleTimeRange("6/3/2026", "6/5/2026")
-            assertThat(forecastLevels()).containsExactlyInAnyOrderEntriesOf(mapOf(50 to 2, 70 to 2, 85 to 2, 95 to 2))
+    }
+
+
+    @Test
+    fun `the forecast card shows an empty state naming what to widen when the history is too thin`() {
+
+        `sign in and open the dashboard`()
+
+        val forecastStart = java.time.LocalDate.now().with(java.time.temporal.TemporalAdjusters.next(java.time.DayOfWeek.MONDAY))
+
+        projectDashboardPage.apply {
+            assertForecastCardIsShown()
+            enterForecastDate(forecastStart.plusDays(13).toString())
+
+            // 1 to 14 June is two weeks
+            chooseCycleTimeRange("6/1/2026", "6/14/2026")
+            assertForecastMessageContains("Only 2 weeks of history", "widen the date range")
+            assertNoForecastResult()
+
+            // Four weeks of April and May, in which the fixtures finish nothing
+            chooseCycleTimeRange("4/6/2026", "5/3/2026")
+            assertForecastMessageContains("No issues were done", "widen the date range", "issue types")
+            assertNoForecastResult()
+
+            // Widened to a range holding the fixtures' finishes, the forecast returns
+            chooseCycleTimeRange("5/18/2026", "6/14/2026")
+            assertThat(forecastLevels()).hasSize(4)
+        }
+
+    }
+
+
+    @Test
+    fun `the forecast card rejects a date before the forecast start with a message and no result`() {
+
+        `sign in and open the dashboard`()
+
+        val forecastStart = java.time.LocalDate.now().with(java.time.temporal.TemporalAdjusters.next(java.time.DayOfWeek.MONDAY))
+
+        projectDashboardPage.apply {
+            assertForecastCardIsShown()
+            chooseCycleTimeRange("5/18/2026", "6/14/2026")
+
+            enterForecastDate(forecastStart.plusDays(13).toString())
+            assertThat(forecastLevels()).hasSize(4)
+
+            enterForecastDate(forecastStart.minusDays(1).toString())
+            assertForecastMessageContains("on or after the forecast start")
+            assertNoForecastResult()
         }
 
     }
@@ -153,31 +205,33 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
         `sign in and open the dashboard`()
 
-        // The week of 8 June finishes 2 issues that are not Bugs and 1 Bug; the week of 1 June finishes 2, no Bug
+        // The week of 8 June finishes 2 issues that are not Bugs and 1 Bug; the week of 1 June finishes 2, no Bug. The Forecast window
+        // needs 4 weeks, so the earlier weeks are zero and each trial resamples them: over 26 weeks the median is near 26 times the
+        // mean weekly Throughput, which separates the cases below
         val forecastStart = java.time.LocalDate.now().with(java.time.temporal.TemporalAdjusters.next(java.time.DayOfWeek.MONDAY))
-        val twoWeeksIn = forecastStart.plusDays(13).toString()
+        val twentySixWeeksIn = forecastStart.plusDays(26 * 7 - 1).toString()
 
         projectDashboardPage.apply {
             assertForecastCardIsShown()
-            chooseCycleTimeRange("6/8/2026", "6/14/2026")
-            enterForecastDate(twoWeeksIn)
+            chooseCycleTimeRange("5/18/2026", "6/14/2026")
+            enterForecastDate(twentySixWeeksIn)
 
-            // The default leaves Bug out: 2 a week, 4 in two weeks
+            // The default leaves Bug out: 1 a week on average, 26 in 26 weeks
             assertForecastIssueTypesSelected("Epic", "Story", "Task")
-            assertForecastLevelsAre(4)
+            assertForecastMedianBetween(22, 30)
 
-            // Including Bug: 3 a week
+            // Including Bug: 1.25 a week
             chooseForecastIssueTypes("Epic", "Story", "Task", "Bug")
-            assertForecastLevelsAre(6)
+            assertForecastMedianBetween(29, 36)
 
-            // A different date range changes the result: the week of 1 June has no Bug, so 2 a week
-            chooseCycleTimeRange("6/1/2026", "6/7/2026")
-            assertForecastLevelsAre(4)
+            // A different date range changes the result: the week of 8 June alone is 0.5 a week without Bug
+            chooseCycleTimeRange("5/11/2026", "6/7/2026")
+            assertForecastMedianBetween(10, 16)
 
-            // Only Bug: 1 a week
-            chooseCycleTimeRange("6/8/2026", "6/14/2026")
+            // Only Bug, over the range with the Bug: 0.25 a week
+            chooseCycleTimeRange("5/18/2026", "6/14/2026")
             chooseForecastIssueTypes("Bug")
-            assertForecastLevelsAre(2)
+            assertForecastMedianBetween(4, 9)
 
             // The Throughput card's choice is its own, and so is the Forecast's
             assertThroughputIssueTypesSelected("Epic", "Story", "Task")
@@ -193,27 +247,22 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
         `sign in and open the dashboard`()
 
-        // Two issues finished in each of the weeks of 1 and 8 June 2026, so every trial finishes 5 issues in its 3rd week
+        // Two issues finished in each of the weeks of 1 and 8 June 2026 and none in the two weeks before, so a trial finishes 1 issue
+        // a week on average: 5 issues take about 5 weeks, and more issues never come sooner
         val forecastStart = java.time.LocalDate.now().with(java.time.temporal.TemporalAdjusters.next(java.time.DayOfWeek.MONDAY))
-        val thirdWeekEnding = forecastStart.plusDays(20).toString()
-        val fourthWeekEnding = forecastStart.plusDays(27).toString()
 
         projectDashboardPage.apply {
             assertForecastCardIsShown()
-            chooseCycleTimeRange("6/1/2026", "6/14/2026")
+            chooseCycleTimeRange("5/18/2026", "6/14/2026")
 
             chooseForecastMode("when")
             enterForecastIssues("5")
-            assertThat(forecastWhenLevels()).containsExactlyInAnyOrderEntriesOf(
-                mapOf(50 to thirdWeekEnding, 70 to thirdWeekEnding, 85 to thirdWeekEnding, 95 to thirdWeekEnding)
-            )
+            assertForecastWhenMedianWeekBetween(forecastStart, 3, 8)
             assertThat(forecastLevelsText()).contains("50%").contains("95%")
 
-            // Two more issues need a 4th week
-            enterForecastIssues("7")
-            assertThat(forecastWhenLevels()).containsExactlyInAnyOrderEntriesOf(
-                mapOf(50 to fourthWeekEnding, 70 to fourthWeekEnding, 85 to fourthWeekEnding, 95 to fourthWeekEnding)
-            )
+            // Forty more issues take far longer
+            enterForecastIssues("45")
+            assertForecastWhenMedianWeekBetween(forecastStart, 35, 55)
 
             enterForecastIssues("0")
             assertThat(forecastMessage()).contains("1 or more")
@@ -221,7 +270,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
             // Back to "how many by date", which keeps its own input
             chooseForecastMode("howMany")
             enterForecastDate(forecastStart.plusDays(13).toString())
-            assertThat(forecastLevels()).containsExactlyInAnyOrderEntriesOf(mapOf(50 to 4, 70 to 4, 85 to 4, 95 to 4))
+            assertThat(forecastLevels().values).allMatch { it in 0..4 && it % 2 == 0 }
         }
 
     }
