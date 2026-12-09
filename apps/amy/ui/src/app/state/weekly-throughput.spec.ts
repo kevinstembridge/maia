@@ -1,0 +1,97 @@
+import {Settings} from 'luxon';
+import {ChartData, ChartIssue} from '@app/services/amy-project-api';
+import {weeklyThroughput} from './weekly-throughput';
+
+
+function issue(key: string, issueType: string, enteredDoneOrLaterAt: string | null): ChartIssue {
+    return {
+        key, summary: `Summary ${key}`, issueType, url: `https://jira/${key}`, column: null, onBoard: true,
+        enteredCurrentColumnAt: null, enteredStartOrLaterAt: null, enteredDoneOrLaterAt, everInProgress: true,
+        createdAt: '2024-01-01T00:00:00Z',
+    };
+}
+
+
+function chartData(issues: ChartIssue[]): ChartData {
+    return {issues} as ChartData;
+}
+
+
+describe('weeklyThroughput', () => {
+
+    const zone = Settings.defaultZone;
+    const locale = Settings.defaultLocale;
+
+    beforeAll(() => {
+        Settings.defaultZone = 'UTC';
+        Settings.defaultLocale = 'en-US';
+    });
+
+    afterAll(() => {
+        Settings.defaultZone = zone;
+        Settings.defaultLocale = locale;
+    });
+
+    // Mon 2024-01-01 to Sun 2024-01-28 is four weeks
+    const range = {start: new Date('2024-01-01T00:00:00Z').getTime(), end: new Date('2024-01-28T23:59:59Z').getTime()};
+    const everyType = ['Story', 'Bug'];
+
+    it('returns one entry per Monday-to-Sunday week the range touches, zero weeks included', () => {
+        const weeks = weeklyThroughput(chartData([issue('A-1', 'Story', '2024-01-10T12:00:00Z')]), range, everyType);
+
+        expect(weeks.map(w => [w.monday, w.count])).toEqual([
+            ['2024-01-01', 0], ['2024-01-08', 1], ['2024-01-15', 0], ['2024-01-22', 0],
+        ]);
+    });
+
+    it('counts a Sunday completion in that week and a Monday completion in the next', () => {
+        const weeks = weeklyThroughput(chartData([
+            issue('A-1', 'Story', '2024-01-14T23:00:00Z'),
+            issue('A-2', 'Story', '2024-01-15T00:30:00Z'),
+        ]), range, everyType);
+
+        expect(weeks.map(w => w.count)).toEqual([0, 1, 1, 0]);
+    });
+
+    it('ignores completions outside the date range', () => {
+        const weeks = weeklyThroughput(chartData([
+            issue('A-1', 'Story', '2023-12-31T23:00:00Z'),
+            issue('A-2', 'Story', '2024-01-29T00:00:00Z'),
+        ]), range, everyType);
+
+        expect(weeks.map(w => w.count)).toEqual([0, 0, 0, 0]);
+    });
+
+    it('counts only the chosen issue types', () => {
+        const data = chartData([
+            issue('A-1', 'Story', '2024-01-02T09:00:00Z'),
+            issue('A-2', 'Bug', '2024-01-03T09:00:00Z'),
+            issue('A-3', 'Task', '2024-01-04T09:00:00Z'),
+        ]);
+
+        expect(weeklyThroughput(data, range, ['Story', 'Task'])[0].count).toBe(2);
+        expect(weeklyThroughput(data, range, ['Bug'])[0].count).toBe(1);
+        expect(weeklyThroughput(data, range, [])[0].count).toBe(0);
+    });
+
+    it('counts an issue with no Done entry nowhere, and a reopened one only in its latest Done week', () => {
+        // The data holds each issue's most recent entry into Done: null while it has not got there, the later date once re-done
+        const weeks = weeklyThroughput(chartData([
+            issue('A-1', 'Story', null),
+            issue('A-2', 'Story', '2024-01-23T10:00:00Z'),
+        ]), range, everyType);
+
+        expect(weeks.map(w => w.count)).toEqual([0, 0, 0, 1]);
+        expect(weeks[3].tickets.map(t => t.key)).toEqual(['A-2']);
+    });
+
+    it('lists the counted issues of each week as tickets', () => {
+        const weeks = weeklyThroughput(chartData([issue('A-1', 'Story', '2024-01-09T10:00:00Z')]), range, everyType);
+
+        expect(weeks[1].tickets).toEqual([{
+            key: 'A-1', summary: 'Summary A-1', url: 'https://jira/A-1', countedAt: '2024-01-09T10:00:00Z',
+            countedLabel: 'Jan 9, 2024',
+        }]);
+    });
+
+});

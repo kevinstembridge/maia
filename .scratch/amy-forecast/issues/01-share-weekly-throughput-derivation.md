@@ -4,8 +4,8 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] The Throughput card uses the extracted function and its existing Playwright test still passes unchanged
-- [ ] Vitest unit tests (a new seam in `apps/amy/ui`, whose vitest setup already exists) cover the date range, the issue-type set, zero weeks kept as real weeks, an issue reopened since being counted only in its latest Done week, and an issue with no Done entry not counted
-- [ ] The extracted function never reads the current time itself, so tests are deterministic
+- [x] The Throughput card uses the extracted function and its existing Playwright test still passes unchanged
+- [x] Vitest unit tests (a new seam in `apps/amy/ui`, whose vitest setup already exists) cover the date range, the issue-type set, zero weeks kept as real weeks, an issue reopened since being counted only in its latest Done week, and an issue with no Done entry not counted
+- [x] The extracted function never reads the current time itself, so tests are deterministic

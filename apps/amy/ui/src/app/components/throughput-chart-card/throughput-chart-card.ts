@@ -11,6 +11,7 @@ import {AgCartesianChartOptions, AgChartInstance, AgCharts, AllCommunityModule, 
 import {DateTime} from 'luxon';
 import {ChartData} from '@app/services/amy-project-api';
 import {DashboardDateRange} from '@app/state/dashboard-date-range';
+import {weeklyThroughput} from '@app/state/weekly-throughput';
 import {escapeHtml, INTERACTIVE_TOOLTIP, weekTooltipHeading} from '../chart-tooltip';
 import {WeekTicket, WeekTicketsDialog, WeekTicketsDialogData} from '../week-tickets-dialog/week-tickets-dialog';
 
@@ -116,40 +117,12 @@ export class ThroughputChartCard implements OnDestroy {
     /** The weeks plotted, oldest first: every week the date range touches. */
     protected readonly weeks = computed((): ThroughputWeek[] => {
 
-        const {start, end} = this.dateRange.applied();
-        const selected = this.selectedTypes();
-        const completed = new Map<string, WeekTicket[]>();
-
-        for (const issue of this.data().issues) {
-            if (issue.enteredDoneOrLaterAt === null || !selected.includes(issue.issueType)) {
-                continue;
-            }
-            const at = DateTime.fromISO(issue.enteredDoneOrLaterAt);
-            if (at.toMillis() < start || at.toMillis() > end) {
-                continue;
-            }
-            const key = at.startOf('week').toISODate()!;
-            const ticket: WeekTicket = {
-                key: issue.key, summary: issue.summary, url: issue.url, countedAt: issue.enteredDoneOrLaterAt,
-                countedLabel: at.toLocaleString(DateTime.DATE_MED),
-            };
-            completed.set(key, [...(completed.get(key) ?? []), ticket]);
-        }
-
         const thisMonday = DateTime.now().startOf('week').toISODate();
-        const weeks: ThroughputWeek[] = [];
-        const last = DateTime.fromMillis(end).startOf('week');
-        for (let monday = DateTime.fromMillis(start).startOf('week'); monday <= last; monday = monday.plus({weeks: 1}).startOf('week')) {
-            const key = monday.toISODate()!;
-            weeks.push({
-                monday: key,
-                label: monday.toLocaleString({month: 'short', day: 'numeric'}),
-                count: completed.get(key)?.length ?? 0,
-                tickets: completed.get(key) ?? [],
-                inProgress: key === thisMonday,
-            });
-        }
-        return weeks;
+        return weeklyThroughput(this.data(), this.dateRange.applied(), this.selectedTypes()).map(week => ({
+            ...week,
+            label: DateTime.fromISO(week.monday).toLocaleString({month: 'short', day: 'numeric'}),
+            inProgress: week.monday === thisMonday,
+        }));
 
     });
 
