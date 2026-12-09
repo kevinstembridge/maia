@@ -1,0 +1,24 @@
+<button mat-icon-button type="button" [matMenuTriggerFor]="optionsMenu"
+        [matBadge]="selection().hiddenCount()" [matBadgeHidden]="selection().hiddenCount() === 0" matBadgeSize="small"
+        [attr.aria-label]="selection().hiddenCount() > 0 ? 'Options, ' + selection().hiddenCount() + ' issue types hidden' : 'Options'"
+        title="Options" [attr.data-testid]="testIdPrefix() + '-options'">
+    <mat-icon>tune</mat-icon>
+</button>
+
+<mat-menu #optionsMenu="matMenu">
+    <button mat-menu-item type="button" [matMenuTriggerFor]="typesMenu" [attr.data-testid]="testIdPrefix() + '-issue-types'">
+        Issue types
+    </button>
+</mat-menu>
+
+<mat-menu #typesMenu="matMenu">
+    @for (type of selection().types(); track type) {
+        <!-- Stopping the click keeps the menu open, so several types can be toggled in one visit -->
+        <button mat-menu-item type="button" role="menuitemcheckbox"
+                [attr.aria-checked]="selection().isSelected(type)"
+                (click)="$event.stopPropagation(); selection().toggle(type)">
+            <mat-icon>{{ selection().isSelected(type) ? 'check_box' : 'check_box_outline_blank' }}</mat-icon>
+            {{ type }}
+        </button>
+    }
+</mat-menu>

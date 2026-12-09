@@ -1,13 +1,11 @@
 import {
-    ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input, OnDestroy, signal, untracked, viewChild
+    ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input, OnDestroy, viewChild
 } from '@angular/core';
-import {MatBadgeModule} from '@angular/material/badge';
-import {MatButtonModule} from '@angular/material/button';
-import {MatIconModule} from '@angular/material/icon';
-import {MatMenuModule} from '@angular/material/menu';
 import {AgCartesianChartOptions, AgChartInstance, AgCharts, AllCommunityModule, ModuleRegistry} from 'ag-charts-community';
 import {ChartData} from '@app/services/amy-project-api';
 import {DashboardDateRange} from '@app/state/dashboard-date-range';
+import {createIssueTypeSelection} from '@app/state/issue-type-selection';
+import {IssueTypeMenu, IssueTypeSummary} from '../issue-type-filter/issue-type-filter';
 
 
 interface CycleTimePoint {
@@ -89,7 +87,7 @@ function dayTicks(times: number[]): number[] {
  */
 @Component({
     selector: 'app-cycle-time-chart-card',
-    imports: [MatBadgeModule, MatButtonModule, MatIconModule, MatMenuModule],
+    imports: [IssueTypeMenu, IssueTypeSummary],
     templateUrl: './cycle-time-chart-card.html',
     styleUrl: './cycle-time-chart-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -104,10 +102,6 @@ export class CycleTimeChartCard implements OnDestroy {
 
 
     private chart: AgChartInstance | null = null;
-
-
-    /** The chosen issue types; null means all. */
-    protected readonly selectedTypes = signal<string[] | null>(null);
 
 
     /** The completion-date range, chosen on the dashboard. */
@@ -135,28 +129,20 @@ export class CycleTimeChartCard implements OnDestroy {
     });
 
 
-    /** Only the issue types among the finished issues are offered. */
-    protected readonly issueTypes = computed(() => [...new Set(this.candidates().map(p => p.issueType))].sort());
-
-
-    /** How many of the issue types present are currently hidden by the filter; 0 when none is. */
-    protected readonly hiddenTypeCount = computed(() => {
-        const selected = this.selectedTypes();
-        return selected === null ? 0 : this.issueTypes().filter(t => !selected.includes(t)).length;
-    });
-
-
-    protected clearTypeFilter(): void {
-        this.selectedTypes.set(null);
-    }
+    /** The types the viewer counts: only those among the finished issues are offered, and by default all are. */
+    protected readonly issueTypeSelection = createIssueTypeSelection(
+        computed(() => this.candidates().map(p => p.issueType)),
+        computed(() => this.candidates().map(p => p.issueType)),
+        this.projectId
+    );
 
 
     /** The points plotted: the candidates left after the issue-type filter and the completion-date range. */
     protected readonly points = computed(() => {
-        const selected = this.selectedTypes();
+        const selected = this.issueTypeSelection.selected();
         const {start, end} = this.dateRange.applied();
         return this.candidates().filter(p =>
-            (selected === null || selected.includes(p.issueType)) && p.doneMs >= start && p.doneMs <= end
+            selected.includes(p.issueType) && p.doneMs >= start && p.doneMs <= end
         );
     });
 
@@ -175,12 +161,6 @@ export class CycleTimeChartCard implements OnDestroy {
 
     constructor() {
 
-        // Another project starts with every type
-        effect(() => {
-            this.projectId();
-            untracked(() => this.selectedTypes.set(null));
-        });
-
         effect(() => this.draw(this.points(), this.percentileLines()));
 
     }
@@ -188,18 +168,6 @@ export class CycleTimeChartCard implements OnDestroy {
 
     ngOnDestroy(): void {
         this.chart?.destroy();
-    }
-
-
-    protected isTypeSelected(type: string): boolean {
-        return (this.selectedTypes() ?? this.issueTypes()).includes(type);
-    }
-
-
-    protected toggleType(type: string): void {
-        const current = this.selectedTypes() ?? this.issueTypes();
-        const types = current.includes(type) ? current.filter(t => t !== type) : [...current, type];
-        this.selectedTypes.set(types.length === this.issueTypes().length ? null : types);
     }
 
 
