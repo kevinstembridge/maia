@@ -107,11 +107,43 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
 
     @Test
-    fun `the dashboard shows Ageing, Correctness, Throughput, Cycle time in that order`() {
+    fun `the dashboard shows Ageing, Correctness, Throughput, Cycle time, Forecast in that order`() {
 
         `sign in and open the dashboard`()
 
-        assertThat(projectDashboardPage.cardIdsInOrder()).containsExactly("ageing-card", "correctness-card", "throughput-card", "cycle-time-card")
+        assertThat(projectDashboardPage.cardIdsInOrder())
+            .containsExactly("ageing-card", "correctness-card", "throughput-card", "cycle-time-card", "forecast-card")
+
+    }
+
+
+    @Test
+    fun `the forecast card answers how many issues will be done by a date, and follows the dashboard date range`() {
+
+        `sign in and open the dashboard`()
+
+        // The fixtures finish 2 issues in each of the weeks of 1 and 8 June 2026, so each week resampled gives 2
+        val forecastStart = java.time.LocalDate.now().with(java.time.temporal.TemporalAdjusters.next(java.time.DayOfWeek.MONDAY))
+        val twoWeeksIn = forecastStart.plusDays(13)
+
+        projectDashboardPage.apply {
+            assertForecastCardIsShown()
+            chooseCycleTimeRange("6/1/2026", "6/14/2026")
+
+            enterForecastDate(twoWeeksIn.toString())
+            assertThat(forecastLevels()).containsExactlyInAnyOrderEntriesOf(mapOf(50 to 4, 70 to 4, 85 to 4, 95 to 4))
+            assertThat(forecastLevelsText()).contains("50%").contains("95%").contains("4 issues")
+            assertThat(forecastStartNote()).startsWith("forecast starts week of").contains(forecastStart.dayOfMonth.toString())
+
+            // One more week is two more issues in every trial
+            enterForecastDate(twoWeeksIn.plusDays(7).toString())
+            assertThat(forecastLevels()).containsExactlyInAnyOrderEntriesOf(mapOf(50 to 6, 70 to 6, 85 to 6, 95 to 6))
+
+            // 3 to 5 June holds only the one completion of that week: one issue a week, two weeks
+            enterForecastDate(twoWeeksIn.toString())
+            chooseCycleTimeRange("6/3/2026", "6/5/2026")
+            assertThat(forecastLevels()).containsExactlyInAnyOrderEntriesOf(mapOf(50 to 2, 70 to 2, 85 to 2, 95 to 2))
+        }
 
     }
 

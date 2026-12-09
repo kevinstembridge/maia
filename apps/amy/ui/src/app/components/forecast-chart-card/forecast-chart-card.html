@@ -1,0 +1,32 @@
+<section class="card" data-testid="forecast-card">
+    <header class="card-header">
+        <h2>Forecast</h2>
+    </header>
+
+    <div class="inputs">
+        <label for="forecast-date">How many issues will be done by</label>
+        <input id="forecast-date" type="date" [value]="date()" (input)="setDate($any($event.target).value)"
+               data-testid="forecast-date">
+    </div>
+
+    <p class="note" data-testid="forecast-start-note" [attr.data-forecast-start]="window().forecastStart">
+        forecast starts week of {{ forecastStartLabel() }}
+    </p>
+
+    @if (problem(); as message) {
+        <p class="message" data-testid="forecast-message">{{ message }}</p>
+    }
+
+    @if (result(); as r) {
+        <p class="note">By the end of the week of {{ throughDate() }}, with the share of {{ r.trials }} trials that did at least as well</p>
+        <ul class="levels" data-testid="forecast-levels">
+            @for (l of r.levels; track l.level) {
+                <li [attr.data-level]="l.level" [attr.data-value]="l.value">
+                    <strong>{{ l.level }}%</strong> {{ l.value }} {{ l.value === 1 ? 'issue' : 'issues' }}
+                </li>
+            }
+        </ul>
+    }
+
+    <div #chart class="chart" data-testid="forecast-chart"></div>
+</section>

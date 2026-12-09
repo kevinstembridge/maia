@@ -300,6 +300,42 @@ class ProjectDashboardPage(
     fun correctnessCardHasIssueTypeFilter(): Boolean = this.page.getByTestId("correctness-options").count() > 0
 
 
+    // ---- the forecast card ---------------------------------------------------------------------------------------
+
+
+    fun assertForecastCardIsShown() {
+
+        assertThat(this.page.getByTestId("forecast-card")).isVisible()
+
+    }
+
+
+    /** Types [isoDate] (yyyy-MM-dd) into the "How many by date" input. */
+    fun enterForecastDate(isoDate: String) {
+
+        this.page.getByTestId("forecast-date").fill(isoDate)
+
+    }
+
+
+    /** Waits for the Forecast's chart, then returns its values by Confidence level, read from the text beside it. */
+    fun forecastLevels(): Map<Int, Int> {
+
+        assertThat(this.page.locator("[data-testid='forecast-chart'] canvas").first()).isVisible()
+        this.page.locator("[data-testid='forecast-levels'] [data-level]").first().waitFor()
+        return this.page.locator("[data-testid='forecast-levels'] [data-level]").all()
+            .associate { it.getAttribute("data-level").toInt() to it.getAttribute("data-value").toInt() }
+
+    }
+
+
+    /** The visible text of the Forecast's Confidence level values, for example "50% 4 issues". */
+    fun forecastLevelsText(): String = this.page.getByTestId("forecast-levels").innerText()
+
+
+    fun forecastStartNote(): String = this.page.getByTestId("forecast-start-note").innerText().trim()
+
+
     // ---- the throughput card -------------------------------------------------------------------------------------
 
 
