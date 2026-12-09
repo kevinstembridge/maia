@@ -380,6 +380,41 @@ class ProjectDashboardPage(
     fun forecastMessage(): String = this.page.getByTestId("forecast-message").innerText().trim()
 
 
+    /** Asserts, retrying until the chart has caught up, that the Forecast's 50 percent level lies between [low] and [high] issues. */
+    fun assertForecastMedianBetween(low: Int, high: Int) {
+
+        val median = this.page.locator("[data-testid='forecast-levels'] [data-level='50']")
+        median.waitFor()
+        eventually { median.getAttribute("data-value").toInt() in low..high }
+
+    }
+
+
+    /** Asserts, retrying, that the 50 percent level of "When will N be done" falls in week [lowWeek] to [highWeek] counted from [forecastStart]. */
+    fun assertForecastWhenMedianWeekBetween(forecastStart: java.time.LocalDate, lowWeek: Int, highWeek: Int) {
+
+        val earliest = forecastStart.plusDays(7L * lowWeek - 1)
+        val latest = forecastStart.plusDays(7L * highWeek - 1)
+        val median = this.page.locator("[data-testid='forecast-levels'] [data-level='50']")
+        eventually {
+            val weekEnding = median.getAttribute("data-week-ending")
+            !weekEnding.isNullOrEmpty() && java.time.LocalDate.parse(weekEnding) in earliest..latest
+        }
+
+    }
+
+
+    private fun eventually(condition: () -> Boolean) {
+
+        val deadline = System.currentTimeMillis() + 10_000
+        while (!condition()) {
+            check(System.currentTimeMillis() < deadline) { "Condition not met within 10 seconds" }
+            this.page.waitForTimeout(100.0)
+        }
+
+    }
+
+
     /** Asserts the Forecast card shows a message containing every one of [fragments]. */
     fun assertForecastMessageContains(vararg fragments: String) {
 
