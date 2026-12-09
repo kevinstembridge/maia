@@ -149,6 +149,45 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
 
     @Test
+    fun `the forecast card switches to when will N be done and shows week-ending dates`() {
+
+        `sign in and open the dashboard`()
+
+        // Two issues finished in each of the weeks of 1 and 8 June 2026, so every trial finishes 5 issues in its 3rd week
+        val forecastStart = java.time.LocalDate.now().with(java.time.temporal.TemporalAdjusters.next(java.time.DayOfWeek.MONDAY))
+        val thirdWeekEnding = forecastStart.plusDays(20).toString()
+        val fourthWeekEnding = forecastStart.plusDays(27).toString()
+
+        projectDashboardPage.apply {
+            assertForecastCardIsShown()
+            chooseCycleTimeRange("6/1/2026", "6/14/2026")
+
+            chooseForecastMode("when")
+            enterForecastIssues("5")
+            assertThat(forecastWhenLevels()).containsExactlyInAnyOrderEntriesOf(
+                mapOf(50 to thirdWeekEnding, 70 to thirdWeekEnding, 85 to thirdWeekEnding, 95 to thirdWeekEnding)
+            )
+            assertThat(forecastLevelsText()).contains("50%").contains("95%")
+
+            // Two more issues need a 4th week
+            enterForecastIssues("7")
+            assertThat(forecastWhenLevels()).containsExactlyInAnyOrderEntriesOf(
+                mapOf(50 to fourthWeekEnding, 70 to fourthWeekEnding, 85 to fourthWeekEnding, 95 to fourthWeekEnding)
+            )
+
+            enterForecastIssues("0")
+            assertThat(forecastMessage()).contains("1 or more")
+
+            // Back to "how many by date", which keeps its own input
+            chooseForecastMode("howMany")
+            enterForecastDate(forecastStart.plusDays(13).toString())
+            assertThat(forecastLevels()).containsExactlyInAnyOrderEntriesOf(mapOf(50 to 4, 70 to 4, 85 to 4, 95 to 4))
+        }
+
+    }
+
+
+    @Test
     fun `correctness is plotted per week from non-bugs finished and bugs logged, with off-board issues counted`() {
 
         `sign in and open the dashboard`()

@@ -4,10 +4,10 @@
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] A toggle switches between "How many by date" and "When will N be done", each with its own input
-- [ ] In "when" mode the four Confidence levels show week-ending dates in the chart and in text
-- [ ] A window with very low throughput shows "not reached within 2 years" for the levels beyond the cap and nothing misleading for the rest
-- [ ] Vitest tests: constant throughput gives known week-ending dates; the 104-week cap and the 5% rule; identical seed and inputs give identical output
-- [ ] Playwright test covers switching modes and the result in "when" mode
+- [x] A toggle switches between "How many by date" and "When will N be done", each with its own input
+- [x] In "when" mode the four Confidence levels show week-ending dates in the chart and in text
+- [x] A window with very low throughput shows "not reached within 2 years" for the levels beyond the cap and nothing misleading for the rest
+- [x] Vitest tests: constant throughput gives known week-ending dates; the 104-week cap and the 5% rule; identical seed and inputs give identical output
+- [x] Playwright test covers switching modes and the result in "when" mode

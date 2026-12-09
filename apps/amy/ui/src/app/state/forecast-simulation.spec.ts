@@ -1,4 +1,68 @@
-import {seedFrom, simulateForecast} from './forecast-simulation';
+import {MAX_WEEKS, seedFrom, simulateForecast, simulateWhen} from './forecast-simulation';
+
+
+describe('simulateWhen, when will N be done', () => {
+
+    it('gives the known week at every Confidence level when every week had the same Throughput', () => {
+        // 3 issues a week: 10 issues are done in the 4th week
+        const result = simulateWhen([3, 3, 3, 3], 10, 42);
+
+        expect(result.levels).toEqual([
+            {level: 50, weeks: 4}, {level: 70, weeks: 4}, {level: 85, weeks: 4}, {level: 95, weeks: 4},
+        ]);
+    });
+
+    it('finishes in the first week when one week is enough', () => {
+        expect(simulateWhen([5, 5, 5], 1, 1).levels.map(l => l.weeks)).toEqual([1, 1, 1, 1]);
+    });
+
+    it('never lets the weeks fall as confidence rises', () => {
+        const weeks = simulateWhen([0, 1, 2, 8, 3, 0, 5, 13], 40, 99).levels.map(l => l.weeks as number);
+
+        expect(weeks).toEqual([...weeks].sort((a, b) => a - b));
+        expect(weeks[3]).toBeGreaterThan(weeks[0]);
+    });
+
+    it('gives identical output for identical counts, issues and seed', () => {
+        const counts = [0, 2, 5, 1, 9, 3, 4];
+
+        expect(simulateWhen(counts, 30, seedFrom('a'))).toEqual(simulateWhen(counts, 30, seedFrom('a')));
+    });
+
+    it('reports every level as not reached when nothing is ever finished', () => {
+        const result = simulateWhen([0, 0, 0, 0], 1, 5);
+
+        expect(result.levels.map(l => l.weeks)).toEqual([null, null, null, null]);
+        expect(result.cappedTrials).toEqual(result.trials);
+    });
+
+    it('reports the levels beyond the 104-week cap as not reached when more than 5% of trials hit it', () => {
+        // One issue in 100 weeks: about 35% of trials have not finished one issue in 104 weeks
+        const counts = [...Array(99).fill(0), 1];
+        const result = simulateWhen(counts, 1, 11);
+
+        expect(result.cappedTrials / result.trials).toBeGreaterThan(0.05);
+        expect(result.levels[0].weeks).not.toBeNull();
+        expect(result.levels[0].weeks).toBeLessThanOrEqual(MAX_WEEKS);
+        expect(result.levels.slice(1).map(l => l.weeks)).toEqual([null, null, null]);
+    });
+
+    it('reports every level when 5% or fewer of the trials hit the cap', () => {
+        // One issue in 30 weeks: about 3% of trials have not finished one issue in 104 weeks
+        const counts = [...Array(29).fill(0), 1];
+        const result = simulateWhen(counts, 1, 11);
+
+        expect(result.cappedTrials / result.trials).toBeLessThanOrEqual(0.05);
+        expect(result.levels.every(l => l.weeks !== null && l.weeks <= MAX_WEEKS)).toBe(true);
+    });
+
+    it('accounts for every trial in the distribution and the capped trials', () => {
+        const result = simulateWhen([0, 1, 2], 6, 3);
+
+        expect(result.distribution.reduce((sum, b) => sum + b.trials, 0) + result.cappedTrials).toEqual(result.trials);
+    });
+
+});
 
 
 describe('simulateForecast, how many by date', () => {

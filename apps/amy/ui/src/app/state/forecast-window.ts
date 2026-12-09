@@ -50,3 +50,11 @@ export function weeksThrough(forecastStart: string, date: string): number {
     return last < first ? 0 : Math.round(last.diff(first, 'weeks').weeks) + 1;
 
 }
+
+
+/** The week-ending Sunday (yyyy-MM-dd) of the [weeks]th week counted from the Forecast start; 1 is the Forecast start's own week. */
+export function weekEnding(forecastStart: string, weeks: number): string {
+
+    return DateTime.fromISO(forecastStart).startOf('week').plus({weeks: weeks - 1}).endOf('week').toISODate()!;
+
+}
