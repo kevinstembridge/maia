@@ -148,12 +148,12 @@ const howMany: ForecastMode = {
 
     key: 'howMany',
     label: 'How many by date',
-    input: {id: 'forecast-date', label: 'How many issues will be done by', type: 'date', testId: 'forecast-date'},
+    input: {id: 'forecast-date', label: 'How many work items will be done by', type: 'date', testId: 'forecast-date'},
 
     question(date, {forecastStart, forecastStartLabel, today}) {
 
         if (!date) {
-            return {problem: 'Enter a date to forecast how many issues will be done by then'};
+            return {problem: 'Enter a date to forecast how many work items will be done by then'};
         }
         const early = dateBeforeForecastStart(forecastStart, date, today);
         if (early === 'past') {
@@ -182,7 +182,7 @@ const howMany: ForecastMode = {
                 return {
                     heading: `By the end of the week of ${through}, with the share of ${result.trials} trials that did at least as well`,
                     levels: result.levels.map(l => ({
-                        level: l.level, value: l.value, weekEnding: null, label: `${l.value} ${l.value === 1 ? 'issue' : 'issues'}`,
+                        level: l.level, value: l.value, weekEnding: null, label: `${l.value} ${l.value === 1 ? 'work item' : 'work items'}`,
                     })),
                     curve,
                     marks: result.levels.map((l): LevelPoint => ({value: l.value, share: l.level, label: `${l.level}%`})),
@@ -199,12 +199,12 @@ const howMany: ForecastMode = {
 
         return curveOptions({
             curve: (view?.curve ?? []) as CurvePoint[], marks: (view?.marks ?? []) as LevelPoint[], xKey: 'value',
-            xAxis: {type: 'number', title: {text: 'Issues done'}}, yTitle: 'Trials reaching it (%)',
+            xAxis: {type: 'number', title: {text: 'Work items done'}}, yTitle: 'Trials reaching it (%)',
             curveTooltip: (datum: CurvePoint) => ({
-                heading: `${datum.value} issues`, data: [{label: 'Trials reaching it', value: `${datum.share.toFixed(0)}%`}],
+                heading: `${datum.value} work items`, data: [{label: 'Trials reaching it', value: `${datum.share.toFixed(0)}%`}],
             }),
             markTooltip: (datum: LevelPoint) => ({
-                heading: `${datum.label} confidence`, data: [{label: 'At least', value: `${datum.value} issues`}],
+                heading: `${datum.label} confidence`, data: [{label: 'At least', value: `${datum.value} work items`}],
             }),
         });
 
@@ -218,16 +218,16 @@ const when: ForecastMode = {
 
     key: 'when',
     label: 'When will N be done',
-    input: {id: 'forecast-issues', label: 'When will this many issues be done', type: 'number', testId: 'forecast-issues', min: '1', step: '1'},
+    input: {id: 'forecast-issues', label: 'When will this many work items be done', type: 'number', testId: 'forecast-issues', min: '1', step: '1'},
 
     question(raw, {forecastStart}) {
 
         const issues = Number(raw);
         if (raw.trim() === '') {
-            return {problem: 'Enter a number of issues to forecast when they will be done'};
+            return {problem: 'Enter a number of work items to forecast when they will be done'};
         }
         if (!Number.isInteger(issues) || issues < 1) {
-            return {problem: 'Enter a whole number of issues, 1 or more'};
+            return {problem: 'Enter a whole number of work items, 1 or more'};
         }
 
         return {
@@ -261,16 +261,16 @@ const when: ForecastMode = {
                 const farOut = result.levels.some(l => l.weeks !== null && l.weeks > CAUTION_WEEKS);
                 const notices: string[] = [];
                 if (notReached === levels.length) {
-                    notices.push(`At about ${perWeek} issues a week, ${raw} ${issues === 1 ? 'issue' : 'issues'} would take more than 5 years.`);
+                    notices.push(`At about ${perWeek} work items a week, ${raw} ${issues === 1 ? 'work item' : 'work items'} would take more than 5 years.`);
                 } else if (notReached > 0) {
-                    notices.push(`At about ${perWeek} issues a week, the levels marked not reached would take more than 5 years.`);
+                    notices.push(`At about ${perWeek} work items a week, the levels marked not reached would take more than 5 years.`);
                 }
                 if (farOut) {
                     notices.push('A date more than 2 years out is a rough guide: the pace of the last weeks may not hold that long.');
                 }
 
                 return {
-                    heading: `Week-ending date by which the share of ${result.trials} trials had finished ${raw} ${issues === 1 ? 'issue' : 'issues'}`,
+                    heading: `Week-ending date by which the share of ${result.trials} trials had finished ${raw} ${issues === 1 ? 'work item' : 'work items'}`,
                     levels, curve, marks,
                     notice: notices.length > 0 ? notices.join(' ') : null,
                     hideChart: notReached === levels.length,

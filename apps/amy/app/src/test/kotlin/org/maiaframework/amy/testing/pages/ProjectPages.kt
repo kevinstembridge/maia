@@ -298,7 +298,23 @@ class ProjectDashboardPage(
     }
 
 
-    fun correctnessCardHasIssueTypeFilter(): Boolean = this.page.getByTestId("correctness-options").count() > 0
+    fun correctnessCardHasIssueTypeFilter(): Boolean = this.page.getByTestId("correctness-card").locator("app-issue-type-menu").count() > 0
+
+
+    /** Opens the help dialog of the chart card whose test id prefix is [prefix] (for example "throughput"), returns its text and closes it. */
+    fun chartHelpText(prefix: String): String {
+
+        this.page.getByTestId("$prefix-help").click()
+        val dialog = this.page.getByTestId("chart-help-dialog")
+        dialog.waitFor()
+        val text = dialog.innerText()
+        this.page.getByTestId("chart-help-close").click()
+        dialog.waitFor(
+            com.microsoft.playwright.Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.DETACHED)
+        )
+        return text
+
+    }
 
 
     // ---- the forecast card ---------------------------------------------------------------------------------------
@@ -1085,9 +1101,9 @@ class ProjectDashboardPage(
     }
 
 
-    private fun openDateRangeDialog() {
+    private fun openDateRangeDialog(openerTestId: String = "edit-range") {
 
-        this.page.getByTestId("edit-range").click()
+        this.page.getByTestId(openerTestId).click()
         this.page.getByTestId("date-range-dialog").waitFor()
 
     }
@@ -1113,7 +1129,30 @@ class ProjectDashboardPage(
     /** Opens the range dialog, types the dates as the browser's en-US locale reads them, for example "6/1/2026", and applies. */
     fun chooseCycleTimeRange(from: String, to: String) {
 
-        openDateRangeDialog()
+        chooseCustomRange("edit-range", from, to)
+
+    }
+
+
+    /** Does the same for the Forecast card's own sample window, which is independent of the dashboard's date range. */
+    fun chooseForecastWindow(from: String, to: String) {
+
+        chooseCustomRange("forecast-edit-window", from, to)
+
+    }
+
+
+    /** Returns the Forecast card's sample window to its default, the last 12 complete weeks. */
+    fun resetForecastWindow() {
+
+        this.page.getByTestId("forecast-reset-window").click()
+
+    }
+
+
+    private fun chooseCustomRange(openerTestId: String, from: String, to: String) {
+
+        openDateRangeDialog(openerTestId)
         choosePreset("custom")
         typeDate("Date range from", from)
         typeDate("Date range to", to)

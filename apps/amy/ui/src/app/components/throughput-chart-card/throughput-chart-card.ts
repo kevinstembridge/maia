@@ -1,5 +1,5 @@
 import {
-    ChangeDetectionStrategy, Component, computed, effect, ElementRef, HostListener, inject, input, OnDestroy, viewChild
+    ChangeDetectionStrategy, Component, computed, effect, ElementRef, HostListener, inject, input, OnDestroy, signal, viewChild
 } from '@angular/core';
 import {MatDialog} from '@angular/material/dialog';
 import {AgCartesianChartOptions, AgChartInstance, AgCharts, AllCommunityModule, ModuleRegistry} from 'ag-charts-community';
@@ -7,10 +7,12 @@ import {DateTime} from 'luxon';
 import {ChartData} from '@app/services/amy-project-api';
 import {DashboardDateRange} from '@app/state/dashboard-date-range';
 import {createIssueTypeSelection} from '@app/state/issue-type-selection';
-import {defaultIssueTypes, weeklyThroughput} from '@app/state/weekly-throughput';
+import {defaultIssueTypes, ThroughputGrouping, weeklyThroughput} from '@app/state/weekly-throughput';
 import {escapeHtml, INTERACTIVE_TOOLTIP, weekTooltipHeading} from '../chart-tooltip';
 import {IssueTypeMenu, IssueTypeSummary} from '../issue-type-filter/issue-type-filter';
 import {WeekTicket, WeekTicketsDialog, WeekTicketsDialogData} from '../week-tickets-dialog/week-tickets-dialog';
+import {ChartHelp} from '../chart-help/chart-help';
+import {THROUGHPUT_HELP} from '../chart-help/chart-help-content';
 
 
 /** One plotted week: the number of issues completed in it, and how many of each issue type. */
@@ -49,7 +51,7 @@ function lighten(hex: string): string {
 
 
 /**
- * The Throughput chart: per week (Monday to Sunday, in the browser's time zone), how many issues were completed, each
+ * The Throughput chart: per week (Monday to Sunday, in the browser's time zone) or, as the options menu chooses, per calendar month, how many issues were completed, each
  * column stacked by issue type. An
  * issue is completed on the day it most recently entered the Done column or a later one, and counts nowhere while it is
  * reopened or has not got there; being off the board does not matter. Only the chosen issue types are counted, by default
@@ -58,12 +60,15 @@ function lighten(hex: string): string {
  */
 @Component({
     selector: 'app-throughput-chart-card',
-    imports: [IssueTypeMenu, IssueTypeSummary],
+    imports: [ChartHelp, IssueTypeMenu, IssueTypeSummary],
     templateUrl: './throughput-chart-card.html',
     styleUrl: './throughput-chart-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ThroughputChartCard implements OnDestroy {
+
+
+    protected readonly help = THROUGHPUT_HELP;
 
 
     readonly data = input.required<ChartData>();
@@ -90,14 +95,20 @@ export class ThroughputChartCard implements OnDestroy {
     );
 
 
-    /** The weeks plotted, oldest first: every week the date range touches. */
+    /** The period each column covers, chosen in the options menu. */
+    protected readonly grouping = signal<ThroughputGrouping | null>('week');
+
+
+    /** The columns plotted, oldest first: every week (or month) the date range touches. */
     protected readonly weeks = computed((): ThroughputWeek[] => {
 
-        const thisMonday = DateTime.now().startOf('week').toISODate();
-        return weeklyThroughput(this.data(), this.dateRange.applied(), this.issueTypeSelection.selected()).map(week => ({
+        const grouping = this.grouping() ?? 'week';
+        const thisPeriod = DateTime.now().startOf(grouping).toISODate();
+        const labelFormat = grouping === 'month' ? {month: 'short', year: 'numeric'} as const : {month: 'short', day: 'numeric'} as const;
+        return weeklyThroughput(this.data(), this.dateRange.applied(), this.issueTypeSelection.selected(), grouping).map(week => ({
             ...week,
-            label: DateTime.fromISO(week.monday).toLocaleString({month: 'short', day: 'numeric'}),
-            inProgress: week.monday === thisMonday,
+            label: DateTime.fromISO(week.monday).toLocaleString(labelFormat),
+            inProgress: week.monday === thisPeriod,
         }));
 
     });
@@ -136,15 +147,21 @@ export class ThroughputChartCard implements OnDestroy {
             return;
         }
         const data: WeekTicketsDialogData = {
-            title: `Week of ${DateTime.fromISO(week.monday).toLocaleString(DateTime.DATE_MED)} · ${this.issuesCompleted(week.count)}`,
-            groups: [{key: 'completed', heading: 'Issues completed', tickets: week.tickets}],
+            title: `${this.periodName()} of ${DateTime.fromISO(week.monday).toLocaleString(DateTime.DATE_MED)} · ${this.issuesCompleted(week.count)}`,
+            groups: [{key: 'completed', heading: 'Work items completed', tickets: week.tickets}],
         };
         this.dialog.open(WeekTicketsDialog, {data});
     }
 
 
+    /** "Week" or "Month", for the headings of a column. */
+    private periodName(): string {
+        return this.grouping() === 'month' ? 'Month' : 'Week';
+    }
+
+
     private issuesCompleted(count: number): string {
-        return `${count} ${count === 1 ? 'issue' : 'issues'} completed`;
+        return `${count} ${count === 1 ? 'work item' : 'work items'} completed`;
     }
 
 
@@ -195,7 +212,7 @@ export class ThroughputChartCard implements OnDestroy {
                 tooltip: {
                     ...INTERACTIVE_TOOLTIP,
                     renderer: ({datum}: {datum: ThroughputWeek}) => {
-                        const title = `Week of ${datum.label}${datum.inProgress ? ' (week in progress)' : ''}`;
+                        const title = `${this.periodName()} of ${datum.label}${datum.inProgress ? ` (${this.periodName().toLowerCase()} in progress)` : ''}`;
                         // A week of zero has no issues to list, so no icon
                         const heading = datum.count > 0
                             ? weekTooltipHeading(title, datum.monday, 'data-throughput-week', 'throughput-week-details')
@@ -217,7 +234,7 @@ export class ThroughputChartCard implements OnDestroy {
                     max,
                     nice: false,
                     interval: {step},
-                    title: {text: 'Issues completed'},
+                    title: {text: 'Work items completed'},
                 },
             },
         };

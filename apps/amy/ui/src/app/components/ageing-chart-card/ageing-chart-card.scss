@@ -52,3 +52,8 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+// The title takes the free width, so the options and help buttons sit together at the right
+.card-header .title {
+  flex: 1;
+}

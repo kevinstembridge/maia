@@ -3,10 +3,13 @@
         <div class="title">
             <h2>Correctness</h2>
         </div>
+
+        <app-grouping-menu [(grouping)]="grouping" testIdPrefix="correctness"/>
+        <app-chart-help [content]="help" testIdPrefix="correctness"/>
     </header>
 
     @if (weeks().length === 0) {
-        <p class="empty" data-testid="correctness-empty">No issues finished or bugs logged in this range.</p>
+        <p class="empty" data-testid="correctness-empty">No work items finished or bugs logged in this range.</p>
     }
 
     <div #chart class="chart" data-testid="correctness-chart"></div>

@@ -6,10 +6,11 @@
         </div>
 
         <app-issue-type-menu [selection]="issueTypeSelection" testIdPrefix="cycle-time"/>
+        <app-chart-help [content]="help" testIdPrefix="cycle-time"/>
     </header>
 
     @if (points().length === 0) {
-        <p class="empty" data-testid="cycle-time-empty">No finished issues in this range.</p>
+        <p class="empty" data-testid="cycle-time-empty">No finished work items in this range.</p>
     }
 
     <div #chart class="chart" data-testid="cycle-time-chart"></div>
@@ -22,14 +23,14 @@
         </ul>
     } @else if (tooFewForPercentiles()) {
         <p class="percentiles-note" data-testid="percentiles-note">
-            Percentile lines need at least 5 finished issues; there are {{ points().length }}.
+            Percentile lines need at least 5 finished work items; there are {{ points().length }}.
         </p>
     }
 
     <!-- The same points as a table: it is what screen readers get, and what the tests read, since a canvas has no text -->
-    <table class="sr-only" data-testid="cycle-time-points" aria-label="Issues plotted in the cycle time chart">
+    <table class="sr-only" data-testid="cycle-time-points" aria-label="Work items plotted in the cycle time chart">
         <thead>
-        <tr><th>Issue</th><th>Finished</th><th>Days</th></tr>
+        <tr><th>Work item</th><th>Finished</th><th>Days</th></tr>
         </thead>
         <tbody>
             @for (point of points(); track point.key) {

@@ -278,7 +278,7 @@ class AgeThresholdsPlaywrightTest : AbstractPlaywrightTest() {
 
         projectDashboardPage.apply {
             assertPlottedKeys("EDG-1", "EDG-3", "EDG-5")
-            assertThat(ageingTableHeadings()).containsExactly("Issue", "Column", "Days in column", "Level")
+            assertThat(ageingTableHeadings()).containsExactly("Work item", "Column", "Days in column", "Level")
             assertThat(ageOf("EDG-3")).isGreaterThanOrEqualTo(15)
             assertLevelOf("EDG-1", "healthy")
             assertLevelOf("EDG-3", "Critical")

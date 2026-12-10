@@ -6,6 +6,7 @@
         </div>
 
         <app-issue-type-menu [selection]="issueTypeSelection" testIdPrefix="forecast"/>
+        <app-chart-help [content]="help" testIdPrefix="forecast"/>
     </header>
 
     <div class="modes" role="group" aria-label="Forecast question">
@@ -33,7 +34,14 @@
         }
     </div>
 
-    <p class="note" data-testid="forecast-window-note">{{ windowNote() }}</p>
+    <div class="window">
+        <p class="note" data-testid="forecast-window-note">{{ windowNote() }}</p>
+        <button mat-icon-button type="button" (click)="editWindow()" aria-label="Edit sample window" title="Edit sample window"
+                data-testid="forecast-edit-window"><mat-icon>edit_calendar</mat-icon></button>
+        @if (windowRange()) {
+            <button mat-button type="button" (click)="resetWindow()" data-testid="forecast-reset-window">Reset</button>
+        }
+    </div>
 
     <p class="note" data-testid="forecast-start-note" [attr.data-forecast-start]="forecastWindowData().forecastStart">
         forecast starts week of {{ forecastStartLabel() }}

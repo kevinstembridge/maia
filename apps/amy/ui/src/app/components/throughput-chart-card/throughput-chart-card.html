@@ -5,11 +5,12 @@
             <app-issue-type-summary [selection]="issueTypeSelection" testIdPrefix="throughput"/>
         </div>
 
-        <app-issue-type-menu [selection]="issueTypeSelection" testIdPrefix="throughput"/>
+        <app-issue-type-menu [selection]="issueTypeSelection" [(grouping)]="grouping" testIdPrefix="throughput"/>
+        <app-chart-help [content]="help" testIdPrefix="throughput"/>
     </header>
 
     @if (isEmpty()) {
-        <p class="empty" data-testid="throughput-empty">No issues completed in this date range</p>
+        <p class="empty" data-testid="throughput-empty">No work items completed in this date range</p>
     }
 
     <div #chart class="chart" data-testid="throughput-chart"></div>
@@ -17,7 +18,7 @@
     <!-- The same weeks as a table: it is what screen readers get, and what the tests read, since a canvas has no text -->
     <table class="sr-only" data-testid="throughput-weeks" aria-label="Weekly Throughput plotted in the Throughput chart">
         <thead>
-        <tr><th>Week</th><th>Throughput</th><th>In progress</th><th>By issue type</th></tr>
+        <tr><th>Week</th><th>Throughput</th><th>In progress</th><th>By work item type</th></tr>
         </thead>
         <tbody>
             @for (week of weeks(); track week.monday) {

@@ -1,9 +1,10 @@
-import {ChangeDetectionStrategy, Component, input} from '@angular/core';
+import {ChangeDetectionStrategy, Component, input, model} from '@angular/core';
 import {MatBadgeModule} from '@angular/material/badge';
 import {MatButtonModule} from '@angular/material/button';
 import {MatIconModule} from '@angular/material/icon';
 import {MatMenuModule} from '@angular/material/menu';
 import {IssueTypeSelection} from '@app/state/issue-type-selection';
+import {ThroughputGrouping} from '@app/state/weekly-throughput';
 
 
 /**
@@ -30,7 +31,8 @@ export class IssueTypeSummary {
 
 /**
  * The options button of a card header, with its "Issue types" menu of checkable types. Test ids are
- * `<testIdPrefix>-options` and `<testIdPrefix>-issue-types`.
+ * `<testIdPrefix>-options` and `<testIdPrefix>-issue-types`. A card that groups by period binds [grouping], which adds a
+ * "Group by" submenu (test ids `<testIdPrefix>-group-by`, `<testIdPrefix>-group-week` and `<testIdPrefix>-group-month`).
  */
 @Component({
     selector: 'app-issue-type-menu',
@@ -44,5 +46,13 @@ export class IssueTypeMenu {
     readonly selection = input.required<IssueTypeSelection>();
 
     readonly testIdPrefix = input.required<string>();
+
+    /** The period the card groups by; leave unbound for a card that does not group. */
+    readonly grouping = model<ThroughputGrouping | null>(null);
+
+    protected readonly groupings: {value: ThroughputGrouping, label: string}[] = [
+        {value: 'week', label: 'Weekly'},
+        {value: 'month', label: 'Monthly'},
+    ];
 
 }

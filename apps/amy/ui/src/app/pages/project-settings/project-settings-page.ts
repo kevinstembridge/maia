@@ -280,7 +280,7 @@ export class ProjectSettingsPage implements OnInit {
         this.load(
             this.api.scopeSummary(this.selectedFilter()?.id ?? null, this.boardId()),
             summary => this.summary.set(summary),
-            'The issue counts could not be loaded from Jira.'
+            'The work item counts could not be loaded from Jira.'
         );
 
     }

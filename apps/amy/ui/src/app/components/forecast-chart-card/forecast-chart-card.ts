@@ -1,13 +1,17 @@
 import {
-    ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input, OnDestroy, signal, viewChild
+    ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input, OnDestroy, signal, untracked, viewChild
 } from '@angular/core';
 import {AgCartesianChartOptions, AgChartInstance, AgCharts, AllCommunityModule, ModuleRegistry} from 'ag-charts-community';
+import {MatButtonModule} from '@angular/material/button';
+import {MatDialog} from '@angular/material/dialog';
+import {MatIconModule} from '@angular/material/icon';
 import {MatDatepickerModule} from '@angular/material/datepicker';
 import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatInputModule} from '@angular/material/input';
 import {DateTime} from 'luxon';
 import {ChartData} from '@app/services/amy-project-api';
-import {DashboardDateRange} from '@app/state/dashboard-date-range';
+import {DateRangeDialog, DateRangeDialogData} from '../date-range-dialog/date-range-dialog';
+import {DateRange, lastDays} from '@app/state/dashboard-date-range';
 import {seedFrom} from '@app/state/forecast-monte-carlo';
 import {FORECAST_MODES, ForecastModeKey, ForecastView} from '@app/state/forecast-modes';
 import {checkForecastWindow, windowMessage} from '@app/state/forecast-window-check';
@@ -15,6 +19,8 @@ import {DEFAULT_WINDOW_WEEKS, forecastWindow} from '@app/state/forecast-window';
 import {createIssueTypeSelection} from '@app/state/issue-type-selection';
 import {defaultIssueTypes} from '@app/state/weekly-throughput';
 import {IssueTypeMenu, IssueTypeSummary} from '../issue-type-filter/issue-type-filter';
+import {ChartHelp} from '../chart-help/chart-help';
+import {FORECAST_HELP} from '../chart-help/chart-help-content';
 
 
 // Registering again is harmless; the card must not rely on another card having done it
@@ -23,19 +29,22 @@ ModuleRegistry.registerModules([AllCommunityModule]);
 
 /**
  * The Forecast card: a Monte Carlo forecast of the project's Throughput (see [FORECAST_MODES]) over the Forecast
- * window: the last 12 complete weeks until the user chooses a date range, then that range minus the current week. The
+ * window: the last 12 complete weeks until the user chooses a sample window with the card's own date range, which is independent of the dashboard's, then that range minus the current week. The
  * user picks a mode ("how many by date" or "when will N be done"), enters its input, and sees the result at the 50, 70,
  * 85 and 95 percent Confidence levels as text and marked on a chart. Runs in the browser over the data already loaded.
  * Counts the chosen issue types, by default every type but Bug.
  */
 @Component({
     selector: 'app-forecast-chart-card',
-    imports: [IssueTypeMenu, IssueTypeSummary, MatDatepickerModule, MatFormFieldModule, MatInputModule],
+    imports: [ChartHelp, IssueTypeMenu, IssueTypeSummary, MatButtonModule, MatDatepickerModule, MatIconModule, MatFormFieldModule, MatInputModule],
     templateUrl: './forecast-chart-card.html',
     styleUrl: './forecast-chart-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ForecastChartCard implements OnDestroy {
+
+
+    protected readonly help = FORECAST_HELP;
 
 
     readonly data = input.required<ChartData>();
@@ -47,7 +56,18 @@ export class ForecastChartCard implements OnDestroy {
     private chart: AgChartInstance | null = null;
 
 
-    private readonly dateRange = inject(DashboardDateRange);
+    private readonly dialog = inject(MatDialog);
+
+
+    /** The sample window the user chose for this card, or null while the default (the last 12 complete weeks) is in force. */
+    protected readonly windowRange = signal<DateRange | null>(null);
+
+
+    /** [windowRange] as epoch milliseconds, the start of its first day to the end of its last. */
+    private readonly windowMillis = computed(() => {
+        const range = this.windowRange();
+        return range ? {start: range.start.startOf('day').toMillis(), end: range.end.endOf('day').toMillis()} : null;
+    });
 
 
     /** The forecast's modes, in the order the card offers them. */
@@ -80,16 +100,17 @@ export class ForecastChartCard implements OnDestroy {
 
     /** The Forecast window: the whole weeks the forecast learns from, and the Forecast start. */
     protected readonly forecastWindowData = computed(() =>
-        forecastWindow(this.data(), this.dateRange.explicitlyApplied(), this.issueTypeSelection.selected(), DateTime.now())
+        forecastWindow(this.data(), this.windowMillis(), this.issueTypeSelection.selected(), DateTime.now())
     );
 
 
     /** Which weeks the forecast learns from: the last 12 complete weeks until the user chooses a date range, then that range. */
     protected readonly windowNote = computed(() => {
-        if (!this.dateRange.explicitlyApplied()) {
+        const range = this.windowRange();
+        if (!range) {
             return `Using the last ${DEFAULT_WINDOW_WEEKS} complete weeks`;
         }
-        const {start, end} = this.dateRange.selected();
+        const {start, end} = range;
         return `Using the date range ${start.toLocaleString(DateTime.DATE_SHORT)} \u2013 ${end.toLocaleString(DateTime.DATE_SHORT)}`;
     });
 
@@ -150,12 +171,34 @@ export class ForecastChartCard implements OnDestroy {
     }
 
 
+    protected editWindow(): void {
+        const data: DateRangeDialogData = this.windowRange() ?? lastDays(DEFAULT_WINDOW_WEEKS * 7, '12-weeks');
+        this.dialog.open<DateRangeDialog, DateRangeDialogData, DateRange>(DateRangeDialog, {data})
+            .afterClosed().subscribe(range => {
+                if (range) {
+                    this.windowRange.set(range);
+                }
+            });
+    }
+
+
+    protected resetWindow(): void {
+        this.windowRange.set(null);
+    }
+
+
     protected setInput(value: string): void {
         this.inputs.update(inputs => ({...inputs, [this.modeKey()]: value}));
     }
 
 
     constructor() {
+
+        // Another project starts with the default sample window
+        effect(() => {
+            this.data().projectId;
+            untracked(() => this.windowRange.set(null));
+        });
 
         effect(() => this.draw(this.mode().chartOptions(this.forecast())));
     }

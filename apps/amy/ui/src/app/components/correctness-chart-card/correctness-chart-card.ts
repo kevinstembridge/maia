@@ -1,5 +1,5 @@
 import {
-    ChangeDetectionStrategy, Component, computed, effect, ElementRef, HostListener, inject, input, OnDestroy, viewChild
+    ChangeDetectionStrategy, Component, computed, effect, ElementRef, HostListener, inject, input, OnDestroy, signal, viewChild
 } from '@angular/core';
 import {AgCartesianChartOptions, AgChartInstance, AgCharts, AllCommunityModule, ModuleRegistry} from 'ag-charts-community';
 import {MatDialog} from '@angular/material/dialog';
@@ -7,7 +7,11 @@ import {DateTime} from 'luxon';
 import {ChartData, ChartIssue} from '@app/services/amy-project-api';
 import {INTERACTIVE_TOOLTIP, weekTooltipHeading} from '../chart-tooltip';
 import {DashboardDateRange} from '@app/state/dashboard-date-range';
+import {ThroughputGrouping} from '@app/state/weekly-throughput';
+import {GroupingMenu} from '../grouping-menu/grouping-menu';
 import {WeekTicket, WeekTicketsDialog, WeekTicketsDialogData} from '../week-tickets-dialog/week-tickets-dialog';
+import {ChartHelp} from '../chart-help/chart-help';
+import {CORRECTNESS_HELP} from '../chart-help/chart-help-content';
 
 
 /** One plotted week: Correctness is non-bugs finished over non-bugs finished plus bugs logged. */
@@ -28,7 +32,8 @@ interface CorrectnessWeek {
 }
 
 
-const HALF_WEEK_MS = 3.5 * 24 * 60 * 60 * 1000;
+/** Half of a period's length, for the room either side of the plot; a month is taken as 30 days. */
+const HALF_PERIOD_MS: Record<ThroughputGrouping, number> = {week: 3.5 * 86_400_000, month: 15 * 86_400_000};
 
 
 // Registering again is harmless; the card must not rely on another card having done it
@@ -42,18 +47,22 @@ function isBug(issueType: string): boolean {
 
 
 /**
- * The Correctness chart: per week (Monday to Sunday, in the browser's time zone), the share of counted issues that are
+ * The Correctness chart: per week (Monday to Sunday, in the browser's time zone) or, as the options menu chooses, per calendar month, the share of counted issues that are
  * not bugs. A bug counts on the day it was logged, whatever its state now; any other issue counts on the day it most
  * recently entered the Done column or a later one, and counts nowhere until it has. The board's filter does not limit
  * it. A week with nothing counted is left out, so the line has a gap there rather than a 0% or 100% point.
  */
 @Component({
     selector: 'app-correctness-chart-card',
+    imports: [ChartHelp, GroupingMenu],
     templateUrl: './correctness-chart-card.html',
     styleUrl: './correctness-chart-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CorrectnessChartCard implements OnDestroy {
+
+
+    protected readonly help = CORRECTNESS_HELP;
 
 
     readonly data = input.required<ChartData>();
@@ -72,9 +81,14 @@ export class CorrectnessChartCard implements OnDestroy {
     private readonly dateRange = inject(DashboardDateRange);
 
 
-    /** The weeks plotted, oldest first; weeks with nothing counted are absent. */
+    /** The period each point covers, chosen in the options menu. */
+    protected readonly grouping = signal<ThroughputGrouping>('week');
+
+
+    /** The weeks (or months) plotted, oldest first; periods with nothing counted are absent. */
     protected readonly weeks = computed((): CorrectnessWeek[] => {
 
+        const grouping = this.grouping();
         const {start, end} = this.dateRange.applied();
         const counts = new Map<string, {monday: DateTime; nonBugs: WeekTicket[]; bugs: WeekTicket[]}>();
 
@@ -83,7 +97,7 @@ export class CorrectnessChartCard implements OnDestroy {
             if (at.toMillis() < start || at.toMillis() > end) {
                 return;
             }
-            const monday = at.startOf('week');
+            const monday = at.startOf(grouping);
             const key = monday.toISODate()!;
             const entry = counts.get(key) ?? {monday, nonBugs: [], bugs: []};
             const ticket: WeekTicket = {
@@ -133,9 +147,15 @@ export class CorrectnessChartCard implements OnDestroy {
     }
 
 
+    /** "Week" or "Month", for the headings of a point. */
+    private periodName(): string {
+        return this.grouping() === 'month' ? 'Month' : 'Week';
+    }
+
+
     private openWeek(week: CorrectnessWeek): void {
         const data: WeekTicketsDialogData = {
-            title: `Week of ${DateTime.fromMillis(week.mondayMs).toLocaleString(DateTime.DATE_MED)} · ${week.percent}%`,
+            title: `${this.periodName()} of ${DateTime.fromMillis(week.mondayMs).toLocaleString(DateTime.DATE_MED)} · ${week.percent}%`,
             groups: [
                 {key: 'non-bugs', heading: 'Non-bugs finished', tickets: week.nonBugTickets},
                 {key: 'bugs', heading: 'Bugs logged', tickets: week.bugTickets},
@@ -154,15 +174,15 @@ export class CorrectnessChartCard implements OnDestroy {
      * The chart's rows: the counted weeks, with a row of no value for each empty week between them, since the line
      * would otherwise join the weeks either side of it instead of breaking.
      */
-    private withGaps(weeks: CorrectnessWeek[]): Array<Partial<CorrectnessWeek> & {mondayMs: number}> {
+    private withGaps(weeks: CorrectnessWeek[], grouping: ThroughputGrouping): Array<Partial<CorrectnessWeek> & {mondayMs: number}> {
 
         const rows: Array<Partial<CorrectnessWeek> & {mondayMs: number}> = [];
         for (const week of weeks) {
             if (rows.length > 0) {
-                let monday = DateTime.fromMillis(rows[rows.length - 1].mondayMs).plus({weeks: 1}).startOf('week');
+                let monday = DateTime.fromMillis(rows[rows.length - 1].mondayMs).plus({[`${grouping}s`]: 1}).startOf(grouping);
                 while (monday.toMillis() < week.mondayMs) {
                     rows.push({mondayMs: monday.toMillis()});
-                    monday = monday.plus({weeks: 1}).startOf('week');
+                    monday = monday.plus({[`${grouping}s`]: 1}).startOf(grouping);
                 }
             }
             rows.push(week);
@@ -174,9 +194,13 @@ export class CorrectnessChartCard implements OnDestroy {
 
     private draw(weeks: CorrectnessWeek[]): void {
 
+        const grouping = this.grouping();
+        const half = HALF_PERIOD_MS[grouping];
+        const labelFormat = grouping === 'month' ? {month: 'short', year: 'numeric'} as const : {month: 'short', day: 'numeric'} as const;
+
         const options: AgCartesianChartOptions = {
             container: this.container().nativeElement,
-            data: this.withGaps(weeks),
+            data: this.withGaps(weeks, grouping),
             legend: {enabled: false},
             series: [{
                 type: 'line',
@@ -186,11 +210,11 @@ export class CorrectnessChartCard implements OnDestroy {
                 tooltip: {
                     ...INTERACTIVE_TOOLTIP,
                     renderer: ({datum}: {datum: CorrectnessWeek}) => {
-                        const week = DateTime.fromMillis(datum.mondayMs).toLocaleString({month: 'short', day: 'numeric'});
+                        const week = DateTime.fromMillis(datum.mondayMs).toLocaleString(labelFormat);
                         const nonBugs = `${datum.nonBugsFinished} ${datum.nonBugsFinished === 1 ? 'non-bug' : 'non-bugs'} finished`;
                         const bugs = `${datum.bugsLogged} ${datum.bugsLogged === 1 ? 'bug' : 'bugs'} logged`;
                         return `<div class="ag-charts-tooltip-content correctness-tooltip-body">`
-                            + weekTooltipHeading(`Week of ${week}`, datum.monday, 'data-correctness-week', 'correctness-week-details')
+                            + weekTooltipHeading(`${this.periodName()} of ${week}`, datum.monday, 'data-correctness-week', 'correctness-week-details')
                             + `<div class="correctness-tooltip-row">${datum.percent}%</div>`
                             + `<div class="correctness-tooltip-row">${nonBugs}</div>`
                             + `<div class="correctness-tooltip-row">${bugs}</div></div>`;
@@ -210,9 +234,9 @@ export class CorrectnessChartCard implements OnDestroy {
                     type: 'number',
                     position: 'bottom',
                     nice: false,
-                    // Half a week of room either side, or the first and last markers sit on the plot's edge and only half of each can be hovered
-                    ...(weeks.length > 0 ? {min: weeks[0].mondayMs - HALF_WEEK_MS, max: weeks[weeks.length - 1].mondayMs + HALF_WEEK_MS} : {}),
-                    label: {formatter: ({value}) => new Date(value as number).toLocaleDateString(undefined, {month: 'short', day: 'numeric'})},
+                    // Half a period of room either side, or the first and last markers sit on the plot's edge and only half of each can be hovered
+                    ...(weeks.length > 0 ? {min: weeks[0].mondayMs - half, max: weeks[weeks.length - 1].mondayMs + half} : {}),
+                    label: {formatter: ({value}) => new Date(value as number).toLocaleDateString(undefined, labelFormat)},
                     gridLine: {enabled: false},
                 },
                 y: {

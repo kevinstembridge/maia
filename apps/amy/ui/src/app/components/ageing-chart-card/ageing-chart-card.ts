@@ -13,6 +13,8 @@ import {AgeThresholdDays, AgeThresholds, AmyProjectApi, ChartData} from '@app/se
 import {ProjectSelectionStore} from '@app/state/project-selection-store';
 import {AgeThresholdsDialog, AgeThresholdsDialogData} from '../age-thresholds-dialog/age-thresholds-dialog';
 import {escapeHtml, INTERACTIVE_TOOLTIP} from '../chart-tooltip';
+import {ChartHelp} from '../chart-help/chart-help';
+import {AGEING_HELP} from '../chart-help/chart-help-content';
 
 
 interface AgeingPoint {
@@ -86,12 +88,15 @@ const MILLIS_PER_DAY = 24 * 60 * 60 * 1000;
  */
 @Component({
     selector: 'app-ageing-chart-card',
-    imports: [MatBadgeModule, MatButtonModule, MatIconModule, MatMenuModule],
+    imports: [ChartHelp, MatBadgeModule, MatButtonModule, MatIconModule, MatMenuModule],
     templateUrl: './ageing-chart-card.html',
     styleUrl: './ageing-chart-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AgeingChartCard implements OnDestroy {
+
+
+    protected readonly help = AGEING_HELP;
 
 
     readonly data = input.required<ChartData>();

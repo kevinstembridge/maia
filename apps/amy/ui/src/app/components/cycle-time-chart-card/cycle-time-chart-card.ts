@@ -6,6 +6,8 @@ import {ChartData} from '@app/services/amy-project-api';
 import {DashboardDateRange} from '@app/state/dashboard-date-range';
 import {createIssueTypeSelection} from '@app/state/issue-type-selection';
 import {IssueTypeMenu, IssueTypeSummary} from '../issue-type-filter/issue-type-filter';
+import {ChartHelp} from '../chart-help/chart-help';
+import {CYCLE_TIME_HELP} from '../chart-help/chart-help-content';
 
 
 interface CycleTimePoint {
@@ -87,12 +89,15 @@ function dayTicks(times: number[]): number[] {
  */
 @Component({
     selector: 'app-cycle-time-chart-card',
-    imports: [IssueTypeMenu, IssueTypeSummary],
+    imports: [ChartHelp, IssueTypeMenu, IssueTypeSummary],
     templateUrl: './cycle-time-chart-card.html',
     styleUrl: './cycle-time-chart-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CycleTimeChartCard implements OnDestroy {
+
+
+    protected readonly help = CYCLE_TIME_HELP;
 
 
     readonly data = input.required<ChartData>();

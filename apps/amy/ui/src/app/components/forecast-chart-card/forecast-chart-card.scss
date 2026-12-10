@@ -80,3 +80,18 @@
     display: none;
   }
 }
+
+.window {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  .note {
+    margin: 0;
+  }
+}
+
+// The title takes the free width, so the options and help buttons sit together at the right
+.card-header .title {
+  flex: 1;
+}

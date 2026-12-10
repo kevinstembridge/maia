@@ -4,7 +4,7 @@
             <h2>Ageing</h2>
             @if (hiddenTypeCount() > 0) {
                 <p class="filter-summary" data-testid="ageing-filter-summary">
-                    Showing {{ issueTypes().length - hiddenTypeCount() }} of {{ issueTypes().length }} issue types
+                    Showing {{ issueTypes().length - hiddenTypeCount() }} of {{ issueTypes().length }} work item types
                     · <button type="button" class="link-button" (click)="clearTypeFilter()"
                               data-testid="ageing-filter-clear">Clear</button>
                 </p>
@@ -12,14 +12,15 @@
         </div>
         <button mat-icon-button type="button" [matMenuTriggerFor]="optionsMenu"
                 [matBadge]="hiddenTypeCount()" [matBadgeHidden]="hiddenTypeCount() === 0" matBadgeSize="small"
-                [attr.aria-label]="hiddenTypeCount() > 0 ? 'Options, ' + hiddenTypeCount() + ' issue types hidden' : 'Options'"
+                [attr.aria-label]="hiddenTypeCount() > 0 ? 'Options, ' + hiddenTypeCount() + ' work item types hidden' : 'Options'"
                 title="Options" data-testid="ageing-options">
             <mat-icon>tune</mat-icon>
         </button>
+        <app-chart-help [content]="help" testIdPrefix="ageing"/>
 
         <mat-menu #optionsMenu="matMenu">
             <button mat-menu-item type="button" [matMenuTriggerFor]="typesMenu" data-testid="ageing-issue-types">
-                Issue types
+                Work item types
             </button>
             <button mat-menu-item type="button" (click)="openAgeThresholds()" data-testid="ageing-age-thresholds">
                 Age Thresholds...
@@ -42,9 +43,9 @@
     <div #chart class="chart" data-testid="ageing-chart"></div>
 
     <!-- The same points as a table: it is what screen readers get, and what the tests read, since a canvas has no text -->
-    <table class="sr-only" data-testid="ageing-points" aria-label="Issues plotted in the ageing chart">
+    <table class="sr-only" data-testid="ageing-points" aria-label="Work items plotted in the ageing chart">
         <thead>
-        <tr><th>Issue</th><th>Column</th><th>Days in column</th><th>Level</th></tr>
+        <tr><th>Work item</th><th>Column</th><th>Days in column</th><th>Level</th></tr>
         </thead>
         <tbody>
             @for (point of points(); track point.key) {

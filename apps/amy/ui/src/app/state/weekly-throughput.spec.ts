@@ -36,6 +36,17 @@ describe('weeklyThroughput', () => {
     const range = {start: new Date('2024-01-01T00:00:00Z').getTime(), end: new Date('2024-01-28T23:59:59Z').getTime()};
     const everyType = ['Story', 'Bug'];
 
+    it('groups by calendar month, zero months included', () => {
+        const monthRange = {start: new Date('2024-01-15T00:00:00Z').getTime(), end: new Date('2024-03-10T00:00:00Z').getTime()};
+        const months = weeklyThroughput(chartData([
+            issue('A-1', 'Story', '2024-01-20T10:00:00Z'),
+            issue('A-2', 'Bug', '2024-03-05T10:00:00Z'),
+            issue('A-3', 'Story', '2024-03-06T10:00:00Z'),
+        ]), monthRange, everyType, 'month');
+        expect(months.map(m => [m.monday, m.count])).toEqual([['2024-01-01', 1], ['2024-02-01', 0], ['2024-03-01', 2]]);
+        expect(months[2].byType).toEqual({Bug: 1, Story: 1});
+    });
+
     it('counts each week by issue type, with only the types of that week', () => {
         const weeks = weeklyThroughput(chartData([
             issue('A-1', 'Story', '2024-01-10T12:00:00Z'),

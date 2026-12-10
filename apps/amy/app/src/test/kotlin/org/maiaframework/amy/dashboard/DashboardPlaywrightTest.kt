@@ -121,7 +121,21 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
 
     @Test
-    fun `the forecast card answers how many issues will be done by a date, and follows the dashboard date range`() {
+    fun `every chart has a help icon whose dialog explains its purpose and calculation`() {
+
+        `sign in and open the dashboard`()
+
+        projectDashboardPage.apply {
+            listOf("ageing", "correctness", "throughput", "cycle-time", "forecast").forEach { prefix ->
+                assertThat(chartHelpText(prefix)).contains("Purpose").contains("How it is calculated")
+            }
+        }
+
+    }
+
+
+    @Test
+    fun `the forecast card answers how many issues will be done by a date, and follows its own sample window`() {
 
         `sign in and open the dashboard`()
 
@@ -132,7 +146,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
         projectDashboardPage.apply {
             assertForecastCardIsShown()
-            chooseCycleTimeRange("5/18/2026", "6/14/2026")
+            chooseForecastWindow("5/18/2026", "6/14/2026")
 
             enterForecastDate(twoWeeksIn.toString())
             val twoWeeks = forecastLevels()
@@ -160,7 +174,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
         projectDashboardPage.apply {
             assertForecastCardIsShown()
             // The fixtures finish 2 issues in each of two weeks of a four-week range: about 1 issue a week
-            chooseCycleTimeRange("5/18/2026", "6/14/2026")
+            chooseForecastWindow("5/18/2026", "6/14/2026")
             chooseForecastMode("when")
 
             // About 130 weeks: past 2 years but inside 5, so dates with a caution and the chart stays
@@ -172,7 +186,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
             enterForecastIssues("100000")
             assertForecastChartHidden()
             assertThat(forecastLevelsText()).contains("not reached within 5 years")
-            assertThat(forecastNotice()).contains("100000 issues would take more than 5 years")
+            assertThat(forecastNotice()).contains("100000 work items would take more than 5 years")
         }
 
     }
@@ -187,7 +201,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
         projectDashboardPage.apply {
             assertForecastCardIsShown()
-            chooseCycleTimeRange("5/18/2026", "6/14/2026")
+            chooseForecastWindow("5/18/2026", "6/14/2026")
 
             pickForecastDateFromCalendar(pickedDate.toString())
 
@@ -199,7 +213,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
 
     @Test
-    fun `the forecast card uses the last 12 complete weeks until a date range is chosen, and the chosen range after`() {
+    fun `the forecast card uses the last 12 complete weeks until a sample window is chosen, and the chosen window after`() {
 
         `sign in and open the dashboard`()
 
@@ -207,8 +221,29 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
             assertForecastCardIsShown()
             assertThat(forecastWindowNote()).isEqualTo("Using the last 12 complete weeks")
 
-            chooseCycleTimeRange("5/18/2026", "6/14/2026")
+            chooseForecastWindow("5/18/2026", "6/14/2026")
             assertThat(forecastWindowNote()).isEqualTo("Using the date range 5/18/2026 \u2013 6/14/2026")
+
+            // The window is the card's own: the dashboard's date range neither sets nor changes it
+            chooseCycleTimeRange("6/1/2026", "6/9/2026")
+            assertThat(forecastWindowNote()).isEqualTo("Using the date range 5/18/2026 \u2013 6/14/2026")
+
+            resetForecastWindow()
+            assertThat(forecastWindowNote()).isEqualTo("Using the last 12 complete weeks")
+        }
+
+    }
+
+
+    @Test
+    fun `choosing the dashboard date range leaves the forecast card on its default window`() {
+
+        `sign in and open the dashboard`()
+
+        projectDashboardPage.apply {
+            assertForecastCardIsShown()
+            chooseCycleTimeRange("5/18/2026", "6/14/2026")
+            assertThat(forecastWindowNote()).isEqualTo("Using the last 12 complete weeks")
         }
 
     }
@@ -226,17 +261,17 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
             enterForecastDate(forecastStart.plusDays(13).toString())
 
             // 1 to 14 June is two weeks
-            chooseCycleTimeRange("6/1/2026", "6/14/2026")
+            chooseForecastWindow("6/1/2026", "6/14/2026")
             assertForecastMessageContains("Only 2 weeks of history", "widen the date range")
             assertNoForecastResult()
 
             // Four weeks of April and May, in which the fixtures finish nothing
-            chooseCycleTimeRange("4/6/2026", "5/3/2026")
-            assertForecastMessageContains("No issues were done", "widen the date range", "issue types")
+            chooseForecastWindow("4/6/2026", "5/3/2026")
+            assertForecastMessageContains("No work items were done", "widen the date range", "work item types")
             assertNoForecastResult()
 
             // Widened to a range holding the fixtures' finishes, the forecast returns
-            chooseCycleTimeRange("5/18/2026", "6/14/2026")
+            chooseForecastWindow("5/18/2026", "6/14/2026")
             assertThat(forecastLevels()).hasSize(4)
         }
 
@@ -252,7 +287,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
         projectDashboardPage.apply {
             assertForecastCardIsShown()
-            chooseCycleTimeRange("5/18/2026", "6/14/2026")
+            chooseForecastWindow("5/18/2026", "6/14/2026")
 
             enterForecastDate(forecastStart.plusDays(13).toString())
             assertThat(forecastLevels()).hasSize(4)
@@ -288,7 +323,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
         projectDashboardPage.apply {
             assertForecastCardIsShown()
-            chooseCycleTimeRange("5/18/2026", "6/14/2026")
+            chooseForecastWindow("5/18/2026", "6/14/2026")
             enterForecastDate(twentySixWeeksIn)
 
             // The default leaves Bug out: 1 a week on average, 26 in 26 weeks
@@ -300,11 +335,11 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
             assertForecastMedianBetween(29, 36)
 
             // A different date range changes the result: the week of 8 June alone is 0.5 a week without Bug
-            chooseCycleTimeRange("5/11/2026", "6/7/2026")
+            chooseForecastWindow("5/11/2026", "6/7/2026")
             assertForecastMedianBetween(10, 16)
 
             // Only Bug, over the range with the Bug: 0.25 a week
-            chooseCycleTimeRange("5/18/2026", "6/14/2026")
+            chooseForecastWindow("5/18/2026", "6/14/2026")
             chooseForecastIssueTypes("Bug")
             assertForecastMedianBetween(4, 9)
 
@@ -328,7 +363,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
         projectDashboardPage.apply {
             assertForecastCardIsShown()
-            chooseCycleTimeRange("5/18/2026", "6/14/2026")
+            chooseForecastWindow("5/18/2026", "6/14/2026")
 
             chooseForecastMode("when")
             enterForecastIssues("5")
@@ -572,7 +607,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
             // The fixtures are from June 2026, long before the last four weeks
             chooseCycleTimeQuickRange("4-weeks")
             assertCorrectnessWeekCount(0)
-            assertCorrectnessEmptyMessage("No issues finished or bugs logged in this range.")
+            assertCorrectnessEmptyMessage("No work items finished or bugs logged in this range.")
 
             chooseCycleTimeQuickRange("52-weeks")
             assertCorrectnessWeekCount(2)
@@ -580,7 +615,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
             // Custom dates that hold nothing
             chooseCycleTimeRange("1/1/2026", "1/31/2026")
-            assertCorrectnessEmptyMessage("No issues finished or bugs logged in this range.")
+            assertCorrectnessEmptyMessage("No work items finished or bugs logged in this range.")
         }
 
     }
@@ -595,7 +630,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
             assertThroughputChartIsShown()
             showAllWeeks()
 
-            assertThat(throughputTableHeadings()).containsExactly("Week", "Throughput", "In progress", "By issue type")
+            assertThat(throughputTableHeadings()).containsExactly("Week", "Throughput", "In progress", "By work item type")
             val weeks = throughputWeeks().associateBy { it.monday }
 
             // Week of Mon 1 June: EDG-2 (4 June) and EDG-7 (7 June). EDG-1 was reopened, so it counts nowhere, and EDG-3 and
@@ -666,7 +701,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
             // The default is every type but Bug, and a selection short of all types is flagged even then
             assertThroughputIssueTypesSelected("Epic", "Story", "Task")
-            assertThat(throughputFilterSummary()).isEqualTo("Showing 3 of 4 issue types · Reset")
+            assertThat(throughputFilterSummary()).isEqualTo("Showing 3 of 4 work item types · Reset")
             assertThat(throughputOptionsHasBadge()).isTrue()
             assertThat(throughputWeeks().first { it.monday == "2026-06-08" }.count).isEqualTo(2)
 
@@ -681,7 +716,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
             chooseThroughputIssueTypes("Bug")
             assertThat(throughputWeeks().first { it.monday == "2026-06-01" }.count).isEqualTo(0)
             assertThat(throughputWeeks().first { it.monday == "2026-06-08" }.count).isEqualTo(1)
-            assertThat(throughputFilterSummary()).isEqualTo("Showing 1 of 4 issue types · Reset")
+            assertThat(throughputFilterSummary()).isEqualTo("Showing 1 of 4 work item types · Reset")
 
             // The other cards were not touched
             assertCycleTimeIssueTypesSelected("Epic", "Task")
@@ -689,7 +724,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
             // Reset restores the default, with Bug off, not all types
             resetThroughputIssueTypes()
             assertThroughputIssueTypesSelected("Epic", "Story", "Task")
-            assertThat(throughputFilterSummary()).isEqualTo("Showing 3 of 4 issue types · Reset")
+            assertThat(throughputFilterSummary()).isEqualTo("Showing 3 of 4 work item types · Reset")
         }
 
     }
@@ -753,7 +788,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
             assertThroughputChartIsShown()
             showAllWeeks()
 
-            assertThat(hoverThroughputWeek("2026-06-01")).contains("Week of Jun 1").contains("2 issues completed")
+            assertThat(hoverThroughputWeek("2026-06-01")).contains("Week of Jun 1").contains("2 work items completed")
             assertThat(moveOntoTooltipAndReadIt()).isNotNull().contains("Week of Jun 1")
         }
 
@@ -780,7 +815,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
                 assertThroughputChartIsShown()
                 showAllWeeks()
                 val thisMonday = java.time.LocalDate.now().with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY)).toString()
-                assertThat(hoverThroughputWeek(thisMonday)).containsIgnoringCase("week in progress").contains("1 issue completed")
+                assertThat(hoverThroughputWeek(thisMonday)).containsIgnoringCase("week in progress").contains("1 work item completed")
             }
         } finally {
             fakeJira.site = original
@@ -800,7 +835,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
             openThroughputWeekByIcon("2026-06-01")
 
-            assertThat(weekDialogTitle()).isEqualTo("Week of Jun 1, 2026 · 2 issues completed")
+            assertThat(weekDialogTitle()).isEqualTo("Week of Jun 1, 2026 · 2 work items completed")
             val rows = weekDialogGroups().single().rows
             assertThat(rows.map { it.key }).containsExactly("EDG-2", "EDG-7")
             assertThat(rows.map { it.date }).containsExactly("Jun 4, 2026", "Jun 7, 2026")
@@ -824,13 +859,13 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
             // EDG-10 finished on 11 June and EDG-8 on 12 June; the Bug EDG-9 (9 June) is off by default
             openThroughputWeekByClickingColumn("2026-06-08")
-            assertThat(weekDialogTitle()).isEqualTo("Week of Jun 8, 2026 · 2 issues completed")
+            assertThat(weekDialogTitle()).isEqualTo("Week of Jun 8, 2026 · 2 work items completed")
             assertThat(weekDialogGroups().single().rows.map { it.key }).containsExactly("EDG-10", "EDG-8")
             closeWeekDialog()
 
             chooseThroughputIssueTypes("Epic", "Story", "Task", "Bug")
             openThroughputWeekByClickingColumn("2026-06-08")
-            assertThat(weekDialogTitle()).isEqualTo("Week of Jun 8, 2026 · 3 issues completed")
+            assertThat(weekDialogTitle()).isEqualTo("Week of Jun 8, 2026 · 3 work items completed")
             assertThat(weekDialogGroups().single().rows.map { it.key }).containsExactly("EDG-9", "EDG-10", "EDG-8")
             closeWeekDialog()
         }
@@ -865,13 +900,13 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
             // The fixtures are from June 2026, long before the last four weeks
             chooseCycleTimeQuickRange("4-weeks")
-            assertThroughputEmptyMessage("No issues completed in this date range")
+            assertThroughputEmptyMessage("No work items completed in this date range")
 
             chooseCycleTimeQuickRange("52-weeks")
             assertNoThroughputEmptyMessage()
 
             chooseCycleTimeRange("1/1/2026", "1/31/2026")
-            assertThroughputEmptyMessage("No issues completed in this date range")
+            assertThroughputEmptyMessage("No work items completed in this date range")
         }
 
     }

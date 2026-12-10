@@ -36,6 +36,6 @@ export function windowMessage(check: Exclude<WindowCheck, {enough: true}>): stri
         const weeks = check.weeks === 1 ? '1 week' : `${check.weeks} weeks`;
         return `Only ${weeks} of history, at least ${MIN_WINDOW_WEEKS} are needed: widen the date range`;
     }
-    return 'No issues were done in this date range: widen the date range or the issue types';
+    return 'No work items were done in this date range: widen the date range or the work item types';
 
 }
