@@ -2,6 +2,9 @@ import {
     ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input, OnDestroy, signal, viewChild
 } from '@angular/core';
 import {AgCartesianChartOptions, AgChartInstance, AgCharts, AllCommunityModule, ModuleRegistry} from 'ag-charts-community';
+import {MatDatepickerModule} from '@angular/material/datepicker';
+import {MatFormFieldModule} from '@angular/material/form-field';
+import {MatInputModule} from '@angular/material/input';
 import {DateTime} from 'luxon';
 import {ChartData} from '@app/services/amy-project-api';
 import {DashboardDateRange} from '@app/state/dashboard-date-range';
@@ -27,7 +30,7 @@ ModuleRegistry.registerModules([AllCommunityModule]);
  */
 @Component({
     selector: 'app-forecast-chart-card',
-    imports: [IssueTypeMenu, IssueTypeSummary],
+    imports: [IssueTypeMenu, IssueTypeSummary, MatDatepickerModule, MatFormFieldModule, MatInputModule],
     templateUrl: './forecast-chart-card.html',
     styleUrl: './forecast-chart-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -131,6 +134,20 @@ export class ForecastChartCard implements OnDestroy {
         return question.run(counts, seedFrom(`${weeks.map(w => w.monday).join(',')}|${counts.join(',')}|${question.seedKey}`));
 
     });
+
+
+    /** The "how many" date as the date picker holds it: null until a valid date is entered. */
+    protected readonly dateValue = computed(() => {
+        const iso = this.inputs().howMany;
+        const date = iso ? DateTime.fromISO(iso) : null;
+        return date?.isValid ? date : null;
+    });
+
+
+    /** The date picker's value, kept as the yyyy-MM-dd the forecast reads; an incomplete or unreadable date is empty. */
+    protected setDate(value: DateTime | null): void {
+        this.setInput(value?.isValid ? value.toISODate()! : '');
+    }
 
 
     protected setInput(value: string): void {

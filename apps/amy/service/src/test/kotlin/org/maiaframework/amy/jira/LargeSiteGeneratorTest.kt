@@ -46,4 +46,30 @@ class LargeSiteGeneratorTest {
     }
 
 
+    @Test
+    fun `the twelve month site is dated back from now and has finished work in almost every month and week`() {
+
+        val now = java.time.Instant.parse("2026-12-09T12:00:00Z")
+        val site = FakeJiraSites.twelveMonths(now)
+
+        assertThat(site.issues).hasSize(500)
+        assertThat(site.issues.all { it.created.isBefore(now) && !it.created.isBefore(now.minus(java.time.Duration.ofDays(366))) }).isTrue()
+        assertThat(site.issues.flatMap { it.transitions }.all { !it.at.isAfter(now) }).isTrue()
+
+        val done = site.issues.filter { it.statusId == "10002" }
+        assertThat(done.size).isGreaterThan(250)
+
+        val finishedAt = done.map { it.transitions.last().at.atZone(java.time.ZoneOffset.UTC) }
+        val months = finishedAt.map { java.time.YearMonth.from(it) }.toSet()
+        assertThat(months.size).isGreaterThanOrEqualTo(11)
+
+        val weeks = finishedAt.map { it.toLocalDate().with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY)) }.toSet()
+        assertThat(weeks.size).isGreaterThanOrEqualTo(45)
+
+        // The same moment and seed give the same site, so a restart shows the same data
+        assertThat(FakeJiraSites.twelveMonths(now).issues).isEqualTo(site.issues)
+
+    }
+
+
 }

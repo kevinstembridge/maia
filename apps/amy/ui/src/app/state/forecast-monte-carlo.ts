@@ -6,8 +6,12 @@ export const CONFIDENCE_LEVELS: readonly number[] = [50, 70, 85, 95];
 export const TRIALS = 10_000;
 
 
-/** The most weeks a "when" trial runs: 2 years. */
-export const MAX_WEEKS = 104;
+/** The most weeks a "when" trial runs: 5 years. */
+export const MAX_WEEKS = 260;
+
+
+/** A "when" result further out than this, 2 years, is shown with a caution: the pace of recent weeks is unlikely to hold that long. */
+export const CAUTION_WEEKS = 104;
 
 
 /** The question a forecast answers: how many issues by a number of weeks, or in which week N issues are done. */

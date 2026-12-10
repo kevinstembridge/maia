@@ -17,12 +17,14 @@
     <!-- The same weeks as a table: it is what screen readers get, and what the tests read, since a canvas has no text -->
     <table class="sr-only" data-testid="throughput-weeks" aria-label="Weekly Throughput plotted in the Throughput chart">
         <thead>
-        <tr><th>Week</th><th>Throughput</th><th>In progress</th></tr>
+        <tr><th>Week</th><th>Throughput</th><th>In progress</th><th>By issue type</th></tr>
         </thead>
         <tbody>
             @for (week of weeks(); track week.monday) {
-                <tr [attr.data-week]="week.monday" [attr.data-count]="week.count" [attr.data-in-progress]="week.inProgress">
+                <tr [attr.data-week]="week.monday" [attr.data-count]="week.count" [attr.data-in-progress]="week.inProgress"
+                    [attr.data-by-type]="byTypeText(week)">
                     <td>{{ week.monday }}</td><td>{{ week.count }}</td><td>{{ week.inProgress ? 'Yes' : 'No' }}</td>
+                    <td>{{ byTypeText(week) }}</td>
                 </tr>
             }
         </tbody>

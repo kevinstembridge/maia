@@ -13,13 +13,15 @@ import {IssueTypeMenu, IssueTypeSummary} from '../issue-type-filter/issue-type-f
 import {WeekTicket, WeekTicketsDialog, WeekTicketsDialogData} from '../week-tickets-dialog/week-tickets-dialog';
 
 
-/** One plotted week: the number of issues completed in it. */
+/** One plotted week: the number of issues completed in it, and how many of each issue type. */
 interface ThroughputWeek {
     /** The week's Monday, as a yyyy-MM-dd date in the browser's time zone. */
     monday: string;
     /** The Monday as a short label for the x axis. */
     label: string;
     count: number;
+    /** The issues counted by issue type; only types with an issue in the week are present. */
+    byType: Record<string, number>;
     /** The issues counted, for the week's dialog. */
     tickets: WeekTicket[];
     /** True for the week containing now: its count is still growing. */
@@ -31,12 +33,24 @@ interface ThroughputWeek {
 ModuleRegistry.registerModules([AllCommunityModule]);
 
 
-const FILL = '#1976d2';
-const IN_PROGRESS_FILL = '#90caf9';
+/**
+ * One colour per issue type, handed out in the order of the project's types (sorted), so a type keeps its colour whichever
+ * types are counted: a deep navy to teal, sand, orange and coral set, with a sage, a plum and a rose for further types.
+ * Every colour is tinted, never grey, as the tests find the columns on the canvas by telling colour from the grey axes.
+ */
+const TYPE_COLOURS = ['#264653', '#2a9d8f', '#e9c46a', '#f4a261', '#e76f51', '#8ab17d', '#6d597a', '#b56576'];
+
+
+/** The lighter, still opaque, form of a colour that marks the week in progress, whose count is still growing. */
+function lighten(hex: string): string {
+    const channel = (at: number) => Math.round(parseInt(hex.slice(at, at + 2), 16) * 0.6 + 255 * 0.4).toString(16).padStart(2, '0');
+    return `#${channel(1)}${channel(3)}${channel(5)}`;
+}
 
 
 /**
- * The Throughput chart: per week (Monday to Sunday, in the browser's time zone), how many issues were completed. An
+ * The Throughput chart: per week (Monday to Sunday, in the browser's time zone), how many issues were completed, each
+ * column stacked by issue type. An
  * issue is completed on the day it most recently entered the Done column or a later one, and counts nowhere while it is
  * reopened or has not got there; being off the board does not matter. Only the chosen issue types are counted, by default
  * every type but Bug. Every week the dashboard
@@ -89,6 +103,15 @@ export class ThroughputChartCard implements OnDestroy {
     });
 
 
+    /** A week's counts by type as text, in the project's type order, for example "Story 2, Task 1"; empty for a week of zero. */
+    protected byTypeText(week: ThroughputWeek): string {
+        return this.issueTypeSelection.types()
+            .filter(type => (week.byType[type] ?? 0) > 0)
+            .map(type => `${type} ${week.byType[type]}`)
+            .join(', ');
+    }
+
+
     protected readonly isEmpty = computed(() => this.weeks().every(w => w.count === 0));
 
 
@@ -137,15 +160,38 @@ export class ThroughputChartCard implements OnDestroy {
         const step = Math.max(1, Math.ceil(tallest / 5));
         const max = (Math.floor(tallest / step) + 1) * step;
 
+        // One stacked series per counted type, in the project's type order; each type's count is its own field of the week
+        const allTypes = this.issueTypeSelection.types();
+        const counted = allTypes.map((type, index) => ({type, index})).filter(t => this.issueTypeSelection.isSelected(t.type));
+        const colour = (index: number) => TYPE_COLOURS[index % TYPE_COLOURS.length];
+        const rows = weeks.map(week => ({
+            ...week,
+            ...Object.fromEntries(allTypes.map((type, index) => [`type${index}`, week.byType[type] ?? 0])),
+        }));
+
+        const breakdown = (week: ThroughputWeek) => allTypes
+            .map((type, index) => ({type, index, n: week.byType[type] ?? 0}))
+            .filter(t => t.n > 0)
+            .map(t => `<div><span style="color:${colour(t.index)}">&#9632;</span> ${escapeHtml(t.type)}: ${t.n}</div>`)
+            .join('');
+
         const options: AgCartesianChartOptions = {
             container: this.container().nativeElement,
-            data: weeks,
-            legend: {enabled: false},
-            series: [{
-                type: 'bar',
+            data: rows,
+            // The legend only names the colours: hiding a type here would leave the tooltips and the counts disagreeing with the columns
+            legend: {
+                enabled: counted.length > 0,
+                position: 'top',
+                listeners: {legendItemClick: event => event.preventDefault(), legendItemDoubleClick: event => event.preventDefault()},
+            },
+            series: counted.map(({type, index}) => ({
+                type: 'bar' as const,
+                stacked: true,
                 xKey: 'label',
-                yKey: 'count',
-                itemStyler: ({datum}: {datum: ThroughputWeek}) => ({fill: datum.inProgress ? IN_PROGRESS_FILL : FILL}),
+                yKey: `type${index}`,
+                yName: type,
+                fill: colour(index),
+                itemStyler: ({datum}: {datum: ThroughputWeek}) => ({fill: datum.inProgress ? lighten(colour(index)) : colour(index)}),
                 tooltip: {
                     ...INTERACTIVE_TOOLTIP,
                     renderer: ({datum}: {datum: ThroughputWeek}) => {
@@ -155,13 +201,13 @@ export class ThroughputChartCard implements OnDestroy {
                             ? weekTooltipHeading(title, datum.monday, 'data-throughput-week', 'throughput-week-details')
                             : `<div class="ag-charts-tooltip-heading"><span>${escapeHtml(title)}</span></div>`;
                         return `<div class="ag-charts-tooltip-content">${heading}`
-                            + `<div>${this.issuesCompleted(datum.count)}</div></div>`;
+                            + `<div>${this.issuesCompleted(datum.count)}</div>${breakdown(datum)}</div>`;
                     },
                 },
                 listeners: {
                     seriesNodeClick: (event: {datum: ThroughputWeek}) => this.openWeek(event.datum.monday),
                 },
-            }],
+            })),
             axes: {
                 x: {type: 'category', position: 'bottom', gridLine: {enabled: false}},
                 y: {

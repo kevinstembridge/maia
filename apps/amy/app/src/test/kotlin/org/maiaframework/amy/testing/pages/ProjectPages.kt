@@ -311,12 +311,45 @@ class ProjectDashboardPage(
     }
 
 
-    /** Types [isoDate] (yyyy-MM-dd) into the "How many by date" input. */
+    /** Types [isoDate] (yyyy-MM-dd) into the "How many by date" date field, as the browser's en-US locale reads it, for example "12/14/2026". */
     fun enterForecastDate(isoDate: String) {
 
-        this.page.getByTestId("forecast-date").fill(isoDate)
+        val date = java.time.LocalDate.parse(isoDate)
+        val input = this.page.getByTestId("forecast-date")
+        input.fill("${date.monthValue}/${date.dayOfMonth}/${date.year}")
+        // The date is committed when the field loses focus
+        input.press("Tab")
 
     }
+
+
+    /** Opens the Forecast's calendar from its toggle, shows the month of the date chosen so far, and picks [isoDate]. */
+    fun pickForecastDateFromCalendar(isoDate: String) {
+
+        val date = java.time.LocalDate.parse(isoDate)
+
+        this.page.getByTestId("forecast-date-toggle").locator("button").click()
+        assertThat(this.page.locator("mat-calendar")).isVisible()
+        // The day cells appear a moment after the calendar does
+        this.page.locator("mat-calendar button.mat-calendar-body-cell").first().waitFor()
+
+        // Move to the month of the date, then pick its day; the cells are named like "Dec 14, 2026"
+        val cell = this.page.getByLabel("${date.month.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.US)} ${date.dayOfMonth}, ${date.year}")
+        var months = 0
+        while (cell.count() == 0 && months++ < 24) {
+            this.page.locator("mat-calendar button.mat-calendar-next-button").click()
+        }
+        check(cell.count() > 0) {
+            "No calendar cell named for $date; the calendar shows: " +
+                this.page.locator("mat-calendar button.mat-calendar-body-cell").all().take(3).map { it.getAttribute("aria-label") }
+        }
+        cell.click()
+
+    }
+
+
+    /** The text of the Forecast's date field, as the browser shows it. */
+    fun forecastDateText(): String = this.page.getByTestId("forecast-date").inputValue()
 
 
     /** Waits for the Forecast's chart and its Confidence level values, then returns the values' elements. */
@@ -367,6 +400,24 @@ class ProjectDashboardPage(
     fun enterForecastIssues(issues: String) {
 
         this.page.getByTestId("forecast-issues").fill(issues)
+
+    }
+
+
+    /** The sentence the Forecast shows with its levels when the result needs explaining, or null when there is none. */
+    fun forecastNotice(): String? {
+
+        val notice = this.page.getByTestId("forecast-notice")
+        return if (notice.count() == 0) null else notice.innerText().trim()
+
+    }
+
+
+    /** Waits for the Forecast's Confidence levels, then asserts that its chart is not shown. */
+    fun assertForecastChartHidden() {
+
+        this.page.locator("[data-testid='forecast-levels'] [data-level]").first().waitFor()
+        assertThat(this.page.getByTestId("forecast-chart")).isHidden()
 
     }
 
@@ -455,6 +506,15 @@ class ProjectDashboardPage(
         return throughputRows().all().map {
             ThroughputWeek(it.getAttribute("data-week"), it.getAttribute("data-count").toInt(), it.getAttribute("data-in-progress").toBoolean())
         }
+
+    }
+
+
+    /** Each plotted week's issues by type as the hidden table holds them, keyed by the week's Monday: for example "Epic 1, Task 1", empty for a zero week. */
+    fun throughputWeekTypes(): Map<String, String> {
+
+        this.page.getByTestId("throughput-card").waitFor()
+        return throughputRows().all().associate { it.getAttribute("data-week") to it.getAttribute("data-by-type") }
 
     }
 
@@ -654,7 +714,7 @@ class ProjectDashboardPage(
               const data = ctx.getImageData(0, 0, c.width, c.height).data;
               const coloured = (x, y) => {
                 const i = (y * c.width + x) * 4;
-                return Math.max(data[i], data[i + 1], data[i + 2]) - Math.min(data[i], data[i + 1], data[i + 2]) > 60 && data[i + 3] > 200;
+                return Math.max(data[i], data[i + 1], data[i + 2]) - Math.min(data[i], data[i + 1], data[i + 2]) > 40 && data[i + 3] > 200;
               };
               let baseline = -1;
               for (let y = c.height - 1; y >= 0 && baseline < 0; y--) {
@@ -1073,7 +1133,24 @@ class ProjectDashboardPage(
     }
 
 
-    fun isDateRangeApplyEnabled(): Boolean = this.page.getByTestId("date-range-apply").isEnabled
+    /** Opens the range dialog, returns the keys of the options it offers (for example "4-weeks", then "custom"), and cancels. */
+    fun dateRangeOptionKeys(): List<String> {
+
+        openDateRangeDialog()
+        val keys = this.page.locator("[data-testid^='date-range-preset-']").all()
+            .map { it.getAttribute("data-testid").removePrefix("date-range-preset-") }
+        cancelDateRangeDialog()
+        return keys
+
+    }
+
+
+    /** Waits for the date range dialog's Apply button to be off, as it is while the range is incomplete. */
+    fun assertDateRangeApplyDisabled() {
+
+        assertThat(this.page.getByTestId("date-range-apply")).isDisabled()
+
+    }
 
 
     fun cancelDateRangeDialog() {
@@ -1094,7 +1171,7 @@ class ProjectDashboardPage(
     }
 
 
-    /** Opens the range dialog, chooses the quick option with [key] (for example "4-weeks" or "90-days") and applies. */
+    /** Opens the range dialog, chooses the quick option with [key] (for example "4-weeks" or "12-weeks") and applies. */
     fun chooseCycleTimeQuickRange(key: String) {
 
         openDateRangeDialog()
@@ -1106,7 +1183,6 @@ class ProjectDashboardPage(
 
 
     /** The 90 day quick option is the default range. */
-    fun clickLastNinetyDays() = chooseCycleTimeQuickRange("90-days")
 
 
     /** The wording that introduces the range in the dashboard header. */

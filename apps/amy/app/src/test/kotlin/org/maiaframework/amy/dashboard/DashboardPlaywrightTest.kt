@@ -153,7 +153,53 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
 
     @Test
-    fun `the forecast card uses the last 12 complete weeks until a date range is chosen, the chosen range after, and 12 weeks again on Last 90 days`() {
+    fun `when will N be done runs up to 5 years, cautions beyond 2, and explains in words when nothing finishes`() {
+
+        `sign in and open the dashboard`()
+
+        projectDashboardPage.apply {
+            assertForecastCardIsShown()
+            // The fixtures finish 2 issues in each of two weeks of a four-week range: about 1 issue a week
+            chooseCycleTimeRange("5/18/2026", "6/14/2026")
+            chooseForecastMode("when")
+
+            // About 130 weeks: past 2 years but inside 5, so dates with a caution and the chart stays
+            enterForecastIssues("130")
+            assertThat(forecastLevelsText()).contains("more than 2 years out").doesNotContain("not reached")
+            assertThat(forecastNotice()).contains("rough guide")
+
+            // Far more than 5 years of work: no chart, and a sentence saying so
+            enterForecastIssues("100000")
+            assertForecastChartHidden()
+            assertThat(forecastLevelsText()).contains("not reached within 5 years")
+            assertThat(forecastNotice()).contains("100000 issues would take more than 5 years")
+        }
+
+    }
+
+
+    @Test
+    fun `the forecast date is a Material date picker whose calendar sets the date and the forecast`() {
+
+        `sign in and open the dashboard`()
+
+        val pickedDate = nextMonday().plusDays(13)
+
+        projectDashboardPage.apply {
+            assertForecastCardIsShown()
+            chooseCycleTimeRange("5/18/2026", "6/14/2026")
+
+            pickForecastDateFromCalendar(pickedDate.toString())
+
+            assertThat(forecastDateText()).isEqualTo("${pickedDate.monthValue}/${pickedDate.dayOfMonth}/${pickedDate.year}")
+            assertThat(forecastLevels().keys).containsExactlyInAnyOrder(50, 70, 85, 95)
+        }
+
+    }
+
+
+    @Test
+    fun `the forecast card uses the last 12 complete weeks until a date range is chosen, and the chosen range after`() {
 
         `sign in and open the dashboard`()
 
@@ -163,10 +209,6 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
             chooseCycleTimeRange("5/18/2026", "6/14/2026")
             assertThat(forecastWindowNote()).isEqualTo("Using the date range 5/18/2026 \u2013 6/14/2026")
-
-            // Last 90 days is the default range, which leaves the Forecast on its 12 weeks
-            clickLastNinetyDays()
-            assertThat(forecastWindowNote()).isEqualTo("Using the last 12 complete weeks")
         }
 
     }
@@ -553,7 +595,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
             assertThroughputChartIsShown()
             showAllWeeks()
 
-            assertThat(throughputTableHeadings()).containsExactly("Week", "Throughput", "In progress")
+            assertThat(throughputTableHeadings()).containsExactly("Week", "Throughput", "In progress", "By issue type")
             val weeks = throughputWeeks().associateBy { it.monday }
 
             // Week of Mon 1 June: EDG-2 (4 June) and EDG-7 (7 June). EDG-1 was reopened, so it counts nowhere, and EDG-3 and
@@ -563,6 +605,12 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
             assertThat(weeks["2026-06-08"]).isEqualTo(ThroughputWeek("2026-06-08", 2, false))
             // A quiet week is a row of zero, not a gap
             assertThat(weeks["2026-06-15"]).isEqualTo(ThroughputWeek("2026-06-15", 0, false))
+
+            // Each column is stacked by issue type: two Tasks, then a Task and the Epic, and nothing in the quiet week
+            val types = throughputWeekTypes()
+            assertThat(types["2026-06-01"]).isEqualTo("Task 2")
+            assertThat(types["2026-06-08"]).isEqualTo("Epic 1, Task 1")
+            assertThat(types["2026-06-15"]).isEmpty()
 
             // Only the week containing today is in progress, and it is the last one
             val all = throughputWeeks()
@@ -625,6 +673,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
             // Choosing all types brings the Bug in, and the flags go
             chooseThroughputIssueTypes("Epic", "Story", "Task", "Bug")
             assertThat(throughputWeeks().first { it.monday == "2026-06-08" }.count).isEqualTo(3)
+            assertThat(throughputWeekTypes()["2026-06-08"]).isEqualTo("Bug 1, Epic 1, Task 1")
             assertThat(throughputFilterSummary()).isNull()
             assertThat(throughputOptionsHasBadge()).isFalse()
 
@@ -1140,29 +1189,36 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
 
     @Test
-    fun `an incomplete range cannot be applied, cancelling leaves the chart as it was, and Last 90 days returns to the default`() {
+    fun `an incomplete range cannot be applied, and cancelling leaves the chart as it was`() {
 
         `sign in and open the dashboard`()
 
         projectDashboardPage.apply {
             assertCycleTimeChartIsShown()
-            val defaultFrom = cycleTimeRangeFrom()
-            val defaultTo = cycleTimeRangeTo()
 
             chooseCycleTimeRange("6/1/2026", "6/9/2026")
             assertCycleTimeKeys("EDG-7")
 
             // Only one end left: Apply is off, and cancelling changes nothing
             clearCycleTimeRangeEndInDialog("to")
-            assertThat(isDateRangeApplyEnabled()).isFalse()
+            assertDateRangeApplyDisabled()
             cancelDateRangeDialog()
             assertCycleTimeKeys("EDG-7")
             assertThat(cycleTimeRangeFrom()).isEqualTo("6/1/2026")
             assertThat(cycleTimeRangeTo()).isEqualTo("6/9/2026")
+        }
 
-            clickLastNinetyDays()
-            assertThat(cycleTimeRangeFrom()).isEqualTo(defaultFrom)
-            assertThat(cycleTimeRangeTo()).isEqualTo(defaultTo)
+    }
+
+
+    @Test
+    fun `the date range dialog offers the quick weeks options and custom dates, not Last 90 days`() {
+
+        `sign in and open the dashboard`()
+
+        projectDashboardPage.apply {
+            assertCycleTimeChartIsShown()
+            assertThat(dateRangeOptionKeys()).containsExactly("4-weeks", "12-weeks", "26-weeks", "52-weeks", "custom")
         }
 
     }
@@ -1198,7 +1254,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
 
     @Test
-    fun `the cycle time chart starts on the last 90 days, and the range can be widened and put back`() {
+    fun `the cycle time chart starts on the last 90 days, and the range can be widened`() {
 
         fakeJira.site = FakeJiraSites.large(400, now = Instant.now())
         val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
@@ -1226,10 +1282,6 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
                 val widened = finishedAtByKey()
                 assertThat(widened.size).isGreaterThan(byDefault.size)
                 assertThat(widened.keys).containsAll(byDefault.keys)
-
-                // Back to the default
-                clickLastNinetyDays()
-                assertThat(finishedAtByKey()).isEqualTo(byDefault)
             }
         } finally {
             fakeJira.site = FakeJiraSites.edgeCases()

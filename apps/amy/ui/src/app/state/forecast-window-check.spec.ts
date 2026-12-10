@@ -3,7 +3,7 @@ import {checkForecastWindow, MIN_WINDOW_WEEKS} from './forecast-window-check';
 
 
 function weeks(...counts: number[]): ThroughputWeekCount[] {
-    return counts.map((count, i) => ({monday: `2024-03-${String(4 + 7 * i).padStart(2, '0')}`, count, tickets: []}));
+    return counts.map((count, i) => ({monday: `2024-03-${String(4 + 7 * i).padStart(2, '0')}`, count, byType: {}, tickets: []}));
 }
 
 

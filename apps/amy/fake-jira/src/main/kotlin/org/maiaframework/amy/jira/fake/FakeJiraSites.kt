@@ -36,6 +36,16 @@ object FakeJiraSites {
             .copy(filters = listOf(LA_ALL))
 
 
+    /**
+     * An `LA`-shaped site with a year of activity ending at [now], for running the app by hand: most issues are
+     * finished, so Throughput, Cycle time, Correctness and Ageing all have something to show. Repeatable for the same
+     * [seed], but dated relative to [now], so it never goes stale.
+     */
+    fun twelveMonths(now: java.time.Instant = java.time.Instant.now(), issueCount: Int = 500, seed: Long = 20261209L): FakeJiraSite =
+        LargeSiteGenerator.generate(issueCount, seed, now, spanDays = 365, finishedShare = 0.8)
+            .copy(filters = listOf(LA_ALL))
+
+
     private fun load(resource: String): FakeJiraSite {
 
         val stream = FakeJiraSites::class.java.getResourceAsStream("/jira-fixtures/$resource")

@@ -29,15 +29,6 @@ describe('DashboardDateRange explicitly applied range', () => {
         expect(range.explicitlyApplied()).not.toBeNull();
     });
 
-    it('is null again after the user returns to the default range with its quick option', () => {
-        const range = new DashboardDateRange();
-        range.set(lastDays(28, '4-weeks'));
-
-        range.set(lastDays(90, '90-days'));
-
-        expect(range.explicitlyApplied()).toBeNull();
-    });
-
     it('is null again after reset', () => {
         const range = new DashboardDateRange();
         range.set(lastDays(28, '4-weeks'));

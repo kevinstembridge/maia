@@ -20,37 +20,49 @@ object LargeSiteGenerator {
 
     private const val DEFAULT_SEED = 20260601L
 
+    private const val DEFAULT_SPAN_DAYS = 540
+
+    private const val DEFAULT_FINISHED_SHARE = 0.6
+
 
     private val DEFAULT_NOW: Instant = Instant.parse("2026-11-01T00:00:00Z")
 
 
 
     /**
-     * [now] is the end of the generated history: issues are created over the 540 days before it. The default is a
-     * fixed date, so the same seed always gives the same site; pass the current time for dates relative to today.
+     * [now] is the end of the generated history: issues are created over the [spanDays] days before it. The default is
+     * a fixed date, so the same seed always gives the same site; pass the current time for dates relative to today.
+     * [finishedShare] is the share of issues that are meant to reach Done (those created too recently to get there
+     * stay open). The defaults reproduce the measurement site exactly.
      */
-    fun generate(issueCount: Int = 5_000, seed: Long = DEFAULT_SEED, now: Instant = DEFAULT_NOW): FakeJiraSite {
+    fun generate(
+        issueCount: Int = 5_000,
+        seed: Long = DEFAULT_SEED,
+        now: Instant = DEFAULT_NOW,
+        spanDays: Int = DEFAULT_SPAN_DAYS,
+        finishedShare: Double = DEFAULT_FINISHED_SHARE
+    ): FakeJiraSite {
 
         val base = FakeJiraSites.la()
         val random = Random(seed)
 
-        val issues = (1..issueCount).map { number -> issue(number, random, now) }
+        val issues = (1..issueCount).map { number -> issue(number, random, now, spanDays, finishedShare) }
 
         return base.copy(issues = issues)
 
     }
 
 
-    private fun issue(number: Int, random: Random, now: Instant): FakeIssue {
+    private fun issue(number: Int, random: Random, now: Instant, spanDays: Int, finishedShare: Double): FakeIssue {
 
         val type = issueType(random)
-        val created = now.minus(Duration.ofHours((random.nextDouble() * 540 * 24).toLong()))
+        val created = now.minus(Duration.ofHours((random.nextDouble() * spanDays * 24).toLong()))
 
         // The path an issue can follow: triage, then the backlog that matches its type, then onwards to done
         val backlog = if (type == "Bug" || type == "Tech Debt") TECH_BACKLOG else FEATURE_BACKLOG
         val path = listOf(listOf(TRIAGE_STATUS, OLD_BACKLOG_STATUS), listOf(backlog), listOf(IN_PROGRESS), listOf(READY_FOR_RELEASE), listOf(CLEANUP), listOf(DONE))
 
-        val finished = random.nextDouble() < 0.6
+        val finished = random.nextDouble() < finishedShare
         val lastColumn = if (finished) path.lastIndex else random.nextInt(path.lastIndex)  // open issues stop before Done
 
         val transitions = mutableListOf<FakeTransition>()

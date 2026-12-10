@@ -36,19 +36,18 @@ describe('runWhenForecast, when will N be done', () => {
         expect(result.cappedTrials).toEqual(result.trials);
     });
 
-    it('reports the levels beyond the 104-week cap as not reached when more than 5% of trials hit it', () => {
-        // One issue in 100 weeks: about 35% of trials have not finished one issue in 104 weeks
+    it('reports the levels beyond the 260-week cap as not reached when more than 5% of trials hit it', () => {
+        // One issue in 100 weeks: about 7% of trials have not finished one issue in 260 weeks, so only the top level is out of reach
         const counts = [...Array(99).fill(0), 1];
         const result = runWhenForecast(counts, 1, 11);
 
         expect(result.cappedTrials / result.trials).toBeGreaterThan(0.05);
-        expect(result.levels[0].weeks).not.toBeNull();
-        expect(result.levels[0].weeks).toBeLessThanOrEqual(MAX_WEEKS);
-        expect(result.levels.slice(1).map(l => l.weeks)).toEqual([null, null, null]);
+        expect(result.levels.slice(0, 3).every(l => l.weeks !== null && l.weeks <= MAX_WEEKS)).toBe(true);
+        expect(result.levels[3].weeks).toBeNull();
     });
 
     it('reports every level when 5% or fewer of the trials hit the cap', () => {
-        // One issue in 30 weeks: about 3% of trials have not finished one issue in 104 weeks
+        // One issue in 30 weeks: almost no trial has not finished one issue in 260 weeks
         const counts = [...Array(29).fill(0), 1];
         const result = runWhenForecast(counts, 1, 11);
 

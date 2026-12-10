@@ -58,6 +58,24 @@ class JiraClientTest {
 
 
     @Test
+    fun `an unknown filter is not found unless the fake is told to answer any filter id`() {
+
+        val server = fake(FakeJiraSites.la())
+
+        assertThatThrownBy { client(server).filter("10067") }.isInstanceOf(JiraRequestException::class.java)
+
+        server.unknownFilterJql = "project = LA"
+        val filter = client(server).filter("10067")
+
+        assertThat(filter.id).isEqualTo("10067")
+        assertThat(filter.jql).isEqualTo("project = LA")
+        // a filter the site does define is still answered as itself
+        assertThat(client(server).filter("10001").jql).contains("issuetype = Bug")
+
+    }
+
+
+    @Test
     fun `search returns every issue of a multi page result`() {
 
         val server = fake(FakeJiraSites.la())

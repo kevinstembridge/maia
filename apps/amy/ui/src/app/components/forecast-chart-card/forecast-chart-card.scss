@@ -44,10 +44,12 @@
 }
 
 .inputs {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
   margin: 0.75rem 0;
+}
+
+.input-field {
+  width: 100%;
+  max-width: 22rem;
 }
 
 .note,
@@ -72,4 +74,9 @@
 .chart {
   height: 20rem;
   width: 100%;
+
+  // Nothing to plot: the card says why in words instead
+  &.hidden {
+    display: none;
+  }
 }

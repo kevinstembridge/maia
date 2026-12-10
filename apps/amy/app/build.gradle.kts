@@ -17,6 +17,8 @@ dependencies {
     implementation(project(":apps:amy:repo"))
     implementation(project(":apps:amy:service"))
     implementation(project(":apps:amy:web"))
+    // The fake Jira the `fake-jira` Spring profile starts; nothing uses it unless that profile is active
+    implementation(project(":apps:amy:fake-jira"))
 
     implementation("org.flywaydb:flyway-database-postgresql")
     implementation("org.jetbrains.kotlin:kotlin-reflect")

@@ -1,6 +1,6 @@
 import {AgCartesianChartOptions} from 'ag-charts-community';
 import {DateTime} from 'luxon';
-import {runForecast, runWhenForecast} from './forecast-monte-carlo';
+import {CAUTION_WEEKS, runForecast, runWhenForecast} from './forecast-monte-carlo';
 import {dateBeforeForecastStart, weekEnding, weeksThrough} from './forecast-window';
 
 
@@ -39,7 +39,7 @@ export interface ForecastLevelView {
     label: string;
     /** "How many" only: the number of issues. */
     value: number | null;
-    /** "When" only: the week-ending yyyy-MM-dd, null when not reached within 2 years. */
+    /** "When" only: the week-ending yyyy-MM-dd, null when not reached within 5 years. */
     weekEnding: string | null;
 }
 
@@ -52,6 +52,10 @@ export interface ForecastView {
     /** The points of the chart's curve and its marked Confidence levels, in the shape of the mode that made them. */
     curve: object[];
     marks: object[];
+    /** A sentence to show with the levels, explaining a result that needs it; null when there is nothing to add. */
+    notice: string | null;
+    /** True when there is nothing to plot, so the card hides the chart rather than showing it empty. */
+    hideChart: boolean;
 }
 
 
@@ -182,6 +186,8 @@ const howMany: ForecastMode = {
                     })),
                     curve,
                     marks: result.levels.map((l): LevelPoint => ({value: l.value, share: l.level, label: `${l.level}%`})),
+                    notice: null,
+                    hideChart: false,
                 };
 
             },
@@ -232,9 +238,11 @@ const when: ForecastMode = {
 
                 const levels = result.levels.map(l => {
                     const ending = l.weeks === null ? null : weekEnding(forecastStart, l.weeks);
+                    const date = ending === null ? null : DateTime.fromISO(ending).toLocaleString(DateTime.DATE_MED);
                     return {
                         level: l.level, value: null, weekEnding: ending,
-                        label: ending === null ? 'not reached within 2 years' : DateTime.fromISO(ending).toLocaleString(DateTime.DATE_MED),
+                        label: ending === null ? 'not reached within 5 years'
+                            : l.weeks! > CAUTION_WEEKS ? `${date} (more than 2 years out)` : date!,
                     };
                 });
 
@@ -247,9 +255,25 @@ const when: ForecastMode = {
                 const marks = levels.filter(l => l.weekEnding !== null)
                     .map((l): WhenMark => ({date: DateTime.fromISO(l.weekEnding!).toJSDate(), share: l.level, label: `${l.level}%`}));
 
+                // What to say when the result needs more than the levels: nothing finishes, some levels do not, or a date is far out
+                const perWeek = Math.round(10 * counts.reduce((a, b) => a + b, 0) / counts.length) / 10;
+                const notReached = levels.filter(l => l.weekEnding === null).length;
+                const farOut = result.levels.some(l => l.weeks !== null && l.weeks > CAUTION_WEEKS);
+                const notices: string[] = [];
+                if (notReached === levels.length) {
+                    notices.push(`At about ${perWeek} issues a week, ${raw} ${issues === 1 ? 'issue' : 'issues'} would take more than 5 years.`);
+                } else if (notReached > 0) {
+                    notices.push(`At about ${perWeek} issues a week, the levels marked not reached would take more than 5 years.`);
+                }
+                if (farOut) {
+                    notices.push('A date more than 2 years out is a rough guide: the pace of the last weeks may not hold that long.');
+                }
+
                 return {
                     heading: `Week-ending date by which the share of ${result.trials} trials had finished ${raw} ${issues === 1 ? 'issue' : 'issues'}`,
                     levels, curve, marks,
+                    notice: notices.length > 0 ? notices.join(' ') : null,
+                    hideChart: notReached === levels.length,
                 };
 
             },

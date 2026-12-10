@@ -32,12 +32,15 @@ interface AgeingPoint {
 type AgeLevel = 'healthy' | 'Warning' | 'Overdue' | 'Critical';
 
 
-/** Accessible marker colours: green, yellow, orange and red, each with a darker outline so none rests on colour alone. */
+/**
+ * Marker colours, from the same palette as the Throughput chart: teal for healthy, then sand, orange and coral as the level
+ * rises. Each has a darker outline of the same hue, so no level rests on colour alone.
+ */
 const LEVEL_COLOURS: Record<AgeLevel, {fill: string; stroke: string}> = {
-    healthy: {fill: '#43a047', stroke: '#1b5e20'},
-    Warning: {fill: '#fdd835', stroke: '#8d6e00'},
-    Overdue: {fill: '#fb8c00', stroke: '#8a4b00'},
-    Critical: {fill: '#e53935', stroke: '#7f1d1b'},
+    healthy: {fill: '#2a9d8f', stroke: '#195e56'},
+    Warning: {fill: '#e9c46a', stroke: '#8c7640'},
+    Overdue: {fill: '#f4a261', stroke: '#92613a'},
+    Critical: {fill: '#e76f51', stroke: '#8b4331'},
 };
 
 

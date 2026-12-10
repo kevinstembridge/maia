@@ -16,9 +16,21 @@
     </div>
 
     <div class="inputs">
-        <label [for]="mode().input.id">{{ mode().input.label }}</label>
-        <input [id]="mode().input.id" [type]="mode().input.type" [attr.min]="mode().input.min" [attr.step]="mode().input.step"
-               [value]="input()" (input)="setInput($any($event.target).value)" [attr.data-testid]="mode().input.testId">
+        @if (mode().input.type === 'date') {
+            <mat-form-field class="input-field" subscriptSizing="dynamic">
+                <mat-label>{{ mode().input.label }}</mat-label>
+                <input matInput [matDatepicker]="picker" [value]="dateValue()" [attr.data-testid]="mode().input.testId"
+                       (dateInput)="setDate($event.value)" (dateChange)="setDate($event.value)">
+                <mat-datepicker-toggle matIconSuffix [for]="picker" data-testid="forecast-date-toggle"/>
+                <mat-datepicker #picker/>
+            </mat-form-field>
+        } @else {
+            <mat-form-field class="input-field" subscriptSizing="dynamic">
+                <mat-label>{{ mode().input.label }}</mat-label>
+                <input matInput type="number" [attr.min]="mode().input.min" [attr.step]="mode().input.step"
+                       [value]="input()" (input)="setInput($any($event.target).value)" [attr.data-testid]="mode().input.testId">
+            </mat-form-field>
+        }
     </div>
 
     <p class="note" data-testid="forecast-window-note">{{ windowNote() }}</p>
@@ -33,6 +45,9 @@
 
     @if (forecast(); as f) {
         <p class="note">{{ f.heading }}</p>
+        @if (f.notice) {
+            <p class="note" data-testid="forecast-notice">{{ f.notice }}</p>
+        }
         <ul class="levels" data-testid="forecast-levels">
             @for (l of f.levels; track l.level) {
                 <li [attr.data-level]="l.level" [attr.data-value]="l.value" [attr.data-week-ending]="l.weekEnding">
@@ -42,5 +57,5 @@
         </ul>
     }
 
-    <div #chart class="chart" data-testid="forecast-chart"></div>
+    <div #chart class="chart" [class.hidden]="forecast()?.hideChart" data-testid="forecast-chart"></div>
 </section>

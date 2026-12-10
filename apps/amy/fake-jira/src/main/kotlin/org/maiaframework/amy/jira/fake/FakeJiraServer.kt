@@ -44,14 +44,16 @@ class RecordedRequest(val method: String, val path: String, val query: String?, 
 class FakeJiraServer(
     @Volatile var site: FakeJiraSite,
     private val email: String = DEFAULT_EMAIL,
-    private val token: String = DEFAULT_TOKEN
+    private val token: String = DEFAULT_TOKEN,
+    /** 0 picks a free port, which is what tests want; a fixed port lets an app be configured to point at it. */
+    port: Int = 0
 ) : AutoCloseable {
 
 
     private val mapper = jacksonObjectMapper()
 
 
-    private val server: HttpServer = HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0)
+    private val server: HttpServer = HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), port), 0)
 
 
     private val scripts = LinkedHashMap<String, ArrayDeque<ScriptedResponse>>()
@@ -63,6 +65,15 @@ class FakeJiraServer(
     /** Held before every answer, so a test can make two requests overlap. */
     @Volatile
     var responseDelayMillis = 0L
+
+
+    /**
+     * When set, a filter id the site does not define is answered as a filter with this JQL instead of a 404. For running
+     * the app by hand against data that was set up against a real Jira, whose filter ids the fake cannot know. Tests
+     * leave it null so an unknown filter is still a 404.
+     */
+    @Volatile
+    var unknownFilterJql: String? = null
 
 
     /** When false the software board-issues endpoint answers 404, so a client must fall back to the agile one. */
@@ -157,7 +168,9 @@ class FakeJiraServer(
             method == "POST" && path == "/rest/api/3/changelog/bulkfetch" -> respond(exchange, 200, bulkChangelog(mapper.readTree(body)))
             method == "GET" && path == "/rest/api/3/filter/search" -> respond(exchange, 200, filterSearch(params))
             method == "GET" && FILTER_BY_ID.matches(path) -> {
-                val found = site.filters.firstOrNull { it.id == path.substringAfterLast('/') }
+                val id = path.substringAfterLast('/')
+                val found = site.filters.firstOrNull { it.id == id }
+                    ?: unknownFilterJql?.let { FakeFilter(id, "Filter $id", "Amy (fake)", it) }
                 if (found == null) respond(exchange, 404, mapOf("errorMessages" to listOf("The filter was not found or you do not have permission to see it.")))
                 else respond(exchange, 200, filterNode(found))
             }
