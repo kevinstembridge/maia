@@ -1,0 +1,12 @@
+# Run amy against a fake Jira with a year of generated activity: --spring.profiles.active=fake-jira
+# (or SPRING_PROFILES_ACTIVE=fake-jira). See FakeJiraConfiguration. No Jira site or token is needed.
+amy:
+  fake-jira:
+    # The fixed port the fake listens on, so the base URL below is known when the app starts
+    port: 3390
+    issue-count: 500
+  jira:
+    base-url: "http://127.0.0.1:${amy.fake-jira.port}/"
+    email: "amy@example.test"
+    # Any token will do: the fake accepts the one amy is configured with. A real AMY_JIRA_TOKEN in the environment is not needed.
+    token: "fake-token-not-a-secret"
