@@ -1892,6 +1892,29 @@ class ProjectSettingsPage(
     }
 
 
+    /** The Waiting columns select shows exactly the columns named (none when called with no names). */
+    fun assertWaitingColumnsAre(vararg names: String) {
+
+        val select = this.page.locator("mat-select#waitingColumns")
+        if (names.isEmpty()) {
+            assertThat(select.locator(".mat-mdc-select-value-text")).hasCount(0)
+        } else {
+            assertThat(select).hasText(names.joinToString(", "))
+        }
+
+    }
+
+
+    /** Opens the Waiting columns select, toggles each named column (ticking or unticking it) and closes it. */
+    fun chooseWaitingColumns(vararg names: String) {
+
+        this.page.locator("mat-select#waitingColumns").click()
+        names.forEach { this.page.getByRole(AriaRole.OPTION, Page.GetByRoleOptions().setName(it).setExact(true)).click() }
+        this.page.keyboard().press("Escape")
+
+    }
+
+
     fun chooseTriageColumn(name: String) {
 
         this.page.locator("mat-select#triageColumn").click()

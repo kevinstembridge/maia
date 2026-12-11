@@ -129,6 +129,14 @@ class AmyProjectEntityFilters {
         }
 
 
+    val waitingColumns: ListFieldFilter<String> 
+        get() {
+
+            return ListFieldFilter("waiting_columns")
+
+        }
+
+
     class FieldFilter<T>(
         private val databaseColumnName: String,
         private val sqlType: Int,

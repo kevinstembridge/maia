@@ -256,6 +256,95 @@ class ProjectSettingsBlackBoxTest : AbstractBlackBoxTest() {
     }
 
 
+    @Test
+    fun `a project with no waiting columns reads back an empty list`() {
+
+        val (admin, project) = newProjectWithAdmin("nowaiting")
+
+        val tree = mapper.readTree(send("GET", "/api/amy/projects/$project", admin).response.contentAsString)
+
+        assertThat(tree.path("waitingColumns").isArray).isTrue()
+        assertThat(strings(tree.path("waitingColumns"))).isEmpty()
+
+    }
+
+
+    @Test
+    fun `waiting columns are stored on create and update and read back`() {
+
+        val admin = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
+        val created = send("POST", "/api/amy/projects", admin, projectJson("Waiting create $suffix", waiting = listOf("In Progress")))
+        assertThat(created).hasStatus(201)
+        val project = mapper.readTree(created.response.contentAsString).path("id").asString()
+
+        val first = mapper.readTree(send("GET", "/api/amy/projects/$project", admin).response.contentAsString)
+        assertThat(strings(first.path("waitingColumns"))).containsExactly("In Progress")
+
+        val saved = send("PUT", "/api/amy/projects/$project", admin, projectJson("Waiting create $suffix", waiting = listOf("Ready for Release", "Cleanup")))
+        assertThat(saved).hasStatusOk()
+        val second = mapper.readTree(send("GET", "/api/amy/projects/$project", admin).response.contentAsString)
+        assertThat(strings(second.path("waitingColumns"))).containsExactly("Ready for Release", "Cleanup")
+
+    }
+
+
+    @Test
+    fun `a column that is not a Started column cannot be marked waiting`() {
+
+        val (admin, project) = newProjectWithAdmin("badwaiting")
+
+        listOf("Triage", "Feature Backlog", "Done", "Nowhere").forEach { column ->
+            val refused = send("PUT", "/api/amy/projects/$project", admin, projectJson("Settings badwaiting $suffix", waiting = listOf(column)))
+            assertThat(refused).hasStatus(400)
+        }
+        val created = send("POST", "/api/amy/projects", admin, projectJson("Waiting refused $suffix", waiting = listOf("Done")))
+        assertThat(created).hasStatus(400)
+
+        val tree = mapper.readTree(send("GET", "/api/amy/projects/$project", admin).response.contentAsString)
+        assertThat(strings(tree.path("waitingColumns"))).isEmpty()
+
+    }
+
+
+    @Test
+    fun `re-marking a waiting column as Triage, Backlog or Done clears its waiting mark without error`() {
+
+        val (admin, project) = newProjectWithAdmin("remark")
+        val name = "Settings remark $suffix"
+        assertThat(send("PUT", "/api/amy/projects/$project", admin, projectJson(name, waiting = listOf("In Progress", "Ready for Release", "Cleanup")))).hasStatusOk()
+
+        // In Progress becomes a third Backlog column; the UI still holds its old waiting mark
+        val remarked = send(
+            "PUT", "/api/amy/projects/$project", admin,
+            projectJson(name, backlog = listOf("Feature Backlog", "Tech Backlog", "In Progress"), waiting = listOf("In Progress", "Ready for Release", "Cleanup"))
+        )
+        assertThat(remarked).hasStatusOk()
+
+        val tree = mapper.readTree(send("GET", "/api/amy/projects/$project", admin).response.contentAsString)
+        assertThat(strings(tree.path("waitingColumns"))).containsExactly("Ready for Release", "Cleanup")
+
+    }
+
+
+    @Test
+    fun `a waiting mark on a column that left the board stays stored and breaks nothing`() {
+
+        val (admin, project) = newProjectWithAdmin("stale")
+        this.jdbcTemplate.update("update amy.amy_project set waiting_columns = '{In Progress,Gone Column}' where id = ?::uuid", project)
+
+        val details = mapper.readTree(send("GET", "/api/amy/projects/$project", admin).response.contentAsString)
+        assertThat(strings(details.path("waitingColumns"))).containsExactly("In Progress", "Gone Column")
+
+        assertThat(send("GET", "/api/amy/projects/$project/chart-data", admin)).hasStatusOk()
+
+        val saved = send("PUT", "/api/amy/projects/$project", admin, projectJson("Settings stale $suffix", waiting = listOf("In Progress", "Gone Column")))
+        assertThat(saved).hasStatusOk()
+        val after = mapper.readTree(send("GET", "/api/amy/projects/$project", admin).response.contentAsString)
+        assertThat(strings(after.path("waitingColumns"))).containsExactly("In Progress", "Gone Column")
+
+    }
+
+
     private fun strings(node: tools.jackson.databind.JsonNode): List<String> = mutableListOf<String>().also { list -> node.forEach { list.add(it.asString()) } }
 
 
@@ -294,11 +383,13 @@ class ProjectSettingsBlackBoxTest : AbstractBlackBoxTest() {
         board: Long = 1,
         triage: String = "Triage",
         backlog: List<String> = listOf("Feature Backlog", "Tech Backlog"),
-        done: String = "Done"
+        done: String = "Done",
+        waiting: List<String>? = null
     ): String {
 
         val filterJson = filterId?.let { "\"$it\"" } ?: "null"
-        return """{"name":"$name","jiraFilterId":$filterJson,"boardId":$board,"triageColumn":"$triage","backlogColumns":${backlog.joinToString(",", "[", "]") { "\"$it\"" }},"doneColumn":"$done"}"""
+        val waitingJson = waiting?.let { ",\"waitingColumns\":" + it.joinToString(",", "[", "]") { column -> "\"$column\"" } } ?: ""
+        return """{"name":"$name","jiraFilterId":$filterJson,"boardId":$board,"triageColumn":"$triage","backlogColumns":${backlog.joinToString(",", "[", "]") { "\"$it\"" }},"doneColumn":"$done"${waitingJson}}"""
 
     }
 

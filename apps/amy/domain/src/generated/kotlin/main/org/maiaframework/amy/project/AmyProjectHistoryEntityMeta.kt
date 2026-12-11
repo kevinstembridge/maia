@@ -38,6 +38,8 @@ object AmyProjectHistoryEntityMeta {
 
     const val version = "version"
 
+    const val waitingColumns = "waiting_columns"
+
     val ENTITY_KEY = EntityKey("AmyProjectHistory")
 
     val TYPE_DISCRIMINATORS = sortedSetOf<TypeDiscriminator>()
@@ -72,6 +74,7 @@ object AmyProjectHistoryEntityMeta {
             "name" -> "name"
             "triageColumn" -> "triage_column"
             "version" -> "version"
+            "waitingColumns" -> "waiting_columns"
             else ->
                 throw IllegalArgumentException("Unknown classFieldName [$classFieldName]")
         }

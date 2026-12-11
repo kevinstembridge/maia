@@ -56,7 +56,9 @@ data class AmyProjectDetails(
     val boardId: Long,
     val triageColumn: String,
     val backlogColumns: List<String>,
-    val doneColumn: String
+    val doneColumn: String,
+    /** The Started columns marked as Waiting columns. May hold names the board has since lost; they have no effect. */
+    val waitingColumns: List<String>
 )
 
 
@@ -66,7 +68,8 @@ data class NewAmyProject(
     val triageColumn: String,
     val backlogColumns: List<String>,
     val doneColumn: String,
-    val jiraFilterId: String? = null
+    val jiraFilterId: String? = null,
+    val waitingColumns: List<String> = emptyList()
 ) {
 
     val roles: WorkflowRoles get() = WorkflowRoles(this.triageColumn, this.backlogColumns, this.doneColumn)
@@ -165,7 +168,7 @@ class AmyProjectService(
      */
     fun create(request: NewAmyProject, creator: UUID): AmyProjectSummary {
 
-        val valid = validated(request, existingId = null)
+        val valid = validated(request, existingId = null, storedWaiting = emptyList())
         requireRunnable(valid.jiraFilterId)
 
         val entity = AmyProjectEntity.newInstance(
@@ -175,7 +178,8 @@ class AmyProjectService(
             doneColumn = valid.doneColumn,
             jiraFilterId = valid.jiraFilterId,
             name = valid.name,
-            triageColumn = valid.triageColumn
+            triageColumn = valid.triageColumn,
+            waitingColumns = valid.waitingColumns
         )
 
         this.writer.save(entity, "${valid.name} admins")
@@ -200,7 +204,8 @@ class AmyProjectService(
             boardId = project.boardId,
             triageColumn = project.triageColumn,
             backlogColumns = project.backlogColumns,
-            doneColumn = project.doneColumn
+            doneColumn = project.doneColumn,
+            waitingColumns = project.waitingColumns
         )
 
     }
@@ -210,7 +215,7 @@ class AmyProjectService(
     fun update(projectId: UUID, request: NewAmyProject): AmyProjectSummary {
 
         val project = findProject(projectId)
-        val valid = validated(request, existingId = projectId)
+        val valid = validated(request, existingId = projectId, storedWaiting = project.waitingColumns)
         requireRunnable(valid.jiraFilterId)
 
         this.writer.update(project, valid)
@@ -238,7 +243,7 @@ class AmyProjectService(
 
 
     /** Everything Jira has to confirm, and every rule a saved project must meet, whether it is new or being edited. */
-    private fun validated(request: NewAmyProject, existingId: UUID?): NewAmyProject {
+    private fun validated(request: NewAmyProject, existingId: UUID?, storedWaiting: List<String>): NewAmyProject {
 
         val name = request.name.trim()
         if (name.isEmpty()) throw AmyProjectRequestException("Give the project a name.")
@@ -249,7 +254,11 @@ class AmyProjectService(
             throw AmyProjectRequestException("Choose one of the Jira boards.")
         }
 
-        WorkflowRoles.violation(columns(request.boardId).columns, request.roles)?.let { throw AmyProjectRequestException(it) }
+        val boardColumns = columns(request.boardId).columns
+        WorkflowRoles.violation(boardColumns, request.roles)?.let { throw AmyProjectRequestException(it) }
+
+        val marks = WorkflowRoles.waitingMarks(boardColumns, request.roles, request.waitingColumns.distinct(), storedWaiting)
+        marks.violation?.let { throw AmyProjectRequestException(it) }
 
         return NewAmyProject(
             name,
@@ -257,7 +266,8 @@ class AmyProjectService(
             request.triageColumn,
             request.backlogColumns.distinct(),
             request.doneColumn,
-            FilterScopeResolver.normalised(request.jiraFilterId)
+            FilterScopeResolver.normalised(request.jiraFilterId),
+            marks.kept
         )
 
     }
@@ -313,6 +323,7 @@ class AmyProjectWriter(
             triageColumn(details.triageColumn)
             backlogColumns(details.backlogColumns)
             doneColumn(details.doneColumn)
+            waitingColumns(details.waitingColumns)
             lastModifiedTimestamp(Instant.now())
         })
 

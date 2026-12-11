@@ -21,7 +21,8 @@ class AmyProjectHistoryEntity(
     val lastModifiedTimestamp: Instant,
     val name: String,
     val triageColumn: String,
-    val version: Long
+    val version: Long,
+    val waitingColumns: List<String>
 ) {
 
 
@@ -43,7 +44,8 @@ class AmyProjectHistoryEntity(
                 "lastModifiedTimestamp = '" + this.lastModifiedTimestamp + '\'' + ", " + 
                 "name = '" + this.name + '\'' + ", " + 
                 "triageColumn = '" + this.triageColumn + '\'' + ", " + 
-                "version = '" + this.version + '\'' +
+                "version = '" + this.version + '\'' + ", " + 
+                "waitingColumns = '" + this.waitingColumns + '\'' +
                 "}"
 
     }

@@ -82,6 +82,13 @@ data class AmyProjectEntityUpdater(
         }
 
 
+        fun waitingColumns(waitingColumns: List<String>) {
+
+            this.fields.add(FieldUpdate("waitingColumns", "waiting_columns", waitingColumns))
+
+        }
+
+
         fun lastModifiedTimestamp(lastModifiedTimestamp: Instant) {
 
             this.fields.add(FieldUpdate("lastModifiedTimestamp", "last_modified_timestamp", lastModifiedTimestamp))

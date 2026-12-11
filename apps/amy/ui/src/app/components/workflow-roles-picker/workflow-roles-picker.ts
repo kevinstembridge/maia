@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, computed, input, model} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, effect, input, model} from '@angular/core';
 import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatSelectModule} from '@angular/material/select';
 import {workflowRolesViolation} from '@app/state/workflow-roles';
@@ -34,6 +34,13 @@ export class WorkflowRolesPicker {
     readonly done = model<string | null>(null);
 
 
+    /**
+     * The Started columns marked as Waiting columns. Optional. A column that becomes the Triage, Backlog or Done
+     * column silently loses its mark; a mark on a column the board no longer has is left alone.
+     */
+    readonly waiting = model<string[]>([]);
+
+
     /** Marks a role's field as holding a column the board no longer has. */
     readonly triageMissing = input(false);
 
@@ -53,8 +60,29 @@ export class WorkflowRolesPicker {
     protected readonly doneOptions = computed(() => this.offered(this.done(), [...this.backlog(), ...(this.triage() ? [this.triage()!] : [])]));
 
 
+    /** Only the Started columns: every column not taken by the Triage, Backlog or Done role. */
+    protected readonly waitingOptions = computed(() => {
+        const taken = [...this.backlog(), ...(this.triage() ? [this.triage()!] : []), ...(this.done() ? [this.done()!] : [])];
+        return this.columns().filter(column => !taken.includes(column));
+    });
+
+
     /** Why the chosen roles are refused, or null while they are acceptable or not all chosen. */
     readonly violation = computed(() => workflowRolesViolation(this.columns(), this.triage(), this.backlog(), this.done()));
+
+
+    constructor() {
+
+        effect(() => {
+            const roleColumns = [...this.backlog(), ...(this.triage() ? [this.triage()!] : []), ...(this.done() ? [this.done()!] : [])];
+            const current = this.waiting();
+            const kept = current.filter(column => !roleColumns.includes(column));
+            if (kept.length !== current.length) {
+                this.waiting.set(kept);
+            }
+        });
+
+    }
 
 
     private offered(own: string | null, takenByOthers: string[]): string[] {

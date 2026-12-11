@@ -23,6 +23,7 @@ class AmyProjectHistoryBlotterRowDtoRowMapper : MaiaRowMapper<AmyProjectHistoryB
         val name = rsa.readString("name")
         val triageColumn = rsa.readString("triageColumn")
         val version = rsa.readLong("version")
+        val waitingColumns = rsa.readListOfStrings("waitingColumns")
 
         return AmyProjectHistoryBlotterRowDto(
             backlogColumns,
@@ -35,6 +36,7 @@ class AmyProjectHistoryBlotterRowDtoRowMapper : MaiaRowMapper<AmyProjectHistoryB
             name,
             triageColumn,
             version,
+            waitingColumns,
         )
 
     }

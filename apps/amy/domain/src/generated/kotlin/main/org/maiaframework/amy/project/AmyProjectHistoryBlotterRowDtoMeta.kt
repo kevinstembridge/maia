@@ -22,7 +22,8 @@ object AmyProjectHistoryBlotterRowDtoMeta {
             "name" -> "amy.amy_project_history.name"
             "triageColumn" -> "amy.amy_project_history.triage_column"
             "version" -> "amy.amy_project_history.version"
-            else -> throw IllegalArgumentException("Unknown field name [$dtoFieldName]. Expected one of [backlogColumns, boardId, changeType, createdByVersion, doneColumn, jiraFilterId, lastModifiedTimestamp, name, triageColumn, version]")
+            "waitingColumns" -> "amy.amy_project_history.waiting_columns"
+            else -> throw IllegalArgumentException("Unknown field name [$dtoFieldName]. Expected one of [backlogColumns, boardId, changeType, createdByVersion, doneColumn, jiraFilterId, lastModifiedTimestamp, name, triageColumn, version, waitingColumns]")
         }
 
     }
@@ -41,7 +42,8 @@ object AmyProjectHistoryBlotterRowDtoMeta {
             "name" -> JdbcCompatibleType.text
             "triageColumn" -> JdbcCompatibleType.text
             "version" -> JdbcCompatibleType.bigint
-            else -> throw IllegalArgumentException("Unknown field name [$dtoFieldName]. Expected one of [backlogColumns, boardId, changeType, createdByVersion, doneColumn, jiraFilterId, lastModifiedTimestamp, name, triageColumn, version]")
+            "waitingColumns" -> JdbcCompatibleType.text_array
+            else -> throw IllegalArgumentException("Unknown field name [$dtoFieldName]. Expected one of [backlogColumns, boardId, changeType, createdByVersion, doneColumn, jiraFilterId, lastModifiedTimestamp, name, triageColumn, version, waitingColumns]")
         }
 
     }

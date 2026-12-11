@@ -42,7 +42,8 @@ class AmyProjectHistoryDao(
                 last_modified_timestamp,
                 name,
                 triage_column,
-                version
+                version,
+                waiting_columns
             ) values (
                 :backlogColumns,
                 :boardId,
@@ -56,7 +57,8 @@ class AmyProjectHistoryDao(
                 :lastModifiedTimestamp,
                 :name,
                 :triageColumn,
-                :version
+                :version,
+                :waitingColumns
             )
             """.trimIndent(),
             SqlParams().apply {
@@ -73,6 +75,7 @@ class AmyProjectHistoryDao(
                 addValue("name", entity.name)
                 addValue("triageColumn", entity.triageColumn)
                 addValue("version", entity.version)
+                addListOfStrings("waitingColumns", entity.waitingColumns)
             }
         )
 
@@ -96,7 +99,8 @@ class AmyProjectHistoryDao(
                 last_modified_timestamp,
                 name,
                 triage_column,
-                version
+                version,
+                waiting_columns
             ) values (
                 :backlogColumns,
                 :boardId,
@@ -110,7 +114,8 @@ class AmyProjectHistoryDao(
                 :lastModifiedTimestamp,
                 :name,
                 :triageColumn,
-                :version
+                :version,
+                :waitingColumns
             )
             """.trimIndent(),
             entities.map { entity ->
@@ -128,6 +133,7 @@ class AmyProjectHistoryDao(
                     addValue("name", entity.name)
                     addValue("triageColumn", entity.triageColumn)
                     addValue("version", entity.version)
+                    addListOfStrings("waitingColumns", entity.waitingColumns)
                 }
             }
         )

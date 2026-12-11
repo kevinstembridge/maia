@@ -97,6 +97,7 @@ CREATE TABLE amy.amy_project (
     name text NOT NULL,
     triage_column text NOT NULL,
     version bigint NOT NULL,
+    waiting_columns text[] NOT NULL,
     PRIMARY KEY(id)
 );
 CREATE UNIQUE INDEX amy_project_name_uidx ON amy.amy_project(name);
@@ -116,6 +117,7 @@ CREATE TABLE amy.amy_project_history (
     name text NOT NULL,
     triage_column text NOT NULL,
     version bigint NOT NULL,
+    waiting_columns text[] NOT NULL,
     PRIMARY KEY(id, version)
 );
 CREATE INDEX hist_amy_project_name_idx ON amy.amy_project_history(name);

@@ -44,6 +44,8 @@ class AmyProjectHistoryEntityFieldConverter : EntityFieldConverter {
                 return inputValue
             "version" -> // version
                 return inputValue
+            "waiting_columns" -> // waitingColumns
+                return inputValue
              else -> throw RuntimeException("Unknown tableColumnName [$tableColumnName]")
         }
 

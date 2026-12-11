@@ -87,6 +87,9 @@ export class ProjectSettingsPage implements OnInit {
     protected readonly doneColumn = signal<string | null>(null);
 
 
+    protected readonly waitingColumns = signal<string[]>([]);
+
+
     protected readonly summary = signal<ScopeSummary | null>(null);
 
 
@@ -149,6 +152,7 @@ export class ProjectSettingsPage implements OnInit {
                 this.triageColumn.set(details.triageColumn);
                 this.backlogColumns.set(details.backlogColumns);
                 this.doneColumn.set(details.doneColumn);
+                this.waitingColumns.set(details.waitingColumns);
                 this.ready.set(true);
 
                 this.load(this.api.boards(), boards => this.boards.set(boards), 'The boards could not be loaded from Jira.');
@@ -190,6 +194,7 @@ export class ProjectSettingsPage implements OnInit {
         this.triageColumn.set(null);
         this.backlogColumns.set([]);
         this.doneColumn.set(null);
+        this.waitingColumns.set([]);
         this.error.set(null);
         this.saved.set(false);
 
@@ -219,6 +224,7 @@ export class ProjectSettingsPage implements OnInit {
             triageColumn: this.triageColumn()!,
             backlogColumns: this.backlogColumns(),
             doneColumn: this.doneColumn()!,
+            waitingColumns: this.waitingColumns(),
         }).subscribe({
             next: () => {
                 // The dashboard holds data for the old settings, so it fetches afresh next time

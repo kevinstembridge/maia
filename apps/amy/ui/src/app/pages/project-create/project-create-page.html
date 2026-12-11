@@ -31,7 +31,7 @@
 
             <app-workflow-roles-picker
                 [columns]="columnNames()" [disabled]="!columnsEnabled()"
-                [(triage)]="triageColumn" [(backlog)]="backlogColumns" [(done)]="doneColumn" />
+                [(triage)]="triageColumn" [(backlog)]="backlogColumns" [(done)]="doneColumn" [(waiting)]="waitingColumns" />
 
             <div class="actions">
                 <button mat-flat-button color="primary" type="submit" [disabled]="!canSave()">Save</button>

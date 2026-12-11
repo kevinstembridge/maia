@@ -56,6 +56,10 @@ class ProjectSettingsPlaywrightTest : AbstractPlaywrightTest() {
     }
 
 
+    private fun waitingColumns(project: String): String? =
+        jdbc.queryForObject("select waiting_columns::text from amy.amy_project where id = ?::uuid", String::class.java, project)
+
+
     @Test
     fun `a project admin edits the details and the dashboard reflects them`() {
 
@@ -248,6 +252,67 @@ class ProjectSettingsPlaywrightTest : AbstractPlaywrightTest() {
         projectSettingsPage.assertSaved()
 
         Assertions.assertThat(jdbc.queryForObject("select backlog_columns::text from amy.amy_project where id = ?::uuid", String::class.java, project)).isEqualTo("{\"Feature Backlog\"}")
+
+    }
+
+
+    @Test
+    fun `the settings page marks Waiting columns from the Started columns only and a re-marked column loses its mark`() {
+
+        val project = createProject("Waiting marks")
+        val admin = user("waitingmarker")
+        join(admin, "AMY_PROJECT_ADMIN", project)
+
+        signIn(admin)
+        projectDashboardPage.assertOnPage()
+        page.navigate(urlHelper.url("/projects/$project/settings"))
+        projectSettingsPage.assertOnPage()
+
+        // Marking is optional, and only the Started columns are offered
+        projectSettingsPage.assertWaitingColumnsAre()
+        projectSettingsPage.assertSaveEnabled(true)
+        projectSettingsPage.assertOffered("waitingColumns", "In Progress", "Ready for Release", "Cleanup")
+
+        projectSettingsPage.chooseWaitingColumns("In Progress", "Cleanup")
+        projectSettingsPage.assertWaitingColumnsAre("In Progress", "Cleanup")
+        projectSettingsPage.clickSave()
+        projectSettingsPage.assertSaved()
+        Assertions.assertThat(waitingColumns(project)).isEqualTo("{\"In Progress\",Cleanup}")
+
+        page.reload()
+        projectSettingsPage.assertOnPage()
+        projectSettingsPage.assertWaitingColumnsAre("In Progress", "Cleanup")
+
+        // Re-marking a waiting column as a Backlog column takes it out of the Started columns and clears its mark
+        projectSettingsPage.chooseBacklogColumns("In Progress")
+        projectSettingsPage.assertWaitingColumnsAre("Cleanup")
+        projectSettingsPage.assertOffered("waitingColumns", "Ready for Release", "Cleanup")
+        projectSettingsPage.clickSave()
+        projectSettingsPage.assertSaved()
+        Assertions.assertThat(waitingColumns(project)).isEqualTo("{Cleanup}")
+
+    }
+
+
+    @Test
+    fun `a Waiting column that left the board breaks neither the dashboard nor the settings Save`() {
+
+        val project = createProject("Waiting gone")
+        jdbc.update("update amy.amy_project set waiting_columns = '{Gone Waiting,In Progress}' where id = ?::uuid", project)
+        val admin = user("waitinggone")
+        join(admin, "AMY_PROJECT_ADMIN", project)
+
+        signIn(admin)
+        projectDashboardPage.assertOnPage()
+        projectDashboardPage.assertChartIsShown()
+
+        page.navigate(urlHelper.url("/projects/$project/settings"))
+        projectSettingsPage.assertOnPage()
+        projectSettingsPage.assertWaitingColumnsAre("In Progress")
+        projectSettingsPage.assertSaveEnabled(true)
+        projectSettingsPage.clickSave()
+        projectSettingsPage.assertSaved()
+        Assertions.assertThat(waitingColumns(project)).isEqualTo("{\"Gone Waiting\",\"In Progress\"}")
 
     }
 

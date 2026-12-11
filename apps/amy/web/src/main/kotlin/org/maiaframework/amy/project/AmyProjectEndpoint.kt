@@ -51,11 +51,13 @@ data class CreateAmyProjectRequest(
     /** Null or blank means not chosen: the service refuses it with the rule's message, whatever the form did. */
     val triageColumn: String? = null,
     val backlogColumns: List<String>? = null,
-    val doneColumn: String? = null
+    val doneColumn: String? = null,
+    /** Optional: the Started columns marked as Waiting columns. */
+    val waitingColumns: List<String>? = null
 ) {
 
     fun toNewProject() = NewAmyProject(
-        name, boardId, triageColumn.orEmpty(), backlogColumns.orEmpty(), doneColumn.orEmpty(), jiraFilterId
+        name, boardId, triageColumn.orEmpty(), backlogColumns.orEmpty(), doneColumn.orEmpty(), jiraFilterId, waitingColumns.orEmpty()
     )
 
 }

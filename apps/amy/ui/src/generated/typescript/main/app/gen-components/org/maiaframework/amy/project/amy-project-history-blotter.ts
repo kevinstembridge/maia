@@ -37,6 +37,7 @@ export class AmyProjectHistoryBlotter implements OnInit {
         { field: 'name', headerName: 'Name', cellDataType: 'text' },
         { field: 'triageColumn', headerName: 'Triage Column', cellDataType: 'text' },
         { field: 'version', headerName: 'Version', cellDataType: 'number' },
+        { field: 'waitingColumns', headerName: 'Waiting Columns', cellDataType: 'text' },
     ];
 
 

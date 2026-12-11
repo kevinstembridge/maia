@@ -13,4 +13,5 @@ export interface AmyProjectHistoryBlotterRowDto {
     name: string;
     triageColumn: string;
     version: number;
+    waitingColumns: ReadonlyArray<string>;
 }
