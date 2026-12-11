@@ -5,7 +5,7 @@ package org.maiaframework.job
 
 import org.maiaframework.common.entityvalidation.ConstraintKind
 import org.maiaframework.common.entityvalidation.ValidationResult
-import org.maiaframework.common.entityvalidation.Violation
+import org.maiaframework.common.entityvalidation.Violations
 
 
 class JobExecutionValidator {
@@ -13,28 +13,28 @@ class JobExecutionValidator {
 
     fun validate(entity: JobExecutionEntity): ValidationResult {
 
-        val violations = mutableListOf<Violation>()
+        val violations = Violations()
 
         entity.errorMessage.let { value ->
-            if (value != null && (value.length > 1000L)) { violations.add(Violation(ConstraintKind.LENGTH, "errorMessage", mapOf("max" to 1000L), "errorMessage length must be at most 1000")) }
+            if (value != null && (value.length > 1000L)) { violations.add(ConstraintKind.LENGTH, "errorMessage", mapOf("max" to 1000L), "errorMessage length must be at most 1000") }
         }
 
         entity.invokedBy.let { value ->
-            if (value.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "invokedBy", emptyMap(), "invokedBy must not be blank")) }
-            if (value.length > 100L) { violations.add(Violation(ConstraintKind.LENGTH, "invokedBy", mapOf("max" to 100L), "invokedBy length must be at most 100")) }
+            if (value.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "invokedBy", emptyMap(), "invokedBy must not be blank") }
+            if (value.length > 100L) { violations.add(ConstraintKind.LENGTH, "invokedBy", mapOf("max" to 100L), "invokedBy length must be at most 100") }
         }
 
         entity.jobName.let { value ->
             val text = value.value
-            if (text.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "jobName", emptyMap(), "jobName must not be blank")) }
-            if (text.length > 100L) { violations.add(Violation(ConstraintKind.LENGTH, "jobName", mapOf("max" to 100L), "jobName length must be at most 100")) }
+            if (text.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "jobName", emptyMap(), "jobName must not be blank") }
+            if (text.length > 100L) { violations.add(ConstraintKind.LENGTH, "jobName", mapOf("max" to 100L), "jobName length must be at most 100") }
         }
 
         entity.stackTrace.let { value ->
-            if (value != null && (value.length > 10000L)) { violations.add(Violation(ConstraintKind.LENGTH, "stackTrace", mapOf("max" to 10000L), "stackTrace length must be at most 10000")) }
+            if (value != null && (value.length > 10000L)) { violations.add(ConstraintKind.LENGTH, "stackTrace", mapOf("max" to 10000L), "stackTrace length must be at most 10000") }
         }
 
-        return ValidationResult.of(violations)
+        return violations.toResult()
 
     }
 

@@ -5,7 +5,7 @@ package org.maiaframework.showcase.party.contact
 
 import org.maiaframework.common.entityvalidation.ConstraintKind
 import org.maiaframework.common.entityvalidation.ValidationResult
-import org.maiaframework.common.entityvalidation.Violation
+import org.maiaframework.common.entityvalidation.Violations
 
 
 class PartyEmailAddressValidator(
@@ -18,25 +18,25 @@ class PartyEmailAddressValidator(
 
     fun validate(entity: PartyEmailAddressEntity): ValidationResult {
 
-        val violations = mutableListOf<Violation>()
+        val violations = Violations()
 
         entity.createdBy.let { value ->
-            if (!this.createdByExistsLookup.createdByExists(value)) { violations.add(Violation(ConstraintKind.FOREIGN_KEY, "createdBy", emptyMap(), "Created By must reference an existing record")) }
+            if (!this.createdByExistsLookup.createdByExists(value)) { violations.add(ConstraintKind.FOREIGN_KEY, "createdBy", emptyMap(), "Created By must reference an existing record") }
         }
 
         entity.emailAddress.let { value ->
-            if (!this.emailAddressExistsLookup.emailAddressExists(value)) { violations.add(Violation(ConstraintKind.FOREIGN_KEY, "emailAddress", emptyMap(), "Email Address must reference an existing record")) }
+            if (!this.emailAddressExistsLookup.emailAddressExists(value)) { violations.add(ConstraintKind.FOREIGN_KEY, "emailAddress", emptyMap(), "Email Address must reference an existing record") }
         }
 
         entity.lastModifiedBy.let { value ->
-            if (!this.lastModifiedByExistsLookup.lastModifiedByExists(value)) { violations.add(Violation(ConstraintKind.FOREIGN_KEY, "lastModifiedBy", emptyMap(), "Last Modified By must reference an existing record")) }
+            if (!this.lastModifiedByExistsLookup.lastModifiedByExists(value)) { violations.add(ConstraintKind.FOREIGN_KEY, "lastModifiedBy", emptyMap(), "Last Modified By must reference an existing record") }
         }
 
         entity.party.let { value ->
-            if (!this.partyExistsLookup.partyExists(value)) { violations.add(Violation(ConstraintKind.FOREIGN_KEY, "party", emptyMap(), "Party must reference an existing record")) }
+            if (!this.partyExistsLookup.partyExists(value)) { violations.add(ConstraintKind.FOREIGN_KEY, "party", emptyMap(), "Party must reference an existing record") }
         }
 
-        return ValidationResult.of(violations)
+        return violations.toResult()
 
     }
 

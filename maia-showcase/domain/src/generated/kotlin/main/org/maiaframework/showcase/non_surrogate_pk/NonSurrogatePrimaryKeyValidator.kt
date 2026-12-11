@@ -5,7 +5,7 @@ package org.maiaframework.showcase.non_surrogate_pk
 
 import org.maiaframework.common.entityvalidation.ConstraintKind
 import org.maiaframework.common.entityvalidation.ValidationResult
-import org.maiaframework.common.entityvalidation.Violation
+import org.maiaframework.common.entityvalidation.Violations
 
 
 class NonSurrogatePrimaryKeyValidator {
@@ -13,20 +13,20 @@ class NonSurrogatePrimaryKeyValidator {
 
     fun validate(entity: NonSurrogatePrimaryKeyEntity): ValidationResult {
 
-        val violations = mutableListOf<Violation>()
+        val violations = Violations()
 
         entity.someModifiableString.let { value ->
-            if (value.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "someModifiableString", emptyMap(), "someModifiableString must not be blank")) }
-            if (value.length > 100L) { violations.add(Violation(ConstraintKind.LENGTH, "someModifiableString", mapOf("max" to 100L), "someModifiableString length must be at most 100")) }
+            if (value.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "someModifiableString", emptyMap(), "someModifiableString must not be blank") }
+            if (value.length > 100L) { violations.add(ConstraintKind.LENGTH, "someModifiableString", mapOf("max" to 100L), "someModifiableString length must be at most 100") }
         }
 
         entity.someString.let { value ->
             val text = value.value
-            if (text.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "someString", emptyMap(), "someString must not be blank")) }
-            if (text.length > 100L) { violations.add(Violation(ConstraintKind.LENGTH, "someString", mapOf("max" to 100L), "someString length must be at most 100")) }
+            if (text.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "someString", emptyMap(), "someString must not be blank") }
+            if (text.length > 100L) { violations.add(ConstraintKind.LENGTH, "someString", mapOf("max" to 100L), "someString length must be at most 100") }
         }
 
-        return ValidationResult.of(violations)
+        return violations.toResult()
 
     }
 

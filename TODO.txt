@@ -7,13 +7,22 @@ TODO * Amy
         TODO * The Filter JQL field looks like an input. It should look like display
         TODO * Allow the user to define the Lead Time start state and the Cycle Time start state
             and the end state for each of them.
-        TODO * Allow the user to select the Ageing chart threshold levels for each board column.
-        TODO * Allow the user to select which issue types are used to calculate correctness.
+        TODO * Allow the user to select which work item types are used to calculate correctness.
         TODO * Do we need the 'In Scope' detail section?
     TODO * Project Dashboard
     TODO * Ageing Chart
     TODO * Correctness Chart
     TODO * Throughput Chart
+    TODO * Cycle Time Chart
+    TODO * Lead Time Chart
+        TODO * Create it
+    TODO * Cumulative Flow Diagram
+    TODO * Forecast Chart
+    TODO * Flow Efficiency Chart
+        => For the 'Started/In Progress' columns, mark them as either working or waiting.
+    TODO * Flow Distribution Chart
+        => ? Do we need this or can we get it from Throughput?
+            A: What about functional vs technical? That is the distribution we're interested in.
 
 
 TODO * Jobs

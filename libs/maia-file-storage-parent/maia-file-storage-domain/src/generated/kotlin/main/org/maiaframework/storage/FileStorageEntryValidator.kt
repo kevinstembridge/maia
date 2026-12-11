@@ -5,7 +5,7 @@ package org.maiaframework.storage
 
 import org.maiaframework.common.entityvalidation.ConstraintKind
 import org.maiaframework.common.entityvalidation.ValidationResult
-import org.maiaframework.common.entityvalidation.Violation
+import org.maiaframework.common.entityvalidation.Violations
 
 
 class FileStorageEntryValidator {
@@ -13,31 +13,31 @@ class FileStorageEntryValidator {
 
     fun validate(entity: FileStorageEntryEntity): ValidationResult {
 
-        val violations = mutableListOf<Violation>()
+        val violations = Violations()
 
         entity.contentType.let { value ->
             val text = value.value
-            if (text.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "contentType", emptyMap(), "contentType must not be blank")) }
-            if (text.length > 100L) { violations.add(Violation(ConstraintKind.LENGTH, "contentType", mapOf("max" to 100L), "contentType length must be at most 100")) }
+            if (text.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "contentType", emptyMap(), "contentType must not be blank") }
+            if (text.length > 100L) { violations.add(ConstraintKind.LENGTH, "contentType", mapOf("max" to 100L), "contentType length must be at most 100") }
         }
 
         entity.description.let { value ->
-            if (value != null && (value.length > 500L)) { violations.add(Violation(ConstraintKind.LENGTH, "description", mapOf("max" to 500L), "description length must be at most 500")) }
+            if (value != null && (value.length > 500L)) { violations.add(ConstraintKind.LENGTH, "description", mapOf("max" to 500L), "description length must be at most 500") }
         }
 
         entity.fileName.let { value ->
             val text = value.value
-            if (text.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "fileName", emptyMap(), "fileName must not be blank")) }
-            if (text.length > 100L) { violations.add(Violation(ConstraintKind.LENGTH, "fileName", mapOf("max" to 100L), "fileName length must be at most 100")) }
+            if (text.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "fileName", emptyMap(), "fileName must not be blank") }
+            if (text.length > 100L) { violations.add(ConstraintKind.LENGTH, "fileName", mapOf("max" to 100L), "fileName length must be at most 100") }
         }
 
         entity.md5.let { value ->
             val text = value.value
-            if (text.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "md5", emptyMap(), "md5 must not be blank")) }
-            if (text.length > 100L) { violations.add(Violation(ConstraintKind.LENGTH, "md5", mapOf("max" to 100L), "md5 length must be at most 100")) }
+            if (text.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "md5", emptyMap(), "md5 must not be blank") }
+            if (text.length > 100L) { violations.add(ConstraintKind.LENGTH, "md5", mapOf("max" to 100L), "md5 length must be at most 100") }
         }
 
-        return ValidationResult.of(violations)
+        return violations.toResult()
 
     }
 

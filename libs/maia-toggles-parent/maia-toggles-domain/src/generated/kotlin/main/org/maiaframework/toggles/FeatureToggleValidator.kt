@@ -5,7 +5,7 @@ package org.maiaframework.toggles
 
 import org.maiaframework.common.entityvalidation.ConstraintKind
 import org.maiaframework.common.entityvalidation.ValidationResult
-import org.maiaframework.common.entityvalidation.Violation
+import org.maiaframework.common.entityvalidation.Violations
 
 
 class FeatureToggleValidator(private val featureNameLookup: FeatureToggleFeatureNameLookup) {
@@ -13,45 +13,45 @@ class FeatureToggleValidator(private val featureNameLookup: FeatureToggleFeature
 
     fun validate(entity: FeatureToggleEntity): ValidationResult {
 
-        val violations = mutableListOf<Violation>()
+        val violations = Violations()
 
         entity.comment.let { value ->
-            if (value != null && (value.length > 200L)) { violations.add(Violation(ConstraintKind.LENGTH, "comment", mapOf("max" to 200L), "comment length must be at most 200")) }
+            if (value != null && (value.length > 200L)) { violations.add(ConstraintKind.LENGTH, "comment", mapOf("max" to 200L), "comment length must be at most 200") }
         }
 
         entity.contactPerson.let { value ->
             val text = value?.value
-            if (text != null && (text.length > 100L)) { violations.add(Violation(ConstraintKind.LENGTH, "contactPerson", mapOf("max" to 100L), "contactPerson length must be at most 100")) }
+            if (text != null && (text.length > 100L)) { violations.add(ConstraintKind.LENGTH, "contactPerson", mapOf("max" to 100L), "contactPerson length must be at most 100") }
         }
 
         entity.description.let { value ->
             val text = value?.value
-            if (text != null && (text.length > 500L)) { violations.add(Violation(ConstraintKind.LENGTH, "description", mapOf("max" to 500L), "description length must be at most 500")) }
+            if (text != null && (text.length > 500L)) { violations.add(ConstraintKind.LENGTH, "description", mapOf("max" to 500L), "description length must be at most 500") }
         }
 
         entity.featureName.let { value ->
             val text = value.value
-            if (text.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "featureName", emptyMap(), "featureName must not be blank")) }
-            if (text.length > 200L) { violations.add(Violation(ConstraintKind.LENGTH, "featureName", mapOf("max" to 200L), "featureName length must be at most 200")) }
-            if (this.featureNameLookup.isTaken(value, entity.id)) { violations.add(Violation(ConstraintKind.UNIQUE, "featureName", emptyMap(), "featureName is already in use")) }
+            if (text.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "featureName", emptyMap(), "featureName must not be blank") }
+            if (text.length > 200L) { violations.add(ConstraintKind.LENGTH, "featureName", mapOf("max" to 200L), "featureName length must be at most 200") }
+            if (this.featureNameLookup.isTaken(value, entity.id)) { violations.add(ConstraintKind.UNIQUE, "featureName", emptyMap(), "featureName is already in use") }
         }
 
         entity.infoLink.let { value ->
             val text = value?.value
-            if (text != null && (text.length > 300L)) { violations.add(Violation(ConstraintKind.LENGTH, "infoLink", mapOf("max" to 300L), "infoLink length must be at most 300")) }
+            if (text != null && (text.length > 300L)) { violations.add(ConstraintKind.LENGTH, "infoLink", mapOf("max" to 300L), "infoLink length must be at most 300") }
         }
 
         entity.lastModifiedByUsername.let { value ->
-            if (value.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "lastModifiedByUsername", emptyMap(), "Last Modified By must not be blank")) }
-            if (value.length > 100L) { violations.add(Violation(ConstraintKind.LENGTH, "lastModifiedByUsername", mapOf("max" to 100L), "Last Modified By length must be at most 100")) }
+            if (value.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "lastModifiedByUsername", emptyMap(), "Last Modified By must not be blank") }
+            if (value.length > 100L) { violations.add(ConstraintKind.LENGTH, "lastModifiedByUsername", mapOf("max" to 100L), "Last Modified By length must be at most 100") }
         }
 
         entity.ticketKey.let { value ->
             val text = value?.value
-            if (text != null && (text.length > 100L)) { violations.add(Violation(ConstraintKind.LENGTH, "ticketKey", mapOf("max" to 100L), "ticketKey length must be at most 100")) }
+            if (text != null && (text.length > 100L)) { violations.add(ConstraintKind.LENGTH, "ticketKey", mapOf("max" to 100L), "ticketKey length must be at most 100") }
         }
 
-        return ValidationResult.of(violations)
+        return violations.toResult()
 
     }
 

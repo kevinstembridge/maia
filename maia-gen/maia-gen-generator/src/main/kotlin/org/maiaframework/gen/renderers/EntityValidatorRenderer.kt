@@ -54,7 +54,7 @@ class EntityValidatorRenderer(
 
         addImportFor("org.maiaframework.common.entityvalidation.ConstraintKind")
         addImportFor("org.maiaframework.common.entityvalidation.ValidationResult")
-        addImportFor("org.maiaframework.common.entityvalidation.Violation")
+        addImportFor("org.maiaframework.common.entityvalidation.Violations")
         addImportFor(this.entityDef.entityFqcn)
 
         val entityUqcn = this.entityDef.entityUqcn
@@ -63,14 +63,14 @@ class EntityValidatorRenderer(
         blankLine()
         appendLine("    fun validate(entity: $entityUqcn): ValidationResult {")
         blankLine()
-        appendLine("        val violations = mutableListOf<Violation>()")
+        appendLine("        val violations = Violations()")
 
         this.entityDef.allEntityFieldsSorted.forEach { renderFieldChecks(it) }
 
         this.entityDef.validatorUniqueIndexDefs.filter { it.isMultiField }.forEach { renderMultiFieldUniqueCheck(it) }
 
         blankLine()
-        appendLine("        return ValidationResult.of(violations)")
+        appendLine("        return violations.toResult()")
         blankLine()
         appendLine("    }")
 
@@ -97,7 +97,7 @@ class EntityValidatorRenderer(
         val message = "${labels.joinToString(" and ")} combination is already in use"
 
         blankLine()
-        appendLine("        if ($test) { violations.add(Violation(ConstraintKind.UNIQUE, null, $parameters, \"$message\")) }")
+        appendLine("        if ($test) { violations.add(ConstraintKind.UNIQUE, null, $parameters, \"$message\") }")
 
     }
 
@@ -111,7 +111,7 @@ class EntityValidatorRenderer(
         val label = `escaped label of`(field)
 
         fun violation(kind: String, parameters: String, message: String) =
-            "violations.add(Violation(ConstraintKind.$kind, \"$name\", $parameters, \"$label $message\"))"
+            "violations.add(ConstraintKind.$kind, \"$name\", $parameters, \"$label $message\")"
 
         // A string microtype or value class is checked through its underlying string, bound as `text` below.
         val isWrappedText = `is wrapped string`(field)
@@ -128,13 +128,17 @@ class EntityValidatorRenderer(
             checks.add("if (value == null) { ${violation("NOT_NULL", "emptyMap()", "must not be null")} }")
         }
 
-        if (constraints.any { it is NotBlankConstraintDef } && isTextLike(field)) {
+        // Non-null strings get an implicit NotBlank. An explicit NotEmpty overrides it, otherwise "" would
+        // be reported twice and whitespace-only text would be rejected despite the spec only asking for non-empty.
+        val hasNotEmpty = constraints.any { it is NotEmptyConstraintDef }
+
+        if (constraints.any { it is NotBlankConstraintDef } && !hasNotEmpty && isTextLike(field)) {
             requireText("NotBlank")
             val test = if (nullable) "$text == null || $text.isBlank()" else "$text.isBlank()"
             checks.add("if ($test) { ${violation("NOT_BLANK", "emptyMap()", "must not be blank")} }")
         }
 
-        if (constraints.any { it is NotEmptyConstraintDef }) {
+        if (hasNotEmpty) {
             requireText("NotEmpty")
             val test = if (nullable) "$text == null || $text.isEmpty()" else "$text.isEmpty()"
             checks.add("if ($test) { ${violation("NOT_EMPTY", "emptyMap()", "must not be empty")} }")

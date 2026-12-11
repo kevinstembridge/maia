@@ -5,7 +5,7 @@ package org.maiaframework.showcase.user
 
 import org.maiaframework.common.entityvalidation.ConstraintKind
 import org.maiaframework.common.entityvalidation.ValidationResult
-import org.maiaframework.common.entityvalidation.Violation
+import org.maiaframework.common.entityvalidation.Violations
 
 
 class UserGroupValidator {
@@ -13,19 +13,19 @@ class UserGroupValidator {
 
     fun validate(entity: UserGroupEntity): ValidationResult {
 
-        val violations = mutableListOf<Violation>()
+        val violations = Violations()
 
         entity.description.let { value ->
-            if (value.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "description", emptyMap(), "description must not be blank")) }
-            if (value.length > 1000L) { violations.add(Violation(ConstraintKind.LENGTH, "description", mapOf("max" to 1000L), "description length must be at most 1000")) }
+            if (value.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "description", emptyMap(), "description must not be blank") }
+            if (value.length > 1000L) { violations.add(ConstraintKind.LENGTH, "description", mapOf("max" to 1000L), "description length must be at most 1000") }
         }
 
         entity.name.let { value ->
-            if (value.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "name", emptyMap(), "name must not be blank")) }
-            if (value.length < 3L || value.length > 200L) { violations.add(Violation(ConstraintKind.LENGTH, "name", mapOf("min" to 3L, "max" to 200L), "name length must be between 3 and 200")) }
+            if (value.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "name", emptyMap(), "name must not be blank") }
+            if (value.length < 3L || value.length > 200L) { violations.add(ConstraintKind.LENGTH, "name", mapOf("min" to 3L, "max" to 200L), "name length must be between 3 and 200") }
         }
 
-        return ValidationResult.of(violations)
+        return violations.toResult()
 
     }
 

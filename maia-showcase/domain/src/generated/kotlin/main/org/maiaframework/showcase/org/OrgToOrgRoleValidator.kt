@@ -5,7 +5,7 @@ package org.maiaframework.showcase.org
 
 import org.maiaframework.common.entityvalidation.ConstraintKind
 import org.maiaframework.common.entityvalidation.ValidationResult
-import org.maiaframework.common.entityvalidation.Violation
+import org.maiaframework.common.entityvalidation.Violations
 
 
 class OrgToOrgRoleValidator(
@@ -16,17 +16,17 @@ class OrgToOrgRoleValidator(
 
     fun validate(entity: OrgToOrgRoleEntity): ValidationResult {
 
-        val violations = mutableListOf<Violation>()
+        val violations = Violations()
 
         entity.org.let { value ->
-            if (!this.orgExistsLookup.orgExists(value)) { violations.add(Violation(ConstraintKind.FOREIGN_KEY, "org", emptyMap(), "Organization must reference an existing record")) }
+            if (!this.orgExistsLookup.orgExists(value)) { violations.add(ConstraintKind.FOREIGN_KEY, "org", emptyMap(), "Organization must reference an existing record") }
         }
 
         entity.role.let { value ->
-            if (!this.roleExistsLookup.roleExists(value)) { violations.add(Violation(ConstraintKind.FOREIGN_KEY, "role", emptyMap(), "Role must reference an existing record")) }
+            if (!this.roleExistsLookup.roleExists(value)) { violations.add(ConstraintKind.FOREIGN_KEY, "role", emptyMap(), "Role must reference an existing record") }
         }
 
-        return ValidationResult.of(violations)
+        return violations.toResult()
 
     }
 

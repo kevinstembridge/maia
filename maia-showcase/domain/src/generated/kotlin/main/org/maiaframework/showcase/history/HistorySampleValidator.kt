@@ -5,7 +5,7 @@ package org.maiaframework.showcase.history
 
 import org.maiaframework.common.entityvalidation.ConstraintKind
 import org.maiaframework.common.entityvalidation.ValidationResult
-import org.maiaframework.common.entityvalidation.Violation
+import org.maiaframework.common.entityvalidation.Violations
 
 
 class HistorySampleValidator(
@@ -17,23 +17,23 @@ class HistorySampleValidator(
 
     fun validate(entity: HistorySampleEntity): ValidationResult {
 
-        val violations = mutableListOf<Violation>()
+        val violations = Violations()
 
         entity.createdBy.let { value ->
-            if (!this.createdByExistsLookup.createdByExists(value)) { violations.add(Violation(ConstraintKind.FOREIGN_KEY, "createdBy", emptyMap(), "Created By must reference an existing record")) }
+            if (!this.createdByExistsLookup.createdByExists(value)) { violations.add(ConstraintKind.FOREIGN_KEY, "createdBy", emptyMap(), "Created By must reference an existing record") }
         }
 
         entity.lastModifiedBy.let { value ->
-            if (!this.lastModifiedByExistsLookup.lastModifiedByExists(value)) { violations.add(Violation(ConstraintKind.FOREIGN_KEY, "lastModifiedBy", emptyMap(), "Last Modified By must reference an existing record")) }
+            if (!this.lastModifiedByExistsLookup.lastModifiedByExists(value)) { violations.add(ConstraintKind.FOREIGN_KEY, "lastModifiedBy", emptyMap(), "Last Modified By must reference an existing record") }
         }
 
         entity.someString.let { value ->
-            if (value.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "someString", emptyMap(), "Some String must not be blank")) }
-            if (value.length > 100L) { violations.add(Violation(ConstraintKind.LENGTH, "someString", mapOf("max" to 100L), "Some String length must be at most 100")) }
-            if (this.someStringLookup.isTaken(value, entity.id)) { violations.add(Violation(ConstraintKind.UNIQUE, "someString", emptyMap(), "Some String is already in use")) }
+            if (value.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "someString", emptyMap(), "Some String must not be blank") }
+            if (value.length > 100L) { violations.add(ConstraintKind.LENGTH, "someString", mapOf("max" to 100L), "Some String length must be at most 100") }
+            if (this.someStringLookup.isTaken(value, entity.id)) { violations.add(ConstraintKind.UNIQUE, "someString", emptyMap(), "Some String is already in use") }
         }
 
-        return ValidationResult.of(violations)
+        return violations.toResult()
 
     }
 

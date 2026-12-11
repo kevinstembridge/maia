@@ -5,7 +5,7 @@ package org.maiaframework.showcase.composite_pk
 
 import org.maiaframework.common.entityvalidation.ConstraintKind
 import org.maiaframework.common.entityvalidation.ValidationResult
-import org.maiaframework.common.entityvalidation.Violation
+import org.maiaframework.common.entityvalidation.Violations
 
 
 class CompositePrimaryKeyValidator {
@@ -13,19 +13,19 @@ class CompositePrimaryKeyValidator {
 
     fun validate(entity: CompositePrimaryKeyEntity): ValidationResult {
 
-        val violations = mutableListOf<Violation>()
+        val violations = Violations()
 
         entity.someModifiableString.let { value ->
-            if (value.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "someModifiableString", emptyMap(), "Some Modifiable String must not be blank")) }
-            if (value.length > 100L) { violations.add(Violation(ConstraintKind.LENGTH, "someModifiableString", mapOf("max" to 100L), "Some Modifiable String length must be at most 100")) }
+            if (value.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "someModifiableString", emptyMap(), "Some Modifiable String must not be blank") }
+            if (value.length > 100L) { violations.add(ConstraintKind.LENGTH, "someModifiableString", mapOf("max" to 100L), "Some Modifiable String length must be at most 100") }
         }
 
         entity.someString.let { value ->
-            if (value.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "someString", emptyMap(), "Some String must not be blank")) }
-            if (value.length > 100L) { violations.add(Violation(ConstraintKind.LENGTH, "someString", mapOf("max" to 100L), "Some String length must be at most 100")) }
+            if (value.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "someString", emptyMap(), "Some String must not be blank") }
+            if (value.length > 100L) { violations.add(ConstraintKind.LENGTH, "someString", mapOf("max" to 100L), "Some String length must be at most 100") }
         }
 
-        return ValidationResult.of(violations)
+        return violations.toResult()
 
     }
 

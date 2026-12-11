@@ -5,7 +5,7 @@ package org.maiaframework.showcase.many_to_many
 
 import org.maiaframework.common.entityvalidation.ConstraintKind
 import org.maiaframework.common.entityvalidation.ValidationResult
-import org.maiaframework.common.entityvalidation.Violation
+import org.maiaframework.common.entityvalidation.Violations
 
 
 class LeftToRightComplexValidator(
@@ -16,17 +16,17 @@ class LeftToRightComplexValidator(
 
     fun validate(entity: LeftToRightComplexEntity): ValidationResult {
 
-        val violations = mutableListOf<Violation>()
+        val violations = Violations()
 
         entity.left.let { value ->
-            if (!this.leftExistsLookup.leftExists(value)) { violations.add(Violation(ConstraintKind.FOREIGN_KEY, "left", emptyMap(), "Left must reference an existing record")) }
+            if (!this.leftExistsLookup.leftExists(value)) { violations.add(ConstraintKind.FOREIGN_KEY, "left", emptyMap(), "Left must reference an existing record") }
         }
 
         entity.right.let { value ->
-            if (!this.rightExistsLookup.rightExists(value)) { violations.add(Violation(ConstraintKind.FOREIGN_KEY, "right", emptyMap(), "Right must reference an existing record")) }
+            if (!this.rightExistsLookup.rightExists(value)) { violations.add(ConstraintKind.FOREIGN_KEY, "right", emptyMap(), "Right must reference an existing record") }
         }
 
-        return ValidationResult.of(violations)
+        return violations.toResult()
 
     }
 

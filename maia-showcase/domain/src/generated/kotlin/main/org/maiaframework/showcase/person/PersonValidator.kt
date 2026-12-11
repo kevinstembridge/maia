@@ -5,7 +5,7 @@ package org.maiaframework.showcase.person
 
 import org.maiaframework.common.entityvalidation.ConstraintKind
 import org.maiaframework.common.entityvalidation.ValidationResult
-import org.maiaframework.common.entityvalidation.Violation
+import org.maiaframework.common.entityvalidation.Violations
 
 
 class PersonValidator {
@@ -13,24 +13,24 @@ class PersonValidator {
 
     fun validate(entity: PersonEntity): ValidationResult {
 
-        val violations = mutableListOf<Violation>()
+        val violations = Violations()
 
         entity.displayName.let { value ->
-            if (value.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "displayName", emptyMap(), "displayName must not be blank")) }
+            if (value.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "displayName", emptyMap(), "displayName must not be blank") }
         }
 
         entity.firstName.let { value ->
             val text = value?.value
-            if (text != null && (text.length > 100L)) { violations.add(Violation(ConstraintKind.LENGTH, "firstName", mapOf("max" to 100L), "First Name length must be at most 100")) }
+            if (text != null && (text.length > 100L)) { violations.add(ConstraintKind.LENGTH, "firstName", mapOf("max" to 100L), "First Name length must be at most 100") }
         }
 
         entity.lastName.let { value ->
             val text = value.value
-            if (text.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "lastName", emptyMap(), "Last Name must not be blank")) }
-            if (text.length > 100L) { violations.add(Violation(ConstraintKind.LENGTH, "lastName", mapOf("max" to 100L), "Last Name length must be at most 100")) }
+            if (text.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "lastName", emptyMap(), "Last Name must not be blank") }
+            if (text.length > 100L) { violations.add(ConstraintKind.LENGTH, "lastName", mapOf("max" to 100L), "Last Name length must be at most 100") }
         }
 
-        return ValidationResult.of(violations)
+        return violations.toResult()
 
     }
 

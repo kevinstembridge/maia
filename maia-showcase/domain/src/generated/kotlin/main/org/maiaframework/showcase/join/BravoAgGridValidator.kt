@@ -5,7 +5,7 @@ package org.maiaframework.showcase.join
 
 import org.maiaframework.common.entityvalidation.ConstraintKind
 import org.maiaframework.common.entityvalidation.ValidationResult
-import org.maiaframework.common.entityvalidation.Violation
+import org.maiaframework.common.entityvalidation.Violations
 
 
 class BravoAgGridValidator(private val alphaExistsLookup: BravoAgGridAlphaExistsLookup) {
@@ -13,18 +13,18 @@ class BravoAgGridValidator(private val alphaExistsLookup: BravoAgGridAlphaExists
 
     fun validate(entity: BravoAgGridEntity): ValidationResult {
 
-        val violations = mutableListOf<Violation>()
+        val violations = Violations()
 
         entity.alpha.let { value ->
-            if (!this.alphaExistsLookup.alphaExists(value)) { violations.add(Violation(ConstraintKind.FOREIGN_KEY, "alpha", emptyMap(), "alpha must reference an existing record")) }
+            if (!this.alphaExistsLookup.alphaExists(value)) { violations.add(ConstraintKind.FOREIGN_KEY, "alpha", emptyMap(), "alpha must reference an existing record") }
         }
 
         entity.someString.let { value ->
-            if (value.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "someString", emptyMap(), "someString must not be blank")) }
-            if (value.length > 100L) { violations.add(Violation(ConstraintKind.LENGTH, "someString", mapOf("max" to 100L), "someString length must be at most 100")) }
+            if (value.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "someString", emptyMap(), "someString must not be blank") }
+            if (value.length > 100L) { violations.add(ConstraintKind.LENGTH, "someString", mapOf("max" to 100L), "someString length must be at most 100") }
         }
 
-        return ValidationResult.of(violations)
+        return violations.toResult()
 
     }
 

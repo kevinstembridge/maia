@@ -5,7 +5,7 @@ package org.maiaframework.showcase.filter_sample
 
 import org.maiaframework.common.entityvalidation.ConstraintKind
 import org.maiaframework.common.entityvalidation.ValidationResult
-import org.maiaframework.common.entityvalidation.Violation
+import org.maiaframework.common.entityvalidation.Violations
 
 
 class AgGridFilterSampleValidator {
@@ -13,18 +13,18 @@ class AgGridFilterSampleValidator {
 
     fun validate(entity: AgGridFilterSampleEntity): ValidationResult {
 
-        val violations = mutableListOf<Violation>()
+        val violations = Violations()
 
         entity.textNullable.let { value ->
-            if (value != null && (value.length > 100L)) { violations.add(Violation(ConstraintKind.LENGTH, "textNullable", mapOf("max" to 100L), "Text Nullable length must be at most 100")) }
+            if (value != null && (value.length > 100L)) { violations.add(ConstraintKind.LENGTH, "textNullable", mapOf("max" to 100L), "Text Nullable length must be at most 100") }
         }
 
         entity.textRequired.let { value ->
-            if (value.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "textRequired", emptyMap(), "Text Required must not be blank")) }
-            if (value.length > 100L) { violations.add(Violation(ConstraintKind.LENGTH, "textRequired", mapOf("max" to 100L), "Text Required length must be at most 100")) }
+            if (value.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "textRequired", emptyMap(), "Text Required must not be blank") }
+            if (value.length > 100L) { violations.add(ConstraintKind.LENGTH, "textRequired", mapOf("max" to 100L), "Text Required length must be at most 100") }
         }
 
-        return ValidationResult.of(violations)
+        return violations.toResult()
 
     }
 

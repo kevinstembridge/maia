@@ -5,7 +5,7 @@ package org.maiaframework.showcase.history
 
 import org.maiaframework.common.entityvalidation.ConstraintKind
 import org.maiaframework.common.entityvalidation.ValidationResult
-import org.maiaframework.common.entityvalidation.Violation
+import org.maiaframework.common.entityvalidation.Violations
 
 
 class HistorySubTwoValidator(
@@ -16,17 +16,17 @@ class HistorySubTwoValidator(
 
     fun validate(entity: HistorySubTwoEntity): ValidationResult {
 
-        val violations = mutableListOf<Violation>()
+        val violations = Violations()
 
         entity.createdBy.let { value ->
-            if (!this.createdByExistsLookup.createdByExists(value)) { violations.add(Violation(ConstraintKind.FOREIGN_KEY, "createdBy", emptyMap(), "Created By must reference an existing record")) }
+            if (!this.createdByExistsLookup.createdByExists(value)) { violations.add(ConstraintKind.FOREIGN_KEY, "createdBy", emptyMap(), "Created By must reference an existing record") }
         }
 
         entity.lastModifiedBy.let { value ->
-            if (!this.lastModifiedByExistsLookup.lastModifiedByExists(value)) { violations.add(Violation(ConstraintKind.FOREIGN_KEY, "lastModifiedBy", emptyMap(), "Last Modified By must reference an existing record")) }
+            if (!this.lastModifiedByExistsLookup.lastModifiedByExists(value)) { violations.add(ConstraintKind.FOREIGN_KEY, "lastModifiedBy", emptyMap(), "Last Modified By must reference an existing record") }
         }
 
-        return ValidationResult.of(violations)
+        return violations.toResult()
 
     }
 

@@ -5,7 +5,7 @@ package org.maiaframework.showcase.validation
 
 import org.maiaframework.common.entityvalidation.ConstraintKind
 import org.maiaframework.common.entityvalidation.ValidationResult
-import org.maiaframework.common.entityvalidation.Violation
+import org.maiaframework.common.entityvalidation.Violations
 
 
 class ValidationRefValidator {
@@ -13,14 +13,14 @@ class ValidationRefValidator {
 
     fun validate(entity: ValidationRefEntity): ValidationResult {
 
-        val violations = mutableListOf<Violation>()
+        val violations = Violations()
 
         entity.name.let { value ->
-            if (value.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "name", emptyMap(), "Name must not be blank")) }
-            if (value.length > 100L) { violations.add(Violation(ConstraintKind.LENGTH, "name", mapOf("max" to 100L), "Name length must be at most 100")) }
+            if (value.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "name", emptyMap(), "Name must not be blank") }
+            if (value.length > 100L) { violations.add(ConstraintKind.LENGTH, "name", mapOf("max" to 100L), "Name length must be at most 100") }
         }
 
-        return ValidationResult.of(violations)
+        return violations.toResult()
 
     }
 

@@ -5,7 +5,7 @@ package org.maiaframework.showcase.unmodifiable
 
 import org.maiaframework.common.entityvalidation.ConstraintKind
 import org.maiaframework.common.entityvalidation.ValidationResult
-import org.maiaframework.common.entityvalidation.Violation
+import org.maiaframework.common.entityvalidation.Violations
 
 
 class UnmodifiableValidator(private val someUniqueIntLookup: UnmodifiableSomeUniqueIntLookup) {
@@ -13,13 +13,13 @@ class UnmodifiableValidator(private val someUniqueIntLookup: UnmodifiableSomeUni
 
     fun validate(entity: UnmodifiableEntity): ValidationResult {
 
-        val violations = mutableListOf<Violation>()
+        val violations = Violations()
 
         entity.someUniqueInt.let { value ->
-            if (this.someUniqueIntLookup.isTaken(value, entity.id)) { violations.add(Violation(ConstraintKind.UNIQUE, "someUniqueInt", emptyMap(), "someUniqueInt is already in use")) }
+            if (this.someUniqueIntLookup.isTaken(value, entity.id)) { violations.add(ConstraintKind.UNIQUE, "someUniqueInt", emptyMap(), "someUniqueInt is already in use") }
         }
 
-        return ValidationResult.of(violations)
+        return violations.toResult()
 
     }
 

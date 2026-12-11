@@ -5,7 +5,7 @@ package org.maiaframework.showcase.indexed
 
 import org.maiaframework.common.entityvalidation.ConstraintKind
 import org.maiaframework.common.entityvalidation.ValidationResult
-import org.maiaframework.common.entityvalidation.Violation
+import org.maiaframework.common.entityvalidation.Violations
 
 
 class WithOptionalIndexFieldValidator {
@@ -13,25 +13,25 @@ class WithOptionalIndexFieldValidator {
 
     fun validate(entity: WithOptionalIndexFieldEntity): ValidationResult {
 
-        val violations = mutableListOf<Violation>()
+        val violations = Violations()
 
         entity.someOptionalString1.let { value ->
             val text = value?.value
-            if (text != null && (text.length > 100L)) { violations.add(Violation(ConstraintKind.LENGTH, "someOptionalString1", mapOf("max" to 100L), "someOptionalString1 length must be at most 100")) }
+            if (text != null && (text.length > 100L)) { violations.add(ConstraintKind.LENGTH, "someOptionalString1", mapOf("max" to 100L), "someOptionalString1 length must be at most 100") }
         }
 
         entity.someOptionalString2.let { value ->
             val text = value?.value
-            if (text != null && (text.length > 100L)) { violations.add(Violation(ConstraintKind.LENGTH, "someOptionalString2", mapOf("max" to 100L), "someOptionalString2 length must be at most 100")) }
+            if (text != null && (text.length > 100L)) { violations.add(ConstraintKind.LENGTH, "someOptionalString2", mapOf("max" to 100L), "someOptionalString2 length must be at most 100") }
         }
 
         entity.someString.let { value ->
             val text = value.value
-            if (text.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "someString", emptyMap(), "someString must not be blank")) }
-            if (text.length > 100L) { violations.add(Violation(ConstraintKind.LENGTH, "someString", mapOf("max" to 100L), "someString length must be at most 100")) }
+            if (text.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "someString", emptyMap(), "someString must not be blank") }
+            if (text.length > 100L) { violations.add(ConstraintKind.LENGTH, "someString", mapOf("max" to 100L), "someString length must be at most 100") }
         }
 
-        return ValidationResult.of(violations)
+        return violations.toResult()
 
     }
 

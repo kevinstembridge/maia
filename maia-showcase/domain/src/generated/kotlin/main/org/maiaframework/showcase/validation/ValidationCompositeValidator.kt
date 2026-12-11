@@ -5,7 +5,7 @@ package org.maiaframework.showcase.validation
 
 import org.maiaframework.common.entityvalidation.ConstraintKind
 import org.maiaframework.common.entityvalidation.ValidationResult
-import org.maiaframework.common.entityvalidation.Violation
+import org.maiaframework.common.entityvalidation.Violations
 
 
 class ValidationCompositeValidator(private val uniqueCodeLookup: ValidationCompositeUniqueCodeLookup) {
@@ -13,20 +13,20 @@ class ValidationCompositeValidator(private val uniqueCodeLookup: ValidationCompo
 
     fun validate(entity: ValidationCompositeEntity): ValidationResult {
 
-        val violations = mutableListOf<Violation>()
+        val violations = Violations()
 
         entity.keyPart.let { value ->
-            if (value.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "keyPart", emptyMap(), "Key Part must not be blank")) }
-            if (value.length > 50L) { violations.add(Violation(ConstraintKind.LENGTH, "keyPart", mapOf("max" to 50L), "Key Part length must be at most 50")) }
+            if (value.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "keyPart", emptyMap(), "Key Part must not be blank") }
+            if (value.length > 50L) { violations.add(ConstraintKind.LENGTH, "keyPart", mapOf("max" to 50L), "Key Part length must be at most 50") }
         }
 
         entity.uniqueCode.let { value ->
-            if (value.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "uniqueCode", emptyMap(), "Unique Code must not be blank")) }
-            if (value.length > 50L) { violations.add(Violation(ConstraintKind.LENGTH, "uniqueCode", mapOf("max" to 50L), "Unique Code length must be at most 50")) }
-            if (this.uniqueCodeLookup.isTaken(value, entity.primaryKey)) { violations.add(Violation(ConstraintKind.UNIQUE, "uniqueCode", emptyMap(), "Unique Code is already in use")) }
+            if (value.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "uniqueCode", emptyMap(), "Unique Code must not be blank") }
+            if (value.length > 50L) { violations.add(ConstraintKind.LENGTH, "uniqueCode", mapOf("max" to 50L), "Unique Code length must be at most 50") }
+            if (this.uniqueCodeLookup.isTaken(value, entity.primaryKey)) { violations.add(ConstraintKind.UNIQUE, "uniqueCode", emptyMap(), "Unique Code is already in use") }
         }
 
-        return ValidationResult.of(violations)
+        return violations.toResult()
 
     }
 

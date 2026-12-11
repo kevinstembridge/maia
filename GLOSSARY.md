@@ -283,8 +283,12 @@ The elapsed calendar days from an issue's first entry into any Backlog column to
 _Avoid_: Throughput time, cycle time (a different clock)
 
 **Flow efficiency**:
-The share of an issue's Cycle time spent in active columns, in calendar days. Time in the Triage and Backlog columns is not part of it, so it is always measured against Cycle time, never Lead time.
+The share of an issue's Cycle time spent in active columns, in calendar days: active time divided by active plus waiting time. Time is summed over every visit to a column between the issue's Cycle time start and its most recent entry into the Done column, so a reopened or bouncing issue counts all its visits. Time in the Triage and Backlog columns, even a return to one inside that window, is part of neither side, so it is never measured against Lead time.
 _Avoid_: Process efficiency, touch time ratio
+
+**Weekly flow efficiency**:
+For a week, the Flow efficiency of the chosen issue types' issues whose most recent entry into the Done column fell in that week, taken as the sum of their active time over the sum of their active plus waiting time, not the average of their individual Flow efficiencies. An issue with no active or waiting time is left out. A week with no counted issues has no value. Weeks run Monday to Sunday in the viewer's time zone.
+_Avoid_: Average flow efficiency
 
 **Correctness**:
 For a week, the share of counted issues that are not bugs: the non-bug issues whose most recent entry into the Done column fell in that week, divided by those same issues plus the bug issues logged that week. Weeks run Monday to Sunday in the viewer's time zone.

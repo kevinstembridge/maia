@@ -5,7 +5,7 @@ package org.maiaframework.showcase.party.contact
 
 import org.maiaframework.common.entityvalidation.ConstraintKind
 import org.maiaframework.common.entityvalidation.ValidationResult
-import org.maiaframework.common.entityvalidation.Violation
+import org.maiaframework.common.entityvalidation.Violations
 
 
 class EmailAddressVerificationValidator(
@@ -17,26 +17,26 @@ class EmailAddressVerificationValidator(
 
     fun validate(entity: EmailAddressVerificationEntity): ValidationResult {
 
-        val violations = mutableListOf<Violation>()
+        val violations = Violations()
 
         entity.createdBy.let { value ->
-            if (value != null && !this.createdByExistsLookup.createdByExists(value)) { violations.add(Violation(ConstraintKind.FOREIGN_KEY, "createdBy", emptyMap(), "Created By must reference an existing record")) }
+            if (value != null && !this.createdByExistsLookup.createdByExists(value)) { violations.add(ConstraintKind.FOREIGN_KEY, "createdBy", emptyMap(), "Created By must reference an existing record") }
         }
 
         entity.emailAddress.let { value ->
-            if (!this.emailAddressExistsLookup.emailAddressExists(value)) { violations.add(Violation(ConstraintKind.FOREIGN_KEY, "emailAddress", emptyMap(), "emailAddress must reference an existing record")) }
+            if (!this.emailAddressExistsLookup.emailAddressExists(value)) { violations.add(ConstraintKind.FOREIGN_KEY, "emailAddress", emptyMap(), "emailAddress must reference an existing record") }
         }
 
         entity.ipAddress.let { value ->
             val text = value?.value
-            if (text != null && (text.length < 11L || text.length > 20L)) { violations.add(Violation(ConstraintKind.LENGTH, "ipAddress", mapOf("min" to 11L, "max" to 20L), "ipAddress length must be between 11 and 20")) }
+            if (text != null && (text.length < 11L || text.length > 20L)) { violations.add(ConstraintKind.LENGTH, "ipAddress", mapOf("min" to 11L, "max" to 20L), "ipAddress length must be between 11 and 20") }
         }
 
         entity.lastModifiedBy.let { value ->
-            if (value != null && !this.lastModifiedByExistsLookup.lastModifiedByExists(value)) { violations.add(Violation(ConstraintKind.FOREIGN_KEY, "lastModifiedBy", emptyMap(), "Last Modified By must reference an existing record")) }
+            if (value != null && !this.lastModifiedByExistsLookup.lastModifiedByExists(value)) { violations.add(ConstraintKind.FOREIGN_KEY, "lastModifiedBy", emptyMap(), "Last Modified By must reference an existing record") }
         }
 
-        return ValidationResult.of(violations)
+        return violations.toResult()
 
     }
 

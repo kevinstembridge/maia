@@ -5,7 +5,7 @@ package org.maiaframework.showcase.versioned
 
 import org.maiaframework.common.entityvalidation.ConstraintKind
 import org.maiaframework.common.entityvalidation.ValidationResult
-import org.maiaframework.common.entityvalidation.Violation
+import org.maiaframework.common.entityvalidation.Violations
 
 
 class SomeVersionedValidator(private val someIntLookup: SomeVersionedSomeIntLookup) {
@@ -13,18 +13,18 @@ class SomeVersionedValidator(private val someIntLookup: SomeVersionedSomeIntLook
 
     fun validate(entity: SomeVersionedEntity): ValidationResult {
 
-        val violations = mutableListOf<Violation>()
+        val violations = Violations()
 
         entity.someInt.let { value ->
-            if (this.someIntLookup.isTaken(value, entity.id)) { violations.add(Violation(ConstraintKind.UNIQUE, "someInt", emptyMap(), "Some Int is already in use")) }
+            if (this.someIntLookup.isTaken(value, entity.id)) { violations.add(ConstraintKind.UNIQUE, "someInt", emptyMap(), "Some Int is already in use") }
         }
 
         entity.someString.let { value ->
-            if (value.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "someString", emptyMap(), "Some String must not be blank")) }
-            if (value.length > 100L) { violations.add(Violation(ConstraintKind.LENGTH, "someString", mapOf("max" to 100L), "Some String length must be at most 100")) }
+            if (value.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "someString", emptyMap(), "Some String must not be blank") }
+            if (value.length > 100L) { violations.add(ConstraintKind.LENGTH, "someString", mapOf("max" to 100L), "Some String length must be at most 100") }
         }
 
-        return ValidationResult.of(violations)
+        return violations.toResult()
 
     }
 

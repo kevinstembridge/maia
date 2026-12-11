@@ -5,7 +5,7 @@ package org.maiaframework.showcase.contact
 
 import org.maiaframework.common.entityvalidation.ConstraintKind
 import org.maiaframework.common.entityvalidation.ValidationResult
-import org.maiaframework.common.entityvalidation.Violation
+import org.maiaframework.common.entityvalidation.Violations
 import org.maiaframework.common.entityvalidation.isValidEmail
 
 
@@ -14,20 +14,20 @@ class EmailAddressValidator(private val createdByExistsLookup: EmailAddressCreat
 
     fun validate(entity: EmailAddressEntity): ValidationResult {
 
-        val violations = mutableListOf<Violation>()
+        val violations = Violations()
 
         entity.createdBy.let { value ->
-            if (!this.createdByExistsLookup.createdByExists(value)) { violations.add(Violation(ConstraintKind.FOREIGN_KEY, "createdBy", emptyMap(), "Created By must reference an existing record")) }
+            if (!this.createdByExistsLookup.createdByExists(value)) { violations.add(ConstraintKind.FOREIGN_KEY, "createdBy", emptyMap(), "Created By must reference an existing record") }
         }
 
         entity.emailAddress.let { value ->
             val text = value.value
-            if (text.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "emailAddress", emptyMap(), "emailAddress must not be blank")) }
-            if (text.length < 5L || text.length > 500L) { violations.add(Violation(ConstraintKind.LENGTH, "emailAddress", mapOf("min" to 5L, "max" to 500L), "emailAddress length must be between 5 and 500")) }
-            if (!isValidEmail(text)) { violations.add(Violation(ConstraintKind.EMAIL, "emailAddress", emptyMap(), "emailAddress must be a valid email address")) }
+            if (text.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "emailAddress", emptyMap(), "emailAddress must not be blank") }
+            if (text.length < 5L || text.length > 500L) { violations.add(ConstraintKind.LENGTH, "emailAddress", mapOf("min" to 5L, "max" to 500L), "emailAddress length must be between 5 and 500") }
+            if (!isValidEmail(text)) { violations.add(ConstraintKind.EMAIL, "emailAddress", emptyMap(), "emailAddress must be a valid email address") }
         }
 
-        return ValidationResult.of(violations)
+        return violations.toResult()
 
     }
 

@@ -5,7 +5,7 @@ package org.maiaframework.showcase.user
 
 import org.maiaframework.common.entityvalidation.ConstraintKind
 import org.maiaframework.common.entityvalidation.ValidationResult
-import org.maiaframework.common.entityvalidation.Violation
+import org.maiaframework.common.entityvalidation.Violations
 
 
 class UserGroupMembershipValidator(
@@ -16,17 +16,17 @@ class UserGroupMembershipValidator(
 
     fun validate(entity: UserGroupMembershipEntity): ValidationResult {
 
-        val violations = mutableListOf<Violation>()
+        val violations = Violations()
 
         entity.user.let { value ->
-            if (!this.userExistsLookup.userExists(value)) { violations.add(Violation(ConstraintKind.FOREIGN_KEY, "user", emptyMap(), "User must reference an existing record")) }
+            if (!this.userExistsLookup.userExists(value)) { violations.add(ConstraintKind.FOREIGN_KEY, "user", emptyMap(), "User must reference an existing record") }
         }
 
         entity.userGroup.let { value ->
-            if (!this.userGroupExistsLookup.userGroupExists(value)) { violations.add(Violation(ConstraintKind.FOREIGN_KEY, "userGroup", emptyMap(), "User Group must reference an existing record")) }
+            if (!this.userGroupExistsLookup.userGroupExists(value)) { violations.add(ConstraintKind.FOREIGN_KEY, "userGroup", emptyMap(), "User Group must reference an existing record") }
         }
 
-        return ValidationResult.of(violations)
+        return violations.toResult()
 
     }
 

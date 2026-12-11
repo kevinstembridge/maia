@@ -5,7 +5,7 @@ package org.maiaframework.showcase.many_to_many
 
 import org.maiaframework.common.entityvalidation.ConstraintKind
 import org.maiaframework.common.entityvalidation.ValidationResult
-import org.maiaframework.common.entityvalidation.Violation
+import org.maiaframework.common.entityvalidation.Violations
 
 
 class LeftToRightSystemEffectiveValidator(
@@ -16,17 +16,17 @@ class LeftToRightSystemEffectiveValidator(
 
     fun validate(entity: LeftToRightSystemEffectiveEntity): ValidationResult {
 
-        val violations = mutableListOf<Violation>()
+        val violations = Violations()
 
         entity.leftSystemEffective.let { value ->
-            if (!this.leftSystemEffectiveExistsLookup.leftSystemEffectiveExists(value)) { violations.add(Violation(ConstraintKind.FOREIGN_KEY, "leftSystemEffective", emptyMap(), "Left System Effective must reference an existing record")) }
+            if (!this.leftSystemEffectiveExistsLookup.leftSystemEffectiveExists(value)) { violations.add(ConstraintKind.FOREIGN_KEY, "leftSystemEffective", emptyMap(), "Left System Effective must reference an existing record") }
         }
 
         entity.rightSystemEffective.let { value ->
-            if (!this.rightSystemEffectiveExistsLookup.rightSystemEffectiveExists(value)) { violations.add(Violation(ConstraintKind.FOREIGN_KEY, "rightSystemEffective", emptyMap(), "Right System Effective must reference an existing record")) }
+            if (!this.rightSystemEffectiveExistsLookup.rightSystemEffectiveExists(value)) { violations.add(ConstraintKind.FOREIGN_KEY, "rightSystemEffective", emptyMap(), "Right System Effective must reference an existing record") }
         }
 
-        return ValidationResult.of(violations)
+        return violations.toResult()
 
     }
 

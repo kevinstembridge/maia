@@ -5,7 +5,7 @@ package org.maiaframework.showcase.org
 
 import org.maiaframework.common.entityvalidation.ConstraintKind
 import org.maiaframework.common.entityvalidation.ValidationResult
-import org.maiaframework.common.entityvalidation.Violation
+import org.maiaframework.common.entityvalidation.Violations
 
 
 class OrganizationValidator {
@@ -13,18 +13,18 @@ class OrganizationValidator {
 
     fun validate(entity: OrganizationEntity): ValidationResult {
 
-        val violations = mutableListOf<Violation>()
+        val violations = Violations()
 
         entity.displayName.let { value ->
-            if (value.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "displayName", emptyMap(), "displayName must not be blank")) }
+            if (value.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "displayName", emptyMap(), "displayName must not be blank") }
         }
 
         entity.orgName.let { value ->
-            if (value.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "orgName", emptyMap(), "Organization Name must not be blank")) }
-            if (value.length > 300L) { violations.add(Violation(ConstraintKind.LENGTH, "orgName", mapOf("max" to 300L), "Organization Name length must be at most 300")) }
+            if (value.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "orgName", emptyMap(), "Organization Name must not be blank") }
+            if (value.length > 300L) { violations.add(ConstraintKind.LENGTH, "orgName", mapOf("max" to 300L), "Organization Name length must be at most 300") }
         }
 
-        return ValidationResult.of(violations)
+        return violations.toResult()
 
     }
 

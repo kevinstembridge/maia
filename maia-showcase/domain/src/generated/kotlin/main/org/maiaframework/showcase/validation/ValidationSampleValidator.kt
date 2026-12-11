@@ -5,7 +5,7 @@ package org.maiaframework.showcase.validation
 
 import org.maiaframework.common.entityvalidation.ConstraintKind
 import org.maiaframework.common.entityvalidation.ValidationResult
-import org.maiaframework.common.entityvalidation.Violation
+import org.maiaframework.common.entityvalidation.Violations
 import org.maiaframework.common.entityvalidation.isValidEmail
 import org.maiaframework.common.entityvalidation.isValidUrl
 
@@ -20,112 +20,111 @@ class ValidationSampleValidator(
 
     fun validate(entity: ValidationSampleEntity): ValidationResult {
 
-        val violations = mutableListOf<Violation>()
+        val violations = Violations()
 
         entity.baseCode.let { value ->
-            if (value != null && (value.length > 10L)) { violations.add(Violation(ConstraintKind.LENGTH, "baseCode", mapOf("max" to 10L), "Base Code length must be at most 10")) }
+            if (value != null && (value.length > 10L)) { violations.add(ConstraintKind.LENGTH, "baseCode", mapOf("max" to 10L), "Base Code length must be at most 10") }
         }
 
         entity.baseName.let { value ->
-            if (value.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "baseName", emptyMap(), "Base Name must not be blank")) }
-            if (value.length < 2L || value.length > 20L) { violations.add(Violation(ConstraintKind.LENGTH, "baseName", mapOf("min" to 2L, "max" to 20L), "Base Name length must be between 2 and 20")) }
+            if (value.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "baseName", emptyMap(), "Base Name must not be blank") }
+            if (value.length < 2L || value.length > 20L) { violations.add(ConstraintKind.LENGTH, "baseName", mapOf("min" to 2L, "max" to 20L), "Base Name length must be between 2 and 20") }
         }
 
         entity.email.let { value ->
-            if (value.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "email", emptyMap(), "Email must not be blank")) }
-            if (value.length < 5L || value.length > 500L) { violations.add(Violation(ConstraintKind.LENGTH, "email", mapOf("min" to 5L, "max" to 500L), "Email length must be between 5 and 500")) }
-            if (!isValidEmail(value)) { violations.add(Violation(ConstraintKind.EMAIL, "email", emptyMap(), "Email must be a valid email address")) }
+            if (value.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "email", emptyMap(), "Email must not be blank") }
+            if (value.length < 5L || value.length > 500L) { violations.add(ConstraintKind.LENGTH, "email", mapOf("min" to 5L, "max" to 500L), "Email length must be between 5 and 500") }
+            if (!isValidEmail(value)) { violations.add(ConstraintKind.EMAIL, "email", emptyMap(), "Email must be a valid email address") }
         }
 
         entity.emailNullable.let { value ->
-            if (value != null && (value.length < 5L || value.length > 500L)) { violations.add(Violation(ConstraintKind.LENGTH, "emailNullable", mapOf("min" to 5L, "max" to 500L), "Email Nullable length must be between 5 and 500")) }
-            if (!isValidEmail(value)) { violations.add(Violation(ConstraintKind.EMAIL, "emailNullable", emptyMap(), "Email Nullable must be a valid email address")) }
+            if (value != null && (value.length < 5L || value.length > 500L)) { violations.add(ConstraintKind.LENGTH, "emailNullable", mapOf("min" to 5L, "max" to 500L), "Email Nullable length must be between 5 and 500") }
+            if (!isValidEmail(value)) { violations.add(ConstraintKind.EMAIL, "emailNullable", emptyMap(), "Email Nullable must be a valid email address") }
         }
 
         entity.groupCode.let { value ->
-            if (value.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "groupCode", emptyMap(), "Group Code must not be blank")) }
-            if (value.length > 50L) { violations.add(Violation(ConstraintKind.LENGTH, "groupCode", mapOf("max" to 50L), "Group Code length must be at most 50")) }
+            if (value.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "groupCode", emptyMap(), "Group Code must not be blank") }
+            if (value.length > 50L) { violations.add(ConstraintKind.LENGTH, "groupCode", mapOf("max" to 50L), "Group Code length must be at most 50") }
         }
 
         entity.itemCode.let { value ->
-            if (value.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "itemCode", emptyMap(), "Item Code must not be blank")) }
-            if (value.length > 50L) { violations.add(Violation(ConstraintKind.LENGTH, "itemCode", mapOf("max" to 50L), "Item Code length must be at most 50")) }
+            if (value.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "itemCode", emptyMap(), "Item Code must not be blank") }
+            if (value.length > 50L) { violations.add(ConstraintKind.LENGTH, "itemCode", mapOf("max" to 50L), "Item Code length must be at most 50") }
         }
 
         entity.lengthText.let { value ->
-            if (value.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "lengthText", emptyMap(), "Length Text must not be blank")) }
-            if (value.length < 3L || value.length > 8L) { violations.add(Violation(ConstraintKind.LENGTH, "lengthText", mapOf("min" to 3L, "max" to 8L), "Length Text length must be between 3 and 8")) }
+            if (value.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "lengthText", emptyMap(), "Length Text must not be blank") }
+            if (value.length < 3L || value.length > 8L) { violations.add(ConstraintKind.LENGTH, "lengthText", mapOf("min" to 3L, "max" to 8L), "Length Text length must be between 3 and 8") }
         }
 
         entity.lengthTextNullable.let { value ->
-            if (value != null && (value.length < 3L || value.length > 8L)) { violations.add(Violation(ConstraintKind.LENGTH, "lengthTextNullable", mapOf("min" to 3L, "max" to 8L), "Length Text Nullable length must be between 3 and 8")) }
+            if (value != null && (value.length < 3L || value.length > 8L)) { violations.add(ConstraintKind.LENGTH, "lengthTextNullable", mapOf("min" to 3L, "max" to 8L), "Length Text Nullable length must be between 3 and 8") }
         }
 
         entity.maxCount.let { value ->
-            if (value > 100L) { violations.add(Violation(ConstraintKind.MAX, "maxCount", mapOf("value" to 100L), "Max Count must be at most 100")) }
+            if (value > 100L) { violations.add(ConstraintKind.MAX, "maxCount", mapOf("value" to 100L), "Max Count must be at most 100") }
         }
 
         entity.maxCountNullable.let { value ->
-            if (value != null && value > 100L) { violations.add(Violation(ConstraintKind.MAX, "maxCountNullable", mapOf("value" to 100L), "Max Count Nullable must be at most 100")) }
+            if (value != null && value > 100L) { violations.add(ConstraintKind.MAX, "maxCountNullable", mapOf("value" to 100L), "Max Count Nullable must be at most 100") }
         }
 
         entity.minCount.let { value ->
-            if (value < 1L) { violations.add(Violation(ConstraintKind.MIN, "minCount", mapOf("value" to 1L), "Min Count must be at least 1")) }
+            if (value < 1L) { violations.add(ConstraintKind.MIN, "minCount", mapOf("value" to 1L), "Min Count must be at least 1") }
         }
 
         entity.minCountNullable.let { value ->
-            if (value != null && value < 1L) { violations.add(Violation(ConstraintKind.MIN, "minCountNullable", mapOf("value" to 1L), "Min Count Nullable must be at least 1")) }
+            if (value != null && value < 1L) { violations.add(ConstraintKind.MIN, "minCountNullable", mapOf("value" to 1L), "Min Count Nullable must be at least 1") }
         }
 
         entity.notBlankText.let { value ->
-            if (value.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "notBlankText", emptyMap(), "Not Blank Text must not be blank")) }
+            if (value.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "notBlankText", emptyMap(), "Not Blank Text must not be blank") }
         }
 
         entity.notBlankTextNullable.let { value ->
-            if (value == null || value.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "notBlankTextNullable", emptyMap(), "Not Blank Text Nullable must not be blank")) }
+            if (value == null || value.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "notBlankTextNullable", emptyMap(), "Not Blank Text Nullable must not be blank") }
         }
 
         entity.notEmptyText.let { value ->
-            if (value.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "notEmptyText", emptyMap(), "Not Empty Text must not be blank")) }
-            if (value.isEmpty()) { violations.add(Violation(ConstraintKind.NOT_EMPTY, "notEmptyText", emptyMap(), "Not Empty Text must not be empty")) }
+            if (value.isEmpty()) { violations.add(ConstraintKind.NOT_EMPTY, "notEmptyText", emptyMap(), "Not Empty Text must not be empty") }
         }
 
         entity.notEmptyTextNullable.let { value ->
-            if (value == null || value.isEmpty()) { violations.add(Violation(ConstraintKind.NOT_EMPTY, "notEmptyTextNullable", emptyMap(), "Not Empty Text Nullable must not be empty")) }
+            if (value == null || value.isEmpty()) { violations.add(ConstraintKind.NOT_EMPTY, "notEmptyTextNullable", emptyMap(), "Not Empty Text Nullable must not be empty") }
         }
 
         entity.optionalRef.let { value ->
-            if (value != null && !this.optionalRefExistsLookup.optionalRefExists(value)) { violations.add(Violation(ConstraintKind.FOREIGN_KEY, "optionalRef", emptyMap(), "Optional Ref must reference an existing record")) }
+            if (value != null && !this.optionalRefExistsLookup.optionalRefExists(value)) { violations.add(ConstraintKind.FOREIGN_KEY, "optionalRef", emptyMap(), "Optional Ref must reference an existing record") }
         }
 
         entity.ref.let { value ->
-            if (!this.refExistsLookup.refExists(value)) { violations.add(Violation(ConstraintKind.FOREIGN_KEY, "ref", emptyMap(), "Ref must reference an existing record")) }
+            if (!this.refExistsLookup.refExists(value)) { violations.add(ConstraintKind.FOREIGN_KEY, "ref", emptyMap(), "Ref must reference an existing record") }
         }
 
         entity.requiredNote.let { value ->
-            if (value == null) { violations.add(Violation(ConstraintKind.NOT_NULL, "requiredNote", emptyMap(), "Required Note must not be null")) }
+            if (value == null) { violations.add(ConstraintKind.NOT_NULL, "requiredNote", emptyMap(), "Required Note must not be null") }
         }
 
         entity.uniqueCode.let { value ->
-            if (value.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "uniqueCode", emptyMap(), "Unique Code must not be blank")) }
-            if (value.length > 50L) { violations.add(Violation(ConstraintKind.LENGTH, "uniqueCode", mapOf("max" to 50L), "Unique Code length must be at most 50")) }
-            if (this.uniqueCodeLookup.isTaken(value, entity.id)) { violations.add(Violation(ConstraintKind.UNIQUE, "uniqueCode", emptyMap(), "Unique Code is already in use")) }
+            if (value.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "uniqueCode", emptyMap(), "Unique Code must not be blank") }
+            if (value.length > 50L) { violations.add(ConstraintKind.LENGTH, "uniqueCode", mapOf("max" to 50L), "Unique Code length must be at most 50") }
+            if (this.uniqueCodeLookup.isTaken(value, entity.id)) { violations.add(ConstraintKind.UNIQUE, "uniqueCode", emptyMap(), "Unique Code is already in use") }
         }
 
         entity.website.let { value ->
-            if (value.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "website", emptyMap(), "Website must not be blank")) }
-            if (value.length < 5L || value.length > 500L) { violations.add(Violation(ConstraintKind.LENGTH, "website", mapOf("min" to 5L, "max" to 500L), "Website length must be between 5 and 500")) }
-            if (!isValidUrl(value)) { violations.add(Violation(ConstraintKind.URL, "website", emptyMap(), "Website must be a valid URL")) }
+            if (value.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "website", emptyMap(), "Website must not be blank") }
+            if (value.length < 5L || value.length > 500L) { violations.add(ConstraintKind.LENGTH, "website", mapOf("min" to 5L, "max" to 500L), "Website length must be between 5 and 500") }
+            if (!isValidUrl(value)) { violations.add(ConstraintKind.URL, "website", emptyMap(), "Website must be a valid URL") }
         }
 
         entity.websiteNullable.let { value ->
-            if (value != null && (value.length < 5L || value.length > 500L)) { violations.add(Violation(ConstraintKind.LENGTH, "websiteNullable", mapOf("min" to 5L, "max" to 500L), "Website Nullable length must be between 5 and 500")) }
-            if (!isValidUrl(value)) { violations.add(Violation(ConstraintKind.URL, "websiteNullable", emptyMap(), "Website Nullable must be a valid URL")) }
+            if (value != null && (value.length < 5L || value.length > 500L)) { violations.add(ConstraintKind.LENGTH, "websiteNullable", mapOf("min" to 5L, "max" to 500L), "Website Nullable length must be between 5 and 500") }
+            if (!isValidUrl(value)) { violations.add(ConstraintKind.URL, "websiteNullable", emptyMap(), "Website Nullable must be a valid URL") }
         }
 
-        if (this.groupCodeAndItemCodeLookup.isTaken(entity.groupCode, entity.itemCode, entity.id)) { violations.add(Violation(ConstraintKind.UNIQUE, null, mapOf("fields" to listOf("groupCode", "itemCode")), "Group Code and Item Code combination is already in use")) }
+        if (this.groupCodeAndItemCodeLookup.isTaken(entity.groupCode, entity.itemCode, entity.id)) { violations.add(ConstraintKind.UNIQUE, null, mapOf("fields" to listOf("groupCode", "itemCode")), "Group Code and Item Code combination is already in use") }
 
-        return ValidationResult.of(violations)
+        return violations.toResult()
 
     }
 

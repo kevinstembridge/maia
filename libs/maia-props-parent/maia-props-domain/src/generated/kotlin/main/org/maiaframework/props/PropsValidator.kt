@@ -5,7 +5,7 @@ package org.maiaframework.props
 
 import org.maiaframework.common.entityvalidation.ConstraintKind
 import org.maiaframework.common.entityvalidation.ValidationResult
-import org.maiaframework.common.entityvalidation.Violation
+import org.maiaframework.common.entityvalidation.Violations
 
 
 class PropsValidator(private val propertyNameLookup: PropsPropertyNameLookup) {
@@ -13,29 +13,29 @@ class PropsValidator(private val propertyNameLookup: PropsPropertyNameLookup) {
 
     fun validate(entity: PropsEntity): ValidationResult {
 
-        val violations = mutableListOf<Violation>()
+        val violations = Violations()
 
         entity.comment.let { value ->
-            if (value != null && (value.length > 200L)) { violations.add(Violation(ConstraintKind.LENGTH, "comment", mapOf("max" to 200L), "comment length must be at most 200")) }
+            if (value != null && (value.length > 200L)) { violations.add(ConstraintKind.LENGTH, "comment", mapOf("max" to 200L), "comment length must be at most 200") }
         }
 
         entity.lastModifiedByUsername.let { value ->
-            if (value.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "lastModifiedByUsername", emptyMap(), "Last Modified By must not be blank")) }
-            if (value.length > 100L) { violations.add(Violation(ConstraintKind.LENGTH, "lastModifiedByUsername", mapOf("max" to 100L), "Last Modified By length must be at most 100")) }
+            if (value.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "lastModifiedByUsername", emptyMap(), "Last Modified By must not be blank") }
+            if (value.length > 100L) { violations.add(ConstraintKind.LENGTH, "lastModifiedByUsername", mapOf("max" to 100L), "Last Modified By length must be at most 100") }
         }
 
         entity.propertyName.let { value ->
-            if (value.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "propertyName", emptyMap(), "propertyName must not be blank")) }
-            if (value.length > 200L) { violations.add(Violation(ConstraintKind.LENGTH, "propertyName", mapOf("max" to 200L), "propertyName length must be at most 200")) }
-            if (this.propertyNameLookup.isTaken(value, entity.id)) { violations.add(Violation(ConstraintKind.UNIQUE, "propertyName", emptyMap(), "propertyName is already in use")) }
+            if (value.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "propertyName", emptyMap(), "propertyName must not be blank") }
+            if (value.length > 200L) { violations.add(ConstraintKind.LENGTH, "propertyName", mapOf("max" to 200L), "propertyName length must be at most 200") }
+            if (this.propertyNameLookup.isTaken(value, entity.id)) { violations.add(ConstraintKind.UNIQUE, "propertyName", emptyMap(), "propertyName is already in use") }
         }
 
         entity.propertyValue.let { value ->
-            if (value.isBlank()) { violations.add(Violation(ConstraintKind.NOT_BLANK, "propertyValue", emptyMap(), "propertyValue must not be blank")) }
-            if (value.length > 2000L) { violations.add(Violation(ConstraintKind.LENGTH, "propertyValue", mapOf("max" to 2000L), "propertyValue length must be at most 2000")) }
+            if (value.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "propertyValue", emptyMap(), "propertyValue must not be blank") }
+            if (value.length > 2000L) { violations.add(ConstraintKind.LENGTH, "propertyValue", mapOf("max" to 2000L), "propertyValue length must be at most 2000") }
         }
 
-        return ValidationResult.of(violations)
+        return violations.toResult()
 
     }
 

@@ -5,7 +5,7 @@ package org.maiaframework.showcase.cached_big_decimal
 
 import org.maiaframework.common.entityvalidation.ConstraintKind
 import org.maiaframework.common.entityvalidation.ValidationResult
-import org.maiaframework.common.entityvalidation.Violation
+import org.maiaframework.common.entityvalidation.Violations
 
 
 class CachedBigDecimalValidator {
@@ -13,9 +13,9 @@ class CachedBigDecimalValidator {
 
     fun validate(entity: CachedBigDecimalEntity): ValidationResult {
 
-        val violations = mutableListOf<Violation>()
+        val violations = Violations()
 
-        return ValidationResult.of(violations)
+        return violations.toResult()
 
     }
 
