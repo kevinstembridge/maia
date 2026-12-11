@@ -11,9 +11,9 @@ export interface FlowEfficiencyWeekValue {
     monday: string;
     /** [monday] at local midnight as epoch milliseconds. */
     mondayMs: number;
-    /** Calendar days the week's counted issues spent in active columns. */
+    /** Calendar days the week's counted issues spent in active columns, to at most two decimals. */
     activeDays: number;
-    /** Calendar days the week's counted issues spent in waiting columns. */
+    /** Calendar days the week's counted issues spent in waiting columns, to at most two decimals. */
     waitingDays: number;
     /** The number of issues counted. */
     issues: number;
@@ -32,6 +32,12 @@ export interface FlowEfficiency {
 }
 
 
+/** Days to at most two decimals. */
+function roundDays(days: number): number {
+    return Math.round(days * 100) / 100;
+}
+
+
 /** The waiting columns the project marked that are still on the board; a mark on a column Jira has removed has no effect. */
 export function effectiveWaitingColumns(data: ChartData): string[] {
     const onBoard = new Set(data.columns.map(c => c.name));
@@ -44,7 +50,7 @@ export function effectiveWaitingColumns(data: ChartData): string[] {
  * start (first entry into a Started column or the Done column) and its most recent entry into the Done column. Visits to
  * the Triage, Backlog and Done columns count for neither. Null for an issue that is not in the Done column.
  */
-function activeAndWaitingDays(issue: ChartIssue, data: ChartData, waiting: ReadonlySet<string>): {active: number, waiting: number} | null {
+function activeAndWaitingDays(issue: ChartIssue, data: ChartData, waitingColumns: ReadonlySet<string>): {active: number, waiting: number} | null {
 
     if (issue.enteredDoneAt === null) {
         return null;
@@ -53,20 +59,20 @@ function activeAndWaitingDays(issue: ChartIssue, data: ChartData, waiting: Reado
     const notStarted = new Set([data.triageColumn, ...data.backlogColumns, ...data.missingBacklogColumns]);
     const known = new Set(data.columns.map(c => c.name));
     let active = 0;
-    let waitingTime = 0;
+    let waiting = 0;
     for (const visit of issue.columnVisits) {
         const from = DateTime.fromISO(visit.enteredAt).toMillis();
         const to = Math.min(visit.leftAt === null ? end : DateTime.fromISO(visit.leftAt).toMillis(), end);
         if (!known.has(visit.column) || notStarted.has(visit.column) || visit.column === data.doneColumn || to <= from) {
             continue;
         }
-        if (waiting.has(visit.column)) {
-            waitingTime += to - from;
+        if (waitingColumns.has(visit.column)) {
+            waiting += to - from;
         } else {
             active += to - from;
         }
     }
-    return {active: active / DAY_MS, waiting: waitingTime / DAY_MS};
+    return {active: active / DAY_MS, waiting: waiting / DAY_MS};
 
 }
 
@@ -79,7 +85,7 @@ function activeAndWaitingDays(issue: ChartIssue, data: ChartData, waiting: Reado
  */
 export function weeklyFlowEfficiency(data: ChartData, range: {start: number, end: number}, issueTypes: readonly string[]): FlowEfficiency {
 
-    const waiting = new Set(effectiveWaitingColumns(data));
+    const waitingColumns = new Set(effectiveWaitingColumns(data));
     const byWeek = new Map<string, {monday: DateTime, active: number, waiting: number, issues: number}>();
     let totalActive = 0;
     let totalWaiting = 0;
@@ -92,7 +98,7 @@ export function weeklyFlowEfficiency(data: ChartData, range: {start: number, end
         if (doneAt.toMillis() < range.start || doneAt.toMillis() > range.end) {
             continue;
         }
-        const days = activeAndWaitingDays(issue, data, waiting);
+        const days = activeAndWaitingDays(issue, data, waitingColumns);
         if (days === null || days.active + days.waiting === 0) {
             continue;
         }
@@ -113,7 +119,7 @@ export function weeklyFlowEfficiency(data: ChartData, range: {start: number, end
             const percentExact = week.active / (week.active + week.waiting) * 100;
             return {
                 monday: week.monday.toISODate()!, mondayMs: week.monday.toMillis(),
-                activeDays: week.active, waitingDays: week.waiting, issues: week.issues,
+                activeDays: roundDays(week.active), waitingDays: roundDays(week.waiting), issues: week.issues,
                 percentExact, percent: Math.round(percentExact),
             };
         });

@@ -18,6 +18,17 @@ import {ChartHelp} from '../chart-help/chart-help';
 import {FLOW_EFFICIENCY_HELP} from '../chart-help/chart-help-content';
 
 
+/** A week the line breaks at: it has a place on the x axis and no value. */
+interface GapWeek {
+    mondayMs: number;
+    gap: true;
+}
+
+
+/** A row of the chart: a counted week or a gap. */
+type ChartRow = FlowEfficiencyWeekValue | GapWeek;
+
+
 /** Half a week's length, for the room either side of the plot. */
 const HALF_WEEK_MS = 3.5 * 86_400_000;
 
@@ -118,12 +129,6 @@ export class FlowEfficiencyChartCard implements OnDestroy {
     protected readonly dateMarkers = computed(() => customMarkers(this.markerChoices(), this.chosenMarkers(), this.place()));
 
 
-    /** Days to at most two decimals, for the table. */
-    protected days(value: number): number {
-        return Math.round(value * 100) / 100;
-    }
-
-
     constructor() {
         effect(() => {
             const container = this.container();
@@ -143,14 +148,14 @@ export class FlowEfficiencyChartCard implements OnDestroy {
 
 
     /** The chart's rows: the counted weeks, with a row of no value for each empty week between them, so the line breaks there. */
-    private withGaps(weeks: FlowEfficiencyWeekValue[]): Array<Partial<FlowEfficiencyWeekValue> & {mondayMs: number}> {
+    private withGaps(weeks: FlowEfficiencyWeekValue[]): ChartRow[] {
 
-        const rows: Array<Partial<FlowEfficiencyWeekValue> & {mondayMs: number}> = [];
+        const rows: ChartRow[] = [];
         for (const week of weeks) {
             if (rows.length > 0) {
                 let monday = DateTime.fromMillis(rows[rows.length - 1].mondayMs).plus({weeks: 1}).startOf('week');
                 while (monday.toMillis() < week.mondayMs) {
-                    rows.push({mondayMs: monday.toMillis()});
+                    rows.push({mondayMs: monday.toMillis(), gap: true});
                     monday = monday.plus({weeks: 1}).startOf('week');
                 }
             }
@@ -174,14 +179,17 @@ export class FlowEfficiencyChartCard implements OnDestroy {
                 marker: {enabled: true, size: 9},
                 tooltip: {
                     ...INTERACTIVE_TOOLTIP,
-                    renderer: ({datum}: {datum: FlowEfficiencyWeekValue}) => {
+                    renderer: ({datum}: {datum: ChartRow}) => {
+                        if ('gap' in datum) {
+                            return {};
+                        }
                         const week = DateTime.fromMillis(datum.mondayMs).toLocaleString({month: 'short', day: 'numeric'});
                         const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
                         return `<div class="ag-charts-tooltip-content">`
                             + `<div class="ag-charts-tooltip-heading"><span>Week of ${week}</span></div>`
                             + `<div>${datum.percent}%</div>`
-                            + `<div>${plural(this.days(datum.activeDays), 'active day', 'active days')}</div>`
-                            + `<div>${plural(this.days(datum.waitingDays), 'waiting day', 'waiting days')}</div>`
+                            + `<div>${plural(datum.activeDays, 'active day', 'active days')}</div>`
+                            + `<div>${plural(datum.waitingDays, 'waiting day', 'waiting days')}</div>`
                             + `<div>${plural(datum.issues, 'work item', 'work items')} counted</div></div>`;
                     },
                 },
