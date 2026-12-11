@@ -5,6 +5,8 @@ la.json         shaped like the real `LA` Jira site: one Kanban board with LA bo
                 77 issues of which 13 are epics the board filter drops. The issues themselves are synthetic
                 (generic summaries, invented dates); no real issue, person or title is recorded here.
 edge-cases.json hand-built edge cases, see the issue summaries.
+lead-time.json  a small board that reads Triage, two parallel Backlog columns, Started columns, a column with no
+                statuses, then Done; its issues take every route through it (see the issue summaries).
 
 Deterministic: rerunning produces identical files.
 """
@@ -126,6 +128,59 @@ def edge_cases():
     })
 
 
+def lead_time():
+    t0 = datetime(2026, 6, 1, 9, 0, tzinfo=timezone.utc)
+
+    def d(days):
+        return iso(t0 + timedelta(days=days))
+
+    statuses = [
+        {"id": "40001", "name": "Triage"}, {"id": "40002", "name": "Feature Backlog"},
+        {"id": "40003", "name": "Tech Backlog"}, {"id": "40004", "name": "In Progress"},
+        {"id": "40005", "name": "In Review"}, {"id": "40006", "name": "Done"},
+    ]
+    columns = [
+        {"name": "Triage", "statusIds": ["40001"]},
+        {"name": "Feature Backlog", "statusIds": ["40002"]},
+        {"name": "Tech Backlog", "statusIds": ["40003"]},
+        {"name": "In Progress", "statusIds": ["40004"]},
+        {"name": "In Review", "statusIds": ["40005"]},
+        {"name": "Parking", "statusIds": []},  # a column with no statuses
+        {"name": "Done", "statusIds": ["40006"]},
+    ]
+
+    def issue(n, summary, kind, steps, resolved=None):
+        transitions, prev = [], None
+        for day, to in steps:
+            transitions.append({"at": d(day), "fromStatusId": prev, "toStatusId": to})
+            prev = to
+        return {"id": str(40000 + n), "key": f"LT-{n}", "summary": summary, "issueType": kind, "statusId": prev,
+                "created": d(steps[0][0]), "resolved": d(resolved) if resolved is not None else None,
+                "transitions": transitions, "otherChangelogEntries": 0}
+
+    issues = [
+        issue(1, "Entered a backlog: Triage, Feature Backlog, In Progress, In Review, Done", "Story",
+              [(0, "40001"), (2, "40002"), (6, "40004"), (9, "40005"), (11, "40006")], resolved=11),
+        issue(2, "Parallel tech backlog: Triage, Tech Backlog, In Progress, Done", "Bug",
+              [(1, "40001"), (2, "40003"), (5, "40004"), (8, "40006")], resolved=8),
+        issue(3, "Never in a backlog: Triage straight to In Progress, then Done", "Task",
+              [(2, "40001"), (4, "40004"), (7, "40006")], resolved=7),
+        issue(4, "Skipped every started column: Triage, Tech Backlog, straight to Done", "Task",
+              [(3, "40001"), (4, "40003"), (10, "40006")], resolved=10),
+        issue(5, "Reopened after done: Done, then back to In Progress and Done again", "Story",
+              [(0, "40001"), (1, "40002"), (3, "40004"), (6, "40006"), (8, "40004"), (12, "40006")], resolved=12),
+        issue(6, "Still waiting: in Feature Backlog", "Story", [(5, "40001"), (7, "40002")]),
+        issue(7, "Still in triage: never left Triage", "Bug", [(6, "40001")]),
+    ]
+    write("lead-time.json", {
+        "projects": ["LT"], "statuses": statuses,
+        "boards": [{"id": 3, "name": "Lead time board", "type": "kanban", "projectKeys": ["LT"],
+                    "columns": columns, "excludedIssueTypes": ["Epic"]}],
+        "issues": issues,
+    })
+
+
 OUT.mkdir(parents=True, exist_ok=True)
 la()
 edge_cases()
+lead_time()

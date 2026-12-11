@@ -1,0 +1,292 @@
+{
+  "projects": [
+    "LT"
+  ],
+  "statuses": [
+    {
+      "id": "40001",
+      "name": "Triage"
+    },
+    {
+      "id": "40002",
+      "name": "Feature Backlog"
+    },
+    {
+      "id": "40003",
+      "name": "Tech Backlog"
+    },
+    {
+      "id": "40004",
+      "name": "In Progress"
+    },
+    {
+      "id": "40005",
+      "name": "In Review"
+    },
+    {
+      "id": "40006",
+      "name": "Done"
+    }
+  ],
+  "boards": [
+    {
+      "id": 3,
+      "name": "Lead time board",
+      "type": "kanban",
+      "projectKeys": [
+        "LT"
+      ],
+      "columns": [
+        {
+          "name": "Triage",
+          "statusIds": [
+            "40001"
+          ]
+        },
+        {
+          "name": "Feature Backlog",
+          "statusIds": [
+            "40002"
+          ]
+        },
+        {
+          "name": "Tech Backlog",
+          "statusIds": [
+            "40003"
+          ]
+        },
+        {
+          "name": "In Progress",
+          "statusIds": [
+            "40004"
+          ]
+        },
+        {
+          "name": "In Review",
+          "statusIds": [
+            "40005"
+          ]
+        },
+        {
+          "name": "Parking",
+          "statusIds": []
+        },
+        {
+          "name": "Done",
+          "statusIds": [
+            "40006"
+          ]
+        }
+      ],
+      "excludedIssueTypes": [
+        "Epic"
+      ]
+    }
+  ],
+  "issues": [
+    {
+      "id": "40001",
+      "key": "LT-1",
+      "summary": "Entered a backlog: Triage, Feature Backlog, In Progress, In Review, Done",
+      "issueType": "Story",
+      "statusId": "40006",
+      "created": "2026-06-01T09:00:00Z",
+      "resolved": "2026-06-12T09:00:00Z",
+      "transitions": [
+        {
+          "at": "2026-06-01T09:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "40001"
+        },
+        {
+          "at": "2026-06-03T09:00:00Z",
+          "fromStatusId": "40001",
+          "toStatusId": "40002"
+        },
+        {
+          "at": "2026-06-07T09:00:00Z",
+          "fromStatusId": "40002",
+          "toStatusId": "40004"
+        },
+        {
+          "at": "2026-06-10T09:00:00Z",
+          "fromStatusId": "40004",
+          "toStatusId": "40005"
+        },
+        {
+          "at": "2026-06-12T09:00:00Z",
+          "fromStatusId": "40005",
+          "toStatusId": "40006"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "40002",
+      "key": "LT-2",
+      "summary": "Parallel tech backlog: Triage, Tech Backlog, In Progress, Done",
+      "issueType": "Bug",
+      "statusId": "40006",
+      "created": "2026-06-02T09:00:00Z",
+      "resolved": "2026-06-09T09:00:00Z",
+      "transitions": [
+        {
+          "at": "2026-06-02T09:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "40001"
+        },
+        {
+          "at": "2026-06-03T09:00:00Z",
+          "fromStatusId": "40001",
+          "toStatusId": "40003"
+        },
+        {
+          "at": "2026-06-06T09:00:00Z",
+          "fromStatusId": "40003",
+          "toStatusId": "40004"
+        },
+        {
+          "at": "2026-06-09T09:00:00Z",
+          "fromStatusId": "40004",
+          "toStatusId": "40006"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "40003",
+      "key": "LT-3",
+      "summary": "Never in a backlog: Triage straight to In Progress, then Done",
+      "issueType": "Task",
+      "statusId": "40006",
+      "created": "2026-06-03T09:00:00Z",
+      "resolved": "2026-06-08T09:00:00Z",
+      "transitions": [
+        {
+          "at": "2026-06-03T09:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "40001"
+        },
+        {
+          "at": "2026-06-05T09:00:00Z",
+          "fromStatusId": "40001",
+          "toStatusId": "40004"
+        },
+        {
+          "at": "2026-06-08T09:00:00Z",
+          "fromStatusId": "40004",
+          "toStatusId": "40006"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "40004",
+      "key": "LT-4",
+      "summary": "Skipped every started column: Triage, Tech Backlog, straight to Done",
+      "issueType": "Task",
+      "statusId": "40006",
+      "created": "2026-06-04T09:00:00Z",
+      "resolved": "2026-06-11T09:00:00Z",
+      "transitions": [
+        {
+          "at": "2026-06-04T09:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "40001"
+        },
+        {
+          "at": "2026-06-05T09:00:00Z",
+          "fromStatusId": "40001",
+          "toStatusId": "40003"
+        },
+        {
+          "at": "2026-06-11T09:00:00Z",
+          "fromStatusId": "40003",
+          "toStatusId": "40006"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "40005",
+      "key": "LT-5",
+      "summary": "Reopened after done: Done, then back to In Progress and Done again",
+      "issueType": "Story",
+      "statusId": "40006",
+      "created": "2026-06-01T09:00:00Z",
+      "resolved": "2026-06-13T09:00:00Z",
+      "transitions": [
+        {
+          "at": "2026-06-01T09:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "40001"
+        },
+        {
+          "at": "2026-06-02T09:00:00Z",
+          "fromStatusId": "40001",
+          "toStatusId": "40002"
+        },
+        {
+          "at": "2026-06-04T09:00:00Z",
+          "fromStatusId": "40002",
+          "toStatusId": "40004"
+        },
+        {
+          "at": "2026-06-07T09:00:00Z",
+          "fromStatusId": "40004",
+          "toStatusId": "40006"
+        },
+        {
+          "at": "2026-06-09T09:00:00Z",
+          "fromStatusId": "40006",
+          "toStatusId": "40004"
+        },
+        {
+          "at": "2026-06-13T09:00:00Z",
+          "fromStatusId": "40004",
+          "toStatusId": "40006"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "40006",
+      "key": "LT-6",
+      "summary": "Still waiting: in Feature Backlog",
+      "issueType": "Story",
+      "statusId": "40002",
+      "created": "2026-06-06T09:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-06-06T09:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "40001"
+        },
+        {
+          "at": "2026-06-08T09:00:00Z",
+          "fromStatusId": "40001",
+          "toStatusId": "40002"
+        }
+      ],
+      "otherChangelogEntries": 0
+    },
+    {
+      "id": "40007",
+      "key": "LT-7",
+      "summary": "Still in triage: never left Triage",
+      "issueType": "Bug",
+      "statusId": "40001",
+      "created": "2026-06-07T09:00:00Z",
+      "resolved": null,
+      "transitions": [
+        {
+          "at": "2026-06-07T09:00:00Z",
+          "fromStatusId": null,
+          "toStatusId": "40001"
+        }
+      ],
+      "otherChangelogEntries": 0
+    }
+  ]
+}
