@@ -55,6 +55,23 @@ export const CYCLE_TIME_HELP: ChartHelpContent = {
 };
 
 
+export const LEAD_TIME_HELP: ChartHelpContent = {
+    title: 'Lead Time',
+    purpose: 'Shows how long work items take from being accepted into the backlog to done, which is what a requester waits. '
+        + 'It differs from Cycle Time, which starts only when work begins, so the gap between the two is the time work items wait in a Backlog column. '
+        + 'The percentile lines say how long to allow to be reasonably sure.',
+    calculation: [
+        'Each point is a work item finished inside the dashboard date range, placed at its finishing date. Release dates and date markers can be shown on the chart from the options menu, as on the other charts.',
+        'Lead time is the number of days from the work item first entering any Backlog column to it most recently entering the Done column.',
+        'A work item that never entered a Backlog column starts where its Cycle Time starts: its first entry into a Started column or the Done column.',
+        'Work items that went straight to Done without time in a Backlog or Started column are counted, but not plotted.',
+        'The percentile lines (P50, P70, P85, P95) show the lead time within which that share of the plotted work items were finished. They need enough points to appear.',
+        'Only the work item types chosen in the options menu are included.',
+        'If a Backlog column is no longer on the board, this chart shows a message instead until a project admin re-picks the columns in the project settings.',
+    ],
+};
+
+
 export const FORECAST_HELP: ChartHelpContent = {
     title: 'Forecast',
     purpose: 'Answers "how many work items will be done by a date?" or "when will a number of work items be done?" as a range of outcomes '

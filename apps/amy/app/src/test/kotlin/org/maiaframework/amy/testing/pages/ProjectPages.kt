@@ -933,70 +933,105 @@ class ProjectDashboardPage(
     // ---- the cycle time card -------------------------------------------------------------------------------------
 
 
-    fun assertCycleTimeChartIsShown() {
-
-        assertThat(this.page.locator("[data-testid='cycle-time-chart'] canvas").first()).isVisible()
-
-    }
+    // The Cycle Time and Lead Time cards are the same shared chart, so each helper takes the card's test id prefix; the
+    // Cycle Time names below use "cycle-time" and the Lead Time names use "lead-time".
 
 
-    private fun cycleRows() = this.page.locator("[data-testid='cycle-time-points'] tbody tr")
+    fun assertCycleTimeChartIsShown() = assertElapsedChartIsShown("cycle-time")
 
 
-    fun cycleTimeKeys(): List<String> {
-
-        this.page.getByTestId("cycle-time-card").waitFor()
-        return cycleRows().all().map { it.getAttribute("data-key") }
-
-    }
+    fun assertLeadTimeChartIsShown() = assertElapsedChartIsShown("lead-time")
 
 
-    fun assertCycleTimeKeys(vararg keys: String) {
+    fun assertElapsedChartIsShown(card: String) {
 
-        assertThat(cycleRows()).hasCount(keys.size)
-        org.assertj.core.api.Assertions.assertThat(cycleTimeKeys()).containsExactlyInAnyOrder(*keys)
+        assertThat(this.page.locator("[data-testid='$card-chart'] canvas").first()).isVisible()
 
     }
 
 
-    fun cycleDaysOf(key: String): Double = cycleRowFor(key).getAttribute("data-days").toDouble()
+    private fun elapsedRows(card: String) = this.page.locator("[data-testid='$card-points'] tbody tr")
 
 
-    /** The instant the issue finished, as the card holds it (ISO, UTC). */
-    fun finishedAtOf(key: String): String = cycleRowFor(key).getAttribute("data-done")
+    fun cycleTimeKeys(): List<String> = elapsedKeys("cycle-time")
 
 
-    private fun cycleRowFor(key: String) = this.page.locator("[data-testid='cycle-time-points'] tbody tr[data-key='$key']")
+    fun leadTimeKeys(): List<String> = elapsedKeys("lead-time")
+
+
+    fun elapsedKeys(card: String): List<String> {
+
+        this.page.getByTestId("$card-card").waitFor()
+        return elapsedRows(card).all().map { it.getAttribute("data-key") }
+
+    }
+
+
+    fun assertCycleTimeKeys(vararg keys: String) = assertElapsedKeys("cycle-time", *keys)
+
+
+    fun assertLeadTimeKeys(vararg keys: String) = assertElapsedKeys("lead-time", *keys)
+
+
+    fun assertElapsedKeys(card: String, vararg keys: String) {
+
+        assertThat(elapsedRows(card)).hasCount(keys.size)
+        org.assertj.core.api.Assertions.assertThat(elapsedKeys(card)).containsExactlyInAnyOrder(*keys)
+
+    }
+
+
+    fun cycleDaysOf(key: String): Double = elapsedDaysOf("cycle-time", key)
+
+
+    fun leadDaysOf(key: String): Double = elapsedDaysOf("lead-time", key)
+
+
+    fun elapsedDaysOf(card: String, key: String): Double = elapsedRowFor(card, key).getAttribute("data-days").toDouble()
+
+
+    /** The instant the issue finished, as the Cycle Time card holds it (ISO, UTC). */
+    fun finishedAtOf(key: String): String = elapsedRowFor("cycle-time", key).getAttribute("data-done")
+
+
+    private fun elapsedRowFor(card: String, key: String) = this.page.locator("[data-testid='$card-points'] tbody tr[data-key='$key']")
+
+
+    /** The percentile values the Cycle Time card shows (P50, P70, ... in days), by percentile. */
+    fun percentileValues(): Map<Int, Double> = percentileValues("cycle-time")
 
 
     /** The percentile values the card shows (P50, P70, ... in days), by percentile. */
-    fun percentileValues(): Map<Int, Double> {
+    fun percentileValues(card: String): Map<Int, Double> {
 
-        this.page.getByTestId("cycle-time-card").waitFor()
-        return this.page.locator("[data-testid='percentiles'] li").all()
+        this.page.getByTestId("$card-card").waitFor()
+        return this.page.locator("[data-testid='$card-card'] [data-testid='percentiles'] li").all()
             .associate { it.getAttribute("data-percentile").toInt() to it.getAttribute("data-days").toDouble() }
 
     }
 
 
-    fun assertNoPercentiles() {
+    fun assertNoPercentiles(card: String = "cycle-time") {
 
-        assertThat(this.page.getByTestId("percentiles")).hasCount(0)
-
-    }
-
-
-    fun assertPercentilesNoteShown(points: Int) {
-
-        assertThat(this.page.getByTestId("percentiles-note")).containsText("there are $points")
+        assertThat(this.page.locator("[data-testid='$card-card'] [data-testid='percentiles']")).hasCount(0)
 
     }
 
 
-    /** How many percentile lines are drawn on the canvas: runs of rows holding a long stretch of the line's colour. */
-    fun percentileLinesDrawn(): Int {
+    fun assertPercentilesNoteShown(points: Int, card: String = "cycle-time") {
 
-        val canvas = this.page.locator("[data-testid='cycle-time-chart'] canvas").first()
+        assertThat(this.page.locator("[data-testid='$card-card'] [data-testid='percentiles-note']")).containsText("there are $points")
+
+    }
+
+
+    /** How many percentile lines are drawn on the Cycle Time card's canvas: runs of rows holding a long stretch of the line's colour. */
+    fun percentileLinesDrawn(): Int = percentileLinesDrawn("cycle-time")
+
+
+    fun percentileLinesDrawn(card: String): Int {
+
+        val canvas = this.page.locator("[data-testid='$card-chart'] canvas").first()
         canvas.scrollIntoViewIfNeeded()
 
         return (canvas.evaluate(
@@ -1023,9 +1058,24 @@ class ProjectDashboardPage(
     }
 
 
-    fun assertCycleTimeEmptyStateShown() {
+    fun assertCycleTimeEmptyStateShown() = assertElapsedEmptyStateShown("cycle-time")
 
-        assertThat(this.page.getByTestId("cycle-time-empty")).isVisible()
+
+    fun assertLeadTimeEmptyStateShown() = assertElapsedEmptyStateShown("lead-time")
+
+
+    fun assertElapsedEmptyStateShown(card: String) {
+
+        assertThat(this.page.getByTestId("$card-empty")).isVisible()
+
+    }
+
+
+    /** Waits for the Lead Time card to say the board changed, in place of its chart. */
+    fun assertLeadTimeBoardChangedShown(text: String) {
+
+        assertThat(this.page.getByTestId("lead-time-board-changed")).containsText(text)
+        assertThat(this.page.getByTestId("lead-time-chart")).hasCount(0)
 
     }
 
@@ -1159,6 +1209,9 @@ class ProjectDashboardPage(
     fun chooseCycleTimeIssueTypes(vararg types: String) = chooseTypesIn("cycle-time", *types)
 
 
+    fun chooseLeadTimeIssueTypes(vararg types: String) = chooseTypesIn("lead-time", *types)
+
+
     fun chooseThroughputIssueTypes(vararg types: String) = chooseTypesIn("throughput", *types)
 
 
@@ -1230,6 +1283,9 @@ class ProjectDashboardPage(
 
     /** Opens the Options menu's Issue types submenu and asserts that exactly the given types are checked. */
     fun assertCycleTimeIssueTypesSelected(vararg types: String) = assertTypesSelectedIn("cycle-time", *types)
+
+
+    fun assertLeadTimeIssueTypesSelected(vararg types: String) = assertTypesSelectedIn("lead-time", *types)
 
 
     private fun assertTypesSelectedIn(card: String, vararg types: String) {
@@ -1400,7 +1456,7 @@ class ProjectDashboardPage(
     fun finishedAtByKey(): Map<String, String> {
 
         this.page.getByTestId("cycle-time-card").waitFor()
-        return cycleRows().all().associate { it.getAttribute("data-key") to it.getAttribute("data-done") }
+        return elapsedRows("cycle-time").all().associate { it.getAttribute("data-key") to it.getAttribute("data-done") }
 
     }
 
