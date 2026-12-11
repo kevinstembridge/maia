@@ -30,6 +30,15 @@ object FakeJiraSites {
     )
 
 
+    /**
+     * A small board that reads Triage, Feature Backlog, Tech Backlog (parallel), In Progress, In Review, Parking (no
+     * statuses), Done; its issues enter a Backlog column, skip them, skip every Started column, or reopen after Done.
+     */
+    fun leadTime(): FakeJiraSite = load("lead-time.json").copy(
+        filters = listOf(FakeFilter("40001", "LT issues", "Ada Lovelace", "project = LT"))
+    )
+
+
     /** A large generated `LA`-shaped site (see [LargeSiteGenerator]), for measuring payload and time, not for ordinary tests. */
     fun large(issueCount: Int = 5_000, seed: Long = 20260601L, now: java.time.Instant? = null): FakeJiraSite =
         (if (now == null) LargeSiteGenerator.generate(issueCount, seed) else LargeSiteGenerator.generate(issueCount, seed, now))
