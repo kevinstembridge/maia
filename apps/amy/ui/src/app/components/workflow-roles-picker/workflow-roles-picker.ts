@@ -51,20 +51,21 @@ export class WorkflowRolesPicker {
     readonly doneMissing = input(false);
 
 
-    protected readonly triageOptions = computed(() => this.offered(this.triage(), [...this.backlog(), ...(this.done() ? [this.done()!] : [])]));
+    /** The columns taken by the Triage, Backlog and Done roles. */
+    private readonly roleColumns = computed(() => [...this.backlog(), ...(this.triage() ? [this.triage()!] : []), ...(this.done() ? [this.done()!] : [])]);
+
+
+    protected readonly triageOptions = computed(() => this.offered(this.triage(), this.roleColumns()));
 
 
     protected readonly backlogOptions = computed(() => this.offered(null, [...(this.triage() ? [this.triage()!] : []), ...(this.done() ? [this.done()!] : [])]));
 
 
-    protected readonly doneOptions = computed(() => this.offered(this.done(), [...this.backlog(), ...(this.triage() ? [this.triage()!] : [])]));
+    protected readonly doneOptions = computed(() => this.offered(this.done(), this.roleColumns()));
 
 
     /** Only the Started columns: every column not taken by the Triage, Backlog or Done role. */
-    protected readonly waitingOptions = computed(() => {
-        const taken = [...this.backlog(), ...(this.triage() ? [this.triage()!] : []), ...(this.done() ? [this.done()!] : [])];
-        return this.columns().filter(column => !taken.includes(column));
-    });
+    protected readonly waitingOptions = computed(() => this.columns().filter(column => !this.roleColumns().includes(column)));
 
 
     /** Why the chosen roles are refused, or null while they are acceptable or not all chosen. */
@@ -74,7 +75,7 @@ export class WorkflowRolesPicker {
     constructor() {
 
         effect(() => {
-            const roleColumns = [...this.backlog(), ...(this.triage() ? [this.triage()!] : []), ...(this.done() ? [this.done()!] : [])];
+            const roleColumns = this.roleColumns();
             const current = this.waiting();
             const kept = current.filter(column => !roleColumns.includes(column));
             if (kept.length !== current.length) {

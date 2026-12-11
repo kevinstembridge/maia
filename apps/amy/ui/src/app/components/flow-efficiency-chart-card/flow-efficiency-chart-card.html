@@ -45,10 +45,10 @@
             </thead>
             <tbody>
                 @for (week of weeks(); track week.monday) {
-                    <tr [attr.data-week]="week.monday" [attr.data-percent]="week.percent" [attr.data-active-days]="days(week.activeDays)"
-                        [attr.data-waiting-days]="days(week.waitingDays)" [attr.data-issues]="week.issues">
-                        <td>{{ week.monday }}</td><td>{{ week.percent }}%</td><td>{{ days(week.activeDays) }}</td>
-                        <td>{{ days(week.waitingDays) }}</td><td>{{ week.issues }}</td>
+                    <tr [attr.data-week]="week.monday" [attr.data-percent]="week.percent" [attr.data-active-days]="week.activeDays"
+                        [attr.data-waiting-days]="week.waitingDays" [attr.data-issues]="week.issues">
+                        <td>{{ week.monday }}</td><td>{{ week.percent }}%</td><td>{{ week.activeDays }}</td>
+                        <td>{{ week.waitingDays }}</td><td>{{ week.issues }}</td>
                     </tr>
                 }
             </tbody>
