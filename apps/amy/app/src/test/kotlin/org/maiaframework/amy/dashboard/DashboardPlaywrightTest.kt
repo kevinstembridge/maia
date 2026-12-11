@@ -110,12 +110,12 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
 
     @Test
-    fun `the dashboard shows Ageing, Correctness, Throughput, Cycle time, Forecast in that order`() {
+    fun `the dashboard shows Ageing, Correctness, Throughput, Cycle time, Lead time, Forecast in that order`() {
 
         `sign in and open the dashboard`()
 
         assertThat(projectDashboardPage.cardIdsInOrder())
-            .containsExactly("ageing-card", "correctness-card", "throughput-card", "cycle-time-card", "forecast-card")
+            .containsExactly("ageing-card", "correctness-card", "throughput-card", "cycle-time-card", "lead-time-card", "forecast-card")
 
     }
 
@@ -249,7 +249,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
         `sign in and open the dashboard`()
 
         projectDashboardPage.apply {
-            listOf("ageing", "correctness", "throughput", "cycle-time", "forecast").forEach { prefix ->
+            listOf("ageing", "correctness", "throughput", "cycle-time", "lead-time", "forecast").forEach { prefix ->
                 assertThat(chartHelpText(prefix)).contains("Purpose").contains("How it is calculated")
             }
         }

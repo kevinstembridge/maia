@@ -4,6 +4,7 @@ import {CorrectnessChartCard} from '@app/components/correctness-chart-card/corre
 import {ThroughputChartCard} from '@app/components/throughput-chart-card/throughput-chart-card';
 import {ForecastChartCard} from '@app/components/forecast-chart-card/forecast-chart-card';
 import {CycleTimeChartCard} from '@app/components/cycle-time-chart-card/cycle-time-chart-card';
+import {LeadTimeChartCard} from '@app/components/lead-time-chart-card/lead-time-chart-card';
 
 
 /** A chart card on the project dashboard. Every card component takes the project's chart data as its `data` input. */
@@ -22,5 +23,6 @@ export const DASHBOARD_CARDS: readonly DashboardCardDefinition[] = [
     {id: 'correctness', component: CorrectnessChartCard},
     {id: 'throughput', component: ThroughputChartCard},
     {id: 'cycle-time', component: CycleTimeChartCard},
+    {id: 'lead-time', component: LeadTimeChartCard},
     {id: 'forecast', component: ForecastChartCard},
 ];

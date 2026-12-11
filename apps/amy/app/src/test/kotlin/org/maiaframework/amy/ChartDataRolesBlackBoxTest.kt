@@ -101,6 +101,36 @@ class ChartDataRolesBlackBoxTest : AbstractBlackBoxTest() {
 
 
     @Test
+    fun `chart data gives the Lead time start moment and finish of each finished issue`() {
+
+        val data = chartData(createProject("LT lead time"))
+
+        // Lead time starts at the first entry into any Backlog column, or where Cycle time starts when there was none, and
+        // ends at the most recent entry into Done. Expected: key to (start, end)
+        val expected = mapOf(
+            "LT-1" to ("2026-06-03T09:00:00Z" to "2026-06-12T09:00:00Z"),  // entered a Backlog column
+            "LT-2" to ("2026-06-03T09:00:00Z" to "2026-06-09T09:00:00Z"),  // the other, parallel Backlog column
+            "LT-3" to ("2026-06-05T09:00:00Z" to "2026-06-08T09:00:00Z"),  // never in a Backlog column: starts at In Progress
+            "LT-4" to ("2026-06-05T09:00:00Z" to "2026-06-11T09:00:00Z"),  // skipped every Started column
+            "LT-5" to ("2026-06-02T09:00:00Z" to "2026-06-13T09:00:00Z"),  // reopened: first backlog entry, latest Done
+        )
+
+        expected.forEach { (key, moments) ->
+            val issue = issue(data, key)
+            val backlog = issue.path("enteredBacklogAt").takeUnless { it.isNull || it.isMissingNode }?.asString()
+            val started = issue.path("enteredStartedOrDoneAt").asString()
+            assertThat(backlog ?: started).`as`("$key lead time start").isEqualTo(moments.first)
+            assertThat(issue.path("enteredDoneAt").asString()).`as`("$key lead time end").isEqualTo(moments.second)
+        }
+
+        // Not finished, so not on the Lead Time chart
+        assertThat(issue(data, "LT-6").path("enteredDoneAt").isNull).isTrue()
+        assertThat(issue(data, "LT-7").path("enteredDoneAt").isNull).isTrue()
+
+    }
+
+
+    @Test
     fun `a Backlog column the board lost leaves the other charts' data in place and is reported`() {
 
         val project = createProject("LT lost backlog")
