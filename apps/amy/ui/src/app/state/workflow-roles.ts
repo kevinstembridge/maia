@@ -1,4 +1,4 @@
-export const DONE_MEANS_DONE_MESSAGE = 'Done means Done: work needed after it should be raised as a new ticket';
+export const DONE_MEANS_DONE_MESSAGE = 'Done means Done: work needed after it should be raised as a new work item';
 
 
 /**

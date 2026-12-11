@@ -38,7 +38,7 @@ describe('workflowRolesViolation', () => {
 
     it('refuses columns after Done: Done means Done', () => {
         expect(workflowRolesViolation(COLUMNS, 'Triage', ['Feature Backlog'], 'Cleanup')).toBe(DONE_MEANS_DONE_MESSAGE);
-        expect(DONE_MEANS_DONE_MESSAGE).toBe('Done means Done: work needed after it should be raised as a new ticket');
+        expect(DONE_MEANS_DONE_MESSAGE).toBe('Done means Done: work needed after it should be raised as a new work item');
     });
 
     it('refuses a board with no Started column', () => {

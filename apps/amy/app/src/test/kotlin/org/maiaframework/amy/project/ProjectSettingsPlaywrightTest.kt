@@ -237,7 +237,7 @@ class ProjectSettingsPlaywrightTest : AbstractPlaywrightTest() {
 
         // Done on a column that leaves columns after it
         projectSettingsPage.chooseDoneColumn("Cleanup")
-        projectSettingsPage.assertRolesViolation("Done means Done: work needed after it should be raised as a new ticket")
+        projectSettingsPage.assertRolesViolation("Done means Done: work needed after it should be raised as a new work item")
         projectSettingsPage.assertSaveEnabled(false)
 
         projectSettingsPage.chooseDoneColumn("Done")
@@ -321,7 +321,7 @@ class ProjectSettingsPlaywrightTest : AbstractPlaywrightTest() {
 
             page.navigate(urlHelper.url("/projects/$project/settings"))
             projectSettingsPage.assertOnPage()
-            projectSettingsPage.assertRolesViolation("Done means Done: work needed after it should be raised as a new ticket")
+            projectSettingsPage.assertRolesViolation("Done means Done: work needed after it should be raised as a new work item")
             projectSettingsPage.assertSaveEnabled(false)
         } finally {
             fakeJira.site = original

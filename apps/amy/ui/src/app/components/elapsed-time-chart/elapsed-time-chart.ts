@@ -143,7 +143,7 @@ export class ElapsedTimeChart implements OnInit, OnDestroy {
     private readonly projectId = computed(() => this.data().projectId);
 
 
-    /** Every finished issue that was in progress at some point, before the card's filters. */
+    /** Every finished issue that has a start moment (it entered a Backlog, Started or Done column, as the chart's start rule says), before the card's filters. */
     private readonly candidates = computed(() => {
         const points: ElapsedTimePoint[] = [];
         const startMoment = this.startMoment();

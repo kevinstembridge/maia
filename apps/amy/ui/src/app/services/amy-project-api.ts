@@ -80,7 +80,7 @@ export interface ChartIssue {
     column: string | null;
     onBoard: boolean;
     enteredCurrentColumnAt: string | null;
-    /** First entry into any Backlog column; null if it never was in one. Absent in data older than version 5. */
+    /** First entry into any Backlog column; null if it never was in one. */
     enteredBacklogAt?: string | null;
     /** First entry into any Started column or the Done column: where Cycle time starts. */
     enteredStartedOrDoneAt: string | null;

@@ -22,6 +22,10 @@ export interface ProjectEntry {
 }
 
 
+/** The ChartData version this build reads; held data from an older one lacks fields the charts need. */
+export const CHART_DATA_VERSION = 5;
+
+
 const EMPTY: ProjectEntry = {data: null, loading: false, refreshing: false, loadError: null, refreshError: null, noAccess: false};
 
 
@@ -85,6 +89,10 @@ export const ProjectDataStore = signalStore(
             async open(id: string): Promise<void> {
                 const entry = store.projects()[id];
                 // A failed first load waits for the user's retry rather than fetching again by itself
+                if (entry?.data && entry.data.version < CHART_DATA_VERSION) {
+                    // Older data has other field names, so it would plot as NaN: drop it and fetch afresh
+                    return firstLoad(id);
+                }
                 if (entry && (entry.data || entry.loading || entry.loadError || entry.noAccess)) {
                     return;
                 }
