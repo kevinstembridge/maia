@@ -215,6 +215,122 @@ class ProjectSettingsPlaywrightTest : AbstractPlaywrightTest() {
 
 
     @Test
+    fun `the settings page edits the roles with the create form's offered columns and messages`() {
+
+        val project = createProject("Roles editable")
+        val admin = user("roleseditor")
+        join(admin, "AMY_PROJECT_ADMIN", project)
+
+        signIn(admin)
+        projectDashboardPage.assertOnPage()
+        page.navigate(urlHelper.url("/projects/$project/settings"))
+        projectSettingsPage.assertOnPage()
+        projectSettingsPage.assertTriageColumnIs("Triage")
+        projectSettingsPage.assertBacklogColumnsAre("Feature Backlog", "Tech Backlog")
+        projectSettingsPage.assertDoneColumnIs("Done")
+        projectSettingsPage.assertNoRolesViolation()
+        projectSettingsPage.assertSaveEnabled(true)
+
+        // A column taken by another role is not offered to this one
+        projectSettingsPage.assertOffered("triageColumn", "Triage", "In Progress", "Ready for Release", "Cleanup")
+        projectSettingsPage.assertOffered("backlogColumns", "Feature Backlog", "Tech Backlog", "In Progress", "Ready for Release", "Cleanup")
+
+        // Done on a column that leaves columns after it
+        projectSettingsPage.chooseDoneColumn("Cleanup")
+        projectSettingsPage.assertRolesViolation("Done means Done: work needed after it should be raised as a new ticket")
+        projectSettingsPage.assertSaveEnabled(false)
+
+        projectSettingsPage.chooseDoneColumn("Done")
+        projectSettingsPage.assertNoRolesViolation()
+        projectSettingsPage.chooseBacklogColumns("Tech Backlog")
+        projectSettingsPage.assertSaveEnabled(true)
+        projectSettingsPage.clickSave()
+        projectSettingsPage.assertSaved()
+
+        Assertions.assertThat(jdbc.queryForObject("select backlog_columns::text from amy.amy_project where id = ?::uuid", String::class.java, project)).isEqualTo("{\"Feature Backlog\"}")
+
+    }
+
+
+    @Test
+    fun `a Backlog column that left the board is named, Save waits for a re-pick, and the dashboard still shows its charts`() {
+
+        val project = createProject("Drifted backlog")
+        jdbc.update("update amy.amy_project set backlog_columns = '{Feature Backlog,Gone Backlog}' where id = ?::uuid", project)
+        val admin = user("backlogdrifter")
+        join(admin, "AMY_PROJECT_ADMIN", project)
+
+        signIn(admin)
+        // A lost Backlog column does not stop the charts
+        projectDashboardPage.assertOnPage()
+        projectDashboardPage.assertChartIsShown()
+
+        page.navigate(urlHelper.url("/projects/$project/settings"))
+        projectSettingsPage.assertOnPage()
+        projectSettingsPage.assertColumnsMissingNotice("The Backlog column 'Gone Backlog' is no longer on the board.")
+        projectSettingsPage.assertSaveEnabled(false)
+
+    }
+
+
+    @Test
+    fun `a Done column that left the board is named and the dashboard gives the board changed message instead of charts`() {
+
+        val project = createProject("Drifted done")
+        jdbc.update("update amy.amy_project set done_column = 'Vanished Done' where id = ?::uuid", project)
+        val admin = user("donedrifter")
+        join(admin, "AMY_PROJECT_ADMIN", project)
+
+        signIn(admin)
+        projectDashboardPage.assertLoadErrorShown("board's columns have changed")
+        projectDashboardPage.assertLoadErrorShown("re-pick the Triage, Backlog and Done columns")
+        projectDashboardPage.assertNoChartIsShown()
+
+        page.navigate(urlHelper.url("/projects/$project/settings"))
+        projectSettingsPage.assertOnPage()
+        projectSettingsPage.assertColumnsMissingNotice("The Done column 'Vanished Done' is no longer on the board.")
+        projectSettingsPage.assertSaveEnabled(false)
+
+        projectSettingsPage.chooseDoneColumn("Done")
+        projectSettingsPage.assertSaveEnabled(true)
+        projectSettingsPage.clickSave()
+        projectSettingsPage.assertSaved()
+
+        projectSettingsPage.clickBackToDashboard()
+        projectDashboardPage.assertOnPage()
+        projectDashboardPage.assertChartIsShown()
+
+    }
+
+
+    @Test
+    fun `a column with statuses added after Done gives the board changed message and the settings page says why`() {
+
+        val project = createProject("After done")
+        val admin = user("afterdone")
+        join(admin, "AMY_PROJECT_ADMIN", project)
+
+        val original = fakeJira.site
+        fakeJira.site = original.copy(boards = original.boards.map {
+            if (it.id == 1L) it.copy(columns = it.columns + org.maiaframework.amy.jira.fake.FakeColumn("Shipped", listOf("10000"))) else it
+        })
+        try {
+            signIn(admin)
+            projectDashboardPage.assertLoadErrorShown("board's columns have changed")
+            projectDashboardPage.assertNoChartIsShown()
+
+            page.navigate(urlHelper.url("/projects/$project/settings"))
+            projectSettingsPage.assertOnPage()
+            projectSettingsPage.assertRolesViolation("Done means Done: work needed after it should be raised as a new ticket")
+            projectSettingsPage.assertSaveEnabled(false)
+        } finally {
+            fakeJira.site = original
+        }
+
+    }
+
+
+    @Test
     fun `deleting asks for confirmation then removes the project and the groups linked only to it`() {
 
         val project = createProject("Doomed")
