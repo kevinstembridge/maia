@@ -1,5 +1,5 @@
 import {
-    ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input, OnDestroy, viewChild
+    ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input, OnDestroy, signal, viewChild
 } from '@angular/core';
 import {RouterLink} from '@angular/router';
 import {AgCartesianChartOptions, AgChartInstance, AgCharts, AllCommunityModule, ModuleRegistry} from 'ag-charts-community';
@@ -7,8 +7,12 @@ import {DateTime} from 'luxon';
 import {ChartData} from '@app/services/amy-project-api';
 import {DashboardDateRange} from '@app/state/dashboard-date-range';
 import {createIssueTypeSelection} from '@app/state/issue-type-selection';
+import {persistedSet} from '@app/state/persisted-set';
+import {ProjectMarkersStore} from '@app/state/project-markers-store';
 import {defaultIssueTypes} from '@app/state/weekly-throughput';
 import {effectiveWaitingColumns, FlowEfficiencyWeekValue, weeklyFlowEfficiency} from '@app/state/weekly-flow-efficiency';
+import {ReleaseMarker, customMarkers, releaseCrossLines, releaseMarkers} from '../release-markers';
+import {INTERACTIVE_TOOLTIP} from '../chart-tooltip';
 import {IssueTypeMenu, IssueTypeSummary} from '../issue-type-filter/issue-type-filter';
 import {ChartHelp} from '../chart-help/chart-help';
 import {FLOW_EFFICIENCY_HELP} from '../chart-help/chart-help-content';
@@ -82,6 +86,38 @@ export class FlowEfficiencyChartCard implements OnDestroy {
     });
 
 
+    /** Whether the viewer marks the board's release dates on the chart. */
+    protected readonly showReleases = signal(false);
+
+
+    /** The releases marked: those dated inside the span the x axis shows. */
+    protected readonly releases = computed(() => releaseMarkers(this.data().releases, this.showReleases(), this.place()));
+
+
+    /** Where a date falls on the x axis, or null when it is outside the span the axis shows. */
+    private readonly place = computed(() => {
+        const weeks = this.weeks();
+        const first = weeks.length ? weeks[0].mondayMs - HALF_WEEK_MS : 0;
+        const last = weeks.length ? weeks[weeks.length - 1].mondayMs + HALF_WEEK_MS : -1;
+        return (date: DateTime) => {
+            const at = date.startOf('day').toMillis();
+            return at >= first && at <= last ? at : null;
+        };
+    });
+
+
+    /** The project's defined markers, to choose from in the options menu. */
+    protected readonly markerChoices = inject(ProjectMarkersStore).markers;
+
+
+    /** The keys of the defined markers the viewer chose to show; remembered by the browser. */
+    protected readonly chosenMarkers = persistedSet('amy.chart-markers.flow-efficiency');
+
+
+    /** The defined markers chosen and in the plotted span. */
+    protected readonly dateMarkers = computed(() => customMarkers(this.markerChoices(), this.chosenMarkers(), this.place()));
+
+
     /** Days to at most two decimals, for the table. */
     protected days(value: number): number {
         return Math.round(value * 100) / 100;
@@ -92,7 +128,7 @@ export class FlowEfficiencyChartCard implements OnDestroy {
         effect(() => {
             const container = this.container();
             if (container) {
-                this.draw(container.nativeElement, this.weeks());
+                this.draw(container.nativeElement, this.weeks(), [...this.releases(), ...this.dateMarkers()]);
             } else {
                 this.chart?.destroy();
                 this.chart = null;
@@ -125,7 +161,7 @@ export class FlowEfficiencyChartCard implements OnDestroy {
     }
 
 
-    private draw(container: HTMLElement, weeks: FlowEfficiencyWeekValue[]): void {
+    private draw(container: HTMLElement, weeks: FlowEfficiencyWeekValue[], releases: ReleaseMarker<number>[]): void {
 
         const options: AgCartesianChartOptions = {
             container,
@@ -136,6 +172,19 @@ export class FlowEfficiencyChartCard implements OnDestroy {
                 xKey: 'mondayMs',
                 yKey: 'percentExact',
                 marker: {enabled: true, size: 9},
+                tooltip: {
+                    ...INTERACTIVE_TOOLTIP,
+                    renderer: ({datum}: {datum: FlowEfficiencyWeekValue}) => {
+                        const week = DateTime.fromMillis(datum.mondayMs).toLocaleString({month: 'short', day: 'numeric'});
+                        const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+                        return `<div class="ag-charts-tooltip-content">`
+                            + `<div class="ag-charts-tooltip-heading"><span>Week of ${week}</span></div>`
+                            + `<div>${datum.percent}%</div>`
+                            + `<div>${plural(this.days(datum.activeDays), 'active day', 'active days')}</div>`
+                            + `<div>${plural(this.days(datum.waitingDays), 'waiting day', 'waiting days')}</div>`
+                            + `<div>${plural(datum.issues, 'work item', 'work items')} counted</div></div>`;
+                    },
+                },
             }],
             axes: {
                 x: {
@@ -146,6 +195,7 @@ export class FlowEfficiencyChartCard implements OnDestroy {
                     ...(weeks.length > 0 ? {min: weeks[0].mondayMs - HALF_WEEK_MS, max: weeks[weeks.length - 1].mondayMs + HALF_WEEK_MS} : {}),
                     label: {formatter: ({value}) => new Date(value as number).toLocaleDateString(undefined, {month: 'short', day: 'numeric'})},
                     gridLine: {enabled: false},
+                    crossLines: releaseCrossLines(releases),
                 },
                 y: {
                     type: 'number',

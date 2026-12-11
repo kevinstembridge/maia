@@ -239,6 +239,98 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
 
     @Test
+    fun `hovering a Flow efficiency week shows its percentage, active days, waiting days and issues counted`() {
+
+        val project = createProject("Edge flow tooltip", waitingColumns = listOf("Review"))
+        `sign in and open the dashboard`(projectCount = 2, openProject = project)
+
+        projectDashboardPage.apply {
+            assertFlowEfficiencyChartIsShown()
+            showAllWeeks()
+
+            assertThat(hoverFlowEfficiencyWeek("2026-06-01"))
+                .contains("Week of Jun 1").contains("60%").contains("3 active days").contains("2 waiting days").contains("1 work item counted")
+            assertThat(hoverFlowEfficiencyWeek("2026-06-08"))
+                .contains("Week of Jun 8").contains("100%").contains("16 active days").contains("0 waiting days").contains("2 work items counted")
+        }
+
+    }
+
+
+    @Test
+    fun `a Flow efficiency week with no counted issue has no marker and so no tooltip`() {
+
+        val original = fakeJira.site
+        fun at(day: String) = Instant.parse("2026-06-${day}T09:00:00Z")
+        fakeJira.site = original.copy(issues = original.issues + FakeIssue(
+            id = "20031", key = "EDG-31", summary = "Finished three weeks later", issueType = "Task", statusId = "20005",
+            created = at("22"),
+            transitions = listOf(
+                FakeTransition(at("22"), null, "20001"), FakeTransition(at("23"), "20001", "20002"),
+                FakeTransition(at("28"), "20002", "20003"), FakeTransition(at("30"), "20003", "20005")
+            )
+        ))
+        try {
+            val project = createProject("Edge flow gap tooltip", waitingColumns = listOf("Review"))
+            `sign in and open the dashboard`(projectCount = 2, openProject = project)
+
+            projectDashboardPage.apply {
+                assertFlowEfficiencyChartIsShown()
+                showAllWeeks()
+
+                // The weeks of 15 and 22 June are gaps: three markers on the line, for the weeks of 1, 8 and 29 June
+                assertThat(flowEfficiencyWeeks().map { it.monday }).containsExactly("2026-06-01", "2026-06-08", "2026-06-29")
+                assertThat(flowEfficiencyMarkerCount()).isEqualTo(3)
+                assertThat(hoverFlowEfficiencyWeek("2026-06-29")).contains("Week of Jun 29").contains("71%").contains("5 active days").contains("2 waiting days")
+            }
+        } finally {
+            fakeJira.site = original
+        }
+
+    }
+
+
+    @Test
+    fun `releases and the project's markers can be marked on the Flow efficiency chart, and the choice is remembered`() {
+
+        val project = createProject("Edge flow releases", waitingColumns = listOf("Review"))
+        `sign in and open the dashboard`(projectCount = 2, openProject = project)
+
+        page.navigate(urlHelper.url("/projects/$project/settings"))
+        projectSettingsPage.assertOnPage()
+        projectSettingsPage.apply {
+            addMarker("2026-06-09", "Demo")
+            saveMarkers()
+            assertMarkerRows(1)
+        }
+        page.navigate(urlHelper.url("/projects/$project"))
+        projectDashboardPage.assertOnPage()
+
+        projectDashboardPage.apply {
+            assertFlowEfficiencyChartIsShown()
+            chooseCycleTimeRange("5/18/2026", "6/14/2026")
+
+            assertMarkedReleases("flow-efficiency")
+            chooseReleaseDates("flow-efficiency", true)
+            assertMarkedReleases("flow-efficiency", "1.0 2026-06-05", "1.1 2026-06-10")
+            chooseReleaseDates("flow-efficiency", false)
+            assertMarkedReleases("flow-efficiency")
+
+            assertThat(offeredDateMarkers("flow-efficiency")).containsExactly("Demo")
+            chooseDateMarkers("flow-efficiency", "Demo")
+            assertMarkedMarkers("flow-efficiency", "Demo 2026-06-09")
+
+            page.reload()
+            assertOnPage()
+            assertFlowEfficiencyChartIsShown()
+            assertThat(tickedDateMarkers("flow-efficiency")).containsExactly("Demo")
+            chooseDateMarkers("flow-efficiency")
+        }
+
+    }
+
+
+    @Test
     fun `marking a waiting column in the project settings changes the Flow efficiency chart`() {
 
         `sign in and open the dashboard`()

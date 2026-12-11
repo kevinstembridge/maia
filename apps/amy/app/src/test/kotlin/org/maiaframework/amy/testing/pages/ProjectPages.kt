@@ -366,6 +366,9 @@ class ProjectDashboardPage(
         this.page.getByTestId("$prefix-help").click()
         val dialog = this.page.getByTestId("chart-help-dialog")
         dialog.waitFor()
+        // The dialog element is attached before its content is rendered; read the text only once the purpose and the calculation are in
+        assertThat(this.page.getByTestId("chart-help-purpose")).not().isEmpty()
+        assertThat(this.page.getByTestId("chart-help-calculation").locator("li").first()).not().isEmpty()
         val text = dialog.innerText()
         this.page.getByTestId("chart-help-close").click()
         dialog.waitFor(
@@ -1700,6 +1703,36 @@ class ProjectDashboardPage(
     }
 
 
+    /**
+     * Moves onto the Flow efficiency marker of the week starting [monday] (yyyy-MM-dd) and returns its tooltip's text. Weeks
+     * with no counted issue have no marker, so the markers on the canvas are those of the hidden table's weeks, in order.
+     */
+    fun hoverFlowEfficiencyWeek(monday: String): String {
+
+        val weeks = flowEfficiencyWeeks()
+        val index = weeks.indexOfFirst { it.monday == monday }
+        org.assertj.core.api.Assertions.assertThat(index).`as`("week $monday in the Flow efficiency table").isGreaterThanOrEqualTo(0)
+
+        val centres = settledMarkerCentres("flow-efficiency-chart", solidOnly = true).sortedBy { it.first }
+        org.assertj.core.api.Assertions.assertThat(centres).`as`("Flow efficiency markers found").hasSameSizeAs(weeks)
+
+        val before = tooltipText()
+
+        val (x, y) = centres[index]
+        var waits = 0
+        do {
+            this.page.mouse().move(x, y, Mouse.MoveOptions().setSteps(5))
+            this.page.waitForTimeout(300.0)
+        } while (tooltipText().let { it == null || it == before } && waits++ < 10)
+        return tooltipText() ?: error("Hovering the $monday marker at ($x, $y) showed no tooltip; markers found: $centres")
+
+    }
+
+
+    /** The number of markers drawn on the Flow efficiency line: one per week with a value, none for a gap week. */
+    fun flowEfficiencyMarkerCount(): Int = settledMarkerCentres("flow-efficiency-chart", solidOnly = true).size
+
+
     /** Moves the pointer from where it is (on a marker) onto the open tooltip; returns the text shown there afterwards. */
     fun moveOntoTooltipAndReadIt(): String? {
 
@@ -1961,9 +1994,37 @@ class ProjectSettingsPage(
     /** Opens the Waiting columns select, toggles each named column (ticking or unticking it) and closes it. */
     fun chooseWaitingColumns(vararg names: String) {
 
-        this.page.locator("mat-select#waitingColumns").click()
-        names.forEach { this.page.getByRole(AriaRole.OPTION, Page.GetByRoleOptions().setName(it).setExact(true)).click() }
+        toggleOptions("waitingColumns", names)
+
+    }
+
+
+    /**
+     * Opens the multi-select [field], toggles each named option and closes it. A mat-select panel animates open and
+     * shut, and clicking an option while it is still moving fails as "not stable" or "detached", so wait for the panel
+     * to open, for each click to flip the option's tick before the next, and for the panel to be gone at the end.
+     */
+    private fun toggleOptions(field: String, names: Array<out String>) {
+
+        this.page.locator("mat-select#$field").click()
+        val panel = this.page.locator(".mat-mdc-select-panel")
+        panel.waitFor()
+        names.forEach {
+            val option = panel.getByRole(AriaRole.OPTION, Locator.GetByRoleOptions().setName(it).setExact(true))
+            val wasTicked = option.getAttribute("aria-selected") == "true"
+            option.click()
+            assertThat(option).hasAttribute("aria-selected", if (wasTicked) "false" else "true")
+        }
         this.page.keyboard().press("Escape")
+        assertSelectPanelClosed()
+
+    }
+
+
+    /** Waits for a select's closing panel to be removed, or the next click lands on a moving overlay. */
+    private fun assertSelectPanelClosed() {
+
+        assertThat(this.page.locator(".mat-mdc-select-panel")).hasCount(0)
 
     }
 
@@ -1995,9 +2056,7 @@ class ProjectSettingsPage(
     /** Opens the Backlog select, toggles each named column (ticking or unticking it) and closes it. */
     fun chooseBacklogColumns(vararg names: String) {
 
-        this.page.locator("mat-select#backlogColumns").click()
-        names.forEach { this.page.getByRole(AriaRole.OPTION, Page.GetByRoleOptions().setName(it).setExact(true)).click() }
-        this.page.keyboard().press("Escape")
+        toggleOptions("backlogColumns", names)
 
     }
 
@@ -2009,6 +2068,7 @@ class ProjectSettingsPage(
         // Scoped to the open select panel: the page's other selects (access levels) have options too
         assertThat(this.page.locator(".mat-mdc-select-panel [role='option']")).hasText(names)
         this.page.keyboard().press("Escape")
+        assertSelectPanelClosed()
 
     }
 
