@@ -228,6 +228,13 @@ class ProjectDashboardPage(
     }
 
 
+    fun assertNoChartIsShown() {
+
+        assertThat(this.page.getByTestId("ageing-chart")).hasCount(0)
+
+    }
+
+
     fun assertChartIsShown() {
 
         assertThat(this.page.locator("[data-testid='ageing-chart'] canvas").first()).isVisible()
@@ -1841,6 +1848,65 @@ class ProjectSettingsPage(
 
         assertThat(this.page.getByTestId("columns-missing")).containsText(name)
         assertThat(this.page.locator("mat-form-field[data-missing='true'] mat-select#triageColumn")).isVisible()
+
+    }
+
+
+    fun chooseDoneColumn(name: String) {
+
+        this.page.locator("mat-select#doneColumn").click()
+        this.page.getByRole(AriaRole.OPTION, Page.GetByRoleOptions().setName(name).setExact(true)).click()
+
+    }
+
+
+    /** Opens the Backlog select, toggles each named column (ticking or unticking it) and closes it. */
+    fun chooseBacklogColumns(vararg names: String) {
+
+        this.page.locator("mat-select#backlogColumns").click()
+        names.forEach { this.page.getByRole(AriaRole.OPTION, Page.GetByRoleOptions().setName(it).setExact(true)).click() }
+        this.page.keyboard().press("Escape")
+
+    }
+
+
+    /** The select's panel offers exactly the columns named, in board order. */
+    fun assertOffered(field: String, vararg names: String) {
+
+        this.page.locator("mat-select#$field").click()
+        // Scoped to the open select panel: the page's other selects (access levels) have options too
+        assertThat(this.page.locator(".mat-mdc-select-panel [role='option']")).hasText(names)
+        this.page.keyboard().press("Escape")
+
+    }
+
+
+    fun assertRolesViolation(text: String) {
+
+        assertThat(this.page.getByTestId("roles-violation")).hasText(text)
+
+    }
+
+
+    fun assertNoRolesViolation() {
+
+        assertThat(this.page.getByTestId("roles-violation")).hasCount(0)
+
+    }
+
+
+    fun assertSaveEnabled(enabled: Boolean) {
+
+        val save = this.page.getByRole(AriaRole.BUTTON, Page.GetByRoleOptions().setName("Save").setExact(true))
+        if (enabled) assertThat(save).isEnabled() else assertThat(save).isDisabled()
+
+    }
+
+
+    /** The notice that names the marked columns the board no longer has. */
+    fun assertColumnsMissingNotice(vararg texts: String) {
+
+        texts.forEach { assertThat(this.page.getByTestId("columns-missing")).containsText(it) }
 
     }
 

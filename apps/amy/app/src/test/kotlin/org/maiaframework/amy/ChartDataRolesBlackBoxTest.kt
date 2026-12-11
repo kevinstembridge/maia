@@ -116,6 +116,35 @@ class ChartDataRolesBlackBoxTest : AbstractBlackBoxTest() {
 
 
     @Test
+    fun `a board that lost every Backlog column still serves chart data and names them all`() {
+
+        val project = createProject("LT no backlog left")
+        jdbcTemplate.update("update amy.amy_project set backlog_columns = '{Gone One,Gone Two}' where id = ?::uuid", project)
+
+        val data = chartData(project)
+
+        assertThat(data.path("backlogColumns").size()).isZero()
+        assertThat(data.path("missingBacklogColumns").toList().map { it.asString() }).containsExactly("Gone One", "Gone Two")
+        assertThat(issue(data, "LT-1").path("enteredDoneAt").asString()).isEqualTo("2026-06-12T09:00:00Z")
+
+    }
+
+
+    @Test
+    fun `a lost Done column says the board changed`() {
+
+        val project = createProject("LT lost done")
+        jdbcTemplate.update("update amy.amy_project set done_column = 'Renamed' where id = ?::uuid", project)
+
+        val result = send("GET", "/api/amy/projects/$project/chart-data", session)
+
+        assertThat(result).hasStatus(409)
+        assertThat(result.response.contentAsString).contains("board's columns have changed").contains("re-pick the Triage, Backlog and Done columns")
+
+    }
+
+
+    @Test
     fun `a lost Triage column or a column added after Done says the board changed`() {
 
         val lostTriage = createProject("LT lost triage")
