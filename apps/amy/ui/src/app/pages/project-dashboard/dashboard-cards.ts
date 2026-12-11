@@ -21,8 +21,8 @@ export interface DashboardCardDefinition {
 export const DASHBOARD_CARDS: readonly DashboardCardDefinition[] = [
     {id: 'ageing', component: AgeingChartCard},
     {id: 'correctness', component: CorrectnessChartCard},
-    {id: 'throughput', component: ThroughputChartCard},
     {id: 'cycle-time', component: CycleTimeChartCard},
     {id: 'lead-time', component: LeadTimeChartCard},
+    {id: 'throughput', component: ThroughputChartCard},
     {id: 'forecast', component: ForecastChartCard},
 ];

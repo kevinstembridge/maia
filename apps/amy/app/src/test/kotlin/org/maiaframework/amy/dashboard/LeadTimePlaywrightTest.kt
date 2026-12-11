@@ -57,12 +57,12 @@ class LeadTimePlaywrightTest : AbstractPlaywrightTest() {
 
 
     @Test
-    fun `the Lead Time card comes right after Cycle Time`() {
+    fun `the Lead Time card sits beside Cycle Time on the second row`() {
 
         openDashboard(createProject("LT order"))
 
         assertThat(projectDashboardPage.cardIdsInOrder())
-            .containsExactly("ageing-card", "correctness-card", "throughput-card", "cycle-time-card", "lead-time-card", "forecast-card")
+            .containsExactly("ageing-card", "correctness-card", "cycle-time-card", "lead-time-card", "throughput-card", "forecast-card")
 
     }
 
