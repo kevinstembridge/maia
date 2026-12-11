@@ -133,7 +133,7 @@ class ProjectCreatePage(
 
     fun clickSave() {
 
-        this.page.getByRole(AriaRole.BUTTON, Page.GetByRoleOptions().setName("Save")).click()
+        this.page.getByRole(AriaRole.BUTTON, Page.GetByRoleOptions().setName("Save").setExact(true)).click()
 
     }
 
@@ -1788,7 +1788,7 @@ class ProjectSettingsPage(
 
     fun clickSave() {
 
-        this.page.getByRole(AriaRole.BUTTON, Page.GetByRoleOptions().setName("Save")).click()
+        this.page.getByRole(AriaRole.BUTTON, Page.GetByRoleOptions().setName("Save").setExact(true)).click()
 
     }
 

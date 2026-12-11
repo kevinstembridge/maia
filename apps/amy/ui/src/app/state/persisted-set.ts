@@ -11,7 +11,12 @@ export function persistedSet(storageKey: string): WritableSignal<ReadonlySet<str
     effect(() => {
         const values = [...chosen()];
         try {
-            localStorage.setItem(storageKey, JSON.stringify(values));
+            // An empty choice is stored as nothing, so merely visiting a chart leaves no trace
+            if (values.length === 0) {
+                localStorage.removeItem(storageKey);
+            } else {
+                localStorage.setItem(storageKey, JSON.stringify(values));
+            }
         } catch {
             // Storage full or blocked: the choice lasts until the page closes
         }
