@@ -1,0 +1,43 @@
+<section class="card" data-testid="flow-efficiency-card">
+    <header class="card-header">
+        <div class="title">
+            <h2>Flow Efficiency</h2>
+            <app-issue-type-summary [selection]="issueTypeSelection" testIdPrefix="flow-efficiency"/>
+        </div>
+
+        @if (summary(); as summary) {
+            <div class="summary"><span class="summary-label">Whole range</span> <strong data-testid="flow-efficiency-summary">{{ summary }}</strong></div>
+        }
+        <app-issue-type-menu [selection]="issueTypeSelection" testIdPrefix="flow-efficiency"/>
+        <app-chart-help [content]="help" testIdPrefix="flow-efficiency"/>
+    </header>
+
+    @if (!hasWaitingColumns()) {
+        <p class="empty" data-testid="flow-efficiency-no-waiting">
+            No waiting columns are marked, so there is nothing to measure against. A project admin marks them in the
+            <a [routerLink]="['/projects', data().projectId, 'settings']">project settings</a>.
+        </p>
+    } @else {
+        @if (weeks().length === 0) {
+            <p class="empty" data-testid="flow-efficiency-empty">No work items with active or waiting time finished in this date range.</p>
+        }
+
+        <div #chart class="chart" data-testid="flow-efficiency-chart"></div>
+
+        <!-- The weeks with a value as a table: it is what screen readers get, and what the tests read, since a canvas has no text -->
+        <table class="sr-only" data-testid="flow-efficiency-weeks" aria-label="Weekly flow efficiency plotted in the Flow Efficiency chart">
+            <thead>
+            <tr><th>Week</th><th>Flow efficiency</th><th>Active days</th><th>Waiting days</th><th>Work items</th></tr>
+            </thead>
+            <tbody>
+                @for (week of weeks(); track week.monday) {
+                    <tr [attr.data-week]="week.monday" [attr.data-percent]="week.percent" [attr.data-active-days]="days(week.activeDays)"
+                        [attr.data-waiting-days]="days(week.waitingDays)" [attr.data-issues]="week.issues">
+                        <td>{{ week.monday }}</td><td>{{ week.percent }}%</td><td>{{ days(week.activeDays) }}</td>
+                        <td>{{ days(week.waitingDays) }}</td><td>{{ week.issues }}</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</section>

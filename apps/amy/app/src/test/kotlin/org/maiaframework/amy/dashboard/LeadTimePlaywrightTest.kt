@@ -62,7 +62,7 @@ class LeadTimePlaywrightTest : AbstractPlaywrightTest() {
         openDashboard(createProject("LT order"))
 
         assertThat(projectDashboardPage.cardIdsInOrder())
-            .containsExactly("ageing-card", "correctness-card", "cycle-time-card", "lead-time-card", "throughput-card", "forecast-card")
+            .containsExactly("ageing-card", "correctness-card", "cycle-time-card", "lead-time-card", "flow-efficiency-card", "throughput-card", "forecast-card")
 
     }
 

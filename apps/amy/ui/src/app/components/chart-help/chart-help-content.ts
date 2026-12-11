@@ -72,6 +72,22 @@ export const LEAD_TIME_HELP: ChartHelpContent = {
 };
 
 
+export const FLOW_EFFICIENCY_HELP: ChartHelpContent = {
+    title: 'Flow Efficiency',
+    purpose: 'Shows how much of the time work items spend in progress is spent being worked on rather than held up, so you can tell '
+        + 'whether a long Cycle Time is slow work or waiting in a queue. A falling line means more waiting.',
+    calculation: [
+        'Each point is a week, Monday to Sunday in your browser\'s time zone. A work item counts in the week it most recently entered the Done column.',
+        'Flow efficiency = active time ÷ (active time + waiting time), in calendar days. The waiting columns are the Started columns a project admin marks in the project settings; every other Started column is active.',
+        'Time is summed over every visit to a column between the work item first entering a Started column or the Done column and it most recently entering the Done column, so a reopened or bouncing work item counts all its visits.',
+        'Time in the Triage and Backlog columns, even a return to one in that period, counts as neither active nor waiting.',
+        'A week\'s value is its total active time over its total active plus waiting time, not the average of each work item\'s percentage. Work items with no active or waiting time are left out, and a week with nothing counted leaves a gap in the line.',
+        'The figure at the top is the same calculation over every work item counted in the dashboard date range. Only the work item types chosen in the options menu are included.',
+        'Without any waiting columns marked the chart shows a prompt instead, as every work item would read 100%.',
+    ],
+};
+
+
 export const FORECAST_HELP: ChartHelpContent = {
     title: 'Forecast',
     purpose: 'Answers "how many work items will be done by a date?" or "when will a number of work items be done?" as a range of outcomes '
