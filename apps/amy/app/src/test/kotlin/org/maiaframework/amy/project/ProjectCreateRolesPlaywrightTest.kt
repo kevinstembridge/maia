@@ -115,7 +115,7 @@ class ProjectCreateRolesPlaywrightTest : AbstractPlaywrightTest() {
             chooseTriageColumn("Triage")
             chooseBacklogColumns("Feature Backlog", "Tech Backlog")
             chooseDoneColumn("Cleanup")
-            assertRolesViolation("Done means Done: work needed after it should be raised as a new ticket")
+            assertRolesViolation("Done means Done: work needed after it should be raised as a new work item")
             assertSaveEnabled(false)
 
             chooseDoneColumn("Done")

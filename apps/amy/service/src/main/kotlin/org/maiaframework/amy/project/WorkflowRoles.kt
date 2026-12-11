@@ -20,7 +20,7 @@ data class WorkflowRoles(
 
     companion object {
 
-        const val DONE_MEANS_DONE_MESSAGE = "Done means Done: work needed after it should be raised as a new ticket"
+        const val DONE_MEANS_DONE_MESSAGE = "Done means Done: work needed after it should be raised as a new work item"
 
 
         /**

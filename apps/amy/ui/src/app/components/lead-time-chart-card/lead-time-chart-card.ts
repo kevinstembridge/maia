@@ -35,8 +35,8 @@ export class LeadTimeChartCard {
 
     readonly data = input.required<ChartData>();
 
-    /** Whether the board has lost a Backlog column (absent in data cached before version 5, which then has none). */
-    protected readonly backlogLost = computed(() => ((this.data().missingBacklogColumns as string[] | undefined) ?? []).length > 0);
+    /** Whether the board has lost a Backlog column. */
+    protected readonly backlogLost = computed(() => this.data().missingBacklogColumns.length > 0);
 
     protected readonly startMoment = leadTimeStart;
 

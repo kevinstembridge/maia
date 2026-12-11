@@ -410,7 +410,7 @@ class ProjectCreationBlackBoxTest : AbstractBlackBoxTest() {
     fun `roles that break the rule are refused with the rule's message and nothing is stored`() {
 
         val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
-        val doneMeansDone = "Done means Done: work needed after it should be raised as a new ticket"
+        val doneMeansDone = "Done means Done: work needed after it should be raised as a new work item"
         val feature = "Feature Backlog"
         val tech = "Tech Backlog"
 
@@ -456,7 +456,7 @@ class ProjectCreationBlackBoxTest : AbstractBlackBoxTest() {
         val result = send("POST", "/api/amy/projects", session, projectJson("After Done"))
 
         assertThat(result).hasStatus(400)
-        assertThat(result.response.contentAsString).contains("Done means Done: work needed after it should be raised as a new ticket")
+        assertThat(result.response.contentAsString).contains("Done means Done: work needed after it should be raised as a new work item")
         assertThat(projectCount("After Done")).isZero()
 
     }

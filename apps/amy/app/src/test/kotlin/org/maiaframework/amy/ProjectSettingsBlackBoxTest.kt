@@ -174,7 +174,7 @@ class ProjectSettingsBlackBoxTest : AbstractBlackBoxTest() {
             projectJson("Settings invalid $suffix", done = "Nowhere") to "The Done column 'Nowhere' is not a column of the board.",
             projectJson("Settings invalid $suffix", backlog = emptyList()) to "Choose at least one Backlog column.",
             projectJson("Settings invalid $suffix", triage = "Feature Backlog", backlog = listOf("Tech Backlog")) to "The Triage column must be the first column",
-            projectJson("Settings invalid $suffix", done = "Cleanup") to "Done means Done: work needed after it should be raised as a new ticket",
+            projectJson("Settings invalid $suffix", done = "Cleanup") to "Done means Done: work needed after it should be raised as a new work item",
         )
 
         refusals.forEach { (body, message) ->
