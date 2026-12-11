@@ -14,18 +14,20 @@ import {
     ScopeSummary
 } from '@app/services/amy-project-api';
 import {JiraFilterPicker} from '@app/components/jira-filter-picker/jira-filter-picker';
+import {workflowRolesViolation} from '@app/state/workflow-roles';
 import {ScopeSummaryCard} from '@app/components/scope-summary-card/scope-summary-card';
+import {WorkflowRolesPicker} from '@app/components/workflow-roles-picker/workflow-roles-picker';
 
 
 /**
- * One page whose sections unlock in order: name; optional Jira filter and board; Start and Done columns.
+ * One page whose sections unlock in order: name; optional Jira filter and board; the Triage, Backlog and Done columns.
  * The summary beside the form counts the issues in scope and how many of them the board returns, so a wrong filter or
  * board shows before anything is saved.
  */
 @Component({
     selector: 'app-project-create-page',
     imports: [
-        JiraFilterPicker, MatButtonModule, MatFormFieldModule, MatInputModule, MatProgressBarModule, MatSelectModule, RouterLink, ScopeSummaryCard
+        JiraFilterPicker, MatButtonModule, MatFormFieldModule, MatInputModule, MatProgressBarModule, MatSelectModule, RouterLink, ScopeSummaryCard, WorkflowRolesPicker
     ],
     templateUrl: './project-create-page.html',
     styleUrl: './project-create-page.scss',
@@ -55,7 +57,10 @@ export class ProjectCreatePage implements OnInit {
     protected readonly boardColumns = signal<BoardColumns | null>(null);
 
 
-    protected readonly startColumn = signal<string | null>(null);
+    protected readonly triageColumn = signal<string | null>(null);
+
+
+    protected readonly backlogColumns = signal<string[]>([]);
 
 
     protected readonly doneColumn = signal<string | null>(null);
@@ -80,16 +85,14 @@ export class ProjectCreatePage implements OnInit {
     protected readonly columnsEnabled = computed(() => this.boardEnabled() && this.boardId() !== null && this.boardColumns() !== null);
 
 
-    // Done must come after Start
-    protected readonly doneOptions = computed(() => {
-        const columns = this.boardColumns()?.columns ?? [];
-        const start = columns.indexOf(this.startColumn() ?? '');
-        return start < 0 ? columns : columns.slice(start + 1);
-    });
+    protected readonly columnNames = computed(() => this.boardColumns()?.columns ?? []);
 
 
+    // Nothing is pre-selected: all three roles are chosen, and the shared rule holds, before Save is possible
     protected readonly canSave = computed(() =>
-        this.columnsEnabled() && this.startColumn() !== null && this.doneColumn() !== null && !this.saving()
+        this.columnsEnabled() && this.triageColumn() !== null && this.backlogColumns().length > 0 && this.doneColumn() !== null
+        && workflowRolesViolation(this.columnNames(), this.triageColumn(), this.backlogColumns(), this.doneColumn()) === null
+        && !this.saving()
     );
 
 
@@ -117,27 +120,13 @@ export class ProjectCreatePage implements OnInit {
 
         this.boardId.set(id);
         this.boardColumns.set(null);
-        this.startColumn.set(null);
+        this.triageColumn.set(null);
+        this.backlogColumns.set([]);
         this.doneColumn.set(null);
         this.error.set(null);
 
-        this.load(this.api.columns(id), columns => {
-            this.boardColumns.set(columns);
-            this.startColumn.set(columns.defaultStartColumn);
-        }, 'The board\'s columns could not be loaded from Jira.');
+        this.load(this.api.columns(id), columns => this.boardColumns.set(columns), 'The board\'s columns could not be loaded from Jira.');
         this.refreshSummary();
-
-    }
-
-
-    protected onStartChanged(column: string): void {
-
-        this.startColumn.set(column);
-
-        // A Done column that is no longer after Start is cleared
-        if (!this.doneOptions().includes(this.doneColumn() ?? '')) {
-            this.doneColumn.set(null);
-        }
 
     }
 
@@ -151,7 +140,8 @@ export class ProjectCreatePage implements OnInit {
             name: this.name().trim(),
             jiraFilterId: this.selectedFilter()?.id ?? null,
             boardId: this.boardId()!,
-            startColumn: this.startColumn()!,
+            triageColumn: this.triageColumn()!,
+            backlogColumns: this.backlogColumns(),
             doneColumn: this.doneColumn()!,
         }).subscribe({
             next: project => this.router.navigate(['/projects', project.id]),

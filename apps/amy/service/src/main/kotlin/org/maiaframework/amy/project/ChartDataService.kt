@@ -19,7 +19,7 @@ import java.util.concurrent.ConcurrentHashMap
 class AmyProjectNotFoundException(message: String) : RuntimeException(message)
 
 
-/** A stored Start or Done column no longer exists on the board. Maps to HTTP 409. */
+/** A stored Triage or Done column no longer exists on the board, or the board no longer reads as the roles require. Maps to HTTP 409. */
 class BoardChangedException(message: String) : RuntimeException(message)
 
 
@@ -80,11 +80,22 @@ class ChartDataService(
 
         val board = boardConfiguration(project.boardId)
         val columnsWithStatuses = board.columns.filter { it.statusIds.isNotEmpty() }.map { it.name }
-        val startIndex = board.columns.indexOfFirst { it.name == project.startColumn && it.statusIds.isNotEmpty() }
-        val doneIndex = board.columns.indexOfFirst { it.name == project.doneColumn && it.statusIds.isNotEmpty() }
+        val presentBacklog = project.backlogColumns.filter { it in columnsWithStatuses }
+        val roles = WorkflowRoles(project.triageColumn, presentBacklog, project.doneColumn)
 
-        if (project.startColumn !in columnsWithStatuses || project.doneColumn !in columnsWithStatuses || startIndex >= doneIndex) {
+        // A lost Backlog column only affects the Lead Time chart, so it is reported in the data, not refused here
+        if (WorkflowRoles.violation(columnsWithStatuses, roles, allowNoBacklog = true) != null) {
             throw BoardChangedException(BOARD_CHANGED_MESSAGE)
+        }
+
+        val roleOfColumn: List<ColumnRole> = board.columns.map { column ->
+            when {
+                column.statusIds.isEmpty() -> ColumnRole.NONE
+                column.name == project.triageColumn -> ColumnRole.TRIAGE
+                column.name in presentBacklog -> ColumnRole.BACKLOG
+                column.name == project.doneColumn -> ColumnRole.DONE
+                else -> ColumnRole.STARTED
+            }
         }
 
         val boardIssues = this.jira.boardIssues(project.boardId)
@@ -98,7 +109,7 @@ class ChartDataService(
             .toMap()
 
         val chartIssues = issues.map { issue ->
-            chartIssue(issue, history[issue.id].orEmpty(), columnOfStatus, board, startIndex, doneIndex, issue.id in onBoardIds)
+            chartIssue(issue, history[issue.id].orEmpty(), columnOfStatus, board, roleOfColumn, issue.id in onBoardIds)
         }
 
         logger.info("Fetched {} issues from Jira for project '{}'", chartIssues.size, project.name)
@@ -108,12 +119,13 @@ class ChartDataService(
             projectName = project.name,
             fetchedAt = Instant.now(),
             columns = board.columns.map { ChartColumn(it.name, it.statusIds.isNotEmpty()) },
-            startColumn = project.startColumn,
+            triageColumn = project.triageColumn,
+            backlogColumns = presentBacklog,
+            missingBacklogColumns = project.backlogColumns.filter { it !in columnsWithStatuses },
             doneColumn = project.doneColumn,
             issues = chartIssues,
             unmappedIssueCount = chartIssues.count { it.column == null },
             excludedByBoardCount = chartIssues.count { !it.onBoard },
-            neverInProgressCount = chartIssues.count { it.enteredDoneOrLaterAt != null && !it.everInProgress },
             releases = releases(project)
         )
 
@@ -176,8 +188,7 @@ class ChartDataService(
         transitions: List<JiraStatusTransition>,
         columnOfStatus: Map<String, Int>,
         board: JiraBoardConfiguration,
-        startIndex: Int,
-        doneIndex: Int,
+        roleOfColumn: List<ColumnRole>,
         onBoard: Boolean
     ): ChartIssue {
 
@@ -192,13 +203,16 @@ class ChartDataService(
         val currentColumn = columnOfStatus[issue.statusId]
 
         val enteredCurrent = currentColumn?.let { current -> timeline.firstOrNull { it.second == current }?.first }
-        val enteredStart = timeline.firstOrNull { (_, column) -> column != null && column >= startIndex }?.first
+        val enteredBacklog = timeline.firstOrNull { (_, column) -> column != null && roleOfColumn[column] == ColumnRole.BACKLOG }?.first
+        val enteredStartedOrDone = timeline.firstOrNull { (_, column) ->
+            column != null && (roleOfColumn[column] == ColumnRole.STARTED || roleOfColumn[column] == ColumnRole.DONE)
+        }?.first
 
-        // The most recent entry into done-or-later: the start of the unbroken run of done-or-later entries ending now
-        val enteredDone = if (currentColumn != null && currentColumn >= doneIndex) {
+        // The most recent entry into Done: the start of the unbroken run of Done entries ending now
+        val enteredDone = if (currentColumn != null && roleOfColumn[currentColumn] == ColumnRole.DONE) {
             var at: Instant? = null
             for ((time, column) in timeline.asReversed()) {
-                if (column != null && column >= doneIndex) at = time else break
+                if (column != null && roleOfColumn[column] == ColumnRole.DONE) at = time else break
             }
             at
         } else {
@@ -213,19 +227,22 @@ class ChartDataService(
             column = currentColumn?.let { board.columns[it].name },
             onBoard = onBoard,
             enteredCurrentColumnAt = enteredCurrent,
-            enteredStartOrLaterAt = enteredStart,
-            enteredDoneOrLaterAt = enteredDone,
-            everInProgress = timeline.any { (_, column) -> column != null && column >= startIndex && column < doneIndex },
+            enteredBacklogAt = enteredBacklog,
+            enteredStartedOrDoneAt = enteredStartedOrDone,
+            enteredDoneAt = enteredDone,
             createdAt = issue.created
         )
 
     }
 
 
+    private enum class ColumnRole { NONE, TRIAGE, BACKLOG, STARTED, DONE }
+
+
     companion object {
 
         const val BOARD_CHANGED_MESSAGE =
-            "The board's columns have changed in Jira. Ask a project admin to re-pick the Start and Done columns."
+            "The board's columns have changed in Jira. Ask a project admin to re-pick the Triage, Backlog and Done columns."
 
         const val FILTER_CHANGED_MESSAGE =
             "The project's Jira filter is no longer available in Jira. Ask a project admin to re-pick the filter."

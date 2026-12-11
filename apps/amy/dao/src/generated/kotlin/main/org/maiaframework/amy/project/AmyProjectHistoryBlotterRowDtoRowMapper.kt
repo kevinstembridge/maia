@@ -13,6 +13,7 @@ class AmyProjectHistoryBlotterRowDtoRowMapper : MaiaRowMapper<AmyProjectHistoryB
 
     override fun mapRow(rsa: ResultSetAdapter): AmyProjectHistoryBlotterRowDto {
 
+        val backlogColumns = rsa.readListOfStrings("backlogColumns")
         val boardId = rsa.readLong("boardId")
         val changeType = rsa.readEnum("changeType", ChangeType::class.java)
         val createdByVersion = rsa.readLong("createdByVersion")
@@ -20,10 +21,11 @@ class AmyProjectHistoryBlotterRowDtoRowMapper : MaiaRowMapper<AmyProjectHistoryB
         val jiraFilterId = rsa.readStringOrNull("jiraFilterId")
         val lastModifiedTimestamp = rsa.readInstant("lastModifiedTimestamp")
         val name = rsa.readString("name")
-        val startColumn = rsa.readString("startColumn")
+        val triageColumn = rsa.readString("triageColumn")
         val version = rsa.readLong("version")
 
         return AmyProjectHistoryBlotterRowDto(
+            backlogColumns,
             boardId,
             changeType,
             createdByVersion,
@@ -31,7 +33,7 @@ class AmyProjectHistoryBlotterRowDtoRowMapper : MaiaRowMapper<AmyProjectHistoryB
             jiraFilterId,
             lastModifiedTimestamp,
             name,
-            startColumn,
+            triageColumn,
             version,
         )
 

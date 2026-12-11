@@ -8,5 +8,5 @@ import {ChartIssue} from '@app/services/amy-project-api';
 export type StartMoment = (issue: ChartIssue) => string | null;
 
 
-/** Cycle time starts when work begins: the first entry into the Start column or later. Issues that never spent time in progress are not plotted. */
-export const cycleTimeStart: StartMoment = issue => issue.everInProgress ? issue.enteredStartOrLaterAt : null;
+/** Cycle time starts when work begins: the first entry into any Started column or the Done column. */
+export const cycleTimeStart: StartMoment = issue => issue.enteredStartedOrDoneAt;

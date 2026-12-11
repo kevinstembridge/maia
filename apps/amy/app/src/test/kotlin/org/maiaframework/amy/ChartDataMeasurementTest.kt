@@ -38,7 +38,7 @@ class ChartDataMeasurementTest : AbstractChartDataMeasurementTest() {
 
 
         session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
-        projectId = createProject(session, boardId = 1, startColumn = "In Progress", doneColumn = "Done")
+        projectId = createProject(session, boardId = 1, triageColumn = "Triage", backlogColumns = listOf("Feature Backlog", "Tech Backlog"), doneColumn = "Done")
 
     }
 

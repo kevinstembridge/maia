@@ -42,33 +42,20 @@
                         </mat-select>
                     </mat-form-field>
 
-                    @if (startMissing() || doneMissing()) {
+                    @if (triageMissing() || missingBacklog().length > 0 || doneMissing()) {
                         <p class="notice" data-testid="columns-missing">
-                            @if (startMissing()) { The Start column '{{ startColumn() }}' is no longer on the board. }
+                            @if (triageMissing()) { The Triage column '{{ triageColumn() }}' is no longer on the board. }
+                            @for (column of missingBacklog(); track column) { The Backlog column '{{ column }}' is no longer on the board. }
                             @if (doneMissing()) { The Done column '{{ doneColumn() }}' is no longer on the board. }
                             Choose again.
                         </p>
                     }
 
-                    <mat-form-field [class.highlight-missing]="startMissing()" [attr.data-missing]="startMissing()">
-                        <mat-label>Start column</mat-label>
-                        <mat-select id="startColumn" [disabled]="boardColumns() === null"
-                                    [value]="startMissing() ? null : startColumn()" (selectionChange)="onStartChanged($event.value)">
-                            @for (column of columnNames(); track column) {
-                                <mat-option [value]="column">{{ column }}</mat-option>
-                            }
-                        </mat-select>
-                    </mat-form-field>
-
-                    <mat-form-field [class.highlight-missing]="doneMissing()" [attr.data-missing]="doneMissing()">
-                        <mat-label>Done column</mat-label>
-                        <mat-select id="doneColumn" [disabled]="boardColumns() === null"
-                                    [value]="doneMissing() ? null : doneColumn()" (selectionChange)="onDoneChanged($event.value)">
-                            @for (column of doneOptions(); track column) {
-                                <mat-option [value]="column">{{ column }}</mat-option>
-                            }
-                        </mat-select>
-                    </mat-form-field>
+                    <app-workflow-roles-picker
+                        [columns]="columnNames()" [disabled]="boardColumns() === null"
+                        [triageMissing]="triageMissing()" [backlogMissing]="missingBacklog().length > 0" [doneMissing]="doneMissing()"
+                        [(triage)]="triageColumn" [(backlog)]="backlogColumns" [(done)]="doneColumn"
+                        (triageChange)="onRolesChanged()" (backlogChange)="onRolesChanged()" (doneChange)="onRolesChanged()" />
 
                     <div class="actions">
                         <button mat-flat-button color="primary" type="submit" [disabled]="!canSave()">Save</button>

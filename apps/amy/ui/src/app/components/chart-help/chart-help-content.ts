@@ -47,7 +47,7 @@ export const CYCLE_TIME_HELP: ChartHelpContent = {
         + 'to allow to be reasonably sure. The percentile lines give those answers directly.',
     calculation: [
         'Each point is a work item finished inside the dashboard date range, placed at its finishing date.',
-        'Cycle time is the number of days from the work item first entering a Start column or later to it most recently entering the Done column or later.',
+        'Cycle time is the number of days from the work item first entering a Started column or the Done column to it most recently entering the Done column.',
         'Work items that went straight to Done without time in progress are counted, but not plotted.',
         'The percentile lines (P50, P70, P85, P95) show the cycle time within which that share of the plotted work items were finished. They need enough points to appear.',
         'Only the work item types chosen in the options menu are included.',

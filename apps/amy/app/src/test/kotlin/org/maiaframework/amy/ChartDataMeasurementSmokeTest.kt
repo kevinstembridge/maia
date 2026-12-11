@@ -41,7 +41,7 @@ class ChartDataMeasurementSmokeTest : AbstractChartDataMeasurementTest() {
         val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
         // A project with no filter is scoped by its board, which leaves out issues the board does not show; the generated
         // site's own filter (all of project LA) scopes the whole site
-        val projectId = createProject(session, boardId = 1, startColumn = "In Progress", doneColumn = "Done", jiraFilterId = "10003")
+        val projectId = createProject(session, boardId = 1, triageColumn = "Triage", backlogColumns = listOf("Feature Backlog", "Tech Backlog"), doneColumn = "Done", jiraFilterId = "10003")
 
         val runs = (1..2).map { measure(session, projectId, it) { fakeJira.requests.size } }
         val recorded = record(Path.of("build/measurements/chart-data-smoke.json"), runs)

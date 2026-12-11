@@ -86,6 +86,7 @@ ALTER TABLE amy.user_group_membership_history ADD CONSTRAINT user_group_membersh
 
 
 CREATE TABLE amy.amy_project (
+    backlog_columns text[] NOT NULL,
     board_id bigint NOT NULL,
     created_by_id uuid NOT NULL REFERENCES amy.user(id),
     created_timestamp timestamp(3) with time zone NOT NULL,
@@ -94,7 +95,7 @@ CREATE TABLE amy.amy_project (
     jira_filter_id text NULL,
     last_modified_timestamp timestamp(3) with time zone NOT NULL,
     name text NOT NULL,
-    start_column text NOT NULL,
+    triage_column text NOT NULL,
     version bigint NOT NULL,
     PRIMARY KEY(id)
 );
@@ -102,6 +103,7 @@ CREATE UNIQUE INDEX amy_project_name_uidx ON amy.amy_project(name);
 
 
 CREATE TABLE amy.amy_project_history (
+    backlog_columns text[] NOT NULL,
     board_id bigint NOT NULL,
     change_type text NOT NULL,
     created_by_id uuid NOT NULL,
@@ -112,7 +114,7 @@ CREATE TABLE amy.amy_project_history (
     jira_filter_id text NULL,
     last_modified_timestamp timestamp(3) with time zone NOT NULL,
     name text NOT NULL,
-    start_column text NOT NULL,
+    triage_column text NOT NULL,
     version bigint NOT NULL,
     PRIMARY KEY(id, version)
 );

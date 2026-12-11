@@ -12,6 +12,7 @@ class AmyProjectEntityRowMapper : MaiaRowMapper<AmyProjectEntity> {
 
     override fun mapRow(rsa: ResultSetAdapter): AmyProjectEntity {
 
+        val backlogColumns = rsa.readListOfStrings("backlog_columns")
         val boardId = rsa.readLong("board_id")
         val createdBy = rsa.readUuid("created_by_id")
         val createdTimestamp = rsa.readInstant("created_timestamp")
@@ -20,10 +21,11 @@ class AmyProjectEntityRowMapper : MaiaRowMapper<AmyProjectEntity> {
         val jiraFilterId = rsa.readStringOrNull("jira_filter_id")
         val lastModifiedTimestamp = rsa.readInstant("last_modified_timestamp")
         val name = rsa.readString("name")
-        val startColumn = rsa.readString("start_column")
+        val triageColumn = rsa.readString("triage_column")
         val version = rsa.readLong("version")
 
         return AmyProjectEntity(
+                backlogColumns,
                 boardId,
                 createdBy,
                 createdTimestamp,
@@ -32,7 +34,7 @@ class AmyProjectEntityRowMapper : MaiaRowMapper<AmyProjectEntity> {
                 jiraFilterId,
                 lastModifiedTimestamp,
                 name,
-                startColumn,
+                triageColumn,
                 version
         )
 

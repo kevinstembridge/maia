@@ -63,6 +63,8 @@ class ProjectAccessPlaywrightTest : AbstractPlaywrightTest() {
             assertOnPage()
             fillName("Newcomer project")
             chooseBoard("LA board")
+            chooseTriageColumn("Triage")
+            chooseBacklogColumns("Feature Backlog", "Tech Backlog")
             chooseDoneColumn("Done")
             clickSave()
         }
@@ -143,7 +145,7 @@ class ProjectAccessPlaywrightTest : AbstractPlaywrightTest() {
         val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
         val result = send(
             "POST", "/api/amy/projects", session,
-            """{"name":"$name","boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
+            """{"name":"$name","boardId":1,"triageColumn":"Triage","backlogColumns":["Feature Backlog","Tech Backlog"],"doneColumn":"Done"}"""
         )
         org.assertj.core.api.Assertions.assertThat(result.response.status).isEqualTo(201)
         val id = mapper.readTree(result.response.contentAsString).path("id").asString()

@@ -19,8 +19,8 @@ import java.util.concurrent.Executors
 
 
 /**
- * The chart-data endpoint against the fake Jira's edge-case board (columns To Do, Doing, Review [In Review and QA],
- * Done; Start = Doing, Done = Done). Stage derivation is tested here, through the endpoint, not as separate units.
+ * The chart-data endpoint against the fake Jira's edge-case board (columns Triage, To Do, Doing, Review [In Review and QA],
+ * Done; Triage = Triage, Backlog = To Do, Done = Done, so Doing and Review are Started). Stage derivation is tested here, through the endpoint, not as separate units.
  */
 class ChartDataBlackBoxTest : AbstractBlackBoxTest() {
 
@@ -77,46 +77,49 @@ class ChartDataBlackBoxTest : AbstractBlackBoxTest() {
 
         val data = chartData(projectId)
 
-        assertThat(data.path("version").asInt()).isEqualTo(4)
+        assertThat(data.path("version").asInt()).isEqualTo(5)
         // Only dated releases come through, earliest first; the version with no date does not
         val releases = mutableListOf<String>()
         data.path("releases").forEach { releases.add(it.path("name").asString() + " " + it.path("releaseDate").asString()) }
         assertThat(releases).containsExactly("0.9 2026-04-20", "1.0 2026-06-05", "1.1 2026-06-10")
-        assertThat(data.path("startColumn").asString()).isEqualTo("Doing")
+        assertThat(data.path("triageColumn").asString()).isEqualTo("Triage")
+        assertThat(data.path("backlogColumns").toList().map { it.asString() }).containsExactly("To Do")
+        assertThat(data.path("missingBacklogColumns").size()).isZero()
+        assertThat(data.has("startColumn")).isFalse()
         assertThat(data.path("doneColumn").asString()).isEqualTo("Done")
-        assertThat(names(data.path("columns"))).containsExactly("To Do", "Doing", "Review", "Done")
+        assertThat(names(data.path("columns"))).containsExactly("Triage", "To Do", "Doing", "Review", "Done")
 
         // Reopened: back in Doing after Done; the age counts from the first-ever entry into Doing
         issue(data, "EDG-1").apply {
             assertThat(path("column").asString()).isEqualTo("Doing")
             assertThat(path("enteredCurrentColumnAt").asString()).isEqualTo("2026-06-02T09:00:00Z")
-            assertThat(path("enteredStartOrLaterAt").asString()).isEqualTo("2026-06-02T09:00:00Z")
-            assertThat(path("enteredDoneOrLaterAt").isNull).isTrue()
+            assertThat(path("enteredStartedOrDoneAt").asString()).isEqualTo("2026-06-02T09:00:00Z")
+            assertThat(path("enteredDoneAt").isNull).isTrue()
         }
 
-        // Skipped in progress: straight to Done, so Start-or-later and Done-or-later are the same moment
+        // Skipped in progress: straight to Done, so Started-or-Done and Done are the same moment
         issue(data, "EDG-2").apply {
             assertThat(path("column").asString()).isEqualTo("Done")
-            assertThat(path("enteredStartOrLaterAt").asString()).isEqualTo("2026-06-04T09:00:00Z")
-            assertThat(path("enteredDoneOrLaterAt").asString()).isEqualTo("2026-06-04T09:00:00Z")
+            assertThat(path("enteredStartedOrDoneAt").asString()).isEqualTo("2026-06-04T09:00:00Z")
+            assertThat(path("enteredDoneAt").asString()).isEqualTo("2026-06-04T09:00:00Z")
         }
 
         // A column holding several statuses: In Review then QA. Moving between them does not change the entry time
         issue(data, "EDG-3").apply {
             assertThat(path("column").asString()).isEqualTo("Review")
             assertThat(path("enteredCurrentColumnAt").asString()).isEqualTo("2026-06-05T09:00:00Z")
-            assertThat(path("enteredStartOrLaterAt").asString()).isEqualTo("2026-06-03T09:00:00Z")
+            assertThat(path("enteredStartedOrDoneAt").asString()).isEqualTo("2026-06-03T09:00:00Z")
         }
 
         // Its early transitions are beyond the capped changelog, but the bulk history still has them
         issue(data, "EDG-5").apply {
             assertThat(path("column").asString()).isEqualTo("Review")
-            assertThat(path("enteredStartOrLaterAt").asString()).isEqualTo("2026-06-02T09:00:00Z")
+            assertThat(path("enteredStartedOrDoneAt").asString()).isEqualTo("2026-06-02T09:00:00Z")
         }
 
         issue(data, "EDG-7").apply {
-            assertThat(path("enteredDoneOrLaterAt").asString()).isEqualTo("2026-06-07T09:00:00Z")
-            assertThat(path("enteredStartOrLaterAt").asString()).isEqualTo("2026-06-02T09:00:00Z")
+            assertThat(path("enteredDoneAt").asString()).isEqualTo("2026-06-07T09:00:00Z")
+            assertThat(path("enteredStartedOrDoneAt").asString()).isEqualTo("2026-06-02T09:00:00Z")
         }
 
     }
@@ -136,40 +139,37 @@ class ChartDataBlackBoxTest : AbstractBlackBoxTest() {
 
 
     @Test
-    fun `a finished issue is flagged by whether it ever spent time in progress, and the never-in-progress ones are counted`() {
+    fun `a finished issue's Cycle time starts at its first entry into a Started column or Done, and ends at its latest Done`() {
 
         val data = chartData(projectId)
 
-        // Straight from To Do to Done
-        assertThat(issue(data, "EDG-2").path("everInProgress").asBoolean()).isFalse()
+        // Straight from To Do to Done: the clock starts at Done, so it is still a finished issue
+        issue(data, "EDG-2").apply {
+            assertThat(path("enteredStartedOrDoneAt").asString()).isEqualTo("2026-06-04T09:00:00Z")
+            assertThat(path("enteredDoneAt").asString()).isEqualTo("2026-06-04T09:00:00Z")
+        }
 
-        // Plain finished work, and one finished, reopened and finished again, both went through Doing
-        assertThat(issue(data, "EDG-7").path("everInProgress").asBoolean()).isTrue()
+        // Finished, reopened and finished again: from the first entry into Doing to the latest finish
         issue(data, "EDG-8").apply {
-            assertThat(path("everInProgress").asBoolean()).isTrue()
-            // Cycle time runs from the first entry into Doing to the latest finish
-            assertThat(path("enteredStartOrLaterAt").asString()).isEqualTo("2026-06-02T09:00:00Z")
-            assertThat(path("enteredDoneOrLaterAt").asString()).isEqualTo("2026-06-12T09:00:00Z")
+            assertThat(path("enteredStartedOrDoneAt").asString()).isEqualTo("2026-06-02T09:00:00Z")
+            assertThat(path("enteredDoneAt").asString()).isEqualTo("2026-06-12T09:00:00Z")
         }
 
-        // Straight to Done, sent back to To Do, straight to Done again: never in progress, whatever the number of finishes
-        issue(data, "EDG-9").apply {
-            assertThat(path("everInProgress").asBoolean()).isFalse()
-            assertThat(path("enteredDoneOrLaterAt").asString()).isEqualTo("2026-06-09T09:00:00Z")
-        }
+        // Straight to Done, sent back to To Do, straight to Done again: the latest finish, whatever the number of finishes
+        assertThat(issue(data, "EDG-9").path("enteredDoneAt").asString()).isEqualTo("2026-06-09T09:00:00Z")
 
-        // Finished, but the board filter hides it: still in progress at some point, so it counts for cycle time
+        // Finished, but the board filter hides it
         issue(data, "EDG-10").apply {
             assertThat(path("onBoard").asBoolean()).isFalse()
-            assertThat(path("everInProgress").asBoolean()).isTrue()
-            assertThat(path("enteredDoneOrLaterAt").asString()).isEqualTo("2026-06-11T09:00:00Z")
+            assertThat(path("enteredDoneAt").asString()).isEqualTo("2026-06-11T09:00:00Z")
         }
 
-        // Reopened and open again: not done now, so it is not a "never in progress" issue whatever its history
-        assertThat(issue(data, "EDG-1").path("enteredDoneOrLaterAt").isNull).isTrue()
+        // Reopened and open again: not in Done now, so there is no Done entry
+        assertThat(issue(data, "EDG-1").path("enteredDoneAt").isNull).isTrue()
 
-        // Only done-now issues are counted: EDG-2 and EDG-9
-        assertThat(data.path("neverInProgressCount").asInt()).isEqualTo(2)
+        // The Start column's by-products are gone from the data
+        assertThat(issue(data, "EDG-2").has("everInProgress")).isFalse()
+        assertThat(data.has("neverInProgressCount")).isFalse()
 
     }
 
@@ -282,7 +282,7 @@ class ChartDataBlackBoxTest : AbstractBlackBoxTest() {
 
             val repick = send(
                 "PUT", "/api/amy/projects/$stranded", session,
-                """{"name":"Stranded","jiraFilterId":"$EDGE_FILTER","boardId":2,"startColumn":"Doing","doneColumn":"Done"}"""
+                """{"name":"Stranded","jiraFilterId":"$EDGE_FILTER","boardId":2,"triageColumn":"Triage","backlogColumns":["To Do"],"doneColumn":"Done"}"""
             )
             assertThat(repick).hasStatusOk()
 
@@ -295,7 +295,7 @@ class ChartDataBlackBoxTest : AbstractBlackBoxTest() {
 
 
     @Test
-    fun `a Start or Done column that is gone from the board says the board changed`() {
+    fun `a Triage or Done column that is gone from the board says the board changed`() {
 
         val changed = createProject("Will change", EDGE_FILTER)
         jdbcTemplate.update("update amy.amy_project set done_column = 'Renamed in Jira' where id = ?::uuid", changed)
@@ -304,6 +304,26 @@ class ChartDataBlackBoxTest : AbstractBlackBoxTest() {
 
         assertThat(result).hasStatus(409)
         assertThat(result.response.contentAsString).contains("board's columns have changed").contains("re-pick")
+
+    }
+
+
+    @Test
+    fun `a column with statuses added after Done says the board changed`() {
+
+        val changed = createProject("Column after Done", EDGE_FILTER)
+        val original = fakeJira.site
+        fakeJira.site = original.copy(boards = original.boards.map { board ->
+            if (board.id == 2L) board.copy(columns = board.columns + org.maiaframework.amy.jira.fake.FakeColumn("Released", listOf("20006"))) else board
+        })
+        try {
+            val result = send("GET", "/api/amy/projects/$changed/chart-data", session)
+
+            assertThat(result).hasStatus(409)
+            assertThat(result.response.contentAsString).contains("board's columns have changed").contains("Triage, Backlog and Done")
+        } finally {
+            fakeJira.site = original
+        }
 
     }
 
@@ -386,7 +406,7 @@ class ChartDataBlackBoxTest : AbstractBlackBoxTest() {
         val filterJson = filterId?.let { "\"$it\"" } ?: "null"
         val result = send(
             "POST", "/api/amy/projects", session,
-            """{"name":"$name","jiraFilterId":$filterJson,"boardId":2,"startColumn":"Doing","doneColumn":"Done"}"""
+            """{"name":"$name","jiraFilterId":$filterJson,"boardId":2,"triageColumn":"Triage","backlogColumns":["To Do"],"doneColumn":"Done"}"""
         )
         assertThat(result).hasStatus(201)
 

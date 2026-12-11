@@ -26,7 +26,7 @@ class AmyProjectRequestException(message: String) : RuntimeException(message)
 class AmyProjectConflictException(message: String) : RuntimeException(message)
 
 
-data class BoardColumns(val columns: List<String>, val defaultStartColumn: String?)
+data class BoardColumns(val columns: List<String>)
 
 
 /** [usesCurrentUser]: the filter's JQL says `currentUser()`, which Jira resolves to amy's account, not the person's. */
@@ -54,7 +54,8 @@ data class AmyProjectDetails(
     val jiraFilterOwner: String?,
     val jiraFilterJql: String?,
     val boardId: Long,
-    val startColumn: String,
+    val triageColumn: String,
+    val backlogColumns: List<String>,
     val doneColumn: String
 )
 
@@ -62,10 +63,15 @@ data class AmyProjectDetails(
 data class NewAmyProject(
     val name: String,
     val boardId: Long,
-    val startColumn: String,
+    val triageColumn: String,
+    val backlogColumns: List<String>,
     val doneColumn: String,
     val jiraFilterId: String? = null
-)
+) {
+
+    val roles: WorkflowRoles get() = WorkflowRoles(this.triageColumn, this.backlogColumns, this.doneColumn)
+
+}
 
 
 /**
@@ -101,7 +107,7 @@ class AmyProjectService(
             .filter { it.statusIds.isNotEmpty() }
             .map { it.name }
 
-        return BoardColumns(names, names.firstOrNull { it == DEFAULT_START_COLUMN })
+        return BoardColumns(names)
 
     }
 
@@ -163,12 +169,13 @@ class AmyProjectService(
         requireRunnable(valid.jiraFilterId)
 
         val entity = AmyProjectEntity.newInstance(
+            backlogColumns = valid.backlogColumns,
             boardId = valid.boardId,
             createdBy = creator,
             doneColumn = valid.doneColumn,
             jiraFilterId = valid.jiraFilterId,
             name = valid.name,
-            startColumn = valid.startColumn
+            triageColumn = valid.triageColumn
         )
 
         this.writer.save(entity, "${valid.name} admins")
@@ -191,7 +198,8 @@ class AmyProjectService(
             jiraFilterOwner = filter?.owner,
             jiraFilterJql = filter?.jql,
             boardId = project.boardId,
-            startColumn = project.startColumn,
+            triageColumn = project.triageColumn,
+            backlogColumns = project.backlogColumns,
             doneColumn = project.doneColumn
         )
 
@@ -241,17 +249,13 @@ class AmyProjectService(
             throw AmyProjectRequestException("Choose one of the Jira boards.")
         }
 
-        val columns = columns(request.boardId).columns
-        val start = columns.indexOf(request.startColumn)
-        val done = columns.indexOf(request.doneColumn)
-        if (start < 0) throw AmyProjectRequestException("The Start column '${request.startColumn}' is not a column of the board.")
-        if (done < 0) throw AmyProjectRequestException("The Done column '${request.doneColumn}' is not a column of the board.")
-        if (start >= done) throw AmyProjectRequestException("The Start column must come before the Done column.")
+        WorkflowRoles.violation(columns(request.boardId).columns, request.roles)?.let { throw AmyProjectRequestException(it) }
 
         return NewAmyProject(
             name,
             request.boardId,
-            request.startColumn,
+            request.triageColumn,
+            request.backlogColumns.distinct(),
             request.doneColumn,
             FilterScopeResolver.normalised(request.jiraFilterId)
         )
@@ -281,13 +285,6 @@ class AmyProjectService(
     }
 
 
-    companion object {
-
-        const val DEFAULT_START_COLUMN = "In Progress"
-
-    }
-
-
 }
 
 
@@ -313,7 +310,8 @@ class AmyProjectWriter(
             name(details.name)
             jiraFilterId(details.jiraFilterId)
             boardId(details.boardId)
-            startColumn(details.startColumn)
+            triageColumn(details.triageColumn)
+            backlogColumns(details.backlogColumns)
             doneColumn(details.doneColumn)
             lastModifiedTimestamp(Instant.now())
         })

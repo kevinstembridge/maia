@@ -154,11 +154,11 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
             assertThroughputChartIsShown()
             chooseCycleTimeRange("5/18/2026", "6/14/2026")
 
-            // The Cycle time chart's axis runs from the day before the first plotted finish (6 June), so 1.0 falls off its left edge
+            // The Cycle time chart's axis runs from the day before the first plotted finish (4 June, EDG-2 straight to Done), so 1.0 is on it
             mapOf(
                 "throughput" to listOf("1.0 2026-06-05", "1.1 2026-06-10"),
                 "correctness" to listOf("1.0 2026-06-05", "1.1 2026-06-10"),
-                "cycle-time" to listOf("1.1 2026-06-10"),
+                "cycle-time" to listOf("1.0 2026-06-05", "1.1 2026-06-10"),
             ).forEach { (card, marked) ->
                 assertMarkedReleases(card)
 
@@ -712,7 +712,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
             // The Cycle time chart follows the same range
             chooseCycleTimeRange("6/1/2026", "6/9/2026")
-            assertCycleTimeKeys("EDG-7")
+            assertCycleTimeKeys("EDG-2", "EDG-7", "EDG-9")
             assertThat(correctnessWeeks()).containsExactly(CorrectnessWeek("2026-06-01", 50, 2, 2))
         }
 
@@ -844,7 +844,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
             assertThat(throughputOptionsHasBadge()).isTrue()
 
             // The other cards were not touched
-            assertCycleTimeIssueTypesSelected("Epic", "Task")
+            assertCycleTimeIssueTypesSelected("Bug", "Epic", "Task")
 
             // Reset restores the default, with Bug off, not all types
             resetThroughputIssueTypes()
@@ -1173,7 +1173,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
 
     @Test
-    fun `the cycle time chart plots finished issues that were in progress, and counts the ones that never were`() {
+    fun `the cycle time chart plots every finished issue from its first entry into a Started column or Done`() {
 
         `sign in and open the dashboard`()
 
@@ -1181,21 +1181,20 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
             assertCycleTimeChartIsShown()
             showAllFinished()
 
-            // Finished and in progress at some point: plain (EDG-7), reopened and finished again (EDG-8), and a finished
-            // Epic the board filter hides (EDG-10). Open issues and the two that went straight to Done are not plotted
-            assertCycleTimeKeys("EDG-7", "EDG-8", "EDG-10")
+            // Finished: plain (EDG-7), reopened and finished again (EDG-8), a finished Epic the board filter hides (EDG-10), and
+            // the two that went straight to Done (EDG-2, EDG-9), whose clock starts when they first enter Done. Open issues are not plotted
+            assertCycleTimeKeys("EDG-2", "EDG-7", "EDG-8", "EDG-9", "EDG-10")
 
-            // First entry into Doing to the latest entry into Done
+            // First entry into a Started column (or Done) to the latest entry into Done
             assertThat(cycleDaysOf("EDG-7")).isEqualTo(5.0)
             assertThat(cycleDaysOf("EDG-8")).isEqualTo(10.0)
             assertThat(cycleDaysOf("EDG-10")).isEqualTo(8.0)
+            assertThat(cycleDaysOf("EDG-2")).isEqualTo(0.0)
+            assertThat(cycleDaysOf("EDG-9")).isEqualTo(6.0)
             assertThat(finishedAtOf("EDG-8")).isEqualTo("2026-06-12T09:00:00.000Z")
 
-
-            // Three points are too few for percentile lines
-            assertNoPercentiles()
-            assertPercentilesNoteShown(3)
-            assertThat(percentileLinesDrawn()).isZero()
+            // Five points are enough for percentile lines; P85 and P95 fall on the same point (10 days), so they share a line
+            assertThat(percentileLinesDrawn()).isEqualTo(3)
         }
 
     }
@@ -1208,7 +1207,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
         val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
         val created = send(
             "POST", "/api/amy/projects", session,
-            """{"name":"LA flow","jiraFilterId":"10003","boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
+            """{"name":"LA flow","jiraFilterId":"10003","boardId":1,"triageColumn":"Triage","backlogColumns":["Feature Backlog","Tech Backlog"],"doneColumn":"Done"}"""
         )
         assertThat(created.response.status).isEqualTo(201)
         val laProject = mapper.readTree(created.response.contentAsString).path("id").asString()
@@ -1253,6 +1252,8 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
         projectDashboardPage.apply {
             assertCycleTimeChartIsShown()
             showAllFinished()
+            // Three points draw no percentile lines, whose labels would sit over EDG-8's marker and take the click
+            chooseCycleTimeIssueTypes("Task")
 
             val tooltip = tooltipFor("EDG-8", "cycle-time-chart")
             assertThat(tooltip).contains("EDG-8").contains("reopened and finished again").contains("Days")
@@ -1287,14 +1288,14 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
         projectDashboardPage.apply {
             showAllFinished()
-            assertCycleTimeKeys("EDG-7", "EDG-8", "EDG-10")
+            assertCycleTimeKeys("EDG-2", "EDG-7", "EDG-8", "EDG-9", "EDG-10")
             // The first load makes more than one Jira search, so count from once the charts are up and it has settled
             Thread.sleep(1000)
             val before = searches()
 
             clickRefresh()
             assertPlottedKeys("EDG-1", "EDG-3", "EDG-5")
-            assertCycleTimeKeys("EDG-7", "EDG-8", "EDG-10")
+            assertCycleTimeKeys("EDG-2", "EDG-7", "EDG-8", "EDG-9", "EDG-10")
 
             // The refresh's search arrives asynchronously: wait for it, then check nothing more follows
             val deadline = System.currentTimeMillis() + 5000
@@ -1319,25 +1320,25 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
         projectDashboardPage.apply {
             showAllFinished()
-            assertCycleTimeKeys("EDG-7", "EDG-8", "EDG-10")
+            assertCycleTimeKeys("EDG-2", "EDG-7", "EDG-8", "EDG-9", "EDG-10")
 
             // Only the types among the finished issues are offered, all selected to begin with
-            assertCycleTimeIssueTypesSelected("Epic", "Task")
+            assertCycleTimeIssueTypesSelected("Bug", "Epic", "Task")
 
             chooseCycleTimeIssueTypes("Task")
-            assertCycleTimeKeys("EDG-7", "EDG-8")
+            assertCycleTimeKeys("EDG-2", "EDG-7", "EDG-8")
 
             // The ageing card has its own filter, which this did not touch
             assertPlottedKeys("EDG-1", "EDG-3", "EDG-5")
 
-            // EDG-7 finished on 7 June; the others on the 11th and 12th
+            // EDG-2 finished on 4 June and EDG-7 on 7 June; the others on the 11th and 12th (the Bug EDG-9 is not chosen)
             chooseCycleTimeIssueTypes("Task", "Epic")
             chooseCycleTimeRange("6/1/2026", "6/9/2026")
-            assertCycleTimeKeys("EDG-7")
+            assertCycleTimeKeys("EDG-2", "EDG-7")
 
             // Whole days: a range ending on the day an issue finished still holds it
             chooseCycleTimeRange("6/1/2026", "6/13/2026")
-            assertCycleTimeKeys("EDG-7", "EDG-8", "EDG-10")
+            assertCycleTimeKeys("EDG-2", "EDG-7", "EDG-8", "EDG-10")
 
             // A range holding no finished issue is an empty chart with an explanation, not a fault
             chooseCycleTimeRange("1/1/2026", "1/31/2026")
@@ -1358,13 +1359,13 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
             assertCycleTimeChartIsShown()
 
             chooseCycleTimeRange("6/1/2026", "6/9/2026")
-            assertCycleTimeKeys("EDG-7")
+            assertCycleTimeKeys("EDG-2", "EDG-7", "EDG-9")
 
             // Only one end left: Apply is off, and cancelling changes nothing
             clearCycleTimeRangeEndInDialog("to")
             assertDateRangeApplyDisabled()
             cancelDateRangeDialog()
-            assertCycleTimeKeys("EDG-7")
+            assertCycleTimeKeys("EDG-2", "EDG-7", "EDG-9")
             assertThat(cycleTimeRangeFrom()).isEqualTo("6/1/2026")
             assertThat(cycleTimeRangeTo()).isEqualTo("6/9/2026")
         }
@@ -1398,16 +1399,16 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
             showAllFinished()
             chooseCycleTimeIssueTypes("Task")
-            assertCycleTimeKeys("EDG-7", "EDG-8")
+            assertCycleTimeKeys("EDG-2", "EDG-7", "EDG-8")
 
             clickRefresh()
-            assertCycleTimeKeys("EDG-7", "EDG-8")
+            assertCycleTimeKeys("EDG-2", "EDG-7", "EDG-8")
             assertCycleTimeIssueTypesSelected("Task")
             assertThat(cycleTimeRangeFrom()).isEqualTo("1/1/2020")
 
             switchToProject("Edge two")
             assertShowsProject("Edge two")
-            assertCycleTimeIssueTypesSelected("Epic", "Task")
+            assertCycleTimeIssueTypesSelected("Bug", "Epic", "Task")
             assertThat(cycleTimeRangeFrom()).isEqualTo(defaultFrom)
         }
 
@@ -1421,7 +1422,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
         val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
         val created = send(
             "POST", "/api/amy/projects", session,
-            """{"name":"Recent flow","jiraFilterId":"10003","boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
+            """{"name":"Recent flow","jiraFilterId":"10003","boardId":1,"triageColumn":"Triage","backlogColumns":["Feature Backlog","Tech Backlog"],"doneColumn":"Done"}"""
         )
         assertThat(created.response.status).isEqualTo(201)
         val recent = mapper.readTree(created.response.contentAsString).path("id").asString()
@@ -1524,7 +1525,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
         val filterId = if (jql != null) "30002" else "30001"
         val result = send(
             "POST", "/api/amy/projects", session,
-            """{"name":"$name","jiraFilterId":"$filterId","boardId":2,"startColumn":"Doing","doneColumn":"Done"}"""
+            """{"name":"$name","jiraFilterId":"$filterId","boardId":2,"triageColumn":"Triage","backlogColumns":["To Do"],"doneColumn":"Done"}"""
         )
         assertThat(result.response.status).isEqualTo(201)
 

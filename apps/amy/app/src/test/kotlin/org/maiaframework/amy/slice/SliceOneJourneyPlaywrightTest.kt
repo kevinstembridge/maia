@@ -40,7 +40,9 @@ class SliceOneJourneyPlaywrightTest : AbstractPlaywrightTest() {
             assertOnPage()
             fillName("Slice one project")
             chooseBoard("LA board")
-            assertStartColumnIs("In Progress")
+            assertNoRoleChosen()
+            chooseTriageColumn("Triage")
+            chooseBacklogColumns("Feature Backlog", "Tech Backlog")
             chooseDoneColumn("Done")
             clickSave()
         }

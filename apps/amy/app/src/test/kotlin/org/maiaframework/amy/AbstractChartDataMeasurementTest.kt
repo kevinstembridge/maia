@@ -25,14 +25,15 @@ abstract class AbstractChartDataMeasurementTest : AbstractBlackBoxTest() {
     protected fun createProject(
         session: MockHttpSession,
         boardId: Long,
-        startColumn: String,
+        triageColumn: String,
+        backlogColumns: List<String>,
         doneColumn: String,
         jiraFilterId: String? = null
     ): String {
 
         val created = send(
             "POST", "/api/amy/projects", session,
-            """{"name":"Measured project",${jiraFilterId?.let { "\"jiraFilterId\":\"$it\"," } ?: ""}"boardId":$boardId,"startColumn":"$startColumn","doneColumn":"$doneColumn"}"""
+            """{"name":"Measured project",${jiraFilterId?.let { "\"jiraFilterId\":\"$it\"," } ?: ""}"boardId":$boardId,"triageColumn":"$triageColumn","backlogColumns":${backlogColumns.joinToString(",", "[", "]") { "\"$it\"" }},"doneColumn":"$doneColumn"}"""
         )
         assertThat(created).hasStatus(201)
 

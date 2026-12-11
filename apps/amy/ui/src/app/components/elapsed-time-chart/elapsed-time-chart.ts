@@ -24,7 +24,7 @@ interface ElapsedTimePoint {
     doneAt: Date;
     /** [doneAt] as epoch milliseconds: the x position. */
     doneMs: number;
-    /** Calendar days from first entering the Start column (or later) to that moment, to one decimal. */
+    /** Calendar days from first entering a Started column (or the Done column) to that moment, to one decimal. */
     days: number;
 }
 
@@ -149,10 +149,10 @@ export class ElapsedTimeChart implements OnInit, OnDestroy {
         const startMoment = this.startMoment();
         for (const issue of this.data().issues) {
             const startedAt = startMoment(issue);
-            if (issue.enteredDoneOrLaterAt === null || startedAt === null) {
+            if (issue.enteredDoneAt === null || startedAt === null) {
                 continue;
             }
-            const doneAt = new Date(issue.enteredDoneOrLaterAt);
+            const doneAt = new Date(issue.enteredDoneAt);
             const days = (doneAt.getTime() - Date.parse(startedAt)) / MILLIS_PER_DAY;
             points.push({
                 key: issue.key, summary: issue.summary, issueType: issue.issueType, url: issue.url,

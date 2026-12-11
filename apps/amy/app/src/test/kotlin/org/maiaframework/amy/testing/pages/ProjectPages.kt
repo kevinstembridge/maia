@@ -43,9 +43,61 @@ class ProjectCreatePage(
     }
 
 
-    fun assertStartColumnIs(name: String) {
+    fun chooseTriageColumn(name: String) {
 
-        assertThat(this.page.locator("mat-select#startColumn")).containsText(name)
+        pick("triageColumn", name)
+
+    }
+
+
+    /** Opens the Backlog select (it takes several choices), ticks each named column and closes it. */
+    fun chooseBacklogColumns(vararg names: String) {
+
+        this.page.locator("mat-select#backlogColumns").click()
+        names.forEach { this.page.getByRole(AriaRole.OPTION, Page.GetByRoleOptions().setName(it).setExact(true)).click() }
+        this.page.keyboard().press("Escape")
+
+    }
+
+
+    fun assertNoRoleChosen() {
+
+        listOf("triageColumn", "backlogColumns", "doneColumn").forEach {
+            assertThat(this.page.locator("mat-select#$it .mat-mdc-select-value-text")).hasCount(0)
+        }
+
+    }
+
+
+    /** The select's panel offers exactly the columns named, in board order. */
+    fun assertOffered(field: String, vararg names: String) {
+
+        this.page.locator("mat-select#$field").click()
+        val options = this.page.getByRole(AriaRole.OPTION)
+        assertThat(options).hasText(names)
+        this.page.keyboard().press("Escape")
+
+    }
+
+
+    fun assertRolesViolation(text: String) {
+
+        assertThat(this.page.getByTestId("roles-violation")).hasText(text)
+
+    }
+
+
+    fun assertNoRolesViolation() {
+
+        assertThat(this.page.getByTestId("roles-violation")).hasCount(0)
+
+    }
+
+
+    fun assertSaveEnabled(enabled: Boolean) {
+
+        val save = this.page.getByRole(AriaRole.BUTTON, Page.GetByRoleOptions().setName("Save").setExact(true))
+        if (enabled) assertThat(save).isEnabled() else assertThat(save).isDisabled()
 
     }
 
@@ -1756,9 +1808,16 @@ class ProjectSettingsPage(
     }
 
 
-    fun assertStartColumnIs(name: String) {
+    fun assertTriageColumnIs(name: String) {
 
-        assertThat(this.page.locator("mat-select#startColumn")).containsText(name)
+        assertThat(this.page.locator("mat-select#triageColumn")).containsText(name)
+
+    }
+
+
+    fun assertBacklogColumnsAre(vararg names: String) {
+
+        names.forEach { assertThat(this.page.locator("mat-select#backlogColumns")).containsText(it) }
 
     }
 
@@ -1770,18 +1829,18 @@ class ProjectSettingsPage(
     }
 
 
-    fun chooseStartColumn(name: String) {
+    fun chooseTriageColumn(name: String) {
 
-        this.page.locator("mat-select#startColumn").click()
+        this.page.locator("mat-select#triageColumn").click()
         this.page.getByRole(AriaRole.OPTION, Page.GetByRoleOptions().setName(name).setExact(true)).click()
 
     }
 
 
-    fun assertStartColumnFlaggedAsMissing(name: String) {
+    fun assertTriageColumnFlaggedAsMissing(name: String) {
 
         assertThat(this.page.getByTestId("columns-missing")).containsText(name)
-        assertThat(this.page.locator("mat-form-field[data-missing='true'] mat-select#startColumn")).isVisible()
+        assertThat(this.page.locator("mat-form-field[data-missing='true'] mat-select#triageColumn")).isVisible()
 
     }
 

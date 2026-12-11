@@ -42,6 +42,7 @@ class AmyProjectHistoryBlotterRowDtoDao(private val jdbcOps: JdbcOps) {
 
         val sqlForPage = """
             select
+                amy.amy_project_history.backlog_columns as backlogColumns,
                 amy.amy_project_history.board_id as boardId,
                 amy.amy_project_history.change_type as changeType,
                 amy.amy_project_history.created_by_version as createdByVersion,
@@ -49,7 +50,7 @@ class AmyProjectHistoryBlotterRowDtoDao(private val jdbcOps: JdbcOps) {
                 amy.amy_project_history.jira_filter_id as jiraFilterId,
                 amy.amy_project_history.last_modified_timestamp as lastModifiedTimestamp,
                 amy.amy_project_history.name as name,
-                amy.amy_project_history.start_column as startColumn,
+                amy.amy_project_history.triage_column as triageColumn,
                 amy.amy_project_history.version as version
             from amy.amy_project_history
             $whereClause

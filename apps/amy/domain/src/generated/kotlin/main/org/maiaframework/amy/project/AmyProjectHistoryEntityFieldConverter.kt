@@ -18,6 +18,8 @@ class AmyProjectHistoryEntityFieldConverter : EntityFieldConverter {
 
         when (tableColumnName) {
 
+            "backlog_columns" -> // backlogColumns
+                return inputValue
             "board_id" -> // boardId
                 return inputValue
             "change_type" -> // changeType
@@ -38,7 +40,7 @@ class AmyProjectHistoryEntityFieldConverter : EntityFieldConverter {
                 return inputValue
             "name" -> // name
                 return inputValue
-            "start_column" -> // startColumn
+            "triage_column" -> // triageColumn
                 return inputValue
             "version" -> // version
                 return inputValue

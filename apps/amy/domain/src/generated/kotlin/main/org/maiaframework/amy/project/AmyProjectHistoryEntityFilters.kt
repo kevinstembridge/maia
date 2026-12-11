@@ -42,6 +42,14 @@ class AmyProjectHistoryEntityFilters {
     }
 
 
+    val backlogColumns: ListFieldFilter<String> 
+        get() {
+
+            return ListFieldFilter("backlog_columns")
+
+        }
+
+
     val boardId: FieldFilter<Long> 
         get() {
 
@@ -122,10 +130,10 @@ class AmyProjectHistoryEntityFilters {
         }
 
 
-    val startColumn: FieldFilter<String> 
+    val triageColumn: FieldFilter<String> 
         get() {
 
-            return FieldFilter("start_column", Types.VARCHAR, this.sqlParamCounter) { value -> value }
+            return FieldFilter("triage_column", Types.VARCHAR, this.sqlParamCounter) { value -> value }
 
         }
 
@@ -261,6 +269,19 @@ class AmyProjectHistoryEntityFilters {
     }
 
 
+    class ListFieldFilter<T>(private val databaseColumnName: String) { 
+
+
+        infix fun contains(value: T): AmyProjectHistoryEntityFilter {
+
+            return ListFieldContainsFilter(this.databaseColumnName, value)
+
+        }
+
+
+    }
+
+
     class NoopFilter : AmyProjectHistoryEntityFilter {
 
 
@@ -384,6 +405,52 @@ class AmyProjectHistoryEntityFilters {
         override fun populateSqlParams(sqlParams: SqlParams) {
 
             this.filters.forEach { it.populateSqlParams(sqlParams) }
+
+        }
+
+
+    }
+
+
+    private class JsonListFieldContainsFilter<VALUE>(
+        private val databaseColumnName: String,
+        private val value: VALUE
+    ): AmyProjectHistoryEntityFilter {
+
+
+        override fun whereClause(fieldConverter: AmyProjectHistoryEntityFieldConverter): String {
+
+            return "jsonb_path_exists($databaseColumnName, '$ ? (@ == \"$value\")')"
+
+        }
+
+
+        override fun populateSqlParams(sqlParams: SqlParams) {
+
+            // do nothing
+
+        }
+
+
+    }
+
+
+    private class ListFieldContainsFilter<VALUE>(
+        private val databaseColumnName: String,
+        private val value: VALUE
+    ): AmyProjectHistoryEntityFilter {
+
+
+        override fun whereClause(fieldConverter: AmyProjectHistoryEntityFieldConverter): String {
+
+            return "'$value' = ANY($databaseColumnName)"
+
+        }
+
+
+        override fun populateSqlParams(sqlParams: SqlParams) {
+
+            // do nothing
 
         }
 

@@ -9,6 +9,7 @@ import java.util.UUID
 
 
 class AmyProjectHistoryEntity(
+    val backlogColumns: List<String>,
     val boardId: Long,
     val changeType: ChangeType,
     val createdBy: UUID,
@@ -19,7 +20,7 @@ class AmyProjectHistoryEntity(
     val jiraFilterId: String?,
     val lastModifiedTimestamp: Instant,
     val name: String,
-    val startColumn: String,
+    val triageColumn: String,
     val version: Long
 ) {
 
@@ -30,6 +31,7 @@ class AmyProjectHistoryEntity(
     override fun toString(): String {
 
         return "AmyProjectHistoryEntity{" +
+                "backlogColumns = '" + this.backlogColumns + '\'' + ", " + 
                 "boardId = '" + this.boardId + '\'' + ", " + 
                 "changeType = '" + this.changeType + '\'' + ", " + 
                 "createdBy = '" + this.createdBy + '\'' + ", " + 
@@ -40,7 +42,7 @@ class AmyProjectHistoryEntity(
                 "jiraFilterId = '" + this.jiraFilterId + '\'' + ", " + 
                 "lastModifiedTimestamp = '" + this.lastModifiedTimestamp + '\'' + ", " + 
                 "name = '" + this.name + '\'' + ", " + 
-                "startColumn = '" + this.startColumn + '\'' + ", " + 
+                "triageColumn = '" + this.triageColumn + '\'' + ", " + 
                 "version = '" + this.version + '\'' +
                 "}"
 

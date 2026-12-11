@@ -48,9 +48,17 @@ data class CreateAmyProjectRequest(
     val name: String = "",
     val jiraFilterId: String? = null,
     val boardId: Long = 0,
-    val startColumn: String = "",
-    val doneColumn: String = ""
-)
+    /** Null or blank means not chosen: the service refuses it with the rule's message, whatever the form did. */
+    val triageColumn: String? = null,
+    val backlogColumns: List<String>? = null,
+    val doneColumn: String? = null
+) {
+
+    fun toNewProject() = NewAmyProject(
+        name, boardId, triageColumn.orEmpty(), backlogColumns.orEmpty(), doneColumn.orEmpty(), jiraFilterId
+    )
+
+}
 
 
 /**
@@ -93,7 +101,7 @@ class AmyProjectEndpoint(
     fun create(@RequestBody request: CreateAmyProjectRequest, @AuthenticationPrincipal user: MaiaUserDetails): AmyProjectSummary {
 
         return this.service.create(
-            NewAmyProject(request.name, request.boardId, request.startColumn, request.doneColumn, request.jiraFilterId),
+            request.toNewProject(),
             user.userId
         )
 
@@ -176,7 +184,7 @@ class AmyProjectEndpoint(
         this.projectAccessService.requireAdmin(user.userId, user.isSystemAdmin(), projectId)
         return this.service.update(
             projectId,
-            NewAmyProject(request.name, request.boardId, request.startColumn, request.doneColumn, request.jiraFilterId)
+            request.toNewProject()
         )
 
     }

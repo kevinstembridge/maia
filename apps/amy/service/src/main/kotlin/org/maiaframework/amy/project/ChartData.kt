@@ -17,22 +17,24 @@ data class ChartData(
     val fetchedAt: Instant,
     /** The board's columns in order; one with no statuses is kept here (flagged) so positions match the board. */
     val columns: List<ChartColumn>,
-    val startColumn: String,
+    val triageColumn: String,
+    /** The project's Backlog columns that are still on the board. Version 5. */
+    val backlogColumns: List<String>,
+    /** Backlog columns the project holds that the board no longer has; the Lead Time chart reports a changed board for them. Version 5. */
+    val missingBacklogColumns: List<String>,
     val doneColumn: String,
     val issues: List<ChartIssue>,
     /** Issues in scope whose status maps to no board column. They are listed with no column, and counted here. */
     val unmappedIssueCount: Int,
     /** Issues in scope that the board's filter does not return. They are listed with `onBoard` false. */
     val excludedByBoardCount: Int,
-    /** Issues now in the Done column or later that never spent time from the Start column up to Done. Version 2. */
-    val neverInProgressCount: Int,
     /** The board's dated releases, earliest first; empty when the board has none or Jira would not say. Version 4. */
     val releases: List<ChartRelease> = emptyList()
 ) {
 
     companion object {
 
-        const val CURRENT_VERSION = 4
+        const val CURRENT_VERSION = 5
 
     }
 
@@ -56,12 +58,12 @@ data class ChartIssue(
     val onBoard: Boolean,
     /** First time the issue was ever in its current column (any of the column's statuses). */
     val enteredCurrentColumnAt: Instant?,
-    /** First time the issue was in the Start column or a later one. */
-    val enteredStartOrLaterAt: Instant?,
-    /** When the issue most recently entered the Done column or a later one, if it is there now. */
-    val enteredDoneOrLaterAt: Instant?,
-    /** Whether the issue was ever in a column from the Start column up to, but not including, the Done column. Version 2. */
-    val everInProgress: Boolean,
+    /** First time the issue was in any Backlog column; null if it never was. Version 5. */
+    val enteredBacklogAt: Instant?,
+    /** First time the issue was in any Started column or the Done column: where Cycle time starts. Version 5. */
+    val enteredStartedOrDoneAt: Instant?,
+    /** When the issue most recently entered the Done column, if it is there now. Version 5. */
+    val enteredDoneAt: Instant?,
     /** When Jira created the issue; the Correctness chart dates a bug by it. Version 3. */
     val createdAt: Instant
 )

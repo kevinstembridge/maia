@@ -337,7 +337,7 @@ class ProjectAccessManagementBlackBoxTest : AbstractBlackBoxTest() {
         val session = signedIn(admin)
         val created = send(
             "POST", "/api/amy/projects", session,
-            """{"name":"Access $name $suffix","boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
+            """{"name":"Access $name $suffix","boardId":1,"triageColumn":"Triage","backlogColumns":["Feature Backlog","Tech Backlog"],"doneColumn":"Done"}"""
         )
         assertThat(created).hasStatus(201)
         val id = mapper.readTree(created.response.contentAsString).path("id").asString()

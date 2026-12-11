@@ -8,6 +8,7 @@ import java.time.Instant
 
 
 data class AmyProjectHistoryBlotterRowDto(
+    val backlogColumns: List<String>,
     val boardId: Long,
     val changeType: ChangeType,
     val createdByVersion: Long,
@@ -15,7 +16,7 @@ data class AmyProjectHistoryBlotterRowDto(
     val jiraFilterId: String?,
     val lastModifiedTimestamp: Instant,
     val name: String,
-    val startColumn: String,
+    val triageColumn: String,
     val version: Long
 ) {
 
