@@ -1,22 +1,22 @@
-<section class="card" data-testid="cycle-time-card">
+<section class="card" [attr.data-testid]="testIdPrefix() + '-card'">
     <header class="card-header">
         <div class="title">
-            <h2>Cycle Time</h2>
-            <app-issue-type-summary [selection]="issueTypeSelection" testIdPrefix="cycle-time" resetLabel="Clear"/>
+            <h2>{{ title() }}</h2>
+            <app-issue-type-summary [selection]="issueTypeSelection" [testIdPrefix]="testIdPrefix()" resetLabel="Clear"/>
         </div>
 
-        <app-issue-type-menu [selection]="issueTypeSelection" [(showReleases)]="showReleases" [markers]="markerChoices()" [(chosenMarkers)]="chosenMarkers" testIdPrefix="cycle-time"/>
-        <app-chart-help [content]="help" testIdPrefix="cycle-time"/>
+        <app-issue-type-menu [selection]="issueTypeSelection" [(showReleases)]="showReleases" [markers]="markerChoices()" [(chosenMarkers)]="chosenMarkers" [testIdPrefix]="testIdPrefix()"/>
+        <app-chart-help [content]="help()" [testIdPrefix]="testIdPrefix()"/>
     </header>
 
     @if (points().length === 0) {
-        <p class="empty" data-testid="cycle-time-empty">No finished work items in this range.</p>
+        <p class="empty" [attr.data-testid]="testIdPrefix() + '-empty'">No finished work items in this range.</p>
     }
 
-    <div #chart class="chart" data-testid="cycle-time-chart"></div>
+    <div #chart class="chart" [attr.data-testid]="testIdPrefix() + '-chart'"></div>
 
     @if (percentileLines().length > 0) {
-        <ul class="percentiles" data-testid="percentiles" aria-label="Cycle time percentiles">
+        <ul class="percentiles" data-testid="percentiles" [attr.aria-label]="capitalisedNoun() + ' percentiles'">
             @for (line of percentileLines(); track line.percentile) {
                 <li [attr.data-percentile]="line.percentile" [attr.data-days]="line.days">P{{ line.percentile }}: {{ line.days }} days</li>
             }
@@ -28,29 +28,29 @@
     }
 
     <!-- The marked releases as a list, for screen readers and the tests, since a canvas has no text -->
-    <ul class="sr-only" data-testid="cycle-time-marked-releases" aria-label="Releases marked in the cycle time chart">
+    <ul class="sr-only" [attr.data-testid]="testIdPrefix() + '-marked-releases'" [attr.aria-label]="'Releases marked in the ' + noun() + ' chart'">
         @for (release of releases(); track release.name) {
             <li [attr.data-release]="release.name" [attr.data-date]="release.date" [attr.data-released]="release.released">
                 {{ release.name }} {{ release.date }}
             </li>
         }
     </ul>
-    <ul class="sr-only" data-testid="cycle-time-marked-markers" aria-label="Date markers shown in the cycle time chart">
+    <ul class="sr-only" [attr.data-testid]="testIdPrefix() + '-marked-markers'" [attr.aria-label]="'Date markers shown in the ' + noun() + ' chart'">
         @for (marker of dateMarkers(); track marker.date + marker.name) {
             <li [attr.data-marker]="marker.name" [attr.data-date]="marker.date">{{ marker.name }} {{ marker.date }}</li>
         }
     </ul>
 
     <!-- The same points as a table: it is what screen readers get, and what the tests read, since a canvas has no text -->
-    <table class="sr-only" data-testid="cycle-time-points" aria-label="Work items plotted in the cycle time chart">
+    <table class="sr-only" [attr.data-testid]="testIdPrefix() + '-points'" [attr.aria-label]="'Work items plotted in the ' + noun() + ' chart'">
         <thead>
         <tr><th>Work item</th><th>Finished</th><th>Days</th></tr>
         </thead>
         <tbody>
             @for (point of points(); track point.key) {
-                <tr [attr.data-key]="point.key" [attr.data-days]="point.cycleDays"
+                <tr [attr.data-key]="point.key" [attr.data-days]="point.days"
                     [attr.data-done]="point.doneAt.toISOString()">
-                    <td>{{ point.key }}</td><td>{{ formatDate(point.doneAt) }}</td><td>{{ point.cycleDays }}</td>
+                    <td>{{ point.key }}</td><td>{{ formatDate(point.doneAt) }}</td><td>{{ point.days }}</td>
                 </tr>
             }
         </tbody>
