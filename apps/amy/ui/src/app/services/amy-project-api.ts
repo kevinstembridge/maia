@@ -47,6 +47,8 @@ export interface NewAmyProject {
     triageColumn: string;
     backlogColumns: string[];
     doneColumn: string;
+    /** The Started columns marked as Waiting columns; optional. */
+    waitingColumns?: string[];
 }
 
 
@@ -63,6 +65,8 @@ export interface AmyProjectDetails {
     triageColumn: string;
     backlogColumns: string[];
     doneColumn: string;
+    /** The Waiting columns as stored; may name columns the board no longer has. */
+    waitingColumns: string[];
 }
 
 

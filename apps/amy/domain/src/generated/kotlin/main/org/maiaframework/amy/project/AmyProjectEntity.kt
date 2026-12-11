@@ -19,7 +19,8 @@ class AmyProjectEntity(
     val lastModifiedTimestamp: Instant,
     val name: String,
     val triageColumn: String,
-    val version: Long
+    val version: Long,
+    val waitingColumns: List<String>
 ) {
 
 
@@ -36,7 +37,8 @@ class AmyProjectEntity(
                 "lastModifiedTimestamp = '" + this.lastModifiedTimestamp + '\'' + ", " + 
                 "name = '" + this.name + '\'' + ", " + 
                 "triageColumn = '" + this.triageColumn + '\'' + ", " + 
-                "version = '" + this.version + '\'' +
+                "version = '" + this.version + '\'' + ", " + 
+                "waitingColumns = '" + this.waitingColumns + '\'' +
                 "}"
 
     }
@@ -58,7 +60,8 @@ class AmyProjectEntity(
             doneColumn: String,
             jiraFilterId: String?,
             name: String,
-            triageColumn: String
+            triageColumn: String,
+            waitingColumns: List<String>
         ): AmyProjectEntity {
 
             val createdTimestamp = Instant.now()
@@ -77,7 +80,8 @@ class AmyProjectEntity(
                 lastModifiedTimestamp,
                 name,
                 triageColumn,
-                version
+                version,
+                waitingColumns
             )
 
         }

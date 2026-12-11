@@ -17,7 +17,8 @@ data class AmyProjectHistoryBlotterRowDto(
     val lastModifiedTimestamp: Instant,
     val name: String,
     val triageColumn: String,
-    val version: Long
+    val version: Long,
+    val waitingColumns: List<String>
 ) {
 
 

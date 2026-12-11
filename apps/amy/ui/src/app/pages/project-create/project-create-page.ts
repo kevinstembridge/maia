@@ -66,6 +66,9 @@ export class ProjectCreatePage implements OnInit {
     protected readonly doneColumn = signal<string | null>(null);
 
 
+    protected readonly waitingColumns = signal<string[]>([]);
+
+
     protected readonly summary = signal<ScopeSummary | null>(null);
 
 
@@ -123,6 +126,7 @@ export class ProjectCreatePage implements OnInit {
         this.triageColumn.set(null);
         this.backlogColumns.set([]);
         this.doneColumn.set(null);
+        this.waitingColumns.set([]);
         this.error.set(null);
 
         this.load(this.api.columns(id), columns => this.boardColumns.set(columns), 'The board\'s columns could not be loaded from Jira.');
@@ -143,6 +147,7 @@ export class ProjectCreatePage implements OnInit {
             triageColumn: this.triageColumn()!,
             backlogColumns: this.backlogColumns(),
             doneColumn: this.doneColumn()!,
+            waitingColumns: this.waitingColumns(),
         }).subscribe({
             next: project => this.router.navigate(['/projects', project.id]),
             error: err => {

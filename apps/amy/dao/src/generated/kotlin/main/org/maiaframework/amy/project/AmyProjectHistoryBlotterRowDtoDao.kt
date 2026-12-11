@@ -51,7 +51,8 @@ class AmyProjectHistoryBlotterRowDtoDao(private val jdbcOps: JdbcOps) {
                 amy.amy_project_history.last_modified_timestamp as lastModifiedTimestamp,
                 amy.amy_project_history.name as name,
                 amy.amy_project_history.triage_column as triageColumn,
-                amy.amy_project_history.version as version
+                amy.amy_project_history.version as version,
+                amy.amy_project_history.waiting_columns as waitingColumns
             from amy.amy_project_history
             $whereClause
             $orderByClause

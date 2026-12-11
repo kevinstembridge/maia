@@ -18,9 +18,40 @@ data class WorkflowRoles(
     }
 
 
+    /** The outcome of checking the waiting marks of a save: the marks to store, or the first reason they are refused. */
+    data class WaitingMarks(val kept: List<String>, val violation: String?)
+
+
     companion object {
 
         const val DONE_MEANS_DONE_MESSAGE = "Done means Done: work needed after it should be raised as a new work item"
+
+
+        /**
+         * The rule for Waiting columns (GLOSSARY): only a Started column may be marked. [requested] are the marks
+         * sent, [stored] those the project already holds. A requested mark on a column that is now the Triage,
+         * Backlog or Done column is dropped without complaint when it was already stored (the admin re-marked it),
+         * and refused otherwise. A stored mark on a column the board no longer has is kept and has no effect; a new
+         * mark on such a column is refused. [columns] are the board's column names in order.
+         */
+        fun waitingMarks(columns: List<String>, roles: WorkflowRoles, requested: List<String>, stored: List<String>): WaitingMarks {
+
+            val kept = mutableListOf<String>()
+
+            for (column in requested) {
+                val onBoard = column in columns
+                when {
+                    onBoard && roles.isStarted(column) -> kept.add(column)
+                    !onBoard && column in stored -> kept.add(column)
+                    onBoard && column in stored -> Unit
+                    onBoard -> return WaitingMarks(emptyList(), "The column '$column' is not a Started column, so it cannot be a Waiting column.")
+                    else -> return WaitingMarks(emptyList(), "The Waiting column '$column' is not a column of the board.")
+                }
+            }
+
+            return WaitingMarks(kept, null)
+
+        }
 
 
         /**

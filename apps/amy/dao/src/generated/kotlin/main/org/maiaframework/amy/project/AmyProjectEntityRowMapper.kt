@@ -23,6 +23,7 @@ class AmyProjectEntityRowMapper : MaiaRowMapper<AmyProjectEntity> {
         val name = rsa.readString("name")
         val triageColumn = rsa.readString("triage_column")
         val version = rsa.readLong("version")
+        val waitingColumns = rsa.readListOfStrings("waiting_columns")
 
         return AmyProjectEntity(
                 backlogColumns,
@@ -35,7 +36,8 @@ class AmyProjectEntityRowMapper : MaiaRowMapper<AmyProjectEntity> {
                 lastModifiedTimestamp,
                 name,
                 triageColumn,
-                version
+                version,
+                waitingColumns
         )
 
     }

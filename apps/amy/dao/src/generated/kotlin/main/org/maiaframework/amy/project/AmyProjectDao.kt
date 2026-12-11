@@ -52,7 +52,8 @@ class AmyProjectDao(
                 last_modified_timestamp,
                 name,
                 triage_column,
-                version
+                version,
+                waiting_columns
             ) values (
                 :backlogColumns,
                 :boardId,
@@ -64,7 +65,8 @@ class AmyProjectDao(
                 :lastModifiedTimestamp,
                 :name,
                 :triageColumn,
-                :version
+                :version,
+                :waitingColumns
             )
             """.trimIndent(),
             SqlParams().apply {
@@ -79,6 +81,7 @@ class AmyProjectDao(
                 addValue("name", entity.name)
                 addValue("triageColumn", entity.triageColumn)
                 addValue("version", entity.version)
+                addListOfStrings("waitingColumns", entity.waitingColumns)
             }
         )
 
@@ -102,7 +105,8 @@ class AmyProjectDao(
                 last_modified_timestamp,
                 name,
                 triage_column,
-                version
+                version,
+                waiting_columns
             ) values (
                 :backlogColumns,
                 :boardId,
@@ -114,7 +118,8 @@ class AmyProjectDao(
                 :lastModifiedTimestamp,
                 :name,
                 :triageColumn,
-                :version
+                :version,
+                :waitingColumns
             )
             """.trimIndent(),
             entities.map { entity ->
@@ -130,6 +135,7 @@ class AmyProjectDao(
                     addValue("name", entity.name)
                     addValue("triageColumn", entity.triageColumn)
                     addValue("version", entity.version)
+                    addListOfStrings("waitingColumns", entity.waitingColumns)
                 }
             }
         )
@@ -180,6 +186,7 @@ class AmyProjectDao(
         val lastModifiedTimestamp = entity.lastModifiedTimestamp
         val name = entity.name
         val triageColumn = entity.triageColumn
+        val waitingColumns = entity.waitingColumns
 
         return AmyProjectHistoryEntity(
                 backlogColumns,
@@ -194,7 +201,8 @@ class AmyProjectDao(
                 lastModifiedTimestamp,
                 name,
                 triageColumn,
-                version)
+                version,
+                waitingColumns)
 
     }
 
@@ -471,7 +479,8 @@ class AmyProjectDao(
                 last_modified_timestamp,
                 name,
                 triage_column,
-                version
+                version,
+                waiting_columns
             ) values (
                 :backlogColumns,
                 :boardId,
@@ -483,7 +492,8 @@ class AmyProjectDao(
                 :lastModifiedTimestamp,
                 :name,
                 :triageColumn,
-                :version
+                :version,
+                :waitingColumns
             )
             on conflict (name)
             do update set
@@ -494,6 +504,7 @@ class AmyProjectDao(
                 last_modified_timestamp = :lastModifiedTimestamp,
                 name = :name,
                 triage_column = :triageColumn,
+                waiting_columns = :waitingColumns,
                 version = amy.amy_project.version + 1
             returning *;
             """.trimIndent(),
@@ -509,6 +520,7 @@ class AmyProjectDao(
                 addValue("name", upsertEntity.name)
                 addValue("triageColumn", upsertEntity.triageColumn)
                 addValue("version", upsertEntity.version)
+                addListOfStrings("waitingColumns", upsertEntity.waitingColumns)
             },
             { ps: PreparedStatement ->
                 val rs = ps.executeQuery()
@@ -585,6 +597,7 @@ class AmyProjectDao(
             "lastModifiedTimestamp" -> sqlParams.addValue("lastModifiedTimestamp", field.value as Instant)
             "name" -> sqlParams.addValue("name", field.value as String)
             "triageColumn" -> sqlParams.addValue("triageColumn", field.value as String)
+            "waitingColumns" -> sqlParams.addListOfStrings("waitingColumns", field.value as List<String>)
         }
 
     }

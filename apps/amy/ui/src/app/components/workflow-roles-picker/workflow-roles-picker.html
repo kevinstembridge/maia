@@ -28,6 +28,17 @@
     </mat-select>
 </mat-form-field>
 
+<mat-form-field>
+    <mat-label>Waiting columns (optional)</mat-label>
+    <mat-select id="waitingColumns" multiple [disabled]="disabled()"
+                [value]="waiting()" (selectionChange)="waiting.set($event.value)">
+        @for (column of waitingOptions(); track column) {
+            <mat-option [value]="column">{{ column }}</mat-option>
+        }
+    </mat-select>
+    <mat-hint>Started columns where work is held up, not worked on. The other Started columns are active.</mat-hint>
+</mat-form-field>
+
 @if (violation()) {
     <p class="violation" role="alert" data-testid="roles-violation">{{ violation() }}</p>
 }

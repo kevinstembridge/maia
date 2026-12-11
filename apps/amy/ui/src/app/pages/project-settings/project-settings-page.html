@@ -54,8 +54,8 @@
                     <app-workflow-roles-picker
                         [columns]="columnNames()" [disabled]="boardColumns() === null"
                         [triageMissing]="triageMissing()" [backlogMissing]="missingBacklog().length > 0" [doneMissing]="doneMissing()"
-                        [(triage)]="triageColumn" [(backlog)]="backlogColumns" [(done)]="doneColumn"
-                        (triageChange)="onRolesChanged()" (backlogChange)="onRolesChanged()" (doneChange)="onRolesChanged()" />
+                        [(triage)]="triageColumn" [(backlog)]="backlogColumns" [(done)]="doneColumn" [(waiting)]="waitingColumns"
+                        (triageChange)="onRolesChanged()" (backlogChange)="onRolesChanged()" (doneChange)="onRolesChanged()" (waitingChange)="onRolesChanged()" />
 
                     <div class="actions">
                         <button mat-flat-button color="primary" type="submit" [disabled]="!canSave()">Save</button>

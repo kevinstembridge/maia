@@ -287,6 +287,10 @@ class AmySpec : AbstractSpec(appKey = AppKey("amy"), defaultSchemaName = SchemaN
             fieldDisplayName("Done Column")
             lengthConstraint(max = 200)
         }
+        field("waitingColumns", fieldListOf(FieldTypes.string)) {
+            modifiableBySystem()
+            fieldDisplayName("Waiting Columns")
+        }
         field_lastModifiedTimestamp()
     }
 
