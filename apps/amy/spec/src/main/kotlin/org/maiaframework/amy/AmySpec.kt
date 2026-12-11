@@ -273,10 +273,14 @@ class AmySpec : AbstractSpec(appKey = AppKey("amy"), defaultSchemaName = SchemaN
             modifiableBySystem()
             fieldDisplayName("Board Id")
         }
-        field("startColumn", FieldTypes.string) {
+        field("triageColumn", FieldTypes.string) {
             modifiableBySystem()
-            fieldDisplayName("Start Column")
+            fieldDisplayName("Triage Column")
             lengthConstraint(max = 200)
+        }
+        field("backlogColumns", fieldListOf(FieldTypes.string)) {
+            modifiableBySystem()
+            fieldDisplayName("Backlog Columns")
         }
         field("doneColumn", FieldTypes.string) {
             modifiableBySystem()

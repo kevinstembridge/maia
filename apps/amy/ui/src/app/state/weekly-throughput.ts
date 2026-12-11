@@ -47,16 +47,16 @@ export function weeklyThroughput(
     const typeCounts = new Map<string, Record<string, number>>();
 
     for (const issue of data.issues) {
-        if (issue.enteredDoneOrLaterAt === null || !issueTypes.includes(issue.issueType)) {
+        if (issue.enteredDoneAt === null || !issueTypes.includes(issue.issueType)) {
             continue;
         }
-        const at = DateTime.fromISO(issue.enteredDoneOrLaterAt);
+        const at = DateTime.fromISO(issue.enteredDoneAt);
         if (at.toMillis() < range.start || at.toMillis() > range.end) {
             continue;
         }
         const key = at.startOf(grouping).toISODate()!;
         const ticket: WeekTicket = {
-            key: issue.key, summary: issue.summary, url: issue.url, countedAt: issue.enteredDoneOrLaterAt,
+            key: issue.key, summary: issue.summary, url: issue.url, countedAt: issue.enteredDoneAt,
             countedLabel: at.toLocaleString(DateTime.DATE_MED),
         };
         completed.set(key, [...(completed.get(key) ?? []), ticket]);

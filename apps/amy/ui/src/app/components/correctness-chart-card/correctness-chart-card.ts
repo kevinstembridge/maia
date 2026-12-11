@@ -114,8 +114,8 @@ export class CorrectnessChartCard implements OnDestroy {
         for (const issue of this.data().issues) {
             if (isBug(issue.issueType)) {
                 count(issue.createdAt, true, issue);
-            } else if (issue.enteredDoneOrLaterAt !== null) {
-                count(issue.enteredDoneOrLaterAt, false, issue);
+            } else if (issue.enteredDoneAt !== null) {
+                count(issue.enteredDoneAt, false, issue);
             }
         }
 

@@ -90,7 +90,9 @@ class ProjectSettingsBlackBoxTest : AbstractBlackBoxTest() {
         assertThat(tree.path("name").asString()).isEqualTo("Settings read $suffix")
         assertThat(tree.has("jql")).isFalse()
         assertThat(tree.path("boardId").asLong()).isEqualTo(1L)
-        assertThat(tree.path("startColumn").asString()).isEqualTo("In Progress")
+        assertThat(tree.path("triageColumn").asString()).isEqualTo("Triage")
+        assertThat(tree.path("backlogColumns").toList().map { it.asString() }).containsExactly("Feature Backlog", "Tech Backlog")
+        assertThat(tree.has("startColumn")).isFalse()
         assertThat(tree.path("doneColumn").asString()).isEqualTo("Done")
 
     }
@@ -101,12 +103,12 @@ class ProjectSettingsBlackBoxTest : AbstractBlackBoxTest() {
 
         val (admin, project) = newProjectWithAdmin("edit")
 
-        val saved = send("PUT", "/api/amy/projects/$project", admin, projectJson("Renamed $suffix", start = "Triage"))
+        val saved = send("PUT", "/api/amy/projects/$project", admin, projectJson("Renamed $suffix", backlog = listOf("Feature Backlog")))
         assertThat(saved).hasStatusOk()
 
         val tree = mapper.readTree(send("GET", "/api/amy/projects/$project/chart-data", admin).response.contentAsString)
         assertThat(tree.path("projectName").asString()).isEqualTo("Renamed $suffix")
-        assertThat(tree.path("startColumn").asString()).isEqualTo("Triage")
+        assertThat(tree.path("backlogColumns").toList().map { it.asString() }).containsExactly("Feature Backlog")
 
     }
 
@@ -168,9 +170,11 @@ class ProjectSettingsBlackBoxTest : AbstractBlackBoxTest() {
 
         val refusals = mapOf(
             projectJson("Settings invalid $suffix", board = 999) to "board",
-            projectJson("Settings invalid $suffix", start = "Nowhere") to "Start column",
-            projectJson("Settings invalid $suffix", done = "Nowhere") to "Done column",
-            projectJson("Settings invalid $suffix", start = "Done", done = "In Progress") to "before the Done",
+            projectJson("Settings invalid $suffix", triage = "Nowhere") to "The Triage column 'Nowhere' is not a column of the board.",
+            projectJson("Settings invalid $suffix", done = "Nowhere") to "The Done column 'Nowhere' is not a column of the board.",
+            projectJson("Settings invalid $suffix", backlog = emptyList()) to "Choose at least one Backlog column.",
+            projectJson("Settings invalid $suffix", triage = "Feature Backlog", backlog = listOf("Tech Backlog")) to "The Triage column must be the first column",
+            projectJson("Settings invalid $suffix", done = "Cleanup") to "Done means Done: work needed after it should be raised as a new ticket",
         )
 
         refusals.forEach { (body, message) ->
@@ -288,12 +292,13 @@ class ProjectSettingsBlackBoxTest : AbstractBlackBoxTest() {
         name: String,
         filterId: String? = null,
         board: Long = 1,
-        start: String = "In Progress",
+        triage: String = "Triage",
+        backlog: List<String> = listOf("Feature Backlog", "Tech Backlog"),
         done: String = "Done"
     ): String {
 
         val filterJson = filterId?.let { "\"$it\"" } ?: "null"
-        return """{"name":"$name","jiraFilterId":$filterJson,"boardId":$board,"startColumn":"$start","doneColumn":"$done"}"""
+        return """{"name":"$name","jiraFilterId":$filterJson,"boardId":$board,"triageColumn":"$triage","backlogColumns":${backlog.joinToString(",", "[", "]") { "\"$it\"" }},"doneColumn":"$done"}"""
 
     }
 

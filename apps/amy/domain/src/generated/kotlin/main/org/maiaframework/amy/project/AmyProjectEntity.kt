@@ -9,6 +9,7 @@ import java.util.UUID
 
 
 class AmyProjectEntity(
+    val backlogColumns: List<String>,
     val boardId: Long,
     val createdBy: UUID,
     val createdTimestamp: Instant,
@@ -17,7 +18,7 @@ class AmyProjectEntity(
     val jiraFilterId: String?,
     val lastModifiedTimestamp: Instant,
     val name: String,
-    val startColumn: String,
+    val triageColumn: String,
     val version: Long
 ) {
 
@@ -25,6 +26,7 @@ class AmyProjectEntity(
     override fun toString(): String {
 
         return "AmyProjectEntity{" +
+                "backlogColumns = '" + this.backlogColumns + '\'' + ", " + 
                 "boardId = '" + this.boardId + '\'' + ", " + 
                 "createdBy = '" + this.createdBy + '\'' + ", " + 
                 "createdTimestamp = '" + this.createdTimestamp + '\'' + ", " + 
@@ -33,7 +35,7 @@ class AmyProjectEntity(
                 "jiraFilterId = '" + this.jiraFilterId + '\'' + ", " + 
                 "lastModifiedTimestamp = '" + this.lastModifiedTimestamp + '\'' + ", " + 
                 "name = '" + this.name + '\'' + ", " + 
-                "startColumn = '" + this.startColumn + '\'' + ", " + 
+                "triageColumn = '" + this.triageColumn + '\'' + ", " + 
                 "version = '" + this.version + '\'' +
                 "}"
 
@@ -50,12 +52,13 @@ class AmyProjectEntity(
 
         @JvmStatic
         fun newInstance(
+            backlogColumns: List<String>,
             boardId: Long,
             createdBy: UUID,
             doneColumn: String,
             jiraFilterId: String?,
             name: String,
-            startColumn: String
+            triageColumn: String
         ): AmyProjectEntity {
 
             val createdTimestamp = Instant.now()
@@ -64,6 +67,7 @@ class AmyProjectEntity(
             val version = 1L
 
             return AmyProjectEntity(
+                backlogColumns,
                 boardId,
                 createdBy,
                 createdTimestamp,
@@ -72,7 +76,7 @@ class AmyProjectEntity(
                 jiraFilterId,
                 lastModifiedTimestamp,
                 name,
-                startColumn,
+                triageColumn,
                 version
             )
 

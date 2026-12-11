@@ -60,12 +60,14 @@ class LiveChartDataMeasurementTest : AbstractChartDataMeasurementTest() {
     fun `chart data for the real project is measured against the payload and time budget`() {
 
         val boardId = System.getenv("AMY_JIRA_BOARD_ID")?.toLongOrNull() ?: jira.boards().first().id
-        val columns = jira.boardConfiguration(boardId).columns.map { it.name }
-        val startColumn = columns.getOrElse(1) { columns.first() }
+        val columns = jira.boardConfiguration(boardId).columns.filter { it.statusIds.isNotEmpty() }.map { it.name }
+        // The first column with statuses is Triage, the second the Backlog, the last Done: the rule needs a Started column between
+        val triageColumn = columns.first()
+        val backlogColumns = listOf(columns[1])
         val doneColumn = columns.last()
 
         val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
-        val projectId = createProject(session, boardId, startColumn, doneColumn)
+        val projectId = createProject(session, boardId, triageColumn, backlogColumns, doneColumn)
 
         // Run 1 is cold; the rest are the steady state of a refresh. The number of Jira calls is not visible from here.
         val runs = (1..RUNS).map { measure(session, projectId, it) }

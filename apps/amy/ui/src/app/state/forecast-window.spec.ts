@@ -17,7 +17,7 @@ describe('weekEnding', () => {
 function issue(key: string, issueType: string, enteredDoneOrLaterAt: string | null): ChartIssue {
     return {
         key, summary: `Summary ${key}`, issueType, url: `https://jira/${key}`, column: null, onBoard: true,
-        enteredCurrentColumnAt: null, enteredStartOrLaterAt: null, enteredDoneOrLaterAt, everInProgress: true,
+        enteredCurrentColumnAt: null, enteredStartedOrDoneAt: null, enteredDoneAt: enteredDoneOrLaterAt,
         createdAt: '2024-01-01T00:00:00Z',
     };
 }

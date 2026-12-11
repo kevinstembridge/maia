@@ -4,6 +4,10 @@
   ],
   "statuses": [
     {
+      "id": "20007",
+      "name": "Triage"
+    },
+    {
       "id": "20001",
       "name": "To Do"
     },
@@ -37,6 +41,12 @@
         "EDG"
       ],
       "columns": [
+        {
+          "name": "Triage",
+          "statusIds": [
+            "20007"
+          ]
+        },
         {
           "name": "To Do",
           "statusIds": [

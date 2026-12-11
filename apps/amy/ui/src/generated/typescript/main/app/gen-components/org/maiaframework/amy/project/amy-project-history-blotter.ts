@@ -27,6 +27,7 @@ export class AmyProjectHistoryBlotter implements OnInit {
 
     public columnDefs: ColDef[] = [
         { field: 'id', headerName: 'ID', cellDataType: 'text', hide: true },
+        { field: 'backlogColumns', headerName: 'Backlog Columns', cellDataType: 'text' },
         { field: 'boardId', headerName: 'Board Id', cellDataType: 'number' },
         { field: 'changeType', headerName: 'Change Type', cellDataType: 'text' },
         { field: 'createdByVersion', headerName: 'Created By Version', cellDataType: 'number' },
@@ -34,7 +35,7 @@ export class AmyProjectHistoryBlotter implements OnInit {
         { field: 'jiraFilterId', headerName: 'Jira Filter Id', cellDataType: 'text' },
         { field: 'lastModifiedTimestamp', headerName: 'Last Modified Timestamp', cellDataType: 'text' },
         { field: 'name', headerName: 'Name', cellDataType: 'text' },
-        { field: 'startColumn', headerName: 'Start Column', cellDataType: 'text' },
+        { field: 'triageColumn', headerName: 'Triage Column', cellDataType: 'text' },
         { field: 'version', headerName: 'Version', cellDataType: 'number' },
     ];
 

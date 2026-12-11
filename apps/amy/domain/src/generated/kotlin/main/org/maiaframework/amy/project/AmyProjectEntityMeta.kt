@@ -12,6 +12,8 @@ import org.maiaframework.jdbc.TableName
 
 object AmyProjectEntityMeta {
 
+    const val backlogColumns = "backlog_columns"
+
     const val boardId = "board_id"
 
     const val createdBy = "created_by_id"
@@ -28,7 +30,7 @@ object AmyProjectEntityMeta {
 
     const val name = "name"
 
-    const val startColumn = "start_column"
+    const val triageColumn = "triage_column"
 
     const val version = "version"
 
@@ -53,6 +55,7 @@ object AmyProjectEntityMeta {
     fun convertClassFieldNameToTableColumnName(classFieldName: String): String {
 
         return when(classFieldName) {
+            "backlogColumns" -> "backlog_columns"
             "boardId" -> "board_id"
             "createdBy" -> "created_by_id"
             "createdTimestamp" -> "created_timestamp"
@@ -61,7 +64,7 @@ object AmyProjectEntityMeta {
             "jiraFilterId" -> "jira_filter_id"
             "lastModifiedTimestamp" -> "last_modified_timestamp"
             "name" -> "name"
-            "startColumn" -> "start_column"
+            "triageColumn" -> "triage_column"
             "version" -> "version"
             else ->
                 throw IllegalArgumentException("Unknown classFieldName [$classFieldName]")

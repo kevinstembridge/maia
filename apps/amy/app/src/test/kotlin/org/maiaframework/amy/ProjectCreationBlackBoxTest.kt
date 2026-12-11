@@ -75,9 +75,9 @@ class ProjectCreationBlackBoxTest : AbstractBlackBoxTest() {
 
         val columns = mapper.readTree(send("GET", "/api/amy/boards/1/columns", session).response.contentAsString)
         val names = mutableListOf<String>().also { list -> columns.path("columns").forEach { list.add(it.asString()) } }
-        // The Backlog column has no statuses, so it is left out; Start defaults to In Progress
+        // The Backlog column has no statuses, so it is left out; no column is suggested for any role
         assertThat(names).containsExactly("Triage", "Feature Backlog", "Tech Backlog", "In Progress", "Ready for Release", "Cleanup", "Done")
-        assertThat(columns.path("defaultStartColumn").asString()).isEqualTo("In Progress")
+        assertThat(columns.has("defaultStartColumn")).isFalse()
 
     }
 
@@ -152,14 +152,22 @@ class ProjectCreationBlackBoxTest : AbstractBlackBoxTest() {
         val createdTree = mapper.readTree(created.response.contentAsString)
         val projectId = createdTree.path("id").asString()
         assertThat(createdTree.path("jiraFilterId").asString()).isEqualTo(BUGS_FILTER)
+
+        // The roles come back from the API by column name; there is no Start column
+        val details = mapper.readTree(send("GET", "/api/amy/projects/$projectId", session).response.contentAsString)
+        assertThat(details.path("triageColumn").asString()).isEqualTo("Triage")
+        assertThat(details.path("backlogColumns").toList().map { it.asString() }).containsExactly("Feature Backlog", "Tech Backlog")
+        assertThat(details.path("doneColumn").asString()).isEqualTo("Done")
+        assertThat(details.has("startColumn")).isFalse()
         assertThat(createdTree.has("jiraFilterName")).isFalse()
 
         val row = jdbcTemplate.queryForMap(
-            "select name, jira_filter_id, board_id, start_column, done_column from amy.amy_project where id = ?::uuid", projectId
+            "select name, jira_filter_id, board_id, triage_column, backlog_columns, done_column from amy.amy_project where id = ?::uuid", projectId
         )
         assertThat(row["name"]).isEqualTo("Saved project")
         assertThat(row["board_id"]).isEqualTo(1L)
-        assertThat(row["start_column"]).isEqualTo("In Progress")
+        assertThat(row["triage_column"]).isEqualTo("Triage")
+        assertThat((row["backlog_columns"] as java.sql.Array).array as Array<*>).containsExactly("Feature Backlog", "Tech Backlog")
         assertThat(row["done_column"]).isEqualTo("Done")
         // The project remembers the filter, not a copy of its JQL
         assertThat(row["jira_filter_id"]).isEqualTo(BUGS_FILTER)
@@ -382,7 +390,7 @@ class ProjectCreationBlackBoxTest : AbstractBlackBoxTest() {
 
         val created = send(
             "POST", "/api/amy/projects", session,
-            """{"name":"Board only ${java.util.UUID.randomUUID()}","jql":"issuetype = Bug","boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
+            """{"name":"Board only ${java.util.UUID.randomUUID()}","jql":"issuetype = Bug","boardId":1,"triageColumn":"Triage","backlogColumns":["Feature Backlog","Tech Backlog"],"doneColumn":"Done"}"""
         )
         assertThat(created).hasStatus(201)
         val createdTree = mapper.readTree(created.response.contentAsString)
@@ -399,15 +407,70 @@ class ProjectCreationBlackBoxTest : AbstractBlackBoxTest() {
 
 
     @Test
-    fun `columns that are not on the board, or are the wrong way round, are refused`() {
+    fun `roles that break the rule are refused with the rule's message and nothing is stored`() {
+
+        val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
+        val doneMeansDone = "Done means Done: work needed after it should be raised as a new ticket"
+        val feature = "Feature Backlog"
+        val tech = "Tech Backlog"
+
+        // The LA board reads Triage, Feature Backlog, Tech Backlog, In Progress, Ready for Release, Cleanup, Done
+        val refusals = listOf(
+            Refusal("No Triage", "", listOf(feature, tech), "Done", "Choose the Triage column."),
+            Refusal("No Backlog", "Triage", emptyList(), "Done", "Choose at least one Backlog column."),
+            Refusal("No Done", "Triage", listOf(feature, tech), "", "Choose the Done column."),
+            Refusal("Not a column", "Nowhere", listOf(feature), "Done", "The Triage column 'Nowhere' is not a column of the board."),
+            Refusal("Triage and Backlog", "Triage", listOf("Triage", tech), "Done", "The column 'Triage' cannot be both the Triage column and the Backlog column."),
+            Refusal("Backlog and Done", "Triage", listOf(feature, "Done"), "Done", "The column 'Done' cannot be both the Backlog column and the Done column."),
+            Refusal("Backlog twice", "Triage", listOf(feature, feature), "Done", "The Backlog column 'Feature Backlog' is chosen twice."),
+            Refusal("Triage not first", feature, listOf(tech), "Done", "The Triage column must be the first column of the board that has statuses."),
+            Refusal("Backlog before Triage", feature, listOf("Triage"), "Done", "The Backlog columns must come after the Triage column."),
+            Refusal("Backlog after Started", "Triage", listOf(feature, "In Progress"), "Done", "The Backlog columns must follow the Triage column with no Started column between them."),
+            Refusal("Columns after Done", "Triage", listOf(feature, tech), "Cleanup", doneMeansDone),
+            Refusal("No Started", "Triage", listOf(feature, tech, "In Progress", "Ready for Release", "Cleanup"), "Done", "The board needs at least one Started column between the Backlog columns and the Done column.")
+        )
+
+        refusals.forEach { refusal ->
+            val result = send("POST", "/api/amy/projects", session, projectJson(refusal.name, triage = refusal.triage, backlog = refusal.backlog, done = refusal.done))
+
+            assertThat(result).hasStatus(400)
+            assertThat(result.response.contentAsString).describedAs(refusal.name).contains(refusal.message)
+            assertThat(projectCount(refusal.name)).describedAs(refusal.name).isZero()
+        }
+
+        assertThat(send("POST", "/api/amy/projects", session, projectJson("Wrong board", boardId = 999))).hasStatus(400)
+        assertThat(projectCount("Wrong board")).isZero()
+
+    }
+
+
+    @Test
+    fun `a board with a column with statuses after Done cannot get valid roles`() {
+
+        val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
+        val site = fakeJira.site
+        fakeJira.site = site.copy(boards = site.boards.map { board ->
+            if (board.id == 1L) board.copy(columns = board.columns + org.maiaframework.amy.jira.fake.FakeColumn("Shipped", listOf("10000"))) else board
+        })
+
+        val result = send("POST", "/api/amy/projects", session, projectJson("After Done"))
+
+        assertThat(result).hasStatus(400)
+        assertThat(result.response.contentAsString).contains("Done means Done: work needed after it should be raised as a new ticket")
+        assertThat(projectCount("After Done")).isZero()
+
+    }
+
+
+    @Test
+    fun `a bypassed form is refused when the request carries no roles at all`() {
 
         val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
 
-        assertThat(send("POST", "/api/amy/projects", session, projectJson("Bad start", start = "Nowhere"))).hasStatus(400)
-        assertThat(send("POST", "/api/amy/projects", session, projectJson("Backwards", start = "Done", done = "Triage"))).hasStatus(400)
-        assertThat(send("POST", "/api/amy/projects", session, projectJson("Wrong board", boardId = 999))).hasStatus(400)
+        val result = send("POST", "/api/amy/projects", session, """{"name":"No roles","boardId":1}""")
 
-        assertThat(projectCount("Bad start") + projectCount("Backwards") + projectCount("Wrong board")).isZero()
+        assertThat(result).hasStatus(400)
+        assertThat(projectCount("No roles")).isZero()
 
     }
 
@@ -474,15 +537,19 @@ class ProjectCreationBlackBoxTest : AbstractBlackBoxTest() {
     private fun projectJson(
         name: String,
         boardId: Long = 1,
-        start: String = "In Progress",
+        triage: String = "Triage",
+        backlog: List<String> = listOf("Feature Backlog", "Tech Backlog"),
         done: String = "Done",
         filterId: String? = BUGS_FILTER
     ): String {
 
         val filterJson = filterId?.let { "\"$it\"" } ?: "null"
-        return """{"name":"$name","jiraFilterId":$filterJson,"boardId":$boardId,"startColumn":"$start","doneColumn":"$done"}"""
+        return """{"name":"$name","jiraFilterId":$filterJson,"boardId":$boardId,"triageColumn":"$triage","backlogColumns":${backlog.joinToString(",", "[", "]") { "\"$it\"" }},"doneColumn":"$done"}"""
 
     }
+
+
+    private data class Refusal(val name: String, val triage: String, val backlog: List<String>, val done: String, val message: String)
 
 
     private companion object {

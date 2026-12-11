@@ -16,6 +16,8 @@ import {
 } from '@app/services/amy-project-api';
 import {JiraFilterPicker} from '@app/components/jira-filter-picker/jira-filter-picker';
 import {ScopeSummaryCard} from '@app/components/scope-summary-card/scope-summary-card';
+import {WorkflowRolesPicker} from '@app/components/workflow-roles-picker/workflow-roles-picker';
+import {workflowRolesViolation} from '@app/state/workflow-roles';
 import {ProjectAccessSection} from './project-access-section';
 import {ProjectMarkersSection} from './project-markers-section';
 import {ProjectDataStore} from '@app/state/project-data-store';
@@ -25,13 +27,13 @@ import {Observable} from 'rxjs';
 
 /**
  * A project admin's page for one project. Its Details section is the creation form filled in with the stored values,
- * with the same Jira filter picker and live summary of the issues in scope. A stored Start or Done column that has left the board is flagged
+ * with the same Jira filter picker and live summary of the issues in scope. A stored Triage, Backlog or Done column that has left the board is flagged
  * rather than silently replaced.
  */
 @Component({
     selector: 'app-project-settings-page',
     imports: [
-        JiraFilterPicker, MatButtonModule, MatFormFieldModule, MatInputModule, MatProgressBarModule, MatSelectModule, ProjectAccessSection, ProjectMarkersSection, RouterLink, ScopeSummaryCard
+        JiraFilterPicker, MatButtonModule, MatFormFieldModule, MatInputModule, MatProgressBarModule, MatSelectModule, ProjectAccessSection, ProjectMarkersSection, RouterLink, ScopeSummaryCard, WorkflowRolesPicker
     ],
     templateUrl: './project-settings-page.html',
     styleUrl: './project-settings-page.scss',
@@ -76,7 +78,10 @@ export class ProjectSettingsPage implements OnInit {
     protected readonly boardColumns = signal<BoardColumns | null>(null);
 
 
-    protected readonly startColumn = signal<string | null>(null);
+    protected readonly triageColumn = signal<string | null>(null);
+
+
+    protected readonly backlogColumns = signal<string[]>([]);
 
 
     protected readonly doneColumn = signal<string | null>(null);
@@ -104,8 +109,13 @@ export class ProjectSettingsPage implements OnInit {
 
 
     // A stored column that the board no longer has
-    protected readonly startMissing = computed(() =>
-        this.boardColumns() !== null && this.startColumn() !== null && !this.columnNames().includes(this.startColumn()!)
+    protected readonly triageMissing = computed(() =>
+        this.boardColumns() !== null && this.triageColumn() !== null && !this.columnNames().includes(this.triageColumn()!)
+    );
+
+
+    protected readonly missingBacklog = computed(() =>
+        this.boardColumns() === null ? [] : this.backlogColumns().filter(column => !this.columnNames().includes(column))
     );
 
 
@@ -114,18 +124,12 @@ export class ProjectSettingsPage implements OnInit {
     );
 
 
-    // Done must come after Start
-    protected readonly doneOptions = computed(() => {
-        const columns = this.columnNames();
-        const start = columns.indexOf(this.startColumn() ?? '');
-        return start < 0 ? columns : columns.slice(start + 1);
-    });
-
-
     protected readonly canSave = computed(() =>
         this.boardColumns() !== null && this.boardId() !== null
-        && this.name().trim().length > 0 && this.startColumn() !== null && this.doneColumn() !== null
-        && !this.startMissing() && !this.doneMissing() && !this.saving()
+        && this.name().trim().length > 0 && this.triageColumn() !== null && this.backlogColumns().length > 0 && this.doneColumn() !== null
+        && !this.triageMissing() && this.missingBacklog().length === 0 && !this.doneMissing()
+        && workflowRolesViolation(this.columnNames(), this.triageColumn(), this.backlogColumns(), this.doneColumn()) === null
+        && !this.saving()
     );
 
 
@@ -142,7 +146,8 @@ export class ProjectSettingsPage implements OnInit {
                     jql: details.jiraFilterJql ?? ''
                 });
                 this.boardId.set(details.boardId);
-                this.startColumn.set(details.startColumn);
+                this.triageColumn.set(details.triageColumn);
+                this.backlogColumns.set(details.backlogColumns);
                 this.doneColumn.set(details.doneColumn);
                 this.ready.set(true);
 
@@ -182,36 +187,20 @@ export class ProjectSettingsPage implements OnInit {
 
         this.boardId.set(id);
         this.boardColumns.set(null);
-        this.startColumn.set(null);
+        this.triageColumn.set(null);
+        this.backlogColumns.set([]);
         this.doneColumn.set(null);
         this.error.set(null);
         this.saved.set(false);
 
-        this.load(this.api.columns(id), columns => {
-            this.boardColumns.set(columns);
-            this.startColumn.set(columns.defaultStartColumn);
-        }, 'The board\'s columns could not be loaded from Jira.');
+        this.load(this.api.columns(id), columns => this.boardColumns.set(columns), 'The board\'s columns could not be loaded from Jira.');
         this.refreshSummary();
 
     }
 
 
-    protected onStartChanged(column: string): void {
+    protected onRolesChanged(): void {
 
-        this.startColumn.set(column);
-        this.saved.set(false);
-
-        // A Done column that is no longer after Start is cleared
-        if (!this.doneOptions().includes(this.doneColumn() ?? '')) {
-            this.doneColumn.set(null);
-        }
-
-    }
-
-
-    protected onDoneChanged(column: string): void {
-
-        this.doneColumn.set(column);
         this.saved.set(false);
 
     }
@@ -227,7 +216,8 @@ export class ProjectSettingsPage implements OnInit {
             name: this.name().trim(),
             jiraFilterId: this.selectedFilter()?.id ?? null,
             boardId: this.boardId()!,
-            startColumn: this.startColumn()!,
+            triageColumn: this.triageColumn()!,
+            backlogColumns: this.backlogColumns(),
             doneColumn: this.doneColumn()!,
         }).subscribe({
             next: () => {

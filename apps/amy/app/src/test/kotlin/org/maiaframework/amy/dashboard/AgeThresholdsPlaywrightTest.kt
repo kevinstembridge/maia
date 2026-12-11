@@ -28,7 +28,7 @@ import tools.jackson.databind.json.JsonMapper
 import java.util.UUID
 
 
-/** The Ageing card's Age Thresholds dialog, against the fake Jira's edge-case board (plotted columns To Do, Doing and Review). */
+/** The Ageing card's Age Thresholds dialog, against the fake Jira's edge-case board (plotted columns Triage, To Do, Doing and Review). */
 class AgeThresholdsPlaywrightTest : AbstractPlaywrightTest() {
 
 
@@ -80,7 +80,7 @@ class AgeThresholdsPlaywrightTest : AbstractPlaywrightTest() {
         val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
         val result = send(
             "POST", "/api/amy/projects", session,
-            """{"name":"Thresholds one","jiraFilterId":"30001","boardId":2,"startColumn":"Doing","doneColumn":"Done"}"""
+            """{"name":"Thresholds one","jiraFilterId":"30001","boardId":2,"triageColumn":"Triage","backlogColumns":["To Do"],"doneColumn":"Done"}"""
         )
         assertThat(result.response.status).isEqualTo(201)
         projectId = mapper.readTree(result.response.contentAsString).path("id").asString()
@@ -109,7 +109,7 @@ class AgeThresholdsPlaywrightTest : AbstractPlaywrightTest() {
 
             assertThat(ageThresholdHeadings()).containsExactly("Column", "Warning", "Overdue", "Critical")
             // The Done column and later ones are not plotted, so not listed
-            assertThat(ageThresholdColumns()).containsExactly("To Do", "Doing", "Review")
+            assertThat(ageThresholdColumns()).containsExactly("Triage", "To Do", "Doing", "Review")
             assertAgeThresholdInputs("To Do", "5", "10", "15")
             assertAgeThresholdInputs("Review", "5", "10", "15")
         }
@@ -129,7 +129,7 @@ class AgeThresholdsPlaywrightTest : AbstractPlaywrightTest() {
         projectDashboardPage.apply {
             openAgeThresholds()
 
-            assertThat(ageThresholdColumns()).containsExactly("To Do", "Doing", "Review")
+            assertThat(ageThresholdColumns()).containsExactly("Triage", "To Do", "Doing", "Review")
             assertAgeThresholdInputs("Doing", "2", "4", "6")
             assertAgeThresholdInputs("To Do", "5", "10", "15")
         }
@@ -148,7 +148,7 @@ class AgeThresholdsPlaywrightTest : AbstractPlaywrightTest() {
 
         projectDashboardPage.apply {
             openAgeThresholds()
-            assertThat(ageThresholdColumns()).containsExactly("To Do", "Doing", "Review")
+            assertThat(ageThresholdColumns()).containsExactly("Triage", "To Do", "Doing", "Review")
             assertThat(ageThresholdValues("Doing")).containsExactly("2", "4", "6")
             assertThat(allAgeThresholdInputsDisabled()).isTrue()
             assertThat(ageThresholdButtons()).containsExactly("Close")
@@ -179,7 +179,7 @@ class AgeThresholdsPlaywrightTest : AbstractPlaywrightTest() {
         }
 
         assertThat(ageThresholdRepo.findAllBy(AgeThresholdEntityFilters().amyProject `eq` UUID.fromString(projectId)).map { it.columnName })
-            .containsExactlyInAnyOrder("To Do", "Doing", "Review")
+            .containsExactlyInAnyOrder("Triage", "To Do", "Doing", "Review")
 
     }
 

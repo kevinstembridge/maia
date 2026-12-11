@@ -70,7 +70,8 @@ class ProjectSettingsPlaywrightTest : AbstractPlaywrightTest() {
         projectSettingsPage.assertOnPage()
         projectSettingsPage.assertNameIs("Editable")
         projectSettingsPage.assertBoardIs("LA board")
-        projectSettingsPage.assertStartColumnIs("In Progress")
+        projectSettingsPage.assertTriageColumnIs("Triage")
+        projectSettingsPage.assertBacklogColumnsAre("Feature Backlog", "Tech Backlog")
         projectSettingsPage.assertDoneColumnIs("Done")
         projectSettingsPage.assertIssuesInScope(64)
 
@@ -157,7 +158,7 @@ class ProjectSettingsPlaywrightTest : AbstractPlaywrightTest() {
         val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
         val created = send(
             "POST", "/api/amy/projects", session,
-            """{"name":"Orphaned","jiraFilterId":"10002","boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
+            """{"name":"Orphaned","jiraFilterId":"10002","boardId":1,"triageColumn":"Triage","backlogColumns":["Feature Backlog","Tech Backlog"],"doneColumn":"Done"}"""
         )
         Assertions.assertThat(created.response.status).isEqualTo(201)
         val project = mapper.readTree(created.response.contentAsString).path("id").asString()
@@ -193,7 +194,7 @@ class ProjectSettingsPlaywrightTest : AbstractPlaywrightTest() {
     fun `a stored column that has left the board is flagged and re-picking it saves`() {
 
         val project = createProject("Drifted")
-        jdbc.update("update amy.amy_project set start_column = 'Vanished' where id = ?::uuid", project)
+        jdbc.update("update amy.amy_project set triage_column = 'Vanished' where id = ?::uuid", project)
         val admin = user("drifter")
         join(admin, "AMY_PROJECT_ADMIN", project)
 
@@ -202,13 +203,13 @@ class ProjectSettingsPlaywrightTest : AbstractPlaywrightTest() {
         page.navigate(urlHelper.url("/projects/$project/settings"))
         projectSettingsPage.assertOnPage()
 
-        projectSettingsPage.assertStartColumnFlaggedAsMissing("Vanished")
+        projectSettingsPage.assertTriageColumnFlaggedAsMissing("Vanished")
 
-        projectSettingsPage.chooseStartColumn("Triage")
+        projectSettingsPage.chooseTriageColumn("Triage")
         projectSettingsPage.clickSave()
         projectSettingsPage.assertSaved()
 
-        Assertions.assertThat(jdbc.queryForObject("select start_column from amy.amy_project where id = ?::uuid", String::class.java, project)).isEqualTo("Triage")
+        Assertions.assertThat(jdbc.queryForObject("select triage_column from amy.amy_project where id = ?::uuid", String::class.java, project)).isEqualTo("Triage")
 
     }
 
@@ -271,7 +272,7 @@ class ProjectSettingsPlaywrightTest : AbstractPlaywrightTest() {
         val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
         val result = send(
             "POST", "/api/amy/projects", session,
-            """{"name":"$name","boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
+            """{"name":"$name","boardId":1,"triageColumn":"Triage","backlogColumns":["Feature Backlog","Tech Backlog"],"doneColumn":"Done"}"""
         )
         Assertions.assertThat(result.response.status).isEqualTo(201)
         return mapper.readTree(result.response.contentAsString).path("id").asString()

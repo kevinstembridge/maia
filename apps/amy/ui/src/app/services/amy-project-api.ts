@@ -20,7 +20,6 @@ export interface JiraFilter {
 
 export interface BoardColumns {
     columns: string[];
-    defaultStartColumn: string | null;
 }
 
 
@@ -45,7 +44,8 @@ export interface NewAmyProject {
     name: string;
     jiraFilterId?: string | null;
     boardId: number;
-    startColumn: string;
+    triageColumn: string;
+    backlogColumns: string[];
     doneColumn: string;
 }
 
@@ -60,7 +60,8 @@ export interface AmyProjectDetails {
     jiraFilterOwner: string | null;
     jiraFilterJql: string | null;
     boardId: number;
-    startColumn: string;
+    triageColumn: string;
+    backlogColumns: string[];
     doneColumn: string;
 }
 
@@ -79,10 +80,12 @@ export interface ChartIssue {
     column: string | null;
     onBoard: boolean;
     enteredCurrentColumnAt: string | null;
-    enteredStartOrLaterAt: string | null;
-    enteredDoneOrLaterAt: string | null;
-    /** Whether the issue was ever in a column from Start up to, but not including, Done. */
-    everInProgress: boolean;
+    /** First entry into any Backlog column; null if it never was in one. Absent in data older than version 5. */
+    enteredBacklogAt?: string | null;
+    /** First entry into any Started column or the Done column: where Cycle time starts. */
+    enteredStartedOrDoneAt: string | null;
+    /** The most recent entry into the Done column, when the issue is there now. */
+    enteredDoneAt: string | null;
     /** When Jira created the issue (ISO). */
     createdAt: string;
 }
@@ -95,13 +98,15 @@ export interface ChartData {
     projectName: string;
     fetchedAt: string;
     columns: ChartColumn[];
-    startColumn: string;
+    triageColumn: string;
+    /** The Backlog columns still on the board. */
+    backlogColumns: string[];
+    /** Backlog columns the project holds that the board no longer has. */
+    missingBacklogColumns: string[];
     doneColumn: string;
     issues: ChartIssue[];
     unmappedIssueCount: number;
     excludedByBoardCount: number;
-    /** Issues now done that never spent time in progress. */
-    neverInProgressCount: number;
     /** The board's dated releases, earliest first. */
     releases: ChartRelease[];
 }

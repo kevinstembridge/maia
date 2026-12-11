@@ -135,7 +135,7 @@ class ProjectMarkersBlackBoxTest : AbstractBlackBoxTest() {
     private fun createProject(name: String): String {
 
         val sysadmin = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
-        val body = """{"name":"Markers $name $suffix","jiraFilterId":null,"boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
+        val body = """{"name":"Markers $name $suffix","jiraFilterId":null,"boardId":1,"triageColumn":"Triage","backlogColumns":["Feature Backlog","Tech Backlog"],"doneColumn":"Done"}"""
         val result = send("POST", "/api/amy/projects", sysadmin, body)
         assertThat(result).hasStatus(201)
         return mapper.readTree(result.response.contentAsString).path("id").asString()

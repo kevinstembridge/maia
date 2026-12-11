@@ -42,6 +42,7 @@ class AmyProjectDao(
         jdbcOps.update(
             """
             insert into amy.amy_project (
+                backlog_columns,
                 board_id,
                 created_by_id,
                 created_timestamp,
@@ -50,9 +51,10 @@ class AmyProjectDao(
                 jira_filter_id,
                 last_modified_timestamp,
                 name,
-                start_column,
+                triage_column,
                 version
             ) values (
+                :backlogColumns,
                 :boardId,
                 :createdBy,
                 :createdTimestamp,
@@ -61,11 +63,12 @@ class AmyProjectDao(
                 :jiraFilterId,
                 :lastModifiedTimestamp,
                 :name,
-                :startColumn,
+                :triageColumn,
                 :version
             )
             """.trimIndent(),
             SqlParams().apply {
+                addListOfStrings("backlogColumns", entity.backlogColumns)
                 addValue("boardId", entity.boardId)
                 addValue("createdBy", entity.createdBy)
                 addValue("createdTimestamp", entity.createdTimestamp)
@@ -74,7 +77,7 @@ class AmyProjectDao(
                 addValue("jiraFilterId", entity.jiraFilterId)
                 addValue("lastModifiedTimestamp", entity.lastModifiedTimestamp)
                 addValue("name", entity.name)
-                addValue("startColumn", entity.startColumn)
+                addValue("triageColumn", entity.triageColumn)
                 addValue("version", entity.version)
             }
         )
@@ -89,6 +92,7 @@ class AmyProjectDao(
         jdbcOps.batchUpdate(
             """
             insert into amy.amy_project (
+                backlog_columns,
                 board_id,
                 created_by_id,
                 created_timestamp,
@@ -97,9 +101,10 @@ class AmyProjectDao(
                 jira_filter_id,
                 last_modified_timestamp,
                 name,
-                start_column,
+                triage_column,
                 version
             ) values (
+                :backlogColumns,
                 :boardId,
                 :createdBy,
                 :createdTimestamp,
@@ -108,12 +113,13 @@ class AmyProjectDao(
                 :jiraFilterId,
                 :lastModifiedTimestamp,
                 :name,
-                :startColumn,
+                :triageColumn,
                 :version
             )
             """.trimIndent(),
             entities.map { entity ->
                 SqlParams().apply {
+                    addListOfStrings("backlogColumns", entity.backlogColumns)
                     addValue("boardId", entity.boardId)
                     addValue("createdBy", entity.createdBy)
                     addValue("createdTimestamp", entity.createdTimestamp)
@@ -122,7 +128,7 @@ class AmyProjectDao(
                     addValue("jiraFilterId", entity.jiraFilterId)
                     addValue("lastModifiedTimestamp", entity.lastModifiedTimestamp)
                     addValue("name", entity.name)
-                    addValue("startColumn", entity.startColumn)
+                    addValue("triageColumn", entity.triageColumn)
                     addValue("version", entity.version)
                 }
             }
@@ -165,6 +171,7 @@ class AmyProjectDao(
     ): AmyProjectHistoryEntity {
 
         val id = entity.id
+        val backlogColumns = entity.backlogColumns
         val boardId = entity.boardId
         val createdBy = entity.createdBy
         val createdTimestamp = entity.createdTimestamp
@@ -172,9 +179,10 @@ class AmyProjectDao(
         val jiraFilterId = entity.jiraFilterId
         val lastModifiedTimestamp = entity.lastModifiedTimestamp
         val name = entity.name
-        val startColumn = entity.startColumn
+        val triageColumn = entity.triageColumn
 
         return AmyProjectHistoryEntity(
+                backlogColumns,
                 boardId,
                 changeType,
                 createdBy,
@@ -185,7 +193,7 @@ class AmyProjectDao(
                 jiraFilterId,
                 lastModifiedTimestamp,
                 name,
-                startColumn,
+                triageColumn,
                 version)
 
     }
@@ -453,6 +461,7 @@ class AmyProjectDao(
         val persistedEntity = jdbcOps.execute(
             """
             insert into amy.amy_project (
+                backlog_columns,
                 board_id,
                 created_by_id,
                 created_timestamp,
@@ -461,9 +470,10 @@ class AmyProjectDao(
                 jira_filter_id,
                 last_modified_timestamp,
                 name,
-                start_column,
+                triage_column,
                 version
             ) values (
+                :backlogColumns,
                 :boardId,
                 :createdBy,
                 :createdTimestamp,
@@ -472,21 +482,23 @@ class AmyProjectDao(
                 :jiraFilterId,
                 :lastModifiedTimestamp,
                 :name,
-                :startColumn,
+                :triageColumn,
                 :version
             )
             on conflict (name)
             do update set
+                backlog_columns = :backlogColumns,
                 board_id = :boardId,
                 done_column = :doneColumn,
                 jira_filter_id = :jiraFilterId,
                 last_modified_timestamp = :lastModifiedTimestamp,
                 name = :name,
-                start_column = :startColumn,
+                triage_column = :triageColumn,
                 version = amy.amy_project.version + 1
             returning *;
             """.trimIndent(),
             SqlParams().apply {
+                addListOfStrings("backlogColumns", upsertEntity.backlogColumns)
                 addValue("boardId", upsertEntity.boardId)
                 addValue("createdBy", upsertEntity.createdBy)
                 addValue("createdTimestamp", upsertEntity.createdTimestamp)
@@ -495,7 +507,7 @@ class AmyProjectDao(
                 addValue("jiraFilterId", upsertEntity.jiraFilterId)
                 addValue("lastModifiedTimestamp", upsertEntity.lastModifiedTimestamp)
                 addValue("name", upsertEntity.name)
-                addValue("startColumn", upsertEntity.startColumn)
+                addValue("triageColumn", upsertEntity.triageColumn)
                 addValue("version", upsertEntity.version)
             },
             { ps: PreparedStatement ->
@@ -566,12 +578,13 @@ class AmyProjectDao(
     private fun addField(field: FieldUpdate, sqlParams: SqlParams) {
 
         when (field.classFieldName) {
+            "backlogColumns" -> sqlParams.addListOfStrings("backlogColumns", field.value as List<String>)
             "boardId" -> sqlParams.addValue("boardId", field.value as Long)
             "doneColumn" -> sqlParams.addValue("doneColumn", field.value as String)
             "jiraFilterId" -> sqlParams.addValue("jiraFilterId", field.value as String?)
             "lastModifiedTimestamp" -> sqlParams.addValue("lastModifiedTimestamp", field.value as Instant)
             "name" -> sqlParams.addValue("name", field.value as String)
-            "startColumn" -> sqlParams.addValue("startColumn", field.value as String)
+            "triageColumn" -> sqlParams.addValue("triageColumn", field.value as String)
         }
 
     }

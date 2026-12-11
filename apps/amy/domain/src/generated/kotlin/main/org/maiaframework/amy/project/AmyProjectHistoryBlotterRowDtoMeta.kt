@@ -12,6 +12,7 @@ object AmyProjectHistoryBlotterRowDtoMeta {
     fun fieldNameToColumnName(dtoFieldName: String): String {
 
         return when(dtoFieldName) {
+            "backlogColumns" -> "amy.amy_project_history.backlog_columns"
             "boardId" -> "amy.amy_project_history.board_id"
             "changeType" -> "amy.amy_project_history.change_type"
             "createdByVersion" -> "amy.amy_project_history.created_by_version"
@@ -19,9 +20,9 @@ object AmyProjectHistoryBlotterRowDtoMeta {
             "jiraFilterId" -> "amy.amy_project_history.jira_filter_id"
             "lastModifiedTimestamp" -> "amy.amy_project_history.last_modified_timestamp"
             "name" -> "amy.amy_project_history.name"
-            "startColumn" -> "amy.amy_project_history.start_column"
+            "triageColumn" -> "amy.amy_project_history.triage_column"
             "version" -> "amy.amy_project_history.version"
-            else -> throw IllegalArgumentException("Unknown field name [$dtoFieldName]. Expected one of [boardId, changeType, createdByVersion, doneColumn, jiraFilterId, lastModifiedTimestamp, name, startColumn, version]")
+            else -> throw IllegalArgumentException("Unknown field name [$dtoFieldName]. Expected one of [backlogColumns, boardId, changeType, createdByVersion, doneColumn, jiraFilterId, lastModifiedTimestamp, name, triageColumn, version]")
         }
 
     }
@@ -30,6 +31,7 @@ object AmyProjectHistoryBlotterRowDtoMeta {
     fun fieldNameToJdbcType(dtoFieldName: String): JdbcCompatibleType {
 
         return when(dtoFieldName) {
+            "backlogColumns" -> JdbcCompatibleType.text_array
             "boardId" -> JdbcCompatibleType.bigint
             "changeType" -> JdbcCompatibleType.text
             "createdByVersion" -> JdbcCompatibleType.bigint
@@ -37,9 +39,9 @@ object AmyProjectHistoryBlotterRowDtoMeta {
             "jiraFilterId" -> JdbcCompatibleType.text
             "lastModifiedTimestamp" -> JdbcCompatibleType.timestamp_with_time_zone
             "name" -> JdbcCompatibleType.text
-            "startColumn" -> JdbcCompatibleType.text
+            "triageColumn" -> JdbcCompatibleType.text
             "version" -> JdbcCompatibleType.bigint
-            else -> throw IllegalArgumentException("Unknown field name [$dtoFieldName]. Expected one of [boardId, changeType, createdByVersion, doneColumn, jiraFilterId, lastModifiedTimestamp, name, startColumn, version]")
+            else -> throw IllegalArgumentException("Unknown field name [$dtoFieldName]. Expected one of [backlogColumns, boardId, changeType, createdByVersion, doneColumn, jiraFilterId, lastModifiedTimestamp, name, triageColumn, version]")
         }
 
     }

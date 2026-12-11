@@ -226,6 +226,8 @@ class ProjectSelectorPlaywrightTest : AbstractPlaywrightTest() {
             assertOnPage()
             fillName("Bravo")
             chooseBoard("LA board")
+            chooseTriageColumn("Triage")
+            chooseBacklogColumns("Feature Backlog", "Tech Backlog")
             chooseDoneColumn("Done")
             clickSave()
         }
@@ -368,7 +370,7 @@ class ProjectSelectorPlaywrightTest : AbstractPlaywrightTest() {
         val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
         val result = send(
             "POST", "/api/amy/projects", session,
-            """{"name":"$name","boardId":1,"startColumn":"In Progress","doneColumn":"Done"}"""
+            """{"name":"$name","boardId":1,"triageColumn":"Triage","backlogColumns":["Feature Backlog","Tech Backlog"],"doneColumn":"Done"}"""
         )
         assertThatValue(result.response.status).isEqualTo(201)
         projectIds[name] = mapper.readTree(result.response.contentAsString).path("id").asString()

@@ -61,9 +61,16 @@ data class AmyProjectEntityUpdater(
         }
 
 
-        fun startColumn(startColumn: String) {
+        fun triageColumn(triageColumn: String) {
 
-            this.fields.add(FieldUpdate("startColumn", "start_column", startColumn))
+            this.fields.add(FieldUpdate("triageColumn", "triage_column", triageColumn))
+
+        }
+
+
+        fun backlogColumns(backlogColumns: List<String>) {
+
+            this.fields.add(FieldUpdate("backlogColumns", "backlog_columns", backlogColumns))
 
         }
 

@@ -3,6 +3,7 @@
 
 
 export interface AmyProjectHistoryBlotterRowDto {
+    backlogColumns: ReadonlyArray<string>;
     boardId: number;
     changeType: string;
     createdByVersion: number;
@@ -10,6 +11,6 @@ export interface AmyProjectHistoryBlotterRowDto {
     jiraFilterId?: string;
     lastModifiedTimestamp: string;
     name: string;
-    startColumn: string;
+    triageColumn: string;
     version: number;
 }
