@@ -4,6 +4,7 @@ import {CorrectnessChartCard} from '@app/components/correctness-chart-card/corre
 import {ThroughputChartCard} from '@app/components/throughput-chart-card/throughput-chart-card';
 import {ForecastChartCard} from '@app/components/forecast-chart-card/forecast-chart-card';
 import {CycleTimeChartCard} from '@app/components/cycle-time-chart-card/cycle-time-chart-card';
+import {FlowEfficiencyChartCard} from '@app/components/flow-efficiency-chart-card/flow-efficiency-chart-card';
 import {LeadTimeChartCard} from '@app/components/lead-time-chart-card/lead-time-chart-card';
 
 
@@ -23,6 +24,7 @@ export const DASHBOARD_CARDS: readonly DashboardCardDefinition[] = [
     {id: 'correctness', component: CorrectnessChartCard},
     {id: 'cycle-time', component: CycleTimeChartCard},
     {id: 'lead-time', component: LeadTimeChartCard},
+    {id: 'flow-efficiency', component: FlowEfficiencyChartCard},
     {id: 'throughput', component: ThroughputChartCard},
     {id: 'forecast', component: ForecastChartCard},
 ];

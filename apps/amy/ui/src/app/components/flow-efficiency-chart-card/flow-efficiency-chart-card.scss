@@ -1,0 +1,61 @@
+:host {
+  display: block;
+}
+
+// Fill the grid row so cards on the same row are the same height
+.card {
+  box-sizing: border-box;
+  height: 100%;
+  padding: 1rem;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 8px;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+
+  h2 {
+    margin: 0;
+  }
+}
+
+.chart {
+  height: 24rem;
+  width: 100%;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+
+.empty {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+// The title takes the free width, so the options and help buttons sit together at the right
+.card-header .title {
+  flex: 1;
+}
+
+.summary {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+
+  strong {
+    font-size: 1.5rem;
+  }
+}
+
+.summary-label {
+  color: var(--mat-sys-on-surface-variant);
+}

@@ -646,6 +646,59 @@ class ProjectDashboardPage(
     fun forecastWindowNote(): String = this.page.getByTestId("forecast-window-note").innerText().trim()
 
 
+    // ---- the flow efficiency card --------------------------------------------------------------------------------
+
+
+    fun assertFlowEfficiencyChartIsShown() {
+
+        assertThat(this.page.locator("[data-testid='flow-efficiency-chart'] canvas").first()).isVisible()
+
+    }
+
+
+    /** The Flow efficiency card's prompt to mark waiting columns in the project settings, shown instead of a chart. */
+    fun assertFlowEfficiencyAsksForWaitingColumns() {
+
+        assertThat(this.page.getByTestId("flow-efficiency-no-waiting")).containsText("waiting columns")
+        assertThat(this.page.getByTestId("flow-efficiency-no-waiting").getByRole(AriaRole.LINK)).hasAttribute("href", java.util.regex.Pattern.compile(".*/settings$"))
+        assertThat(this.page.getByTestId("flow-efficiency-chart")).hasCount(0)
+
+    }
+
+
+    /** One plotted week of the Flow efficiency chart as its hidden table holds it. */
+    data class FlowEfficiencyWeek(val monday: String, val percent: Int, val activeDays: Double, val waitingDays: Double, val issues: Int)
+
+
+    /** The weeks with a value, as the hidden table holds them; a week with no counted issue has no row, which is a gap in the line. */
+    fun flowEfficiencyWeeks(): List<FlowEfficiencyWeek> {
+
+        this.page.getByTestId("flow-efficiency-card").waitFor()
+        return this.page.locator("[data-testid='flow-efficiency-weeks'] tbody tr").all().map {
+            FlowEfficiencyWeek(
+                it.getAttribute("data-week"), it.getAttribute("data-percent").toInt(),
+                it.getAttribute("data-active-days").toDouble(), it.getAttribute("data-waiting-days").toDouble(), it.getAttribute("data-issues").toInt()
+            )
+        }
+
+    }
+
+
+    /** The whole-range figure, for example "90%". */
+    fun flowEfficiencySummary(): String = this.page.getByTestId("flow-efficiency-summary").innerText().trim()
+
+
+    fun assertFlowEfficiencyEmptyShown() {
+
+        assertThat(this.page.getByTestId("flow-efficiency-empty")).isVisible()
+        assertThat(this.page.getByTestId("flow-efficiency-summary")).hasCount(0)
+
+    }
+
+
+    fun chooseFlowEfficiencyIssueTypes(vararg types: String) = chooseTypesIn("flow-efficiency", *types)
+
+
     // ---- the throughput card -------------------------------------------------------------------------------------
 
 

@@ -11,6 +11,7 @@ import org.maiaframework.amy.jira.fake.FakeIssue
 import org.maiaframework.amy.jira.fake.FakeJiraSites
 import org.maiaframework.amy.jira.fake.FakeTransition
 import org.maiaframework.amy.testing.pages.ProjectDashboardPage.CorrectnessWeek
+import org.maiaframework.amy.testing.pages.ProjectDashboardPage.FlowEfficiencyWeek
 import org.maiaframework.amy.testing.pages.ProjectDashboardPage.ThroughputWeek
 import org.maiaframework.amy.jira.fake.ScriptedResponse
 import org.maiaframework.amy.user.UserEntity
@@ -110,12 +111,152 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
 
     @Test
-    fun `the dashboard shows Ageing, Correctness, Cycle time, Lead time, Throughput, Forecast in that order`() {
+    fun `the dashboard shows Ageing, Correctness, Cycle time, Lead time, Flow efficiency, Throughput, Forecast in that order`() {
 
         `sign in and open the dashboard`()
 
         assertThat(projectDashboardPage.cardIdsInOrder())
-            .containsExactly("ageing-card", "correctness-card", "cycle-time-card", "lead-time-card", "throughput-card", "forecast-card")
+            .containsExactly("ageing-card", "correctness-card", "cycle-time-card", "lead-time-card", "flow-efficiency-card", "throughput-card", "forecast-card")
+
+    }
+
+
+    @Test
+    fun `the Flow efficiency card asks for waiting columns, and shows no chart, until some are marked`() {
+
+        `sign in and open the dashboard`()
+
+        projectDashboardPage.apply {
+            assertFlowEfficiencyAsksForWaitingColumns()
+        }
+
+    }
+
+
+    @Test
+    fun `weekly flow efficiency is total active over total active plus waiting time, counting every visit of a bouncing issue`() {
+
+        val project = createProject("Edge flow", waitingColumns = listOf("Review"))
+        `sign in and open the dashboard`(projectCount = 2, openProject = project)
+
+        projectDashboardPage.apply {
+            assertFlowEfficiencyChartIsShown()
+            showAllWeeks()
+
+            // Week of Mon 1 June: only EDG-7 counts: 3 days in Doing, 2 in Review (the waiting column). EDG-2 went straight to Done,
+            // so it has no active or waiting time and is left out. Week of Mon 8 June: EDG-8 was in Doing 2 to 6 June and again
+            // 8 to 12 June (its 6 to 8 June in Done is neither), so 8 active days over both visits; the Epic EDG-10 adds 8 more.
+            // The Bug EDG-9 is not counted by default, and would be left out anyway: Done, back to To Do, Done again, no active time.
+            // Weeks with no counted issue have no value: a gap, not 0%
+            assertThat(flowEfficiencyWeeks()).containsExactly(
+                FlowEfficiencyWeek("2026-06-01", 60, 3.0, 2.0, 1),
+                FlowEfficiencyWeek("2026-06-08", 100, 16.0, 0.0, 2)
+            )
+            // The whole range: 19 active over 21 active plus waiting days, not the mean of the two weeks (80%)
+            assertThat(flowEfficiencySummary()).isEqualTo("90%")
+        }
+
+    }
+
+
+    @Test
+    fun `a Bug that only bounced between To Do and Done has no flow efficiency to show`() {
+
+        val project = createProject("Edge flow bug", waitingColumns = listOf("Review"))
+        `sign in and open the dashboard`(projectCount = 2, openProject = project)
+
+        projectDashboardPage.apply {
+            assertFlowEfficiencyChartIsShown()
+            showAllWeeks()
+            chooseFlowEfficiencyIssueTypes("Bug")
+
+            assertThat(flowEfficiencyWeeks()).isEmpty()
+            assertFlowEfficiencyEmptyShown()
+        }
+
+    }
+
+
+    @Test
+    fun `the date range and the issue types change the Flow efficiency line`() {
+
+        val project = createProject("Edge flow filters", waitingColumns = listOf("Review"))
+        `sign in and open the dashboard`(projectCount = 2, openProject = project)
+
+        projectDashboardPage.apply {
+            assertFlowEfficiencyChartIsShown()
+
+            chooseCycleTimeRange("6/8/2026", "6/14/2026")
+            assertThat(flowEfficiencyWeeks()).containsExactly(FlowEfficiencyWeek("2026-06-08", 100, 16.0, 0.0, 2))
+            assertThat(flowEfficiencySummary()).isEqualTo("100%")
+
+            // Without the Epic only EDG-8 is left in the week of 8 June: its two visits to Doing. 11 active over 13 is 85%
+            showAllWeeks()
+            chooseFlowEfficiencyIssueTypes("Task")
+            assertThat(flowEfficiencyWeeks()).containsExactly(
+                FlowEfficiencyWeek("2026-06-01", 60, 3.0, 2.0, 1),
+                FlowEfficiencyWeek("2026-06-08", 100, 8.0, 0.0, 1)
+            )
+            assertThat(flowEfficiencySummary()).isEqualTo("85%")
+        }
+
+    }
+
+
+    @Test
+    fun `time in a Backlog column inside the window is neither active nor waiting, and quiet weeks between counted ones are gaps`() {
+
+        val original = fakeJira.site
+        fun at(day: String) = Instant.parse("2026-06-${day}T09:00:00Z")
+        // To Do 22 to 23, Doing 23 to 25 (2 active), back to To Do 25 to 26 (neither), Doing 26 to 28 (2 active),
+        // Review 28 to 30 (2 waiting), Done on Tuesday 30 June: the week of 29 June
+        fakeJira.site = original.copy(issues = original.issues + FakeIssue(
+            id = "20030", key = "EDG-30", summary = "Sent back to the backlog mid-flight", issueType = "Task", statusId = "20005",
+            created = at("22"),
+            transitions = listOf(
+                FakeTransition(at("22"), null, "20001"), FakeTransition(at("23"), "20001", "20002"),
+                FakeTransition(at("25"), "20002", "20001"), FakeTransition(at("26"), "20001", "20002"),
+                FakeTransition(at("28"), "20002", "20003"), FakeTransition(at("30"), "20003", "20005")
+            )
+        ))
+        try {
+            val project = createProject("Edge flow backlog", waitingColumns = listOf("Review"))
+            `sign in and open the dashboard`(projectCount = 2, openProject = project)
+
+            projectDashboardPage.apply {
+                assertFlowEfficiencyChartIsShown()
+                showAllWeeks()
+
+                // The weeks of 15 and 22 June have no counted issue
+                assertThat(flowEfficiencyWeeks().map { it.monday }).containsExactly("2026-06-01", "2026-06-08", "2026-06-29")
+                assertThat(flowEfficiencyWeeks().last()).isEqualTo(FlowEfficiencyWeek("2026-06-29", 67, 4.0, 2.0, 1))
+            }
+        } finally {
+            fakeJira.site = original
+        }
+
+    }
+
+
+    @Test
+    fun `marking a waiting column in the project settings changes the Flow efficiency chart`() {
+
+        `sign in and open the dashboard`()
+        projectDashboardPage.assertFlowEfficiencyAsksForWaitingColumns()
+
+        page.navigate(urlHelper.url("/projects/$projectId/settings"))
+        projectSettingsPage.assertOnPage()
+        projectSettingsPage.chooseWaitingColumns("Review")
+        projectSettingsPage.clickSave()
+        projectSettingsPage.assertSaved()
+
+        page.navigate(urlHelper.url("/projects/$projectId"))
+        projectDashboardPage.assertOnPage()
+        projectDashboardPage.apply {
+            assertFlowEfficiencyChartIsShown()
+            showAllWeeks()
+            assertThat(flowEfficiencyWeeks().first()).isEqualTo(FlowEfficiencyWeek("2026-06-01", 60, 3.0, 2.0, 1))
+        }
 
     }
 
@@ -249,7 +390,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
         `sign in and open the dashboard`()
 
         projectDashboardPage.apply {
-            listOf("ageing", "correctness", "throughput", "cycle-time", "lead-time", "forecast").forEach { prefix ->
+            listOf("ageing", "correctness", "throughput", "cycle-time", "lead-time", "flow-efficiency", "forecast").forEach { prefix ->
                 assertThat(chartHelpText(prefix)).contains("Purpose").contains("How it is calculated")
             }
         }
@@ -1518,14 +1659,14 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
     }
 
 
-    private fun createProject(name: String, jql: String? = null): String {
+    private fun createProject(name: String, jql: String? = null, waitingColumns: List<String> = emptyList()): String {
 
         val session = signedIn(ADMIN_EMAIL, ADMIN_PASSWORD)
         // A project's scope is its Jira filter: these projects cover the edge-case site's EDG Jira project
         val filterId = if (jql != null) "30002" else "30001"
         val result = send(
             "POST", "/api/amy/projects", session,
-            """{"name":"$name","jiraFilterId":"$filterId","boardId":2,"triageColumn":"Triage","backlogColumns":["To Do"],"doneColumn":"Done"}"""
+            """{"name":"$name","jiraFilterId":"$filterId","boardId":2,"triageColumn":"Triage","backlogColumns":["To Do"],"doneColumn":"Done","waitingColumns":${waitingColumns.joinToString(",", "[", "]") { "\"$it\"" }}}"""
         )
         assertThat(result.response.status).isEqualTo(201)
 
