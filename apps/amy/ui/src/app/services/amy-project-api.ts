@@ -92,6 +92,16 @@ export interface ChartIssue {
     enteredDoneAt: string | null;
     /** When Jira created the issue (ISO). */
     createdAt: string;
+    /** Every visit to a board column, in order (version 6). */
+    columnVisits: ChartColumnVisit[];
+}
+
+
+/** One stay in a board column; leftAt is null while the issue is still there. */
+export interface ChartColumnVisit {
+    column: string;
+    enteredAt: string;
+    leftAt: string | null;
 }
 
 
@@ -108,6 +118,8 @@ export interface ChartData {
     /** Backlog columns the project holds that the board no longer has. */
     missingBacklogColumns: string[];
     doneColumn: string;
+    /** The Started columns the project marked as waiting columns; empty when none (version 6). */
+    waitingColumns: string[];
     issues: ChartIssue[];
     unmappedIssueCount: number;
     excludedByBoardCount: number;

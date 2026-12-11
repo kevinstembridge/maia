@@ -131,6 +131,33 @@ class ChartDataRolesBlackBoxTest : AbstractBlackBoxTest() {
 
 
     @Test
+    fun `the data carries the project's waiting-column marks and a reopened issue's visits, with no raw transitions`() {
+
+        val project = createProject("LT waiting", waiting = listOf("In Review"))
+        val response = send("GET", "/api/amy/projects/$project/chart-data", session).response.contentAsString
+        val data = mapper.readTree(response)
+
+        assertThat(data.path("version").asInt()).isEqualTo(6)
+        assertThat(data.path("waitingColumns").toList().map { it.asString() }).containsExactly("In Review")
+        assertThat(response).doesNotContain("\"transitions\"", "fromStatusId", "toStatusId")
+
+        // Reopened after Done: Triage, Feature Backlog, In Progress, Done, In Progress, Done
+        val visits = issue(data, "LT-5").path("columnVisits").toList().map {
+            it.path("column").asString() + " " + it.path("enteredAt").asString() + ".." + (it.path("leftAt").takeUnless { left -> left.isNull }?.asString() ?: "")
+        }
+        assertThat(visits).hasSize(6)
+        assertThat(visits.first()).startsWith("Triage ")
+        assertThat(visits.drop(2)).containsExactly(
+            "In Progress 2026-06-04T09:00:00Z..2026-06-07T09:00:00Z",
+            "Done 2026-06-07T09:00:00Z..2026-06-09T09:00:00Z",
+            "In Progress 2026-06-09T09:00:00Z..2026-06-13T09:00:00Z",
+            "Done 2026-06-13T09:00:00Z.."
+        )
+
+    }
+
+
+    @Test
     fun `a Backlog column the board lost leaves the other charts' data in place and is reported`() {
 
         val project = createProject("LT lost backlog")
@@ -197,11 +224,12 @@ class ChartDataRolesBlackBoxTest : AbstractBlackBoxTest() {
     }
 
 
-    private fun createProject(name: String): String {
+    private fun createProject(name: String, waiting: List<String> = emptyList()): String {
 
+        val waitingJson = waiting.joinToString(",", "[", "]") { "\"$it\"" }
         val result = send(
             "POST", "/api/amy/projects", session,
-            """{"name":"$name","jiraFilterId":"40001","boardId":3,"triageColumn":"Triage","backlogColumns":["Feature Backlog","Tech Backlog"],"doneColumn":"Done"}"""
+            """{"name":"$name","jiraFilterId":"40001","boardId":3,"triageColumn":"Triage","backlogColumns":["Feature Backlog","Tech Backlog"],"doneColumn":"Done","waitingColumns":$waitingJson}"""
         )
         assertThat(result).hasStatus(201)
 

@@ -77,7 +77,7 @@ class ChartDataBlackBoxTest : AbstractBlackBoxTest() {
 
         val data = chartData(projectId)
 
-        assertThat(data.path("version").asInt()).isEqualTo(5)
+        assertThat(data.path("version").asInt()).isEqualTo(6)
         // Only dated releases come through, earliest first; the version with no date does not
         val releases = mutableListOf<String>()
         data.path("releases").forEach { releases.add(it.path("name").asString() + " " + it.path("releaseDate").asString()) }
@@ -121,6 +121,60 @@ class ChartDataBlackBoxTest : AbstractBlackBoxTest() {
             assertThat(path("enteredDoneAt").asString()).isEqualTo("2026-06-07T09:00:00Z")
             assertThat(path("enteredStartedOrDoneAt").asString()).isEqualTo("2026-06-02T09:00:00Z")
         }
+
+    }
+
+
+    @Test
+    fun `each issue lists its column visits in order, and a visit still open has no left time`() {
+
+        val data = chartData(projectId)
+
+        // Reopened: To Do, Doing, Done, then Doing again and still there
+        assertThat(visits(data, "EDG-1")).containsExactly(
+            "To Do 2026-06-01T09:00:00Z..2026-06-02T09:00:00Z",
+            "Doing 2026-06-02T09:00:00Z..2026-06-06T09:00:00Z",
+            "Done 2026-06-06T09:00:00Z..2026-06-10T09:00:00Z",
+            "Doing 2026-06-10T09:00:00Z.."
+        )
+
+        // Straight to Done
+        assertThat(visits(data, "EDG-2")).containsExactly(
+            "To Do 2026-06-01T09:00:00Z..2026-06-04T09:00:00Z",
+            "Done 2026-06-04T09:00:00Z.."
+        )
+
+        // Bouncing between To Do and Done: every visit is listed, not just the first
+        assertThat(visits(data, "EDG-9")).containsExactly(
+            "To Do 2026-06-01T09:00:00Z..2026-06-03T09:00:00Z",
+            "Done 2026-06-03T09:00:00Z..2026-06-05T09:00:00Z",
+            "To Do 2026-06-05T09:00:00Z..2026-06-09T09:00:00Z",
+            "Done 2026-06-09T09:00:00Z.."
+        )
+
+        // Moving between the statuses of one column (In Review then QA) is a single visit to it
+        assertThat(visits(data, "EDG-3")).containsExactly(
+            "To Do 2026-06-01T09:00:00Z..2026-06-03T09:00:00Z",
+            "Doing 2026-06-03T09:00:00Z..2026-06-05T09:00:00Z",
+            "Review 2026-06-05T09:00:00Z.."
+        )
+
+        // A status mapped to no column is no visit: the last visit just ends when the issue moves into it
+        assertThat(visits(data, "EDG-4")).containsExactly(
+            "To Do 2026-06-01T09:00:00Z..2026-06-03T09:00:00Z",
+            "Doing 2026-06-03T09:00:00Z..2026-06-05T09:00:00Z"
+        )
+
+    }
+
+
+    @Test
+    fun `a project that marked no waiting columns carries an empty list`() {
+
+        val data = chartData(projectId)
+
+        assertThat(data.path("waitingColumns").isArray).isTrue()
+        assertThat(data.path("waitingColumns").size()).isZero()
 
     }
 
@@ -433,6 +487,12 @@ class ChartDataBlackBoxTest : AbstractBlackBoxTest() {
         return found ?: error("No issue $key in the response")
 
     }
+
+
+    private fun visits(data: JsonNode, key: String): List<String> =
+        issue(data, key).path("columnVisits").toList().map {
+            it.path("column").asString() + " " + it.path("enteredAt").asString() + ".." + (it.path("leftAt").takeUnless { left -> left.isNull }?.asString() ?: "")
+        }
 
 
     private fun names(columns: JsonNode): List<String> {

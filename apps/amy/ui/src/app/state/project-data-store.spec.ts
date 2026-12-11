@@ -7,7 +7,7 @@ import {CHART_DATA_VERSION, ProjectDataStore} from './project-data-store';
 function chartData(version: number): ChartData {
     return {
         version, projectId: 'p1', projectName: 'P', fetchedAt: '2026-01-01T00:00:00Z', columns: [], triageColumn: 'Triage',
-        backlogColumns: [], missingBacklogColumns: [], doneColumn: 'Done', issues: [], unmappedIssueCount: 0, excludedByBoardCount: 0, releases: [],
+        backlogColumns: [], missingBacklogColumns: [], doneColumn: 'Done', waitingColumns: [], issues: [], unmappedIssueCount: 0, excludedByBoardCount: 0, releases: [],
     };
 }
 
@@ -39,6 +39,16 @@ describe('ProjectDataStore open', () => {
 
         expect(chartDataCalls).toEqual(['p1', 'p1']);
         expect(store.entry('p1').data).toBe(fresh);
+    });
+
+    it('discards held version 5 data, which has no column visits', async () => {
+        const {store, chartDataCalls} = setup(chartData(5), chartData(CHART_DATA_VERSION));
+        await store.open('p1');
+
+        await store.open('p1');
+
+        expect(chartDataCalls).toEqual(['p1', 'p1']);
+        expect(CHART_DATA_VERSION).toBe(6);
     });
 
 });

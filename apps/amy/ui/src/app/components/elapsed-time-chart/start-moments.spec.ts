@@ -6,7 +6,7 @@ function issue(enteredStartedOrDoneAt: string | null, enteredBacklogAt?: string 
     return {
         key: 'A-1', summary: 'S', issueType: 'Story', url: 'https://jira/A-1', column: null, onBoard: true,
         enteredCurrentColumnAt: null, enteredBacklogAt, enteredStartedOrDoneAt, enteredDoneAt: '2024-02-01T00:00:00Z',
-        createdAt: '2024-01-01T00:00:00Z',
+        createdAt: '2024-01-01T00:00:00Z', columnVisits: [],
     };
 }
 

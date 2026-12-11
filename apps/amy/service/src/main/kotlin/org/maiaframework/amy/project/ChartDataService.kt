@@ -123,6 +123,7 @@ class ChartDataService(
             backlogColumns = presentBacklog,
             missingBacklogColumns = project.backlogColumns.filter { it !in columnsWithStatuses },
             doneColumn = project.doneColumn,
+            waitingColumns = project.waitingColumns,
             issues = chartIssues,
             unmappedIssueCount = chartIssues.count { it.column == null },
             excludedByBoardCount = chartIssues.count { !it.onBoard },
@@ -230,8 +231,42 @@ class ChartDataService(
             enteredBacklogAt = enteredBacklog,
             enteredStartedOrDoneAt = enteredStartedOrDone,
             enteredDoneAt = enteredDone,
-            createdAt = issue.created
+            createdAt = issue.created,
+            columnVisits = columnVisits(timeline, currentColumn, board)
         )
+
+    }
+
+
+    /**
+     * The timeline folded into visits: consecutive entries in one column (several statuses of it) are a single visit, and a
+     * status mapped to no column ends the visit without starting another. The last visit is open if the issue is in a column now.
+     */
+    private fun columnVisits(timeline: List<Pair<Instant, Int?>>, currentColumn: Int?, board: JiraBoardConfiguration): List<ChartColumnVisit> {
+
+        val visits = mutableListOf<ChartColumnVisit>()
+        var openColumn: Int? = null
+        var openSince: Instant? = null
+
+        fun close(at: Instant?) {
+            val column = openColumn ?: return
+            visits.add(ChartColumnVisit(board.columns[column].name, openSince!!, at))
+            openColumn = null
+            openSince = null
+        }
+
+        for ((at, column) in timeline) {
+            if (column == openColumn) continue
+            close(at)
+            if (column != null) {
+                openColumn = column
+                openSince = at
+            }
+        }
+        // Still in the last column it entered; if the issue sits in an unmapped status the visit was closed by that entry
+        if (currentColumn != null) close(null)
+
+        return visits
 
     }
 

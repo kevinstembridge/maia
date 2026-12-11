@@ -23,6 +23,8 @@ data class ChartData(
     /** Backlog columns the project holds that the board no longer has; the Lead Time chart reports a changed board for them. Version 5. */
     val missingBacklogColumns: List<String>,
     val doneColumn: String,
+    /** The project's waiting columns (Started columns held up rather than worked on); empty when none are marked. May name columns the board has lost. Version 6. */
+    val waitingColumns: List<String>,
     val issues: List<ChartIssue>,
     /** Issues in scope whose status maps to no board column. They are listed with no column, and counted here. */
     val unmappedIssueCount: Int,
@@ -34,7 +36,7 @@ data class ChartData(
 
     companion object {
 
-        const val CURRENT_VERSION = 5
+        const val CURRENT_VERSION = 6
 
     }
 
@@ -65,5 +67,11 @@ data class ChartIssue(
     /** When the issue most recently entered the Done column, if it is there now. Version 5. */
     val enteredDoneAt: Instant?,
     /** When Jira created the issue; the Correctness chart dates a bug by it. Version 3. */
-    val createdAt: Instant
+    val createdAt: Instant,
+    /** Every visit to a board column, in order, so the browser can total time per column. Version 6. */
+    val columnVisits: List<ChartColumnVisit>
 )
+
+
+/** One stay in a board column: [leftAt] is null while the issue is still there. */
+data class ChartColumnVisit(val column: String, val enteredAt: Instant, val leftAt: Instant?)

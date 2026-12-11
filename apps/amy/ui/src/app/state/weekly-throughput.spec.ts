@@ -7,7 +7,7 @@ function issue(key: string, issueType: string, enteredDoneOrLaterAt: string | nu
     return {
         key, summary: `Summary ${key}`, issueType, url: `https://jira/${key}`, column: null, onBoard: true,
         enteredCurrentColumnAt: null, enteredStartedOrDoneAt: null, enteredDoneAt: enteredDoneOrLaterAt,
-        createdAt: '2024-01-01T00:00:00Z',
+        createdAt: '2024-01-01T00:00:00Z', columnVisits: [],
     };
 }
 
