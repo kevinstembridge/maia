@@ -50,7 +50,7 @@ describe('the "when will N be done" forecast view', () => {
         const view = whenView(835, [2, 3, 4, 3]);
 
         expect(view.levels.every(l => l.weekEnding === null && l.label === 'not reached within 5 years')).toBe(true);
-        expect(view.notice).toBe('At about 3 issues a week, 835 issues would take more than 5 years.');
+        expect(view.notice).toBe('At about 3 work items a week, 835 work items would take more than 5 years.');
         expect(view.hideChart).toBe(true);
     });
 

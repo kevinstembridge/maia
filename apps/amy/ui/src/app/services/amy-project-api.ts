@@ -102,6 +102,17 @@ export interface ChartData {
     excludedByBoardCount: number;
     /** Issues now done that never spent time in progress. */
     neverInProgressCount: number;
+    /** The board's dated releases, earliest first. */
+    releases: ChartRelease[];
+}
+
+
+/** A Jira release (version) with a date. */
+export interface ChartRelease {
+    name: string;
+    /** The release date, a yyyy-MM-dd calendar date. */
+    releaseDate: string;
+    released: boolean;
 }
 
 
@@ -122,6 +133,22 @@ export interface ColumnAgeThresholds extends AgeThresholdDays {
 export interface AgeThresholds {
     thresholds: ColumnAgeThresholds[];
     defaults: AgeThresholdDays;
+}
+
+
+/** A date with a label that a project admin defined, to mark on the project's charts. */
+export interface ProjectMarker {
+    id: string;
+    /** A yyyy-MM-dd calendar date. */
+    date: string;
+    label: string;
+}
+
+
+/** A marker as it is saved: the whole set replaces what is stored. */
+export interface ProjectMarkerInput {
+    date: string;
+    label: string;
 }
 
 
@@ -264,6 +291,17 @@ export class AmyProjectApi {
     /** Replaces the project's whole set of Age thresholds with the matrix, and returns what is now stored. */
     saveAgeThresholds(projectId: string, thresholds: ColumnAgeThresholds[]): Observable<AgeThresholds> {
         return this.http.put<AgeThresholds>(`/api/amy/projects/${projectId}/age-thresholds`, {thresholds});
+    }
+
+
+    projectMarkers(projectId: string): Observable<{markers: ProjectMarker[]}> {
+        return this.http.get<{markers: ProjectMarker[]}>(`/api/amy/projects/${projectId}/markers`);
+    }
+
+
+    /** Replaces the project's whole set of markers, and returns what is now stored. */
+    saveProjectMarkers(projectId: string, markers: ProjectMarkerInput[]): Observable<{markers: ProjectMarker[]}> {
+        return this.http.put<{markers: ProjectMarker[]}>(`/api/amy/projects/${projectId}/markers`, {markers});
     }
 
 

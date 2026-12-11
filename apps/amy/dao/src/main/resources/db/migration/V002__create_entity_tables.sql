@@ -133,6 +133,16 @@ CREATE TABLE amy.age_threshold (
 CREATE UNIQUE INDEX age_threshold_column_name_amy_project_id_uidx ON amy.age_threshold(column_name, amy_project_id);
 
 
+CREATE TABLE amy.project_marker (
+    amy_project_id uuid NOT NULL REFERENCES amy.amy_project(id),
+    created_timestamp timestamp(3) with time zone NOT NULL,
+    id uuid NOT NULL,
+    label text NOT NULL,
+    marker_date date NOT NULL,
+    PRIMARY KEY(id)
+);
+
+
 CREATE TABLE amy.group_project_link (
     amy_project_id uuid NOT NULL REFERENCES amy.amy_project(id),
     created_timestamp timestamp(3) with time zone NOT NULL,

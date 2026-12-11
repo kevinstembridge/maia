@@ -8,9 +8,12 @@ import {ChartData} from '@app/services/amy-project-api';
 import {DashboardDateRange} from '@app/state/dashboard-date-range';
 import {createIssueTypeSelection} from '@app/state/issue-type-selection';
 import {defaultIssueTypes, ThroughputGrouping, weeklyThroughput} from '@app/state/weekly-throughput';
+import {ReleaseMarker, customMarkers, releaseCrossLines, releaseMarkers} from '../release-markers';
 import {escapeHtml, INTERACTIVE_TOOLTIP, weekTooltipHeading} from '../chart-tooltip';
 import {IssueTypeMenu, IssueTypeSummary} from '../issue-type-filter/issue-type-filter';
 import {WeekTicket, WeekTicketsDialog, WeekTicketsDialogData} from '../week-tickets-dialog/week-tickets-dialog';
+import {persistedSet} from '@app/state/persisted-set';
+import {ProjectMarkersStore} from '@app/state/project-markers-store';
 import {ChartHelp} from '../chart-help/chart-help';
 import {THROUGHPUT_HELP} from '../chart-help/chart-help-content';
 
@@ -114,6 +117,34 @@ export class ThroughputChartCard implements OnDestroy {
     });
 
 
+    /** Whether the viewer marks the board's release dates on the chart. */
+    protected readonly showReleases = signal(false);
+
+
+    /** The releases marked: each in the column of the week or month holding its date, when that column is plotted. */
+    protected readonly releases = computed(() => releaseMarkers(this.data().releases, this.showReleases(), this.place()));
+
+
+    /** Where a date falls on the x axis: the label of the column of the week or month holding it, or null when that column is not plotted. */
+    private readonly place = computed(() => {
+        const grouping = this.grouping() ?? 'week';
+        const columns = new Map(this.weeks().map(week => [week.monday, week.label]));
+        return (date: DateTime) => columns.get(date.startOf(grouping).toISODate()!) ?? null;
+    });
+
+
+    /** The project's defined markers, to choose from in the options menu. */
+    protected readonly markerChoices = inject(ProjectMarkersStore).markers;
+
+
+    /** The keys of the defined markers the viewer chose to show; remembered by the browser. */
+    protected readonly chosenMarkers = persistedSet('amy.chart-markers.throughput');
+
+
+    /** The defined markers chosen and in the plotted span. */
+    protected readonly dateMarkers = computed(() => customMarkers(this.markerChoices(), this.chosenMarkers(), this.place()));
+
+
     /** A week's counts by type as text, in the project's type order, for example "Story 2, Task 1"; empty for a week of zero. */
     protected byTypeText(week: ThroughputWeek): string {
         return this.issueTypeSelection.types()
@@ -128,7 +159,7 @@ export class ThroughputChartCard implements OnDestroy {
 
     constructor() {
 
-        effect(() => this.draw(this.weeks()));
+        effect(() => this.draw(this.weeks(), [...this.releases(), ...this.dateMarkers()]));
     }
 
 
@@ -170,7 +201,7 @@ export class ThroughputChartCard implements OnDestroy {
     }
 
 
-    private draw(weeks: ThroughputWeek[]): void {
+    private draw(weeks: ThroughputWeek[], releases: ReleaseMarker<string>[]): void {
 
         // Whole-number ticks, about five of them, with the top tick above the tallest column
         const tallest = Math.max(0, ...weeks.map(w => w.count));
@@ -226,7 +257,7 @@ export class ThroughputChartCard implements OnDestroy {
                 },
             })),
             axes: {
-                x: {type: 'category', position: 'bottom', gridLine: {enabled: false}},
+                x: {type: 'category', position: 'bottom', gridLine: {enabled: false}, crossLines: releaseCrossLines(releases)},
                 y: {
                     type: 'number',
                     position: 'left',

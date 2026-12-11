@@ -8,8 +8,11 @@ import {ChartData, ChartIssue} from '@app/services/amy-project-api';
 import {INTERACTIVE_TOOLTIP, weekTooltipHeading} from '../chart-tooltip';
 import {DashboardDateRange} from '@app/state/dashboard-date-range';
 import {ThroughputGrouping} from '@app/state/weekly-throughput';
+import {ReleaseMarker, customMarkers, releaseCrossLines, releaseMarkers} from '../release-markers';
 import {GroupingMenu} from '../grouping-menu/grouping-menu';
 import {WeekTicket, WeekTicketsDialog, WeekTicketsDialogData} from '../week-tickets-dialog/week-tickets-dialog';
+import {persistedSet} from '@app/state/persisted-set';
+import {ProjectMarkersStore} from '@app/state/project-markers-store';
 import {ChartHelp} from '../chart-help/chart-help';
 import {CORRECTNESS_HELP} from '../chart-help/chart-help-content';
 
@@ -130,8 +133,41 @@ export class CorrectnessChartCard implements OnDestroy {
     });
 
 
+    /** Whether the viewer marks the board's release dates on the chart. */
+    protected readonly showReleases = signal(false);
+
+
+    /** The releases marked: those dated inside the span the x axis shows. */
+    protected readonly releases = computed(() => releaseMarkers(this.data().releases, this.showReleases(), this.place()));
+
+
+    /** Where a date falls on the x axis, or null when it is outside the span the axis shows. */
+    private readonly place = computed(() => {
+        const weeks = this.weeks();
+        const half = HALF_PERIOD_MS[this.grouping()];
+        const first = weeks.length ? weeks[0].mondayMs - half : 0;
+        const last = weeks.length ? weeks[weeks.length - 1].mondayMs + half : -1;
+        return (date: DateTime) => {
+            const at = date.startOf('day').toMillis();
+            return at >= first && at <= last ? at : null;
+        };
+    });
+
+
+    /** The project's defined markers, to choose from in the options menu. */
+    protected readonly markerChoices = inject(ProjectMarkersStore).markers;
+
+
+    /** The keys of the defined markers the viewer chose to show; remembered by the browser. */
+    protected readonly chosenMarkers = persistedSet('amy.chart-markers.correctness');
+
+
+    /** The defined markers chosen and in the plotted span. */
+    protected readonly dateMarkers = computed(() => customMarkers(this.markerChoices(), this.chosenMarkers(), this.place()));
+
+
     constructor() {
-        effect(() => this.draw(this.weeks()));
+        effect(() => this.draw(this.weeks(), [...this.releases(), ...this.dateMarkers()]));
     }
 
 
@@ -192,7 +228,7 @@ export class CorrectnessChartCard implements OnDestroy {
     }
 
 
-    private draw(weeks: CorrectnessWeek[]): void {
+    private draw(weeks: CorrectnessWeek[], releases: ReleaseMarker<number>[]): void {
 
         const grouping = this.grouping();
         const half = HALF_PERIOD_MS[grouping];
@@ -238,6 +274,7 @@ export class CorrectnessChartCard implements OnDestroy {
                     ...(weeks.length > 0 ? {min: weeks[0].mondayMs - half, max: weeks[weeks.length - 1].mondayMs + half} : {}),
                     label: {formatter: ({value}) => new Date(value as number).toLocaleDateString(undefined, labelFormat)},
                     gridLine: {enabled: false},
+                    crossLines: releaseCrossLines(releases),
                 },
                 y: {
                     type: 'number',

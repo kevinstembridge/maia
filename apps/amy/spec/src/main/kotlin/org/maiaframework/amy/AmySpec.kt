@@ -316,6 +316,24 @@ class AmySpec : AbstractSpec(appKey = AppKey("amy"), defaultSchemaName = SchemaN
     }
 
 
+    /** A date with a label that a user of one Amy project defines to mark on that project's charts, such as a planning milestone. Saving replaces the rows. */
+    private val projectMarkerEntityDef = entity(
+        "org.maiaframework.amy.project",
+        "ProjectMarker",
+        recordVersionHistory = false,
+        deletable = Deletable.TRUE,
+    ) {
+        foreignKey("amyProject", amyProjectEntityDef, fieldDisplayName = "Amy Project")
+        field("markerDate", FieldTypes.localDate) {
+            fieldDisplayName("Marker Date")
+        }
+        field("label", FieldTypes.string) {
+            fieldDisplayName("Label")
+            lengthConstraint(min = 1, max = 100)
+        }
+    }
+
+
     private val groupProjectLinkEntityDef = manyToManyEntity(
         "org.maiaframework.amy.project",
         "GroupProjectLink",

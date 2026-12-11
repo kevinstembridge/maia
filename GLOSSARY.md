@@ -250,12 +250,20 @@ _Avoid_: Jira filter (a different thing)
 The Jira Kanban board an Amy project reads its columns from. It maps every Jira status to a board column.
 _Avoid_: Linked board
 
-**Start column** and **Done column**:
-The two bound board columns the project admin picks to define the Workflow stages.
-_Avoid_: Start status, done status
+**Triage column**, **Backlog column** and **Done column**:
+The bound board columns the project admin marks to say where work is before it begins and where it ends. A project has exactly one Triage column, one or more Backlog columns (somewhere work waits once it has been triaged), and one Done column. The admin must choose every one; none is assumed. They are chosen from the bound board's columns, not from its statuses. Reading the board left to right, the Triage column comes first, then the Backlog columns, then the started columns, then the Done column, which must be the last column that has statuses: Done means Done, and further work on an issue after it is a new issue.
+_Avoid_: Start column, start status, done status, backlog status, lead time start column
+
+**Started column**:
+Any bound board column that is not the Triage column, a Backlog column or the Done column. An issue in one has work begun on it.
+_Avoid_: In-progress column, active column
+
+**Waiting column**:
+A Started column the project admin marks to say that an issue in it is held up, not being worked on, such as "Blocked" or "Ready for QA". Marking is optional. Every Started column not marked is an **active column**. The Triage, Backlog and Done columns are neither.
+_Avoid_: Blocked column, queue column, idle column
 
 **Workflow stage**:
-Where a bound board column sits relative to the Start column and Done column: not started (before the Start column), in progress (from the Start column up to the Done column) or done (the Done column and after).
+Where a bound board column stands: not started (the Triage column and the Backlog columns), in progress (a Started column) or done (the Done column).
 _Avoid_: Phase, status category
 
 **Age**:
@@ -267,11 +275,19 @@ An Age, in whole days, at which an Amy project considers issues in a board colum
 _Avoid_: SLA, limit, green/amber/red threshold
 
 **Cycle time**:
-The elapsed calendar days from an issue's first entry into the Start column or a later one to its most recent entry into the Done column or a later one.
-_Avoid_: Lead time, throughput time
+The elapsed calendar days from an issue's first entry into a Started column or the Done column to its most recent entry into the Done column.
+_Avoid_: Throughput time
+
+**Lead time**:
+The elapsed calendar days from an issue's first entry into any Backlog column to its most recent entry into the Done column. An issue that never entered a Backlog column starts at the same moment as its Cycle time, so its Lead time equals its Cycle time. It differs from Cycle time only in where the clock starts.
+_Avoid_: Throughput time, cycle time (a different clock)
+
+**Flow efficiency**:
+The share of an issue's Cycle time spent in active columns, in calendar days. Time in the Triage and Backlog columns is not part of it, so it is always measured against Cycle time, never Lead time.
+_Avoid_: Process efficiency, touch time ratio
 
 **Correctness**:
-For a week, the share of counted issues that are not bugs: the non-bug issues whose most recent entry into the Done column or a later one fell in that week, divided by those same issues plus the bug issues logged that week. Weeks run Monday to Sunday in the viewer's time zone.
+For a week, the share of counted issues that are not bugs: the non-bug issues whose most recent entry into the Done column fell in that week, divided by those same issues plus the bug issues logged that week. Weeks run Monday to Sunday in the viewer's time zone.
 _Avoid_: Quality, defect rate
 
 **Bug**:
@@ -279,7 +295,7 @@ An issue whose Jira issue type is named "Bug", compared case-insensitively. Ever
 _Avoid_: Defect
 
 **Throughput**:
-For a week, the number of issues of the chosen issue types whose most recent entry into the Done column or a later one fell in that week. Weeks run Monday to Sunday in the viewer's time zone. An issue that left the board still counts; an issue reopened since is counted again only when it re-enters the Done column or a later one.
+For a week, the number of issues of the chosen issue types whose most recent entry into the Done column fell in that week. Weeks run Monday to Sunday in the viewer's time zone. An issue that left the board still counts; an issue reopened since is counted again only when it re-enters the Done column.
 _Avoid_: Velocity, completion rate
 
 **Monte Carlo forecast**:
@@ -295,7 +311,7 @@ The share of a Monte Carlo forecast's trials that did at least as well as a stat
 _Avoid_: Probability, percentile
 
 **Forecast window**:
-The past weeks whose Throughput a Monte Carlo forecast resamples: the weeks inside the dashboard's date range once the user has chosen one, and the last 12 complete weeks until then, or again after the user returns to the default range (Last 90 days). The card says which it is using. Only whole Monday-to-Sunday weeks lying fully inside the range count: a week the range covers only partly at its start or end, and the current week, are never part of it. Weeks with no Throughput count as samples. Only issues of the chosen issue types are counted.
+The past weeks whose Throughput a Monte Carlo forecast resamples: the weeks inside the dashboard's date range once the user has chosen one, and the last 12 complete weeks until then (the dashboard's own starting range, the last 90 days, is not used). The card says which it is using. Only whole Monday-to-Sunday weeks lying fully inside the range count: a week the range covers only partly at its start or end, and the current week, are never part of it. Weeks with no Throughput count as samples. Only issues of the chosen issue types are counted.
 _Avoid_: History, sample period
 
 **System admin**:

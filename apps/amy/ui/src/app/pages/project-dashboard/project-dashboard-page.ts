@@ -9,6 +9,7 @@ import {ActivatedRoute, RouterLink} from '@angular/router';
 import {DASHBOARD_CARDS} from './dashboard-cards';
 import {DateRangeDialog, DateRangeDialogData} from '@app/components/date-range-dialog/date-range-dialog';
 import {DashboardDateRange, DATE_RANGE_PRESETS, DateRange} from '@app/state/dashboard-date-range';
+import {ProjectMarkersStore} from '@app/state/project-markers-store';
 import {ProjectDataStore} from '@app/state/project-data-store';
 import {DateTime} from 'luxon';
 import {map} from 'rxjs';
@@ -23,7 +24,7 @@ import {map} from 'rxjs';
     imports: [
         MatButtonModule, MatIconModule, MatProgressBarModule, NgComponentOutlet, RouterLink,
     ],
-    providers: [DashboardDateRange],
+    providers: [DashboardDateRange, ProjectMarkersStore],
     templateUrl: './project-dashboard-page.html',
     styleUrl: './project-dashboard-page.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -44,6 +45,9 @@ export class ProjectDashboardPage {
 
 
     private readonly dialog = inject(MatDialog);
+
+
+    private readonly markers = inject(ProjectMarkersStore);
 
 
     protected readonly projectId = toSignal(
@@ -85,8 +89,9 @@ export class ProjectDashboardPage {
                 // Only a change of project opens one; the store's own updates must not re-trigger a fetch
                 untracked(() => {
                     this.store.open(id);
-                    // Another project starts with the default range
-                    this.dateRange.reset();
+                    this.markers.load(id);
+                    // Another project starts with the range remembered for it, else the default
+                    this.dateRange.open(id);
                 });
             }
         });

@@ -13,7 +13,8 @@ import java.util.UUID
 class AmyProjectForeignKeyReferencesService(
     private val ageThresholdRepo: AgeThresholdRepo,
     private val groupProjectLinkHistoryRepo: GroupProjectLinkHistoryRepo,
-    private val groupProjectLinkRepo: GroupProjectLinkRepo
+    private val groupProjectLinkRepo: GroupProjectLinkRepo,
+    private val projectMarkerRepo: ProjectMarkerRepo
 ) {
 
 
@@ -24,6 +25,10 @@ class AmyProjectForeignKeyReferencesService(
 
         if (this.ageThresholdRepo.existsByAmyProject(id)) {
             return ForeignKeyReferencesExistResponseDto(id, true, "AgeThreshold")
+        }
+
+        if (this.projectMarkerRepo.existsByAmyProject(id)) {
+            return ForeignKeyReferencesExistResponseDto(id, true, "ProjectMarker")
         }
 
         if (this.groupProjectLinkRepo.existsByAmyProject(id)) {

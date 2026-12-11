@@ -5,7 +5,7 @@
             <app-issue-type-summary [selection]="issueTypeSelection" testIdPrefix="throughput"/>
         </div>
 
-        <app-issue-type-menu [selection]="issueTypeSelection" [(grouping)]="grouping" testIdPrefix="throughput"/>
+        <app-issue-type-menu [selection]="issueTypeSelection" [(grouping)]="grouping" [(showReleases)]="showReleases" [markers]="markerChoices()" [(chosenMarkers)]="chosenMarkers" testIdPrefix="throughput"/>
         <app-chart-help [content]="help" testIdPrefix="throughput"/>
     </header>
 
@@ -14,6 +14,20 @@
     }
 
     <div #chart class="chart" data-testid="throughput-chart"></div>
+
+    <!-- The marked releases as a list, for screen readers and the tests, since a canvas has no text -->
+    <ul class="sr-only" data-testid="throughput-marked-releases" aria-label="Releases marked in the Throughput chart">
+        @for (release of releases(); track release.name) {
+            <li [attr.data-release]="release.name" [attr.data-date]="release.date" [attr.data-released]="release.released">
+                {{ release.name }} {{ release.date }}
+            </li>
+        }
+    </ul>
+    <ul class="sr-only" data-testid="throughput-marked-markers" aria-label="Date markers shown in the Throughput chart">
+        @for (marker of dateMarkers(); track marker.date + marker.name) {
+            <li [attr.data-marker]="marker.name" [attr.data-date]="marker.date">{{ marker.name }} {{ marker.date }}</li>
+        }
+    </ul>
 
     <!-- The same weeks as a table: it is what screen readers get, and what the tests read, since a canvas has no text -->
     <table class="sr-only" data-testid="throughput-weeks" aria-label="Weekly Throughput plotted in the Throughput chart">

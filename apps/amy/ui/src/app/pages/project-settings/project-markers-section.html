@@ -1,0 +1,35 @@
+<section class="markers" data-testid="markers-section">
+    <h2>Date markers</h2>
+    <p class="hint">Dates to mark on the dashboard's charts, such as a planning milestone. Each chart with a date axis lets the viewer choose which to show.</p>
+
+    @if (error()) {
+        <p class="alert" role="alert" data-testid="markers-error">{{ error() }}</p>
+    }
+
+    @for (row of rows(); track $index) {
+        <div class="row" data-testid="marker-row">
+            <mat-form-field class="date" subscriptSizing="dynamic">
+                <mat-label>Date</mat-label>
+                <input matInput type="date" [value]="row.date" (input)="edit($index, {date: $any($event.target).value})"
+                       data-testid="marker-date">
+            </mat-form-field>
+            <mat-form-field class="label" subscriptSizing="dynamic">
+                <mat-label>Label</mat-label>
+                <input matInput maxlength="100" [value]="row.label" (input)="edit($index, {label: $any($event.target).value})"
+                       data-testid="marker-label">
+            </mat-form-field>
+            <button mat-icon-button type="button" (click)="remove($index)" aria-label="Remove marker" title="Remove marker"
+                    data-testid="remove-marker"><mat-icon>delete</mat-icon></button>
+        </div>
+    } @empty {
+        <p class="hint" data-testid="no-markers">No markers defined.</p>
+    }
+
+    <div class="actions">
+        <button mat-stroked-button type="button" (click)="add()" data-testid="add-marker">Add marker</button>
+        <button mat-flat-button color="primary" type="button" (click)="save()" [disabled]="!canSave()" data-testid="save-markers">Save markers</button>
+        @if (saved()) {
+            <span role="status" data-testid="markers-saved">Saved</span>
+        }
+    </div>
+</section>

@@ -1,6 +1,6 @@
 <button mat-icon-button type="button" [matMenuTriggerFor]="optionsMenu"
-        [matBadge]="selection().hiddenCount()" [matBadgeHidden]="selection().hiddenCount() === 0" matBadgeSize="small"
-        [attr.aria-label]="selection().hiddenCount() > 0 ? 'Options, ' + selection().hiddenCount() + ' work item types hidden' : 'Options'"
+        [matBadge]="selection().hiddenCount()" [matBadgeHidden]="selection().isDefault() || selection().hiddenCount() === 0" matBadgeSize="small"
+        [attr.aria-label]="!selection().isDefault() && selection().hiddenCount() > 0 ? 'Options, ' + selection().hiddenCount() + ' work item types hidden' : 'Options'"
         title="Options" [attr.data-testid]="testIdPrefix() + '-options'">
     <mat-icon>tune</mat-icon>
 </button>
@@ -12,6 +12,37 @@
     @if (grouping() !== null) {
         <button mat-menu-item type="button" [matMenuTriggerFor]="groupingMenu" [attr.data-testid]="testIdPrefix() + '-group-by'">
             Group by
+        </button>
+    }
+    @if (showReleases() !== null) {
+        <!-- Stopping the click keeps the menu open, as for the work item types -->
+        <button mat-menu-item type="button" role="menuitemcheckbox" [attr.aria-checked]="showReleases()"
+                [attr.data-testid]="testIdPrefix() + '-releases'"
+                (click)="$event.stopPropagation(); showReleases.set(!showReleases())">
+            <mat-icon>{{ showReleases() ? 'check_box' : 'check_box_outline_blank' }}</mat-icon>
+            Release dates
+        </button>
+    }
+    @if (markers() !== null) {
+        <button mat-menu-item type="button" [matMenuTriggerFor]="markersMenu" [attr.data-testid]="testIdPrefix() + '-date-markers'">
+            Date markers
+        </button>
+    }
+</mat-menu>
+
+<mat-menu #markersMenu="matMenu">
+    @for (marker of markers(); track marker.id) {
+        <!-- Stopping the click keeps the menu open, so several markers can be toggled in one visit -->
+        <button mat-menu-item type="button" role="menuitemcheckbox"
+                [attr.aria-checked]="chosenMarkers().has(marker.id)"
+                [attr.data-testid]="testIdPrefix() + '-marker'" [attr.data-marker]="marker.label"
+                (click)="$event.stopPropagation(); toggleMarker(marker.id)">
+            <mat-icon>{{ chosenMarkers().has(marker.id) ? 'check_box' : 'check_box_outline_blank' }}</mat-icon>
+            {{ marker.label }} · {{ marker.date }}
+        </button>
+    } @empty {
+        <button mat-menu-item type="button" disabled [attr.data-testid]="testIdPrefix() + '-no-markers'">
+            No markers defined. A project admin adds them in the project settings.
         </button>
     }
 </mat-menu>

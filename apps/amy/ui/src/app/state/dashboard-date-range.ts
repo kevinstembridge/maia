@@ -83,15 +83,74 @@ export class DashboardDateRange {
     readonly explicitlyApplied = computed((): DateRangeMillis | null => this._explicit() ? this.applied() : null);
 
 
+    private projectId: string | null = null;
+
+
     set(range: DateRange): void {
         this._selected.set(range);
         this._explicit.set(true);
+        this.save(range);
+    }
+
+
+    /**
+     * Starts showing the project [projectId]: the range the browser remembers for it, else the default. A remembered quick
+     * option is recomputed from today, so "Last 4 weeks" stays the last 4 weeks.
+     */
+    open(projectId: string): void {
+        this.projectId = projectId;
+        const remembered = this.load();
+        if (remembered) {
+            this._selected.set(remembered);
+            this._explicit.set(true);
+        } else {
+            this.reset();
+        }
     }
 
 
     reset(): void {
         this._selected.set(defaultDateRange());
         this._explicit.set(false);
+    }
+
+
+    private storageKey(): string | null {
+        return this.projectId ? `amy.date-range.${this.projectId}` : null;
+    }
+
+
+    private save(range: DateRange): void {
+        const key = this.storageKey();
+        if (!key) {
+            return;
+        }
+        try {
+            localStorage.setItem(key, JSON.stringify(
+                {start: range.start.toISODate(), end: range.end.toISODate(), presetKey: range.presetKey ?? null}));
+        } catch {
+            // Storage full or blocked: the range lasts until the page closes
+        }
+    }
+
+
+    private load(): DateRange | null {
+        const key = this.storageKey();
+        if (!key) {
+            return null;
+        }
+        try {
+            const saved = JSON.parse(localStorage.getItem(key) ?? 'null');
+            const preset = DATE_RANGE_PRESETS.find(p => p.key === saved?.presetKey);
+            if (preset) {
+                return lastDays(preset.days, preset.key);
+            }
+            const start = DateTime.fromISO(saved?.start);
+            const end = DateTime.fromISO(saved?.end);
+            return start.isValid && end.isValid && start <= end ? {start, end} : null;
+        } catch {
+            return null;
+        }
     }
 
 

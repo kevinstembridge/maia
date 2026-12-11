@@ -317,6 +317,86 @@ class ProjectDashboardPage(
     }
 
 
+    /** Ticks "Release dates" in the options menu of the card whose test id prefix is [card] (for example "throughput"), or clears it. */
+    fun chooseReleaseDates(card: String, shown: Boolean) {
+
+        this.page.getByTestId("$card-options").click()
+        val item = this.page.getByTestId("$card-releases")
+        if ((item.getAttribute("aria-checked") == "true") != shown) {
+            item.click()
+        }
+        this.page.keyboard().press("Escape")
+        waitForMenusClosed()
+
+    }
+
+
+    /** Opens the card's Date markers submenu and leaves exactly the markers labelled [labels] ticked. */
+    fun chooseDateMarkers(card: String, vararg labels: String) {
+
+        this.page.getByTestId("$card-options").click()
+        this.page.getByTestId("$card-date-markers").click()
+        val items = this.page.getByTestId("$card-marker")
+        items.first().waitFor()
+        items.all().forEach { item ->
+            val wanted = item.getAttribute("data-marker") in labels
+            if ((item.getAttribute("aria-checked") == "true") != wanted) item.click()
+        }
+        this.page.keyboard().press("Escape")
+        this.page.keyboard().press("Escape")
+        waitForMenusClosed()
+
+    }
+
+
+    /** The labels of the markers ticked in the card's Date markers submenu. */
+    fun tickedDateMarkers(card: String): List<String?> {
+
+        this.page.getByTestId("$card-options").click()
+        this.page.getByTestId("$card-date-markers").click()
+        val items = this.page.getByTestId("$card-marker")
+        items.first().waitFor()
+        val labels = items.all().filter { it.getAttribute("aria-checked") == "true" }.map { it.getAttribute("data-marker") }
+        this.page.keyboard().press("Escape")
+        this.page.keyboard().press("Escape")
+        waitForMenusClosed()
+        return labels
+
+    }
+
+
+    /** The labels of the markers the card's Date markers submenu offers, ticked or not. */
+    fun offeredDateMarkers(card: String): List<String> {
+
+        this.page.getByTestId("$card-options").click()
+        this.page.getByTestId("$card-date-markers").click()
+        val labels = this.page.getByTestId("$card-marker").all().map { it.getAttribute("data-marker") }
+        this.page.keyboard().press("Escape")
+        this.page.keyboard().press("Escape")
+        waitForMenusClosed()
+        return labels
+
+    }
+
+
+    /** Waits for the defined markers shown on the card's chart to be exactly [expected], as "label yyyy-MM-dd" in date order. */
+    fun assertMarkedMarkers(card: String, vararg expected: String) {
+
+        val items = this.page.getByTestId("$card-marked-markers").locator("li")
+        if (expected.isEmpty()) assertThat(items).hasCount(0) else assertThat(items).hasText(expected)
+
+    }
+
+
+    /** Waits for the releases marked on the card's chart to be exactly [expected], as "name yyyy-MM-dd" in date order. */
+    fun assertMarkedReleases(card: String, vararg expected: String) {
+
+        val items = this.page.getByTestId("$card-marked-releases").locator("li")
+        if (expected.isEmpty()) assertThat(items).hasCount(0) else assertThat(items).hasText(expected)
+
+    }
+
+
     // ---- the forecast card ---------------------------------------------------------------------------------------
 
 
@@ -496,6 +576,14 @@ class ProjectDashboardPage(
 
 
     /** The Forecast card's statement of the window it forecasts from. */
+    /** Waits for the Forecast card's window note to read [text]. */
+    fun assertForecastWindowNote(text: String) {
+
+        assertThat(this.page.getByTestId("forecast-window-note")).hasText(text)
+
+    }
+
+
     fun forecastWindowNote(): String = this.page.getByTestId("forecast-window-note").innerText().trim()
 
 
@@ -1055,12 +1143,16 @@ class ProjectDashboardPage(
     }
 
 
+    /** The checkable items of the issue types submenu: the Options menu stays open beneath it, with its Release dates item. */
+    private fun typeMenuItems() = this.page.locator("[role=menuitemcheckbox]:not([data-testid\$='-releases']):not([data-testid\$='-marker'])")
+
+
     private fun chooseTypesIn(card: String, vararg types: String) {
 
         this.page.getByTestId("$card-options").scrollIntoViewIfNeeded()
         this.page.getByTestId("$card-options").click()
         this.page.getByTestId("$card-issue-types").click()
-        val items = this.page.getByRole(AriaRole.MENUITEMCHECKBOX)
+        val items = typeMenuItems()
         items.first().waitFor()
         items.all().forEach { item ->
             val wanted = types.any { item.innerText().trim().endsWith(it) }
@@ -1085,7 +1177,7 @@ class ProjectDashboardPage(
 
         this.page.getByTestId("$card-options").click()
         this.page.getByTestId("$card-issue-types").click()
-        val items = this.page.getByRole(AriaRole.MENUITEMCHECKBOX)
+        val items = typeMenuItems()
         items.first().waitFor()
         val checked = items.all()
             .filter { it.getAttribute("aria-checked") == "true" }
@@ -1483,6 +1575,43 @@ class ProjectSettingsPage(
     "/projects",
     "project_settings"
 ) {
+
+
+    /** Adds a row to the Date markers section, fills it in (the date as yyyy-MM-dd), and leaves it unsaved. */
+    fun addMarker(date: String, label: String) {
+
+        val rows = this.page.getByTestId("marker-row")
+        val before = rows.count()
+        this.page.getByTestId("add-marker").click()
+        // The new row is rendered after the click: fill the last row only once it is there
+        assertThat(rows).hasCount(before + 1)
+        val row = rows.last()
+        row.getByTestId("marker-date").fill(date)
+        row.getByTestId("marker-label").fill(label)
+
+    }
+
+
+    fun saveMarkers() {
+
+        this.page.getByTestId("save-markers").click()
+        assertThat(this.page.getByTestId("markers-saved")).isVisible()
+
+    }
+
+
+    fun assertMarkerRows(count: Int) {
+
+        assertThat(this.page.getByTestId("marker-row")).hasCount(count)
+
+    }
+
+
+    fun removeMarker(index: Int) {
+
+        this.page.getByTestId("remove-marker").nth(index).click()
+
+    }
 
 
     private fun group(name: String) = this.page.locator("[data-testid='access-group'][data-group-name='$name']")

@@ -180,7 +180,7 @@ const howMany: ForecastMode = {
                 }
 
                 return {
-                    heading: `By the end of the week of ${through}, with the share of ${result.trials} trials that did at least as well`,
+                    heading: `How many work items could be finished by the end of the week of ${through}? Each percentage is how often that many or more were finished across ${result.trials.toLocaleString()} simulated futures built from your recent weeks.`,
                     levels: result.levels.map(l => ({
                         level: l.level, value: l.value, weekEnding: null, label: `${l.value} ${l.value === 1 ? 'work item' : 'work items'}`,
                     })),
@@ -270,7 +270,7 @@ const when: ForecastMode = {
                 }
 
                 return {
-                    heading: `Week-ending date by which the share of ${result.trials} trials had finished ${raw} ${issues === 1 ? 'work item' : 'work items'}`,
+                    heading: `When could ${raw} ${issues === 1 ? 'work item' : 'work items'} be finished? Each percentage is how often that was done by the week ending shown, across ${result.trials.toLocaleString()} simulated futures built from your recent weeks.`,
                     levels, curve, marks,
                     notice: notices.length > 0 ? notices.join(' ') : null,
                     hideChart: notReached === levels.length,

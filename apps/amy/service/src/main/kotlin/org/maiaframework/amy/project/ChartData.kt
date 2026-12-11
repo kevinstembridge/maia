@@ -1,6 +1,7 @@
 package org.maiaframework.amy.project
 
 import java.time.Instant
+import java.time.LocalDate
 import java.util.UUID
 
 
@@ -24,16 +25,22 @@ data class ChartData(
     /** Issues in scope that the board's filter does not return. They are listed with `onBoard` false. */
     val excludedByBoardCount: Int,
     /** Issues now in the Done column or later that never spent time from the Start column up to Done. Version 2. */
-    val neverInProgressCount: Int
+    val neverInProgressCount: Int,
+    /** The board's dated releases, earliest first; empty when the board has none or Jira would not say. Version 4. */
+    val releases: List<ChartRelease> = emptyList()
 ) {
 
     companion object {
 
-        const val CURRENT_VERSION = 3
+        const val CURRENT_VERSION = 4
 
     }
 
 }
+
+
+/** A release with a date, for the charts to mark. [releaseDate] is the calendar date Jira holds, with no time zone. */
+data class ChartRelease(val name: String, val releaseDate: LocalDate, val released: Boolean)
 
 
 data class ChartColumn(val name: String, val hasStatuses: Boolean)

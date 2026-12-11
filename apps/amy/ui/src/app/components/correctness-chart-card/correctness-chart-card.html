@@ -4,7 +4,7 @@
             <h2>Correctness</h2>
         </div>
 
-        <app-grouping-menu [(grouping)]="grouping" testIdPrefix="correctness"/>
+        <app-grouping-menu [(grouping)]="grouping" [(showReleases)]="showReleases" [markers]="markerChoices()" [(chosenMarkers)]="chosenMarkers" testIdPrefix="correctness"/>
         <app-chart-help [content]="help" testIdPrefix="correctness"/>
     </header>
 
@@ -13,6 +13,20 @@
     }
 
     <div #chart class="chart" data-testid="correctness-chart"></div>
+
+    <!-- The marked releases as a list, for screen readers and the tests, since a canvas has no text -->
+    <ul class="sr-only" data-testid="correctness-marked-releases" aria-label="Releases marked in the Correctness chart">
+        @for (release of releases(); track release.name) {
+            <li [attr.data-release]="release.name" [attr.data-date]="release.date" [attr.data-released]="release.released">
+                {{ release.name }} {{ release.date }}
+            </li>
+        }
+    </ul>
+    <ul class="sr-only" data-testid="correctness-marked-markers" aria-label="Date markers shown in the Correctness chart">
+        @for (marker of dateMarkers(); track marker.date + marker.name) {
+            <li [attr.data-marker]="marker.name" [attr.data-date]="marker.date">{{ marker.name }} {{ marker.date }}</li>
+        }
+    </ul>
 
     <!-- The same weeks as a table: it is what screen readers get, and what the tests read, since a canvas has no text -->
     <table class="sr-only" data-testid="correctness-weeks" aria-label="Weekly Correctness plotted in the Correctness chart">

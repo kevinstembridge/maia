@@ -43,7 +43,24 @@ object FakeJiraSites {
      */
     fun twelveMonths(now: java.time.Instant = java.time.Instant.now(), issueCount: Int = 500, seed: Long = 20261209L): FakeJiraSite =
         LargeSiteGenerator.generate(issueCount, seed, now, spanDays = 365, finishedShare = 0.8)
+            .let { site -> site.copy(boards = site.boards.map { it.copy(versions = releases(now)) }) }
             .copy(filters = listOf(LA_ALL))
+
+
+    /**
+     * A release about every six weeks over the year before [now] and a few weeks after it: those dated before [now] are released,
+     * the rest are still to come, and one has no date, as Jira allows.
+     */
+    private fun releases(now: java.time.Instant): List<FakeVersion> {
+
+        val today = java.time.LocalDate.ofInstant(now, java.time.ZoneOffset.UTC)
+
+        return (-8..1).map { n ->
+            val date = today.plusWeeks(n * 6L - 2)
+            FakeVersion("1.${n + 8}", date.toString(), released = date.isBefore(today))
+        } + FakeVersion("Someday")
+
+    }
 
 
     private fun load(resource: String): FakeJiraSite {

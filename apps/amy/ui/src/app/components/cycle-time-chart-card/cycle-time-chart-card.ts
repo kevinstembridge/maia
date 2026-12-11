@@ -1,11 +1,15 @@
 import {
-    ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input, OnDestroy, viewChild
+    ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input, OnDestroy, signal, viewChild
 } from '@angular/core';
 import {AgCartesianChartOptions, AgChartInstance, AgCharts, AllCommunityModule, ModuleRegistry} from 'ag-charts-community';
+import {DateTime} from 'luxon';
 import {ChartData} from '@app/services/amy-project-api';
 import {DashboardDateRange} from '@app/state/dashboard-date-range';
 import {createIssueTypeSelection} from '@app/state/issue-type-selection';
 import {IssueTypeMenu, IssueTypeSummary} from '../issue-type-filter/issue-type-filter';
+import {ReleaseMarker, customMarkers, releaseCrossLines, releaseMarkers} from '../release-markers';
+import {persistedSet} from '@app/state/persisted-set';
+import {ProjectMarkersStore} from '@app/state/project-markers-store';
 import {ChartHelp} from '../chart-help/chart-help';
 import {CYCLE_TIME_HELP} from '../chart-help/chart-help-content';
 
@@ -164,9 +168,43 @@ export class CycleTimeChartCard implements OnDestroy {
 
 
 
+    /** The x axis' ticks: local midnights, spanning the finishing dates. */
+    private readonly ticks = computed(() => dayTicks(this.points().map(p => p.doneMs)));
+
+
+    /** Whether the viewer marks the board's release dates on the chart. */
+    protected readonly showReleases = signal(false);
+
+
+    /** The releases marked: those dated inside the span the x axis shows. */
+    protected readonly releases = computed(() => releaseMarkers(this.data().releases, this.showReleases(), this.place()));
+
+
+    /** Where a date falls on the x axis, or null when it is outside the span the axis shows. */
+    private readonly place = computed(() => {
+        const ticks = this.ticks();
+        return (date: DateTime) => {
+            const at = date.startOf('day').toMillis();
+            return at >= ticks[0] && at <= ticks[ticks.length - 1] ? at : null;
+        };
+    });
+
+
+    /** The project's defined markers, to choose from in the options menu. */
+    protected readonly markerChoices = inject(ProjectMarkersStore).markers;
+
+
+    /** The keys of the defined markers the viewer chose to show; remembered by the browser. */
+    protected readonly chosenMarkers = persistedSet('amy.chart-markers.cycle-time');
+
+
+    /** The defined markers chosen and in the plotted span. */
+    protected readonly dateMarkers = computed(() => customMarkers(this.markerChoices(), this.chosenMarkers(), this.place()));
+
+
     constructor() {
 
-        effect(() => this.draw(this.points(), this.percentileLines()));
+        effect(() => this.draw(this.points(), this.percentileLines(), [...this.releases(), ...this.dateMarkers()]));
 
     }
 
@@ -181,9 +219,9 @@ export class CycleTimeChartCard implements OnDestroy {
     }
 
 
-    private draw(points: CycleTimePoint[], lines: PercentileLine[]): void {
+    private draw(points: CycleTimePoint[], lines: PercentileLine[], releases: ReleaseMarker<number>[]): void {
 
-        const ticks = dayTicks(points.map(p => p.doneMs));
+        const ticks = this.ticks();
         // Headroom above the longest point, so a marker never sits on the plot's top edge where it cannot be hovered
         const maxDays = Math.ceil(Math.max(0, ...points.map(p => p.cycleDays))) + 1;
 
@@ -223,6 +261,7 @@ export class CycleTimeChartCard implements OnDestroy {
                     interval: {values: ticks},
                     label: {formatter: ({value}) => new Date(value as number).toLocaleDateString(undefined, {month: 'short', day: 'numeric'})},
                     gridLine: {enabled: false},
+                    crossLines: releaseCrossLines(releases),
                 },
                 y: {
                     type: 'number',

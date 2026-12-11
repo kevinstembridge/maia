@@ -179,6 +179,7 @@ class FakeJiraServer(
             method == "GET" && SOFTWARE_BOARD_ISSUES.matches(path) ->
                 if (softwareBoardIssueEndpointEnabled) boardOr404(exchange, path) { respond(exchange, 200, softwareBoardIssues(it, params)) }
                 else respond(exchange, 404, mapOf("errorMessages" to listOf("Not found")))
+            method == "GET" && BOARD_VERSIONS.matches(path) -> boardOr404(exchange, path) { respond(exchange, 200, boardVersions(it, params)) }
             method == "GET" && AGILE_BOARD_ISSUES.matches(path) -> boardOr404(exchange, path) { respond(exchange, 200, agileBoardIssues(it, params)) }
             else -> respond(exchange, 404, mapOf("errorMessages" to listOf("No such endpoint: $method $path")))
         }
@@ -496,6 +497,29 @@ class FakeJiraServer(
     }
 
 
+    private fun boardVersions(board: FakeBoard, params: Map<String, String>): JsonNode {
+
+        val startAt = params["startAt"]?.toIntOrNull() ?: 0
+        val maxResults = (params["maxResults"]?.toIntOrNull() ?: 50).coerceIn(1, 50)
+        val page = board.versions.drop(startAt).take(maxResults)
+
+        return mapper.createObjectNode().also { result ->
+            result.put("maxResults", maxResults)
+            result.put("startAt", startAt)
+            result.put("isLast", startAt + page.size >= board.versions.size)
+            val values = result.putArray("values")
+            page.forEach { version ->
+                values.addObject().also {
+                    it.put("name", version.name)
+                    it.put("released", version.released)
+                    version.releaseDate?.let { date -> it.put("releaseDate", date) }
+                }
+            }
+        }
+
+    }
+
+
     private fun issuesOnBoard(board: FakeBoard): List<FakeIssue> {
 
         val mappedStatusIds = board.columns.flatMap { it.statusIds }.toSet()
@@ -578,6 +602,7 @@ class FakeJiraServer(
         private val FILTER_BY_ID = Regex("/rest/api/3/filter/\\d+")
         private val BOARD_CONFIGURATION = Regex("/rest/agile/1\\.0/board/\\d+/configuration")
         private val SOFTWARE_BOARD_ISSUES = Regex("/rest/software/1\\.0/board/\\d+/issue")
+        private val BOARD_VERSIONS = Regex("/rest/agile/1\\.0/board/\\d+/version")
         private val AGILE_BOARD_ISSUES = Regex("/rest/agile/1\\.0/board/\\d+/issue")
 
         private val JIRA_TIMESTAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSxx").withZone(ZoneOffset.UTC)

@@ -9,6 +9,8 @@ export interface IssueTypeSelection {
     readonly selected: Signal<string[]>;
     /** How many of the types on offer are not counted; 0 when all are. */
     readonly hiddenCount: Signal<number>;
+    /** Whether the types counted are the default's, whatever the types hidden. */
+    readonly isDefault: Signal<boolean>;
     isSelected(type: string): boolean;
     toggle(type: string): void;
     /** Back to the default selection. */
@@ -32,6 +34,12 @@ export function createIssueTypeSelection(
     const selected = computed(() => chosen() ?? [...defaultTypes()]);
     const hiddenCount = computed(() => types().filter(t => !selected().includes(t)).length);
 
+    const isDefault = computed(() => {
+        const counted = selected();
+        const defaults = defaultTypes();
+        return counted.length === defaults.length && defaults.every(t => counted.includes(t));
+    });
+
     effect(() => {
         resetOn();
         untracked(() => chosen.set(null));
@@ -41,6 +49,7 @@ export function createIssueTypeSelection(
         types,
         selected,
         hiddenCount,
+        isDefault,
         isSelected: type => selected().includes(type),
         toggle: type => {
             const current = selected();

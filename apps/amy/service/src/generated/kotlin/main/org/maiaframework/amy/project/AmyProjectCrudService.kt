@@ -16,7 +16,8 @@ class AmyProjectCrudService(
     private val entityRepo: AmyProjectRepo,
     private val groupProjectLinkHistoryRepo: GroupProjectLinkHistoryRepo,
     private val groupProjectLinkRepo: GroupProjectLinkRepo,
-    private val maiaProblems: MaiaProblems
+    private val maiaProblems: MaiaProblems,
+    private val projectMarkerRepo: ProjectMarkerRepo
 ) {
 
 
@@ -46,6 +47,10 @@ class AmyProjectCrudService(
 
         if (this.ageThresholdRepo.existsByAmyProject(id)) {
             throw this.maiaProblems.foreignKeyRecordsExist("AgeThreshold")
+        }
+
+        if (this.projectMarkerRepo.existsByAmyProject(id)) {
+            throw this.maiaProblems.foreignKeyRecordsExist("ProjectMarker")
         }
 
         if (this.groupProjectLinkRepo.existsByAmyProject(id)) {

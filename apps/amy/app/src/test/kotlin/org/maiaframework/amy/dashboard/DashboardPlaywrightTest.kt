@@ -121,6 +121,129 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
 
     @Test
+    fun `the chosen date range is remembered by the browser`() {
+
+        `sign in and open the dashboard`()
+
+        projectDashboardPage.apply {
+            assertThroughputChartIsShown()
+            chooseCycleTimeRange("5/18/2026", "6/14/2026")
+            page.reload()
+            assertOnPage()
+            assertThroughputChartIsShown()
+            assertThat(cycleTimeRangeFrom()).isEqualTo("5/18/2026")
+
+            chooseCycleTimeQuickRange("4-weeks")
+            val from = cycleTimeRangeFrom()
+            page.reload()
+            assertOnPage()
+            assertThat(cycleTimeRangeFrom()).isEqualTo(from)
+        }
+
+    }
+
+
+    @Test
+    fun `release dates from Jira can be marked on each chart with a date axis`() {
+
+        `sign in and open the dashboard`()
+
+        // The board has releases 0.9 (20 April), 1.0 (5 June), 1.1 (10 June) and 2.0, which has no date. Only dated releases inside the
+        // chart's range are marked
+        projectDashboardPage.apply {
+            assertThroughputChartIsShown()
+            chooseCycleTimeRange("5/18/2026", "6/14/2026")
+
+            // The Cycle time chart's axis runs from the day before the first plotted finish (6 June), so 1.0 falls off its left edge
+            mapOf(
+                "throughput" to listOf("1.0 2026-06-05", "1.1 2026-06-10"),
+                "correctness" to listOf("1.0 2026-06-05", "1.1 2026-06-10"),
+                "cycle-time" to listOf("1.1 2026-06-10"),
+            ).forEach { (card, marked) ->
+                assertMarkedReleases(card)
+
+                chooseReleaseDates(card, true)
+                assertMarkedReleases(card, *marked.toTypedArray())
+
+                chooseReleaseDates(card, false)
+                assertMarkedReleases(card)
+            }
+
+            // The choice stays while the range changes: only the releases dated inside the new range are marked
+            chooseReleaseDates("throughput", true)
+            chooseCycleTimeRange("4/6/2026", "5/3/2026")
+            assertMarkedReleases("throughput", "0.9 2026-04-20")
+            chooseCycleTimeRange("1/1/2026", "1/31/2026")
+            assertMarkedReleases("throughput")
+        }
+
+    }
+
+
+    @Test
+    fun `markers defined in the project settings can be chosen from each chart with a date axis`() {
+
+        `sign in and open the dashboard`()
+
+        // The cards offer a marker menu that says there are none until a project admin defines some
+        projectDashboardPage.assertThroughputChartIsShown()
+        assertThat(projectDashboardPage.offeredDateMarkers("throughput")).isEmpty()
+
+        page.navigate(urlHelper.url("/projects/$projectId/settings"))
+        projectSettingsPage.assertOnPage()
+        projectSettingsPage.apply {
+            addMarker("2026-06-09", "Demo")
+            addMarker("2026-06-02", "Planning")
+            addMarker("2027-01-01", "Far away")
+            addMarker("2026-06-03", "Dropped")
+            removeMarker(3)
+            saveMarkers()
+            assertMarkerRows(3)
+        }
+
+        page.navigate(urlHelper.url("/projects/$projectId"))
+        projectDashboardPage.assertOnPage()
+
+        projectDashboardPage.apply {
+            assertThroughputChartIsShown()
+            chooseCycleTimeRange("5/18/2026", "6/14/2026")
+
+            // Earliest first. The Cycle time chart's axis starts on 6 June, so Planning (2 June) falls off its left edge; Far away is
+            // outside every chart's range
+            listOf("throughput", "correctness", "cycle-time").forEach { card ->
+                assertThat(offeredDateMarkers(card)).containsExactly("Planning", "Demo", "Far away")
+                assertMarkedMarkers(card)
+            }
+
+            mapOf(
+                "throughput" to listOf("Planning 2026-06-02", "Demo 2026-06-09"),
+                "correctness" to listOf("Planning 2026-06-02", "Demo 2026-06-09"),
+                "cycle-time" to listOf("Demo 2026-06-09"),
+            ).forEach { (card, marked) ->
+                chooseDateMarkers(card, "Planning", "Demo", "Far away")
+                assertMarkedMarkers(card, *marked.toTypedArray())
+
+                chooseDateMarkers(card, "Demo")
+                assertMarkedMarkers(card, "Demo 2026-06-09")
+
+                chooseDateMarkers(card)
+                assertMarkedMarkers(card)
+            }
+
+            // The choice is remembered by the browser: it survives a reload
+            chooseDateMarkers("throughput", "Demo")
+            page.reload()
+            assertOnPage()
+            assertThroughputChartIsShown()
+            // (the reload may leave the date range elsewhere, so look at the menu's ticks, not at the lines)
+            assertThat(tickedDateMarkers("throughput")).containsExactly("Demo")
+            chooseDateMarkers("throughput")
+        }
+
+    }
+
+
+    @Test
     fun `every chart has a help icon whose dialog explains its purpose and calculation`() {
 
         `sign in and open the dashboard`()
@@ -156,7 +279,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
             assertThat(twoWeeks[70]).isGreaterThanOrEqualTo(twoWeeks[85]!!)
             assertThat(twoWeeks[85]).isGreaterThanOrEqualTo(twoWeeks[95]!!)
             assertThat(forecastLevelsText()).contains("50%").contains("95%")
-            assertThat(forecastStartNote()).startsWith("forecast starts week of").contains(forecastStart.dayOfMonth.toString())
+            assertThat(forecastStartNote()).startsWith("Forecast starts week of").contains(forecastStart.dayOfMonth.toString())
 
             // One more week can only be as many or more issues at the median
             enterForecastDate(twoWeeksIn.plusDays(7).toString())
@@ -229,7 +352,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
             assertThat(forecastWindowNote()).isEqualTo("Using the date range 5/18/2026 \u2013 6/14/2026")
 
             resetForecastWindow()
-            assertThat(forecastWindowNote()).isEqualTo("Using the last 12 complete weeks")
+            assertForecastWindowNote("Using the last 12 complete weeks")
         }
 
     }
@@ -691,7 +814,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
 
 
     @Test
-    fun `throughput starts without Bug, shows a badge and summary, and the choice changes the counts without touching other cards`() {
+    fun `throughput starts without Bug, shows a badge only off the default and a summary, and the choice changes the counts without touching other cards`() {
 
         `sign in and open the dashboard`()
 
@@ -699,10 +822,11 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
             assertThroughputChartIsShown()
             showAllWeeks()
 
-            // The default is every type but Bug, and a selection short of all types is flagged even then
+            // The default is every type but Bug. The summary flags a selection short of all types, but the Options badge only a
+            // selection that differs from the default
             assertThroughputIssueTypesSelected("Epic", "Story", "Task")
             assertThat(throughputFilterSummary()).isEqualTo("Showing 3 of 4 work item types · Reset")
-            assertThat(throughputOptionsHasBadge()).isTrue()
+            assertThat(throughputOptionsHasBadge()).isFalse()
             assertThat(throughputWeeks().first { it.monday == "2026-06-08" }.count).isEqualTo(2)
 
             // Choosing all types brings the Bug in, and the flags go
@@ -717,6 +841,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
             assertThat(throughputWeeks().first { it.monday == "2026-06-01" }.count).isEqualTo(0)
             assertThat(throughputWeeks().first { it.monday == "2026-06-08" }.count).isEqualTo(1)
             assertThat(throughputFilterSummary()).isEqualTo("Showing 1 of 4 work item types · Reset")
+            assertThat(throughputOptionsHasBadge()).isTrue()
 
             // The other cards were not touched
             assertCycleTimeIssueTypesSelected("Epic", "Task")
@@ -725,6 +850,7 @@ class DashboardPlaywrightTest : AbstractPlaywrightTest() {
             resetThroughputIssueTypes()
             assertThroughputIssueTypesSelected("Epic", "Story", "Task")
             assertThat(throughputFilterSummary()).isEqualTo("Showing 3 of 4 work item types · Reset")
+            assertThat(throughputOptionsHasBadge()).isFalse()
         }
 
     }

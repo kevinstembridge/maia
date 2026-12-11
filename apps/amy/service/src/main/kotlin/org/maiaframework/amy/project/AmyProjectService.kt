@@ -298,7 +298,8 @@ class AmyProjectWriter(
     private val userGroupRepo: UserGroupRepo,
     private val userGroupMembershipRepo: UserGroupMembershipRepo,
     private val groupProjectLinkRepo: GroupProjectLinkRepo,
-    private val ageThresholdService: AgeThresholdService
+    private val ageThresholdService: AgeThresholdService,
+    private val projectMarkerService: ProjectMarkerService
 ) {
 
 
@@ -338,6 +339,7 @@ class AmyProjectWriter(
             }
 
         this.ageThresholdService.deleteAllFor(projectId)
+        this.projectMarkerService.deleteAllFor(projectId)
 
         this.amyProjectRepo.deleteByPrimaryKey(projectId)
 

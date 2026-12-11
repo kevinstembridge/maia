@@ -1,0 +1,38 @@
+:host {
+  display: block;
+  margin-top: 2rem;
+}
+
+.hint {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.alert {
+  padding: 1rem;
+  border: 1px solid #f87171;
+  border-radius: 4px;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+
+  .date {
+    width: 12rem;
+  }
+
+  .label {
+    width: 20rem;
+  }
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}

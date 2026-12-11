@@ -1,4 +1,4 @@
-<section class="card" data-testid="forecast-card">
+<section class="card" class="card" data-testid="forecast-card">
     <header class="card-header">
         <div class="title">
             <h2>Forecast</h2>
@@ -9,6 +9,7 @@
         <app-chart-help [content]="help" testIdPrefix="forecast"/>
     </header>
 
+    <div class="body">
     <div class="modes" role="group" aria-label="Forecast question">
         @for (m of modes; track m.key) {
             <button type="button" [class.active]="modeKey() === m.key" [attr.aria-pressed]="modeKey() === m.key"
@@ -43,10 +44,11 @@
         }
     </div>
 
-    <p class="note" data-testid="forecast-start-note" [attr.data-forecast-start]="forecastWindowData().forecastStart">
-        forecast starts week of {{ forecastStartLabel() }}
+    <p class="note start-note" data-testid="forecast-start-note" [attr.data-forecast-start]="forecastWindowData().forecastStart">
+        Forecast starts week of {{ forecastStartLabel() }}
     </p>
 
+    <div class="results">
     @if (problem(); as message) {
         <p class="message" data-testid="forecast-message">{{ message }}</p>
     }
@@ -65,5 +67,8 @@
         </ul>
     }
 
+    </div>
+
     <div #chart class="chart" [class.hidden]="forecast()?.hideChart" data-testid="forecast-chart"></div>
+    </div>
 </section>

@@ -38,6 +38,12 @@ data class AgeThresholdRowRequest(
 data class SaveAgeThresholdsRequest(val thresholds: List<AgeThresholdRowRequest>? = null)
 
 
+data class ProjectMarkerRowRequest(val date: String? = null, val label: String? = null)
+
+
+data class SaveProjectMarkersRequest(val markers: List<ProjectMarkerRowRequest>? = null)
+
+
 data class CreateAmyProjectRequest(
     val name: String = "",
     val jiraFilterId: String? = null,
@@ -57,6 +63,7 @@ class AmyProjectEndpoint(
     private val service: AmyProjectService,
     private val chartDataService: ChartDataService,
     private val ageThresholdService: AgeThresholdService,
+    private val projectMarkerService: ProjectMarkerService,
     private val projectAccessService: ProjectAccessService
 ) {
 
@@ -126,6 +133,30 @@ class AmyProjectEndpoint(
     }
 
 
+    @GetMapping("/projects/{projectId}/markers")
+    fun markers(@PathVariable projectId: UUID, @AuthenticationPrincipal user: MaiaUserDetails): ProjectMarkers {
+
+        this.projectAccessService.requireView(user.userId, user.isSystemAdmin(), projectId)
+        return this.projectMarkerService.markers(projectId)
+
+    }
+
+
+    @PutMapping("/projects/{projectId}/markers")
+    fun saveMarkers(
+        @PathVariable projectId: UUID,
+        @RequestBody request: SaveProjectMarkersRequest,
+        @AuthenticationPrincipal user: MaiaUserDetails
+    ): ProjectMarkers {
+
+        this.projectAccessService.requireAdmin(user.userId, user.isSystemAdmin(), projectId)
+        val rows = (request.markers ?: throw ProjectMarkerRequestException("Send the markers to save."))
+            .map { ProjectMarkerRowInput(it.date, it.label) }
+        return this.projectMarkerService.replace(projectId, rows)
+
+    }
+
+
     @GetMapping("/projects/{projectId}")
     fun details(@PathVariable projectId: UUID, @AuthenticationPrincipal user: MaiaUserDetails): AmyProjectDetails {
 
@@ -178,6 +209,10 @@ class AmyProjectExceptionHandler {
 
     @ExceptionHandler(AmyProjectRequestException::class)
     fun onBadRequest(e: AmyProjectRequestException): ProblemDetail = problem(HttpStatus.BAD_REQUEST, "Cannot save the project", e.message)
+
+
+    @ExceptionHandler(ProjectMarkerRequestException::class)
+    fun onBadMarkers(e: ProjectMarkerRequestException): ProblemDetail = problem(HttpStatus.BAD_REQUEST, "Cannot save the markers", e.message)
 
 
     @ExceptionHandler(AgeThresholdRequestException::class)

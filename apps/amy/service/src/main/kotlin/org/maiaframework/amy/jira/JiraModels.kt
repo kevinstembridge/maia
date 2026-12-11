@@ -1,6 +1,7 @@
 package org.maiaframework.amy.jira
 
 import java.time.Instant
+import java.time.LocalDate
 
 
 data class JiraIssue(
@@ -29,6 +30,10 @@ data class JiraStatusTransition(
 
 /** A saved Jira filter. [owner] is the owner's display name. */
 data class JiraFilter(val id: String, val name: String, val owner: String, val jql: String)
+
+
+/** A release (Jira calls it a version) of a board's project. [releaseDate] is null for a version with no date set. */
+data class JiraVersion(val name: String, val releaseDate: LocalDate?, val released: Boolean)
 
 
 data class JiraBoard(val id: Long, val name: String, val type: String)

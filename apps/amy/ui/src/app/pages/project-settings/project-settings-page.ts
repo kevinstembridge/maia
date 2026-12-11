@@ -17,6 +17,7 @@ import {
 import {JiraFilterPicker} from '@app/components/jira-filter-picker/jira-filter-picker';
 import {ScopeSummaryCard} from '@app/components/scope-summary-card/scope-summary-card';
 import {ProjectAccessSection} from './project-access-section';
+import {ProjectMarkersSection} from './project-markers-section';
 import {ProjectDataStore} from '@app/state/project-data-store';
 import {ProjectSelectionStore} from '@app/state/project-selection-store';
 import {Observable} from 'rxjs';
@@ -30,7 +31,7 @@ import {Observable} from 'rxjs';
 @Component({
     selector: 'app-project-settings-page',
     imports: [
-        JiraFilterPicker, MatButtonModule, MatFormFieldModule, MatInputModule, MatProgressBarModule, MatSelectModule, ProjectAccessSection, RouterLink, ScopeSummaryCard
+        JiraFilterPicker, MatButtonModule, MatFormFieldModule, MatInputModule, MatProgressBarModule, MatSelectModule, ProjectAccessSection, ProjectMarkersSection, RouterLink, ScopeSummaryCard
     ],
     templateUrl: './project-settings-page.html',
     styleUrl: './project-settings-page.scss',

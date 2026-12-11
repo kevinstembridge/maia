@@ -77,7 +77,11 @@ class ChartDataBlackBoxTest : AbstractBlackBoxTest() {
 
         val data = chartData(projectId)
 
-        assertThat(data.path("version").asInt()).isEqualTo(3)
+        assertThat(data.path("version").asInt()).isEqualTo(4)
+        // Only dated releases come through, earliest first; the version with no date does not
+        val releases = mutableListOf<String>()
+        data.path("releases").forEach { releases.add(it.path("name").asString() + " " + it.path("releaseDate").asString()) }
+        assertThat(releases).containsExactly("0.9 2026-04-20", "1.0 2026-06-05", "1.1 2026-06-10")
         assertThat(data.path("startColumn").asString()).isEqualTo("Doing")
         assertThat(data.path("doneColumn").asString()).isEqualTo("Done")
         assertThat(names(data.path("columns"))).containsExactly("To Do", "Doing", "Review", "Done")

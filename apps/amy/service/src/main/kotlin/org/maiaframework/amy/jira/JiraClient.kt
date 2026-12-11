@@ -182,6 +182,32 @@ class JiraClient(
     }
 
 
+    /** The releases (versions) of the board's project, dated or not, in Jira's order. Only a board that supports versions has any. */
+    fun boardVersions(boardId: Long): List<JiraVersion> {
+
+        val versions = mutableListOf<JiraVersion>()
+        var startAt = 0
+
+        do {
+            val page = get("/rest/agile/1.0/board/$boardId/version", listOf("startAt" to "$startAt", "maxResults" to "50"))
+            val values = page.path("values")
+            values.forEach {
+                versions.add(
+                    JiraVersion(
+                        it.path("name").asString(""),
+                        it.path("releaseDate").asString(null)?.let { date -> java.time.LocalDate.parse(date) },
+                        it.path("released").asBoolean(false)
+                    )
+                )
+            }
+            startAt += values.size()
+        } while (!page.path("isLast").asBoolean(true) && values.size() > 0)
+
+        return versions
+
+    }
+
+
     private fun boardIssuesFromAgileEndpoint(boardId: Long): List<JiraIssue> {
 
         val issues = mutableListOf<JiraIssue>()

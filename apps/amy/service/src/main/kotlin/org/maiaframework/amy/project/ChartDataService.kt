@@ -6,6 +6,7 @@ import org.maiaframework.amy.jira.JiraIssue
 import org.maiaframework.amy.jira.JiraProperties
 import org.maiaframework.amy.jira.JiraRequestException
 import org.maiaframework.amy.jira.JiraStatusTransition
+import org.maiaframework.amy.jira.JiraCredentialException
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import java.time.Instant
@@ -112,8 +113,30 @@ class ChartDataService(
             issues = chartIssues,
             unmappedIssueCount = chartIssues.count { it.column == null },
             excludedByBoardCount = chartIssues.count { !it.onBoard },
-            neverInProgressCount = chartIssues.count { it.enteredDoneOrLaterAt != null && !it.everInProgress }
+            neverInProgressCount = chartIssues.count { it.enteredDoneOrLaterAt != null && !it.everInProgress },
+            releases = releases(project)
         )
+
+    }
+
+
+    /**
+     * The board's releases that have a date, earliest first. Releases only decorate the charts, so a board that has none to
+     * give (Jira refuses the request for a board without versions) or a failed request leaves them out instead of failing the
+     * dashboard; a bad credential is still raised.
+     */
+    private fun releases(project: AmyProjectEntity): List<ChartRelease> {
+
+        try {
+            return this.jira.boardVersions(project.boardId)
+                .mapNotNull { v -> v.releaseDate?.let { ChartRelease(v.name, it, v.released) } }
+                .sortedBy { it.releaseDate }
+        } catch (e: JiraCredentialException) {
+            throw e
+        } catch (e: JiraRequestException) {
+            logger.info("No releases for project '{}': {}", project.name, e.message)
+            return emptyList()
+        }
 
     }
 

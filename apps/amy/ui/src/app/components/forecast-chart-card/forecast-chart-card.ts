@@ -47,6 +47,7 @@ export class ForecastChartCard implements OnDestroy {
     protected readonly help = FORECAST_HELP;
 
 
+
     readonly data = input.required<ChartData>();
 
 

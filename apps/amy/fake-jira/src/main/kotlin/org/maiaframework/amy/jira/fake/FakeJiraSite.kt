@@ -37,8 +37,14 @@ data class FakeBoard(
     val type: String = "kanban",
     val projectKeys: List<String>,
     val columns: List<FakeColumn>,
-    val excludedIssueTypes: List<String> = emptyList()
+    val excludedIssueTypes: List<String> = emptyList(),
+    /** The releases of the board's project; a board with none answers an empty list. */
+    val versions: List<FakeVersion> = emptyList()
 )
+
+
+/** A release (Jira version). [releaseDate] is a yyyy-MM-dd date, or null for a version with no date. */
+data class FakeVersion(val name: String, val releaseDate: String? = null, val released: Boolean = false)
 
 
 data class FakeIssue(
