@@ -23,7 +23,7 @@ export interface ProjectEntry {
 
 
 /** The ChartData version this build reads; held data from an older one lacks fields the charts need. */
-export const CHART_DATA_VERSION = 5;
+export const CHART_DATA_VERSION = 6;
 
 
 const EMPTY: ProjectEntry = {data: null, loading: false, refreshing: false, loadError: null, refreshError: null, noAccess: false};
