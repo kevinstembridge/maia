@@ -5,7 +5,10 @@
     <mat-autocomplete #filterAuto="matAutocomplete" (optionSelected)="onSelected($event.option.value)">
         @for (filter of filters(); track filter.id) {
             <mat-option [value]="filter" data-testid="jira-filter-option">
-                {{ filter.name }} <span class="owner">by {{ filter.owner }}</span>
+                {{ filter.name }}
+                @if (filter.owner) {
+                    <span class="owner">by {{ filter.owner }}</span>
+                }
             </mat-option>
         }
     </mat-autocomplete>
