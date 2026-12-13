@@ -27,7 +27,10 @@ class LeftToRightComplexCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
-    private val entityValidator = LeftToRightComplexValidator(leftExistsLookup = leftExistsLookup, rightExistsLookup = rightExistsLookup)
+    private val entityValidator = LeftToRightComplexValidator(
+        leftExistsLookup = leftExistsLookup,
+        rightExistsLookup = rightExistsLookup,
+    )
 
 
     @Transactional

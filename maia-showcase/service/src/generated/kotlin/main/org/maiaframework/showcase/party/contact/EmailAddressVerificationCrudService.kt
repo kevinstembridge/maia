@@ -23,7 +23,11 @@ class EmailAddressVerificationCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
-    private val entityValidator = EmailAddressVerificationValidator(emailAddressExistsLookup = emailAddressExistsLookup, createdByExistsLookup = createdByExistsLookup, lastModifiedByExistsLookup = lastModifiedByExistsLookup)
+    private val entityValidator = EmailAddressVerificationValidator(
+        emailAddressExistsLookup = emailAddressExistsLookup,
+        createdByExistsLookup = createdByExistsLookup,
+        lastModifiedByExistsLookup = lastModifiedByExistsLookup,
+    )
 
 
     @Transactional

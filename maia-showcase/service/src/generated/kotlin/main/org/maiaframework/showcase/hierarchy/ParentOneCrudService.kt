@@ -23,7 +23,11 @@ class ParentOneCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
-    private val entityValidator = ParentOneValidator(someUniqueStringLookup = someUniqueStringLookup, createdByExistsLookup = createdByExistsLookup, lastModifiedByExistsLookup = lastModifiedByExistsLookup)
+    private val entityValidator = ParentOneValidator(
+        someUniqueStringLookup = someUniqueStringLookup,
+        createdByExistsLookup = createdByExistsLookup,
+        lastModifiedByExistsLookup = lastModifiedByExistsLookup,
+    )
 
 
     @Transactional

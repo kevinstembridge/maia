@@ -22,7 +22,10 @@ class LeftToRightSystemEffectiveCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
-    private val entityValidator = LeftToRightSystemEffectiveValidator(leftSystemEffectiveExistsLookup = leftSystemEffectiveExistsLookup, rightSystemEffectiveExistsLookup = rightSystemEffectiveExistsLookup)
+    private val entityValidator = LeftToRightSystemEffectiveValidator(
+        leftSystemEffectiveExistsLookup = leftSystemEffectiveExistsLookup,
+        rightSystemEffectiveExistsLookup = rightSystemEffectiveExistsLookup,
+    )
 
 
     @Transactional

@@ -29,7 +29,11 @@ class HistorySampleCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
-    private val entityValidator = HistorySampleValidator(someStringLookup = someStringLookup, createdByExistsLookup = createdByExistsLookup, lastModifiedByExistsLookup = lastModifiedByExistsLookup)
+    private val entityValidator = HistorySampleValidator(
+        someStringLookup = someStringLookup,
+        createdByExistsLookup = createdByExistsLookup,
+        lastModifiedByExistsLookup = lastModifiedByExistsLookup,
+    )
 
 
     @Transactional

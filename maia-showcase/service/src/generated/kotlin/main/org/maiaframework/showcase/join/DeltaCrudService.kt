@@ -25,7 +25,10 @@ class DeltaCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
-    private val entityValidator = DeltaValidator(alphaExistsLookup = alphaExistsLookup, charlieExistsLookup = charlieExistsLookup)
+    private val entityValidator = DeltaValidator(
+        alphaExistsLookup = alphaExistsLookup,
+        charlieExistsLookup = charlieExistsLookup,
+    )
 
 
     @Transactional

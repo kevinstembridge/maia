@@ -22,7 +22,10 @@ class HistorySubOneCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
-    private val entityValidator = HistorySubOneValidator(createdByExistsLookup = createdByExistsLookup, lastModifiedByExistsLookup = lastModifiedByExistsLookup)
+    private val entityValidator = HistorySubOneValidator(
+        createdByExistsLookup = createdByExistsLookup,
+        lastModifiedByExistsLookup = lastModifiedByExistsLookup,
+    )
 
 
     @Transactional

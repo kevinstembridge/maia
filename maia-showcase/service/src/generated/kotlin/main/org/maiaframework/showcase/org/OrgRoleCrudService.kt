@@ -24,7 +24,11 @@ class OrgRoleCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
-    private val entityValidator = OrgRoleValidator(keyLookup = keyLookup, createdByExistsLookup = createdByExistsLookup, lastModifiedByExistsLookup = lastModifiedByExistsLookup)
+    private val entityValidator = OrgRoleValidator(
+        keyLookup = keyLookup,
+        createdByExistsLookup = createdByExistsLookup,
+        lastModifiedByExistsLookup = lastModifiedByExistsLookup,
+    )
 
 
     @Transactional

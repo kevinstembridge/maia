@@ -112,9 +112,29 @@ class CrudServiceRenderer(
         appendLine("    private val logger = LoggerFactory.getLogger(javaClass)")
 
         if (this.entityDef.hasEntityValidator) {
+
+            val lookupNames = this.entityDef.validatorUniqueIndexDefs.map { this.entityDef.uniqueLookupFieldName(it) } +
+                    this.entityDef.validatorForeignKeyFieldDefs.map { this.entityDef.foreignKeyExistsLookupFieldName(it) }
+
             blankLine()
             blankLine()
-            appendLine("    private val entityValidator = ${this.entityDef.entityValidatorClassDef.uqcn}(${`entity validator constructor arguments`()})")
+
+            when (lookupNames.size) {
+                0 -> appendLine("    private val entityValidator = ${this.entityDef.entityValidatorClassDef.uqcn}()")
+                1 -> appendLine("    private val entityValidator = ${this.entityDef.entityValidatorClassDef.uqcn}(${lookupNames.first()} = ${lookupNames.first()})")
+                else -> {
+                    appendLine("    private val entityValidator = ${this.entityDef.entityValidatorClassDef.uqcn}(")
+
+                    lookupNames.forEach { lookupName ->
+                        appendLine("        $lookupName = $lookupName,")
+                    }
+
+                    appendLine("    )")
+
+                }
+
+            }
+
         }
 
     }

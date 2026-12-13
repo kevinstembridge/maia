@@ -24,7 +24,12 @@ class PartyEmailAddressCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
-    private val entityValidator = PartyEmailAddressValidator(partyExistsLookup = partyExistsLookup, emailAddressExistsLookup = emailAddressExistsLookup, createdByExistsLookup = createdByExistsLookup, lastModifiedByExistsLookup = lastModifiedByExistsLookup)
+    private val entityValidator = PartyEmailAddressValidator(
+        partyExistsLookup = partyExistsLookup,
+        emailAddressExistsLookup = emailAddressExistsLookup,
+        createdByExistsLookup = createdByExistsLookup,
+        lastModifiedByExistsLookup = lastModifiedByExistsLookup,
+    )
 
 
     @Transactional

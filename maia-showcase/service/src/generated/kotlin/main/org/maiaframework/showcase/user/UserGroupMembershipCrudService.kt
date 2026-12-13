@@ -27,7 +27,10 @@ class UserGroupMembershipCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
-    private val entityValidator = UserGroupMembershipValidator(userGroupExistsLookup = userGroupExistsLookup, userExistsLookup = userExistsLookup)
+    private val entityValidator = UserGroupMembershipValidator(
+        userGroupExistsLookup = userGroupExistsLookup,
+        userExistsLookup = userExistsLookup,
+    )
 
 
     @Transactional
