@@ -35,7 +35,7 @@ class ValidationSampleCrudService(
         uniqueCodeLookup = uniqueCodeLookup,
         groupCodeAndItemCodeLookup = groupCodeAndItemCodeLookup,
         refExistsLookup = refExistsLookup,
-        optionalRefExistsLookup = optionalRefExistsLookup
+        optionalRefExistsLookup = optionalRefExistsLookup,
     )
 
 
