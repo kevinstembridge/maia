@@ -31,7 +31,12 @@ class ValidationSampleCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
-    private val entityValidator = ValidationSampleValidator(uniqueCodeLookup = uniqueCodeLookup, groupCodeAndItemCodeLookup = groupCodeAndItemCodeLookup, refExistsLookup = refExistsLookup, optionalRefExistsLookup = optionalRefExistsLookup)
+    private val entityValidator = ValidationSampleValidator(
+        uniqueCodeLookup = uniqueCodeLookup,
+        groupCodeAndItemCodeLookup = groupCodeAndItemCodeLookup,
+        refExistsLookup = refExistsLookup,
+        optionalRefExistsLookup = optionalRefExistsLookup
+    )
 
 
     @Transactional
