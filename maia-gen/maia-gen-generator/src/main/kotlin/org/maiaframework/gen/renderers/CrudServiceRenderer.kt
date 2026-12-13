@@ -105,11 +105,13 @@ class CrudServiceRenderer(
 
     override fun renderPreClassFields() {
 
-        addImportFor(Fqcns.SLF4J_LOGGER_FACTORY)
+        `render the logger class field`()
+        `render the entityValidator class field`()
 
-        blankLine()
-        blankLine()
-        appendLine("    private val logger = LoggerFactory.getLogger(javaClass)")
+    }
+
+
+    private fun `render the entityValidator class field`() {
 
         if (this.entityDef.hasEntityValidator) {
 

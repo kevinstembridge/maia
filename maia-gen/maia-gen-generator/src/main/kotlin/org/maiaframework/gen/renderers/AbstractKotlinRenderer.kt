@@ -1,6 +1,7 @@
 package org.maiaframework.gen.renderers
 
 
+import org.maiaframework.gen.spec.definition.Fqcns
 import org.maiaframework.gen.spec.definition.lang.*
 import java.util.Objects
 
@@ -166,6 +167,19 @@ abstract class AbstractKotlinRenderer protected constructor(
     protected open fun renderPreClassFields() {
 
         // Do nothing
+
+    }
+
+
+    protected fun `render the logger class field`() {
+
+        addImportFor(Fqcns.SLF4J_LOGGER_FACTORY)
+
+        append("""
+            |
+            |
+            |    private val logger = LoggerFactory.getLogger(javaClass)
+            |""".trimMargin())
 
     }
 

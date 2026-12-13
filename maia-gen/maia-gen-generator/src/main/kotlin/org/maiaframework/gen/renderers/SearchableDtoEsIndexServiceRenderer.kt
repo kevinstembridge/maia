@@ -51,12 +51,9 @@ class SearchableDtoEsIndexServiceRenderer(
 
     override fun renderPreClassFields() {
 
-        addImportFor(Fqcns.SLF4J_LOGGER_FACTORY)
+        `render the logger class field`()
 
         append("""
-            |
-            |
-            |    private val logger = LoggerFactory.getLogger(javaClass)
             |
             |
             |    private val indexResolvedName = indexNameFactory.indexNameFrom(${this.esDocDef.esDocMetaClassDef.uqcn}.indexBaseNameAndVersion)

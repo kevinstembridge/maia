@@ -61,11 +61,7 @@ class CrudNotifierRenderer(
             |    private lateinit var applicationContext: ApplicationContext
             |""".trimMargin())
 
-        append("""
-            |
-            |
-            |    private val logger = LoggerFactory.getLogger(javaClass)
-            |""".trimMargin())
+        `render the logger class field`()
 
         renderFieldForCrudListeners(entityDef)
 
