@@ -15,6 +15,7 @@ import java.util.UUID
 @RestController
 class PartyCheckForeignKeyReferencesEndpoint(val service: PartyForeignKeyReferencesService) {
 
+
     private val logger = LoggerFactory.getLogger(javaClass)
 
 

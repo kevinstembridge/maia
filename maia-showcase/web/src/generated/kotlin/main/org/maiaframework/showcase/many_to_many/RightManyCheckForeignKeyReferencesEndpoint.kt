@@ -15,6 +15,7 @@ import java.util.UUID
 @RestController
 class RightManyCheckForeignKeyReferencesEndpoint(val service: RightManyForeignKeyReferencesService) {
 
+
     private val logger = LoggerFactory.getLogger(javaClass)
 
 

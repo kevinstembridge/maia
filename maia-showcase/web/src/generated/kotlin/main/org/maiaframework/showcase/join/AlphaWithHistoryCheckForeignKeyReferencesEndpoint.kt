@@ -15,6 +15,7 @@ import java.util.UUID
 @RestController
 class AlphaWithHistoryCheckForeignKeyReferencesEndpoint(val service: AlphaWithHistoryForeignKeyReferencesService) {
 
+
     private val logger = LoggerFactory.getLogger(javaClass)
 
 

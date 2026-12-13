@@ -21,10 +21,7 @@ class ForeignKeyReferencesEndpointRenderer(
 
     override fun renderPreClassFields() {
 
-        addImportFor(Fqcns.SLF4J_LOGGER_FACTORY)
-
-        blankLine()
-        appendLine("    private val logger = LoggerFactory.getLogger(javaClass)")
+        `render the logger class field`()
 
     }
 

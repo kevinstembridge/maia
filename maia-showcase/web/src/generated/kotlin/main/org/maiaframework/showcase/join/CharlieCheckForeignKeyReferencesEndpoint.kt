@@ -15,6 +15,7 @@ import java.util.UUID
 @RestController
 class CharlieCheckForeignKeyReferencesEndpoint(val service: CharlieForeignKeyReferencesService) {
 
+
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
