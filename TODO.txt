@@ -15,11 +15,9 @@ TODO * Amy
     TODO * Throughput Chart
     TODO * Cycle Time Chart
     TODO * Lead Time Chart
-        TODO * Create it
     TODO * Cumulative Flow Diagram
     TODO * Forecast Chart
     TODO * Flow Efficiency Chart
-        => For the 'Started/In Progress' columns, mark them as either working or waiting.
     TODO * Flow Distribution Chart
         => ? Do we need this or can we get it from Throughput?
             A: What about functional vs technical? That is the distribution we're interested in.

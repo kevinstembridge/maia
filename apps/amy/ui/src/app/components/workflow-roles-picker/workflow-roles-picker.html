@@ -1,37 +1,62 @@
-<mat-form-field [class.highlight-missing]="triageMissing()" [attr.data-missing]="triageMissing()">
+<mat-form-field
+    [class.highlight-missing]="triageMissing()"
+    [attr.data-missing]="triageMissing()"
+>
     <mat-label>Triage column</mat-label>
-    <mat-select id="triageColumn" [disabled]="disabled()"
-                [value]="triageMissing() ? null : triage()" (selectionChange)="triage.set($event.value)">
+    <mat-select
+        id="triageColumn"
+        [disabled]="disabled()"
+        [value]="triageMissing() ? null : triage()"
+        (selectionChange)="triage.set($event.value)"
+    >
         @for (column of triageOptions(); track column) {
             <mat-option [value]="column">{{ column }}</mat-option>
         }
     </mat-select>
 </mat-form-field>
 
-<mat-form-field [class.highlight-missing]="backlogMissing()" [attr.data-missing]="backlogMissing()">
+<mat-form-field
+    [class.highlight-missing]="backlogMissing()"
+    [attr.data-missing]="backlogMissing()"
+>
     <mat-label>Backlog columns</mat-label>
-    <mat-select id="backlogColumns" multiple [disabled]="disabled()"
-                [value]="backlog()" (selectionChange)="backlog.set($event.value)">
+    <mat-select
+        id="backlogColumns"
+        multiple [disabled]="disabled()"
+        [value]="backlog()"
+        (selectionChange)="backlog.set($event.value)"
+    >
         @for (column of backlogOptions(); track column) {
             <mat-option [value]="column">{{ column }}</mat-option>
         }
     </mat-select>
 </mat-form-field>
 
-<mat-form-field [class.highlight-missing]="doneMissing()" [attr.data-missing]="doneMissing()">
+<mat-form-field
+    [class.highlight-missing]="doneMissing()"
+    [attr.data-missing]="doneMissing()"
+>
     <mat-label>Done column</mat-label>
-    <mat-select id="doneColumn" [disabled]="disabled()"
-                [value]="doneMissing() ? null : done()" (selectionChange)="done.set($event.value)">
+    <mat-select
+        id="doneColumn"
+        [disabled]="disabled()"
+        [value]="doneMissing() ? null : done()"
+        (selectionChange)="done.set($event.value)"
+    >
         @for (column of doneOptions(); track column) {
             <mat-option [value]="column">{{ column }}</mat-option>
         }
     </mat-select>
 </mat-form-field>
 
-<mat-form-field>
+<mat-form-field subscriptSizing="dynamic">
     <mat-label>Waiting columns (optional)</mat-label>
-    <mat-select id="waitingColumns" multiple [disabled]="disabled()"
-                [value]="waiting()" (selectionChange)="waiting.set($event.value)">
+    <mat-select
+        id="waitingColumns"
+        multiple [disabled]="disabled()"
+        [value]="waiting()"
+        (selectionChange)="waiting.set($event.value)"
+    >
         @for (column of waitingOptions(); track column) {
             <mat-option [value]="column">{{ column }}</mat-option>
         }
