@@ -8,6 +8,10 @@
         @if (s.issuesOnBoard !== null) {
             <p><strong data-testid="issues-on-board">{{ s.issuesOnBoard }}</strong> of them are returned by the board</p>
         }
+        @if (filterJql()) {
+            <h3>Filter JQL</h3>
+            <pre class="jql" data-testid="jira-filter-jql">{{ filterJql() }}</pre>
+        }
     } @else {
         <p class="hint">Choose a board or a Jira filter to see how many work items are in scope.</p>
     }

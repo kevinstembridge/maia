@@ -15,4 +15,8 @@ export class ScopeSummaryCard {
     readonly summary = input<ScopeSummary | null>(null);
 
 
+    /** The chosen Jira filter's JQL, shown read-only; empty when there is no filter or Jira cannot show it. */
+    readonly filterJql = input<string | null>(null);
+
+
 }

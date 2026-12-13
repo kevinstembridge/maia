@@ -20,14 +20,7 @@
     <p class="hint" data-testid="jira-filters-empty">No Jira filters found.</p>
 }
 
-@if (selected(); as chosen) {
-    @if (chosen.jql) {
-        <mat-form-field>
-            <mat-label>Filter JQL</mat-label>
-            <textarea matInput id="jiraFilterJql" rows="2" readonly data-testid="jira-filter-jql"
-                      [value]="chosen.jql"></textarea>
-        </mat-form-field>
-    }
+@if (selected()) {
     <div class="clear">
         <button mat-button type="button" (click)="clear()" data-testid="clear-jira-filter">Clear filter</button>
     </div>

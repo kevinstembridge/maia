@@ -3,8 +3,6 @@ TODO * Amy
     TODO * Create a 'Projects' page for SysAdmins
         => Should be able to mark inactive or delete any project
     TODO * Create a new 'Create Project' page
-        TODO * Why does the Jira Filter dropdown have entries ending in 'by'
-        TODO * The Filter JQL field looks like an input. It should look like display
         TODO * Allow the user to define the Lead Time start state and the Cycle Time start state
             and the end state for each of them.
         TODO * Allow the user to select which work item types are used to calculate correctness.

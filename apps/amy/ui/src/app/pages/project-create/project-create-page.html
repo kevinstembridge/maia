@@ -39,6 +39,6 @@
             </div>
         </form>
 
-        <app-scope-summary-card [summary]="summary()" />
+        <app-scope-summary-card [summary]="summary()" [filterJql]="selectedFilter()?.jql ?? null" />
     </div>
 </section>

@@ -134,7 +134,7 @@ class ProjectCreatePage(
 
     fun assertJiraFilterJql(jql: String) {
 
-        assertThat(this.page.getByTestId("jira-filter-jql")).hasValue(jql)
+        assertThat(this.page.getByTestId("jira-filter-jql")).hasText(jql)
 
     }
 
@@ -1923,7 +1923,7 @@ class ProjectSettingsPage(
 
     fun assertJiraFilterJql(jql: String) {
 
-        assertThat(this.page.getByTestId("jira-filter-jql")).hasValue(jql)
+        assertThat(this.page.getByTestId("jira-filter-jql")).hasText(jql)
 
     }
 
