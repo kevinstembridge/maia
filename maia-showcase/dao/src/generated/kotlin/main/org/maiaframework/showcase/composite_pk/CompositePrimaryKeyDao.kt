@@ -8,6 +8,7 @@ import org.maiaframework.domain.persist.FieldUpdate
 import org.maiaframework.jdbc.BulkOptimisticLockingException
 import org.maiaframework.jdbc.EntityNotFoundException
 import org.maiaframework.jdbc.JdbcOps
+import org.maiaframework.jdbc.OptimisticLockingException
 import org.maiaframework.jdbc.ResultSetAdapter
 import org.maiaframework.jdbc.SqlParams
 import org.springframework.data.domain.Pageable
@@ -369,7 +370,15 @@ class CompositePrimaryKeyDao(
         sqlParams.addValue("version", updater.version)
         sqlParams.addValue("version_incremented", updater.version + 1)
 
-        return this.jdbcOps.update(sql.toString(), sqlParams)
+        val updateCount = this.jdbcOps.update(sql.toString(), sqlParams)
+
+        if (updateCount == 0) {
+
+            throw OptimisticLockingException(CompositePrimaryKeyEntityMeta.TABLE_NAME, updater.primaryKey, updater.version)
+
+        }
+
+        return updateCount
 
     }
 
