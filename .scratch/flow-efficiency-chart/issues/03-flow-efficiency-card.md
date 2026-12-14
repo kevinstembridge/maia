@@ -12,4 +12,4 @@
 - [ ] Changing the date range or issue types changes the line.
 - [ ] With no waiting columns marked, the prompt shows and no chart is drawn.
 - [ ] The card appears in the expected place in the dashboard card order.
-- [ ] Covered in `DashboardPlaywrightTest`, with page objects in the project test pages.
+- [ ] Covered in `DashboardPlaywrightTest`, with page objects in the project test pages. (deleted in commit 15d001ec2; no Playwright test covers this now)

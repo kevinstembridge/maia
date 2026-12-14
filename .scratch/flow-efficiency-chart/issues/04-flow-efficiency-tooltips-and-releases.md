@@ -9,4 +9,4 @@
 - [ ] The tooltip for a known week shows the exact percentage, active days, waiting days and issue count.
 - [ ] A week with no counted issues has no tooltip value.
 - [ ] Releases appear as on the other cards.
-- [ ] Covered in `DashboardPlaywrightTest`.
+- [ ] Covered in `DashboardPlaywrightTest`. (deleted in commit 15d001ec2; no Playwright test covers this now)

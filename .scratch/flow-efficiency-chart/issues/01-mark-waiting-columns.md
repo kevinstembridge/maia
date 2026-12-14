@@ -11,5 +11,5 @@
 - [ ] Marking a column that is not a Started column is refused.
 - [ ] Re-marking a waiting column as Triage, Backlog or Done clears its waiting mark without error.
 - [ ] A mark on a column no longer on the board does not break the project or the dashboard.
-- [ ] Covered in `ChartDataBlackBoxTest` or the project API black-box tests for the rules, and in `DashboardPlaywrightTest` for the settings screen.
+- [ ] Covered in `ChartDataBlackBoxTest` or the project API black-box tests for the rules, and in `DashboardPlaywrightTest` for the settings screen (deleted in commit 15d001ec2; no Playwright test covers this now).
 - [ ] `GLOSSARY.md` terms Waiting column and active column are used in the UI wording.

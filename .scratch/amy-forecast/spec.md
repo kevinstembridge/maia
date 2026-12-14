@@ -60,7 +60,7 @@ Terms (Monte Carlo forecast, Forecast window, Forecast start, Confidence level, 
 
 - A good test checks external behaviour only: given weekly counts, mode, input and seed, the numbers returned; given a dashboard state, what the card shows. It never inspects internal signals or helper calls.
 - **Seam 1, pure forecast module (vitest):** weekly Throughput derivation and the forecast run. Cases include a constant-throughput window with known answers, a window with zero weeks, a reopened issue counted in its latest Done week, the issue-type and date-range filters, the current week excluded, insufficient history (fewer than 4 weeks, all zero), the 260-week cap and the 5% rule, and identical output for identical seed and inputs. Prior art: `props-dashboard-filtering.spec.ts` in the maia-ui workspace; `apps/amy/ui` has no spec files yet, though vitest is configured.
-- **Seam 2, Playwright (existing):** `DashboardPlaywrightTest` and the project dashboard page object, against the fake Jira. Cover both modes, a date-range change, an issue-type change and the empty state. The existing Throughput Playwright test is the regression check for the extraction.
+- **Seam 2, Playwright (existing):** `DashboardPlaywrightTest` (deleted in commit 15d001ec2; this seam has no tests today) and the project dashboard page object, against the fake Jira. Cover both modes, a date-range change, an issue-type change and the empty state. The existing Throughput Playwright test is the regression check for the extraction.
 - No backend tests, because there is no backend change.
 
 ## Out of Scope
