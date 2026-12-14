@@ -2405,11 +2405,7 @@ class JdbcDaoRenderer(
 
             addImportFor(Fqcns.MAIA_JDBC_OPTIMISTIC_LOCKING_EXCEPTION)
 
-            val primaryKeyName = if (entityDef.hasCompositePrimaryKey) {
-                "primaryKey"
-            } else {
-                "primaryKeyMap"
-            }
+            val primaryKeyName = "primaryKeyMap"
 
             appendLine("        val updateCount = this.jdbcOps.update(sql.toString(), sqlParams)")
             blankLine()
@@ -2456,7 +2452,7 @@ class JdbcDaoRenderer(
 
             addImportFor(Fqcns.MAIA_JDBC_OPTIMISTIC_LOCKING_EXCEPTION)
 
-            val primaryKeyName = if (entityDef.hasCompositePrimaryKey) "primaryKey" else "primaryKeyMap"
+            val primaryKeyName = "primaryKeyMap"
 
             appendLine("        val updateCount = this.jdbcOps.update(sql.toString(), sqlParams)")
             blankLine()

@@ -484,7 +484,7 @@ class ValidationCompositeDao(
 
         if (updateCount == 0) {
 
-            throw OptimisticLockingException(ValidationCompositeEntityMeta.TABLE_NAME, updater.primaryKey, updater.version)
+            throw OptimisticLockingException(ValidationCompositeEntityMeta.TABLE_NAME, updater.primaryKeyMap, updater.version)
 
         }
 
