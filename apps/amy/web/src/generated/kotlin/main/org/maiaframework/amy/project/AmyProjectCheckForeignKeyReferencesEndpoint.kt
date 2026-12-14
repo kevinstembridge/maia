@@ -15,6 +15,7 @@ import java.util.UUID
 @RestController
 class AmyProjectCheckForeignKeyReferencesEndpoint(val service: AmyProjectForeignKeyReferencesService) {
 
+
     private val logger = LoggerFactory.getLogger(javaClass)
 
 

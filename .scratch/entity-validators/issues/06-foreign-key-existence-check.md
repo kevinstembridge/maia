@@ -4,11 +4,11 @@
 
 **Blocked by:** 04
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Creating a `ValidationSample` whose foreign key points at a missing `ValidationRef` returns 422 with a field-level Violation on that field
-- [ ] A valid reference succeeds
-- [ ] Updating an Entity re-checks the reference
-- [ ] A nullable foreign key that is null is not looked up and is not an error
-- [ ] Unit tests with fake lookups cover present and missing targets
-- [ ] The database foreign key stays in place as a backstop
+- [x] Creating a `ValidationSample` whose foreign key points at a missing `ValidationRef` returns 422 with a field-level Violation on that field
+- [x] A valid reference succeeds
+- [x] Updating an Entity re-checks the reference
+- [x] A nullable foreign key that is null is not looked up and is not an error
+- [x] Unit tests with fake lookups cover present and missing targets
+- [x] The database foreign key stays in place as a backstop

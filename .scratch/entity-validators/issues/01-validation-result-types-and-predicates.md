@@ -4,13 +4,13 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] A result can report zero, one or many Violations, and can tell field-level from object-level ones
-- [ ] A Violation carries its code, optional field, parameters and default message
-- [ ] A failing result can be turned into `EntityValidationException`; a passing result cannot
-- [ ] The Email predicate follows the pragmatic rule above, with unit tests for its edge cases
-- [ ] The Url predicate gives the same answers as today's `UrlConstraintValidator` for the same inputs
-- [ ] Period and Enum predicates are unit tested
-- [ ] None of the new code depends on Jakarta Validation or Hibernate Validator
-- [ ] Existing Jakarta constraints and validators are untouched, so nothing else changes behaviour
+- [x] A result can report zero, one or many Violations, and can tell field-level from object-level ones
+- [x] A Violation carries its code, optional field, parameters and default message
+- [x] A failing result can be turned into `EntityValidationException`; a passing result cannot
+- [x] The Email predicate follows the pragmatic rule above, with unit tests for its edge cases
+- [x] The Url predicate gives the same answers as today's `UrlConstraintValidator` for the same inputs
+- [x] Period and Enum predicates are unit tested
+- [x] None of the new code depends on Jakarta Validation or Hibernate Validator
+- [x] Existing Jakarta constraints and validators are untouched, so nothing else changes behaviour

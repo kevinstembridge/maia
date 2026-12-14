@@ -4,10 +4,10 @@
 
 **Blocked by:** 05, 06
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The same generated validator class is constructed with two different lookup implementations and gives the right answer through each
-- [ ] A caching lookup avoids repeating a foreign key query for repeated reference values across many rows
-- [ ] A batch-style caller validates a mix of valid and invalid rows, records every row's result, and does not stop at the first failure
-- [ ] The batch path produces the same Violations as the REST path for the same data
-- [ ] A short note (in the framework's existing documentation) explains how a Job wires its own lookups
+- [x] The same generated validator class is constructed with two different lookup implementations and gives the right answer through each
+- [x] A caching lookup avoids repeating a foreign key query for repeated reference values across many rows
+- [x] A batch-style caller validates a mix of valid and invalid rows, records every row's result, and does not stop at the first failure
+- [x] The batch path produces the same Violations as the REST path for the same data
+- [x] A short note (in the framework's existing documentation) explains how a Job wires its own lookups

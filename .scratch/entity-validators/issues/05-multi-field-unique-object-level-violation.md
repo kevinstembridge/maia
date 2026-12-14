@@ -4,11 +4,11 @@
 
 **Blocked by:** 04
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Creating a `ValidationSample` whose tuple of values already exists returns 422 with the clash in `globalErrors` and no field error for it
-- [ ] The machine-readable Violation has no field and carries the field names as parameters
-- [ ] Updating without changing the tuple succeeds (own row excluded)
-- [ ] Updating to a tuple held by another row returns 422
-- [ ] A single-field unique clash is still reported as field-level
-- [ ] Unit tests with fake lookups cover the multi-field case
+- [x] Creating a `ValidationSample` whose tuple of values already exists returns 422 with the clash in `globalErrors` and no field error for it
+- [x] The machine-readable Violation has no field and carries the field names as parameters
+- [x] Updating without changing the tuple succeeds (own row excluded)
+- [x] Updating to a tuple held by another row returns 422
+- [x] A single-field unique clash is still reported as field-level
+- [x] Unit tests with fake lookups cover the multi-field case

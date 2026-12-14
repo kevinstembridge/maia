@@ -4,14 +4,14 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] An opted-in concrete Entity gets a generated validator; an Entity that has not opted in is unchanged
-- [ ] Opting in an abstract Entity or a history Entity fails at generation time with a clear message
-- [ ] The validator reports every broken field rule in one result, not just the first
-- [ ] A subclass validator also checks the fields it inherits
-- [ ] A non-null Entity field gets no null check; a nullable one does
-- [ ] Violations carry the stable code, field, parameters and a default message built from the field's display name
-- [ ] The validator has no Spring annotation and can be constructed in a plain unit test
-- [ ] Unit tests (no Spring, no database) cover every constraint kind in the fixture, for both valid and invalid values, and the inherited fields
-- [ ] The Angular client-side validators are unchanged
+- [x] An opted-in concrete Entity gets a generated validator; an Entity that has not opted in is unchanged
+- [x] Opting in an abstract Entity or a history Entity fails at generation time with a clear message
+- [x] The validator reports every broken field rule in one result, not just the first
+- [x] A subclass validator also checks the fields it inherits
+- [x] A non-null Entity field gets no null check; a nullable one does
+- [x] Violations carry the stable code, field, parameters and a default message built from the field's display name
+- [x] The validator has no Spring annotation and can be constructed in a plain unit test
+- [x] Unit tests (no Spring, no database) cover every constraint kind in the fixture, for both valid and invalid values, and the inherited fields
+- [x] The Angular client-side validators are unchanged

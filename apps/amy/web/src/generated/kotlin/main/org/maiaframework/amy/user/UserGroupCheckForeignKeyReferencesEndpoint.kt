@@ -15,6 +15,7 @@ import java.util.UUID
 @RestController
 class UserGroupCheckForeignKeyReferencesEndpoint(val service: UserGroupForeignKeyReferencesService) {
 
+
     private val logger = LoggerFactory.getLogger(javaClass)
 
 

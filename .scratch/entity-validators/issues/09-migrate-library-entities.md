@@ -4,11 +4,11 @@
 
 **Blocked by:** 05, 06, 07
 
-**Status:** ready-for-agent
+**Status:** needs-info
 
 - [ ] Every eligible Entity in the framework libraries has opted in, and abstract and history Entities are left alone
-- [ ] The libraries' REST endpoints return 422 with the new body on validation failure
+- [x] The libraries' REST endpoints return 422 with the new body on validation failure
 - [ ] The libraries' UIs (for example the toggles and props dashboards) still show validation errors correctly
-- [ ] Hand-written Jakarta-annotated DTOs in the libraries use the new mechanism
-- [ ] The libraries' existing tests pass, with changes only where they asserted a 400 for validation failure
-- [ ] The full clean build passes
+- [x] Hand-written Jakarta-annotated DTOs in the libraries use the new mechanism
+- [x] The libraries' existing tests pass, with changes only where they asserted a 400 for validation failure
+- [x] The full clean build passes

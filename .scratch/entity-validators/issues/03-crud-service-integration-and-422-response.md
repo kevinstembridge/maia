@@ -4,14 +4,14 @@
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Creating an invalid `ValidationSample` through REST returns 422 with `fieldErrors` naming each broken field and its messages
-- [ ] Updating an invalid `ValidationSample` returns 422 the same way
-- [ ] Inherited-field violations on the subclass are reported
-- [ ] The response also contains the machine-readable Violations (code, field, parameters)
-- [ ] A valid create or update still succeeds and nothing invalid is persisted after a 422
-- [ ] Entities that have not opted in still return 400 with their current body
-- [ ] The generated Angular forms still show the errors for an opted-in Entity (they store the error body without checking the status)
-- [ ] `ProblemDetailFactory` is no longer a stub and is covered by tests
-- [ ] REST black-box tests (built on the showcase's existing black-box base) cover the above
+- [x] Creating an invalid `ValidationSample` through REST returns 422 with `fieldErrors` naming each broken field and its messages
+- [x] Updating an invalid `ValidationSample` returns 422 the same way
+- [x] Inherited-field violations on the subclass are reported
+- [x] The response also contains the machine-readable Violations (code, field, parameters)
+- [x] A valid create or update still succeeds and nothing invalid is persisted after a 422
+- [x] Entities that have not opted in still return 400 with their current body
+- [x] The generated Angular forms still show the errors for an opted-in Entity (they store the error body without checking the status)
+- [x] `ProblemDetailFactory` is no longer a stub and is covered by tests
+- [x] REST black-box tests (built on the showcase's existing black-box base) cover the above

@@ -4,12 +4,12 @@
 
 **Blocked by:** 03
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] A create request for `ValidationSample` that omits a required field returns 422 with a field-level Violation, not a server error
-- [ ] An invalid enum name or period string returns 422 with an `ENUM` or `PERIOD` Violation on that field
-- [ ] A request with both a structural problem and an Entity-rule problem reports only the structural ones (the Entity stage is skipped)
-- [ ] The response shape is identical to Entity-stage failures
-- [ ] The opted-in DTOs no longer have Jakarta annotations, and their endpoints no longer use `@Valid`
-- [ ] Non-opted-in DTOs and endpoints are unchanged
-- [ ] REST black-box tests cover the cases above
+- [x] A create request for `ValidationSample` that omits a required field returns 422 with a field-level Violation, not a server error
+- [x] An invalid enum name or period string returns 422 with an `ENUM` or `PERIOD` Violation on that field
+- [x] A request with both a structural problem and an Entity-rule problem reports only the structural ones (the Entity stage is skipped)
+- [x] The response shape is identical to Entity-stage failures
+- [x] The opted-in DTOs no longer have Jakarta annotations, and their endpoints no longer use `@Valid`
+- [x] Non-opted-in DTOs and endpoints are unchanged
+- [x] REST black-box tests cover the cases above

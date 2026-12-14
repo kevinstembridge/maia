@@ -4,13 +4,13 @@
 
 **Blocked by:** 03
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Creating a `ValidationSample` whose unique field value already exists returns 422 with a field-level Violation on that field
-- [ ] Updating a `ValidationSample` without changing its unique value succeeds (its own row is excluded)
-- [ ] Updating it to a value held by a different row returns 422
-- [ ] The uniqueness exclusion works for an Entity with a composite primary key
-- [ ] The exists endpoint for the field and the validator give the same answer for the same value and key
-- [ ] Unit tests construct the validator with fake lookups and check both outcomes with no Spring or database
-- [ ] An Entity with no unique index has a validator with no lookup parameters
-- [ ] The database unique constraint stays in place as a backstop
+- [x] Creating a `ValidationSample` whose unique field value already exists returns 422 with a field-level Violation on that field
+- [x] Updating a `ValidationSample` without changing its unique value succeeds (its own row is excluded)
+- [x] Updating it to a value held by a different row returns 422
+- [x] The uniqueness exclusion works for an Entity with a composite primary key
+- [x] The exists endpoint for the field and the validator give the same answer for the same value and key
+- [x] Unit tests construct the validator with fake lookups and check both outcomes with no Spring or database
+- [x] An Entity with no unique index has a validator with no lookup parameters
+- [x] The database unique constraint stays in place as a backstop
