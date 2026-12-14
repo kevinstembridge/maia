@@ -4,6 +4,7 @@
 package org.maiaframework.showcase.many_to_many
 
 import org.maiaframework.domain.UUIDFactory
+import org.maiaframework.jdbc.OptimisticLockingException
 import org.maiaframework.problem.MaiaProblems
 import org.maiaframework.webapp.domain.auth.CurrentUserHolder
 import org.slf4j.LoggerFactory
@@ -205,6 +206,10 @@ class LeftManyCrudService(
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
             ?: throw this.maiaProblems.recordNotFound("LeftMany")
+
+        if (editDto.version != existing.version) {
+            throw OptimisticLockingException(LeftManyEntityMeta.TABLE_NAME, mapOf("id" to existing.id), editDto.version)
+        }
 
         this.entityValidator.validate(
             LeftManyEntity(
@@ -473,6 +478,10 @@ class LeftManyCrudService(
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
             ?: throw this.maiaProblems.recordNotFound("LeftMany")
 
+        if (editDto.version != existing.version) {
+            throw OptimisticLockingException(LeftManyEntityMeta.TABLE_NAME, mapOf("id" to existing.id), editDto.version)
+        }
+
         this.entityValidator.validate(
             LeftManyEntity(
                 createdTimestamp = existing.createdTimestamp,
@@ -509,6 +518,10 @@ class LeftManyCrudService(
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
             ?: throw this.maiaProblems.recordNotFound("LeftMany")
+
+        if (editDto.version != existing.version) {
+            throw OptimisticLockingException(LeftManyEntityMeta.TABLE_NAME, mapOf("id" to existing.id), editDto.version)
+        }
 
         this.entityValidator.validate(
             LeftManyEntity(

@@ -5,6 +5,7 @@ package org.maiaframework.showcase.org
 
 import org.maiaframework.domain.LifecycleState
 import org.maiaframework.domain.UUIDFactory
+import org.maiaframework.jdbc.OptimisticLockingException
 import org.maiaframework.problem.MaiaProblems
 import org.maiaframework.webapp.domain.auth.CurrentUserHolder
 import org.maiaframework.webapp.domain.auth.MaiaUserDetails
@@ -131,6 +132,10 @@ class OrganizationCrudService(
         val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
             ?: throw this.maiaProblems.recordNotFound("Organization")
 
+        if (editDto.version != existing.version) {
+            throw OptimisticLockingException(OrganizationEntityMeta.TABLE_NAME, mapOf("id" to existing.id), editDto.version)
+        }
+
         this.entityValidator.validate(
             OrganizationEntity(
                 createdBy = existing.createdBy,
@@ -216,6 +221,10 @@ class OrganizationCrudService(
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
             ?: throw this.maiaProblems.recordNotFound("Organization")
+
+        if (editDto.version != existing.version) {
+            throw OptimisticLockingException(OrganizationEntityMeta.TABLE_NAME, mapOf("id" to existing.id), editDto.version)
+        }
 
         this.entityValidator.validate(
             OrganizationEntity(

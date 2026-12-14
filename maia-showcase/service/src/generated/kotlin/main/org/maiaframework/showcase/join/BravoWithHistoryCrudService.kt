@@ -4,6 +4,7 @@
 package org.maiaframework.showcase.join
 
 import org.maiaframework.domain.UUIDFactory
+import org.maiaframework.jdbc.OptimisticLockingException
 import org.maiaframework.problem.MaiaProblems
 import org.maiaframework.webapp.domain.auth.CurrentUserHolder
 import org.slf4j.LoggerFactory
@@ -96,6 +97,10 @@ class BravoWithHistoryCrudService(
         val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
             ?: throw this.maiaProblems.recordNotFound("BravoWithHistory")
 
+        if (editDto.version != existing.version) {
+            throw OptimisticLockingException(BravoWithHistoryEntityMeta.TABLE_NAME, mapOf("id" to existing.id), editDto.version)
+        }
+
         this.entityValidator.validate(
             BravoWithHistoryEntity(
                 alpha = editDto.alpha,
@@ -131,6 +136,10 @@ class BravoWithHistoryCrudService(
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
             ?: throw this.maiaProblems.recordNotFound("BravoWithHistory")
+
+        if (editDto.version != existing.version) {
+            throw OptimisticLockingException(BravoWithHistoryEntityMeta.TABLE_NAME, mapOf("id" to existing.id), editDto.version)
+        }
 
         this.entityValidator.validate(
             BravoWithHistoryEntity(
@@ -168,6 +177,10 @@ class BravoWithHistoryCrudService(
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
             ?: throw this.maiaProblems.recordNotFound("BravoWithHistory")
 
+        if (editDto.version != existing.version) {
+            throw OptimisticLockingException(BravoWithHistoryEntityMeta.TABLE_NAME, mapOf("id" to existing.id), editDto.version)
+        }
+
         this.entityValidator.validate(
             BravoWithHistoryEntity(
                 alpha = existing.alpha,
@@ -203,6 +216,10 @@ class BravoWithHistoryCrudService(
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
             ?: throw this.maiaProblems.recordNotFound("BravoWithHistory")
+
+        if (editDto.version != existing.version) {
+            throw OptimisticLockingException(BravoWithHistoryEntityMeta.TABLE_NAME, mapOf("id" to existing.id), editDto.version)
+        }
 
         this.entityValidator.validate(
             BravoWithHistoryEntity(

@@ -3,6 +3,7 @@
 
 package org.maiaframework.toggles
 
+import org.maiaframework.jdbc.OptimisticLockingException
 import org.maiaframework.problem.MaiaProblems
 import org.maiaframework.webapp.domain.auth.CurrentUserHolder
 import org.slf4j.LoggerFactory
@@ -50,13 +51,16 @@ class FeatureToggleCrudService(
     @PreAuthorize("hasAuthority('MAIA_TOGGLES_WRITE')")
     fun update(editDto: FeatureToggleUpdateRequestDto) {
 
-
         editDto.validateStructure().throwIfInvalid()
 
         val id = editDto.id
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
             ?: throw this.maiaProblems.recordNotFound("FeatureToggle")
+
+        if (editDto.version != existing.version) {
+            throw OptimisticLockingException(FeatureToggleEntityMeta.TABLE_NAME, mapOf("id" to existing.id), editDto.version)
+        }
 
         this.entityValidator.validate(
             FeatureToggleEntity(
@@ -101,6 +105,10 @@ class FeatureToggleCrudService(
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
             ?: throw this.maiaProblems.recordNotFound("FeatureToggle")
+
+        if (editDto.version != existing.version) {
+            throw OptimisticLockingException(FeatureToggleEntityMeta.TABLE_NAME, mapOf("id" to existing.id), editDto.version)
+        }
 
         this.entityValidator.validate(
             FeatureToggleEntity(

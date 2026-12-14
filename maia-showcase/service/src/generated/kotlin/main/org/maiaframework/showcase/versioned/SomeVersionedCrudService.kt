@@ -4,6 +4,7 @@
 package org.maiaframework.showcase.versioned
 
 import org.maiaframework.domain.UUIDFactory
+import org.maiaframework.jdbc.OptimisticLockingException
 import org.maiaframework.problem.MaiaProblems
 import org.maiaframework.webapp.domain.auth.CurrentUserHolder
 import org.slf4j.LoggerFactory
@@ -94,6 +95,10 @@ class SomeVersionedCrudService(
         val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
             ?: throw this.maiaProblems.recordNotFound("SomeVersioned")
 
+        if (editDto.version != existing.version) {
+            throw OptimisticLockingException(SomeVersionedEntityMeta.TABLE_NAME, mapOf("id" to existing.id), editDto.version)
+        }
+
         this.entityValidator.validate(
             SomeVersionedEntity(
                 createdTimestamp = existing.createdTimestamp,
@@ -127,6 +132,10 @@ class SomeVersionedCrudService(
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
             ?: throw this.maiaProblems.recordNotFound("SomeVersioned")
+
+        if (editDto.version != existing.version) {
+            throw OptimisticLockingException(SomeVersionedEntityMeta.TABLE_NAME, mapOf("id" to existing.id), editDto.version)
+        }
 
         this.entityValidator.validate(
             SomeVersionedEntity(
@@ -162,6 +171,10 @@ class SomeVersionedCrudService(
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
             ?: throw this.maiaProblems.recordNotFound("SomeVersioned")
+
+        if (editDto.version != existing.version) {
+            throw OptimisticLockingException(SomeVersionedEntityMeta.TABLE_NAME, mapOf("id" to existing.id), editDto.version)
+        }
 
         this.entityValidator.validate(
             SomeVersionedEntity(
