@@ -75,6 +75,74 @@ class StaleVersionBlackBoxTest : AbstractBlackBoxTest() {
 
 
     @Test
+    fun `single field update with the current version succeeds and advances the stored version`() {
+
+        val id = createSomeVersioned()
+
+        assertThat_PUT(
+            "/api/some-versioned/inline/some-string",
+            """{"id": "$id", "someString": "inline", "version": 1}"""
+        )
+            .hasStatus(HttpStatus.OK)
+
+        val stored = fetchForEdit(id)
+        assertThat(stored["someString"].asString()).isEqualTo("inline")
+        assertThat(stored["version"].asLong()).isEqualTo(2L)
+
+    }
+
+
+    @Test
+    fun `single field update with a stale version returns 409 naming the stale version and leaves the row unchanged`() {
+
+        val id = createSomeVersioned()
+        assertThat_PUT("/api/some-versioned/update", update(id, someString = "first", version = 1L))
+            .hasStatus(HttpStatus.OK)
+
+        assertThat_PUT(
+            "/api/some-versioned/inline/some-string",
+            """{"id": "$id", "someString": "stale", "version": 1}"""
+        )
+            .hasStatus(HttpStatus.CONFLICT)
+            .bodyJson()
+            .isLenientlyEqualTo("""{"status": 409, "primaryKey": {"id": "$id"}, "staleVersion": 1}""")
+
+        val stored = fetchForEdit(id)
+        assertThat(stored["someString"].asString()).isEqualTo("first")
+        assertThat(stored["version"].asLong()).isEqualTo(2L)
+
+    }
+
+
+    @Test
+    fun `single field update of a missing row returns 404`() {
+
+        assertThat_PUT(
+            "/api/some-versioned/inline/some-string",
+            """{"id": "${java.util.UUID.randomUUID()}", "someString": "x", "version": 1}"""
+        )
+            .hasStatus(HttpStatus.NOT_FOUND)
+
+    }
+
+
+    @Test
+    fun `structurally invalid single field update returns 422 even when the version is stale`() {
+
+        val id = createSomeVersioned()
+        assertThat_PUT("/api/some-versioned/update", update(id, someString = "first", version = 1L))
+            .hasStatus(HttpStatus.OK)
+
+        assertThat_PUT(
+            "/api/some-versioned/inline/some-string",
+            """{"id": "$id", "someString": "", "version": 1}"""
+        )
+            .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
+
+    }
+
+
+    @Test
     fun `stale update that would also fail entity validation returns 409 not 422`() {
 
         val id = createSomeVersioned()

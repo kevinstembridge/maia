@@ -70,5 +70,12 @@ Entities that have not opted in are unchanged. See ADR 0014 for the reasoning.
 - **Updating a missing row.** For an opted-in Entity, an update (including an inline update) of a row that does not
   exist returns **404** with a `record_not_found` problem, because the merged Entity has to be validated before
   anything is written. Without the opt-in, such an update is still a silent no-op.
+- **Stale version.** For an opted-in Versioned entity, every update (full, single-field and inline, including
+  composite primary keys) compares the request's `version` with the stored row's right after the 404 check and before
+  Entity validation. A **Stale version** returns **409** with a problem body carrying the table, the primary key and
+  `staleVersion`; nothing is written, and the 409 wins over any 422 about values the client did not see. Structural
+  errors are still reported first as 422. The 409 also covers the database lock for Versioned entities that have not
+  opted in (`BulkOptimisticLockingException` is not mapped). Clients that retried on a generic server error for a stale
+  version should reload the record instead.
 - **Field constraints.** `notEmptyConstraint()` is refused at generation time on a non-string field, the same as
   `notBlankConstraint()`; the error names the Entity and field.
