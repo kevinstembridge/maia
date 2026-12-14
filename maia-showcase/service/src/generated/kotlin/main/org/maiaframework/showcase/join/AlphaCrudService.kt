@@ -86,7 +86,6 @@ class AlphaCrudService(
     @PreAuthorize("hasAuthority('WRITE')")
     fun update(editDto: AlphaUpdateRequestDto) {
 
-
         editDto.validateStructure().throwIfInvalid()
 
         val id = editDto.id

@@ -85,7 +85,6 @@ class CharlieCrudService(
     @Transactional
     fun update(editDto: CharlieUpdateRequestDto) {
 
-
         editDto.validateStructure().throwIfInvalid()
 
         val id = editDto.id

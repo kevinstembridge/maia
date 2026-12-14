@@ -84,7 +84,6 @@ class CompositePrimaryKeyCrudService(
     @PreAuthorize("hasAuthority('WRITE')")
     fun update(editDto: CompositePrimaryKeyUpdateRequestDto) {
 
-
         editDto.validateStructure().throwIfInvalid()
 
         val someInt = editDto.someInt

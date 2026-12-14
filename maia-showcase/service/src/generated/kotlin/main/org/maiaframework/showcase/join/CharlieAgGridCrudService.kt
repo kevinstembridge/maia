@@ -87,7 +87,6 @@ class CharlieAgGridCrudService(
     @PreAuthorize("hasAuthority('WRITE')")
     fun update(editDto: CharlieAgGridUpdateRequestDto) {
 
-
         editDto.validateStructure().throwIfInvalid()
 
         val id = editDto.id

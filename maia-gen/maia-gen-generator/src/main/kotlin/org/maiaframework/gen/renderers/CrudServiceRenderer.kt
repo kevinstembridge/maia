@@ -547,12 +547,12 @@ class CrudServiceRenderer(
             appendTransactional()
             appendPreAuthorize(apiDef.crudApiDef.authorityDef)
             appendLine("    fun update(editDto: ${dtoDef.uqcn}) {")
-            blankLine()
 
             if (this.entityDef.hasEntityValidator) {
                 `render the structure check`("editDto")
-                blankLine()
             }
+
+            blankLine()
 
             this.entityDef.primaryKeyClassFields.forEach { field ->
                 appendLine("        val ${field.classFieldName.value} = editDto.${field.classFieldName.value}")

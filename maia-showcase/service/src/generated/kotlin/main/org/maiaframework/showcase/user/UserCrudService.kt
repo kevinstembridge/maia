@@ -134,7 +134,6 @@ class UserCrudService(
     @PreAuthorize("hasAuthority('WRITE')")
     fun update(editDto: UserUpdateRequestDto) {
 
-
         editDto.validateStructure().throwIfInvalid()
 
         val id = editDto.id

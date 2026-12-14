@@ -87,7 +87,6 @@ class SomeVersionedCrudService(
     @PreAuthorize("hasAuthority('WRITE')")
     fun update(editDto: SomeVersionedUpdateRequestDto) {
 
-
         editDto.validateStructure().throwIfInvalid()
 
         val id = editDto.id

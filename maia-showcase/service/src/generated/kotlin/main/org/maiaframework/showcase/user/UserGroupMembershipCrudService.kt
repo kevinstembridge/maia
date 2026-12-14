@@ -93,7 +93,6 @@ class UserGroupMembershipCrudService(
     @PreAuthorize("hasAuthority('WRITE')")
     fun update(editDto: UserGroupMembershipUpdateRequestDto) {
 
-
         editDto.validateStructure().throwIfInvalid()
 
         val id = editDto.id

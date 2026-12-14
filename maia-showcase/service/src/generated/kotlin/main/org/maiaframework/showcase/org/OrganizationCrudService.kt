@@ -124,7 +124,6 @@ class OrganizationCrudService(
     @Transactional
     fun update(editDto: OrganizationUpdateRequestDto) {
 
-
         editDto.validateStructure().throwIfInvalid()
 
         val id = editDto.id

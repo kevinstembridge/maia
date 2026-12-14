@@ -88,7 +88,6 @@ class AlphaWithHistoryCrudService(
     @PreAuthorize("hasAuthority('WRITE')")
     fun update(editDto: AlphaWithHistoryUpdateRequestDto) {
 
-
         editDto.validateStructure().throwIfInvalid()
 
         val id = editDto.id

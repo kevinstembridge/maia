@@ -89,7 +89,6 @@ class BravoWithHistoryCrudService(
     @PreAuthorize("hasAuthority('WRITE')")
     fun update(editDto: BravoWithHistoryUpdateRequestDto) {
 
-
         editDto.validateStructure().throwIfInvalid()
 
         val id = editDto.id

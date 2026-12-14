@@ -97,7 +97,6 @@ class LeftToRightComplexCrudService(
     @PreAuthorize("hasAuthority('WRITE')")
     fun update(editDto: LeftToRightComplexUpdateRequestDto) {
 
-
         editDto.validateStructure().throwIfInvalid()
 
         val id = editDto.id

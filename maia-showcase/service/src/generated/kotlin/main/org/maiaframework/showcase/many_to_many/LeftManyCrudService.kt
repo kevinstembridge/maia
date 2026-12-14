@@ -199,7 +199,6 @@ class LeftManyCrudService(
     @PreAuthorize("hasAuthority('WRITE')")
     fun update(editDto: LeftManyUpdateRequestDto) {
 
-
         editDto.validateStructure().throwIfInvalid()
 
         val id = editDto.id

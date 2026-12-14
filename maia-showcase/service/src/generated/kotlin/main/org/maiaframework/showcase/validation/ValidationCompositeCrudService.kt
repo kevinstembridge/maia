@@ -93,7 +93,6 @@ class ValidationCompositeCrudService(
     @PreAuthorize("hasAuthority('WRITE')")
     fun update(editDto: ValidationCompositeUpdateRequestDto) {
 
-
         editDto.validateStructure().throwIfInvalid()
 
         val keyNumber = editDto.keyNumber
