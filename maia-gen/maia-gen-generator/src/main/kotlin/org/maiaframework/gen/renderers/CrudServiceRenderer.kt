@@ -1003,11 +1003,7 @@ class CrudServiceRenderer(
 
         addImportFor(Fqcns.MAIA_JDBC_OPTIMISTIC_LOCKING_EXCEPTION)
 
-        val primaryKeyExpression = if (this.entityDef.hasCompositePrimaryKey) {
-            "existing.primaryKey"
-        } else {
-            this.entityDef.primaryKeyClassFields.joinToString(", ", "mapOf(", ")") { "\"${it.classFieldName.value}\" to existing.${it.classFieldName.value}" }
-        }
+        val primaryKeyExpression = this.entityDef.primaryKeyClassFields.joinToString(", ", "mapOf(", ")") { "\"${it.classFieldName.value}\" to existing.${it.classFieldName.value}" }
 
         blankLine()
         appendLine("        if (editDto.version != existing.version) {")

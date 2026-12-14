@@ -104,7 +104,7 @@ class ValidationCompositeCrudService(
             ?: throw this.maiaProblems.recordNotFound("ValidationComposite")
 
         if (editDto.version != existing.version) {
-            throw OptimisticLockingException(ValidationCompositeEntityMeta.TABLE_NAME, existing.primaryKey, editDto.version)
+            throw OptimisticLockingException(ValidationCompositeEntityMeta.TABLE_NAME, mapOf("keyNumber" to existing.keyNumber, "keyPart" to existing.keyPart), editDto.version)
         }
 
         this.entityValidator.validate(
@@ -141,7 +141,7 @@ class ValidationCompositeCrudService(
             ?: throw this.maiaProblems.recordNotFound("ValidationComposite")
 
         if (editDto.version != existing.version) {
-            throw OptimisticLockingException(ValidationCompositeEntityMeta.TABLE_NAME, existing.primaryKey, editDto.version)
+            throw OptimisticLockingException(ValidationCompositeEntityMeta.TABLE_NAME, mapOf("keyNumber" to existing.keyNumber, "keyPart" to existing.keyPart), editDto.version)
         }
 
         this.entityValidator.validate(

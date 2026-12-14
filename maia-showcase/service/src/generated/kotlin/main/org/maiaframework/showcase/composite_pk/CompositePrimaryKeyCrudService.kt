@@ -95,7 +95,7 @@ class CompositePrimaryKeyCrudService(
             ?: throw this.maiaProblems.recordNotFound("CompositePrimaryKey")
 
         if (editDto.version != existing.version) {
-            throw OptimisticLockingException(CompositePrimaryKeyEntityMeta.TABLE_NAME, existing.primaryKey, editDto.version)
+            throw OptimisticLockingException(CompositePrimaryKeyEntityMeta.TABLE_NAME, mapOf("someInt" to existing.someInt, "someString" to existing.someString), editDto.version)
         }
 
         this.entityValidator.validate(
@@ -132,7 +132,7 @@ class CompositePrimaryKeyCrudService(
             ?: throw this.maiaProblems.recordNotFound("CompositePrimaryKey")
 
         if (editDto.version != existing.version) {
-            throw OptimisticLockingException(CompositePrimaryKeyEntityMeta.TABLE_NAME, existing.primaryKey, editDto.version)
+            throw OptimisticLockingException(CompositePrimaryKeyEntityMeta.TABLE_NAME, mapOf("someInt" to existing.someInt, "someString" to existing.someString), editDto.version)
         }
 
         this.entityValidator.validate(

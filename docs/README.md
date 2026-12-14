@@ -75,7 +75,8 @@ Entities that have not opted in are unchanged. See ADR 0014 for the reasoning.
   Entity validation. A **Stale version** returns **409** with a problem body carrying the table, the primary key and
   `staleVersion`; nothing is written, and the 409 wins over any 422 about values the client did not see. Structural
   errors are still reported first as 422. The 409 also covers the database lock for Versioned entities that have not
-  opted in (`BulkOptimisticLockingException` is not mapped). Clients that retried on a generic server error for a stale
+  opted in; for those, an update to a missing row is also reported as 409, because the database's lock throws when
+  no row matches. Clients that retried on a generic server error for a stale
   version should reload the record instead.
 - **Field constraints.** `notEmptyConstraint()` is refused at generation time on a non-string field, the same as
   `notBlankConstraint()`; the error names the Entity and field.
