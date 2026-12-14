@@ -4,6 +4,7 @@
 package org.maiaframework.showcase.join
 
 import org.maiaframework.domain.UUIDFactory
+import org.maiaframework.jdbc.OptimisticLockingException
 import org.maiaframework.problem.MaiaProblems
 import org.maiaframework.webapp.domain.auth.CurrentUserHolder
 import org.slf4j.LoggerFactory
@@ -95,6 +96,10 @@ class AlphaWithHistoryCrudService(
         val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
             ?: throw this.maiaProblems.recordNotFound("AlphaWithHistory")
 
+        if (editDto.version != existing.version) {
+            throw OptimisticLockingException(AlphaWithHistoryEntityMeta.TABLE_NAME, mapOf("id" to existing.id), editDto.version)
+        }
+
         this.entityValidator.validate(
             AlphaWithHistoryEntity(
                 createdTimestamp = existing.createdTimestamp,
@@ -128,6 +133,10 @@ class AlphaWithHistoryCrudService(
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
             ?: throw this.maiaProblems.recordNotFound("AlphaWithHistory")
+
+        if (editDto.version != existing.version) {
+            throw OptimisticLockingException(AlphaWithHistoryEntityMeta.TABLE_NAME, mapOf("id" to existing.id), editDto.version)
+        }
 
         this.entityValidator.validate(
             AlphaWithHistoryEntity(
@@ -163,6 +172,10 @@ class AlphaWithHistoryCrudService(
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
             ?: throw this.maiaProblems.recordNotFound("AlphaWithHistory")
+
+        if (editDto.version != existing.version) {
+            throw OptimisticLockingException(AlphaWithHistoryEntityMeta.TABLE_NAME, mapOf("id" to existing.id), editDto.version)
+        }
 
         this.entityValidator.validate(
             AlphaWithHistoryEntity(

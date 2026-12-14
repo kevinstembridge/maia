@@ -980,6 +980,7 @@ class CrudServiceRenderer(
         blankLine()
         appendLine("        val existing = this.entityRepo.findByPrimaryKeyOrNull($primaryKeyArgs)")
         appendLine("            ?: throw this.maiaProblems.recordNotFound(\"${this.entityDef.entityBaseName}\")")
+        `render the stale version check`()
         blankLine()
         appendLine("        this.entityValidator.validate(")
         appendLine("            ${this.entityDef.entityUqcn}(")
@@ -987,6 +988,31 @@ class CrudServiceRenderer(
         appendLine("            )")
         appendLine("        ).throwIfInvalid()")
         blankLine()
+
+    }
+
+
+    /**
+     * A versioned Entity with an Entity validator already has the stored row in hand, so a Stale version is refused
+     * here, before validation, rather than after validating state the client never saw. The database lock still
+     * guards writes that race the read.
+     */
+    private fun `render the stale version check`() {
+
+        if (!this.entityDef.versioned.value) return
+
+        addImportFor(Fqcns.MAIA_JDBC_OPTIMISTIC_LOCKING_EXCEPTION)
+
+        val primaryKeyExpression = if (this.entityDef.hasCompositePrimaryKey) {
+            "existing.primaryKey"
+        } else {
+            this.entityDef.primaryKeyClassFields.joinToString(", ", "mapOf(", ")") { "\"${it.classFieldName.value}\" to existing.${it.classFieldName.value}" }
+        }
+
+        blankLine()
+        appendLine("        if (editDto.version != existing.version) {")
+        appendLine("            throw OptimisticLockingException(${this.entityDef.entityBaseName}EntityMeta.TABLE_NAME, $primaryKeyExpression, editDto.version)")
+        appendLine("        }")
 
     }
 

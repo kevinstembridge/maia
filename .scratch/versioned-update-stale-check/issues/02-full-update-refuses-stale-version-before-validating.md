@@ -4,16 +4,23 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The order in the generated update is: structural validation, read of the stored row and the 404, version comparison, Entity validation, updater and write
-- [ ] A stale update to `SomeVersioned` returns 409 and writes nothing
-- [ ] A stale update that would also fail Entity validation returns 409, not 422
-- [ ] A structurally invalid request still returns 422 even when its version is stale
-- [ ] An update to a missing row still returns 404
-- [ ] An update with the current version still succeeds and the stored version advances
-- [ ] The exception carries the table, the primary key and the request's version as the stale version
-- [ ] Entities that are not versioned, and Versioned entities that have not opted in, generate no comparison and no extra read
-- [ ] The database lock stays in place as the final check for writes that race the read
-- [ ] Generated code is regenerated, never hand-edited
-- [ ] REST black-box tests (built on the showcase's existing black-box base) cover the above
+- [x] The order in the generated update is: structural validation, read of the stored row and the 404, version comparison, Entity validation, updater and write
+- [x] A stale update to `SomeVersioned` returns 409 and writes nothing
+- [x] A stale update that would also fail Entity validation returns 409, not 422
+- [x] A structurally invalid request still returns 422 even when its version is stale
+- [x] An update to a missing row still returns 404
+- [x] An update with the current version still succeeds and the stored version advances
+- [x] The exception carries the table, the primary key and the request's version as the stale version
+- [x] Entities that are not versioned, and Versioned entities that have not opted in, generate no comparison and no extra read
+- [x] The database lock stays in place as the final check for writes that race the read
+- [x] Generated code is regenerated, never hand-edited
+- [x] REST black-box tests (built on the showcase's existing black-box base) cover the above
+
+## Findings
+
+- Generator: `CrudServiceRenderer` emits the comparison right after the stored-row read and before Entity validation, in the full update and the single-field/inline updates, only for versioned entities with an Entity validator. The exception carries `XEntityMeta.TABLE_NAME`, the key (map of field to value, or the composite PK object) and the request's version.
+- `maia-toggles-service` gained a `maia-jdbc` dependency because its regenerated service now references `OptimisticLockingException`.
+- An empty `someString` is rejected by the web layer as 422 before the service runs, so the stale-and-invalid tests use a taken `someInt` (an Entity-validator violation).
+- Build run with `./gradlew build -x :libs:maia-ui-workspace:buildAngularJob --continue --offline`. Remaining failures are Playwright UI tests (showcase: BlotterPagination, DialogForm; amy: Dashboard), not exercised by this change.

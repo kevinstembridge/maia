@@ -3,6 +3,7 @@
 
 package org.maiaframework.showcase.composite_pk
 
+import org.maiaframework.jdbc.OptimisticLockingException
 import org.maiaframework.problem.MaiaProblems
 import org.maiaframework.webapp.domain.auth.CurrentUserHolder
 import org.slf4j.LoggerFactory
@@ -93,6 +94,10 @@ class CompositePrimaryKeyCrudService(
         val existing = this.entityRepo.findByPrimaryKeyOrNull(primaryKey)
             ?: throw this.maiaProblems.recordNotFound("CompositePrimaryKey")
 
+        if (editDto.version != existing.version) {
+            throw OptimisticLockingException(CompositePrimaryKeyEntityMeta.TABLE_NAME, existing.primaryKey, editDto.version)
+        }
+
         this.entityValidator.validate(
             CompositePrimaryKeyEntity(
                 createdTimestamp = existing.createdTimestamp,
@@ -125,6 +130,10 @@ class CompositePrimaryKeyCrudService(
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(CompositePrimaryKeyEntityPk(editDto.someInt, editDto.someString))
             ?: throw this.maiaProblems.recordNotFound("CompositePrimaryKey")
+
+        if (editDto.version != existing.version) {
+            throw OptimisticLockingException(CompositePrimaryKeyEntityMeta.TABLE_NAME, existing.primaryKey, editDto.version)
+        }
 
         this.entityValidator.validate(
             CompositePrimaryKeyEntity(

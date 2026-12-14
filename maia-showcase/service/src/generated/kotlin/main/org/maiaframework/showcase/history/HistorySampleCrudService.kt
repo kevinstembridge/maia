@@ -4,6 +4,7 @@
 package org.maiaframework.showcase.history
 
 import org.maiaframework.domain.UUIDFactory
+import org.maiaframework.jdbc.OptimisticLockingException
 import org.maiaframework.problem.MaiaProblems
 import org.maiaframework.webapp.domain.auth.CurrentUserHolder
 import org.maiaframework.webapp.domain.auth.MaiaUserDetails
@@ -112,6 +113,10 @@ class HistorySampleCrudService(
         val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
             ?: throw this.maiaProblems.recordNotFound("HistorySample")
 
+        if (editDto.version != existing.version) {
+            throw OptimisticLockingException(HistorySampleEntityMeta.TABLE_NAME, mapOf("id" to existing.id), editDto.version)
+        }
+
         this.entityValidator.validate(
             HistorySampleEntity(
                 createdBy = existing.createdBy,
@@ -150,6 +155,10 @@ class HistorySampleCrudService(
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
             ?: throw this.maiaProblems.recordNotFound("HistorySample")
+
+        if (editDto.version != existing.version) {
+            throw OptimisticLockingException(HistorySampleEntityMeta.TABLE_NAME, mapOf("id" to existing.id), editDto.version)
+        }
 
         this.entityValidator.validate(
             HistorySampleEntity(
@@ -190,6 +199,10 @@ class HistorySampleCrudService(
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
             ?: throw this.maiaProblems.recordNotFound("HistorySample")
+
+        if (editDto.version != existing.version) {
+            throw OptimisticLockingException(HistorySampleEntityMeta.TABLE_NAME, mapOf("id" to existing.id), editDto.version)
+        }
 
         this.entityValidator.validate(
             HistorySampleEntity(

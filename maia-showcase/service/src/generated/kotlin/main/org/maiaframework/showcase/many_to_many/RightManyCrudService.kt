@@ -4,6 +4,7 @@
 package org.maiaframework.showcase.many_to_many
 
 import org.maiaframework.domain.UUIDFactory
+import org.maiaframework.jdbc.OptimisticLockingException
 import org.maiaframework.problem.MaiaProblems
 import org.maiaframework.webapp.domain.auth.CurrentUserHolder
 import org.slf4j.LoggerFactory
@@ -203,6 +204,10 @@ class RightManyCrudService(
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
             ?: throw this.maiaProblems.recordNotFound("RightMany")
+
+        if (editDto.version != existing.version) {
+            throw OptimisticLockingException(RightManyEntityMeta.TABLE_NAME, mapOf("id" to existing.id), editDto.version)
+        }
 
         this.entityValidator.validate(
             RightManyEntity(
@@ -469,6 +474,10 @@ class RightManyCrudService(
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
             ?: throw this.maiaProblems.recordNotFound("RightMany")
 
+        if (editDto.version != existing.version) {
+            throw OptimisticLockingException(RightManyEntityMeta.TABLE_NAME, mapOf("id" to existing.id), editDto.version)
+        }
+
         this.entityValidator.validate(
             RightManyEntity(
                 createdTimestamp = existing.createdTimestamp,
@@ -503,6 +512,10 @@ class RightManyCrudService(
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
             ?: throw this.maiaProblems.recordNotFound("RightMany")
+
+        if (editDto.version != existing.version) {
+            throw OptimisticLockingException(RightManyEntityMeta.TABLE_NAME, mapOf("id" to existing.id), editDto.version)
+        }
 
         this.entityValidator.validate(
             RightManyEntity(

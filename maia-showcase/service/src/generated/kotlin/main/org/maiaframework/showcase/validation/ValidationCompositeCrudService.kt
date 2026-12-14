@@ -3,6 +3,7 @@
 
 package org.maiaframework.showcase.validation
 
+import org.maiaframework.jdbc.OptimisticLockingException
 import org.maiaframework.problem.MaiaProblems
 import org.maiaframework.webapp.domain.auth.CurrentUserHolder
 import org.slf4j.LoggerFactory
@@ -102,6 +103,10 @@ class ValidationCompositeCrudService(
         val existing = this.entityRepo.findByPrimaryKeyOrNull(primaryKey)
             ?: throw this.maiaProblems.recordNotFound("ValidationComposite")
 
+        if (editDto.version != existing.version) {
+            throw OptimisticLockingException(ValidationCompositeEntityMeta.TABLE_NAME, existing.primaryKey, editDto.version)
+        }
+
         this.entityValidator.validate(
             ValidationCompositeEntity(
                 createdTimestamp = existing.createdTimestamp,
@@ -134,6 +139,10 @@ class ValidationCompositeCrudService(
 
         val existing = this.entityRepo.findByPrimaryKeyOrNull(ValidationCompositeEntityPk(editDto.keyNumber, editDto.keyPart))
             ?: throw this.maiaProblems.recordNotFound("ValidationComposite")
+
+        if (editDto.version != existing.version) {
+            throw OptimisticLockingException(ValidationCompositeEntityMeta.TABLE_NAME, existing.primaryKey, editDto.version)
+        }
 
         this.entityValidator.validate(
             ValidationCompositeEntity(

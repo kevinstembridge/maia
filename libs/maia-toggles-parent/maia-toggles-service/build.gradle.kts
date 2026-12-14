@@ -13,6 +13,7 @@ dependencies {
 
     api(project(":libs:maia-toggles-parent:maia-toggles-domain"))
 
+    implementation(project(":libs:maia-jdbc"))
     implementation(project(":libs:maia-problem-parent:maia-problem-starter"))
     implementation(project(":libs:maia-toggles-parent:maia-toggles-dao"))
     implementation(project(":libs:maia-toggles-parent:maia-toggles-repo"))
