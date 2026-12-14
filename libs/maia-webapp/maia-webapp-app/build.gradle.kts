@@ -8,6 +8,7 @@ plugins {
 dependencies {
 
     implementation(project(":libs:maia-common"))
+    implementation(project(":libs:maia-jdbc"))
     implementation(project(":libs:maia-problem-parent:maia-problem"))
     api(project(":libs:maia-webapp:maia-webapp-domain"))
 
