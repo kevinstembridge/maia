@@ -44,6 +44,10 @@ _Avoid_: Model, record, table
 An Entity declared `versioned = true`, carrying a version number used for optimistic locking.
 _Avoid_: Locked entity
 
+**Stale version**:
+The version a client sends with an update to a Versioned entity when it differs from the version currently stored. The update is refused as an optimistic locking failure and nothing is written.
+_Avoid_: Version conflict, outdated record
+
 **Version history**:
 The feature, enabled with `recordVersionHistory = true`, that makes the Generator derive a History entity recording every version of an Entity. Implies a Versioned entity.
 _Avoid_: Audit trail
