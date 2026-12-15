@@ -120,7 +120,8 @@ class EntityHistoryBlotterDef(val entityDef: EntityDef) {
     val authorityDef: AuthorityDef? = entityDef.historyBlotterConfig.authorityDef
 
 
-    private val pathPrefix = entityDef.historyBlotterConfig.pathPrefix ?: "/api"
+    private val pathPrefix = entityDef.historyBlotterConfig.pathPrefix
+        ?: if (entityDef.moduleName == null) "/api" else "/api/${entityDef.moduleName.value}"
 
 
     val searchServiceBaseUrl = "$pathPrefix/$entityKebab"
