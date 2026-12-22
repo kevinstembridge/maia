@@ -52,6 +52,10 @@ class DomainDocsRelationshipsTest {
             field("label", FieldTypes.string)
         }
 
+        val area = entity("com.example.app", "Area") {
+            foreignKeySelfReference("within")
+        }
+
         val gadget = entity("com.example.app", "Gadget") {
             foreignKey("widget", widget)
         }
@@ -151,6 +155,20 @@ class DomainDocsRelationshipsTest {
         assertThat(gadget.substringAfter("<h2>References</h2>")).contains("<a href=\"Widget.html\">Widget</a>").contains("widget")
         assertThat(widget.substringAfter("<h2>Referenced by</h2>")).contains("<a href=\"Gadget.html\">Gadget</a>")
         assertThat(widget.substringAfter("<h2>Referenced by</h2>")).doesNotContain("Dog")
+
+    }
+
+
+    @Test
+    fun `Self-reference is shown as both an outgoing and an incoming relationship of its Entity`() {
+
+        val area = page("Area")
+
+        val references = area.substringAfter("<h2>References</h2>").substringBefore("<h2>Referenced by</h2>")
+        val referencedBy = area.substringAfter("<h2>Referenced by</h2>")
+
+        assertThat(references).contains("<tr><td>within</td><td><a href=\"Area.html\">Area</a></td></tr>")
+        assertThat(referencedBy).contains("<tr><td><a href=\"Area.html\">Area</a></td><td>within</td></tr>")
 
     }
 
