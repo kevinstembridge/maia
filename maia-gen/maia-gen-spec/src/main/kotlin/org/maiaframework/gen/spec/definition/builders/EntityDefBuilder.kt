@@ -14,6 +14,7 @@ import org.maiaframework.gen.spec.definition.EntityFieldDef
 import org.maiaframework.gen.spec.definition.EnumDef
 import org.maiaframework.gen.spec.definition.EnumDefs
 import org.maiaframework.gen.spec.definition.ForeignKeyFieldDef
+import org.maiaframework.gen.spec.definition.ForeignKeyTarget
 import org.maiaframework.gen.spec.definition.IndexDef
 import org.maiaframework.gen.spec.definition.IntTypeDef
 import org.maiaframework.gen.spec.definition.LongTypeDef
@@ -71,7 +72,7 @@ class EntityDefBuilder(
     private val entityFieldDefBuilders = mutableListOf<EntityFieldDefBuilder>()
 
 
-    private val foreignKeyFieldDefBuilders = mutableListOf<ForeignKeyFieldDefBuilder>()
+    private val foreignKeyFieldDefBuilders = mutableListOf<AbstractForeignKeyFieldDefBuilder>()
 
 
     private val indexDefBuilders = mutableListOf<IndexDefBuilder>()
@@ -215,7 +216,15 @@ class EntityDefBuilder(
 
         }
 
-        val foreignKeyFieldDefs = this.foreignKeyFieldDefBuilders.map { it.buildEntityFieldDef(this.entityBaseName, this.packageName) }
+        val selfTarget = {
+            ForeignKeyTarget.self(
+                this.entityBaseName,
+                this.tableName ?: TableName(this.entityBaseName.toSnakeCase()),
+                entityFieldDefs.plus(listOfNotNull(idField)).filter { it.isPrimaryKey.value }
+            )
+        }
+
+        val foreignKeyFieldDefs = this.foreignKeyFieldDefBuilders.map { it.build(this.entityBaseName, this.packageName, selfTarget) }
 
         return entityFieldDefs
             .plus(idField)
@@ -445,6 +454,29 @@ class EntityDefBuilder(
     ) {
 
         val builder = ForeignKeyFieldDefBuilder(ClassFieldName(fieldName), entityDef)
+        fieldDisplayName?.let { builder.fieldDisplayName(it) }
+        this.foreignKeyFieldDefBuilders.add(builder)
+
+        if (isEditableByUser.value) {
+            builder.editableByUser()
+        }
+
+        init?.invoke(builder)
+
+    }
+
+
+    /**
+     * Declares a Self-reference: a foreign key from this Entity to itself. It is always optional.
+     */
+    fun foreignKeySelfReference(
+        fieldName: String,
+        isEditableByUser: IsEditableByUser = IsEditableByUser.FALSE,
+        fieldDisplayName: String? = null,
+        init: (ForeignKeySelfReferenceFieldDefBuilder.() -> Unit)? = null
+    ) {
+
+        val builder = ForeignKeySelfReferenceFieldDefBuilder(ClassFieldName(fieldName))
         fieldDisplayName?.let { builder.fieldDisplayName(it) }
         this.foreignKeyFieldDefBuilders.add(builder)
 

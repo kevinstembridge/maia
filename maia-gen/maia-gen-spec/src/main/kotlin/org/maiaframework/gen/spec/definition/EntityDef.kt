@@ -90,6 +90,12 @@ class EntityDef(
 ) {
 
 
+    // Must run before any property below reads the EntityDef a Self-reference points at.
+    init {
+        entityFieldsNotInherited.forEach { it.foreignKeyFieldDef?.target?.bind(this) }
+    }
+
+
     val idField: ClassFieldDef by lazy {
 
         if (hasCompositePrimaryKey) {

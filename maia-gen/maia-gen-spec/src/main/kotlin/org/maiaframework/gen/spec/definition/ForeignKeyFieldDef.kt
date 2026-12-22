@@ -5,7 +5,7 @@ import org.maiaframework.lang.text.StringFunctions
 
 class ForeignKeyFieldDef(
     val foreignKeyFieldName: ClassFieldName,
-    val foreignEntityDef: EntityDef,
+    val target: ForeignKeyTarget,
     val typeaheadDef: TypeaheadDef?,
     val searchableDtoDef: SearchableDtoDef?,
     searchTermFieldName: String?,
@@ -22,7 +22,14 @@ class ForeignKeyFieldDef(
     }
 
 
-    val foreignEntityBaseName = foreignEntityDef.entityBaseName
+    val foreignEntityDef: EntityDef
+        get() = target.entityDef
+
+
+    val isSelfReference: Boolean = target.isSelfReference
+
+
+    val foreignEntityBaseName = target.entityBaseName
 
 
     val formGroupFieldName = typeaheadDef?.typeaheadBaseName?.firstToLower() ?: searchableDtoDef?.dtoBaseName?.firstToLower()

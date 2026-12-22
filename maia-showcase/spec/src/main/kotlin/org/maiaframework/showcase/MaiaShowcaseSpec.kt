@@ -2548,6 +2548,34 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
     }
 
 
+    val selfReferenceSampleEntityDef = entity(
+        "org.maiaframework.showcase.self_reference",
+        "SelfReferenceSample",
+        recordVersionHistory = false,
+        withEntityValidator = WithEntityValidator.TRUE
+    ) {
+        refDtoFieldNames("name")
+        field("name", FieldTypes.string) {
+            fieldDisplayName("Name")
+            editableByUser()
+            lengthConstraint(max = 100)
+        }
+        foreignKeySelfReference("within") {
+            fieldDisplayName("Within")
+            editableByUser()
+        }
+        crud {
+            authority(partySpec.writeAuthority)
+            create {
+                api {}
+            }
+            update {
+                api {}
+            }
+        }
+    }
+
+
     val validationBaseEntityDef = entity(
         "org.maiaframework.showcase.validation",
         "ValidationBase",

@@ -10,6 +10,7 @@ import org.maiaframework.gen.spec.definition.EntityDef
 import org.maiaframework.gen.spec.definition.EntityFieldDef
 import org.maiaframework.gen.spec.definition.EntityHierarchy
 import org.maiaframework.gen.spec.definition.EntityRefDef
+import org.maiaframework.gen.spec.definition.ForeignKeyFieldDef
 import org.maiaframework.gen.spec.definition.Fqcns
 import org.maiaframework.gen.spec.definition.IndexDef
 import org.maiaframework.gen.spec.definition.RowMapperFunctions
@@ -2177,9 +2178,8 @@ class JdbcDaoRenderer(
             } else {
 
                 val foreignKeyEntity = foreignKeyFieldDef.foreignEntityDef
-                val foreignTableIsReferencedMoreThanOnce = (foreignKeyTableCount[foreignKeyEntity.schemaAndTableName] ?: 0) > 1
 
-                val tableOrAlias = if (foreignTableIsReferencedMoreThanOnce) {
+                val tableOrAlias = if (needsJoinAlias(foreignKeyFieldDef)) {
                     "${foreignKeyFieldDef.foreignKeyFieldName.toSnakeCase()}_${foreignKeyEntity.tableName}"
                 } else {
                     foreignKeyEntity.schemaAndTableName
@@ -2202,13 +2202,13 @@ class JdbcDaoRenderer(
             val foreignKeyFieldDef = entityFieldDef.foreignKeyFieldDef!!
             val foreignEntityDef = foreignKeyFieldDef.foreignEntityDef
 
-            val foreignTableIsReferencedMoreThanOnce = (foreignKeyTableCount[foreignEntityDef.schemaAndTableName] ?: 0) > 1
-
-            if (foreignTableIsReferencedMoreThanOnce) {
+            if (needsJoinAlias(foreignKeyFieldDef)) {
 
                 val alias = "${foreignKeyFieldDef.foreignKeyFieldName.toSnakeCase()}_${foreignEntityDef.tableName}"
+                // A Self-reference is optional, and a record without a target must still be found.
+                val join = if (foreignKeyFieldDef.isSelfReference) "left join" else "join"
 
-                """join ${foreignEntityDef.schemaAndTableName} $alias
+                """$join ${foreignEntityDef.schemaAndTableName} $alias
                 on $alias.id = ${entityDef.schemaAndTableName}.${entityFieldDef.tableColumnName}
                 """.trimIndent()
 
@@ -2267,6 +2267,15 @@ class JdbcDaoRenderer(
 
         blankLine()
         appendLine("    }")
+
+    }
+
+
+    /** A Self-reference joins the table being selected from, so it always needs an alias. */
+    private fun needsJoinAlias(foreignKeyFieldDef: ForeignKeyFieldDef): Boolean {
+
+        return foreignKeyFieldDef.isSelfReference
+                || (foreignKeyTableCount[foreignKeyFieldDef.foreignEntityDef.schemaAndTableName] ?: 0) > 1
 
     }
 

@@ -6,6 +6,7 @@ import org.maiaframework.gen.spec.definition.EntityDef
 import org.maiaframework.gen.spec.definition.EntityFieldDef
 import org.maiaframework.gen.spec.definition.FieldDisplayName
 import org.maiaframework.gen.spec.definition.ForeignKeyFieldDef
+import org.maiaframework.gen.spec.definition.ForeignKeyTarget
 import org.maiaframework.gen.spec.definition.FormPlaceholderText
 import org.maiaframework.gen.spec.definition.SearchableDtoDef
 import org.maiaframework.gen.spec.definition.TypeaheadDef
@@ -22,10 +23,10 @@ import org.maiaframework.gen.spec.definition.lang.Nullability
 import org.maiaframework.gen.spec.definition.lang.PackageName
 
 
+/** The options shared by `foreignKey()` and `foreignKeySelfReference()`. */
 @MaiaDslMarker
-class ForeignKeyFieldDefBuilder(
-    private val foreignKeyFieldName: ClassFieldName,
-    private val foreignKeyEntityDef: EntityDef
+abstract class AbstractForeignKeyFieldDefBuilder(
+    private val foreignKeyFieldName: ClassFieldName
 ) {
 
 
@@ -35,7 +36,7 @@ class ForeignKeyFieldDefBuilder(
     private var formPlaceholderText: FormPlaceholderText? = null
 
 
-    private var typeaheadDef: TypeaheadDef? = null
+    protected var typeaheadDef: TypeaheadDef? = null
 
 
     private var searchableDtoDef: SearchableDtoDef? = null
@@ -50,13 +51,7 @@ class ForeignKeyFieldDefBuilder(
     private var isEditableByUser: IsEditableByUser = IsEditableByUser.FALSE
 
 
-    private var tableColumnName = TableColumnName(
-        if (foreignKeyEntityDef.hasSurrogatePrimaryKey) {
-            foreignKeyFieldName.withSuffix("_id").toSnakeCase()
-        } else {
-            foreignKeyFieldName.toSnakeCase()
-        }
-    )
+    private var providedTableColumnName: TableColumnName? = null
 
 
     private var constraintName: String? = null
@@ -65,17 +60,18 @@ class ForeignKeyFieldDefBuilder(
     private var isCreatableByUser: IsCreatableByUser = IsCreatableByUser.TRUE
 
 
-    private var nullability: Nullability = Nullability.NOT_NULLABLE
+    protected var nullability: Nullability = Nullability.NOT_NULLABLE
 
 
-    fun buildEntityFieldDef(
+    protected fun buildEntityFieldDef(
+        target: ForeignKeyTarget,
         entityBaseName: EntityBaseName,
         packageName: PackageName
     ): EntityFieldDef {
 
         val foreignKeyFieldDef = ForeignKeyFieldDef(
             foreignKeyFieldName,
-            foreignKeyEntityDef,
+            target,
             typeaheadDef,
             searchableDtoDef,
             searchTermFieldName,
@@ -85,7 +81,7 @@ class ForeignKeyFieldDefBuilder(
         val classFieldDef = ClassFieldDef(
             foreignKeyFieldName,
             annotationDefs = sortedSetOf(),
-            description = Description("Foreign key to the ${foreignKeyEntityDef.entityBaseName} entity. (table = ${foreignKeyEntityDef.tableName})"),
+            description = Description("Foreign key to the ${target.entityBaseName} entity. (table = ${target.tableName})"),
             displayName = displayName,
             fieldType = FieldTypes.foreignKey(foreignKeyFieldDef),
             formPlaceholderText = formPlaceholderText,
@@ -106,10 +102,19 @@ class ForeignKeyFieldDefBuilder(
             isDeltaField = IsDeltaField.FALSE,
             isDeltaKey = IsDeltaKey.FALSE,
             isDerived = IsDerived.FALSE,
-            providedTableColumnName = tableColumnName,
+            providedTableColumnName = providedTableColumnName ?: defaultTableColumnName(target),
         )
 
     }
+
+
+    private fun defaultTableColumnName(target: ForeignKeyTarget) = TableColumnName(
+        if (target.hasSurrogatePrimaryKey) {
+            foreignKeyFieldName.withSuffix("_id").toSnakeCase()
+        } else {
+            foreignKeyFieldName.toSnakeCase()
+        }
+    )
 
 
     fun modifiableBySystem() {
@@ -122,13 +127,6 @@ class ForeignKeyFieldDefBuilder(
     fun editableByUser() {
 
         this.isEditableByUser = IsEditableByUser.TRUE
-
-    }
-
-
-    fun nullable() {
-
-        this.nullability = Nullability.NULLABLE
 
     }
 
@@ -147,16 +145,9 @@ class ForeignKeyFieldDefBuilder(
     }
 
 
-    fun typeaheadField(typeaheadDef: TypeaheadDef) {
-
-        this.typeaheadDef = typeaheadDef
-
-    }
-
-
     fun tableColumnName(name: String) {
 
-        this.tableColumnName = TableColumnName(name)
+        this.providedTableColumnName = TableColumnName(name)
 
     }
 
@@ -173,6 +164,74 @@ class ForeignKeyFieldDefBuilder(
         this.isCreatableByUser = IsCreatableByUser.FALSE
 
     }
+
+
+    internal abstract fun build(
+        entityBaseName: EntityBaseName,
+        packageName: PackageName,
+        selfTarget: () -> ForeignKeyTarget
+    ): EntityFieldDef
+
+
+}
+
+
+class ForeignKeyFieldDefBuilder(
+    foreignKeyFieldName: ClassFieldName,
+    private val foreignKeyEntityDef: EntityDef
+) : AbstractForeignKeyFieldDefBuilder(foreignKeyFieldName) {
+
+
+    fun nullable() {
+
+        this.nullability = Nullability.NULLABLE
+
+    }
+
+
+    fun typeaheadField(typeaheadDef: TypeaheadDef) {
+
+        this.typeaheadDef = typeaheadDef
+
+    }
+
+
+    fun buildEntityFieldDef(
+        entityBaseName: EntityBaseName,
+        packageName: PackageName
+    ): EntityFieldDef {
+
+        return buildEntityFieldDef(ForeignKeyTarget.of(foreignKeyEntityDef), entityBaseName, packageName)
+
+    }
+
+
+    override fun build(
+        entityBaseName: EntityBaseName,
+        packageName: PackageName,
+        selfTarget: () -> ForeignKeyTarget
+    ): EntityFieldDef = buildEntityFieldDef(entityBaseName, packageName)
+
+
+}
+
+
+/** A Self-reference is always nullable and has no typeahead. */
+class ForeignKeySelfReferenceFieldDefBuilder(
+    foreignKeyFieldName: ClassFieldName
+) : AbstractForeignKeyFieldDefBuilder(foreignKeyFieldName) {
+
+
+    init {
+        this.nullability = Nullability.NULLABLE
+    }
+
+
+    override fun build(
+        entityBaseName: EntityBaseName,
+        packageName: PackageName,
+        selfTarget: () -> ForeignKeyTarget
+    ): EntityFieldDef = buildEntityFieldDef(selfTarget(), entityBaseName, packageName)
 
 
 }

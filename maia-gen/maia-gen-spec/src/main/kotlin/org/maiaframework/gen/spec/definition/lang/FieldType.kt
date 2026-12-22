@@ -721,16 +721,16 @@ class StringValueClassFieldType internal constructor(
 class ForeignKeyFieldType internal constructor(
     val foreignKeyFieldDef: ForeignKeyFieldDef
 ) : FieldType(
-    foreignKeyFieldDef.foreignEntityDef.primaryKeyFields.first().classFieldDef.fieldType.fqcn,
+    foreignKeyFieldDef.target.primaryKeyFieldType.fqcn,
     TypescriptCompatibleTypes.string,
-    foreignKeyFieldDef.foreignEntityDef.primaryKeyFields.first().classFieldDef.fieldType.sqlType,
+    foreignKeyFieldDef.target.primaryKeyFieldType.sqlType,
     EsDocMappingTypes.keyword,
     HazelcastCompatibleType.STRING,
     defaultFormFieldValue = "''"
 ) {
 
     val pkFieldType: FieldType
-        get() = foreignKeyFieldDef.foreignEntityDef.primaryKeyFields.first().classFieldDef.fieldType
+        get() = foreignKeyFieldDef.target.primaryKeyFieldType
 
     override val jdbcCompatibleType: JdbcCompatibleType
         get() = pkFieldType.jdbcCompatibleType
