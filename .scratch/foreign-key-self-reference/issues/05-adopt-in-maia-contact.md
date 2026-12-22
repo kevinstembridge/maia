@@ -4,9 +4,13 @@
 
 **Blocked by:** 01.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The property is renamed `withinId` to `within` across services, DAO and tests (breaking change for applications using maia-contact)
-- [ ] Column and constraint names are unchanged; no new migration
-- [ ] The Spec comment saying a self-reference can't be declared is updated
+- [x] The property is renamed `withinId` to `within` across services, DAO and tests (breaking change for applications using maia-contact)
+- [x] Column and constraint names are unchanged; no new migration
+- [x] The Spec comment saying a self-reference can't be declared is updated
 - [ ] maia-contact black-box tests and the full clean build pass
+
+## Comments
+
+Final uncached full clean build failed on one Playwright test in amy (`ProjectCreateRolesPlaywrightTest`), which passed when rerun alone. The build box is left unticked.

@@ -4,9 +4,9 @@
 
 **Blocked by:** 01.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Spec error on an Entity in Entity inheritance (abstract, parent or subtype)
-- [ ] Spec error on an Entity with a composite primary key
-- [ ] Spec-building tests cover both errors and a valid Self-reference
-- [ ] KDoc says cycles are not prevented, including a record referencing itself
+- [x] Spec error on an Entity in Entity inheritance (abstract, parent or subtype)
+- [x] Spec error on an Entity with a composite primary key
+- [x] Spec-building tests cover both errors and a valid Self-reference
+- [x] KDoc says cycles are not prevented, including a record referencing itself

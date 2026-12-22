@@ -6,11 +6,15 @@ First check how the generator and model code cope with an Entity that references
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `foreignKeySelfReference()` takes the same options as `foreignKey()`, except typeahead, and is always nullable
-- [ ] The table has the column and foreign key constraint, named as for any other foreign key
-- [ ] Black-box test against real Postgres: create and read a root, and a child with its `within`
-- [ ] The Entity validator reports a Violation for an unknown target
-- [ ] Showcase schema check passes
+- [x] `foreignKeySelfReference()` takes the same options as `foreignKey()`, except typeahead, and is always nullable
+- [x] The table has the column and foreign key constraint, named as for any other foreign key
+- [x] Black-box test against real Postgres: create and read a root, and a child with its `within`
+- [x] The Entity validator reports a Violation for an unknown target
+- [x] Showcase schema check passes
 - [ ] Full clean build passes
+
+## Comments
+
+Final uncached full clean build failed on one Playwright test in amy (`ProjectCreateRolesPlaywrightTest`), which passed when rerun alone. The build box is left unticked.

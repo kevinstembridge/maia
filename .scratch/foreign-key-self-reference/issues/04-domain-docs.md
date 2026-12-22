@@ -4,7 +4,7 @@
 
 **Blocked by:** 01.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Domain docs show the Self-reference as a relationship
-- [ ] A case in the Domain docs relationships test covers it
+- [x] Domain docs show the Self-reference as a relationship
+- [x] A case in the Domain docs relationships test covers it
