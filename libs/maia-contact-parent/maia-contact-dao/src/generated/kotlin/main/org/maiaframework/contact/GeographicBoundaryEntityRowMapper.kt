@@ -18,7 +18,7 @@ class GeographicBoundaryEntityRowMapper : MaiaRowMapper<GeographicBoundaryEntity
         val id = rsa.readUuid("id")
         val name = rsa.readString("name")
         val type = rsa.readEnum("type", GeographicBoundaryType::class.java)
-        val withinId = rsa.readUuidOrNull("within_id")
+        val within = rsa.readUuidOrNull("within_id")
 
         return GeographicBoundaryEntity(
                 abbreviation,
@@ -27,7 +27,7 @@ class GeographicBoundaryEntityRowMapper : MaiaRowMapper<GeographicBoundaryEntity
                 id,
                 name,
                 type,
-                withinId
+                within
         )
 
     }

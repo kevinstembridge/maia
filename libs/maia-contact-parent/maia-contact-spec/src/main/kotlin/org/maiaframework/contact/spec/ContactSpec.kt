@@ -77,11 +77,7 @@ class ContactSpec : AbstractSpec(appKey = AppKey("maia_contact"), defaultSchemaN
     }
 
 
-    /**
-     * Reference data is written by SQL, so this entity has no version history. "within" is a plain
-     * id because a spec cannot declare a self-reference. The application's migration adds that
-     * foreign key by hand.
-     */
+    /** Reference data is written by SQL, so this entity has no version history. */
     val geographicBoundaryEntityDef = entity(
         "org.maiaframework.contact", "GeographicBoundary",
         recordVersionHistory = false,
@@ -99,9 +95,7 @@ class ContactSpec : AbstractSpec(appKey = AppKey("maia_contact"), defaultSchemaN
             nullable()
             lengthConstraint(max = 20)
         }
-        field("withinId", FieldTypes.uuid) {
-            nullable()
-        }
+        foreignKeySelfReference("within")
     }
 
 

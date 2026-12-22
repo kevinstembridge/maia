@@ -24,7 +24,7 @@ object GeographicBoundaryEntityMeta {
 
     const val type = "type"
 
-    const val withinId = "within_id"
+    const val within = "within_id"
 
     val ENTITY_KEY = EntityKey("GeographicBoundary")
 
@@ -46,7 +46,7 @@ object GeographicBoundaryEntityMeta {
             "id" -> "id"
             "name" -> "name"
             "type" -> "type"
-            "withinId" -> "within_id"
+            "within" -> "within_id"
             else ->
                 throw IllegalArgumentException("Unknown classFieldName [$classFieldName]")
         }

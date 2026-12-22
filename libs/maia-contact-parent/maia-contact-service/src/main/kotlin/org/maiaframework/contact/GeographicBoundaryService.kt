@@ -33,7 +33,7 @@ open class GeographicBoundaryService(
             .findAllBy(
                 filters.and(
                     filters.type.eq(GeographicBoundaryType.STATE_OR_PROVINCE),
-                    filters.withinId.eq(countryId),
+                    filters.within.eq(countryId),
                 )
             )
             .sortedByName()

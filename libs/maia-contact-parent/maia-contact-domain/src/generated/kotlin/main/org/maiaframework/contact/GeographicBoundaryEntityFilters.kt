@@ -89,7 +89,7 @@ class GeographicBoundaryEntityFilters {
         }
 
 
-    val withinId: FieldFilter<UUID?> 
+    val within: FieldFilter<UUID?> 
         get() {
 
             return FieldFilter("within_id", Types.OTHER, this.sqlParamCounter) { value -> value?.toString() }

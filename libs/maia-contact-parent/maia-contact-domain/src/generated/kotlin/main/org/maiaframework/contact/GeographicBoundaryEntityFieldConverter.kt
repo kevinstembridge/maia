@@ -29,7 +29,7 @@ class GeographicBoundaryEntityFieldConverter : EntityFieldConverter {
                 return inputValue
             "type" -> // type
                 return (inputValue as GeographicBoundaryType).name
-            "within_id" -> // withinId
+            "within_id" -> // within
                 return (inputValue as UUID).toString()
              else -> throw RuntimeException("Unknown tableColumnName [$tableColumnName]")
         }

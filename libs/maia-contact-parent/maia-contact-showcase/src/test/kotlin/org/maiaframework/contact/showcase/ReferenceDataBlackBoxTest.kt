@@ -51,7 +51,7 @@ class ReferenceDataBlackBoxTest : AbstractBlackBoxTest() {
             .toList()
 
         assertThat(states.map { it.name }).noneMatch { it.contains('[') || it.contains("(EH") }
-        assertThat(states.map { it.withinId to it.name.lowercase() }).doesNotHaveDuplicates()
+        assertThat(states.map { it.within to it.name.lowercase() }).doesNotHaveDuplicates()
         assertThat(states.single { it.code == "GB-WLS" }.name).isEqualTo("Wales")
         assertThat(states.single { it.code == "UZ-TO" }.name).isEqualTo("Toshkent (Region)")
         // The id is derived from the ISO code alone, so cleaning a name leaves it as it was.
@@ -68,7 +68,7 @@ class ReferenceDataBlackBoxTest : AbstractBlackBoxTest() {
             code = null,
             name = "Nowhere",
             type = GeographicBoundaryType.CITY,
-            withinId = UUID.randomUUID(),
+            within = UUID.randomUUID(),
         )
 
         assertThatThrownBy { geographicBoundaryRepo.insert(orphan) }

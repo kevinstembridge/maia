@@ -35,7 +35,7 @@ class GeographicBoundaryBlackBoxTest : AbstractBlackBoxTest() {
         val california = states.single { it.name == "California" }
         assertThat(california.code).isEqualTo("US-CA")
         assertThat(california.abbreviation).isEqualTo("CA")
-        assertThat(california.withinId).isEqualTo(PostalAddressBlackBoxTest.UNITED_STATES)
+        assertThat(california.within).isEqualTo(PostalAddressBlackBoxTest.UNITED_STATES)
 
     }
 

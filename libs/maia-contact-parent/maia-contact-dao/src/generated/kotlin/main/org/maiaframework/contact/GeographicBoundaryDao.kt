@@ -44,7 +44,7 @@ class GeographicBoundaryDao(
                 :id,
                 :name,
                 :type,
-                :withinId
+                :within
             )
             """.trimIndent(),
             SqlParams().apply {
@@ -54,7 +54,7 @@ class GeographicBoundaryDao(
                 addValue("id", entity.id)
                 addValue("name", entity.name)
                 addValue("type", entity.type)
-                addValue("withinId", entity.withinId)
+                addValue("within", entity.within)
             }
         )
 
@@ -80,7 +80,7 @@ class GeographicBoundaryDao(
                 :id,
                 :name,
                 :type,
-                :withinId
+                :within
             )
             """.trimIndent(),
             entities.map { entity ->
@@ -91,7 +91,7 @@ class GeographicBoundaryDao(
                     addValue("id", entity.id)
                     addValue("name", entity.name)
                     addValue("type", entity.type)
-                    addValue("withinId", entity.withinId)
+                    addValue("within", entity.within)
                 }
             }
         )
@@ -279,6 +279,24 @@ class GeographicBoundaryDao(
             SqlParams(),
             this.entityRowMapper,
         )
+
+    }
+
+
+    fun existsByWithin(within: UUID): Boolean {
+
+        val count = jdbcOps.queryForInt(
+            """
+            select count(*)
+            from contact.geographic_boundary
+            where within_id = :within
+            """.trimIndent(),
+            SqlParams().apply {
+                addValue("within", within)
+            }
+        )
+
+        return count > 0
 
     }
 

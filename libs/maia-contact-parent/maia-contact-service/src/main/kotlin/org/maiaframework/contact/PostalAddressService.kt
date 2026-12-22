@@ -127,7 +127,7 @@ open class PostalAddressService(
 
         if (address.stateId != null) {
             val state = geographicBoundaryRepo.findByPrimaryKeyOrNull(address.stateId)
-            require(state?.type == GeographicBoundaryType.STATE_OR_PROVINCE && state.withinId == address.countryId) {
+            require(state?.type == GeographicBoundaryType.STATE_OR_PROVINCE && state.within == address.countryId) {
                 "No state with id ${address.stateId} in country ${address.countryId}."
             }
         }
@@ -172,7 +172,7 @@ open class PostalAddressService(
             code = null,
             name = name,
             type = type,
-            withinId = withinId,
+            within = withinId,
         )
 
         geographicBoundaryRepo.insert(boundary)
