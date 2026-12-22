@@ -325,3 +325,21 @@ _Avoid_: History, sample period
 **System admin**:
 A user with the system-wide admin role, who administers users, user groups and every Amy project, as distinct from a project admin.
 _Avoid_: Super admin, global admin
+
+### Contact mechanisms
+
+**Contact Mechanism**:
+A means of reaching someone or something: a postal address, telecommunications number or electronic address. It has no owner, and more than one Party may use the same one.
+_Avoid_: Contact details, Contact
+
+**Contact Mechanism Application**:
+The use of a Contact Mechanism by one party or thing, from one date until another. It is what links a Contact Mechanism to whoever it reaches.
+_Avoid_: Contact link, ownership
+
+**Correction**:
+An edit that fixes a mistake in a Contact Mechanism's details without changing what it reaches. Allowed only while a single Party uses the Contact Mechanism. Any other edit gives the editing Party a different Contact Mechanism and leaves the old one as it was for everyone else.
+_Avoid_: Update, edit
+
+**Geographic Boundary**:
+A named area that places a postal address, such as a country, state, province, city or postal code. Each lies within at most one other Geographic Boundary.
+_Avoid_: Region, location
