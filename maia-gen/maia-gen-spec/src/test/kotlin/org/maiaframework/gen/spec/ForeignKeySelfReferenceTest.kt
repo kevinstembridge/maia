@@ -1,8 +1,10 @@
 package org.maiaframework.gen.spec
 
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
 import org.maiaframework.gen.spec.definition.AppKey
+import org.maiaframework.gen.spec.definition.ModelDefinitionException
 import org.maiaframework.gen.spec.definition.lang.FieldTypes
 
 class ForeignKeySelfReferenceTest {
@@ -79,6 +81,94 @@ class ForeignKeySelfReferenceTest {
 
         assertThat(spec.area.allForeignKeyEntityFieldDefs.map { it.tableColumnName.value })
             .containsExactlyInAnyOrder("within_id", "replaces_id")
+
+    }
+
+
+    @Test
+    fun `an abstract Entity cannot declare a Self-reference`() {
+
+        assertThatThrownBy {
+            object : AbstractSpec(AppKey("Test")) {
+
+                val party = entity("com.example", "Party", recordVersionHistory = false) {
+                    isAbstract = true
+                    foreignKeySelfReference("within")
+                }
+
+            }
+        }
+            .isInstanceOf(ModelDefinitionException::class.java)
+            .hasMessageContaining("Party")
+            .hasMessageContaining("inheritance")
+
+    }
+
+
+    @Test
+    fun `a subtype cannot declare a Self-reference`() {
+
+        assertThatThrownBy {
+            object : AbstractSpec(AppKey("Test")) {
+
+                val party = entity("com.example", "Party", recordVersionHistory = false) {
+                    isAbstract = true
+                }
+
+                val person = entity("com.example", "Person", recordVersionHistory = false) {
+                    superclass(party)
+                    foreignKeySelfReference("within")
+                }
+
+            }
+        }
+            .isInstanceOf(ModelDefinitionException::class.java)
+            .hasMessageContaining("Person")
+            .hasMessageContaining("inheritance")
+
+    }
+
+
+    @Test
+    fun `a parent Entity cannot declare a Self-reference, even when it is concrete`() {
+
+        assertThatThrownBy {
+            object : AbstractSpec(AppKey("Test")) {
+
+                val party = entity("com.example", "Party", recordVersionHistory = false) {
+                    foreignKeySelfReference("within")
+                }
+
+                val person = entity("com.example", "Person", recordVersionHistory = false) {
+                    superclass(party)
+                }
+
+            }
+        }
+            .isInstanceOf(ModelDefinitionException::class.java)
+            .hasMessageContaining("Party")
+            .hasMessageContaining("inheritance")
+
+    }
+
+
+    @Test
+    fun `an Entity with a composite primary key cannot declare a Self-reference`() {
+
+        assertThatThrownBy {
+            object : AbstractSpec(AppKey("Test")) {
+
+                val area = entity("com.example", "Area", recordVersionHistory = false) {
+                    field("country", FieldTypes.string) { primaryKey() }
+                    field("code", FieldTypes.string) { primaryKey() }
+                    foreignKeySelfReference("within")
+                }
+
+            }
+        }
+            .isInstanceOf(ModelDefinitionException::class.java)
+            .hasMessageContaining("Area")
+            .hasMessageContaining("composite primary key")
 
     }
 
