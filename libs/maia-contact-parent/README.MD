@@ -1,18 +1,23 @@
 # maia-contact
 
 Contact mechanisms (ADR-0016), following Len Silverston's Level 4 Contact Mechanism Pattern. So far:
-postal addresses, the applications that record their use, and countries. Backend only.
+postal addresses, the applications that record their use, and the Geographic Boundaries that place
+them. Backend only.
 
 ## Using it
 
 1. Depend on `maia-contact-starter`, which auto-configures the repos and services.
 2. In your own migration, create the `contact` schema and copy in the tables from
    `maia-contact-dao/src/generated/sql/create_entity_tables.sql`.
-3. In the same migration, add the foreign key the Generator cannot declare:
+3. In the same migration, add the constraints the Generator cannot declare:
 
        ALTER TABLE contact.geographic_boundary
            ADD CONSTRAINT geographic_boundary_within_id_fkey
            FOREIGN KEY (within_id) REFERENCES contact.geographic_boundary(id);
+
+       CREATE UNIQUE INDEX geographic_boundary_typed_name_key
+           ON contact.geographic_boundary (within_id, type, lower(name))
+           WHERE type IN ('CITY', 'POSTAL_CODE');
 
 4. Add `classpath:db/contact` to Flyway's locations for the reference data.
 5. To link records of your own, instantiate `ContactSpec` in your spec and pass
@@ -21,16 +26,28 @@ postal addresses, the applications that record their use, and countries. Backend
 
 `maia-contact-showcase` is a test application that does all of this.
 
+## Geographic Boundaries
+
+Countries and their states or provinces are preloaded. `GeographicBoundaryService` lists them,
+ordered by name. Cities and postal codes are created by `PostalAddressService` from what is typed:
+a name is trimmed, and one that matches ignoring case under the same parent reuses the existing
+record, keeping the spelling first typed. A city lies within the address's state, or within its
+country when it has none. A postal code lies within the country.
+
+Only the top level of each country's ISO 3166-2 subdivisions is loaded, so that a state or province
+always lies directly within its country. That gives, for example, the four nations of the United
+Kingdom and the regions of France and Italy, not their counties, departments or provinces.
+
 ## Schema diff
 
 The schema diff only compares the tables of the specs you give it, so your application's diff does
 not look at the `contact` tables. A diff of `ContactApplicationSpec` itself reports the hand-written
 foreign key as a warning (`extra foreign key on column 'within_id'`), with no error and no fix SQL.
-Keep the constraint.
+Keep the constraint, and the index.
 
 ## Reference data and its licence
 
-Countries are ISO 3166-1, taken from the Debian
+Countries are ISO 3166-1 and states or provinces ISO 3166-2, taken from the Debian
 [iso-codes](https://salsa.debian.org/iso-codes-team/iso-codes) dataset. iso-codes is licensed
 **LGPL-2.1-or-later**, unlike the rest of Maia (Apache-2.0). That licence allows using, changing and
 redistributing the data, so the derived file

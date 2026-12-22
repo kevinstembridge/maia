@@ -52,3 +52,8 @@ CREATE TABLE contact.postal_address_boundary (
 ALTER TABLE contact.geographic_boundary
     ADD CONSTRAINT geographic_boundary_within_id_fkey
     FOREIGN KEY (within_id) REFERENCES contact.geographic_boundary(id);
+
+-- Hand-written: one city or postal code of a name, ignoring case, under the same parent.
+CREATE UNIQUE INDEX geographic_boundary_typed_name_key
+    ON contact.geographic_boundary (within_id, type, lower(name))
+    WHERE type IN ('CITY', 'POSTAL_CODE');

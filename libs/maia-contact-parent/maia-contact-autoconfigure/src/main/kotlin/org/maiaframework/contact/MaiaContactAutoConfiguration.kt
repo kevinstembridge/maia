@@ -55,13 +55,27 @@ class MaiaContactAutoConfiguration {
 
 
     @Bean
+    fun geographicBoundaryByNameDao(dataSource: DataSource): GeographicBoundaryByNameDao {
+
+        return GeographicBoundaryByNameDao(jdbcOps(dataSource))
+
+    }
+
+
+    @Bean
     fun postalAddressService(
         postalAddressRepo: PostalAddressRepo,
         postalAddressBoundaryRepo: PostalAddressBoundaryRepo,
         geographicBoundaryRepo: GeographicBoundaryRepo,
+        geographicBoundaryByNameDao: GeographicBoundaryByNameDao,
     ): PostalAddressService {
 
-        return PostalAddressService(postalAddressRepo, postalAddressBoundaryRepo, geographicBoundaryRepo)
+        return PostalAddressService(
+            postalAddressRepo,
+            postalAddressBoundaryRepo,
+            geographicBoundaryRepo,
+            geographicBoundaryByNameDao,
+        )
 
     }
 
@@ -72,6 +86,14 @@ class MaiaContactAutoConfiguration {
     ): ContactMechanismApplicationService {
 
         return ContactMechanismApplicationService(contactMechanismApplicationRepo)
+
+    }
+
+
+    @Bean
+    fun geographicBoundaryService(geographicBoundaryRepo: GeographicBoundaryRepo): GeographicBoundaryService {
+
+        return GeographicBoundaryService(geographicBoundaryRepo)
 
     }
 
