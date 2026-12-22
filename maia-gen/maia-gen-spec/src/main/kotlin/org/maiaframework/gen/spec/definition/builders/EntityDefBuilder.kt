@@ -18,6 +18,7 @@ import org.maiaframework.gen.spec.definition.ForeignKeyTarget
 import org.maiaframework.gen.spec.definition.IndexDef
 import org.maiaframework.gen.spec.definition.IntTypeDef
 import org.maiaframework.gen.spec.definition.LongTypeDef
+import org.maiaframework.gen.spec.definition.ModelDefinitionException
 import org.maiaframework.gen.spec.definition.ModuleName
 import org.maiaframework.gen.spec.definition.SimpleResponseDtoDef
 import org.maiaframework.gen.spec.definition.StringTypeDef
@@ -131,6 +132,8 @@ class EntityDefBuilder(
 
     fun build(): EntityDef {
 
+        checkSelfReferencesAreNotInherited()
+
         val entityFieldDefs = buildEntityFieldDefs()
         val indexDefs = buildIndexDefs(entityFieldDefs)
         val crudDef = this.crudDefBuilder.build(this.superclassEntityDef)
@@ -180,6 +183,28 @@ class EntityDefBuilder(
     }
 
 
+    /** A parent that is not abstract is only known to be one once its subtype is built. */
+    private fun checkSelfReferencesAreNotInherited() {
+
+        val declaresSelfReference = this.foreignKeyFieldDefBuilders.any { it is ForeignKeySelfReferenceFieldDefBuilder }
+
+        if (declaresSelfReference && (this.isAbstract || this.superclassEntityDef != null)) {
+            throw selfReferenceInInheritanceError(this.entityBaseName)
+        }
+
+        this.superclassEntityDef
+            ?.allForeignKeyEntityFieldDefs
+            ?.firstOrNull { it.foreignKeyFieldDef?.target?.isSelfReference == true }
+            ?.let { throw selfReferenceInInheritanceError(it.entityBaseName) }
+
+    }
+
+
+    private fun selfReferenceInInheritanceError(entityBaseName: EntityBaseName) = ModelDefinitionException(
+        "Entity '$entityBaseName': foreignKeySelfReference() is not supported on an Entity in Entity inheritance (abstract, parent or subtype)"
+    )
+
+
     private fun buildEntityFieldDefs(): List<EntityFieldDef> {
 
         val entityFieldDefs = this.entityFieldDefBuilders.map { it.build() }
@@ -217,10 +242,18 @@ class EntityDefBuilder(
         }
 
         val selfTarget = {
+            val primaryKeyFields = entityFieldDefs.plus(listOfNotNull(idField)).filter { it.isPrimaryKey.value }
+
+            if (primaryKeyFields.size > 1) {
+                throw ModelDefinitionException(
+                    "Entity '${this.entityBaseName}': foreignKeySelfReference() is not supported on an Entity with a composite primary key"
+                )
+            }
+
             ForeignKeyTarget.self(
                 this.entityBaseName,
                 this.tableName ?: TableName(this.entityBaseName.toSnakeCase()),
-                entityFieldDefs.plus(listOfNotNull(idField)).filter { it.isPrimaryKey.value }
+                primaryKeyFields
             )
         }
 
@@ -468,6 +501,12 @@ class EntityDefBuilder(
 
     /**
      * Declares a Self-reference: a foreign key from this Entity to itself. It is always optional.
+     *
+     * Cycles are not prevented by the Spec, the database or the generated code. A record can reference itself, or
+     * records can reference each other in a loop, so guard against that yourself if it matters. A record that
+     * references itself shows as referenced until the field is cleared.
+     *
+     * Not supported on an Entity in Entity inheritance (abstract, parent or subtype) or with a composite primary key.
      */
     fun foreignKeySelfReference(
         fieldName: String,
