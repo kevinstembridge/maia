@@ -3,11 +3,14 @@
 
 package org.maiaframework.showcase.self_reference
 
+import org.maiaframework.domain.ChangeType
 import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.domain.persist.FieldUpdate
+import org.maiaframework.jdbc.BulkOptimisticLockingException
 import org.maiaframework.jdbc.EntityNotFoundException
 import org.maiaframework.jdbc.JdbcOps
 import org.maiaframework.jdbc.MaiaRowMapper
+import org.maiaframework.jdbc.OptimisticLockingException
 import org.maiaframework.jdbc.SqlParams
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
@@ -18,6 +21,7 @@ import java.util.UUID
 @Repository
 class SelfReferenceSampleDao(
     private val fieldConverter: SelfReferenceSampleEntityFieldConverter,
+    private val historyDao: SelfReferenceSampleHistoryDao,
     private val jdbcOps: JdbcOps
 ) {
 
@@ -39,11 +43,15 @@ class SelfReferenceSampleDao(
                 created_timestamp,
                 id,
                 name,
+                replaces_id,
+                version,
                 within_id
             ) values (
                 :createdTimestamp,
                 :id,
                 :name,
+                :replaces,
+                :version,
                 :within
             )
             """.trimIndent(),
@@ -51,9 +59,13 @@ class SelfReferenceSampleDao(
                 addValue("createdTimestamp", entity.createdTimestamp)
                 addValue("id", entity.id)
                 addValue("name", entity.name)
+                addValue("replaces", entity.replaces)
+                addValue("version", entity.version)
                 addValue("within", entity.within)
             }
         )
+
+        insertHistory(entity, ChangeType.CREATE)
 
     }
 
@@ -66,11 +78,15 @@ class SelfReferenceSampleDao(
                 created_timestamp,
                 id,
                 name,
+                replaces_id,
+                version,
                 within_id
             ) values (
                 :createdTimestamp,
                 :id,
                 :name,
+                :replaces,
+                :version,
                 :within
             )
             """.trimIndent(),
@@ -79,10 +95,67 @@ class SelfReferenceSampleDao(
                     addValue("createdTimestamp", entity.createdTimestamp)
                     addValue("id", entity.id)
                     addValue("name", entity.name)
+                    addValue("replaces", entity.replaces)
+                    addValue("version", entity.version)
                     addValue("within", entity.within)
                 }
             }
         )
+
+        bulkInsertHistory(entities, ChangeType.CREATE)
+
+    }
+
+
+    private fun insertHistory(entity: SelfReferenceSampleEntity, changeType: ChangeType) {
+
+        insertHistory(entity, entity.version, changeType)
+
+    }
+
+
+    private fun insertHistory(entity: SelfReferenceSampleEntity, version: Long, changeType: ChangeType) {
+
+        val withinVersion = entity.within?.let { if (it == entity.id) version else this.findVersionByPrimaryKey(it) }
+        val replacesVersion = entity.replaces?.let { if (it == entity.id) version else this.findVersionByPrimaryKey(it) }
+
+        this.historyDao.insert(history(entity, version, changeType, withinVersion, replacesVersion))
+
+    }
+
+
+    private fun bulkInsertHistory(entities: List<SelfReferenceSampleEntity>, changeType: ChangeType) {
+
+        val historyEntities = entities.map { history(it, it.version, changeType, it.within?.let { id -> if (id == it.id) it.version else this.findVersionByPrimaryKey(id) }, it.replaces?.let { id -> if (id == it.id) it.version else this.findVersionByPrimaryKey(id) }) }
+        this.historyDao.bulkInsert(historyEntities)
+
+    }
+
+
+    private fun history(
+        entity: SelfReferenceSampleEntity,
+        version: Long,
+        changeType: ChangeType,
+        withinVersion: Long?,
+        replacesVersion: Long?
+    ): SelfReferenceSampleHistoryEntity {
+
+        val id = entity.id
+        val createdTimestamp = entity.createdTimestamp
+        val name = entity.name
+        val replaces = entity.replaces
+        val within = entity.within
+
+        return SelfReferenceSampleHistoryEntity(
+                changeType,
+                createdTimestamp,
+                id,
+                name,
+                replaces,
+                replacesVersion,
+                version,
+                within,
+                withinVersion)
 
     }
 
@@ -157,6 +230,18 @@ class SelfReferenceSampleDao(
                 addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
+        )
+
+    }
+
+
+    fun findVersionByPrimaryKey(id: UUID): Long {
+
+        return jdbcOps.queryForLong(
+            "select version from maia.self_reference_sample where id = :id",
+            SqlParams().apply {
+                addValue("id", id)
+            }
         )
 
     }
@@ -289,6 +374,24 @@ class SelfReferenceSampleDao(
     }
 
 
+    fun existsByReplaces(replaces: UUID): Boolean {
+
+        val count = jdbcOps.queryForInt(
+            """
+            select count(*)
+            from maia.self_reference_sample
+            where replaces_id = :replaces
+            """.trimIndent(),
+            SqlParams().apply {
+                addValue("replaces", replaces)
+            }
+        )
+
+        return count > 0
+
+    }
+
+
     fun fetchForEdit(id: UUID): SelfReferenceSampleFetchForEditDto {
 
         return this.jdbcOps.queryForList(
@@ -297,11 +400,16 @@ class SelfReferenceSampleDao(
                 maia.self_reference_sample.created_timestamp as createdTimestamp,
                 maia.self_reference_sample.id as id,
                 maia.self_reference_sample.name as name,
+                replaces_self_reference_sample.id as replacesId,
+                replaces_self_reference_sample.name as replacesName,
+                maia.self_reference_sample.version as version,
                 within_self_reference_sample.id as withinId,
                 within_self_reference_sample.name as withinName
             from maia.self_reference_sample
             left join maia.self_reference_sample within_self_reference_sample
                 on within_self_reference_sample.id = maia.self_reference_sample.within_id
+            left join maia.self_reference_sample replaces_self_reference_sample
+                on replaces_self_reference_sample.id = maia.self_reference_sample.replaces_id
             where maia.self_reference_sample.id = :id
             """,
             SqlParams().apply {
@@ -329,6 +437,7 @@ class SelfReferenceSampleDao(
         sql.append("update maia.self_reference_sample set ")
 
         val fieldClauses = updater.fields
+            .plus(FieldUpdate("version_incremented", "version", updater.version + 1))
             .map { field ->
 
                 addField(field, sqlParams)
@@ -338,10 +447,27 @@ class SelfReferenceSampleDao(
 
         sql.append(fieldClauses)
         sql.append(" where id = :id")
+        sql.append(" and version = :version")
 
         sqlParams.addValue("id", updater.id)
 
-        return this.jdbcOps.update(sql.toString(), sqlParams)
+        sqlParams.addValue("version", updater.version)
+        sqlParams.addValue("version_incremented", updater.version + 1)
+
+        val updateCount = this.jdbcOps.update(sql.toString(), sqlParams)
+
+        if (updateCount == 0) {
+
+            throw OptimisticLockingException(SelfReferenceSampleEntityMeta.TABLE_NAME, updater.primaryKeyMap, updater.version)
+
+        } else {
+
+            val updatedEntity = findByPrimaryKey(updater.id)
+            insertHistory(updatedEntity, ChangeType.UPDATE)
+
+        }
+
+        return updateCount
 
     }
 
@@ -350,6 +476,7 @@ class SelfReferenceSampleDao(
 
         when (field.classFieldName) {
             "name" -> sqlParams.addValue("name", field.value as String)
+            "replaces" -> sqlParams.addValue("replaces", field.value as UUID?)
             "within" -> sqlParams.addValue("within", field.value as UUID?)
         }
 
@@ -359,6 +486,8 @@ class SelfReferenceSampleDao(
     fun bulkSetFields(updaters: List<SelfReferenceSampleEntityUpdater>) {
 
         val groups = updaters.groupBy { updater -> updater.fields.map { it.classFieldName }.toSet() }
+        val failedUpdaters = mutableListOf<SelfReferenceSampleEntityUpdater>()
+        val updatedIds = mutableListOf<UUID>()
 
         groups.values.forEach { group ->
 
@@ -367,22 +496,75 @@ class SelfReferenceSampleDao(
             sql.append("update maia.self_reference_sample set ")
 
             val fieldClauses = representative.fields
+                .plus(FieldUpdate("version_incremented", "version", 0))
                 .joinToString(", ") { field -> "${field.dbColumnName} = :${field.classFieldName}" }
 
             sql.append(fieldClauses)
             sql.append(" where id = :id")
+            sql.append(" and version = :version")
 
             val sqlParamsList = group.map { updater ->
                 val sqlParams = SqlParams()
                 updater.fields.forEach { field -> addField(field, sqlParams) }
 
                 sqlParams.addValue("id", updater.id)
+                sqlParams.addValue("version", updater.version)
+                sqlParams.addValue("version_incremented", updater.version + 1)
                 sqlParams
             }
 
-            this.jdbcOps.batchUpdate(sql.toString(), sqlParamsList)
+            val updateCounts = this.jdbcOps.batchUpdate(sql.toString(), sqlParamsList)
+
+            group.forEachIndexed { i, updater ->
+                if (updateCounts[i] == 0) {
+                    failedUpdaters.add(updater)
+                } else {
+                    updatedIds.add(updater.id)
+                }
+            }
 
         }
+
+        val updatedEntities = findAllByPrimaryKeys(updatedIds)
+        bulkInsertHistory(updatedEntities, ChangeType.UPDATE)
+
+        if (failedUpdaters.isNotEmpty()) {
+            throw BulkOptimisticLockingException(SelfReferenceSampleEntityMeta.TABLE_NAME, failedUpdaters.map { it.id to it.version })
+        }
+
+    }
+
+
+    fun deleteByPrimaryKey(id: UUID): Boolean {
+
+        val existingEntity = findByPrimaryKeyOrNull(id) ?: return false
+
+        val deletedCount = this.jdbcOps.update(
+            "delete from maia.self_reference_sample where id = :id",
+            SqlParams().apply {
+                addValue("id", id)
+            }
+        )
+
+        if (deletedCount > 0) {
+
+            insertHistory(existingEntity, existingEntity.version + 1, ChangeType.DELETE)
+        }
+
+        return deletedCount > 0
+
+    }
+
+
+    fun removeByPrimaryKey(id: UUID): SelfReferenceSampleEntity? {
+
+        val found = findByPrimaryKeyOrNull(id)
+
+        if (found != null) {
+            deleteByPrimaryKey(id)
+        }
+
+        return found
 
     }
 

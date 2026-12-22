@@ -131,5 +131,15 @@ export class ForeignKeyReferenceService {
     }
 
 
+    public checkSelfReferenceSampleForReferences(id: string): Observable<ForeignKeyReferencesExistResponseDto> {
+
+        return this.http.get<ForeignKeyReferencesExistResponseDto>(
+            '/api/self-reference-sample/check_foreign_references/' + id,
+            this.httpOptions
+        );
+
+    }
+
+
 }
 

@@ -11,6 +11,8 @@ data class SelfReferenceSampleFetchForEditDto(
     val createdTimestamp: Instant,
     val id: UUID,
     val name: String,
+    val replaces: SelfReferenceSampleRefDto?,
+    val version: Long,
     val within: SelfReferenceSampleRefDto?
 ) {
 

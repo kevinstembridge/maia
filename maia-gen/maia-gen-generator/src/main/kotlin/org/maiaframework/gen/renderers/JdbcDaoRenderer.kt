@@ -101,23 +101,43 @@ class JdbcDaoRenderer(
     private val historizedForeignKeyFieldDefs: List<EntityFieldDef> = historizedForeignKeyFieldDefsFor(entityDef)
 
 
+    /** The other Entities whose DAOs are needed to look up versions. A Self-reference is looked up in this DAO. */
     private val historizedForeignEntityDefs: List<EntityDef> = (
         if (entityHierarchy.hasSubclasses()) {
             entityHierarchy.concreteEntityDefs.flatMap { historizedForeignKeyFieldDefsFor(it) }
         } else {
             historizedForeignKeyFieldDefs
         }
-    ).map { it.foreignKeyFieldDef!!.foreignEntityDef }.distinct()
+    ).map { it.foreignKeyFieldDef!! }
+        .filterNot { it.isSelfReference }
+        .map { it.foreignEntityDef }
+        .distinct()
+
+
+    /**
+     * The expression for the version of the record that [fk] points at. A record that points at itself has the
+     * version of the history row being written, which after a delete can no longer be read from the table.
+     */
+    private fun versionLookupFor(fk: EntityFieldDef, targetId: String, entity: String, version: String): String {
+
+        val foreignKeyFieldDef = fk.foreignKeyFieldDef!!
+
+        return if (foreignKeyFieldDef.isSelfReference) {
+            "if ($targetId == $entity.id) $version else this.findVersionByPrimaryKey($targetId)"
+        } else {
+            val daoRef = "this.${foreignKeyFieldDef.foreignEntityDef.entityBaseName.firstToLower()}Dao"
+            "$daoRef.findVersionByPrimaryKey($targetId)"
+        }
+
+    }
 
 
     private fun versionLookupLinesFor(fkFieldDefs: List<EntityFieldDef>): String = fkFieldDefs.joinToString("\n") { fk ->
-        val foreignEntityDef = fk.foreignKeyFieldDef!!.foreignEntityDef
-        val daoRef = "this.${foreignEntityDef.entityBaseName.firstToLower()}Dao"
         val versionValName = "${fk.classFieldName}Version"
         if (fk.nullable) {
-            "        val $versionValName = entity.${fk.classFieldName}?.let { $daoRef.findVersionByPrimaryKey(it) }"
+            "        val $versionValName = entity.${fk.classFieldName}?.let { ${versionLookupFor(fk, "it", "entity", "version")} }"
         } else {
-            "        val $versionValName = $daoRef.findVersionByPrimaryKey(entity.${fk.classFieldName})"
+            "        val $versionValName = ${versionLookupFor(fk, "entity.${fk.classFieldName}", "entity", "version")}"
         }
     }
 
@@ -126,12 +146,10 @@ class JdbcDaoRenderer(
 
 
     private fun versionArgsCsvSuffixFor(fkFieldDefs: List<EntityFieldDef>): String = fkFieldDefs.joinToString("") { fk ->
-        val foreignEntityDef = fk.foreignKeyFieldDef!!.foreignEntityDef
-        val daoRef = "this.${foreignEntityDef.entityBaseName.firstToLower()}Dao"
         val lookup = if (fk.nullable) {
-            "it.${fk.classFieldName}?.let { id -> $daoRef.findVersionByPrimaryKey(id) }"
+            "it.${fk.classFieldName}?.let { id -> ${versionLookupFor(fk, "id", "it", "it.version")} }"
         } else {
-            "$daoRef.findVersionByPrimaryKey(it.${fk.classFieldName})"
+            versionLookupFor(fk, "it.${fk.classFieldName}", "it", "it.version")
         }
         ", $lookup"
     }

@@ -6,6 +6,7 @@ package org.maiaframework.showcase.self_reference
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.security.access.prepost.PreAuthorize
+import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
@@ -66,6 +67,24 @@ class SelfReferenceSampleCrudEndpoint(val crudService: SelfReferenceSampleCrudSe
     fun updateWithin(@RequestBody editDto: SelfReferenceSampleUpdate_withinRequestDto) {
 
         this.crudService.updateWithin(editDto)
+
+    }
+
+
+    @PutMapping("/api/self-reference-sample/inline/replaces", produces = [MediaType.APPLICATION_JSON_VALUE])
+    @PreAuthorize("hasAuthority('WRITE')")
+    fun updateReplaces(@RequestBody editDto: SelfReferenceSampleUpdate_replacesRequestDto) {
+
+        this.crudService.updateReplaces(editDto)
+
+    }
+
+
+    @DeleteMapping("/api/self-reference-sample/{id}")
+    @PreAuthorize("hasAuthority('WRITE')")
+    fun deleteById(@PathVariable("id") id: UUID) {
+
+        this.crudService.delete(id)
 
     }
 

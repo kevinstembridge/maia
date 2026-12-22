@@ -93,7 +93,9 @@ class ApplicationModelDef(
 
     fun entitiesThatReference(referencedEntityDef: EntityDef): List<EntityDef> {
 
-        return this.entityDefs.filter { entityDef: EntityDef ->
+        // A Self-reference is copied to the Entity's own History entity, whose rows point at the history table and so
+        // never stop the Entity being deleted.
+        return this.entityDefs.filter { it !== referencedEntityDef.historyEntityDef }.filter { entityDef: EntityDef ->
 
             entityDef.allForeignKeyEntityFieldDefs.mapNotNull { it.foreignKeyFieldDef?.foreignEntityDef }.contains(referencedEntityDef)
 

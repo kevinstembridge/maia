@@ -50,5 +50,12 @@ export class SelfReferenceSampleCrudService {
     }
 
 
+    public delete(id: string): Observable<any> {
+
+        return this.http.delete('/api/self-reference-sample/' + id, this.httpOptions);
+
+    }
+
+
 }
 

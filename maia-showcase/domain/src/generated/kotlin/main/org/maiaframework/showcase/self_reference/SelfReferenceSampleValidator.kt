@@ -8,7 +8,10 @@ import org.maiaframework.common.entityvalidation.ValidationResult
 import org.maiaframework.common.entityvalidation.Violations
 
 
-class SelfReferenceSampleValidator(private val withinExistsLookup: SelfReferenceSampleWithinExistsLookup) {
+class SelfReferenceSampleValidator(
+    private val replacesExistsLookup: SelfReferenceSampleReplacesExistsLookup,
+    private val withinExistsLookup: SelfReferenceSampleWithinExistsLookup
+) {
 
 
     fun validate(entity: SelfReferenceSampleEntity): ValidationResult {
@@ -18,6 +21,10 @@ class SelfReferenceSampleValidator(private val withinExistsLookup: SelfReference
         entity.name.let { value ->
             if (value.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "name", emptyMap(), "Name must not be blank") }
             if (value.length > 100L) { violations.add(ConstraintKind.LENGTH, "name", mapOf("max" to 100L), "Name length must be at most 100") }
+        }
+
+        entity.replaces.let { value ->
+            if (value != null && !this.replacesExistsLookup.replacesExists(value)) { violations.add(ConstraintKind.FOREIGN_KEY, "replaces", emptyMap(), "Replaces must reference an existing record") }
         }
 
         entity.within.let { value ->

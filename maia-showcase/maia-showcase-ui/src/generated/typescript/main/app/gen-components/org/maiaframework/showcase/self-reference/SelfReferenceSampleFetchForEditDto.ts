@@ -8,6 +8,8 @@ export interface SelfReferenceSampleFetchForEditDto {
     createdTimestamp: string;
     id: string;
     name: string;
+    replaces?: SelfReferenceSampleRefDto;
+    version: number;
     within?: SelfReferenceSampleRefDto;
 }
 

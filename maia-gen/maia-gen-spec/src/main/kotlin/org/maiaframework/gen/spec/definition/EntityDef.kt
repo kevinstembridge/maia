@@ -96,6 +96,21 @@ class EntityDef(
     }
 
 
+    /**
+     * The foreign keys of this Entity to check before a [referencedEntityDef] is deleted: every Self-reference,
+     * otherwise only the first foreign key to that Entity.
+     */
+    fun foreignKeyFieldDefsForDeleteCheck(referencedEntityDef: EntityDef): List<EntityFieldDef> {
+
+        val foreignKeys = allForeignKeyEntityFieldDefs
+            .filter { it.foreignKeyFieldDef!!.foreignEntityDef.entityBaseName == referencedEntityDef.entityBaseName }
+
+        return foreignKeys.filter { it.foreignKeyFieldDef!!.isSelfReference }
+            .ifEmpty { foreignKeys.take(1) }
+
+    }
+
+
     val idField: ClassFieldDef by lazy {
 
         if (hasCompositePrimaryKey) {

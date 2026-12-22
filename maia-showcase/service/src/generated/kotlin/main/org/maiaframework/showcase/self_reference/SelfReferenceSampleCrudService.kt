@@ -4,6 +4,7 @@
 package org.maiaframework.showcase.self_reference
 
 import org.maiaframework.domain.UUIDFactory
+import org.maiaframework.jdbc.OptimisticLockingException
 import org.maiaframework.problem.MaiaProblems
 import org.maiaframework.webapp.domain.auth.CurrentUserHolder
 import org.slf4j.LoggerFactory
@@ -18,8 +19,8 @@ import java.util.UUID
 class SelfReferenceSampleCrudService(
     private val entityRepo: SelfReferenceSampleRepo,
     private val maiaProblems: MaiaProblems,
+    private val replacesExistsLookup: SelfReferenceSampleReplacesExistsLookup,
     private val selfReferenceSampleCrudNotifier: SelfReferenceSampleCrudNotifier,
-    private val selfReferenceSampleRepo: SelfReferenceSampleRepo,
     private val withinExistsLookup: SelfReferenceSampleWithinExistsLookup
 ) {
 
@@ -27,7 +28,10 @@ class SelfReferenceSampleCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
-    private val entityValidator = SelfReferenceSampleValidator(withinExistsLookup = withinExistsLookup)
+    private val entityValidator = SelfReferenceSampleValidator(
+        withinExistsLookup = withinExistsLookup,
+        replacesExistsLookup = replacesExistsLookup,
+    )
 
 
     @Transactional
@@ -48,14 +52,18 @@ class SelfReferenceSampleCrudService(
     private fun buildEntity(createDto: SelfReferenceSampleCreateRequestDto): SelfReferenceSampleEntity {
 
         val name: String = createDto.name
+        val replaces: UUID? = createDto.replaces
         val within: UUID? = createDto.within
         val id = UUIDFactory.newId()
         val createdTimestamp = Instant.now()
+        val version = 1L
 
         return SelfReferenceSampleEntity(
             createdTimestamp,
             id,
             name,
+            replaces,
+            version,
             within
         )
 
@@ -93,17 +101,25 @@ class SelfReferenceSampleCrudService(
         val existing = this.entityRepo.findByPrimaryKeyOrNull(id)
             ?: throw this.maiaProblems.recordNotFound("SelfReferenceSample")
 
+        if (editDto.version != existing.version) {
+            throw OptimisticLockingException(SelfReferenceSampleEntityMeta.TABLE_NAME, mapOf("id" to existing.id), editDto.version)
+        }
+
         this.entityValidator.validate(
             SelfReferenceSampleEntity(
                 createdTimestamp = existing.createdTimestamp,
                 id = existing.id,
                 name = editDto.name,
+                replaces = editDto.replaces,
+                version = existing.version,
                 within = editDto.within
             )
         ).throwIfInvalid()
 
-        val updater = SelfReferenceSampleEntityUpdater.forPrimaryKey(id) {
+        val version = editDto.version
+        val updater = SelfReferenceSampleEntityUpdater.forPrimaryKey(id, version) {
             name(editDto.name)
+            replaces(editDto.replaces)
             within(editDto.within)
         }
 
@@ -125,17 +141,25 @@ class SelfReferenceSampleCrudService(
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
             ?: throw this.maiaProblems.recordNotFound("SelfReferenceSample")
 
+        if (editDto.version != existing.version) {
+            throw OptimisticLockingException(SelfReferenceSampleEntityMeta.TABLE_NAME, mapOf("id" to existing.id), editDto.version)
+        }
+
         this.entityValidator.validate(
             SelfReferenceSampleEntity(
                 createdTimestamp = existing.createdTimestamp,
                 id = existing.id,
                 name = editDto.name,
+                replaces = existing.replaces,
+                version = existing.version,
                 within = existing.within
             )
         ).throwIfInvalid()
 
 
-        val updater = SelfReferenceSampleEntityUpdater.forPrimaryKey(editDto.id) {
+        val version = editDto.version
+
+        val updater = SelfReferenceSampleEntityUpdater.forPrimaryKey(editDto.id, version) {
             name(editDto.name)
         }
 
@@ -157,18 +181,66 @@ class SelfReferenceSampleCrudService(
         val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
             ?: throw this.maiaProblems.recordNotFound("SelfReferenceSample")
 
+        if (editDto.version != existing.version) {
+            throw OptimisticLockingException(SelfReferenceSampleEntityMeta.TABLE_NAME, mapOf("id" to existing.id), editDto.version)
+        }
+
         this.entityValidator.validate(
             SelfReferenceSampleEntity(
                 createdTimestamp = existing.createdTimestamp,
                 id = existing.id,
                 name = existing.name,
+                replaces = existing.replaces,
+                version = existing.version,
                 within = editDto.within
             )
         ).throwIfInvalid()
 
 
-        val updater = SelfReferenceSampleEntityUpdater.forPrimaryKey(editDto.id) {
+        val version = editDto.version
+
+        val updater = SelfReferenceSampleEntityUpdater.forPrimaryKey(editDto.id, version) {
             within(editDto.within)
+        }
+
+        setFields(updater)
+
+    }
+
+
+    @Transactional
+    @PreAuthorize("hasAuthority('WRITE')")
+    fun updateReplaces(editDto: SelfReferenceSampleUpdate_replacesRequestDto) {
+
+        val currentUsername = CurrentUserHolder.currentUsername
+
+        logger.info("BEGIN: updateReplaces. currentUsername=${currentUsername}, dto=$editDto")
+
+        editDto.validateStructure().throwIfInvalid()
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(editDto.id)
+            ?: throw this.maiaProblems.recordNotFound("SelfReferenceSample")
+
+        if (editDto.version != existing.version) {
+            throw OptimisticLockingException(SelfReferenceSampleEntityMeta.TABLE_NAME, mapOf("id" to existing.id), editDto.version)
+        }
+
+        this.entityValidator.validate(
+            SelfReferenceSampleEntity(
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                name = existing.name,
+                replaces = editDto.replaces,
+                version = existing.version,
+                within = existing.within
+            )
+        ).throwIfInvalid()
+
+
+        val version = editDto.version
+
+        val updater = SelfReferenceSampleEntityUpdater.forPrimaryKey(editDto.id, version) {
+            replaces(editDto.replaces)
         }
 
         setFields(updater)
@@ -193,6 +265,29 @@ class SelfReferenceSampleCrudService(
         }
 
         return count
+
+    }
+
+
+    @Transactional
+    @PreAuthorize("hasAuthority('WRITE')")
+    fun delete(id: UUID) {
+
+        if (this.entityRepo.existsByWithin(id)) {
+            throw this.maiaProblems.foreignKeyRecordsExist("SelfReferenceSample")
+        }
+
+        if (this.entityRepo.existsByReplaces(id)) {
+            throw this.maiaProblems.foreignKeyRecordsExist("SelfReferenceSample")
+        }
+
+        val entityToDelete = this.entityRepo.findByPrimaryKeyOrNull(id)
+                ?: return
+
+        this.selfReferenceSampleCrudNotifier.onEntityBeforeDelete(entityToDelete)
+
+        this.entityRepo.deleteByPrimaryKey(id)
+        this.selfReferenceSampleCrudNotifier.onEntityDeleted(entityToDelete)
 
     }
 

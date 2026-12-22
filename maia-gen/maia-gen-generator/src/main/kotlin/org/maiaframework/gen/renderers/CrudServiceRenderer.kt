@@ -82,7 +82,8 @@ class CrudServiceRenderer(
         addConstructorArg(ClassFieldDef.aClassField("entityRepo", this.entityDef.entityRepoFqcn).privat().build())
         addConstructorArg(ClassFieldDef.aClassField("maiaProblems", Fqcns.MAIA_PROBLEMS).privat().build())
 
-        this.applicationModelDef.entitiesThatReference(this.entityDef).forEach { referencingEntityDef ->
+        // An Entity with a Self-reference already has its own repo, as entityRepo.
+        this.applicationModelDef.entitiesThatReference(this.entityDef).filter { it != this.entityDef }.forEach { referencingEntityDef ->
             addConstructorArg(ClassFieldDef.aClassField(referencingEntityDef.entityRepoFqcn.uqcn.firstToLower(), referencingEntityDef.entityRepoFqcn).privat().build())
         }
 
@@ -1150,20 +1151,26 @@ class CrudServiceRenderer(
 
         referencingEntities.forEach { referencingEntityDef ->
 
-            val daoName = referencingEntityDef.entityRepoFqcn.uqcn.firstToLower()
+            val daoName = if (referencingEntityDef == this.entityDef) {
+                "entityRepo"
+            } else {
+                referencingEntityDef.entityRepoFqcn.uqcn.firstToLower()
+            }
 
-            val field = referencingEntityDef.allForeignKeyEntityFieldDefs.find { it.foreignKeyFieldDef?.foreignEntityBaseName == this.entityDef.entityBaseName }
+            referencingEntityDef.foreignKeyFieldDefsForDeleteCheck(this.entityDef).forEach { field ->
 
-            val fieldName = field!!.classFieldName.firstToUpper()
+                val fieldName = field.classFieldName.firstToUpper()
 
-            blankLine()
+                blankLine()
 
-            // Block delete whenever ANY referencing row exists - active or historical/closed.
-            // A closed effective-dated join row still holds a physical FK to this entity, so
-            // hard-deleting the entity while such a row exists would violate that FK constraint.
-            appendLine("        if (this.${daoName}.existsBy$fieldName($primaryKeyFieldNamesCsv)) {")
-            appendLine("            throw this.maiaProblems.foreignKeyRecordsExist(\"${referencingEntityDef.entityBaseName}\")")
-            appendLine("        }")
+                // Block delete whenever ANY referencing row exists - active or historical/closed.
+                // A closed effective-dated join row still holds a physical FK to this entity, so
+                // hard-deleting the entity while such a row exists would violate that FK constraint.
+                appendLine("        if (this.${daoName}.existsBy$fieldName($primaryKeyFieldNamesCsv)) {")
+                appendLine("            throw this.maiaProblems.foreignKeyRecordsExist(\"${referencingEntityDef.entityBaseName}\")")
+                appendLine("        }")
+
+            }
 
         }
 

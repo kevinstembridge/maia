@@ -23,6 +23,10 @@ class SelfReferenceSampleEntityFieldConverter : EntityFieldConverter {
                 return (inputValue as UUID).toString()
             "name" -> // name
                 return inputValue
+            "replaces_id" -> // replaces
+                return (inputValue as UUID).toString()
+            "version" -> // version
+                return inputValue
             "within_id" -> // within
                 return (inputValue as UUID).toString()
              else -> throw RuntimeException("Unknown tableColumnName [$tableColumnName]")

@@ -48,18 +48,20 @@ class ForeignKeyReferenceServiceRenderer(
 
         this.referencingEntityDefs.forEach { referencingEntityDef ->
 
-            val field = referencingEntityDef.allForeignKeyEntityFieldDefs.find { it.foreignKeyFieldDef?.foreignEntityBaseName == this.entityDef.entityBaseName }
+            referencingEntityDef.foreignKeyFieldDefsForDeleteCheck(this.entityDef).forEach { field ->
 
-            val fieldName = field!!.classFieldName
+                val fieldName = field.classFieldName
 
-            blankLine()
+                blankLine()
 
-            // Block whenever ANY referencing row exists - active or historical/closed.
-            // A closed effective-dated join row still holds a physical FK to this entity, so
-            // deleting the entity while such a row exists would violate that FK constraint.
-            appendLine("        if (this.${referencingEntityDef.entityRepoFqcn.uqcn.firstToLower()}.existsBy${fieldName.firstToUpper()}(id)) {")
-            appendLine("            return ${Fqcns.FOREIGN_KEY_REFERENCES_EXIST_RESPONSE_DTO.uqcn}(id, true, \"${referencingEntityDef.entityBaseName}\")")
-            appendLine("        }")
+                // Block whenever ANY referencing row exists - active or historical/closed.
+                // A closed effective-dated join row still holds a physical FK to this entity, so
+                // deleting the entity while such a row exists would violate that FK constraint.
+                appendLine("        if (this.${referencingEntityDef.entityRepoFqcn.uqcn.firstToLower()}.existsBy${fieldName.firstToUpper()}(id)) {")
+                appendLine("            return ${Fqcns.FOREIGN_KEY_REFERENCES_EXIST_RESPONSE_DTO.uqcn}(id, true, \"${referencingEntityDef.entityBaseName}\")")
+                appendLine("        }")
+
+            }
 
         }
 

@@ -20,6 +20,10 @@ class SelfReferenceSampleUpdateRequestDto
     private val id_raw: UUID?,
     @param:JsonProperty("name", access = JsonProperty.Access.READ_WRITE) 
     private val name_raw: String?,
+    @param:JsonProperty("replaces", access = JsonProperty.Access.READ_WRITE) 
+    val replaces: UUID?,
+    @param:JsonProperty("version", access = JsonProperty.Access.READ_WRITE) 
+    private val version_raw: Long?,
     @param:JsonProperty("within", access = JsonProperty.Access.READ_WRITE) 
     val within: UUID?
 ) {
@@ -31,6 +35,10 @@ class SelfReferenceSampleUpdateRequestDto
 
     @get:JsonIgnore
     val name: String by lazy { name_raw!! }
+
+
+    @get:JsonIgnore
+    val version: Long by lazy { version_raw!! }
 
 
     /**
@@ -45,6 +53,8 @@ class SelfReferenceSampleUpdateRequestDto
 
         if (this.name_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "name", emptyMap(), "Name is required")) }
 
+        if (this.version_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "version", emptyMap(), "Version is required")) }
+
         return ValidationResult.of(violations)
 
     }
@@ -55,6 +65,8 @@ class SelfReferenceSampleUpdateRequestDto
         return "SelfReferenceSampleUpdateRequestDto{" +
                 "id = '" + this.id_raw + '\'' + ", " + 
                 "name = '" + this.name_raw + '\'' + ", " + 
+                "version = '" + this.version_raw + '\'' + ", " + 
+                "replaces = '" + this.replaces + '\'' + ", " + 
                 "within = '" + this.within + '\'' +
                 "}"
 

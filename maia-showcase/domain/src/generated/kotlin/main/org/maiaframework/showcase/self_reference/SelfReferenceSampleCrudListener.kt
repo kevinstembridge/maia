@@ -17,5 +17,11 @@ interface SelfReferenceSampleCrudListener {
     fun onSelfReferenceSampleEntityUpdated(before: SelfReferenceSampleEntity, after: SelfReferenceSampleEntity)
 
 
+    fun onSelfReferenceSampleEntityBeforeDelete(entity: SelfReferenceSampleEntity) {}
+
+
+    fun onSelfReferenceSampleEntityDeleted(entity: SelfReferenceSampleEntity)
+
+
 }
 

@@ -4,5 +4,6 @@
 
 export interface SelfReferenceSampleCreateRequestDto {
     name: string;
+    replaces?: string;
     within?: string;
 }

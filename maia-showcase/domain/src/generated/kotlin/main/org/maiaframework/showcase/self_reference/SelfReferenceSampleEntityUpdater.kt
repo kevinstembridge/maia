@@ -9,7 +9,8 @@ import java.util.UUID
 
 data class SelfReferenceSampleEntityUpdater(
     val fields: List<FieldUpdate>,
-    val id: UUID
+    val id: UUID,
+    val version: Long
 ) {
 
 
@@ -20,6 +21,7 @@ data class SelfReferenceSampleEntityUpdater(
 
     class Builder(
         val id: UUID,
+        val version: Long
     ) {
 
 
@@ -28,7 +30,11 @@ data class SelfReferenceSampleEntityUpdater(
 
         fun build(): SelfReferenceSampleEntityUpdater {
 
-            return SelfReferenceSampleEntityUpdater(this.fields, this.id)
+            return SelfReferenceSampleEntityUpdater(
+                this.fields,
+                this.id,
+                this.version
+            )
 
         }
 
@@ -47,6 +53,13 @@ data class SelfReferenceSampleEntityUpdater(
         }
 
 
+        fun replaces(replaces: UUID?) {
+
+            this.fields.add(FieldUpdate("replaces", "replaces_id", replaces))
+
+        }
+
+
     }
 
 
@@ -55,10 +68,14 @@ data class SelfReferenceSampleEntityUpdater(
 
         fun forPrimaryKey(
             id: UUID,
+            version: Long,
             init: Builder.() -> Unit
         ): SelfReferenceSampleEntityUpdater {
 
-            val builder = Builder(id)
+            val builder = Builder(
+                id,
+                version
+            )
             builder.init()
             return builder.build()
 

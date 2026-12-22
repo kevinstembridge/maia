@@ -71,6 +71,13 @@ class SelfReferenceSampleRepo(private val dao: SelfReferenceSampleDao) {
     }
 
 
+    fun existsByReplaces(replaces: UUID): Boolean {
+
+        return dao.existsByReplaces(replaces)
+
+    }
+
+
     fun fetchForEdit(id: UUID): SelfReferenceSampleFetchForEditDto {
 
         return this.dao.fetchForEdit(id)
@@ -117,6 +124,26 @@ class SelfReferenceSampleRepo(private val dao: SelfReferenceSampleDao) {
         logger.debug("bulkSetFields {}", updaters)
 
         this.dao.bulkSetFields(updaters)
+
+    }
+
+
+    fun deleteByPrimaryKey(id: UUID) {
+
+        this.dao.deleteByPrimaryKey(id)
+
+    }
+
+
+    fun removeByPrimaryKey(id: UUID): SelfReferenceSampleEntity? {
+
+        val found = findByPrimaryKeyOrNull(id)
+       
+        if (found != null) {
+            deleteByPrimaryKey(id)
+        }
+       
+        return found
 
     }
 

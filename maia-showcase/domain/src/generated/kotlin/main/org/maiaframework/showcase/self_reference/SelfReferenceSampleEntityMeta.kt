@@ -18,6 +18,10 @@ object SelfReferenceSampleEntityMeta {
 
     const val name = "name"
 
+    const val replaces = "replaces_id"
+
+    const val version = "version"
+
     const val within = "within_id"
 
     val ENTITY_KEY = EntityKey("SelfReferenceSample")
@@ -37,6 +41,8 @@ object SelfReferenceSampleEntityMeta {
             "createdTimestamp" -> "created_timestamp"
             "id" -> "id"
             "name" -> "name"
+            "replaces" -> "replaces_id"
+            "version" -> "version"
             "within" -> "within_id"
             else ->
                 throw IllegalArgumentException("Unknown classFieldName [$classFieldName]")

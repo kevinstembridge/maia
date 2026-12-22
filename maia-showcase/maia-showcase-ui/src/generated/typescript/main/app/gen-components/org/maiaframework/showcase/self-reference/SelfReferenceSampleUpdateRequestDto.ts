@@ -5,5 +5,7 @@
 export interface SelfReferenceSampleUpdateRequestDto {
     id: string;
     name: string;
+    replaces?: string;
+    version: number;
     within?: string;
 }

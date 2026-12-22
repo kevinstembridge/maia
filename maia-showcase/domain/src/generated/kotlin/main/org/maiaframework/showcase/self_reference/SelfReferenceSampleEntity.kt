@@ -12,6 +12,8 @@ class SelfReferenceSampleEntity(
     val createdTimestamp: Instant,
     val id: UUID,
     val name: String,
+    val replaces: UUID?,
+    val version: Long,
     val within: UUID?
 ) {
 
@@ -22,6 +24,8 @@ class SelfReferenceSampleEntity(
                 "createdTimestamp = '" + this.createdTimestamp + '\'' + ", " + 
                 "id = '" + this.id + '\'' + ", " + 
                 "name = '" + this.name + '\'' + ", " + 
+                "replaces = '" + this.replaces + '\'' + ", " + 
+                "version = '" + this.version + '\'' + ", " + 
                 "within = '" + this.within + '\'' +
                 "}"
 
@@ -39,16 +43,20 @@ class SelfReferenceSampleEntity(
         @JvmStatic
         fun newInstance(
             name: String,
+            replaces: UUID?,
             within: UUID?
         ): SelfReferenceSampleEntity {
 
             val createdTimestamp = Instant.now()
             val id = newId()
+            val version = 1L
 
             return SelfReferenceSampleEntity(
                 createdTimestamp,
                 id,
                 name,
+                replaces,
+                version,
                 within
             )
 

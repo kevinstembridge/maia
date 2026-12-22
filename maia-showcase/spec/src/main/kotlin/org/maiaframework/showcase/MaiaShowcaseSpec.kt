@@ -2551,7 +2551,8 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
     val selfReferenceSampleEntityDef = entity(
         "org.maiaframework.showcase.self_reference",
         "SelfReferenceSample",
-        recordVersionHistory = false,
+        recordVersionHistory = true,
+        deletable = Deletable.TRUE,
         withEntityValidator = WithEntityValidator.TRUE
     ) {
         refDtoFieldNames("name")
@@ -2564,12 +2565,19 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
             fieldDisplayName("Within")
             editableByUser()
         }
+        foreignKeySelfReference("replaces") {
+            fieldDisplayName("Replaces")
+            editableByUser()
+        }
         crud {
             authority(partySpec.writeAuthority)
             create {
                 api {}
             }
             update {
+                api {}
+            }
+            delete {
                 api {}
             }
         }

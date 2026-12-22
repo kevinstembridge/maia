@@ -65,6 +65,22 @@ class SelfReferenceSampleEntityFilters {
         }
 
 
+    val replaces: FieldFilter<UUID?> 
+        get() {
+
+            return FieldFilter("replaces_id", Types.OTHER, this.sqlParamCounter) { value -> value?.toString() }
+
+        }
+
+
+    val version: FieldFilter<Long> 
+        get() {
+
+            return FieldFilter("version", Types.BIGINT, this.sqlParamCounter) { value -> value }
+
+        }
+
+
     val within: FieldFilter<UUID?> 
         get() {
 

@@ -15,6 +15,11 @@ class SelfReferenceSampleFetchForEditDtoRowMapper : MaiaRowMapper<SelfReferenceS
         val createdTimestamp = rsa.readInstant("createdTimestamp")
         val id = rsa.readUuid("id")
         val name = rsa.readString("name")
+        val replaces = if (rsa.readUuidOrNull("replacesId") == null) null else SelfReferenceSampleRefDto(
+            id = rsa.readUuid("replacesId"),
+            displayName = rsa.readString("replacesName"),
+        )
+        val version = rsa.readLong("version")
         val within = if (rsa.readUuidOrNull("withinId") == null) null else SelfReferenceSampleRefDto(
             id = rsa.readUuid("withinId"),
             displayName = rsa.readString("withinName"),
@@ -24,6 +29,8 @@ class SelfReferenceSampleFetchForEditDtoRowMapper : MaiaRowMapper<SelfReferenceS
             createdTimestamp,
             id,
             name,
+            replaces,
+            version,
             within,
         )
 

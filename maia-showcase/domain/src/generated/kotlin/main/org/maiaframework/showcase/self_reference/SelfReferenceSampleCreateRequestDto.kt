@@ -18,6 +18,8 @@ class SelfReferenceSampleCreateRequestDto
 @JsonCreator constructor(
     @param:JsonProperty("name", access = JsonProperty.Access.READ_WRITE) 
     private val name_raw: String?,
+    @param:JsonProperty("replaces", access = JsonProperty.Access.READ_WRITE) 
+    val replaces: UUID?,
     @param:JsonProperty("within", access = JsonProperty.Access.READ_WRITE) 
     val within: UUID?
 ) {
@@ -46,6 +48,7 @@ class SelfReferenceSampleCreateRequestDto
 
         return "SelfReferenceSampleCreateRequestDto{" +
                 "name = '" + this.name_raw + '\'' + ", " + 
+                "replaces = '" + this.replaces + '\'' + ", " + 
                 "within = '" + this.within + '\'' +
                 "}"
 

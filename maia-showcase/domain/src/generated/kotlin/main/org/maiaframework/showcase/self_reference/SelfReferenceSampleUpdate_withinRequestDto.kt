@@ -18,6 +18,8 @@ class SelfReferenceSampleUpdate_withinRequestDto
 @JsonCreator constructor(
     @param:JsonProperty("id", access = JsonProperty.Access.READ_WRITE) 
     private val id_raw: UUID?,
+    @param:JsonProperty("version", access = JsonProperty.Access.READ_WRITE) 
+    private val version_raw: Long?,
     @param:JsonProperty("within", access = JsonProperty.Access.READ_WRITE) 
     val within: UUID?
 ) {
@@ -25,6 +27,10 @@ class SelfReferenceSampleUpdate_withinRequestDto
 
     @get:JsonIgnore
     val id: UUID by lazy { id_raw!! }
+
+
+    @get:JsonIgnore
+    val version: Long by lazy { version_raw!! }
 
 
     /**
@@ -37,6 +43,8 @@ class SelfReferenceSampleUpdate_withinRequestDto
 
         if (this.id_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "id", emptyMap(), "ID is required")) }
 
+        if (this.version_raw == null) { violations.add(Violation(ConstraintKind.REQUIRED, "version", emptyMap(), "Version is required")) }
+
         return ValidationResult.of(violations)
 
     }
@@ -46,6 +54,7 @@ class SelfReferenceSampleUpdate_withinRequestDto
 
         return "SelfReferenceSampleUpdate_withinRequestDto{" +
                 "id = '" + this.id_raw + '\'' + ", " + 
+                "version = '" + this.version_raw + '\'' + ", " + 
                 "within = '" + this.within + '\'' +
                 "}"
 

@@ -15,12 +15,16 @@ class SelfReferenceSampleEntityRowMapper : MaiaRowMapper<SelfReferenceSampleEnti
         val createdTimestamp = rsa.readInstant("created_timestamp")
         val id = rsa.readUuid("id")
         val name = rsa.readString("name")
+        val replaces = rsa.readUuidOrNull("replaces_id")
+        val version = rsa.readLong("version")
         val within = rsa.readUuidOrNull("within_id")
 
         return SelfReferenceSampleEntity(
                 createdTimestamp,
                 id,
                 name,
+                replaces,
+                version,
                 within
         )
 

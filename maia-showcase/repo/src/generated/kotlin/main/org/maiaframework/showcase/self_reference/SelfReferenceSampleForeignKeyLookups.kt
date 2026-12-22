@@ -8,12 +8,19 @@ import java.util.UUID
 
 
 @Repository
-class SelfReferenceSampleForeignKeyLookups(private val selfReferenceSampleRepo: SelfReferenceSampleRepo) : SelfReferenceSampleWithinExistsLookup {
+class SelfReferenceSampleForeignKeyLookups(private val selfReferenceSampleRepo: SelfReferenceSampleRepo) : SelfReferenceSampleWithinExistsLookup, SelfReferenceSampleReplacesExistsLookup {
 
 
     override fun withinExists(within: UUID): Boolean {
 
         return this.selfReferenceSampleRepo.existsByPrimaryKey(within)
+
+    }
+
+
+    override fun replacesExists(replaces: UUID): Boolean {
+
+        return this.selfReferenceSampleRepo.existsByPrimaryKey(replaces)
 
     }
 

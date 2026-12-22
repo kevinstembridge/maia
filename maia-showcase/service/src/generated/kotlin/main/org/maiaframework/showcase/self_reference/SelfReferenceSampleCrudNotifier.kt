@@ -71,6 +71,27 @@ class SelfReferenceSampleCrudNotifier : ApplicationContextAware, InitializingBea
     }
 
 
+    fun onEntityBeforeDelete(entity: SelfReferenceSampleEntity) {
+
+        this.selfReferenceSampleCrudListeners.forEach { (_, listener) ->
+            listener.onSelfReferenceSampleEntityBeforeDelete(entity)
+        }
+
+    }
+
+
+    fun onEntityDeleted(entity: SelfReferenceSampleEntity) {
+        afterCommit {
+
+            this.selfReferenceSampleCrudListeners.forEach { (_, listener) ->
+                safely { listener.onSelfReferenceSampleEntityDeleted(entity) }
+            }
+
+        }
+
+    }
+
+
     /**
      * Runs [delivery] once the surrounding transaction has committed, so listeners never see changes that roll back.
      * Runs it immediately if no transaction is active, or if already delivering after commit.
