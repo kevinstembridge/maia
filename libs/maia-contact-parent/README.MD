@@ -42,8 +42,14 @@ Kingdom and the regions of France and Italy, not their counties, departments or 
 
 `ContactMechanismApplicationService` records the use of a mechanism (`apply`), renames it
 (`relabel`) and ends it (`end`). `PostalAddressService.findAllByIds` reads many addresses in a fixed
-number of queries. `correct` changes an address in place (a Correction). The module cannot tell who
-uses a mechanism, so your application decides whether a Correction is allowed.
+number of queries.
+
+There are two ways to edit. `PostalAddressService.correct` changes an address in place (a
+Correction), so that everything using it sees the new value. `ContactMechanismApplicationService.change`
+ends one application and starts a new one, with the same label, on a different mechanism, leaving
+every other user of the old one as it was; create the new address first, then link the returned
+application to whoever the old one reached. The module cannot tell who uses a mechanism, so your
+application decides whether a Correction is allowed.
 
 ## Schema diff
 
