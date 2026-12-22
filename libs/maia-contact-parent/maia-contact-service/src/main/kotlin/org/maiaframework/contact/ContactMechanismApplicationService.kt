@@ -31,6 +31,31 @@ open class ContactMechanismApplicationService(
     }
 
 
+    /**
+     * A change, as opposed to a Correction: ends one user's application and starts a new one, with
+     * the same label, on a different Contact Mechanism. The old mechanism is left as it was for
+     * every other application. The application's own links are not moved: the caller links the
+     * new application to whoever the old one reached.
+     *
+     * @return the id of the new Contact Mechanism Application.
+     */
+    @Transactional
+    open fun change(applicationId: UUID, contactMechanismId: UUID, onDate: LocalDate): UUID {
+
+        val current = applicationRepo.findByPrimaryKey(applicationId)
+
+        require(current.thruDate == null) { "Contact mechanism application $applicationId has ended." }
+        require(current.contactMechanism != contactMechanismId) {
+            "A change needs a different contact mechanism from $contactMechanismId."
+        }
+
+        end(applicationId, onDate)
+
+        return apply(contactMechanismId, current.label, onDate)
+
+    }
+
+
     @Transactional
     open fun relabel(applicationId: UUID, label: String?) {
 

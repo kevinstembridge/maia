@@ -101,6 +101,61 @@ class ContactMechanismApplicationBlackBoxTest : AbstractBlackBoxTest() {
     }
 
 
+    @Test
+    fun `a change ends an application and starts one with the same label on a different mechanism`() {
+
+        val oldMechanismId = savedAddress()
+        val newMechanismId = savedAddress()
+        val oldId = applicationService.apply(oldMechanismId, label = "Office", fromDate = LocalDate.of(2026, 3, 1))
+        val othersId = applicationService.apply(oldMechanismId, label = "Depot", fromDate = LocalDate.of(2026, 3, 1))
+
+        val newId = applicationService.change(oldId, newMechanismId, LocalDate.of(2026, 5, 6))
+
+        val ended = applicationRepo.findByPrimaryKey(oldId)
+        assertThat(ended.thruDate).isEqualTo(LocalDate.of(2026, 5, 6))
+        assertThat(ended.contactMechanism).isEqualTo(oldMechanismId)
+
+        val started = applicationRepo.findByPrimaryKey(newId)
+        assertThat(started.contactMechanism).isEqualTo(newMechanismId)
+        assertThat(started.label).isEqualTo("Office")
+        assertThat(started.fromDate).isEqualTo(LocalDate.of(2026, 5, 6))
+        assertThat(started.thruDate).isNull()
+
+        val other = applicationRepo.findByPrimaryKey(othersId)
+        assertThat(other.contactMechanism).isEqualTo(oldMechanismId)
+        assertThat(other.thruDate).isNull()
+
+    }
+
+
+    @Test
+    fun `a change to the same mechanism is rejected and nothing changes`() {
+
+        val mechanismId = savedAddress()
+        val id = applicationService.apply(mechanismId, fromDate = LocalDate.of(2026, 3, 1))
+
+        assertThatThrownBy { applicationService.change(id, mechanismId, LocalDate.now()) }
+            .isInstanceOf(IllegalArgumentException::class.java)
+
+        assertThat(applicationRepo.findByPrimaryKey(id).thruDate).isNull()
+
+    }
+
+
+    @Test
+    fun `an ended application cannot be changed`() {
+
+        val id = applicationService.apply(savedAddress(), fromDate = LocalDate.of(2026, 3, 1))
+        applicationService.end(id, LocalDate.of(2026, 4, 1))
+
+        assertThatThrownBy { applicationService.change(id, savedAddress(), LocalDate.now()) }
+            .isInstanceOf(IllegalArgumentException::class.java)
+
+        assertThat(applicationRepo.findByPrimaryKey(id).thruDate).isEqualTo(LocalDate.of(2026, 4, 1))
+
+    }
+
+
     private fun savedAddress(): UUID {
 
         return postalAddressService.create(
