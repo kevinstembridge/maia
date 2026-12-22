@@ -85,6 +85,22 @@ class ContactMechanismApplicationBlackBoxTest : AbstractBlackBoxTest() {
     }
 
 
+    @Test
+    fun `an application can be relabelled and ended`() {
+
+        val id = applicationService.apply(savedAddress(), label = "Office", fromDate = LocalDate.of(2026, 3, 1))
+
+        applicationService.relabel(id, "Head office")
+        applicationService.end(id, LocalDate.of(2026, 5, 6))
+
+        val application = applicationRepo.findByPrimaryKey(id)
+        assertThat(application.label).isEqualTo("Head office")
+        assertThat(application.thruDate).isEqualTo(LocalDate.of(2026, 5, 6))
+        assertThat(application.fromDate).isEqualTo(LocalDate.of(2026, 3, 1))
+
+    }
+
+
     private fun savedAddress(): UUID {
 
         return postalAddressService.create(

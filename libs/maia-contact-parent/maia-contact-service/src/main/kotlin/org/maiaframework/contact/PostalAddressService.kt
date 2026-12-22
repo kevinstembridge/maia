@@ -17,6 +17,109 @@ open class PostalAddressService(
     @Transactional
     open fun create(address: NewPostalAddress): UUID {
 
+        validate(address)
+
+        val postalAddress = PostalAddressEntity.newInstance(
+            address.addressLine1,
+            address.addressLine2,
+            address.addressLine3,
+        )
+
+        postalAddressRepo.insert(postalAddress)
+
+        boundaryIdsFor(address).forEach { place(postalAddress.id, it) }
+
+        return postalAddress.id
+
+    }
+
+
+    /**
+     * A Correction: changes the Contact Mechanism in place, so that everything using it sees the
+     * new value. The module cannot tell who uses it, so the application decides whether this is
+     * allowed.
+     */
+    @Transactional
+    open fun correct(id: UUID, address: NewPostalAddress) {
+
+        require(postalAddressRepo.existsByPrimaryKey(id)) { "No postal address with id $id." }
+
+        validate(address)
+
+        postalAddressRepo.setFields(
+            PostalAddressEntityUpdater.forPrimaryKey(id) {
+                addressLine1(address.addressLine1)
+                addressLine2(address.addressLine2)
+                addressLine3(address.addressLine3)
+            }
+        )
+
+        val boundaryIds = boundaryIdsFor(address)
+        val current = currentPlacements(listOf(id))
+        val placedIds = current.map { it.geographicBoundary }.toSet()
+
+        current
+            .filterNot { it.geographicBoundary in boundaryIds }
+            .forEach { placement ->
+                postalAddressBoundaryRepo.setFields(
+                    PostalAddressBoundaryEntityUpdater.forPrimaryKey(placement.id) { thruDate(LocalDate.now()) }
+                )
+            }
+
+        boundaryIds.filterNot { it in placedIds }.forEach { place(id, it) }
+
+    }
+
+
+    @Transactional(readOnly = true)
+    open fun findById(id: UUID): PostalAddress? {
+
+        return findAllByIds(listOf(id)).singleOrNull()
+
+    }
+
+
+    /** @return the postal addresses that have one of the given ids, in no particular order. */
+    @Transactional(readOnly = true)
+    open fun findAllByIds(ids: Collection<UUID>): List<PostalAddress> {
+
+        if (ids.isEmpty()) return emptyList()
+
+        val postalAddresses = postalAddressRepo.findAllBy(PostalAddressEntityFilters().id.`in`(ids))
+        val placements = currentPlacements(ids)
+
+        val boundaryById = if (placements.isEmpty()) {
+            emptyMap()
+        } else {
+            geographicBoundaryRepo
+                .findAllBy(GeographicBoundaryEntityFilters().id.`in`(placements.map { it.geographicBoundary }.distinct()))
+                .associateBy { it.id }
+        }
+
+        val boundariesByAddress = placements.groupBy({ it.postalAddress }, { boundaryById.getValue(it.geographicBoundary) })
+
+        return postalAddresses.map { postalAddress ->
+
+            val boundaries = boundariesByAddress[postalAddress.id].orEmpty()
+
+            PostalAddress(
+                id = postalAddress.id,
+                addressLine1 = postalAddress.addressLine1,
+                addressLine2 = postalAddress.addressLine2,
+                addressLine3 = postalAddress.addressLine3,
+                country = boundaries.single { it.type == GeographicBoundaryType.COUNTRY },
+                state = boundaries.singleOrNull { it.type == GeographicBoundaryType.STATE_OR_PROVINCE },
+                city = boundaries.singleOrNull { it.type == GeographicBoundaryType.CITY },
+                postalCode = boundaries.singleOrNull { it.type == GeographicBoundaryType.POSTAL_CODE },
+            )
+
+        }
+
+    }
+
+
+    private fun validate(address: NewPostalAddress) {
+
         require(address.addressLine1.isNotBlank()) { "The first street line is required." }
 
         val country = geographicBoundaryRepo.findByPrimaryKeyOrNull(address.countryId)
@@ -29,46 +132,26 @@ open class PostalAddressService(
             }
         }
 
-        val postalAddress = PostalAddressEntity.newInstance(
-            address.addressLine1,
-            address.addressLine2,
-            address.addressLine3,
-        )
+    }
 
-        postalAddressRepo.insert(postalAddress)
+
+    /** The boundaries to place the address in, creating its city and postal code if they are new. */
+    private fun boundaryIdsFor(address: NewPostalAddress): List<UUID> {
 
         // Always the city before the postal code, so that two saves cannot wait for each other.
         val cityId = findOrCreate(GeographicBoundaryType.CITY, address.stateId ?: address.countryId, address.city)
         val postalCodeId = findOrCreate(GeographicBoundaryType.POSTAL_CODE, address.countryId, address.postalCode)
 
-        listOfNotNull(address.countryId, address.stateId, cityId, postalCodeId)
-            .forEach { place(postalAddress.id, it) }
-
-        return postalAddress.id
+        return listOfNotNull(address.countryId, address.stateId, cityId, postalCodeId)
 
     }
 
 
-    @Transactional(readOnly = true)
-    open fun findById(id: UUID): PostalAddress? {
+    private fun currentPlacements(postalAddressIds: Collection<UUID>): List<PostalAddressBoundaryEntity> {
 
-        val postalAddress = postalAddressRepo.findByPrimaryKeyOrNull(id) ?: return null
-
-        val boundaries = postalAddressBoundaryRepo
-            .findAllBy(PostalAddressBoundaryEntityFilters().postalAddress.eq(id))
+        return postalAddressBoundaryRepo
+            .findAllBy(PostalAddressBoundaryEntityFilters().postalAddress.`in`(postalAddressIds))
             .filter { it.thruDate == null }
-            .map { geographicBoundaryRepo.findByPrimaryKey(it.geographicBoundary) }
-
-        return PostalAddress(
-            id = postalAddress.id,
-            addressLine1 = postalAddress.addressLine1,
-            addressLine2 = postalAddress.addressLine2,
-            addressLine3 = postalAddress.addressLine3,
-            country = boundaries.single { it.type == GeographicBoundaryType.COUNTRY },
-            state = boundaries.singleOrNull { it.type == GeographicBoundaryType.STATE_OR_PROVINCE },
-            city = boundaries.singleOrNull { it.type == GeographicBoundaryType.CITY },
-            postalCode = boundaries.singleOrNull { it.type == GeographicBoundaryType.POSTAL_CODE },
-        )
 
     }
 

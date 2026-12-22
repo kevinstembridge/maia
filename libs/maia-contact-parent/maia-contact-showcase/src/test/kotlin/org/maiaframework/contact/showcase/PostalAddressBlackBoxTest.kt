@@ -218,6 +218,58 @@ class PostalAddressBlackBoxTest : AbstractBlackBoxTest() {
     }
 
 
+    @Test
+    fun `several addresses can be read at once`() {
+
+        val first = saved(stateId = CALIFORNIA, city = "Davis", postalCode = "95616")
+        val second = saved(countryId = NEW_ZEALAND)
+
+        val found = postalAddressService.findAllByIds(listOf(first.id, second.id, UUID.randomUUID()))
+
+        assertThat(found).usingRecursiveFieldByFieldElementComparator().containsExactlyInAnyOrder(first, second)
+        assertThat(postalAddressService.findAllByIds(emptyList())).isEmpty()
+
+    }
+
+
+    @Test
+    fun `a correction changes the lines and boundaries of the same mechanism`() {
+
+        val original = saved(stateId = CALIFORNIA, city = "Palo Alto", postalCode = "94303")
+
+        postalAddressService.correct(
+            original.id,
+            NewPostalAddress("Hangar 9", addressLine2 = "East", countryId = NEW_ZEALAND, city = "Taupo"),
+        )
+
+        val corrected = postalAddressService.findById(original.id)!!
+        assertThat(corrected.addressLine1).isEqualTo("Hangar 9")
+        assertThat(corrected.addressLine2).isEqualTo("East")
+        assertThat(corrected.country.id).isEqualTo(NEW_ZEALAND)
+        assertThat(corrected.state).isNull()
+        assertThat(corrected.city!!.name).isEqualTo("Taupo")
+        assertThat(corrected.postalCode).isNull()
+
+    }
+
+
+    @Test
+    fun `a rejected correction changes nothing`() {
+
+        val original = saved(stateId = CALIFORNIA, city = "Palo Alto")
+
+        assertThatThrownBy {
+            postalAddressService.correct(
+                original.id,
+                NewPostalAddress("Hangar 9", countryId = NEW_ZEALAND, stateId = CALIFORNIA),
+            )
+        }.isInstanceOf(IllegalArgumentException::class.java)
+
+        assertThat(postalAddressService.findById(original.id)).usingRecursiveComparison().isEqualTo(original)
+
+    }
+
+
     private fun saved(
         countryId: UUID = UNITED_STATES,
         stateId: UUID? = null,

@@ -87,5 +87,32 @@ class ContactMechanismApplicationRepo(private val dao: ContactMechanismApplicati
     }
 
 
+    fun setFields(updaters: List<ContactMechanismApplicationEntityUpdater>) {
+
+        logger.debug("setFields {}", updaters)
+
+        this.bulkSetFields(updaters)
+
+    }
+
+
+    fun setFields(updater: ContactMechanismApplicationEntityUpdater): Int {
+
+        logger.debug("setFields {}", updater)
+
+        return this.dao.setFields(updater)
+
+    }
+
+
+    fun bulkSetFields(updaters: List<ContactMechanismApplicationEntityUpdater>) {
+
+        logger.debug("bulkSetFields {}", updaters)
+
+        this.dao.bulkSetFields(updaters)
+
+    }
+
+
 }
 

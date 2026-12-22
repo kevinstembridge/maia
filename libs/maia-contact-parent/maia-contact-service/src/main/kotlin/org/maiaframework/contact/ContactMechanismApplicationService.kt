@@ -31,4 +31,25 @@ open class ContactMechanismApplicationService(
     }
 
 
+    @Transactional
+    open fun relabel(applicationId: UUID, label: String?) {
+
+        applicationRepo.setFields(
+            ContactMechanismApplicationEntityUpdater.forPrimaryKey(applicationId) { label(label) }
+        )
+
+    }
+
+
+    /** Ends the use of a Contact Mechanism. An application with a thru date is no longer current. */
+    @Transactional
+    open fun end(applicationId: UUID, thruDate: LocalDate) {
+
+        applicationRepo.setFields(
+            ContactMechanismApplicationEntityUpdater.forPrimaryKey(applicationId) { thruDate(thruDate) }
+        )
+
+    }
+
+
 }

@@ -41,13 +41,16 @@ class ContactSpec : AbstractSpec(appKey = AppKey("maia_contact"), defaultSchemaN
         superclass(contactMechanismEntityDef)
         typeDiscriminator("PA")
         field("addressLine1", FieldTypes.string) {
+            modifiableBySystem()
             lengthConstraint(max = 200)
         }
         field("addressLine2", FieldTypes.string) {
+            modifiableBySystem()
             nullable()
             lengthConstraint(max = 200)
         }
         field("addressLine3", FieldTypes.string) {
+            modifiableBySystem()
             nullable()
             lengthConstraint(max = 200)
         }
@@ -62,11 +65,13 @@ class ContactSpec : AbstractSpec(appKey = AppKey("maia_contact"), defaultSchemaN
         daoHasSpringAnnotation = false
         foreignKey("contactMechanism", contactMechanismEntityDef)
         field("label", FieldTypes.string) {
+            modifiableBySystem()
             nullable()
             lengthConstraint(max = 100)
         }
         field("fromDate", FieldTypes.localDate)
         field("thruDate", FieldTypes.localDate) {
+            modifiableBySystem()
             nullable()
         }
     }
@@ -109,6 +114,7 @@ class ContactSpec : AbstractSpec(appKey = AppKey("maia_contact"), defaultSchemaN
         foreignKey("geographicBoundary", geographicBoundaryEntityDef)
         field("fromDate", FieldTypes.localDate)
         field("thruDate", FieldTypes.localDate) {
+            modifiableBySystem()
             nullable()
         }
     }

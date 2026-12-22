@@ -38,6 +38,13 @@ Only the top level of each country's ISO 3166-2 subdivisions is loaded, so that 
 always lies directly within its country. That gives, for example, the four nations of the United
 Kingdom and the regions of France and Italy, not their counties, departments or provinces.
 
+## Using and changing an address
+
+`ContactMechanismApplicationService` records the use of a mechanism (`apply`), renames it
+(`relabel`) and ends it (`end`). `PostalAddressService.findAllByIds` reads many addresses in a fixed
+number of queries. `correct` changes an address in place (a Correction). The module cannot tell who
+uses a mechanism, so your application decides whether a Correction is allowed.
+
 ## Schema diff
 
 The schema diff only compares the tables of the specs you give it, so your application's diff does

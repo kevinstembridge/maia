@@ -80,5 +80,32 @@ class PostalAddressRepo(private val dao: PostalAddressDao) {
     }
 
 
+    fun setFields(updaters: List<PostalAddressEntityUpdater>) {
+
+        logger.debug("setFields {}", updaters)
+
+        this.bulkSetFields(updaters)
+
+    }
+
+
+    fun setFields(updater: PostalAddressEntityUpdater): Int {
+
+        logger.debug("setFields {}", updater)
+
+        return this.dao.setFields(updater)
+
+    }
+
+
+    fun bulkSetFields(updaters: List<PostalAddressEntityUpdater>) {
+
+        logger.debug("bulkSetFields {}", updaters)
+
+        this.dao.bulkSetFields(updaters)
+
+    }
+
+
 }
 

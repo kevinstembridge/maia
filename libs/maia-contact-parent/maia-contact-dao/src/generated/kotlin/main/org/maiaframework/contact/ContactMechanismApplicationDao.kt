@@ -4,12 +4,14 @@
 package org.maiaframework.contact
 
 import org.maiaframework.domain.EntityClassAndPk
+import org.maiaframework.domain.persist.FieldUpdate
 import org.maiaframework.jdbc.EntityNotFoundException
 import org.maiaframework.jdbc.JdbcOps
 import org.maiaframework.jdbc.MaiaRowMapper
 import org.maiaframework.jdbc.SqlParams
 import org.springframework.data.domain.Pageable
 import java.sql.Types
+import java.time.LocalDate
 import java.util.UUID
 
 
@@ -291,6 +293,79 @@ class ContactMechanismApplicationDao(
         )
 
         return count > 0
+
+    }
+
+
+    fun setFields(updaters: List<ContactMechanismApplicationEntityUpdater>) {
+
+        updaters.forEach { setFields(it) }
+
+    }
+
+
+    fun setFields(updater: ContactMechanismApplicationEntityUpdater): Int {
+
+        val sql = StringBuilder()
+        val sqlParams = SqlParams()
+
+        sql.append("update contact.contact_mechanism_application set ")
+
+        val fieldClauses = updater.fields
+            .map { field ->
+
+                addField(field, sqlParams)
+                "${field.dbColumnName} = :${field.classFieldName}"
+
+            }.joinToString(", ")
+
+        sql.append(fieldClauses)
+        sql.append(" where id = :id")
+
+        sqlParams.addValue("id", updater.id)
+
+        return this.jdbcOps.update(sql.toString(), sqlParams)
+
+    }
+
+
+    private fun addField(field: FieldUpdate, sqlParams: SqlParams) {
+
+        when (field.classFieldName) {
+            "label" -> sqlParams.addValue("label", field.value as String?)
+            "thruDate" -> sqlParams.addValue("thruDate", field.value as LocalDate?)
+        }
+
+    }
+
+
+    fun bulkSetFields(updaters: List<ContactMechanismApplicationEntityUpdater>) {
+
+        val groups = updaters.groupBy { updater -> updater.fields.map { it.classFieldName }.toSet() }
+
+        groups.values.forEach { group ->
+
+            val representative = group.first()
+            val sql = StringBuilder()
+            sql.append("update contact.contact_mechanism_application set ")
+
+            val fieldClauses = representative.fields
+                .joinToString(", ") { field -> "${field.dbColumnName} = :${field.classFieldName}" }
+
+            sql.append(fieldClauses)
+            sql.append(" where id = :id")
+
+            val sqlParamsList = group.map { updater ->
+                val sqlParams = SqlParams()
+                updater.fields.forEach { field -> addField(field, sqlParams) }
+
+                sqlParams.addValue("id", updater.id)
+                sqlParams
+            }
+
+            this.jdbcOps.batchUpdate(sql.toString(), sqlParamsList)
+
+        }
 
     }
 

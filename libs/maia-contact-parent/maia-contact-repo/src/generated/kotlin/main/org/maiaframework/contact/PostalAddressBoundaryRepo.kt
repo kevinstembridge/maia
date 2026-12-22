@@ -94,5 +94,32 @@ class PostalAddressBoundaryRepo(private val dao: PostalAddressBoundaryDao) {
     }
 
 
+    fun setFields(updaters: List<PostalAddressBoundaryEntityUpdater>) {
+
+        logger.debug("setFields {}", updaters)
+
+        this.bulkSetFields(updaters)
+
+    }
+
+
+    fun setFields(updater: PostalAddressBoundaryEntityUpdater): Int {
+
+        logger.debug("setFields {}", updater)
+
+        return this.dao.setFields(updater)
+
+    }
+
+
+    fun bulkSetFields(updaters: List<PostalAddressBoundaryEntityUpdater>) {
+
+        logger.debug("bulkSetFields {}", updaters)
+
+        this.dao.bulkSetFields(updaters)
+
+    }
+
+
 }
 
