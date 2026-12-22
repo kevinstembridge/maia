@@ -64,6 +64,13 @@ class GeographicBoundaryRepo(private val dao: GeographicBoundaryDao) {
     }
 
 
+    fun existsByWithin(within: UUID): Boolean {
+
+        return dao.existsByWithin(within)
+
+    }
+
+
     fun insert(entity: GeographicBoundaryEntity) {
 
         logger.debug("insert {}", entity)

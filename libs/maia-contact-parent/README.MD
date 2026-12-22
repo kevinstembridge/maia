@@ -9,11 +9,7 @@ them. Backend only.
 1. Depend on `maia-contact-starter`, which auto-configures the repos and services.
 2. In your own migration, create the `contact` schema and copy in the tables from
    `maia-contact-dao/src/generated/sql/create_entity_tables.sql`.
-3. In the same migration, add the constraints the Generator cannot declare:
-
-       ALTER TABLE contact.geographic_boundary
-           ADD CONSTRAINT geographic_boundary_within_id_fkey
-           FOREIGN KEY (within_id) REFERENCES contact.geographic_boundary(id);
+3. In the same migration, add the index the Generator cannot declare:
 
        CREATE UNIQUE INDEX geographic_boundary_typed_name_key
            ON contact.geographic_boundary (within_id, type, lower(name))
@@ -58,9 +54,14 @@ application decides whether a Correction is allowed.
 ## Schema diff
 
 The schema diff only compares the tables of the specs you give it, so your application's diff does
-not look at the `contact` tables. A diff of `ContactApplicationSpec` itself reports the hand-written
-foreign key as a warning (`extra foreign key on column 'within_id'`), with no error and no fix SQL.
-Keep the constraint, and the index.
+not look at the `contact` tables. To check those, diff `ContactApplicationSpec` itself, and keep the
+hand-written index.
+
+## Upgrading
+
+`GeographicBoundaryEntity.withinId` is now `within`, as are the matching filter and field name, so
+code that reads it needs the rename. The column and its foreign key constraint are unchanged, so
+there is no migration to write.
 
 ## Reference data and its licence
 

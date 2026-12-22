@@ -136,9 +136,9 @@ class PostalAddressBlackBoxTest : AbstractBlackBoxTest() {
         assertThat(address.country.name).isEqualTo("United States")
         assertThat(address.state!!.name).isEqualTo("California")
         assertThat(address.city!!.name).isEqualTo("Palo Alto")
-        assertThat(address.city!!.withinId).isEqualTo(CALIFORNIA)
+        assertThat(address.city!!.within).isEqualTo(CALIFORNIA)
         assertThat(address.postalCode!!.name).isEqualTo("94303")
-        assertThat(address.postalCode!!.withinId).isEqualTo(UNITED_STATES)
+        assertThat(address.postalCode!!.within).isEqualTo(UNITED_STATES)
 
     }
 
@@ -161,7 +161,7 @@ class PostalAddressBlackBoxTest : AbstractBlackBoxTest() {
         val inState = saved(stateId = CALIFORNIA, city = "Fremont")
         val inCountry = saved(city = "Fremont")
 
-        assertThat(inCountry.city!!.withinId).isEqualTo(UNITED_STATES)
+        assertThat(inCountry.city!!.within).isEqualTo(UNITED_STATES)
         assertThat(inCountry.city!!.id).isNotEqualTo(inState.city!!.id)
         assertThat(saved(city = "fremont").city!!.id).isEqualTo(inCountry.city!!.id)
 

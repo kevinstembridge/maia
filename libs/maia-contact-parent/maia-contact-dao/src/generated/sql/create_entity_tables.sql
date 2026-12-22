@@ -33,7 +33,7 @@ CREATE TABLE contact.geographic_boundary (
     id uuid NOT NULL,
     name text NOT NULL,
     type text NOT NULL,
-    within_id uuid NULL,
+    within_id uuid NULL REFERENCES contact.geographic_boundary(id),
     PRIMARY KEY(id)
 );
 

@@ -15,7 +15,7 @@ class GeographicBoundaryEntity(
     val id: UUID,
     val name: String,
     val type: GeographicBoundaryType,
-    val withinId: UUID?
+    val within: UUID?
 ) {
 
 
@@ -28,7 +28,7 @@ class GeographicBoundaryEntity(
                 "id = '" + this.id + '\'' + ", " + 
                 "name = '" + this.name + '\'' + ", " + 
                 "type = '" + this.type + '\'' + ", " + 
-                "withinId = '" + this.withinId + '\'' +
+                "within = '" + this.within + '\'' +
                 "}"
 
     }
@@ -48,7 +48,7 @@ class GeographicBoundaryEntity(
             code: String?,
             name: String,
             type: GeographicBoundaryType,
-            withinId: UUID?
+            within: UUID?
         ): GeographicBoundaryEntity {
 
             val createdTimestamp = Instant.now()
@@ -61,7 +61,7 @@ class GeographicBoundaryEntity(
                 id,
                 name,
                 type,
-                withinId
+                within
             )
 
         }
