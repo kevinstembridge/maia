@@ -44,6 +44,23 @@ class ReferenceDataBlackBoxTest : AbstractBlackBoxTest() {
 
 
     @Test
+    fun `no state name carries an annotation, and no two states of a country share a name`() {
+
+        val states = geographicBoundaryRepo.findAllAsSequence()
+            .filter { it.type == GeographicBoundaryType.STATE_OR_PROVINCE }
+            .toList()
+
+        assertThat(states.map { it.name }).noneMatch { it.contains('[') || it.contains("(EH") }
+        assertThat(states.map { it.withinId to it.name.lowercase() }).doesNotHaveDuplicates()
+        assertThat(states.single { it.code == "GB-WLS" }.name).isEqualTo("Wales")
+        assertThat(states.single { it.code == "UZ-TO" }.name).isEqualTo("Toshkent (Region)")
+        // The id is derived from the ISO code alone, so cleaning a name leaves it as it was.
+        assertThat(states.single { it.code == "GB-WLS" }.id).isEqualTo(UUID.fromString("ca9d8d9c-fe77-578d-a22f-f25cac26ca7c"))
+
+    }
+
+
+    @Test
     fun `a boundary cannot lie within one that does not exist`() {
 
         val orphan = GeographicBoundaryEntity.newInstance(

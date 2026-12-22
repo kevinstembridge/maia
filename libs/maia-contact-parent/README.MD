@@ -38,6 +38,10 @@ Only the top level of each country's ISO 3166-2 subdivisions is loaded, so that 
 always lies directly within its country. That gives, for example, the four nations of the United
 Kingdom and the regions of France and Italy, not their counties, departments or provinces.
 
+The generator drops the annotations iso-codes puts in some names (`Wales [Cymru GB-CYM]` becomes
+`Wales`), and where states of one country share a name it adds the type: `Toshkent (City)` and
+`Toshkent (Region)`. Ids come from the ISO codes, so neither changes them.
+
 ## Using and changing an address
 
 `ContactMechanismApplicationService` records the use of a mechanism (`apply`), renames it

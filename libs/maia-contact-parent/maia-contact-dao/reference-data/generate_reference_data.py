@@ -6,8 +6,10 @@ Usage, from anywhere:  generate_reference_data.py [ISO_CODES_JSON_DIR]
 The ids are derived from the ISO codes, so they stay the same each time the file is regenerated.
 """
 import json
+import re
 import sys
 import uuid
+from collections import Counter
 from pathlib import Path
 
 ISO_CODES_VERSION = "4.20.1"
@@ -27,6 +29,22 @@ def literal(text):
 countries = json.loads((source_dir / "iso_3166-1.json").read_text(encoding="utf-8"))["3166-1"]
 
 subdivisions = json.loads((source_dir / "iso_3166-2.json").read_text(encoding="utf-8"))["3166-2"]
+
+
+def without_annotations(name):
+    """Drops what iso-codes adds to a name: [another spelling or a code], and the (EH) Western Sahara marker."""
+    return re.sub(r"\s*(\[[^\]]*\]|\(EH[^)]*\))", "", name).strip()
+
+
+def state_names(states):
+    """Name by code. States of one country that share a name are told apart by their type."""
+    names = {s["code"]: without_annotations(s["name"]) for s in states}
+    key = lambda s: (s["code"].split("-")[0], names[s["code"]].casefold())
+    shared = Counter(key(s) for s in states)
+    return {
+        s["code"]: f"{names[s['code']]} ({s['type']})" if shared[key(s)] > 1 else names[s["code"]]
+        for s in states
+    }
 
 
 def row(boundary_id, boundary_type, name, code, abbreviation, within_id):
@@ -55,12 +73,13 @@ for country in sorted(countries, key=lambda c: c["alpha_3"]):
 
 # Only the top level of each country: a state or province lies directly within its country.
 states = sorted((s for s in subdivisions if "parent" not in s), key=lambda s: s["code"])
+names = state_names(states)
 for state in states:
     alpha_2, abbreviation = state["code"].split("-", 1)
     rows.append(row(
         fixed_id("3166:-2", state["code"]),
         "STATE_OR_PROVINCE",
-        state["name"],
+        names[state["code"]],
         state["code"],
         abbreviation,
         country_ids[alpha_2],
