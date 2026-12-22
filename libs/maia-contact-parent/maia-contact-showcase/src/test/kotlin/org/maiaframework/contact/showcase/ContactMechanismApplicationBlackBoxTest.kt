@@ -129,6 +129,19 @@ class ContactMechanismApplicationBlackBoxTest : AbstractBlackBoxTest() {
 
 
     @Test
+    fun `a change given a label starts the new application under it, leaving the ended one as it was`() {
+
+        val id = applicationService.apply(savedAddress(), label = "Office", fromDate = LocalDate.of(2026, 3, 1))
+
+        val newId = applicationService.change(id, savedAddress(), LocalDate.of(2026, 5, 6), label = "Head office")
+
+        assertThat(applicationRepo.findByPrimaryKey(newId).label).isEqualTo("Head office")
+        assertThat(applicationRepo.findByPrimaryKey(id).label).isEqualTo("Office")
+
+    }
+
+
+    @Test
     fun `a change to the same mechanism is rejected and nothing changes`() {
 
         val mechanismId = savedAddress()
