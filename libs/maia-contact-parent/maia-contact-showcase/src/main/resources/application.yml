@@ -1,0 +1,6 @@
+spring:
+  datasource:
+    driver-class-name: org.postgresql.Driver
+  flyway:
+    # db/contact holds the reference data shipped by the maia-contact module
+    locations: classpath:db/migration,classpath:db/contact
