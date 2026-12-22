@@ -72,6 +72,10 @@ _Avoid_: Base table
 A minimal identifying projection of an Entity (its primary key, a display name, and optionally a shortcode), used wherever one Entity refers to another, such as foreign-key pickers, many-to-many sides, and the foreign-key columns of an Elasticsearch-backed Blotter, which are filtered and sorted on the display name.
 _Avoid_: Pk and name, lookup, summary
 
+**Self-reference**:
+A foreign key from an Entity to itself, declared with `foreignKeySelfReference()`, by which one record of an Entity points at another, such as a Geographic Boundary lying within another. It is always optional.
+_Avoid_: Recursive relationship, parent key
+
 **Effective range**:
 A pair of optional effective-from and effective-to bounds (timestamps or dates) on an Entity, managed either by the user or by the system, so that a record is only in force between them.
 _Avoid_: Validity period, active dates
