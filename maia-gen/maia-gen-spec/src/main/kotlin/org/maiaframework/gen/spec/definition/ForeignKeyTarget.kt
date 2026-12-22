@@ -52,7 +52,7 @@ class ForeignKeyTarget private constructor(
             entityBaseName,
             tableName,
             primaryKeyFields.first().classFieldDef.fieldType,
-            primaryKeyFields.size == 1 && primaryKeyFields.first().isPrimaryKey.isSurrogate,
+            EntityDef.isSurrogatePrimaryKey(primaryKeyFields),
             isSelfReference = true,
             boundEntityDef = null
         )

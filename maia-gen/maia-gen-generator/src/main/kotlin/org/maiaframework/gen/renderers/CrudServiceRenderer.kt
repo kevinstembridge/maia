@@ -1149,30 +1149,13 @@ class CrudServiceRenderer(
 
         val referencingEntities = this.applicationModelDef.entitiesThatReference(this.entityDef)
 
-        referencingEntities.forEach { referencingEntityDef ->
-
-            val daoName = if (referencingEntityDef == this.entityDef) {
-                "entityRepo"
-            } else {
-                referencingEntityDef.entityRepoFqcn.uqcn.firstToLower()
-            }
-
-            referencingEntityDef.foreignKeyFieldDefsForDeleteCheck(this.entityDef).forEach { field ->
-
-                val fieldName = field.classFieldName.firstToUpper()
-
-                blankLine()
-
-                // Block delete whenever ANY referencing row exists - active or historical/closed.
-                // A closed effective-dated join row still holds a physical FK to this entity, so
-                // hard-deleting the entity while such a row exists would violate that FK constraint.
-                appendLine("        if (this.${daoName}.existsBy$fieldName($primaryKeyFieldNamesCsv)) {")
-                appendLine("            throw this.maiaProblems.foreignKeyRecordsExist(\"${referencingEntityDef.entityBaseName}\")")
-                appendLine("        }")
-
-            }
-
-        }
+        appendDeleteChecks(
+            referencedEntityDef = this.entityDef,
+            referencingEntityDefs = referencingEntities,
+            argsCsv = primaryKeyFieldNamesCsv,
+            repoNameFor = { if (it == this.entityDef) "entityRepo" else it.entityRepoFqcn.uqcn.firstToLower() },
+            statementWhenReferenced = { "throw this.maiaProblems.foreignKeyRecordsExist(\"${it.entityBaseName}\")" }
+        )
 
         if (this.entityDef.crudDef.withCrudListener.value) {
 

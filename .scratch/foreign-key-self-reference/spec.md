@@ -50,7 +50,7 @@ The Generator treats it as a real foreign key from the Entity to itself. It is a
 - **Naming:** the property is the declared name; the column follows the existing foreign key rule (`within` gives `within_id` with a surrogate primary key).
 - **Spec errors:** raised for Entity inheritance and for a composite primary key.
 - **Cycles:** not checked, by the Spec, the database or generated code.
-- **Delete check:** counts any row that points at the target, including the target itself. A record that references itself shows as referenced until the field is cleared.
+- **Delete check:** counts any row that points at the target, including the target itself. A record that references itself shows as referenced until the field is cleared. The Entity's own History rows are not counted: their foreign key points at the history table, so they don't block.
 - **Version history:** no new rule. The existing one (a History entity may only reference Entities with history or non-deletable ones) is satisfied by a Self-reference.
 - **Self-cycles in the model:** renderers and model code that follow foreign keys from one Entity to the next must be checked for loops and for clashing names when source and target are the same Entity. This has not been verified yet.
 - **maia-contact:** replace the `withinId` uuid field on Geographic Boundary with `foreignKeySelfReference("within")`. The property is renamed to `within`, a breaking change for code reading `withinId`; update the services, DAO and tests. The hand-written constraint in the existing migration stays, and its name and column already match. No new migration. Update the Spec comment that says a self-reference can't be declared.

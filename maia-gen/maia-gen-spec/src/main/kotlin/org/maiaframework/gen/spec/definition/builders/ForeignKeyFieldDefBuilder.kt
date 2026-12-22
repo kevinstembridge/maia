@@ -25,7 +25,7 @@ import org.maiaframework.gen.spec.definition.lang.PackageName
 
 /** The options shared by `foreignKey()` and `foreignKeySelfReference()`. */
 @MaiaDslMarker
-abstract class AbstractForeignKeyFieldDefBuilder(
+sealed class AbstractForeignKeyFieldDefBuilder(
     private val foreignKeyFieldName: ClassFieldName
 ) {
 
@@ -63,7 +63,7 @@ abstract class AbstractForeignKeyFieldDefBuilder(
     protected var nullability: Nullability = Nullability.NOT_NULLABLE
 
 
-    protected fun buildEntityFieldDef(
+    internal fun buildEntityFieldDef(
         target: ForeignKeyTarget,
         entityBaseName: EntityBaseName,
         packageName: PackageName
@@ -166,13 +166,6 @@ abstract class AbstractForeignKeyFieldDefBuilder(
     }
 
 
-    internal abstract fun build(
-        entityBaseName: EntityBaseName,
-        packageName: PackageName,
-        selfTarget: () -> ForeignKeyTarget
-    ): EntityFieldDef
-
-
 }
 
 
@@ -206,13 +199,6 @@ class ForeignKeyFieldDefBuilder(
     }
 
 
-    override fun build(
-        entityBaseName: EntityBaseName,
-        packageName: PackageName,
-        selfTarget: () -> ForeignKeyTarget
-    ): EntityFieldDef = buildEntityFieldDef(entityBaseName, packageName)
-
-
 }
 
 
@@ -225,13 +211,6 @@ class ForeignKeySelfReferenceFieldDefBuilder(
     init {
         this.nullability = Nullability.NULLABLE
     }
-
-
-    override fun build(
-        entityBaseName: EntityBaseName,
-        packageName: PackageName,
-        selfTarget: () -> ForeignKeyTarget
-    ): EntityFieldDef = buildEntityFieldDef(selfTarget(), entityBaseName, packageName)
 
 
 }

@@ -252,12 +252,18 @@ class EntityDefBuilder(
 
             ForeignKeyTarget.self(
                 this.entityBaseName,
-                this.tableName ?: TableName(this.entityBaseName.toSnakeCase()),
+                this.tableName ?: EntityDef.defaultTableName(this.entityBaseName),
                 primaryKeyFields
             )
         }
 
-        val foreignKeyFieldDefs = this.foreignKeyFieldDefBuilders.map { it.build(this.entityBaseName, this.packageName, selfTarget) }
+        val foreignKeyFieldDefs = this.foreignKeyFieldDefBuilders.map { builder ->
+            when (builder) {
+                is ForeignKeyFieldDefBuilder -> builder.buildEntityFieldDef(this.entityBaseName, this.packageName)
+                is ForeignKeySelfReferenceFieldDefBuilder ->
+                    builder.buildEntityFieldDef(selfTarget(), this.entityBaseName, this.packageName)
+            }
+        }
 
         return entityFieldDefs
             .plus(idField)

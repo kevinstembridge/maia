@@ -2198,7 +2198,7 @@ class JdbcDaoRenderer(
                 val foreignKeyEntity = foreignKeyFieldDef.foreignEntityDef
 
                 val tableOrAlias = if (needsJoinAlias(foreignKeyFieldDef)) {
-                    "${foreignKeyFieldDef.foreignKeyFieldName.toSnakeCase()}_${foreignKeyEntity.tableName}"
+                    joinAliasFor(foreignKeyFieldDef)
                 } else {
                     foreignKeyEntity.schemaAndTableName
                 }
@@ -2222,7 +2222,7 @@ class JdbcDaoRenderer(
 
             if (needsJoinAlias(foreignKeyFieldDef)) {
 
-                val alias = "${foreignKeyFieldDef.foreignKeyFieldName.toSnakeCase()}_${foreignEntityDef.tableName}"
+                val alias = joinAliasFor(foreignKeyFieldDef)
                 // A Self-reference is optional, and a record without a target must still be found.
                 val join = if (foreignKeyFieldDef.isSelfReference) "left join" else "join"
 
@@ -2294,6 +2294,13 @@ class JdbcDaoRenderer(
 
         return foreignKeyFieldDef.isSelfReference
                 || (foreignKeyTableCount[foreignKeyFieldDef.foreignEntityDef.schemaAndTableName] ?: 0) > 1
+
+    }
+
+
+    private fun joinAliasFor(foreignKeyFieldDef: ForeignKeyFieldDef): String {
+
+        return "${foreignKeyFieldDef.foreignKeyFieldName.toSnakeCase()}_${foreignKeyFieldDef.foreignEntityDef.tableName}"
 
     }
 

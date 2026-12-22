@@ -98,9 +98,9 @@ class EntityDef(
 
     /**
      * The foreign keys of this Entity to check before a [referencedEntityDef] is deleted: every Self-reference,
-     * otherwise only the first foreign key to that Entity.
+     * otherwise only the first foreign key to that Entity, even if there are more.
      */
-    fun foreignKeyFieldDefsForDeleteCheck(referencedEntityDef: EntityDef): List<EntityFieldDef> {
+    fun selfReferencesOrFirstForeignKeyTo(referencedEntityDef: EntityDef): List<EntityFieldDef> {
 
         val foreignKeys = allForeignKeyEntityFieldDefs
             .filter { it.foreignKeyFieldDef!!.foreignEntityDef.entityBaseName == referencedEntityDef.entityBaseName }
@@ -415,8 +415,7 @@ class EntityDef(
         .sortedBy { it.classFieldName }
 
 
-    val hasSurrogatePrimaryKey = primaryKeyFields.size == 1
-            && primaryKeyFields.first().isPrimaryKey.isSurrogate
+    val hasSurrogatePrimaryKey = isSurrogatePrimaryKey(primaryKeyFields)
 
 
     val hasCompositePrimaryKey = primaryKeyFields.size > 1
@@ -939,7 +938,7 @@ class EntityDef(
 
         return this.superclassEntityDef?.tableName
                 ?: providedTableName
-                ?: TableName(this.entityBaseName.toSnakeCase())
+                ?: defaultTableName(this.entityBaseName)
 
     }
 
@@ -1188,6 +1187,14 @@ class EntityDef(
 
 
     companion object {
+
+
+        /** The table name of an Entity that neither declares one nor inherits its superclass's. */
+        fun defaultTableName(entityBaseName: EntityBaseName) = TableName(entityBaseName.toSnakeCase())
+
+
+        fun isSurrogatePrimaryKey(primaryKeyFields: List<EntityFieldDef>): Boolean =
+            primaryKeyFields.size == 1 && primaryKeyFields.first().isPrimaryKey.isSurrogate
 
 
         fun idFieldDef(
