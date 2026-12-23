@@ -1501,7 +1501,7 @@ class JdbcDaoRenderer(
 
     private fun `render deleteBy for indexes`() {
 
-        this.entityDef.uniqueIndexDefs.forEach { entityIndexDef -> `render function deleteByForIndex`(entityIndexDef.indexDef) }
+        this.entityDef.indexDefs.filter { it.isUnique }.forEach { `render function deleteByForIndex`(it) }
 
     }
 
@@ -1518,10 +1518,17 @@ class JdbcDaoRenderer(
 
         val classFieldDefs = indexDef.entityFieldDefs.map { it.classFieldDef }
         val functionParameters = buildFunctionParameters(classFieldDefs).joinToString(", ") { it }
-        val fieldNamesAnded = fieldNamesAnded(classFieldDefs)
+        val fieldNamesAnded = indexDef.lookupName
         val fieldNamesCsv = classFieldDefs.map { it.classFieldName }.joinToString()
 
-        val whereClause = indexDef.entityFieldDefs.joinToString(" and ") { "${it.tableColumnName} = :${it.classFieldName}" }
+        // Rows of sibling subclasses share the table and may hold the same values, so a lowercased delete is narrowed
+        // to the subclass the finder searches.
+        val typeDiscriminatorClause = entityDef.typeDiscriminatorOrNull
+            ?.takeIf { indexDef.hasLowercasedFields }
+            ?.let { " and type_discriminator = '$it'" }
+            .orEmpty()
+
+        val whereClause = indexDef.entityFieldDefs.joinToString(" and ") { equalsClause(it, indexDef) } + typeDiscriminatorClause
 
         append("""
             |
@@ -1631,7 +1638,7 @@ class JdbcDaoRenderer(
 
     private fun `render finders for indexes`() {
 
-        this.entityDef.databaseIndexDefs.filter { it.isUnique }.forEach { `render function findOneByForFields`(it.indexDef.entityFieldDefs) }
+        this.entityDef.indexDefs.filter { it.isUnique }.forEach { `render function findOneByForFields`(it) }
         this.entityDef.databaseIndexDefs.filter { it.isUnique == false }.forEach { `render function findBy for fields`(it.indexDef.entityFieldDefs) }
 
         if (this.entityDef.effectiveRangeDef != null) {
@@ -1641,11 +1648,12 @@ class JdbcDaoRenderer(
     }
 
 
-    private fun `render function findOneByForFields`(entityFieldDefs: List<EntityFieldDef>) {
+    private fun `render function findOneByForFields`(indexDef: IndexDef) {
 
+        val entityFieldDefs = indexDef.entityFieldDefs
         val classFieldDefs = entityFieldDefs.map { it.classFieldDef }
         val methodParameters = buildFunctionParameters(classFieldDefs)
-        val fieldNamesAnded = fieldNamesAnded(classFieldDefs)
+        val fieldNamesAnded = indexDef.lookupName
         val fieldNamesCsv = classFieldDefs.map { it.classFieldName }.joinToString()
         val columnClauses = buildColumnClauses(entityFieldDefs)
 
@@ -1670,7 +1678,7 @@ class JdbcDaoRenderer(
         appendLine("            \"\"\"")
         appendLine("            ${EffectiveTimestampRendererHelper.selectStarClause(entityDef)} from ${entityDef.schemaAndTableName}")
 
-        appendWhereOrAndClauses(entityFieldDefs)
+        appendWhereOrAndClauses(entityFieldDefs, indexDef)
 
         if (entityDef.typeDiscriminatorOrNull != null) {
             appendLine("            and type_discriminator = '${entityDef.typeDiscriminator}'")
@@ -1947,12 +1955,37 @@ class JdbcDaoRenderer(
     }
 
 
-    private fun appendWhereOrAndClauses(entityFieldDefs: List<EntityFieldDef>) {
+    private fun appendWhereOrAndClauses(entityFieldDefs: List<EntityFieldDef>, indexDef: IndexDef? = null) {
 
         entityFieldDefs.forEachIndexed { index, entityFieldDef ->
             val whereOrAnd = if (index == 0) "where" else "and"
-            appendLine("            $whereOrAnd ${entityFieldDef.tableColumnName} = :${entityFieldDef.classFieldName}")
+            appendLine("            $whereOrAnd ${equalsClause(entityFieldDef, indexDef)}")
         }
+
+    }
+
+
+    /** Compares a column with its parameter as the index does: a lowercased field ignores case on both sides. */
+    private fun equalsClause(entityFieldDef: EntityFieldDef, indexDef: IndexDef?): String {
+
+        val column = entityFieldDef.tableColumnName.value
+        val parameter = ":${entityFieldDef.classFieldName}"
+
+        return if (indexDef?.isLowercased(entityFieldDef) == true) {
+            "lower($column) = lower($parameter)"
+        } else {
+            "$column = $parameter"
+        }
+
+    }
+
+
+    /** The column, or the expression over it, that the index covers. */
+    private fun indexedExpression(entityFieldDef: EntityFieldDef, indexDef: IndexDef?): String {
+
+        val column = entityFieldDef.tableColumnName.value
+
+        return if (indexDef?.isLowercased(entityFieldDef) == true) "lower($column)" else column
 
     }
 
@@ -1963,9 +1996,9 @@ class JdbcDaoRenderer(
             return
         }
 
-        this.entityDef.databaseIndexDefs
+        this.entityDef.indexDefs
             .filter { it.isUnique }
-            .forEach { this.renderUpsertForUniqueFields(it.indexDef.entityFieldDefs) }
+            .forEach { this.renderUpsertForUniqueFields(it.entityFieldDefs, it) }
 
     }
 
@@ -1981,25 +2014,26 @@ class JdbcDaoRenderer(
     }
 
 
-    private fun renderUpsertForUniqueFields(entityFieldDefs: List<EntityFieldDef>) {
+    /** [indexDef] is null when the unique fields are those of the primary key. */
+    private fun renderUpsertForUniqueFields(entityFieldDefs: List<EntityFieldDef>, indexDef: IndexDef? = null) {
 
         if (this.entityDef.isModifiable) {
-            `render upsert by unique fields if entity is modifiable`(entityFieldDefs)
+            `render upsert by unique fields if entity is modifiable`(entityFieldDefs, indexDef)
         } else {
-            `render upsert by unique fields if entity is unmodifiable`(entityFieldDefs)
+            `render upsert by unique fields if entity is unmodifiable`(entityFieldDefs, indexDef)
         }
 
     }
 
 
-    private fun `render upsert by unique fields if entity is modifiable`(entityFieldDefs: List<EntityFieldDef>) {
+    private fun `render upsert by unique fields if entity is modifiable`(entityFieldDefs: List<EntityFieldDef>, indexDef: IndexDef?) {
 
         addImportFor(Fqcns.JDBC_PREPARED_STATEMENT)
         addImportFor(Fqcns.MAIA_RESULT_SET_ADAPTER)
 
         val typeDiscriminatorField = if (entityHierarchy.hasSubclasses() || entityDef.isRootEntity == false) listOf(TableColumnName("type_discriminator")) else emptyList()
-        val uniqueFieldColumnNames = entityFieldDefs.map { it.tableColumnName }.plus(typeDiscriminatorField)
-        val uniqueFieldNamesAnded = fieldNamesAnded(entityFieldDefs.map { it.classFieldDef })
+        val uniqueFieldColumnNames = entityFieldDefs.map { indexedExpression(it, indexDef) }.plus(typeDiscriminatorField.map { it.value })
+        val uniqueFieldNamesAnded = indexDef?.lookupName ?: fieldNamesAnded(entityFieldDefs.map { it.classFieldDef })
 
         blankLine()
         blankLine()
@@ -2106,15 +2140,15 @@ class JdbcDaoRenderer(
     }
 
 
-    private fun `render upsert by unique fields if entity is unmodifiable`(entityFieldDefs: List<EntityFieldDef>) {
+    private fun `render upsert by unique fields if entity is unmodifiable`(entityFieldDefs: List<EntityFieldDef>, indexDef: IndexDef?) {
 
         addImportFor(Fqcns.JDBC_PREPARED_STATEMENT)
         addImportFor(Fqcns.MAIA_RESULT_SET_ADAPTER)
         addImportFor(Fqcns.MAIA_JDBC_ROW_MAPPER)
 
         val typeDiscriminatorField = if (entityHierarchy.hasSubclasses()) listOf(TableColumnName("type_discriminator")) else emptyList()
-        val uniqueFieldColumnNames = entityFieldDefs.map { it.tableColumnName }.plus(typeDiscriminatorField)
-        val uniqueFieldNamesAnded = fieldNamesAnded(entityFieldDefs.map { it.classFieldDef })
+        val uniqueFieldColumnNames = entityFieldDefs.map { indexedExpression(it, indexDef) }.plus(typeDiscriminatorField.map { it.value })
+        val uniqueFieldNamesAnded = indexDef?.lookupName ?: fieldNamesAnded(entityFieldDefs.map { it.classFieldDef })
 
         blankLine()
         blankLine()
@@ -2153,7 +2187,21 @@ class JdbcDaoRenderer(
         appendLine("            union all")
         appendLine("            select 's' as source, c.id")
         appendLine("            from input_rows")
-        appendLine("            join ${entityDef.schemaAndTableName} c using (${uniqueFieldColumnNames.joinToString(", ")});")
+        if (indexDef?.hasLowercasedFields == true) {
+
+            // "using" takes plain column names only, so the lowercased expressions are compared in an "on".
+            val joinClauses = entityFieldDefs.map { field ->
+                val column = field.tableColumnName.value
+                if (indexDef.isLowercased(field)) "lower(c.$column) = lower(input_rows.$column)" else "c.$column = input_rows.$column"
+            } + typeDiscriminatorField.map { "c.${it.value} = input_rows.${it.value}" }
+
+            appendLine("            join ${entityDef.schemaAndTableName} c on ${joinClauses.joinToString(" and ")};")
+
+        } else {
+
+            appendLine("            join ${entityDef.schemaAndTableName} c using (${uniqueFieldColumnNames.joinToString(", ")});")
+
+        }
         appendLine("            \"\"\".trimIndent(),")
         appendLine("            SqlParams().apply {")
 

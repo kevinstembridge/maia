@@ -7,9 +7,11 @@ import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.jdbc.EntityNotFoundException
 import org.maiaframework.jdbc.JdbcOps
 import org.maiaframework.jdbc.MaiaRowMapper
+import org.maiaframework.jdbc.ResultSetAdapter
 import org.maiaframework.jdbc.SqlParams
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
+import java.sql.PreparedStatement
 import java.sql.Types
 import java.util.UUID
 
@@ -169,6 +171,32 @@ class LowercasedIndexSubDao(
        
     }
 
+    fun findOneOrNullByNameIgnoreCase(name: String): LowercasedIndexSubEntity? {
+
+        return jdbcOps.queryForList(
+            """
+            select * from maia.lowercased_index_base
+            where lower(name) = lower(:name)
+            and type_discriminator = 'SUB'
+            """.trimIndent(),
+            SqlParams().apply {
+            addValue("name", name)
+            },
+            this.entityRowMapper
+        ).firstOrNull()
+
+    }
+
+
+    @Throws(EntityNotFoundException::class)
+    fun findOneByNameIgnoreCase(name: String): LowercasedIndexSubEntity {
+
+        return findOneOrNullByNameIgnoreCase(name)
+            ?: throw EntityNotFoundException("No record with column [name = $name] found in table maia.lowercased_index_base.", LowercasedIndexSubEntityMeta.TABLE_NAME)
+
+    }
+
+
     fun findAllBy(filter: LowercasedIndexSubEntityFilter): List<LowercasedIndexSubEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
@@ -261,6 +289,98 @@ class LowercasedIndexSubDao(
             SqlParams(),
             this.entityRowMapper,
         )
+
+    }
+
+
+    fun upsertByNameIgnoreCase(upsertEntity: LowercasedIndexSubEntity): UUID {
+
+        return jdbcOps.execute(
+            """
+            with input_rows(
+                created_timestamp,
+                id,
+                name
+            ) as (
+                values (
+                    cast(:createdTimestamp as timestamp(3) with time zone),
+                    cast(:id as uuid),
+                    cast(:name as text)
+                )
+            )
+            , ins as (
+                insert into maia.lowercased_index_base (
+                    created_timestamp,
+                    id,
+                    name
+                )
+                select * from input_rows
+                on conflict (lower(name)) do nothing
+                returning id
+            )
+            select 'i' as source, id
+            from ins
+            union all
+            select 's' as source, c.id
+            from input_rows
+            join maia.lowercased_index_base c on lower(c.name) = lower(input_rows.name);
+            """.trimIndent(),
+            SqlParams().apply {
+            addValue("createdTimestamp", upsertEntity.createdTimestamp)
+            addValue("id", upsertEntity.id)
+            addValue("name", upsertEntity.name)
+            },
+            { ps: PreparedStatement ->
+                val rs = ps.executeQuery()
+                rs.next()
+                primaryKeyRowMapper.mapRow(ResultSetAdapter(rs))
+            }
+        )!!
+
+    }
+
+
+    fun deleteByPrimaryKey(id: UUID): Boolean {
+
+        val existingEntity = findByPrimaryKeyOrNull(id) ?: return false
+
+        val deletedCount = this.jdbcOps.update(
+            "delete from maia.lowercased_index_base where id = :id",
+            SqlParams().apply {
+                addValue("id", id)
+            }
+        )
+
+        return deletedCount > 0
+
+    }
+
+
+    fun removeByPrimaryKey(id: UUID): LowercasedIndexSubEntity? {
+
+        val found = findByPrimaryKeyOrNull(id)
+
+        if (found != null) {
+            deleteByPrimaryKey(id)
+        }
+
+        return found
+
+    }
+
+
+    fun deleteByNameIgnoreCase(name: String): Boolean {
+
+        val existingEntity = findOneOrNullByNameIgnoreCase(name) ?: return false
+
+        val deletedCount = this.jdbcOps.update(
+            "delete from maia.lowercased_index_base where lower(name) = lower(:name) and type_discriminator = 'SUB'",
+            SqlParams().apply {
+                addValue("name", name)
+            }
+        )
+
+        return deletedCount > 0
 
     }
 

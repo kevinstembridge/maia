@@ -644,8 +644,9 @@ class EntityDef(
 
 
     /**
-     * The Database Indexes that lookups are generated from. Nothing is generated yet, beyond the index
-     * itself, for one with lowercased fields.
+     * The Database Indexes that the Entity validator check, exists endpoint and UI async validator are
+     * generated from. An index with lowercased fields gets none of these yet: only [indexDefs] includes it,
+     * for the DAO and repo finders, upsert and delete.
      */
     val databaseIndexDefs: List<DatabaseIndexDef>
         get() = allIndexDefs.filterNot { it.hasLowercasedFields }.map { DatabaseIndexDef(

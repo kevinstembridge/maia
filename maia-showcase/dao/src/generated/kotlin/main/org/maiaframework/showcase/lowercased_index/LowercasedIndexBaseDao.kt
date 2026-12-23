@@ -273,5 +273,34 @@ class LowercasedIndexBaseDao(
     }
 
 
+    fun deleteByPrimaryKey(id: UUID): Boolean {
+
+        val existingEntity = findByPrimaryKeyOrNull(id) ?: return false
+
+        val deletedCount = this.jdbcOps.update(
+            "delete from maia.lowercased_index_base where id = :id",
+            SqlParams().apply {
+                addValue("id", id)
+            }
+        )
+
+        return deletedCount > 0
+
+    }
+
+
+    fun removeByPrimaryKey(id: UUID): LowercasedIndexBaseEntity? {
+
+        val found = findByPrimaryKeyOrNull(id)
+
+        if (found != null) {
+            deleteByPrimaryKey(id)
+        }
+
+        return found
+
+    }
+
+
 }
 

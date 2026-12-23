@@ -4,11 +4,11 @@
 
 **Blocked by:** 01.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Generated lookup names end in `IgnoreCase`
-- [ ] Finder and delete match regardless of case
-- [ ] Upsert updates the existing row when the value differs only in case; stored casing changes only if the field is modifiable
-- [ ] A null indexed field matches nothing
-- [ ] Two indexes producing the same generated names is a spec error, with a spec-level test
-- [ ] Behaviour tested against real Postgres in the showcase (no tests on generated text)
+- [x] Generated lookup names end in `IgnoreCase`
+- [x] Finder and delete match regardless of case
+- [x] Upsert updates the existing row when the value differs only in case; stored casing changes only if the field is modifiable
+- [x] A null indexed field matches nothing
+- [x] Two indexes producing the same generated names is a spec error, with a spec-level test
+- [x] Behaviour tested against real Postgres in the showcase (no tests on generated text)

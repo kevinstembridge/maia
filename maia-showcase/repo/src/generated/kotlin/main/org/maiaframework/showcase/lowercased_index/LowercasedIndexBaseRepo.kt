@@ -80,5 +80,25 @@ class LowercasedIndexBaseRepo(private val dao: LowercasedIndexBaseDao) {
     }
 
 
+    fun deleteByPrimaryKey(id: UUID) {
+
+        this.dao.deleteByPrimaryKey(id)
+
+    }
+
+
+    fun removeByPrimaryKey(id: UUID): LowercasedIndexBaseEntity? {
+
+        val found = findByPrimaryKeyOrNull(id)
+       
+        if (found != null) {
+            deleteByPrimaryKey(id)
+        }
+       
+        return found
+
+    }
+
+
 }
 

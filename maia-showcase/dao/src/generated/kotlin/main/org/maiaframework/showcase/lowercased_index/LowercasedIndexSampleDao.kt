@@ -8,9 +8,11 @@ import org.maiaframework.domain.EntityClassAndPk
 import org.maiaframework.jdbc.EntityNotFoundException
 import org.maiaframework.jdbc.JdbcOps
 import org.maiaframework.jdbc.MaiaRowMapper
+import org.maiaframework.jdbc.ResultSetAdapter
 import org.maiaframework.jdbc.SqlParams
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
+import java.sql.PreparedStatement
 import java.sql.Types
 import java.util.UUID
 
@@ -247,6 +249,64 @@ class LowercasedIndexSampleDao(
        
     }
 
+    fun findOneOrNullByCategoryAndNameIgnoreCase(
+        category: String,
+        name: String
+    ): LowercasedIndexSampleEntity? {
+
+        return jdbcOps.queryForList(
+            """
+            select * from maia.lowercased_index_sample
+            where category = :category
+            and lower(name) = lower(:name)
+            """.trimIndent(),
+            SqlParams().apply {
+            addValue("category", category)
+            addValue("name", name)
+            },
+            this.entityRowMapper
+        ).firstOrNull()
+
+    }
+
+
+    @Throws(EntityNotFoundException::class)
+    fun findOneByCategoryAndNameIgnoreCase(
+        category: String,
+        name: String
+    ): LowercasedIndexSampleEntity {
+
+        return findOneOrNullByCategoryAndNameIgnoreCase(category, name)
+            ?: throw EntityNotFoundException("No record with column [category = $category, name = $name] found in table maia.lowercased_index_sample.", LowercasedIndexSampleEntityMeta.TABLE_NAME)
+
+    }
+
+
+    fun findOneOrNullByCodeIgnoreCase(code: String): LowercasedIndexSampleEntity? {
+
+        return jdbcOps.queryForList(
+            """
+            select * from maia.lowercased_index_sample
+            where lower(code) = lower(:code)
+            """.trimIndent(),
+            SqlParams().apply {
+            addValue("code", code)
+            },
+            this.entityRowMapper
+        ).firstOrNull()
+
+    }
+
+
+    @Throws(EntityNotFoundException::class)
+    fun findOneByCodeIgnoreCase(code: String): LowercasedIndexSampleEntity {
+
+        return findOneOrNullByCodeIgnoreCase(code)
+            ?: throw EntityNotFoundException("No record with column [code = $code] found in table maia.lowercased_index_sample.", LowercasedIndexSampleEntityMeta.TABLE_NAME)
+
+    }
+
+
     fun findByCode(code: String): List<LowercasedIndexSampleEntity> {
 
         return jdbcOps.queryForList(
@@ -355,6 +415,201 @@ class LowercasedIndexSampleDao(
             SqlParams(),
             this.entityRowMapper,
         )
+
+    }
+
+
+    fun upsertByCategoryAndNameIgnoreCase(upsertEntity: LowercasedIndexSampleEntity): UUID {
+
+        return jdbcOps.execute(
+            """
+            with input_rows(
+                category,
+                code,
+                created_timestamp,
+                id,
+                name,
+                version
+            ) as (
+                values (
+                    cast(:category as text),
+                    cast(:code as text),
+                    cast(:createdTimestamp as timestamp(3) with time zone),
+                    cast(:id as uuid),
+                    cast(:name as text),
+                    cast(:version as bigint)
+                )
+            )
+            , ins as (
+                insert into maia.lowercased_index_sample (
+                    category,
+                    code,
+                    created_timestamp,
+                    id,
+                    name,
+                    version
+                )
+                select * from input_rows
+                on conflict (category, lower(name)) do nothing
+                returning id
+            )
+            select 'i' as source, id
+            from ins
+            union all
+            select 's' as source, c.id
+            from input_rows
+            join maia.lowercased_index_sample c on c.category = input_rows.category and lower(c.name) = lower(input_rows.name);
+            """.trimIndent(),
+            SqlParams().apply {
+            addValue("category", upsertEntity.category)
+            addValue("code", upsertEntity.code)
+            addValue("createdTimestamp", upsertEntity.createdTimestamp)
+            addValue("id", upsertEntity.id)
+            addValue("name", upsertEntity.name)
+            addValue("version", upsertEntity.version)
+            },
+            { ps: PreparedStatement ->
+                val rs = ps.executeQuery()
+                rs.next()
+                primaryKeyRowMapper.mapRow(ResultSetAdapter(rs))
+            }
+        )!!
+
+    }
+
+
+    fun upsertByCodeIgnoreCase(upsertEntity: LowercasedIndexSampleEntity): UUID {
+
+        return jdbcOps.execute(
+            """
+            with input_rows(
+                category,
+                code,
+                created_timestamp,
+                id,
+                name,
+                version
+            ) as (
+                values (
+                    cast(:category as text),
+                    cast(:code as text),
+                    cast(:createdTimestamp as timestamp(3) with time zone),
+                    cast(:id as uuid),
+                    cast(:name as text),
+                    cast(:version as bigint)
+                )
+            )
+            , ins as (
+                insert into maia.lowercased_index_sample (
+                    category,
+                    code,
+                    created_timestamp,
+                    id,
+                    name,
+                    version
+                )
+                select * from input_rows
+                on conflict (lower(code)) do nothing
+                returning id
+            )
+            select 'i' as source, id
+            from ins
+            union all
+            select 's' as source, c.id
+            from input_rows
+            join maia.lowercased_index_sample c on lower(c.code) = lower(input_rows.code);
+            """.trimIndent(),
+            SqlParams().apply {
+            addValue("category", upsertEntity.category)
+            addValue("code", upsertEntity.code)
+            addValue("createdTimestamp", upsertEntity.createdTimestamp)
+            addValue("id", upsertEntity.id)
+            addValue("name", upsertEntity.name)
+            addValue("version", upsertEntity.version)
+            },
+            { ps: PreparedStatement ->
+                val rs = ps.executeQuery()
+                rs.next()
+                primaryKeyRowMapper.mapRow(ResultSetAdapter(rs))
+            }
+        )!!
+
+    }
+
+
+    fun deleteByPrimaryKey(id: UUID): Boolean {
+
+        val existingEntity = findByPrimaryKeyOrNull(id) ?: return false
+
+        val deletedCount = this.jdbcOps.update(
+            "delete from maia.lowercased_index_sample where id = :id",
+            SqlParams().apply {
+                addValue("id", id)
+            }
+        )
+
+        if (deletedCount > 0) {
+
+            insertHistory(existingEntity, existingEntity.version + 1, ChangeType.DELETE)
+        }
+
+        return deletedCount > 0
+
+    }
+
+
+    fun removeByPrimaryKey(id: UUID): LowercasedIndexSampleEntity? {
+
+        val found = findByPrimaryKeyOrNull(id)
+
+        if (found != null) {
+            deleteByPrimaryKey(id)
+        }
+
+        return found
+
+    }
+
+
+    fun deleteByCategoryAndNameIgnoreCase(category: String, name: String): Boolean {
+
+        val existingEntity = findOneOrNullByCategoryAndNameIgnoreCase(category, name) ?: return false
+
+        val deletedCount = this.jdbcOps.update(
+            "delete from maia.lowercased_index_sample where category = :category and lower(name) = lower(:name)",
+            SqlParams().apply {
+                addValue("category", category)
+                addValue("name", name)
+            }
+        )
+
+        if (deletedCount > 0) {
+
+            insertHistory(existingEntity, existingEntity.version + 1, ChangeType.DELETE)
+        }
+
+        return deletedCount > 0
+
+    }
+
+
+    fun deleteByCodeIgnoreCase(code: String): Boolean {
+
+        val existingEntity = findOneOrNullByCodeIgnoreCase(code) ?: return false
+
+        val deletedCount = this.jdbcOps.update(
+            "delete from maia.lowercased_index_sample where lower(code) = lower(:code)",
+            SqlParams().apply {
+                addValue("code", code)
+            }
+        )
+
+        if (deletedCount > 0) {
+
+            insertHistory(existingEntity, existingEntity.version + 1, ChangeType.DELETE)
+        }
+
+        return deletedCount > 0
 
     }
 

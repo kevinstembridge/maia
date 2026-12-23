@@ -89,4 +89,38 @@ class LowercasedIndexTest {
     }
 
 
+    @Test
+    fun `two indexes that would generate the same lookup names are rejected`() {
+
+        assertThatThrownBy {
+            object : AbstractSpec(AppKey("Test")) {
+
+                val thing = entity("com.example", "Thing", recordVersionHistory = false) {
+                    field("name", FieldTypes.string)
+                    field("code", FieldTypes.string)
+                    index {
+                        unique()
+                        indexName("thing_name_code_key")
+                        withFieldLowercased("name")
+                        withFieldAscending("code")
+                    }
+                    index {
+                        unique()
+                        indexName("thing_name_code_2_key")
+                        withFieldAscending("name")
+                        withFieldLowercased("code")
+                    }
+                }
+
+            }
+        }
+            .isInstanceOf(ModelDefinitionException::class.java)
+            .hasMessageContaining("Thing")
+            .hasMessageContaining("thing_name_code_key")
+            .hasMessageContaining("thing_name_code_2_key")
+            .hasMessageContaining("NameAndCodeIgnoreCase")
+
+    }
+
+
 }

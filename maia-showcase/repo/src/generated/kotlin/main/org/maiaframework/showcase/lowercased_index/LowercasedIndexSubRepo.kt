@@ -64,6 +64,20 @@ class LowercasedIndexSubRepo(private val dao: LowercasedIndexSubDao) {
     }
 
 
+    fun findOneOrNullByNameIgnoreCase(name: String): LowercasedIndexSubEntity? {
+
+        return dao.findOneOrNullByNameIgnoreCase(name)
+
+    }
+
+
+    fun findOneByNameIgnoreCase(name: String): LowercasedIndexSubEntity {
+
+        return dao.findOneByNameIgnoreCase(name)
+
+    }
+
+
     fun insert(entity: LowercasedIndexSubEntity) {
 
         logger.debug("insert {}", entity)
@@ -76,6 +90,42 @@ class LowercasedIndexSubRepo(private val dao: LowercasedIndexSubDao) {
     fun bulkInsert(entities: List<LowercasedIndexSubEntity>) {
 
         this.dao.bulkInsert(entities)
+
+    }
+
+
+    fun upsertByNameIgnoreCase(upsertEntity: LowercasedIndexSubEntity): UUID {
+
+        logger.debug("upsert {}", upsertEntity)
+
+        return dao.upsertByNameIgnoreCase(upsertEntity)
+
+    }
+
+
+    fun deleteByPrimaryKey(id: UUID) {
+
+        this.dao.deleteByPrimaryKey(id)
+
+    }
+
+
+    fun deleteByNameIgnoreCase(name: String): Boolean {
+
+        return dao.deleteByNameIgnoreCase(name)
+
+    }
+
+
+    fun removeByPrimaryKey(id: UUID): LowercasedIndexSubEntity? {
+
+        val found = findByPrimaryKeyOrNull(id)
+       
+        if (found != null) {
+            deleteByPrimaryKey(id)
+        }
+       
+        return found
 
     }
 

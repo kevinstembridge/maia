@@ -36,6 +36,17 @@ class IndexDef(
     val indexName = indexName ?: createIndexName()
 
 
+    /**
+     * What follows "By" in the names of the lookups generated for this index, e.g. "CategoryAndNameIgnoreCase".
+     */
+    val lookupName = entityFieldDefs.joinToString("And") { it.classFieldName.firstToUpper() } +
+        if (hasLowercasedFields) "IgnoreCase" else ""
+
+
+    fun isLowercased(entityFieldDef: EntityFieldDef): Boolean =
+        indexFieldDefs.any { it.isLowercased && it.entityFieldDef == entityFieldDef }
+
+
     val isForIdAndVersion = setOf(ClassFieldName.id, ClassFieldName.version) == indexFieldDefs.map { it.entityFieldDef.classFieldName }.toSet()
 
 

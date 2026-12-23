@@ -2805,7 +2805,8 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
      */
     val lowercasedIndexSampleEntityDef = entity(
         "org.maiaframework.showcase.lowercased_index",
-        "LowercasedIndexSample"
+        "LowercasedIndexSample",
+        deletable = Deletable.TRUE
     ) {
         field("name", FieldTypes.string) {
             fieldDisplayName("Name")
@@ -2839,7 +2840,8 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
     val lowercasedIndexBaseEntityDef = entity(
         "org.maiaframework.showcase.lowercased_index",
         "LowercasedIndexBase",
-        recordVersionHistory = false
+        recordVersionHistory = false,
+        deletable = Deletable.TRUE
     ) {
         isAbstract = true
         field("name", FieldTypes.string) {
@@ -2853,7 +2855,8 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
     val lowercasedIndexSubEntityDef = entity(
         "org.maiaframework.showcase.lowercased_index",
         "LowercasedIndexSub",
-        recordVersionHistory = false
+        recordVersionHistory = false,
+        deletable = Deletable.TRUE
     ) {
         superclass(lowercasedIndexBaseEntityDef)
         typeDiscriminator("SUB")
@@ -2861,6 +2864,42 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
             unique()
             indexName("lowercased_index_sub_name_key")
             withFieldLowercased("name")
+        }
+    }
+
+
+    /**
+     * Lowercased indexes on a modifiable Entity, for upsert: `key` is not modifiable, so an upsert keeps its stored
+     * casing, and `label` is, so an upsert replaces it. `alias` is nullable.
+     */
+    val lowercasedIndexEditableEntityDef = entity(
+        "org.maiaframework.showcase.lowercased_index",
+        "LowercasedIndexEditable",
+        deletable = Deletable.TRUE
+    ) {
+        field("key", FieldTypes.string) {
+            fieldDisplayName("Key")
+            lengthConstraint(max = 50)
+        }
+        field("label", FieldTypes.string) {
+            fieldDisplayName("Label")
+            editableByUser()
+            lengthConstraint(max = 50)
+        }
+        field("alias", FieldTypes.string) {
+            fieldDisplayName("Alias")
+            nullable()
+            lengthConstraint(max = 50)
+        }
+        index {
+            unique()
+            indexName("lowercased_index_editable_key_key")
+            withFieldLowercased("key")
+        }
+        index {
+            unique()
+            indexName("lowercased_index_editable_alias_key")
+            withFieldLowercased("alias")
         }
     }
 

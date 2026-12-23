@@ -64,6 +64,40 @@ class LowercasedIndexSampleRepo(private val dao: LowercasedIndexSampleDao) {
     }
 
 
+    fun findOneOrNullByCategoryAndNameIgnoreCase(
+        category: String,
+        name: String
+    ): LowercasedIndexSampleEntity? {
+
+        return dao.findOneOrNullByCategoryAndNameIgnoreCase(category, name)
+
+    }
+
+
+    fun findOneByCategoryAndNameIgnoreCase(
+        category: String,
+        name: String
+    ): LowercasedIndexSampleEntity {
+
+        return dao.findOneByCategoryAndNameIgnoreCase(category, name)
+
+    }
+
+
+    fun findOneOrNullByCodeIgnoreCase(code: String): LowercasedIndexSampleEntity? {
+
+        return dao.findOneOrNullByCodeIgnoreCase(code)
+
+    }
+
+
+    fun findOneByCodeIgnoreCase(code: String): LowercasedIndexSampleEntity {
+
+        return dao.findOneByCodeIgnoreCase(code)
+
+    }
+
+
     fun findByCode(code: String): List<LowercasedIndexSampleEntity> {
 
         return dao.findByCode(code)
@@ -83,6 +117,58 @@ class LowercasedIndexSampleRepo(private val dao: LowercasedIndexSampleDao) {
     fun bulkInsert(entities: List<LowercasedIndexSampleEntity>) {
 
         this.dao.bulkInsert(entities)
+
+    }
+
+
+    fun upsertByCategoryAndNameIgnoreCase(upsertEntity: LowercasedIndexSampleEntity): UUID {
+
+        logger.debug("upsert {}", upsertEntity)
+
+        return dao.upsertByCategoryAndNameIgnoreCase(upsertEntity)
+
+    }
+
+
+    fun upsertByCodeIgnoreCase(upsertEntity: LowercasedIndexSampleEntity): UUID {
+
+        logger.debug("upsert {}", upsertEntity)
+
+        return dao.upsertByCodeIgnoreCase(upsertEntity)
+
+    }
+
+
+    fun deleteByPrimaryKey(id: UUID) {
+
+        this.dao.deleteByPrimaryKey(id)
+
+    }
+
+
+    fun deleteByCategoryAndNameIgnoreCase(category: String, name: String): Boolean {
+
+        return dao.deleteByCategoryAndNameIgnoreCase(category, name)
+
+    }
+
+
+    fun deleteByCodeIgnoreCase(code: String): Boolean {
+
+        return dao.deleteByCodeIgnoreCase(code)
+
+    }
+
+
+    fun removeByPrimaryKey(id: UUID): LowercasedIndexSampleEntity? {
+
+        val found = findByPrimaryKeyOrNull(id)
+       
+        if (found != null) {
+            deleteByPrimaryKey(id)
+        }
+       
+        return found
 
     }
 

@@ -29,5 +29,13 @@ class LowercasedIndexSubCrudService(
     }
 
 
+    @Transactional
+    fun delete(id: UUID) {
+
+        this.entityRepo.deleteByPrimaryKey(id)
+
+    }
+
+
 }
 

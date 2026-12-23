@@ -250,7 +250,7 @@ class EntityRepoRenderer(
 
     private fun `render finders for indexes`() {
 
-        this.entityDef.databaseIndexDefs.filter { it.isUnique }.forEach { `render function findOneByForFields`(it.indexDef.entityFieldDefs) }
+        this.entityDef.indexDefs.filter { it.isUnique }.forEach { `render function findOneByForFields`(it) }
         this.entityDef.databaseIndexDefs.filter { it.isUnique == false }.forEach { `render function findBy for fields`(it.indexDef.entityFieldDefs) }
 
         if (this.entityDef.effectiveRangeDef != null) {
@@ -293,11 +293,12 @@ class EntityRepoRenderer(
     }
 
 
-    private fun `render function findOneByForFields`(entityFieldDefs: List<EntityFieldDef>) {
+    private fun `render function findOneByForFields`(indexDef: IndexDef) {
 
+        val entityFieldDefs = indexDef.entityFieldDefs
         val classFieldDefs = entityFieldDefs.map { it.classFieldDef }
         val methodParameters = buildFunctionParameters(classFieldDefs)
-        val fieldNamesAnded = fieldNamesAnded(classFieldDefs)
+        val fieldNamesAnded = indexDef.lookupName
         val fieldNamesCsv = classFieldDefs.map { it.classFieldName }.joinToString(", ")
 
         blankLine()
@@ -741,27 +742,28 @@ class EntityRepoRenderer(
             return
         }
 
-        this.entityDef.databaseIndexDefs
+        this.entityDef.indexDefs
             .filter { it.isUnique }
-            .forEach { this.renderUpsertForUniqueFields(it.indexDef.entityFieldDefs) }
+            .forEach { this.renderUpsertForUniqueFields(it.entityFieldDefs, it.lookupName) }
 
     }
 
 
-    private fun renderUpsertForUniqueFields(entityFieldDefs: List<EntityFieldDef>) {
+    private fun renderUpsertForUniqueFields(
+        entityFieldDefs: List<EntityFieldDef>,
+        lookupName: String = fieldNamesAnded(entityFieldDefs.map { it.classFieldDef })
+    ) {
 
         if (this.entityDef.isModifiable) {
-            `render upsert for unique fields for modifiable entity`(entityFieldDefs)
+            `render upsert for unique fields for modifiable entity`(lookupName)
         } else {
-            `render upsert for unique fields for unmodifiable entity`(entityFieldDefs)
+            `render upsert for unique fields for unmodifiable entity`(lookupName)
         }
 
 
     }
 
-    private fun `render upsert for unique fields for modifiable entity`(entityFieldDefs: List<EntityFieldDef>) {
-
-        val uniqueFieldNamesAnded = fieldNamesAnded(entityFieldDefs.map { it.classFieldDef })
+    private fun `render upsert for unique fields for modifiable entity`(lookupName: String) {
 
         val cacheKey = if (entityDef.hasCompositePrimaryKey) {
             "primaryKey"
@@ -771,17 +773,17 @@ class EntityRepoRenderer(
 
         blankLine()
         blankLine()
-        appendLine("    fun upsertBy${uniqueFieldNamesAnded}(upsertEntity: ${this.entityDef.entityUqcn}): ${entityDef.entityUqcn} {")
+        appendLine("    fun upsertBy${lookupName}(upsertEntity: ${this.entityDef.entityUqcn}): ${entityDef.entityUqcn} {")
         blankLine()
         appendLine($$"        logger.debug(\"upsert {}\", upsertEntity)")
         blankLine()
 
         if (cacheable) {
-            appendLine("        val upsertedEntity = dao.upsertBy${uniqueFieldNamesAnded}(upsertEntity)")
+            appendLine("        val upsertedEntity = dao.upsertBy${lookupName}(upsertEntity)")
             appendLine("        this.cache.evict(upsertedEntity.$cacheKey)")
             appendLine("        return upsertedEntity")
         } else {
-            appendLine("        return dao.upsertBy${uniqueFieldNamesAnded}(upsertEntity)")
+            appendLine("        return dao.upsertBy${lookupName}(upsertEntity)")
         }
 
         blankLine()
@@ -790,23 +792,21 @@ class EntityRepoRenderer(
     }
 
 
-    private fun `render upsert for unique fields for unmodifiable entity`(entityFieldDefs: List<EntityFieldDef>) {
-
-        val uniqueFieldNamesAnded = fieldNamesAnded(entityFieldDefs.map { it.classFieldDef })
+    private fun `render upsert for unique fields for unmodifiable entity`(lookupName: String) {
 
         blankLine()
         blankLine()
-        appendLine("    fun upsertBy${uniqueFieldNamesAnded}(upsertEntity: ${this.entityDef.entityUqcn}): ${entityDef.primaryKeyType} {")
+        appendLine("    fun upsertBy${lookupName}(upsertEntity: ${this.entityDef.entityUqcn}): ${entityDef.primaryKeyType} {")
         blankLine()
         appendLine("        logger.debug(\"upsert {}\", upsertEntity)")
         blankLine()
 
         if (cacheable) {
-            appendLine("        val pk = dao.upsertBy${uniqueFieldNamesAnded}(upsertEntity)")
+            appendLine("        val pk = dao.upsertBy${lookupName}(upsertEntity)")
             appendLine("        this.cache.evict(pk)")
             appendLine("        return pk")
         } else {
-            appendLine("        return dao.upsertBy${uniqueFieldNamesAnded}(upsertEntity)")
+            appendLine("        return dao.upsertBy${lookupName}(upsertEntity)")
         }
 
         blankLine()
@@ -874,7 +874,7 @@ class EntityRepoRenderer(
 
     private fun `render deleteBy for indexes`() {
 
-        this.entityDef.uniqueIndexDefs.forEach { entityIndexDef -> `render function deleteByForIndex`(entityIndexDef.indexDef) }
+        this.entityDef.indexDefs.filter { it.isUnique }.forEach { `render function deleteByForIndex`(it) }
 
     }
 
@@ -891,7 +891,7 @@ class EntityRepoRenderer(
 
         val classFieldDefs = indexDef.entityFieldDefs.map { it.classFieldDef }
         val functionParameters = buildFunctionParameters(classFieldDefs).joinToString(", ") { it }
-        val fieldNamesAnded = fieldNamesAnded(classFieldDefs)
+        val fieldNamesAnded = indexDef.lookupName
         val fieldNamesCsv = classFieldDefs.map { it.classFieldName }.joinToString()
 
         appendLine(
