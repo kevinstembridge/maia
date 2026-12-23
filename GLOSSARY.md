@@ -146,10 +146,16 @@ _Avoid_: List page
 The truncated display of a uuid, with the full value available in a tooltip on hover and a copy-to-clipboard control. Used wherever a uuid is shown to the user, in forms and in Blotter cells.
 _Avoid_: Truncated uuid
 
+### Database
+
+**Database Index**:
+An index on the table that stores an Entity, declared on the Entity. A unique Database Index is a rule that no two rows may clash. It may cover only the rows meeting a condition, and may treat values that differ only in letter case as the same.
+_Avoid_: Index (which means an Elasticsearch index)
+
 ### Validation
 
 **Entity validator**:
-The generated check, opted into per concrete, non-history Entity, that decides whether an Entity instance obeys the constraints declared on its fields and indexes. It runs automatically before an Entity is created or updated, and can be called directly by code that must carry on after a failure, such as a batch Job.
+The generated check, opted into per concrete, non-history Entity, that decides whether an Entity instance obeys the constraints declared on its fields and Database Indexes. It runs automatically before an Entity is created or updated, and can be called directly by code that must carry on after a failure, such as a batch Job.
 _Avoid_: Bean validator, constraint checker
 
 **Validation result**:
@@ -157,7 +163,7 @@ The outcome of running an Entity validator: every Violation found, or none. It i
 _Avoid_: Validation errors, constraint violations
 
 **Violation**:
-One broken rule in a Validation result, identified by a stable constraint kind and its parameters, and carrying a default English message. A field-level Violation names one field; an object-level Violation concerns the Entity as a whole, such as a clash on a multi-field unique Index.
+One broken rule in a Validation result, identified by a stable constraint kind and its parameters, and carrying a default English message. A field-level Violation names one field; an object-level Violation concerns the Entity as a whole, such as a clash on a multi-field unique Database Index.
 _Avoid_: Error, constraint violation
 
 ### Runtime services
