@@ -133,8 +133,8 @@ class CreateTableSqlRenderer(
                 // The schema check finds it by name, so Postgres must not truncate the name.
                 PostgresIdentifiers.requireValidLength(
                     indexDef.name,
-                    "index name",
-                    "Shorten the name given to index { indexName(\"...\") } on entity '${baseEntityDef.entityBaseName}'."
+                    "Database Index name",
+                    "Shorten the name given to the Database Index with index { indexName(\"...\") } on entity '${baseEntityDef.entityBaseName}'."
                 )
             }
 

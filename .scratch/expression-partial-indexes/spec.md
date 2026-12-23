@@ -63,7 +63,7 @@ index {
 
 - ADR-0017 records the main decisions and should be respected.
 - **Spec DSL**: the index builder gains `withFieldLowercased(field)` and `whereFieldIn(field, values...)`. Both are typed; no raw SQL. `lower` is the only expression and `whereFieldIn` the only kind of condition, one per index.
-- An index using either must be unique and have an explicit name. A lowercased field must be text. A condition field must be an enum, and the values must be constants of it.
+- An index using either must be unique and have an explicit name. A lowercased field must be text. A condition field must be an enum, and the values must be constants of it. A condition field must also be one of the index's fields, so that every lookup is told its value.
 - Such an index keeps the declared field order. Plain indexes keep today's ordering (by the Entity's field order, not the block's).
 - **DDL**: the generator renders `lower(column)` for lowercased fields and a `WHERE` clause for the condition.
 - **Schema check**: these indexes are matched by name and uniqueness only; the expression and condition text are not compared. Today indexes are matched by column set, and introspection loses expression columns, so both the expected and actual sides need to carry what is needed to match by name. Plain indexes keep column-set matching. Expected indexes are currently de-duplicated by column list, which must not collapse a new-kind index into a plain one.

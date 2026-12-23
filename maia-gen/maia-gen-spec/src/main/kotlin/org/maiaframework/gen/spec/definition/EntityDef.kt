@@ -761,7 +761,7 @@ class EntityDef(
 
 
     /**
-     * The parameter list of a unique-value lookup's function: the index's fields, then the primary key to
+     * The parameter list of a unique-value lookup's function: the Database Index's fields, then the primary key to
      * exclude. Shared by the lookup interface and its repo-layer implementation so they cannot drift apart.
      */
     fun uniqueLookupParameters(databaseIndexDef: DatabaseIndexDef): String {

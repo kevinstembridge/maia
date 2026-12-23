@@ -120,6 +120,8 @@ class AngularReactiveFormComponentRenderer(
 
         `render class fields for async validators`()
 
+        `render class field for fetchedDto`()
+
         `render class fields for enum MatSelect fields`()
 
         `render class fields for chip fields`()
@@ -274,6 +276,25 @@ class AngularReactiveFormComponentRenderer(
             )
 
         }
+
+    }
+
+
+    private val keepsFetchedDto = this.formGroupFields.any {
+        FormControlRendererHelper.comparesWithOwnValue(it, this.angularFormDef.formPurpose)
+    }
+
+
+    private fun `render class field for fetchedDto`() {
+
+        val fetchForEditDtoDef = this.angularFormDef.fetchForEditDtoDef?.takeIf { keepsFetchedDto } ?: return
+
+        append("""
+            |
+            |
+            |    private fetchedDto?: ${fetchForEditDtoDef.uqcn};
+            |""".trimMargin()
+        )
 
     }
 
@@ -617,6 +638,10 @@ class AngularReactiveFormComponentRenderer(
             blankLine()
             appendLine("        this.formService.fetchForEdit(this.entityId()).subscribe({")
             appendLine("            next: (dto: ${fetchForEditDtoDef.uqcn}) => {")
+            if (keepsFetchedDto) {
+                appendLine("                this.fetchedDto = dto;")
+            }
+
             appendLine("                this.formGroup.patchValue({")
 
             this.formGroupFields.sortedBy { it.fieldName }.forEach { angularFormFieldDef ->

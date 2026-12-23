@@ -1968,7 +1968,7 @@ class JdbcDaoRenderer(
     }
 
 
-    /** Compares a column with its parameter as the index does: a lowercased field ignores case on both sides. */
+    /** Compares a column with its parameter as the Database Index does: a lowercased field ignores case on both sides. */
     private fun equalsClause(entityFieldDef: EntityFieldDef, indexDef: IndexDef?): String {
 
         val parameter = ":${entityFieldDef.classFieldName}"
@@ -1978,7 +1978,7 @@ class JdbcDaoRenderer(
     }
 
 
-    /** Fails a lookup told of a value outside the index condition, where rows may share values. */
+    /** Fails a lookup told of a value outside the Database Index condition, where rows may share values. */
     private fun `render the condition requirement`(indexDef: IndexDef?, argumentPrefix: String) {
 
         val conditionDef = indexDef?.conditionDef ?: return
@@ -2018,7 +2018,7 @@ class JdbcDaoRenderer(
 
     /**
      * Rows of sibling subclasses share the table and may hold the same values, so a lowercased or partial lookup is
-     * narrowed to the subclass the index covers and the finder searches.
+     * narrowed to the subclass the Database Index covers and the finder searches.
      */
     private fun subclassClause(indexDef: IndexDef?): String? =
         discriminatorClause()?.takeIf { indexDef?.isExpressionOrPartial == true }
@@ -2028,22 +2028,22 @@ class JdbcDaoRenderer(
         entityDef.typeDiscriminatorOrNull?.let { "type_discriminator = '$it'" }
 
 
-    /** A subclass's indexes also cover the type discriminator, so its upserts must conflict on it too. */
+    /** A subclass's Database Indexes also cover the type discriminator, so its upserts must conflict on it too. */
     private fun discriminatorConflictColumns(): List<String> =
         if (entityHierarchy.hasSubclasses() || !entityDef.isRootEntity) listOf("type_discriminator") else emptyList()
 
 
-    /** The column, or the expression over it, that the index covers. */
+    /** The column, or the expression over it, that the Database Index covers. */
     private fun indexedExpression(entityFieldDef: EntityFieldDef, indexDef: IndexDef?): String =
         asIndexed(entityFieldDef.tableColumnName.value, entityFieldDef, indexDef)
 
 
-    /** Applies to [sql] what the index applies to the field's column. */
+    /** Applies to [sql] what the Database Index applies to the field's column. */
     private fun asIndexed(sql: String, entityFieldDef: EntityFieldDef, indexDef: IndexDef?): String =
         if (indexDef?.isLowercased(entityFieldDef) == true) "lower($sql)" else sql
 
 
-    /** Postgres picks a partial index to conflict on only if its condition is given too. */
+    /** Postgres picks a partial Database Index to conflict on only if its condition is given too. */
     private fun conflictTarget(columnsAndExpressions: List<String>, indexDef: IndexDef?): String {
 
         val condition = indexDef?.conditionDef?.let { " where ${IndexConditionSql.of(it)}" }.orEmpty()

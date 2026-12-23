@@ -1,7 +1,6 @@
 package org.maiaframework.gen.renderers.ui
 
 import org.maiaframework.gen.spec.definition.AngularFormFieldDef
-import org.maiaframework.gen.spec.definition.AsyncValidatorDef
 import org.maiaframework.gen.spec.definition.TypescriptImports
 import org.maiaframework.gen.spec.definition.flags.FormPurpose
 import org.maiaframework.gen.spec.definition.lang.ClassFieldDef
@@ -41,7 +40,7 @@ object FormControlRendererHelper {
             determineValidatorsFor(classFieldDef, addTypescriptImport)
         }
 
-        val asyncValidators = determineAsyncValidatorsFor(angularFormFieldDef.asyncValidatorDef)
+        val asyncValidators = determineAsyncValidatorsFor(angularFormFieldDef, formPurpose)
 
         val optionFields = mutableMapOf<String, String>()
         optionFields["updateOn"] = "'change'"
@@ -100,12 +99,20 @@ object FormControlRendererHelper {
     }
 
 
-    private fun determineAsyncValidatorsFor(asyncValidatorDef: AsyncValidatorDef?): List<String> {
+    /** Whether the form's validator must be told the fetched value, so the component has to keep the fetched DTO. */
+    fun comparesWithOwnValue(angularFormFieldDef: AngularFormFieldDef, formPurpose: FormPurpose?): Boolean =
+        formPurpose == FormPurpose.edit && angularFormFieldDef.asyncValidatorDef?.ignoresCase == true
 
-        return if (asyncValidatorDef != null) {
-            listOf("this.${asyncValidatorDef.validatorFieldName}.validate.bind(this.${asyncValidatorDef.validatorFieldName})")
+
+    private fun determineAsyncValidatorsFor(angularFormFieldDef: AngularFormFieldDef, formPurpose: FormPurpose?): List<String> {
+
+        val asyncValidatorDef = angularFormFieldDef.asyncValidatorDef ?: return emptyList()
+        val validator = "this.${asyncValidatorDef.validatorFieldName}"
+
+        return if (comparesWithOwnValue(angularFormFieldDef, formPurpose)) {
+            listOf("control => $validator.validate(control, this.fetchedDto?.${angularFormFieldDef.classFieldDef.classFieldName})")
         } else {
-            emptyList()
+            listOf("$validator.validate.bind($validator)")
         }
 
     }

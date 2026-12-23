@@ -17,7 +17,7 @@ export enum PartialIndexType {
     POSTAL_CODE = 'POSTAL_CODE',
 
 
-    // A region, covered by no partial index
+    // A region, covered by no partial Database Index
     REGION = 'REGION',
 
 

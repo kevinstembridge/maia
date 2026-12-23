@@ -313,7 +313,7 @@ class EntityDefBuilder(
     }
 
 
-    /** Unique and non-unique indexes generate differently named lookups, so each kind is checked on its own. */
+    /** Unique and non-unique Database Indexes generate differently named lookups, so each kind is checked on its own. */
     private fun validateLookupNamesAreDistinct(indexDefs: List<IndexDef>) {
 
         indexDefs
@@ -321,7 +321,7 @@ class EntityDefBuilder(
             .values
             .firstOrNull { it.size > 1 }
             ?.let { clashing ->
-                throw ModelDefinitionException("Indexes ${clashing.map { "'${it.indexName}'" }} on entity '${this.entityBaseName}' would generate lookups with the same names, ending in 'By${clashing.first().lookupName}'. Remove one of them.")
+                throw ModelDefinitionException("Database Indexes ${clashing.map { "'${it.indexName}'" }} on entity '${this.entityBaseName}' would generate lookups with the same names, ending in 'By${clashing.first().lookupName}'. Remove one of them.")
             }
 
     }

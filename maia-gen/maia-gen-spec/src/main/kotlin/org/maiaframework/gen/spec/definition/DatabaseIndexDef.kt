@@ -20,7 +20,7 @@ class DatabaseIndexDef(
     val isUnique = indexDef.isUnique
 
 
-    /** What the generated names are made from. Ends in "IgnoreCase" for an index with lowercased fields. */
+    /** What the generated names are made from. Ends in "IgnoreCase" for a Database Index with lowercased fields. */
     val lookupName = indexDef.lookupName
 
 

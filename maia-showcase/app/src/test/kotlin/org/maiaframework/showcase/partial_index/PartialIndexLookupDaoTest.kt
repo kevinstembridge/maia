@@ -12,7 +12,7 @@ import java.util.UUID
 
 /**
  * Seam: the generated DAOs and repos against real Postgres. The finder, upsert and delete of a partial unique Database
- * Index work only inside its condition, and the database rejects clashes only there.
+ * Database Index work only inside its condition, and the database rejects clashes only there.
  */
 class PartialIndexLookupDaoTest : AbstractBlackBoxTest() {
 

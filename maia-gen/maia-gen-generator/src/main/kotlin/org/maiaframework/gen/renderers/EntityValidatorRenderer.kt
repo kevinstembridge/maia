@@ -185,7 +185,7 @@ class EntityValidatorRenderer(
             checks.add("if (!isValidUrl($text)) { ${violation("URL", "emptyMap()", "must be a valid URL")} }")
         }
 
-        // A field with a plain and a lowercased index is reported once, whichever of them it clashes on.
+        // A field with a plain and a lowercased Database Index is reported once, whichever of them it clashes on.
         val uniqueIndexes = this.entityDef.validatorUniqueIndexDefs.filter { !it.isMultiField && it.indexDef.classFieldDefs.single().classFieldName == field.classFieldName }
 
         if (uniqueIndexes.isNotEmpty()) {

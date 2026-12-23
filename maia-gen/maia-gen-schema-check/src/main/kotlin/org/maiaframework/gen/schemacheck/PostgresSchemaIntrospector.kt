@@ -181,7 +181,7 @@ class PostgresSchemaIntrospector(private val connection: Connection) {
         // The explicit `::int2[]` cast is required because indkey's int2vector type isn't accepted
         // directly by array_position, which expects a normal array.
         // An expression takes a slot in indkey with attnum 0, which matches no attribute, hence the
-        // left join (an index made only of expressions must still be reported) and array_remove.
+        // left join (a Database Index made only of expressions must still be reported) and array_remove.
         val sql = """
             select
                 ic.relname as index_name,

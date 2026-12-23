@@ -142,16 +142,32 @@ class AsyncValidatorRenderer(
 
     private fun renderValidateFunctionForSingleFieldIndex() {
 
+        // Where case is ignored, a value differing only in case from the row's own would be reported as taken by the
+        // exists check, which knows nothing of the row. So an edit form passes in the value it fetched.
+        val ownValueParameter = if (this.databaseIndexDef.asyncValidator.ignoresCase) ", ownValue?: string | null" else ""
+
         append("""
             |
             |
             |
-            |    validate(ctrl: AbstractControl): Observable<ValidationErrors | null> {
+            |    validate(ctrl: AbstractControl$ownValueParameter): Observable<ValidationErrors | null> {
             |
             |        if (ctrl.value === false || ctrl.dirty === false) {
             |            return of(null);
             |        }
             |
+            |""".trimMargin())
+
+        if (this.databaseIndexDef.asyncValidator.ignoresCase) {
+            append("""
+                |        if (ownValue != null && ctrl.value?.toLowerCase() === ownValue.toLowerCase()) {
+                |            return of(null);
+                |        }
+                |
+                |""".trimMargin())
+        }
+
+        append("""
             |        const requestBody = {
             |""".trimMargin())
 

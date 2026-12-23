@@ -23,7 +23,7 @@ export const PartialIndexTypeSelectOptions = [
     {
         name: PartialIndexType.REGION,
         displayName: 'Region',
-        description: 'A region, covered by no partial index'
+        description: 'A region, covered by no partial Database Index'
     },
 ];
 

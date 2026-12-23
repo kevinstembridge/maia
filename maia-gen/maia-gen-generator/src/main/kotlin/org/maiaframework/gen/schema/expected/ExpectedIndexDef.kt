@@ -7,11 +7,11 @@ data class ExpectedIndexDef(
     val columns: List<TableColumnName>,
     val unique: Boolean,
     val lowercasedColumns: Set<TableColumnName> = emptySet(),
-    /** The predicate of a partial index, or null if the index covers every row. */
+    /** The predicate of a partial Database Index, or null if the Database Index covers every row. */
     val conditionSql: String? = null,
 ) {
 
-    /** An index over an expression, or a partial one, is not recognised by its columns in the database, only by its name. */
+    /** A Database Index over an expression, or a partial one, is not recognised by its columns in the database, only by its name. */
     val isMatchedByName: Boolean
         get() = lowercasedColumns.isNotEmpty() || conditionSql != null
 

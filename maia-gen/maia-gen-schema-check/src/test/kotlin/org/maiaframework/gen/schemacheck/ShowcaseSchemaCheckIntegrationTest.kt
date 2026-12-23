@@ -119,7 +119,7 @@ class ShowcaseSchemaCheckIntegrationTest {
 
             fun execute(sql: String) = connection.createStatement().use { it.execute(sql) }
 
-            // No extra indexes: neither the lowercased nor the plain index on `code` was de-duplicated away.
+            // No extra Database Indexes: neither the lowercased nor the plain Database Index on `code` was de-duplicated away.
             assertThat(check().tables.single().status).isEqualTo(TableStatus.OK)
 
             execute("drop index maia.lowercased_index_sample_code_key")

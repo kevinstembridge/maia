@@ -2800,7 +2800,7 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
 
     /**
      * Unique Database Indexes over lowercased fields, so that Postgres rejects values differing only in case. The
-     * first declares its columns in an order unlike the Entity's field order. The plain index on `code` must survive
+     * first declares its columns in an order unlike the Entity's field order. The plain Database Index on `code` must survive
      * beside the lowercased one on the same column.
      */
     val lowercasedIndexSampleEntityDef = entity(
@@ -2851,7 +2851,7 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
     }
 
 
-    /** A lowercased index in a subclass hierarchy: like a plain index, it also covers the type discriminator. */
+    /** A lowercased Database Index in a subclass hierarchy: like a plain Database Index, it also covers the type discriminator. */
     val lowercasedIndexSubEntityDef = entity(
         "org.maiaframework.showcase.lowercased_index",
         "LowercasedIndexSub",
@@ -2869,7 +2869,7 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
 
 
     /**
-     * Lowercased indexes on a modifiable Entity, for upsert: `key` is not modifiable, so an upsert keeps its stored
+     * Lowercased Database Indexes on a modifiable Entity, for upsert: `key` is not modifiable, so an upsert keeps its stored
      * casing, and `label` is, so an upsert replaces it. `alias` is nullable.
      */
     val lowercasedIndexEditableEntityDef = entity(
@@ -2905,8 +2905,8 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
 
 
     /**
-     * Lowercased indexes with an Entity validator and exists endpoints, so that a user entering a value that differs
-     * only in case is told so by the form and the API. The index on `category` and `code` lowercases only `code`, and
+     * Lowercased Database Indexes with an Entity validator and exists endpoints, so that a user entering a value that differs
+     * only in case is told so by the form and the API. The Database Index on `category` and `code` lowercases only `code`, and
      * `category` is nullable.
      */
     val lowercasedIndexCrudEntityDef = entity(
@@ -2983,7 +2983,7 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
         }
         value("REGION") {
             displayName = "Region"
-            description = "A region, covered by no partial index"
+            description = "A region, covered by no partial Database Index"
         }
     }
 

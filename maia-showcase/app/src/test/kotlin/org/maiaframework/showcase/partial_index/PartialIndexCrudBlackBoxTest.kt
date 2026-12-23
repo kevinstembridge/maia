@@ -11,7 +11,7 @@ import java.util.UUID
 
 /**
  * Seam: the generated REST endpoints of an Entity with partial unique Database Indexes, against real Postgres. The
- * Entity validator and the exists endpoints report a clash only inside the index condition.
+ * Entity validator and the exists endpoints report a clash only inside the Database Index condition.
  */
 class PartialIndexCrudBlackBoxTest : AbstractBlackBoxTest() {
 

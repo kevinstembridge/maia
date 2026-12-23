@@ -190,7 +190,7 @@ class ExpectedSchemaExtractor {
             .reversed()
             .flatMap { it.indexDefs }
             .distinctBy { indexDef ->
-                // A lowercased or partial index is a different index from a plain one on the same columns.
+                // A lowercased or partial Database Index is a different Database Index from a plain one on the same columns.
                 if (indexDef.isExpressionOrPartial) indexDef.indexName else indexDef.indexFieldDefs.map { it.databaseColumnName }
             }
             .map { indexDef ->

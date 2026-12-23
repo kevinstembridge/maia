@@ -23,7 +23,7 @@ enum class PartialIndexType(val displayName: String) {
     POSTAL_CODE("Postal Code"),
 
     /**
-     * A region, covered by no partial index
+     * A region, covered by no partial Database Index
      */
     REGION("Region");
 

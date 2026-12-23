@@ -53,7 +53,7 @@ class IndexDefBuilder(
 
     /**
      * Compares this text field ignoring letter case, so that values differing only in case clash.
-     * The index must be unique and named, and its columns keep the order they are declared in.
+     * The Database Index must be unique and named, and its columns keep the order they are declared in.
      */
     fun withFieldLowercased(fieldName: String): IndexDefBuilder {
 
@@ -65,8 +65,8 @@ class IndexDefBuilder(
 
 
     /**
-     * Restricts the index to rows where this enum field has one of the values. The field must also be one of the
-     * index's fields. The index must be unique and named, and its columns keep the order they are declared in.
+     * Restricts the Database Index to rows where this enum field has one of the values. The field must also be one of the
+     * Database Index's fields. The Database Index must be unique and named, and its columns keep the order they are declared in.
      */
     fun whereFieldIn(fieldName: String, vararg enumValueNames: String): IndexDefBuilder {
 
@@ -106,7 +106,7 @@ class IndexDefBuilder(
                     )
                 }.toList()
 
-        // A plain index has its columns in the Entity's field order. An expression or partial one keeps the declared order.
+        // A plain Database Index has its columns in the Entity's field order. An expression or partial one keeps the declared order.
         val indexFieldDefs = if (this.lowercasedFieldNames.isEmpty() && this.conditions.isEmpty()) {
             entityFieldIndexDefs
         } else {
@@ -139,14 +139,14 @@ class IndexDefBuilder(
     }
 
 
-    /** Lookups are generated only for a unique index, and the schema check finds it only by its name. */
+    /** Lookups are generated only for a unique Database Index, and the schema check finds it only by its name. */
     private fun requireUniqueAndNamed(reason: String): IndexName {
 
         val name = this.indexName
-            ?: throw ModelDefinitionException("An index on entity '$entityBaseName' $reason, so it needs an explicit name. Add indexName(\"...\") to it.")
+            ?: throw ModelDefinitionException("A Database Index on entity '$entityBaseName' $reason, so it needs an explicit name. Add indexName(\"...\") to it.")
 
         if (!this.unique) {
-            throw ModelDefinitionException("Index '$name' on entity '$entityBaseName' $reason, so it must be unique. Add unique() to it.")
+            throw ModelDefinitionException("Database Index '$name' on entity '$entityBaseName' $reason, so it must be unique. Add unique() to it.")
         }
 
         return name
@@ -161,7 +161,7 @@ class IndexDefBuilder(
         }
 
         val name = requireUniqueAndNamed("has a condition")
-        val index = "Index '$name' on entity '$entityBaseName'"
+        val index = "Database Index '$name' on entity '$entityBaseName'"
 
         val (fieldName, enumValueNames) = this.conditions.singleOrNull()
             ?: throw ModelDefinitionException("$index may have only one condition, but whereFieldIn is called ${this.conditions.size} times.")
@@ -205,7 +205,7 @@ class IndexDefBuilder(
             .forEach { indexFieldDef ->
                 val fieldDef = indexFieldDef.entityFieldDef.classFieldDef
                 if (!fieldDef.fieldType.isText()) {
-                    throw ModelDefinitionException("Index '$name' on entity '$entityBaseName' lowercases field '${fieldDef.classFieldName}', which is not text.")
+                    throw ModelDefinitionException("Database Index '$name' on entity '$entityBaseName' lowercases field '${fieldDef.classFieldName}', which is not text.")
                 }
             }
 

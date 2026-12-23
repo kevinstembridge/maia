@@ -15,7 +15,7 @@ class IndexDef(
     val expireAfterSeconds: Long? = null,
     val withExistsEndpoint: Boolean = false,
     val withPreAuthorize: WithPreAuthorize? = null,
-    /** Null unless the index covers only some rows. */
+    /** Null unless the Database Index covers only some rows. */
     val conditionDef: IndexConditionDef? = null
 ) {
 
@@ -39,7 +39,7 @@ class IndexDef(
 
 
     /**
-     * True for an index with lowercased fields or a condition. It is more than a list of columns, so it keeps its
+     * True for a Database Index with lowercased fields or a condition. It is more than a list of columns, so it keeps its
      * declared column order and is recognised in the database by its name.
      */
     val isExpressionOrPartial = hasLowercasedFields || isPartial
@@ -49,7 +49,7 @@ class IndexDef(
 
 
     /**
-     * What follows "By" in the names of the lookups generated for this index, e.g. "CategoryAndNameIgnoreCase".
+     * What follows "By" in the names of the lookups generated for this Database Index, e.g. "CategoryAndNameIgnoreCase".
      */
     val lookupName = entityFieldDefs.joinToString("And") { it.classFieldName.firstToUpper() } +
         if (hasLowercasedFields) "IgnoreCase" else ""
