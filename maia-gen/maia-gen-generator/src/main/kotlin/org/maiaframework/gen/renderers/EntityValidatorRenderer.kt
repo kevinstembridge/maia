@@ -91,7 +91,7 @@ class EntityValidatorRenderer(
         val labels = fields.map { `escaped label of`(it) }
         val nullChecks = fields.filter { it.nullable }.map { "${it.classFieldName} != null" }
         val arguments = names.joinToString(", ") { "entity.$it" }
-        val takenTest = "this.$lookup.isTaken($arguments, $primaryKey)"
+        val takenTest = "this.$lookup.${this.entityDef.uniqueLookupFunctionName(index)}($arguments, $primaryKey)"
         val test = (nullChecks.map { "entity.${it}" } + takenTest).joinToString(" && ")
         val parameters = "mapOf(\"fields\" to listOf(${names.joinToString(", ") { "\"$it\"" }}))"
         val message = "${labels.joinToString(" and ")} combination is already in use"
@@ -185,9 +185,14 @@ class EntityValidatorRenderer(
             checks.add("if (!isValidUrl($text)) { ${violation("URL", "emptyMap()", "must be a valid URL")} }")
         }
 
-        this.entityDef.validatorUniqueIndexDefs.firstOrNull { !it.isMultiField && it.indexDef.classFieldDefs.single().classFieldName == field.classFieldName }?.let { index ->
-            val lookup = this.entityDef.uniqueLookupFieldName(index)
-            val test = `guard against null`(nullable, "value", "this.$lookup.isTaken(value, ${`primary key argument`()})")
+        // A field with a plain and a lowercased index is reported once, whichever of them it clashes on.
+        val uniqueIndexes = this.entityDef.validatorUniqueIndexDefs.filter { !it.isMultiField && it.indexDef.classFieldDefs.single().classFieldName == field.classFieldName }
+
+        if (uniqueIndexes.isNotEmpty()) {
+            val takenTests = uniqueIndexes.joinToString(" || ") { index ->
+                "this.${this.entityDef.uniqueLookupFieldName(index)}.${this.entityDef.uniqueLookupFunctionName(index)}(value, ${`primary key argument`()})"
+            }
+            val test = `guard against null`(nullable, "value", takenTests, parenthesised = uniqueIndexes.size > 1)
             checks.add("if ($test) { ${violation("UNIQUE", "emptyMap()", "is already in use")} }")
         }
 

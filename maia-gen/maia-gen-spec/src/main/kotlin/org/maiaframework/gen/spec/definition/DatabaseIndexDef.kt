@@ -21,10 +21,10 @@ class DatabaseIndexDef(
 
 
     /** What the generated names are made from. Ends in "IgnoreCase" for an index with lowercased fields. */
-    val fieldNamesAnded = indexDef.lookupName
+    val lookupName = indexDef.lookupName
 
 
-    val existsByFunctionName = "existsBy$fieldNamesAnded"
+    val existsByFunctionName = "existsBy$lookupName"
 
 
     val existsExcludingPrimaryKeyFunctionName = "${existsByFunctionName}ExcludingPrimaryKey"
@@ -41,7 +41,7 @@ class DatabaseIndexDef(
 
     val asyncValidator = AsyncValidatorDef(
         this.packageName,
-        "${baseName.firstToUpper()}$fieldNamesAnded",
+        "${baseName.firstToUpper()}$lookupName",
         existsByFunctionName,
         apiServiceName,
         apiServiceTypescriptImport,

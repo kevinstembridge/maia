@@ -506,7 +506,7 @@ class CrudServiceRenderer(
         appendLine("    fun $functionName($fieldNameAndTypesCsv): Boolean {")
         blankLine()
         if (this.entityDef.validatorUniqueIndexDefs.any { it.indexDef.indexName == databaseIndexDef.indexDef.indexName }) {
-            appendLine("        return this.${this.entityDef.uniqueLookupFieldName(databaseIndexDef)}.isTaken(${fieldNamesCsv}, null)")
+            appendLine("        return this.${this.entityDef.uniqueLookupFieldName(databaseIndexDef)}.${this.entityDef.uniqueLookupFunctionName(databaseIndexDef)}(${fieldNamesCsv}, null)")
         } else {
             appendLine("        return this.entityRepo.$functionName(${fieldNamesCsv})")
         }

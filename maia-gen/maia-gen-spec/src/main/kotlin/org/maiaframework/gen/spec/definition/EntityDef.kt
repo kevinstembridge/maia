@@ -611,7 +611,8 @@ class EntityDef(
         else null
 
 
-    private val allIndexDefs = providedIndexDefs //initIndexDefs()
+    /** Every Database Index declared on this Entity: what the table must have. */
+    val indexDefs: List<IndexDef> = providedIndexDefs //initIndexDefs()
 
 
     private fun initIndexDefs(): List<IndexDef> {
@@ -638,14 +639,9 @@ class EntityDef(
     }
 
 
-    /** Every Database Index declared on this Entity: what the table must have. */
-    val indexDefs: List<IndexDef>
-        get() = allIndexDefs
-
-
     /** Every Database Index, with the names of what is generated for it. */
     val databaseIndexDefs: List<DatabaseIndexDef>
-        get() = allIndexDefs.map { DatabaseIndexDef(
+        get() = indexDefs.map { DatabaseIndexDef(
             it,
             this.packageName,
             DatabaseIndexBaseName(this.entityBaseName.value),
@@ -660,7 +656,7 @@ class EntityDef(
 
 
     val multiFieldUniqueIndexDefs: List<DatabaseIndexDef>
-        get() = allIndexDefs
+        get() = indexDefs
             .filter { it.isMultiField }
             .filter { it.isUnique }
             .filter { it.isForIdAndVersion == false }
@@ -743,13 +739,29 @@ class EntityDef(
 
     /** The domain-layer interface answering "does any row other than this primary key hold this value?". */
     fun uniqueLookupClassDef(databaseIndexDef: DatabaseIndexDef) =
-        aClassDef(packageName.uqcn("${entityBaseName}${databaseIndexDef.fieldNamesAnded}Lookup"))
+        aClassDef(packageName.uqcn("${entityBaseName}${databaseIndexDef.lookupName}Lookup"))
             .ofType(ClassType.INTERFACE)
             .build()
 
 
     /**
-     * The parameter list of a unique-value lookup's `isTaken`: the index's fields, then the primary key to
+     * "isTaken", unless another lookup of this Entity takes the same parameter types: one class implements them all,
+     * so those are told apart by name.
+     */
+    fun uniqueLookupFunctionName(databaseIndexDef: DatabaseIndexDef): String {
+
+        fun parameterTypes(indexDef: IndexDef) = indexDef.classFieldDefs.map { it.fqcn }
+
+        val types = parameterTypes(databaseIndexDef.indexDef)
+        val isShared = validatorUniqueIndexDefs.count { parameterTypes(it.indexDef) == types } > 1
+
+        return if (isShared) "isTakenBy${databaseIndexDef.lookupName}" else "isTaken"
+
+    }
+
+
+    /**
+     * The parameter list of a unique-value lookup's function: the index's fields, then the primary key to
      * exclude. Shared by the lookup interface and its repo-layer implementation so they cannot drift apart.
      */
     fun uniqueLookupParameters(databaseIndexDef: DatabaseIndexDef): String {
@@ -762,7 +774,7 @@ class EntityDef(
 
     /** The constructor parameter name the validator and the CRUD service use for a unique-value lookup. */
     fun uniqueLookupFieldName(databaseIndexDef: DatabaseIndexDef): String =
-        databaseIndexDef.fieldNamesAnded.replaceFirstChar { it.lowercase() } + "Lookup"
+        databaseIndexDef.lookupName.replaceFirstChar { it.lowercase() } + "Lookup"
 
 
     /** The repo-layer Spring bean implementing every unique-value lookup of this Entity. */

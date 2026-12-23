@@ -40,7 +40,7 @@ class UniqueLookupsRenderer(
 
             blankLine()
             blankLine()
-            appendLine("    override fun isTaken(${this.entityDef.uniqueLookupParameters(index)}): Boolean {")
+            appendLine("    override fun ${this.entityDef.uniqueLookupFunctionName(index)}(${this.entityDef.uniqueLookupParameters(index)}): Boolean {")
             blankLine()
             appendLine("        return if (excludingPrimaryKey == null) {")
             appendLine("            this.repo.${index.existsByFunctionName}($names)")

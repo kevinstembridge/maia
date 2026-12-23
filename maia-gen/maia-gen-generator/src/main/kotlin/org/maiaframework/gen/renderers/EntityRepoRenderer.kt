@@ -725,7 +725,7 @@ class EntityRepoRenderer(
 
         if (this.entityDef.hasSurrogatePrimaryKey == false && this.entityDef.isHistoryEntity == false) {
 
-            renderUpsertForUniqueFields(this.entityDef.primaryKeyFields)
+            renderUpsertForUniqueFields(fieldNamesAnded(this.entityDef.primaryKeyFields.map { it.classFieldDef }))
 
         }
 
@@ -740,22 +740,18 @@ class EntityRepoRenderer(
 
         this.entityDef.indexDefs
             .filter { it.isUnique }
-            .forEach { this.renderUpsertForUniqueFields(it.entityFieldDefs, it.lookupName) }
+            .forEach { this.renderUpsertForUniqueFields(it.lookupName) }
 
     }
 
 
-    private fun renderUpsertForUniqueFields(
-        entityFieldDefs: List<EntityFieldDef>,
-        lookupName: String = fieldNamesAnded(entityFieldDefs.map { it.classFieldDef })
-    ) {
+    private fun renderUpsertForUniqueFields(lookupName: String) {
 
         if (this.entityDef.isModifiable) {
             `render upsert for unique fields for modifiable entity`(lookupName)
         } else {
             `render upsert for unique fields for unmodifiable entity`(lookupName)
         }
-
 
     }
 

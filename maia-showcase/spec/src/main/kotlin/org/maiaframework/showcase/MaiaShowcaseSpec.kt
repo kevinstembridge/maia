@@ -3062,6 +3062,40 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
     }
 
 
+    /**
+     * Unique Database Indexes whose lookups take the same parameter types: two on fields of one type, and a plain and a
+     * lowercased one on the same field.
+     */
+    val uniqueLookupOverloadSampleEntityDef = entity(
+        "org.maiaframework.showcase.unique_lookup",
+        "UniqueLookupOverloadSample",
+        recordVersionHistory = false,
+        withEntityValidator = WithEntityValidator.TRUE
+    ) {
+        field("code", FieldTypes.string) {
+            fieldDisplayName("Code")
+            lengthConstraint(max = 50)
+        }
+        field("name", FieldTypes.string) {
+            fieldDisplayName("Name")
+            lengthConstraint(max = 50)
+        }
+        index {
+            unique()
+            withFieldAscending("code")
+        }
+        index {
+            unique()
+            withFieldAscending("name")
+        }
+        index {
+            unique()
+            indexName("unique_lookup_overload_sample_lower_name_key")
+            withFieldLowercased("name")
+        }
+    }
+
+
     /** A partial Database Index with no lowercased field, on an unmodifiable Entity. */
     val partialIndexSampleEntityDef = entity(
         "org.maiaframework.showcase.partial_index",

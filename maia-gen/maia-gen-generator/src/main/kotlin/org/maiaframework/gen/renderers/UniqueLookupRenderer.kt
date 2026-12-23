@@ -25,7 +25,7 @@ class UniqueLookupRenderer(
 
         blankLine()
         blankLine()
-        appendLine("    fun isTaken(${this.entityDef.uniqueLookupParameters(this.databaseIndexDef)}): Boolean")
+        appendLine("    fun ${this.entityDef.uniqueLookupFunctionName(this.databaseIndexDef)}(${this.entityDef.uniqueLookupParameters(this.databaseIndexDef)}): Boolean")
 
     }
 
