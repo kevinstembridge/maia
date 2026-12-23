@@ -138,6 +138,19 @@ class LowercasedIndexLookupDaoTest : AbstractBlackBoxTest() {
     }
 
 
+    @Test
+    fun `in a subclass hierarchy upsert inserts a new row, then returns it for a value differing only in case`() {
+
+        val perth = LowercasedIndexSubEntity(Instant.now(), UUID.randomUUID(), "Perth")
+
+        assertThat(subDao.upsertByNameIgnoreCase(perth)).isEqualTo(perth.id)
+        assertThat(subDao.upsertByNameIgnoreCase(LowercasedIndexSubEntity(Instant.now(), UUID.randomUUID(), "PERTH")))
+            .isEqualTo(perth.id)
+        assertThat(subDao.findOneByNameIgnoreCase("perth").name).isEqualTo("Perth")
+
+    }
+
+
     private fun sample(category: String, name: String, code: String) = LowercasedIndexSampleEntity(
         category = category,
         code = code,

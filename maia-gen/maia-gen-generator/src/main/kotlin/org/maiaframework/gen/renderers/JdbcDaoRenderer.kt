@@ -17,7 +17,6 @@ import org.maiaframework.gen.spec.definition.ForeignKeyFieldDef
 import org.maiaframework.gen.spec.definition.Fqcns
 import org.maiaframework.gen.spec.definition.IndexDef
 import org.maiaframework.gen.spec.definition.RowMapperFunctions
-import org.maiaframework.gen.spec.definition.jdbc.TableColumnName
 import org.maiaframework.gen.spec.definition.lang.AnnotationDef
 import org.maiaframework.gen.spec.definition.lang.BooleanFieldType
 import org.maiaframework.gen.spec.definition.lang.BooleanTypeFieldType
@@ -1679,9 +1678,7 @@ class JdbcDaoRenderer(
 
         appendWhereOrAndClauses(entityFieldDefs, indexDef)
 
-        if (entityDef.typeDiscriminatorOrNull != null) {
-            appendLine("            and type_discriminator = '${entityDef.typeDiscriminator}'")
-        }
+        discriminatorClause()?.let { appendLine("            and $it") }
 
         appendLine("            \"\"\".trimIndent(),")
         appendLine("            SqlParams().apply {")
@@ -1849,21 +1846,22 @@ class JdbcDaoRenderer(
 
     private fun `render the existsBy functions`() {
 
-        val uniqueIndexes = this.entityDef.indexDefs.filter { it.isUnique }.map { it.lookupName to (it.entityFieldDefs to it) }
-        val foreignKeys = this.entityDef.allForeignKeyEntityFieldDefs.map { field ->
-            fieldNamesAnded(listOf(field.classFieldDef)) to (listOf(field) to null)
+        val uniqueIndexes = this.entityDef.indexDefs.filter { it.isUnique }.map { ExistsBy(it.lookupName, it.entityFieldDefs, it) }
+        val foreignKeys = this.entityDef.allForeignKeyEntityFieldDefs.map {
+            ExistsBy(fieldNamesAnded(listOf(it.classFieldDef)), listOf(it), indexDef = null)
         }
 
         (uniqueIndexes + foreignKeys)
-            .distinctBy { (lookupName, _) -> lookupName }
-            .forEach { (lookupName, fieldsAndIndex) ->
-                val (entityFieldDefs, indexDef) = fieldsAndIndex
-                `render function existsByForFields`(lookupName, entityFieldDefs, indexDef)
-            }
+            .distinctBy { it.lookupName }
+            .forEach { `render function existsByForFields`(it.lookupName, it.entityFieldDefs, it.indexDef) }
 
         this.entityDef.validatorUniqueIndexDefs.forEach { `render function existsByExcludingPrimaryKey`(it) }
 
     }
+
+
+    /** An existsBy function to render. [indexDef] is null for that of a foreign key. */
+    private data class ExistsBy(val lookupName: String, val entityFieldDefs: List<EntityFieldDef>, val indexDef: IndexDef?)
 
 
     /**
@@ -1973,14 +1971,9 @@ class JdbcDaoRenderer(
     /** Compares a column with its parameter as the index does: a lowercased field ignores case on both sides. */
     private fun equalsClause(entityFieldDef: EntityFieldDef, indexDef: IndexDef?): String {
 
-        val column = entityFieldDef.tableColumnName.value
         val parameter = ":${entityFieldDef.classFieldName}"
 
-        return if (indexDef?.isLowercased(entityFieldDef) == true) {
-            "lower($column) = lower($parameter)"
-        } else {
-            "$column = $parameter"
-        }
+        return "${indexedExpression(entityFieldDef, indexDef)} = ${asIndexed(parameter, entityFieldDef, indexDef)}"
 
     }
 
@@ -2028,19 +2021,26 @@ class JdbcDaoRenderer(
      * narrowed to the subclass the index covers and the finder searches.
      */
     private fun subclassClause(indexDef: IndexDef?): String? =
-        entityDef.typeDiscriminatorOrNull
-            ?.takeIf { indexDef?.isExpressionOrPartial == true }
-            ?.let { "type_discriminator = '$it'" }
+        discriminatorClause()?.takeIf { indexDef?.isExpressionOrPartial == true }
+
+
+    private fun discriminatorClause(): String? =
+        entityDef.typeDiscriminatorOrNull?.let { "type_discriminator = '$it'" }
+
+
+    /** A subclass's indexes also cover the type discriminator, so its upserts must conflict on it too. */
+    private fun discriminatorConflictColumns(): List<String> =
+        if (entityHierarchy.hasSubclasses() || !entityDef.isRootEntity) listOf("type_discriminator") else emptyList()
 
 
     /** The column, or the expression over it, that the index covers. */
-    private fun indexedExpression(entityFieldDef: EntityFieldDef, indexDef: IndexDef?): String {
+    private fun indexedExpression(entityFieldDef: EntityFieldDef, indexDef: IndexDef?): String =
+        asIndexed(entityFieldDef.tableColumnName.value, entityFieldDef, indexDef)
 
-        val column = entityFieldDef.tableColumnName.value
 
-        return if (indexDef?.isLowercased(entityFieldDef) == true) "lower($column)" else column
-
-    }
+    /** Applies to [sql] what the index applies to the field's column. */
+    private fun asIndexed(sql: String, entityFieldDef: EntityFieldDef, indexDef: IndexDef?): String =
+        if (indexDef?.isLowercased(entityFieldDef) == true) "lower($sql)" else sql
 
 
     /** Postgres picks a partial index to conflict on only if its condition is given too. */
@@ -2094,8 +2094,7 @@ class JdbcDaoRenderer(
         addImportFor(Fqcns.JDBC_PREPARED_STATEMENT)
         addImportFor(Fqcns.MAIA_RESULT_SET_ADAPTER)
 
-        val typeDiscriminatorField = if (entityHierarchy.hasSubclasses() || entityDef.isRootEntity == false) listOf(TableColumnName("type_discriminator")) else emptyList()
-        val uniqueFieldColumnNames = entityFieldDefs.map { indexedExpression(it, indexDef) }.plus(typeDiscriminatorField.map { it.value })
+        val uniqueFieldColumnNames = entityFieldDefs.map { indexedExpression(it, indexDef) } + discriminatorConflictColumns()
         val uniqueFieldNamesAnded = indexDef?.lookupName ?: fieldNamesAnded(entityFieldDefs.map { it.classFieldDef })
 
         blankLine()
@@ -2210,8 +2209,7 @@ class JdbcDaoRenderer(
         addImportFor(Fqcns.MAIA_RESULT_SET_ADAPTER)
         addImportFor(Fqcns.MAIA_JDBC_ROW_MAPPER)
 
-        val typeDiscriminatorField = if (entityHierarchy.hasSubclasses()) listOf(TableColumnName("type_discriminator")) else emptyList()
-        val uniqueFieldColumnNames = entityFieldDefs.map { indexedExpression(it, indexDef) }.plus(typeDiscriminatorField.map { it.value })
+        val uniqueFieldColumnNames = entityFieldDefs.map { indexedExpression(it, indexDef) } + discriminatorConflictColumns()
         val uniqueFieldNamesAnded = indexDef?.lookupName ?: fieldNamesAnded(entityFieldDefs.map { it.classFieldDef })
 
         blankLine()
@@ -2223,7 +2221,10 @@ class JdbcDaoRenderer(
         appendLine("            \"\"\"")
         appendLine("            with input_rows(")
 
-        val fieldCollectionNames = entityDef.allEntityFieldsSorted.map { entityFieldDef -> entityFieldDef.tableColumnName.value }
+        val discriminatorColumns = listOfNotNull(entityDef.typeDiscriminatorOrNull?.let { "type_discriminator" })
+        val discriminatorValues = listOfNotNull(entityDef.typeDiscriminatorOrNull?.let { "'$it'" })
+
+        val fieldCollectionNames = discriminatorColumns + entityDef.allEntityFieldsSorted.map { entityFieldDef -> entityFieldDef.tableColumnName.value }
         renderStrings(fieldCollectionNames, indent = 16)
         newLine()
 
@@ -2231,7 +2232,7 @@ class JdbcDaoRenderer(
         appendLine("                values (")
 
         val fieldNames = entityDef.allEntityFieldsSorted.map { entityFieldDef -> "cast(:" + entityFieldDef.classFieldName.value + " as ${FieldTypeRendererHelper.determineSqlDataType(entityFieldDef.fieldType)})" }
-        renderStrings(fieldNames, indent = 20)
+        renderStrings(discriminatorValues + fieldNames, indent = 20)
         newLine()
 
         appendLine("                )")
@@ -2257,8 +2258,8 @@ class JdbcDaoRenderer(
             // "using" takes plain column names only, so the lowercased expressions are compared in an "on".
             val joinClauses = entityFieldDefs.map { field ->
                 val column = field.tableColumnName.value
-                if (indexDef.isLowercased(field)) "lower(c.$column) = lower(input_rows.$column)" else "c.$column = input_rows.$column"
-            } + typeDiscriminatorField.map { "c.${it.value} = input_rows.${it.value}" }
+                "${asIndexed("c.$column", field, indexDef)} = ${asIndexed("input_rows.$column", field, indexDef)}"
+            } + discriminatorConflictColumns().map { "c.$it = input_rows.$it" }
 
             appendLine("            join ${entityDef.schemaAndTableName} c on ${joinClauses.joinToString(" and ")};")
 

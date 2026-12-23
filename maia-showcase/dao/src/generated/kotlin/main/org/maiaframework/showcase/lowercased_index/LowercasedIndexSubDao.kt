@@ -320,11 +320,13 @@ class LowercasedIndexSubDao(
         return jdbcOps.execute(
             """
             with input_rows(
+                type_discriminator,
                 created_timestamp,
                 id,
                 name
             ) as (
                 values (
+                    'SUB',
                     cast(:createdTimestamp as timestamp(3) with time zone),
                     cast(:id as uuid),
                     cast(:name as text)
@@ -332,12 +334,13 @@ class LowercasedIndexSubDao(
             )
             , ins as (
                 insert into maia.lowercased_index_base (
+                    type_discriminator,
                     created_timestamp,
                     id,
                     name
                 )
                 select * from input_rows
-                on conflict (lower(name)) do nothing
+                on conflict (lower(name), type_discriminator) do nothing
                 returning id
             )
             select 'i' as source, id
@@ -345,7 +348,7 @@ class LowercasedIndexSubDao(
             union all
             select 's' as source, c.id
             from input_rows
-            join maia.lowercased_index_base c on lower(c.name) = lower(input_rows.name);
+            join maia.lowercased_index_base c on lower(c.name) = lower(input_rows.name) and c.type_discriminator = input_rows.type_discriminator;
             """.trimIndent(),
             SqlParams().apply {
             addValue("createdTimestamp", upsertEntity.createdTimestamp)
