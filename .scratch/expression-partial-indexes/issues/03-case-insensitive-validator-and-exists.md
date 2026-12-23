@@ -4,11 +4,11 @@
 
 **Blocked by:** 02.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Entity validator reports a Violation for a clash differing only in case
-- [ ] Editing a row does not clash with itself
-- [ ] A null indexed field never clashes
-- [ ] Exists endpoint, where declared, ignores case
-- [ ] UI async validator agrees with the exists endpoint
-- [ ] Showcase Entity has a validator and exists endpoint, with behaviour tested against real Postgres and the API
+- [x] Entity validator reports a Violation for a clash differing only in case
+- [x] Editing a row does not clash with itself
+- [x] A null indexed field never clashes
+- [x] Exists endpoint, where declared, ignores case
+- [x] UI async validator agrees with the exists endpoint
+- [x] Showcase Entity has a validator and exists endpoint, with behaviour tested against real Postgres and the API

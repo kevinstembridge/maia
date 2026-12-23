@@ -398,6 +398,42 @@ class LowercasedIndexEditableDao(
     }
 
 
+    fun existsByKeyIgnoreCase(key: String): Boolean {
+
+        val count = jdbcOps.queryForInt(
+            """
+            select count(*)
+            from maia.lowercased_index_editable
+            where lower(key) = lower(:key)
+            """.trimIndent(),
+            SqlParams().apply {
+                addValue("key", key)
+            }
+        )
+
+        return count > 0
+
+    }
+
+
+    fun existsByAliasIgnoreCase(alias: String): Boolean {
+
+        val count = jdbcOps.queryForInt(
+            """
+            select count(*)
+            from maia.lowercased_index_editable
+            where lower(alias) = lower(:alias)
+            """.trimIndent(),
+            SqlParams().apply {
+                addValue("alias", alias)
+            }
+        )
+
+        return count > 0
+
+    }
+
+
     fun upsertByKeyIgnoreCase(upsertEntity: LowercasedIndexEditableEntity): LowercasedIndexEditableEntity {
 
         val persistedEntity = jdbcOps.execute(

@@ -2904,4 +2904,67 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
     }
 
 
+    /**
+     * Lowercased indexes with an Entity validator and exists endpoints, so that a user entering a value that differs
+     * only in case is told so by the form and the API. The index on `category` and `code` lowercases only `code`, and
+     * `category` is nullable.
+     */
+    val lowercasedIndexCrudEntityDef = entity(
+        "org.maiaframework.showcase.lowercased_index",
+        "LowercasedIndexCrud",
+        versioned = true,
+        recordVersionHistory = false,
+        withEntityValidator = WithEntityValidator.TRUE
+    ) {
+        field("name", FieldTypes.string) {
+            fieldDisplayName("Name")
+            editableByUser()
+            lengthConstraint(max = 50)
+        }
+        field("category", FieldTypes.string) {
+            fieldDisplayName("Category")
+            editableByUser()
+            nullable()
+            lengthConstraint(max = 50)
+        }
+        field("code", FieldTypes.string) {
+            fieldDisplayName("Code")
+            editableByUser()
+            lengthConstraint(max = 50)
+        }
+        index {
+            unique()
+            indexName("lowercased_index_crud_name_key")
+            withFieldLowercased("name")
+            withExistsEndpoint()
+        }
+        index {
+            unique()
+            indexName("lowercased_index_crud_category_code_key")
+            withFieldAscending("category")
+            withFieldLowercased("code")
+            withExistsEndpoint()
+        }
+        crud {
+            authority(partySpec.writeAuthority)
+            create {
+                api {}
+            }
+            update {
+                api {}
+            }
+        }
+    }
+
+
+    val lowercasedIndexCrudEditPageDef = entityEditPage(lowercasedIndexCrudEntityDef) {
+        authority = partySpec.writeAuthority
+    }
+
+
+    val lowercasedIndexCrudCreatePageDef = entityCreatePage(lowercasedIndexCrudEntityDef) {
+        authority = partySpec.writeAuthority
+    }
+
+
 }

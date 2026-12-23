@@ -525,11 +525,19 @@ class AngularSignalFormComponentRenderer(
         // An empty number input is null, which is not the same as zero.
         val hasValueExpression = if (angularFormFieldDef.isNumberInput) "value() !== null" else "!!value()"
 
+        // Where case is ignored, a value differing only in case from the fetched one is the row's own, which the
+        // exists check, knowing nothing of the row, would report as taken.
+        val isNotOwnValue = if (asyncValidatorDef.ignoresCase && angularFormDef.fetchForEditDtoDef != null) {
+            " && value().toLowerCase() !== this.fetchedDto()?.$classFieldName?.toLowerCase()"
+        } else {
+            ""
+        }
+
         // The check is skipped until the user has changed the field, so that an unchanged value, which already
         // exists, is not reported as a duplicate of itself.
         append("""
             |        validateAsync(schemaPath.$classFieldName, {
-            |            params: ({value}) => $hasValueExpression ? { $requestFieldName: $valueExpression } as $requestDtoName : undefined,
+            |            params: ({value}) => $hasValueExpression$isNotOwnValue ? { $requestFieldName: $valueExpression } as $requestDtoName : undefined,
             |            factory: (requestParams) => rxResource({
             |                params: requestParams,
             |                stream: ({params}) => this.${asyncValidatorDef.apiServiceFieldName}.${asyncValidatorDef.existsByFunctionName}(params),

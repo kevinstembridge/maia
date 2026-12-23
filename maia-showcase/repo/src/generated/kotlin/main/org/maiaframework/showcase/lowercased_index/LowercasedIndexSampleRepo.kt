@@ -105,6 +105,23 @@ class LowercasedIndexSampleRepo(private val dao: LowercasedIndexSampleDao) {
     }
 
 
+    fun existsByCategoryAndNameIgnoreCase(
+        category: String,
+        name: String
+    ): Boolean {
+
+        return dao.existsByCategoryAndNameIgnoreCase(category, name)
+
+    }
+
+
+    fun existsByCodeIgnoreCase(code: String): Boolean {
+
+        return dao.existsByCodeIgnoreCase(code)
+
+    }
+
+
     fun insert(entity: LowercasedIndexSampleEntity) {
 
         logger.debug("insert {}", entity)

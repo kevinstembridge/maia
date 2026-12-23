@@ -37,6 +37,10 @@ object LowercasedIndexSampleEntityMeta {
 
     object IndexName {
 
+        const val lowercased_index_sample_category_name_key = "lowercased_index_sample_category_name_key"
+
+        const val lowercased_index_sample_code_key = "lowercased_index_sample_code_key"
+
         const val lowercased_index_sample_code_idx = "lowercased_index_sample_code_idx"
 
     }

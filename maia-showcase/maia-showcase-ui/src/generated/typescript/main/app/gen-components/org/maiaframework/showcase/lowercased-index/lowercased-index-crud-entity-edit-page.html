@@ -1,0 +1,11 @@
+<maia-page-layout pageTitle="Edit Lowercased Index Crud" dataPageId="lowercased_index_crud_edit">
+    @if (entityId(); as id) {
+        <div class="edit-form-container">
+            <app-lowercased-index-crud-entity-edit-form
+                [entityId]="id"
+                (onSave)="onSaveClicked()"
+                (onCancel)="onCancelClicked()"
+            />
+        </div>
+    }
+</maia-page-layout>

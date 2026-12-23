@@ -78,6 +78,13 @@ class LowercasedIndexSubRepo(private val dao: LowercasedIndexSubDao) {
     }
 
 
+    fun existsByNameIgnoreCase(name: String): Boolean {
+
+        return dao.existsByNameIgnoreCase(name)
+
+    }
+
+
     fun insert(entity: LowercasedIndexSubEntity) {
 
         logger.debug("insert {}", entity)

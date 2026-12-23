@@ -14,7 +14,9 @@ class AsyncValidatorDef(
     val apiServiceName: String,
     val apiServiceTypescriptImport: TypescriptImport,
     /** The names of the request DTO fields, which are the entity fields of the unique index being checked. */
-    val requestFieldNames: List<String>
+    val requestFieldNames: List<String>,
+    /** Whether a value differing only in letter case is the same value. */
+    val ignoresCase: Boolean = false
 ) {
 
 

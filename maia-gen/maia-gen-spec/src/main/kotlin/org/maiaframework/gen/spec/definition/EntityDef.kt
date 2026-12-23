@@ -643,13 +643,9 @@ class EntityDef(
         get() = allIndexDefs
 
 
-    /**
-     * The Database Indexes that the Entity validator check, exists endpoint and UI async validator are
-     * generated from. An index with lowercased fields gets none of these yet: only [indexDefs] includes it,
-     * for the DAO and repo finders, upsert and delete.
-     */
+    /** Every Database Index, with the names of what is generated for it. */
     val databaseIndexDefs: List<DatabaseIndexDef>
-        get() = allIndexDefs.filterNot { it.hasLowercasedFields }.map { DatabaseIndexDef(
+        get() = allIndexDefs.map { DatabaseIndexDef(
             it,
             this.packageName,
             DatabaseIndexBaseName(this.entityBaseName.value),
@@ -667,7 +663,6 @@ class EntityDef(
         get() = allIndexDefs
             .filter { it.isMultiField }
             .filter { it.isUnique }
-            .filterNot { it.hasLowercasedFields }
             .filter { it.isForIdAndVersion == false }
             .map { DatabaseIndexDef(
                 it,

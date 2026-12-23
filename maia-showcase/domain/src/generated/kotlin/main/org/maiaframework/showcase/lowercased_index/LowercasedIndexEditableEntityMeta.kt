@@ -35,6 +35,15 @@ object LowercasedIndexEditableEntityMeta {
     val SCHEMA_AND_TABLE_NAME = SchemaAndTableName(SCHEMA_NAME, TABLE_NAME)
 
 
+    object IndexName {
+
+        const val lowercased_index_editable_key_key = "lowercased_index_editable_key_key"
+
+        const val lowercased_index_editable_alias_key = "lowercased_index_editable_alias_key"
+
+    }
+
+
     fun convertClassFieldNameToTableColumnName(classFieldName: String): String {
 
         return when(classFieldName) {

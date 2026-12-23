@@ -6,6 +6,7 @@ import org.maiaframework.gen.renderers.SqlParamFunctions.sqlParamAddFunctionName
 import org.maiaframework.gen.renderers.SqlParamFunctions.sqlParamMapperFunction
 import org.maiaframework.gen.spec.definition.EffectiveRangeDateType
 import org.maiaframework.gen.spec.definition.EffectiveRangeManagedBy
+import org.maiaframework.gen.spec.definition.DatabaseIndexDef
 import org.maiaframework.gen.spec.definition.EntityDef
 import org.maiaframework.gen.spec.definition.EntityFieldDef
 import org.maiaframework.gen.spec.definition.EntityHierarchy
@@ -1521,12 +1522,7 @@ class JdbcDaoRenderer(
         val fieldNamesAnded = indexDef.lookupName
         val fieldNamesCsv = classFieldDefs.map { it.classFieldName }.joinToString()
 
-        // Rows of sibling subclasses share the table and may hold the same values, so a lowercased delete is narrowed
-        // to the subclass the finder searches.
-        val typeDiscriminatorClause = entityDef.typeDiscriminatorOrNull
-            ?.takeIf { indexDef.hasLowercasedFields }
-            ?.let { " and type_discriminator = '$it'" }
-            .orEmpty()
+        val typeDiscriminatorClause = subclassClause(indexDef)?.let { " and $it" }.orEmpty()
 
         val whereClause = indexDef.entityFieldDefs.joinToString(" and ") { equalsClause(it, indexDef) } + typeDiscriminatorClause
 
@@ -1850,17 +1846,19 @@ class JdbcDaoRenderer(
 
     private fun `render the existsBy functions`() {
 
-        val uniqueIndexFields: List<List<EntityFieldDef>> = this.entityDef.databaseIndexDefs.filter { it.isUnique }.map { it.indexDef.entityFieldDefs }
-        val foreignKeyFields: List<List<EntityFieldDef>> = this.entityDef.allForeignKeyEntityFieldDefs.map { listOf(it) }
+        val uniqueIndexes = this.entityDef.indexDefs.filter { it.isUnique }.map { it.lookupName to (it.entityFieldDefs to it) }
+        val foreignKeys = this.entityDef.allForeignKeyEntityFieldDefs.map { field ->
+            fieldNamesAnded(listOf(field.classFieldDef)) to (listOf(field) to null)
+        }
 
-        val fields = mutableSetOf<List<EntityFieldDef>>()
+        (uniqueIndexes + foreignKeys)
+            .distinctBy { (lookupName, _) -> lookupName }
+            .forEach { (lookupName, fieldsAndIndex) ->
+                val (entityFieldDefs, indexDef) = fieldsAndIndex
+                `render function existsByForFields`(lookupName, entityFieldDefs, indexDef)
+            }
 
-        uniqueIndexFields.forEach { fields.add(it) }
-        foreignKeyFields.forEach { fields.add(it) }
-
-        fields.forEach { `render function existsByForFields`(it) }
-
-        this.entityDef.validatorUniqueIndexDefs.forEach { `render function existsByExcludingPrimaryKey`(it.indexDef.entityFieldDefs) }
+        this.entityDef.validatorUniqueIndexDefs.forEach { `render function existsByExcludingPrimaryKey`(it) }
 
     }
 
@@ -1869,16 +1867,17 @@ class JdbcDaoRenderer(
      * Like existsBy, but ignores the row with the given primary key, so an Entity never collides with itself.
      * A composite primary key is excluded as a whole.
      */
-    private fun `render function existsByExcludingPrimaryKey`(entityFieldDefs: List<EntityFieldDef>) {
+    private fun `render function existsByExcludingPrimaryKey`(databaseIndexDef: DatabaseIndexDef) {
 
+        val indexDef = databaseIndexDef.indexDef
+        val entityFieldDefs = indexDef.entityFieldDefs
         val classFieldDefs = entityFieldDefs.map { it.classFieldDef }
-        val fieldNamesAnded = fieldNamesAnded(classFieldDefs)
         val parameters = buildFunctionParameters(classFieldDefs + this.entityDef.primaryKeyClassFields)
         val primaryKeyColumns = this.entityDef.primaryKeyFields.joinToString(" and ") { "${it.tableColumnName} = :${it.classFieldName}" }
 
         blankLine()
         blankLine()
-        appendLine("    fun existsBy${fieldNamesAnded}ExcludingPrimaryKey(")
+        appendLine("    fun ${databaseIndexDef.existsExcludingPrimaryKeyFunctionName}(")
         renderStrings(parameters, indent = 8)
         newLine()
         appendLine("    ): Boolean {")
@@ -1888,7 +1887,8 @@ class JdbcDaoRenderer(
         appendLine("            select count(*)")
         appendLine("            from ${this.entityDef.schemaAndTableName}")
 
-        appendWhereOrAndClauses(entityFieldDefs)
+        appendWhereOrAndClauses(entityFieldDefs, indexDef)
+        subclassClause(indexDef)?.let { appendLine("            and $it") }
 
         appendLine("            and not ($primaryKeyColumns)")
         appendLine("            \"\"\".trimIndent(),")
@@ -1908,25 +1908,24 @@ class JdbcDaoRenderer(
     }
 
 
-    private fun `render function existsByForFields`(entityFieldDefs: List<EntityFieldDef>) {
+    private fun `render function existsByForFields`(lookupName: String, entityFieldDefs: List<EntityFieldDef>, indexDef: IndexDef?) {
 
         val classFieldDefs = entityFieldDefs.map { it.classFieldDef }
         val methodParameters = buildFunctionParameters(classFieldDefs)
-        val fieldNamesAnded = fieldNamesAnded(classFieldDefs)
 
         blankLine()
         blankLine()
 
         if (entityFieldDefs.size > 1) {
 
-            appendLine("    fun existsBy${fieldNamesAnded}(")
+            appendLine("    fun existsBy${lookupName}(")
             renderStrings(methodParameters, indent = 8)
             newLine()
             appendLine("    ): Boolean {")
 
         } else {
 
-            appendLine("    fun existsBy$fieldNamesAnded(${methodParameters.first()}): Boolean {")
+            appendLine("    fun existsBy$lookupName(${methodParameters.first()}): Boolean {")
 
         }
 
@@ -1936,7 +1935,8 @@ class JdbcDaoRenderer(
         appendLine("            select count(*)")
         appendLine("            from ${this.entityDef.schemaAndTableName}")
 
-        appendWhereOrAndClauses(entityFieldDefs)
+        appendWhereOrAndClauses(entityFieldDefs, indexDef)
+        subclassClause(indexDef)?.let { appendLine("            and $it") }
 
         appendLine("            \"\"\".trimIndent(),")
         appendLine("            SqlParams().apply {")
@@ -1978,6 +1978,16 @@ class JdbcDaoRenderer(
         }
 
     }
+
+
+    /**
+     * Rows of sibling subclasses share the table and may hold the same values, so a lowercased lookup is narrowed to
+     * the subclass the index covers and the finder searches.
+     */
+    private fun subclassClause(indexDef: IndexDef?): String? =
+        entityDef.typeDiscriminatorOrNull
+            ?.takeIf { indexDef?.hasLowercasedFields == true }
+            ?.let { "type_discriminator = '$it'" }
 
 
     /** The column, or the expression over it, that the index covers. */

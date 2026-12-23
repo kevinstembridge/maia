@@ -20,7 +20,8 @@ class DatabaseIndexDef(
     val isUnique = indexDef.isUnique
 
 
-    val fieldNamesAnded = indexDef.entityFieldDefs.joinToString("And") { it.classFieldName.firstToUpper() }
+    /** What the generated names are made from. Ends in "IgnoreCase" for an index with lowercased fields. */
+    val fieldNamesAnded = indexDef.lookupName
 
 
     val existsByFunctionName = "existsBy$fieldNamesAnded"
@@ -44,7 +45,8 @@ class DatabaseIndexDef(
         existsByFunctionName,
         apiServiceName,
         apiServiceTypescriptImport,
-        indexDef.entityFieldDefs.map { it.classFieldName.value }
+        indexDef.entityFieldDefs.map { it.classFieldName.value },
+        ignoresCase = indexDef.hasLowercasedFields
     )
 
 

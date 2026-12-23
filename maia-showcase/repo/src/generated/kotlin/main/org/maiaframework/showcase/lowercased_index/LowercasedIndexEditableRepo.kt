@@ -92,6 +92,20 @@ class LowercasedIndexEditableRepo(private val dao: LowercasedIndexEditableDao) {
     }
 
 
+    fun existsByKeyIgnoreCase(key: String): Boolean {
+
+        return dao.existsByKeyIgnoreCase(key)
+
+    }
+
+
+    fun existsByAliasIgnoreCase(alias: String): Boolean {
+
+        return dao.existsByAliasIgnoreCase(alias)
+
+    }
+
+
     fun insert(entity: LowercasedIndexEditableEntity) {
 
         logger.debug("insert {}", entity)

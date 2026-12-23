@@ -31,6 +31,9 @@ class LowercasedIndexSampleDao(
     private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
+    private val idRowMapper = MaiaRowMapper { rs -> rs.readUuid("id") }
+
+
     fun insert(entity: LowercasedIndexSampleEntity) {
 
         jdbcOps.update(
@@ -415,6 +418,47 @@ class LowercasedIndexSampleDao(
             SqlParams(),
             this.entityRowMapper,
         )
+
+    }
+
+
+    fun existsByCategoryAndNameIgnoreCase(
+        category: String,
+        name: String
+    ): Boolean {
+
+        val count = jdbcOps.queryForInt(
+            """
+            select count(*)
+            from maia.lowercased_index_sample
+            where category = :category
+            and lower(name) = lower(:name)
+            """.trimIndent(),
+            SqlParams().apply {
+                addValue("category", category)
+                addValue("name", name)
+            }
+        )
+
+        return count > 0
+
+    }
+
+
+    fun existsByCodeIgnoreCase(code: String): Boolean {
+
+        val count = jdbcOps.queryForInt(
+            """
+            select count(*)
+            from maia.lowercased_index_sample
+            where lower(code) = lower(:code)
+            """.trimIndent(),
+            SqlParams().apply {
+                addValue("code", code)
+            }
+        )
+
+        return count > 0
 
     }
 

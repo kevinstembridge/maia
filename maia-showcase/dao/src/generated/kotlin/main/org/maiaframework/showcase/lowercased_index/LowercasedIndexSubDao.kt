@@ -29,6 +29,9 @@ class LowercasedIndexSubDao(
     private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
+    private val idRowMapper = MaiaRowMapper { rs -> rs.readUuid("id") }
+
+
     fun insert(entity: LowercasedIndexSubEntity) {
 
         jdbcOps.update(
@@ -289,6 +292,25 @@ class LowercasedIndexSubDao(
             SqlParams(),
             this.entityRowMapper,
         )
+
+    }
+
+
+    fun existsByNameIgnoreCase(name: String): Boolean {
+
+        val count = jdbcOps.queryForInt(
+            """
+            select count(*)
+            from maia.lowercased_index_base
+            where lower(name) = lower(:name)
+            and type_discriminator = 'SUB'
+            """.trimIndent(),
+            SqlParams().apply {
+                addValue("name", name)
+            }
+        )
+
+        return count > 0
 
     }
 

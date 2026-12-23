@@ -385,15 +385,12 @@ class EntityRepoRenderer(
 
     private fun `render existsBy functions`() {
 
-        val uniqueIndexFields: List<List<EntityFieldDef>> = this.entityDef.databaseIndexDefs.filter { it.isUnique }.map { it.indexDef.entityFieldDefs }
-        val foreignKeyFields: List<List<EntityFieldDef>> = this.entityDef.allForeignKeyEntityFieldDefs.map { listOf(it) }
+        val uniqueIndexes = this.entityDef.indexDefs.filter { it.isUnique }.map { it.lookupName to it.entityFieldDefs }
+        val foreignKeys = this.entityDef.allForeignKeyEntityFieldDefs.map { fieldNamesAnded(listOf(it.classFieldDef)) to listOf(it) }
 
-        val fields = mutableSetOf<List<EntityFieldDef>>()
-
-        uniqueIndexFields.forEach { fields.add(it) }
-        foreignKeyFields.forEach { fields.add(it) }
-
-        fields.forEach { `render function existsByForFields`(it) }
+        (uniqueIndexes + foreignKeys)
+            .distinctBy { (lookupName, _) -> lookupName }
+            .forEach { (lookupName, entityFieldDefs) -> `render function existsByForFields`(lookupName, entityFieldDefs) }
 
         this.entityDef.validatorUniqueIndexDefs.forEach { `render function existsByExcludingPrimaryKey`(it.indexDef.entityFieldDefs.map { f -> f.classFieldDef }, it.existsExcludingPrimaryKeyFunctionName) }
 
@@ -419,31 +416,30 @@ class EntityRepoRenderer(
     }
 
 
-    private fun `render function existsByForFields`(entityFieldDefs: List<EntityFieldDef>) {
+    private fun `render function existsByForFields`(lookupName: String, entityFieldDefs: List<EntityFieldDef>) {
 
         val classFieldDefs = entityFieldDefs.map { it.classFieldDef }
         val methodParameters = buildFunctionParameters(classFieldDefs)
         val fieldNames = classFieldDefs.map { it.classFieldName }.joinToString(", ")
-        val fieldNamesAnded = fieldNamesAnded(classFieldDefs)
 
         blankLine()
         blankLine()
 
         if (entityFieldDefs.size > 1) {
 
-            appendLine("    fun existsBy${fieldNamesAnded}(")
+            appendLine("    fun existsBy${lookupName}(")
             renderStrings(methodParameters, indent = 8)
             newLine()
             appendLine("    ): Boolean {")
 
         } else {
 
-            appendLine("    fun existsBy$fieldNamesAnded(${methodParameters.first()}): Boolean {")
+            appendLine("    fun existsBy$lookupName(${methodParameters.first()}): Boolean {")
 
         }
 
         blankLine()
-        appendLine("        return dao.existsBy${fieldNamesAnded}($fieldNames)")
+        appendLine("        return dao.existsBy${lookupName}($fieldNames)")
         blankLine()
         appendLine("    }")
 
