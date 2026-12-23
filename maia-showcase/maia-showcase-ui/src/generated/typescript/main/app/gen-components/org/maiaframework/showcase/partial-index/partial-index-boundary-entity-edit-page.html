@@ -1,0 +1,11 @@
+<maia-page-layout pageTitle="Edit Partial Index Boundary" dataPageId="partial_index_boundary_edit">
+    @if (entityId(); as id) {
+        <div class="edit-form-container">
+            <app-partial-index-boundary-entity-edit-form
+                [entityId]="id"
+                (onSave)="onSaveClicked()"
+                (onCancel)="onCancelClicked()"
+            />
+        </div>
+    }
+</maia-page-layout>

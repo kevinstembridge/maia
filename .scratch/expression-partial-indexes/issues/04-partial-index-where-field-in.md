@@ -4,13 +4,18 @@
 
 **Blocked by:** 03.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] DDL has the `WHERE` clause; schema check is clean and matches by name and uniqueness only
-- [ ] Spec errors, with spec-level tests: not unique, no explicit name, field not an enum, value not a constant of the enum, more than one condition
-- [ ] Finder, upsert and delete fail with an argument error for a value outside the condition
-- [ ] Upsert conflict target includes the condition and updates the existing row inside it
-- [ ] Entity validator and exists endpoint report no clash outside the condition
-- [ ] UI async validator agrees with the exists endpoint
-- [ ] The condition does not appear in generated names
-- [ ] Showcase covers rows inside and outside the condition against real Postgres
+- [x] DDL has the `WHERE` clause; schema check is clean and matches by name and uniqueness only
+- [x] Spec errors, with spec-level tests: not unique, no explicit name, field not an enum, value not a constant of the enum, more than one condition
+- [x] Finder, upsert and delete fail with an argument error for a value outside the condition
+- [x] Upsert conflict target includes the condition and updates the existing row inside it
+- [x] Entity validator and exists endpoint report no clash outside the condition
+- [x] UI async validator agrees with the exists endpoint
+- [x] The condition does not appear in generated names
+- [x] Showcase covers rows inside and outside the condition against real Postgres
+
+## Comments
+
+- Added rule: the condition field must be one of the index's fields, else a spec error (see ADR-0017). Without it a lookup could not be told whether the row is inside the condition.
+- The generated multi-field async validator is used by no signal form (as for any multi-field index), so UI agreement is shown by a single-field partial index; the client adds no condition logic of its own.

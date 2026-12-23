@@ -139,4 +139,57 @@ class ShowcaseSchemaCheckIntegrationTest {
 
     }
 
+    @Test
+    @Order(4)
+    fun `partial indexes are matched by name, and the fix SQL restores a missing or non-unique one with its condition`() {
+
+        val container = SingletonPostgresqlContainer.instance.also { it.start() }
+
+        Flyway.configure()
+            .dataSource(container.jdbcUrl, container.username, container.password)
+            .locations("filesystem:" + System.getProperty("maiaShowcaseMigrationsDir"))
+            .load()
+            .migrate()
+
+        val tableName = "maia.partial_index_boundary"
+        val expectedTables = ExpectedSchemaExtractor()
+            .extract(ApplicationModelDefInstantiator.instantiate("org.maiaframework.showcase.MaiaShowcaseApplicationSpec").rootEntityHierarchies)
+            .filter { it.schemaAndTableName == tableName }
+
+        DriverManager.getConnection(container.jdbcUrl, container.username, container.password).use { connection ->
+
+            fun check() = SchemaComparator().compare(
+                expectedTables,
+                PostgresSchemaIntrospector(connection).introspectSchemas(setOf("maia"))
+                    .filter { it.schemaAndTableName == tableName }
+            )
+
+            fun execute(sql: String) = connection.createStatement().use { it.execute(sql) }
+
+            assertThat(check().tables.single().status).isEqualTo(TableStatus.OK)
+
+            execute("drop index maia.partial_index_boundary_typed_name_key")
+            execute("drop index maia.partial_index_boundary_country_key")
+            execute("create index partial_index_boundary_country_key on $tableName (type) where type in ('COUNTRY')")
+
+            val drifted = check()
+            val diff = drifted.tables.single()
+            assertThat(diff.missingIndexes.map { it.name }).containsExactly("partial_index_boundary_typed_name_key")
+            assertThat(diff.indexUniquenessMismatches.map { it.name }).containsExactly("partial_index_boundary_country_key")
+
+            val fixSql = SchemaFixSqlGenerator.generate(drifted)
+            execute(fixSql)
+
+            assertThat(check().tables.single().status).isEqualTo(TableStatus.OK)
+
+            // The condition is back too: two rows outside it may share their values.
+            val insert = "insert into $tableName (created_timestamp, id, name, shortcode, type) values (now(), gen_random_uuid(), 'x', "
+            execute("$insert 'one', 'CITY')")
+            execute("$insert 'two', 'CITY')")
+            execute("delete from $tableName")
+
+        }
+
+    }
+
 }

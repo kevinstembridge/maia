@@ -14,7 +14,9 @@ class IndexDef(
     val isSparse: Boolean,
     val expireAfterSeconds: Long? = null,
     val withExistsEndpoint: Boolean = false,
-    val withPreAuthorize: WithPreAuthorize? = null
+    val withPreAuthorize: WithPreAuthorize? = null,
+    /** Null unless the index covers only some rows. */
+    val conditionDef: IndexConditionDef? = null
 ) {
 
 
@@ -31,6 +33,16 @@ class IndexDef(
 
 
     val hasLowercasedFields = indexFieldDefs.any { it.isLowercased }
+
+
+    val isPartial = conditionDef != null
+
+
+    /**
+     * True for an index with lowercased fields or a condition. It is more than a list of columns, so it keeps its
+     * declared column order and is recognised in the database by its name.
+     */
+    val isExpressionOrPartial = hasLowercasedFields || isPartial
 
 
     val indexName = indexName ?: createIndexName()
@@ -71,7 +83,8 @@ class IndexDef(
                 isSparse,
                 expireAfterSeconds,
                 withExistsEndpoint,
-                withPreAuthorize
+                withPreAuthorize,
+                conditionDef
             )
         } else {
             this
@@ -90,7 +103,8 @@ class IndexDef(
             isSparse,
             expireAfterSeconds,
             withExistsEndpoint,
-            withPreAuthorize
+            withPreAuthorize,
+            conditionDef
         )
 
     }

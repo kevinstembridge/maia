@@ -14,6 +14,7 @@ A Spec could only declare a Database Index over plain fields, so an index such a
 ## Consequences
 
 - A finder, upsert or delete called with values outside the index condition fails with an argument error, because uniqueness is not guaranteed there. Returning nothing would look like a missing row. The validator and exists check report no clash, as the database would not either.
+- The condition field must also be one of the index's fields, so that every lookup is told its value. An index whose condition is on any other field is a spec error.
 - Lookups on a lowercased field ignore case, and their names end in `IgnoreCase`.
 - The schema check matches these indexes by name and uniqueness only, because Postgres rewrites expressions and conditions. A condition changed under the same name goes unnoticed.
 - Each new function or kind of condition needs new DSL.

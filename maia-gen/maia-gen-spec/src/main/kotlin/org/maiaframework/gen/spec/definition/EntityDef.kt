@@ -566,7 +566,7 @@ class EntityDef(
             .toList()
 
         val historyEntityIndexDefs = providedIndexDefs
-            .filterNot { it.hasLowercasedFields }
+            .filterNot { it.isExpressionOrPartial }
             .map { it.asNonUnique().withNamePrefix("hist") }
 
         EntityDef(

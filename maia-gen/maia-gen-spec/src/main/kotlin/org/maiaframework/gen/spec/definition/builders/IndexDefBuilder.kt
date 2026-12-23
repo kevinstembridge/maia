@@ -2,6 +2,7 @@ package org.maiaframework.gen.spec.definition.builders
 
 import org.maiaframework.gen.spec.definition.*
 import org.maiaframework.gen.spec.definition.flags.WithPreAuthorize
+import org.maiaframework.gen.spec.definition.lang.EnumFieldType
 import org.maiaframework.gen.spec.definition.lang.FieldType
 import org.maiaframework.gen.spec.definition.lang.StringFieldType
 import org.maiaframework.gen.spec.definition.lang.StringTypeFieldType
@@ -18,6 +19,7 @@ class IndexDefBuilder(
 
     private val sortDirectionByFieldName = LinkedHashMap<String, SortDirection>()
     private val lowercasedFieldNames = mutableSetOf<String>()
+    private val conditions = mutableListOf<Pair<String, List<String>>>()
     private var indexName: IndexName? = null
     private var unique: Boolean = false
     private var sparse: Boolean = false
@@ -62,6 +64,18 @@ class IndexDefBuilder(
     }
 
 
+    /**
+     * Restricts the index to rows where this enum field has one of the values. The field must also be one of the
+     * index's fields. The index must be unique and named, and its columns keep the order they are declared in.
+     */
+    fun whereFieldIn(fieldName: String, vararg enumValueNames: String): IndexDefBuilder {
+
+        this.conditions.add(fieldName to enumValueNames.toList())
+        return this
+
+    }
+
+
     fun unique(): IndexDefBuilder {
 
         this.unique = true
@@ -92,8 +106,8 @@ class IndexDefBuilder(
                     )
                 }.toList()
 
-        // A plain index has its columns in the Entity's field order. A lowercased one keeps the declared order.
-        val indexFieldDefs = if (this.lowercasedFieldNames.isEmpty()) {
+        // A plain index has its columns in the Entity's field order. An expression or partial one keeps the declared order.
+        val indexFieldDefs = if (this.lowercasedFieldNames.isEmpty() && this.conditions.isEmpty()) {
             entityFieldIndexDefs
         } else {
             val declaredFieldNames = this.sortDirectionByFieldName.keys.toList()
@@ -108,6 +122,8 @@ class IndexDefBuilder(
 
         validateLowercasedFields(indexFieldDefs)
 
+        val conditionDef = buildConditionDef(entityFieldDefs)
+
         return IndexDef(
             this.entityBaseName,
             this.indexName,
@@ -116,8 +132,62 @@ class IndexDefBuilder(
             this.sparse,
             this.expireAfterSeconds,
             this.withExistsEndpoint,
-            this.withPreAuthorize
+            this.withPreAuthorize,
+            conditionDef
         )
+
+    }
+
+
+    /** Lookups are generated only for a unique index, and the schema check finds it only by its name. */
+    private fun requireUniqueAndNamed(reason: String): IndexName {
+
+        val name = this.indexName
+            ?: throw ModelDefinitionException("An index on entity '$entityBaseName' $reason, so it needs an explicit name. Add indexName(\"...\") to it.")
+
+        if (!this.unique) {
+            throw ModelDefinitionException("Index '$name' on entity '$entityBaseName' $reason, so it must be unique. Add unique() to it.")
+        }
+
+        return name
+
+    }
+
+
+    private fun buildConditionDef(entityFieldDefs: List<EntityFieldDef>): IndexConditionDef? {
+
+        if (this.conditions.isEmpty()) {
+            return null
+        }
+
+        val name = requireUniqueAndNamed("has a condition")
+        val index = "Index '$name' on entity '$entityBaseName'"
+
+        val (fieldName, enumValueNames) = this.conditions.singleOrNull()
+            ?: throw ModelDefinitionException("$index may have only one condition, but whereFieldIn is called ${this.conditions.size} times.")
+
+        val entityFieldDef = entityFieldDefs.firstOrNull { it.classFieldDef.classFieldName.value == fieldName }
+            ?: throw ModelDefinitionException("$index has a condition on field '$fieldName', which does not exist on the entity.")
+
+        val enumDef = (entityFieldDef.classFieldDef.fieldType as? EnumFieldType)?.enumDef
+            ?: throw ModelDefinitionException("$index has a condition on field '$fieldName', which is not an enum.")
+
+        if (enumValueNames.isEmpty()) {
+            throw ModelDefinitionException("$index has a condition on field '$fieldName' with no values. Give whereFieldIn at least one value.")
+        }
+
+        val unknownValueNames = enumValueNames - enumDef.enumValueDefs.map { it.name }.toSet()
+
+        if (unknownValueNames.isNotEmpty()) {
+            throw ModelDefinitionException("$index has a condition on field '$fieldName' with values $unknownValueNames that are not constants of ${enumDef.uqcn}.")
+        }
+
+        // A lookup is told a value outside the condition by its arguments, so the condition field has to be one of them.
+        if (fieldName !in this.sortDirectionByFieldName) {
+            throw ModelDefinitionException("$index has a condition on field '$fieldName', which is not one of its fields. Add withFieldAscending(\"$fieldName\") to it.")
+        }
+
+        return IndexConditionDef(entityFieldDef, enumValueNames)
 
     }
 
@@ -128,12 +198,7 @@ class IndexDefBuilder(
             return
         }
 
-        val name = this.indexName
-            ?: throw ModelDefinitionException("An index on entity '$entityBaseName' lowercases fields ${this.lowercasedFieldNames}, so it needs an explicit name. Add indexName(\"...\") to it.")
-
-        if (!this.unique) {
-            throw ModelDefinitionException("Index '$name' on entity '$entityBaseName' lowercases fields ${this.lowercasedFieldNames}, so it must be unique. Add unique() to it.")
-        }
+        val name = requireUniqueAndNamed("lowercases fields ${this.lowercasedFieldNames}")
 
         indexFieldDefs
             .filter { it.isLowercased }

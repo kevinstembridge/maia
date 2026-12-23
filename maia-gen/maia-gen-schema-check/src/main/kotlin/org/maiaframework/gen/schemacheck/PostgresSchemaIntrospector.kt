@@ -187,6 +187,7 @@ class PostgresSchemaIntrospector(private val connection: Connection) {
                 ic.relname as index_name,
                 ix.indisunique as is_unique,
                 ix.indexprs is not null as has_expression,
+                ix.indpred is not null as is_partial,
                 array_remove(array_agg(a.attname order by array_position(ix.indkey::int2[], a.attnum)), null) as column_names
             from pg_index ix
             join pg_class ic on ic.oid = ix.indexrelid
@@ -194,7 +195,7 @@ class PostgresSchemaIntrospector(private val connection: Connection) {
             join pg_namespace n on n.oid = tc.relnamespace
             left join pg_attribute a on a.attrelid = tc.oid and a.attnum = any(ix.indkey)
             where n.nspname = ? and tc.relname = ? and ix.indisprimary = false
-            group by ic.relname, ix.indisunique, ix.indexprs is not null
+            group by ic.relname, ix.indisunique, ix.indexprs is not null, ix.indpred is not null
         """.trimIndent()
 
         connection.prepareStatement(sql).use { statement ->
@@ -211,6 +212,7 @@ class PostgresSchemaIntrospector(private val connection: Connection) {
                             columns = columnNames,
                             unique = rs.getBoolean("is_unique"),
                             hasExpression = rs.getBoolean("has_expression"),
+                            isPartial = rs.getBoolean("is_partial"),
                         )
                     )
                 }

@@ -141,5 +141,15 @@ export class ForeignKeyReferenceService {
     }
 
 
+    public checkPartialIndexBoundaryForReferences(id: string): Observable<ForeignKeyReferencesExistResponseDto> {
+
+        return this.http.get<ForeignKeyReferencesExistResponseDto>(
+            '/api/partial-index-boundary/check_foreign_references/' + id,
+            this.httpOptions
+        );
+
+    }
+
+
 }
 

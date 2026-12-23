@@ -138,7 +138,7 @@ class CreateTableSqlRenderer(
                 )
             }
 
-            appendLine("CREATE$unique INDEX ${indexDef.name} ON ${expectedTableDef.schemaAndTableName}(${indexDef.columnListSql});")
+            appendLine("CREATE$unique INDEX ${indexDef.name} ON ${expectedTableDef.schemaAndTableName}${indexDef.definitionSql};")
 
         }
 

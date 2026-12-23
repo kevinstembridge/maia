@@ -1,0 +1,69 @@
+<form novalidate (submit)="onSubmit($event)">
+    <div>
+        @if (problemDetail()) {
+            <p class="alert alert-warning" role="alert">{{ problemDetail()!.title }}</p>
+        }
+        <mat-form-field appearance="outline">
+            <mat-label>Type</mat-label>
+            <mat-select [formField]="dialogForm.type" id="type">
+                @for (type of PartialIndexTypeSelectOptions; track type.name) {
+                    <div [matTooltip]="type.description" matTooltipShowDelay="1000">
+                        <mat-option [value]="type.name">{{type.displayName}}</mat-option>
+                    </div>
+                }
+            </mat-select>
+
+            @if (dialogForm.type().touched() && dialogForm.type().invalid()) {
+                @for (error of dialogForm.type().errors(); track error) {
+                    <mat-error>{{ error.message }}</mat-error>
+                }
+            }
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+            <mat-label>Name</mat-label>
+            <input
+                [formField]="dialogForm.name"
+                id="name"
+                type="text"
+                matInput
+            />
+
+            @if (dialogForm.name().touched() && dialogForm.name().invalid()) {
+                @for (error of dialogForm.name().errors(); track error) {
+                    <mat-error>{{ error.message }}</mat-error>
+                }
+            }
+
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+            <mat-label>Shortcode</mat-label>
+            <input
+                [formField]="dialogForm.shortcode"
+                id="shortcode"
+                type="text"
+                matInput
+            />
+
+            @if (dialogForm.shortcode().touched() && dialogForm.shortcode().invalid()) {
+                @for (error of dialogForm.shortcode().errors(); track error) {
+                    <mat-error>{{ error.message }}</mat-error>
+                }
+            }
+
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+            <mat-label>Within</mat-label>
+            <input
+                [formField]="dialogForm.within"
+                id="within"
+                type="text"
+                matInput
+            />
+
+        </mat-form-field>
+    </div>
+    <div class="form-actions">
+        <button mat-flat-button type="submit" color="primary">Submit</button>
+        <button mat-flat-button type="button" (click)="onCancelClicked()">Cancel</button>
+    </div>
+</form>

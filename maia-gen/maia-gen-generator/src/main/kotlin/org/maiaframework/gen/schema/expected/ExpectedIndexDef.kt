@@ -7,15 +7,20 @@ data class ExpectedIndexDef(
     val columns: List<TableColumnName>,
     val unique: Boolean,
     val lowercasedColumns: Set<TableColumnName> = emptySet(),
+    /** The predicate of a partial index, or null if the index covers every row. */
+    val conditionSql: String? = null,
 ) {
 
-    /** An index over an expression cannot be recognised by its columns in the database, only by its name. */
+    /** An index over an expression, or a partial one, is not recognised by its columns in the database, only by its name. */
     val isMatchedByName: Boolean
-        get() = lowercasedColumns.isNotEmpty()
+        get() = lowercasedColumns.isNotEmpty() || conditionSql != null
 
 
-    /** The indexed columns and expressions, as they are written in CREATE INDEX. */
-    val columnListSql: String
-        get() = columns.joinToString(", ") { if (it in lowercasedColumns) "lower($it)" else "$it" }
+    /** What follows the table name in CREATE INDEX: the indexed columns and expressions, then any condition. */
+    val definitionSql: String
+        get() {
+            val columnList = columns.joinToString(", ") { if (it in lowercasedColumns) "lower($it)" else "$it" }
+            return "($columnList)" + conditionSql?.let { " WHERE $it" }.orEmpty()
+        }
 
 }

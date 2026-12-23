@@ -100,14 +100,14 @@ class SchemaComparator {
             .toSet()
         val extraForeignKeys = actual.foreignKeys.map { it.columnName }.filter { it !in expectedForeignKeyColumns }
 
-        // Indexes over expressions are matched by name, which Postgres folds to lower case. Plain
-        // indexes are matched by column set, which an index matched by name can never satisfy.
+        // Indexes over expressions and partial indexes are matched by name, which Postgres folds to lower case.
+        // Plain indexes are matched by column set, which neither kind can satisfy.
         val (indexesMatchedByName, plainIndexes) = expected.indexes.partition { it.isMatchedByName }
         val claimedNames = indexesMatchedByName.map { it.name.lowercase() }.toSet()
         val actualIndexesByName = actual.indexes.associateBy { it.name.lowercase() }
 
         val actualPlainIndexColumnSets = actual.indexes
-            .filterNot { it.hasExpression || it.name.lowercase() in claimedNames }
+            .filterNot { it.hasExpression || it.isPartial || it.name.lowercase() in claimedNames }
             .map { it.columns.toSet() }
             .toSet()
 
@@ -125,7 +125,7 @@ class SchemaComparator {
         val expectedIndexColumnSets = plainIndexes.plus(expected.exclusionIndexes).map { it.columns.toSet() }.toSet()
         val extraIndexes = actual.indexes
             .filterNot { it.name.lowercase() in claimedNames }
-            .filter { it.hasExpression || it.columns.toSet() !in expectedIndexColumnSets }
+            .filter { it.hasExpression || it.isPartial || it.columns.toSet() !in expectedIndexColumnSets }
             .map { it.name }
 
         val status = if (missingColumns.isEmpty() && mismatchedColumns.isEmpty() && primaryKeyMismatch == null

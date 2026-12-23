@@ -2967,4 +2967,124 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
     }
 
 
+    val partialIndexTypeEnumDef = enumDef("org.maiaframework.showcase.partial_index.PartialIndexType") {
+        withTypescript(withEnumSelectionOptions = true)
+        value("COUNTRY") {
+            displayName = "Country"
+            description = "A country"
+        }
+        value("CITY") {
+            displayName = "City"
+            description = "A city"
+        }
+        value("POSTAL_CODE") {
+            displayName = "Postal Code"
+            description = "A postal code"
+        }
+        value("REGION") {
+            displayName = "Region"
+            description = "A region, covered by no partial index"
+        }
+    }
+
+
+    /**
+     * A unique Database Index that lowercases `name` and covers only cities and postal codes, beside a plain one, on
+     * an Entity with a nullable Self-reference in the first of them.
+     */
+    val partialIndexBoundaryEntityDef = entity(
+        "org.maiaframework.showcase.partial_index",
+        "PartialIndexBoundary",
+        recordVersionHistory = false,
+        deletable = Deletable.TRUE,
+        withEntityValidator = WithEntityValidator.TRUE
+    ) {
+        refDtoFieldNames("name")
+        foreignKeySelfReference("within") {
+            fieldDisplayName("Within")
+            editableByUser()
+        }
+        field("type", FieldTypes.enum(partialIndexTypeEnumDef)) {
+            fieldDisplayName("Type")
+            editableByUser()
+        }
+        field("name", FieldTypes.string) {
+            fieldDisplayName("Name")
+            editableByUser()
+            lengthConstraint(max = 50)
+        }
+        field("shortcode", FieldTypes.string) {
+            fieldDisplayName("Shortcode")
+            editableByUser()
+            lengthConstraint(max = 10)
+        }
+        index {
+            unique()
+            indexName("partial_index_boundary_typed_name_key")
+            withFieldAscending("within")
+            withFieldAscending("type")
+            withFieldLowercased("name")
+            whereFieldIn("type", "CITY", "POSTAL_CODE")
+            withExistsEndpoint()
+        }
+        index {
+            unique()
+            withFieldAscending("type")
+            withFieldAscending("shortcode")
+        }
+        // A single-field one, so that the create and edit forms have an async validator for it.
+        index {
+            unique()
+            indexName("partial_index_boundary_country_key")
+            withFieldAscending("type")
+            whereFieldIn("type", "COUNTRY")
+            withExistsEndpoint()
+        }
+        crud {
+            authority(partySpec.writeAuthority)
+            create {
+                api {}
+            }
+            update {
+                api {}
+            }
+        }
+    }
+
+
+    val partialIndexBoundaryEditPageDef = entityEditPage(partialIndexBoundaryEntityDef) {
+        authority = partySpec.writeAuthority
+    }
+
+
+    val partialIndexBoundaryCreatePageDef = entityCreatePage(partialIndexBoundaryEntityDef) {
+        authority = partySpec.writeAuthority
+    }
+
+
+    /** A partial Database Index with no lowercased field, on an unmodifiable Entity. */
+    val partialIndexSampleEntityDef = entity(
+        "org.maiaframework.showcase.partial_index",
+        "PartialIndexSample",
+        recordVersionHistory = false,
+        deletable = Deletable.TRUE
+    ) {
+        field("key", FieldTypes.string) {
+            fieldDisplayName("Key")
+            lengthConstraint(max = 50)
+        }
+        field("type", FieldTypes.enum(partialIndexTypeEnumDef)) {
+            fieldDisplayName("Type")
+            nullable()
+        }
+        index {
+            unique()
+            indexName("partial_index_sample_key_type_key")
+            withFieldAscending("key")
+            withFieldAscending("type")
+            whereFieldIn("type", "CITY")
+        }
+    }
+
+
 }

@@ -190,8 +190,8 @@ class ExpectedSchemaExtractor {
             .reversed()
             .flatMap { it.indexDefs }
             .distinctBy { indexDef ->
-                // A lowercased index is a different index from a plain one on the same columns.
-                if (indexDef.hasLowercasedFields) indexDef.indexName else indexDef.indexFieldDefs.map { it.databaseColumnName }
+                // A lowercased or partial index is a different index from a plain one on the same columns.
+                if (indexDef.isExpressionOrPartial) indexDef.indexName else indexDef.indexFieldDefs.map { it.databaseColumnName }
             }
             .map { indexDef ->
 
@@ -208,6 +208,7 @@ class ExpectedSchemaExtractor {
                     columns = indexColumnNames,
                     unique = indexDef.isUnique,
                     lowercasedColumns = indexDef.indexFieldDefs.filter { it.isLowercased }.map { it.databaseColumnName }.toSet(),
+                    conditionSql = indexDef.conditionDef?.let { IndexConditionSql.of(it) },
                 )
 
             }

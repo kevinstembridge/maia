@@ -6,7 +6,9 @@ import org.maiaframework.gen.renderers.SqlParamFunctions.sqlParamAddFunctionName
 import org.maiaframework.gen.renderers.SqlParamFunctions.sqlParamMapperFunction
 import org.maiaframework.gen.spec.definition.EffectiveRangeDateType
 import org.maiaframework.gen.spec.definition.EffectiveRangeManagedBy
+import org.maiaframework.gen.schema.expected.IndexConditionSql
 import org.maiaframework.gen.spec.definition.DatabaseIndexDef
+import org.maiaframework.gen.spec.definition.IndexConditionDef
 import org.maiaframework.gen.spec.definition.EntityDef
 import org.maiaframework.gen.spec.definition.EntityFieldDef
 import org.maiaframework.gen.spec.definition.EntityHierarchy
@@ -1670,6 +1672,7 @@ class JdbcDaoRenderer(
         }
 
         blankLine()
+        `render the condition requirement`(indexDef, argumentPrefix = "")
         appendLine("        return jdbcOps.queryForList(")
         appendLine("            \"\"\"")
         appendLine("            ${EffectiveTimestampRendererHelper.selectStarClause(entityDef)} from ${entityDef.schemaAndTableName}")
@@ -1882,6 +1885,7 @@ class JdbcDaoRenderer(
         newLine()
         appendLine("    ): Boolean {")
         blankLine()
+        `render no clash outside the condition`(indexDef)
         appendLine("        val count = jdbcOps.queryForInt(")
         appendLine("            \"\"\"")
         appendLine("            select count(*)")
@@ -1930,6 +1934,7 @@ class JdbcDaoRenderer(
         }
 
         blankLine()
+        `render no clash outside the condition`(indexDef)
         appendLine("        val count = jdbcOps.queryForInt(")
         appendLine("            \"\"\"")
         appendLine("            select count(*)")
@@ -1980,13 +1985,51 @@ class JdbcDaoRenderer(
     }
 
 
+    /** Fails a lookup told of a value outside the index condition, where rows may share values. */
+    private fun `render the condition requirement`(indexDef: IndexDef?, argumentPrefix: String) {
+
+        val conditionDef = indexDef?.conditionDef ?: return
+        val argument = "$argumentPrefix${conditionDef.entityFieldDef.classFieldName}"
+        val values = conditionDef.enumValueNames.joinToString(", ")
+
+        appendLine("        require(${conditionTest(conditionDef, argument)}) {")
+        appendLine("            \"${conditionDef.entityFieldDef.classFieldName} must be one of $values, as Database Index ${indexDef.indexName} covers no other rows. It was ${'$'}{$argument}.\"")
+        appendLine("        }")
+        blankLine()
+
+    }
+
+
+    private fun `render no clash outside the condition`(indexDef: IndexDef?) {
+
+        val conditionDef = indexDef?.conditionDef ?: return
+
+        appendLine("        if (!(${conditionTest(conditionDef, conditionDef.entityFieldDef.classFieldName.value)})) {")
+        appendLine("            return false")
+        appendLine("        }")
+        blankLine()
+
+    }
+
+
+    private fun conditionTest(conditionDef: IndexConditionDef, argument: String): String {
+
+        val fieldType = conditionDef.entityFieldDef.classFieldDef.fieldType
+        addImportFor(fieldType)
+        val constants = conditionDef.enumValueNames.joinToString(", ") { "${conditionDef.entityFieldDef.classFieldDef.fqcn.uqcn}.$it" }
+
+        return "$argument in setOf($constants)"
+
+    }
+
+
     /**
-     * Rows of sibling subclasses share the table and may hold the same values, so a lowercased lookup is narrowed to
-     * the subclass the index covers and the finder searches.
+     * Rows of sibling subclasses share the table and may hold the same values, so a lowercased or partial lookup is
+     * narrowed to the subclass the index covers and the finder searches.
      */
     private fun subclassClause(indexDef: IndexDef?): String? =
         entityDef.typeDiscriminatorOrNull
-            ?.takeIf { indexDef?.hasLowercasedFields == true }
+            ?.takeIf { indexDef?.isExpressionOrPartial == true }
             ?.let { "type_discriminator = '$it'" }
 
 
@@ -1996,6 +2039,16 @@ class JdbcDaoRenderer(
         val column = entityFieldDef.tableColumnName.value
 
         return if (indexDef?.isLowercased(entityFieldDef) == true) "lower($column)" else column
+
+    }
+
+
+    /** Postgres picks a partial index to conflict on only if its condition is given too. */
+    private fun conflictTarget(columnsAndExpressions: List<String>, indexDef: IndexDef?): String {
+
+        val condition = indexDef?.conditionDef?.let { " where ${IndexConditionSql.of(it)}" }.orEmpty()
+
+        return "(${columnsAndExpressions.joinToString(", ")})$condition"
 
     }
 
@@ -2049,6 +2102,7 @@ class JdbcDaoRenderer(
         blankLine()
         appendLine("    fun upsertBy${uniqueFieldNamesAnded}(upsertEntity: ${this.entityDef.entityUqcn}): ${entityDef.entityUqcn} {")
         blankLine()
+        `render the condition requirement`(indexDef, argumentPrefix = "upsertEntity.")
         appendLine("        val persistedEntity = jdbcOps.execute(")
         appendLine("            \"\"\"")
         appendLine("            insert into ${entityDef.schemaAndTableName} (")
@@ -2078,7 +2132,7 @@ class JdbcDaoRenderer(
         newLine()
 
         appendLine("            )")
-        appendLine("            on conflict (${uniqueFieldColumnNames.joinToString(", ")})")
+        appendLine("            on conflict ${conflictTarget(uniqueFieldColumnNames, indexDef)}")
         appendLine("            do update set")
 
         val modifiableFields = entityDef.allModifiableFieldDef.sorted().map { "${it.tableColumnName} = :${it.classFieldName}" }
@@ -2164,6 +2218,7 @@ class JdbcDaoRenderer(
         blankLine()
         appendLine("    fun upsertBy${uniqueFieldNamesAnded}(upsertEntity: ${this.entityDef.entityUqcn}): ${entityDef.primaryKeyType} {")
         blankLine()
+        `render the condition requirement`(indexDef, argumentPrefix = "upsertEntity.")
         appendLine("        return jdbcOps.execute(")
         appendLine("            \"\"\"")
         appendLine("            with input_rows(")
@@ -2189,7 +2244,7 @@ class JdbcDaoRenderer(
 
         appendLine("                )")
         appendLine("                select * from input_rows")
-        appendLine("                on conflict (${uniqueFieldColumnNames.joinToString(", ")}) do nothing")
+        appendLine("                on conflict ${conflictTarget(uniqueFieldColumnNames, indexDef)} do nothing")
         appendLine("                returning id")
         appendLine("            )")
         appendLine("            select 'i' as source, id")

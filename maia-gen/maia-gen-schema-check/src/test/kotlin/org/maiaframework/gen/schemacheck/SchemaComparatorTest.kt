@@ -427,4 +427,21 @@ class SchemaComparatorTest {
 
     }
 
+    @Test
+    fun `matches a partial index by name, and a partial index does not stand in for a plain one`() {
+
+        val columns = listOf(TableColumnName("type"))
+        val partial = ExpectedIndexDef("widget_Type_key", columns, unique = true, conditionSql = "type IN ('A')")
+        val plain = ExpectedIndexDef("widget_type_idx", columns, unique = false)
+        val actual = ActualIndexDef("widget_type_key", columns, unique = true, isPartial = true)
+
+        assertThat(compareIndexes(listOf(partial), listOf(actual)).status).isEqualTo(TableStatus.OK)
+
+        val diff = compareIndexes(listOf(plain), listOf(actual))
+
+        assertThat(diff.missingIndexes).containsExactly(plain)
+        assertThat(diff.extraIndexes).containsExactly("widget_type_key")
+
+    }
+
 }

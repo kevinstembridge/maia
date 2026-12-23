@@ -161,7 +161,7 @@ object SchemaFixSqlGenerator {
     private fun createIndexStatement(schemaAndTableName: String, index: ExpectedIndexDef): String {
 
         val unique = if (index.unique) "UNIQUE " else ""
-        return "CREATE ${unique}INDEX ${index.name} ON $schemaAndTableName (${index.columnListSql});"
+        return "CREATE ${unique}INDEX ${index.name} ON $schemaAndTableName ${index.definitionSql};"
 
     }
 
