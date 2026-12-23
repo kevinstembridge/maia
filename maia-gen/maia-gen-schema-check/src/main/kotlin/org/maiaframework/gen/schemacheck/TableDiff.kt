@@ -19,6 +19,7 @@ data class TableDiff(
     val missingCompositeForeignKeys: List<ExpectedCompositeForeignKeyDef> = emptyList(),
     val missingIndexes: List<ExpectedIndexDef> = emptyList(),
     val extraIndexes: List<String> = emptyList(),
+    val indexUniquenessMismatches: List<ExpectedIndexDef> = emptyList(),
 ) {
 
     val hasErrors: Boolean
@@ -29,6 +30,7 @@ data class TableDiff(
                 || missingForeignKeys.isNotEmpty()
                 || missingCompositeForeignKeys.isNotEmpty()
                 || missingIndexes.isNotEmpty()
+                || indexUniquenessMismatches.isNotEmpty()
 
     val hasWarnings: Boolean
         get() = status == TableStatus.EXTRA

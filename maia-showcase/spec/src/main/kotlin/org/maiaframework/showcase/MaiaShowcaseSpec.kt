@@ -2798,4 +2798,71 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
     }
 
 
+    /**
+     * Unique Database Indexes over lowercased fields, so that Postgres rejects values differing only in case. The
+     * first declares its columns in an order unlike the Entity's field order. The plain index on `code` must survive
+     * beside the lowercased one on the same column.
+     */
+    val lowercasedIndexSampleEntityDef = entity(
+        "org.maiaframework.showcase.lowercased_index",
+        "LowercasedIndexSample"
+    ) {
+        field("name", FieldTypes.string) {
+            fieldDisplayName("Name")
+            lengthConstraint(max = 50)
+        }
+        field("category", FieldTypes.string) {
+            fieldDisplayName("Category")
+            lengthConstraint(max = 50)
+        }
+        field("code", FieldTypes.string) {
+            fieldDisplayName("Code")
+            lengthConstraint(max = 50)
+        }
+        index {
+            unique()
+            indexName("lowercased_index_sample_category_name_key")
+            withFieldAscending("category")
+            withFieldLowercased("name")
+        }
+        index {
+            unique()
+            indexName("lowercased_index_sample_code_key")
+            withFieldLowercased("code")
+        }
+        index {
+            withFieldAscending("code")
+        }
+    }
+
+
+    val lowercasedIndexBaseEntityDef = entity(
+        "org.maiaframework.showcase.lowercased_index",
+        "LowercasedIndexBase",
+        recordVersionHistory = false
+    ) {
+        isAbstract = true
+        field("name", FieldTypes.string) {
+            fieldDisplayName("Name")
+            lengthConstraint(max = 50)
+        }
+    }
+
+
+    /** A lowercased index in a subclass hierarchy: like a plain index, it also covers the type discriminator. */
+    val lowercasedIndexSubEntityDef = entity(
+        "org.maiaframework.showcase.lowercased_index",
+        "LowercasedIndexSub",
+        recordVersionHistory = false
+    ) {
+        superclass(lowercasedIndexBaseEntityDef)
+        typeDiscriminator("SUB")
+        index {
+            unique()
+            indexName("lowercased_index_sub_name_key")
+            withFieldLowercased("name")
+        }
+    }
+
+
 }

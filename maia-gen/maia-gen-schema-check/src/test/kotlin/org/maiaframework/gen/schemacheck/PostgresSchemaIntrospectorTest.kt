@@ -56,6 +56,7 @@ class PostgresSchemaIntrospectorTest {
                 statement.execute("create unique index parent_name_idx on introspector_test.parent(name)")
                 statement.execute("create index child_title_idx on introspector_test.child(title)")
                 statement.execute("create index child_title_count_idx on introspector_test.child(title, count)")
+                statement.execute("create unique index child_lower_title_key on introspector_test.child(lower(title))")
 
                 // A view has no place on the expected side (ExpectedSchemaExtractor only derives
                 // tables from spec entities), so it must never be reported by the introspector —
@@ -140,6 +141,12 @@ class PostgresSchemaIntrospectorTest {
         val singleColumnIndex = child.indexes.single { it.name == "child_title_idx" }
         assertThat(singleColumnIndex.columns).containsExactly(TableColumnName("title"))
         assertThat(singleColumnIndex.unique).isFalse()
+
+        val expressionOnlyIndex = child.indexes.single { it.name == "child_lower_title_key" }
+        assertThat(expressionOnlyIndex.columns).isEmpty()
+        assertThat(expressionOnlyIndex.unique).isTrue()
+        assertThat(expressionOnlyIndex.hasExpression).isTrue()
+        assertThat(singleColumnIndex.hasExpression).isFalse()
 
         // The specific risk under test: array_position(ix.indkey::int2[], a.attnum) must preserve the
         // declared column order (title, count), not attnum order (count, title) or alphabetical order

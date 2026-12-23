@@ -180,18 +180,21 @@ class PostgresSchemaIntrospector(private val connection: Connection) {
         // declared indkey list, and array_agg orders by that, restoring the original column order.
         // The explicit `::int2[]` cast is required because indkey's int2vector type isn't accepted
         // directly by array_position, which expects a normal array.
+        // An expression takes a slot in indkey with attnum 0, which matches no attribute, hence the
+        // left join (an index made only of expressions must still be reported) and array_remove.
         val sql = """
             select
                 ic.relname as index_name,
                 ix.indisunique as is_unique,
-                array_agg(a.attname order by array_position(ix.indkey::int2[], a.attnum)) as column_names
+                ix.indexprs is not null as has_expression,
+                array_remove(array_agg(a.attname order by array_position(ix.indkey::int2[], a.attnum)), null) as column_names
             from pg_index ix
             join pg_class ic on ic.oid = ix.indexrelid
             join pg_class tc on tc.oid = ix.indrelid
             join pg_namespace n on n.oid = tc.relnamespace
-            join pg_attribute a on a.attrelid = tc.oid and a.attnum = any(ix.indkey)
+            left join pg_attribute a on a.attrelid = tc.oid and a.attnum = any(ix.indkey)
             where n.nspname = ? and tc.relname = ? and ix.indisprimary = false
-            group by ic.relname, ix.indisunique
+            group by ic.relname, ix.indisunique, ix.indexprs is not null
         """.trimIndent()
 
         connection.prepareStatement(sql).use { statement ->
@@ -207,6 +210,7 @@ class PostgresSchemaIntrospector(private val connection: Connection) {
                             name = rs.getString("index_name"),
                             columns = columnNames,
                             unique = rs.getBoolean("is_unique"),
+                            hasExpression = rs.getBoolean("has_expression"),
                         )
                     )
                 }

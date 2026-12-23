@@ -100,18 +100,38 @@ class SchemaComparator {
             .toSet()
         val extraForeignKeys = actual.foreignKeys.map { it.columnName }.filter { it !in expectedForeignKeyColumns }
 
-        val actualIndexColumnSets = actual.indexes.map { it.columns.toSet() }.toSet()
-        val missingIndexes = expected.indexes.filter { it.columns.toSet() !in actualIndexColumnSets }
+        // Indexes over expressions are matched by name, which Postgres folds to lower case. Plain
+        // indexes are matched by column set, which an index matched by name can never satisfy.
+        val (indexesMatchedByName, plainIndexes) = expected.indexes.partition { it.isMatchedByName }
+        val claimedNames = indexesMatchedByName.map { it.name.lowercase() }.toSet()
+        val actualIndexesByName = actual.indexes.associateBy { it.name.lowercase() }
+
+        val actualPlainIndexColumnSets = actual.indexes
+            .filterNot { it.hasExpression || it.name.lowercase() in claimedNames }
+            .map { it.columns.toSet() }
+            .toSet()
+
+        val missingIndexes = indexesMatchedByName.filter { it.name.lowercase() !in actualIndexesByName }
+            .plus(plainIndexes.filter { it.columns.toSet() !in actualPlainIndexColumnSets })
+
+        val indexUniquenessMismatches = indexesMatchedByName.filter {
+            val actualIndex = actualIndexesByName[it.name.lowercase()]
+            actualIndex != null && actualIndex.unique != it.unique
+        }
 
         // exclusionIndexes (the GIST index Postgres creates as a side effect of a single-effective-
         // record exclusion constraint) count as expected here even though CreateTableSqlRenderer
         // never emits a plain CREATE INDEX for them — otherwise they'd be reported as extra.
-        val expectedIndexColumnSets = expected.indexes.plus(expected.exclusionIndexes).map { it.columns.toSet() }.toSet()
-        val extraIndexes = actual.indexes.filter { it.columns.toSet() !in expectedIndexColumnSets }.map { it.name }
+        val expectedIndexColumnSets = plainIndexes.plus(expected.exclusionIndexes).map { it.columns.toSet() }.toSet()
+        val extraIndexes = actual.indexes
+            .filterNot { it.name.lowercase() in claimedNames }
+            .filter { it.hasExpression || it.columns.toSet() !in expectedIndexColumnSets }
+            .map { it.name }
 
         val status = if (missingColumns.isEmpty() && mismatchedColumns.isEmpty() && primaryKeyMismatch == null
             && missingForeignKeys.isEmpty() && missingCompositeForeignKeys.isEmpty() && missingIndexes.isEmpty()
             && extraColumns.isEmpty() && extraForeignKeys.isEmpty() && extraIndexes.isEmpty()
+            && indexUniquenessMismatches.isEmpty()
         ) {
             TableStatus.OK
         } else {
@@ -130,6 +150,7 @@ class SchemaComparator {
             missingCompositeForeignKeys = missingCompositeForeignKeys,
             missingIndexes = missingIndexes,
             extraIndexes = extraIndexes,
+            indexUniquenessMismatches = indexUniquenessMismatches,
         )
 
     }

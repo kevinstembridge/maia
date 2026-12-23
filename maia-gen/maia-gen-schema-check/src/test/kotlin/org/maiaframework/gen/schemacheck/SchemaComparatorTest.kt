@@ -362,4 +362,69 @@ class SchemaComparatorTest {
 
     }
 
+    private fun compareIndexes(expected: List<ExpectedIndexDef>, actual: List<ActualIndexDef>): TableDiff =
+        comparator.compare(
+            listOf(ExpectedTableDef("app.widget", emptyList(), emptyList(), expected)),
+            listOf(ActualTableDef("app.widget", emptyList(), emptyList(), emptyList(), actual))
+        ).tables.single()
+
+    private val lowercasedNameIndex = ExpectedIndexDef(
+        "widget_Name_key",
+        listOf(TableColumnName("type"), TableColumnName("name")),
+        unique = true,
+        lowercasedColumns = setOf(TableColumnName("name"))
+    )
+
+    @Test
+    fun `matches an index with a lowercased column by name, as Postgres folds it`() {
+
+        // Introspection cannot see the column behind an expression.
+        val actual = ActualIndexDef("widget_name_key", listOf(TableColumnName("type")), unique = true, hasExpression = true)
+
+        val diff = compareIndexes(listOf(lowercasedNameIndex), listOf(actual))
+
+        assertThat(diff.status).isEqualTo(TableStatus.OK)
+
+    }
+
+    @Test
+    fun `reports a missing lowercased index even when another index covers the same columns`() {
+
+        val actual = ActualIndexDef("other_key", listOf(TableColumnName("type"), TableColumnName("name")), unique = true)
+
+        val diff = compareIndexes(listOf(lowercasedNameIndex), listOf(actual))
+
+        assertThat(diff.hasErrors).isTrue()
+        assertThat(diff.missingIndexes).containsExactly(lowercasedNameIndex)
+        assertThat(diff.extraIndexes).containsExactly("other_key")
+
+    }
+
+    @Test
+    fun `reports a non-unique index under the name of a unique lowercased one as an error`() {
+
+        val actual = ActualIndexDef("widget_name_key", listOf(TableColumnName("type")), unique = false, hasExpression = true)
+
+        val diff = compareIndexes(listOf(lowercasedNameIndex), listOf(actual))
+
+        assertThat(diff.hasErrors).isTrue()
+        assertThat(diff.indexUniquenessMismatches).containsExactly(lowercasedNameIndex)
+        assertThat(diff.missingIndexes).isEmpty()
+        assertThat(diff.extraIndexes).isEmpty()
+
+    }
+
+    @Test
+    fun `an expression index does not stand in for a plain index on its remaining columns`() {
+
+        val plain = ExpectedIndexDef("widget_type_idx", listOf(TableColumnName("type")), unique = false)
+        val actual = ActualIndexDef("widget_name_key", listOf(TableColumnName("type")), unique = true, hasExpression = true)
+
+        val diff = compareIndexes(listOf(plain), listOf(actual))
+
+        assertThat(diff.missingIndexes).containsExactly(plain)
+        assertThat(diff.extraIndexes).containsExactly("widget_name_key")
+
+    }
+
 }

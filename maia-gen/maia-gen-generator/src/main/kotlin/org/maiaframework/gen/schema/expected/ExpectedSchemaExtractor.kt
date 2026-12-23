@@ -188,11 +188,14 @@ class ExpectedSchemaExtractor {
 
         return entityHierarchy.entityDefs
             .reversed()
-            .flatMap { it.databaseIndexDefs }
-            .distinctBy { databaseIndexDef -> databaseIndexDef.indexDef.indexFieldDefs.map { it.databaseColumnName } }
-            .map { databaseIndexDef ->
+            .flatMap { it.indexDefs }
+            .distinctBy { indexDef ->
+                // A lowercased index is a different index from a plain one on the same columns.
+                if (indexDef.hasLowercasedFields) indexDef.indexName else indexDef.indexFieldDefs.map { it.databaseColumnName }
+            }
+            .map { indexDef ->
 
-                val indexColumnNames = databaseIndexDef.indexDef.indexFieldDefs
+                val indexColumnNames = indexDef.indexFieldDefs
                     .map { it.databaseColumnName }
                     .toMutableList()
 
@@ -201,9 +204,10 @@ class ExpectedSchemaExtractor {
                 }
 
                 ExpectedIndexDef(
-                    name = databaseIndexDef.indexDef.indexName.value,
+                    name = indexDef.indexName.value,
                     columns = indexColumnNames,
-                    unique = databaseIndexDef.isUnique,
+                    unique = indexDef.isUnique,
+                    lowercasedColumns = indexDef.indexFieldDefs.filter { it.isLowercased }.map { it.databaseColumnName }.toSet(),
                 )
 
             }

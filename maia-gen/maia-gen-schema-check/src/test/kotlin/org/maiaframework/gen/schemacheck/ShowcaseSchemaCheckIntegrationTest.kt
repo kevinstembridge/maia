@@ -92,4 +92,51 @@ class ShowcaseSchemaCheckIntegrationTest {
 
     }
 
+    @Test
+    @Order(3)
+    fun `indexes over lowercased fields are matched by name, and the fix SQL restores a missing or non-unique one`() {
+
+        val container = SingletonPostgresqlContainer.instance.also { it.start() }
+
+        Flyway.configure()
+            .dataSource(container.jdbcUrl, container.username, container.password)
+            .locations("filesystem:" + System.getProperty("maiaShowcaseMigrationsDir"))
+            .load()
+            .migrate()
+
+        val tableName = "maia.lowercased_index_sample"
+        val expectedTables = ExpectedSchemaExtractor()
+            .extract(ApplicationModelDefInstantiator.instantiate("org.maiaframework.showcase.MaiaShowcaseApplicationSpec").rootEntityHierarchies)
+            .filter { it.schemaAndTableName == tableName }
+
+        DriverManager.getConnection(container.jdbcUrl, container.username, container.password).use { connection ->
+
+            fun check() = SchemaComparator().compare(
+                expectedTables,
+                PostgresSchemaIntrospector(connection).introspectSchemas(setOf("maia"))
+                    .filter { it.schemaAndTableName == tableName }
+            )
+
+            fun execute(sql: String) = connection.createStatement().use { it.execute(sql) }
+
+            // No extra indexes: neither the lowercased nor the plain index on `code` was de-duplicated away.
+            assertThat(check().tables.single().status).isEqualTo(TableStatus.OK)
+
+            execute("drop index maia.lowercased_index_sample_code_key")
+            execute("drop index maia.lowercased_index_sample_category_name_key")
+            execute("create index lowercased_index_sample_category_name_key on $tableName (category, lower(name))")
+
+            val drifted = check()
+            val diff = drifted.tables.single()
+            assertThat(diff.missingIndexes.map { it.name }).containsExactly("lowercased_index_sample_code_key")
+            assertThat(diff.indexUniquenessMismatches.map { it.name }).containsExactly("lowercased_index_sample_category_name_key")
+
+            execute(SchemaFixSqlGenerator.generate(drifted))
+
+            assertThat(check().tables.single().status).isEqualTo(TableStatus.OK)
+
+        }
+
+    }
+
 }

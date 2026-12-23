@@ -67,6 +67,10 @@ object SchemaFixSqlGenerator {
         table.missingForeignKeys.forEach { statements.add(addForeignKeyStatement(table.schemaAndTableName, it)) }
         table.missingCompositeForeignKeys.forEach { statements.add(addCompositeForeignKeyStatement(table.schemaAndTableName, it)) }
         table.missingIndexes.forEach { statements.add(createIndexStatement(table.schemaAndTableName, it)) }
+        table.indexUniquenessMismatches.forEach {
+            statements.add("DROP INDEX ${table.schemaAndTableName.substringBefore(".")}.${it.name};")
+            statements.add(createIndexStatement(table.schemaAndTableName, it))
+        }
 
         if (table.status == TableStatus.EXTRA) {
             statements.add("-- WARNING: table exists in the database but not in the spec. Review before dropping:")
@@ -157,7 +161,7 @@ object SchemaFixSqlGenerator {
     private fun createIndexStatement(schemaAndTableName: String, index: ExpectedIndexDef): String {
 
         val unique = if (index.unique) "UNIQUE " else ""
-        return "CREATE ${unique}INDEX ${index.name} ON $schemaAndTableName (${index.columns.joinToString(", ")});"
+        return "CREATE ${unique}INDEX ${index.name} ON $schemaAndTableName (${index.columnListSql});"
 
     }
 

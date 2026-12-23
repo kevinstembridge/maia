@@ -30,6 +30,9 @@ class IndexDef(
     val classFieldDefs: List<ClassFieldDef> = entityFieldDefs.map { it.classFieldDef }
 
 
+    val hasLowercasedFields = indexFieldDefs.any { it.isLowercased }
+
+
     val indexName = indexName ?: createIndexName()
 
 

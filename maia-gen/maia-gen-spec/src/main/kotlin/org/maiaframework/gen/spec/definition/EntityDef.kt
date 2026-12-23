@@ -565,7 +565,9 @@ class EntityDef(
             .filterNotNull()
             .toList()
 
-        val historyEntityIndexDefs = providedIndexDefs.map { it.asNonUnique().withNamePrefix("hist") }
+        val historyEntityIndexDefs = providedIndexDefs
+            .filterNot { it.hasLowercasedFields }
+            .map { it.asNonUnique().withNamePrefix("hist") }
 
         EntityDef(
             allowDeleteAll = AllowDeleteAll.FALSE,
@@ -636,8 +638,17 @@ class EntityDef(
     }
 
 
+    /** Every Database Index declared on this Entity: what the table must have. */
+    val indexDefs: List<IndexDef>
+        get() = allIndexDefs
+
+
+    /**
+     * The Database Indexes that lookups are generated from. Nothing is generated yet, beyond the index
+     * itself, for one with lowercased fields.
+     */
     val databaseIndexDefs: List<DatabaseIndexDef>
-        get() = allIndexDefs.map { DatabaseIndexDef(
+        get() = allIndexDefs.filterNot { it.hasLowercasedFields }.map { DatabaseIndexDef(
             it,
             this.packageName,
             DatabaseIndexBaseName(this.entityBaseName.value),
@@ -655,6 +666,7 @@ class EntityDef(
         get() = allIndexDefs
             .filter { it.isMultiField }
             .filter { it.isUnique }
+            .filterNot { it.hasLowercasedFields }
             .filter { it.isForIdAndVersion == false }
             .map { DatabaseIndexDef(
                 it,
