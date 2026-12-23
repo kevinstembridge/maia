@@ -218,14 +218,22 @@ class EntityUpdaterRenderer(private val entityDef: EntityDef) : AbstractKotlinRe
             blankLine()
             appendLine("        fun forPrimaryKey(")
 
-            this.entityDef.primaryKeyClassFields.forEach { fieldDef ->
-                appendLine("            ${fieldDef.classFieldName}: ${fieldDef.fieldType.unqualifiedToString},")
+            if (entityDef.hasCompositePrimaryKey) {
+
+                appendLine("            primaryKey: ${entityDef.entityPkClassDef.uqcn},")
+
+            } else {
+
+                this.entityDef.primaryKeyClassFields.forEach { fieldDef ->
+                    appendLine("            ${fieldDef.classFieldName}: ${fieldDef.fieldType.unqualifiedToString},")
+                }
+
             }
 
             appendLine("            init: Builder.() -> Unit")
             appendLine("        ): ${entityDef.entityUpdaterClassDef.uqcn} {")
             blankLine()
-            appendLine("            val builder = Builder(id)")
+            appendLine("            val builder = Builder(${primaryKeyArgumentNames().joinToString(", ")})")
             appendLine("            builder.init()")
             appendLine("            return builder.build()")
             blankLine()
@@ -234,6 +242,15 @@ class EntityUpdaterRenderer(private val entityDef: EntityDef) : AbstractKotlinRe
         }
 
     }
+
+
+    /** The names under which the Updater and its Builder hold the primary key. */
+    private fun primaryKeyArgumentNames(): List<String> =
+        if (entityDef.hasCompositePrimaryKey) {
+            listOf("primaryKey")
+        } else {
+            entityDef.primaryKeyClassFields.map { it.classFieldName.value }
+        }
 
 
     override fun renderInnerClasses() {
@@ -295,7 +312,8 @@ class EntityUpdaterRenderer(private val entityDef: EntityDef) : AbstractKotlinRe
             appendLine("            )")
 
         } else {
-            appendLine("            return ${classDef.uqcn}(this.fields, this.id)")
+            val primaryKeyArguments = primaryKeyArgumentNames().joinToString(", ") { "this.$it" }
+            appendLine("            return ${classDef.uqcn}(this.fields, $primaryKeyArguments)")
         }
 
         blankLine()

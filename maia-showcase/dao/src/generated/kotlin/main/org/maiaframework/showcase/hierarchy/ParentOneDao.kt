@@ -452,6 +452,10 @@ class ParentOneDao(
 
     fun upsertBySomeUniqueString(upsertEntity: ParentOneEntity): ParentOneEntity {
 
+        require(upsertEntity !is ChildOneEntity) {
+            "A subclass of ParentOneEntity can only be upserted by its own DAO"
+        }
+
         val persistedEntity = jdbcOps.execute(
             """
             insert into maia.grandparent (

@@ -394,7 +394,7 @@ class UserGroupDao(
 
     fun upsertByName(upsertEntity: UserGroupEntity): UserGroupEntity {
 
-        val persistedEntity = jdbcOps.execute(
+        val (persistedEntity, isInserted) = jdbcOps.execute(
             """
             insert into amy.user_group (
                 authorities,
@@ -417,7 +417,7 @@ class UserGroupDao(
                 description = :description,
                 name = :name,
                 version = amy.user_group.version + 1
-            returning *;
+            returning *, (xmax = 0) as is_inserted;
             """.trimIndent(),
             SqlParams().apply {
                 addListOfStrings("authorities", upsertEntity.authorities.map { it.value })
@@ -430,11 +430,12 @@ class UserGroupDao(
             { ps: PreparedStatement ->
                 val rs = ps.executeQuery()
                 rs.next()
-                entityRowMapper.mapRow(ResultSetAdapter(rs))
+                val rsa = ResultSetAdapter(rs)
+                entityRowMapper.mapRow(rsa) to rsa.readBoolean("is_inserted")
             }
-        )
+        )!!
 
-        val changeType = if (persistedEntity!!.id != upsertEntity.id) ChangeType.UPDATE else ChangeType.CREATE
+        val changeType = if (isInserted) ChangeType.CREATE else ChangeType.UPDATE
         insertHistory(persistedEntity, persistedEntity.version, changeType)
 
         return persistedEntity!!

@@ -487,7 +487,7 @@ class OrgRoleDao(
 
     fun upsertByKey(upsertEntity: OrgRoleEntity): OrgRoleEntity {
 
-        val persistedEntity = jdbcOps.execute(
+        val (persistedEntity, isInserted) = jdbcOps.execute(
             """
             insert into maia.org_role (
                 created_by_id,
@@ -515,7 +515,7 @@ class OrgRoleDao(
                 last_modified_by_id = :lastModifiedBy,
                 last_modified_timestamp = :lastModifiedTimestamp,
                 version = maia.org_role.version + 1
-            returning *;
+            returning *, (xmax = 0) as is_inserted;
             """.trimIndent(),
             SqlParams().apply {
                 addValue("createdBy", upsertEntity.createdBy)
@@ -531,11 +531,12 @@ class OrgRoleDao(
             { ps: PreparedStatement ->
                 val rs = ps.executeQuery()
                 rs.next()
-                entityRowMapper.mapRow(ResultSetAdapter(rs))
+                val rsa = ResultSetAdapter(rs)
+                entityRowMapper.mapRow(rsa) to rsa.readBoolean("is_inserted")
             }
-        )
+        )!!
 
-        val changeType = if (persistedEntity!!.id != upsertEntity.id) ChangeType.UPDATE else ChangeType.CREATE
+        val changeType = if (isInserted) ChangeType.CREATE else ChangeType.UPDATE
         insertHistory(persistedEntity, persistedEntity.version, changeType)
 
         return persistedEntity!!

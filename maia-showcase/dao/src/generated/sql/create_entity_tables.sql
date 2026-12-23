@@ -795,6 +795,60 @@ CREATE INDEX hist_lowercased_index_sample_code_idx ON maia.lowercased_index_samp
 
 
 -- Type Discriminators:
+--    UpsertModifiableLeaf -> LEAF
+--    UpsertModifiableSub -> SUB
+CREATE TABLE maia.upsert_modifiable_base (
+    type_discriminator text not null,
+    code text NOT NULL,
+    created_timestamp timestamp(3) with time zone NOT NULL,
+    extra text NULL,
+    id uuid NOT NULL,
+    label text NOT NULL,
+    note text NULL,
+    PRIMARY KEY(id)
+);
+CREATE UNIQUE INDEX upsert_modifiable_base_code_uidx ON maia.upsert_modifiable_base(code, type_discriminator);
+
+
+-- Type Discriminators:
+--    UpsertFixedLeaf -> LEAF
+--    UpsertFixedSub -> SUB
+CREATE TABLE maia.upsert_fixed_base (
+    type_discriminator text not null,
+    code text NOT NULL,
+    created_timestamp timestamp(3) with time zone NOT NULL,
+    extra text NULL,
+    id uuid NOT NULL,
+    note text NULL,
+    PRIMARY KEY(id)
+);
+CREATE UNIQUE INDEX upsert_fixed_base_code_uidx ON maia.upsert_fixed_base(code, type_discriminator);
+
+
+-- Type Discriminators:
+--    NaturalKeyModifiableOne -> ONE
+--    NaturalKeyModifiableTwo -> TWO
+CREATE TABLE maia.natural_key_modifiable_base (
+    type_discriminator text not null,
+    code text NOT NULL,
+    created_timestamp timestamp(3) with time zone NOT NULL,
+    label text NOT NULL,
+    PRIMARY KEY(code)
+);
+
+
+-- Type Discriminators:
+--    NaturalKeyFixedOne -> ONE
+--    NaturalKeyFixedTwo -> TWO
+CREATE TABLE maia.natural_key_fixed_base (
+    type_discriminator text not null,
+    code text NOT NULL,
+    created_timestamp timestamp(3) with time zone NOT NULL,
+    PRIMARY KEY(code)
+);
+
+
+-- Type Discriminators:
 --    LowercasedIndexSub -> SUB
 CREATE TABLE maia.lowercased_index_base (
     type_discriminator text not null,

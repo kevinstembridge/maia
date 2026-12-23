@@ -411,7 +411,7 @@ class UserDao(
 
     fun upsertByEmailAddress(upsertEntity: UserEntity): UserEntity {
 
-        val persistedEntity = jdbcOps.execute(
+        val (persistedEntity, isInserted) = jdbcOps.execute(
             """
             insert into amy.user (
                 authorities,
@@ -438,7 +438,7 @@ class UserDao(
                 encrypted_password = :encryptedPassword,
                 state = :state,
                 version = amy.user.version + 1
-            returning *;
+            returning *, (xmax = 0) as is_inserted;
             """.trimIndent(),
             SqlParams().apply {
                 addListOfStrings("authorities", upsertEntity.authorities.map { it.value })
@@ -453,11 +453,12 @@ class UserDao(
             { ps: PreparedStatement ->
                 val rs = ps.executeQuery()
                 rs.next()
-                entityRowMapper.mapRow(ResultSetAdapter(rs))
+                val rsa = ResultSetAdapter(rs)
+                entityRowMapper.mapRow(rsa) to rsa.readBoolean("is_inserted")
             }
-        )
+        )!!
 
-        val changeType = if (persistedEntity!!.id != upsertEntity.id) ChangeType.UPDATE else ChangeType.CREATE
+        val changeType = if (isInserted) ChangeType.CREATE else ChangeType.UPDATE
         insertHistory(persistedEntity, persistedEntity.version, changeType)
 
         return persistedEntity!!

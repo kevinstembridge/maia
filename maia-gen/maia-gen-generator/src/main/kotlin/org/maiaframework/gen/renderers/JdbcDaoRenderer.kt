@@ -2028,9 +2028,35 @@ class JdbcDaoRenderer(
         entityDef.typeDiscriminatorOrNull?.let { "type_discriminator = '$it'" }
 
 
-    /** A subclass's Database Indexes also cover the type discriminator, so its upserts must conflict on it too. */
-    private fun discriminatorConflictColumns(): List<String> =
-        if (entityHierarchy.hasSubclasses() || !entityDef.isRootEntity) listOf("type_discriminator") else emptyList()
+    /**
+     * A subclass's Database Indexes also cover the type discriminator, so their upserts must conflict on it too.
+     * The primary key ([indexDef] is null) does not cover it.
+     */
+    private fun discriminatorConflictColumns(indexDef: IndexDef?): List<String> =
+        if (indexDef != null && isInHierarchy()) listOf("type_discriminator") else emptyList()
+
+
+    private fun isInHierarchy(): Boolean = entityHierarchy.hasSubclasses() || !entityDef.isRootEntity
+
+
+    /** A primary key is unique across the hierarchy, so the row clashed with may belong to another subclass. */
+    private fun mayClashWithAnotherSubclass(indexDef: IndexDef?): Boolean =
+        indexDef == null && isInHierarchy()
+
+
+    /** No row comes back when the clash is with another subclass's row, which the upsert leaves alone. */
+    private fun `render the move to the upserted row`(mayClashWithSubclass: Boolean) {
+
+        if (mayClashWithSubclass) {
+            addImportFor(Fqcns.SPRING_DUPLICATE_KEY_EXCEPTION)
+            appendLine("                if (!rs.next()) {")
+            appendLine("                    throw DuplicateKeyException(\"The primary key is already used by another subclass than ${entityDef.entityUqcn}\")")
+            appendLine("                }")
+        } else {
+            appendLine("                rs.next()")
+        }
+
+    }
 
 
     /** The column, or the expression over it, that the Database Index covers. */
@@ -2055,7 +2081,7 @@ class JdbcDaoRenderer(
 
     private fun `render upserts for indexes`() {
 
-        if (this.entityDef.isHistoryEntity) {
+        if (this.entityDef.isHistoryEntity || isAbstractWithSubclasses()) {
             return
         }
 
@@ -2068,13 +2094,39 @@ class JdbcDaoRenderer(
 
     private fun `render upsert for primary key`() {
 
-        if (this.entityDef.hasSurrogatePrimaryKey == false && this.entityDef.isHistoryEntity == false) {
+        if (this.entityDef.hasSurrogatePrimaryKey == false && this.entityDef.isHistoryEntity == false && !isAbstractWithSubclasses()) {
 
             renderUpsertForUniqueFields(this.entityDef.primaryKeyFields)
 
         }
 
     }
+
+
+    /** An upsert writes this Entity's columns and type discriminator only, so it would store a subclass as this Entity. */
+    private fun `render the subclass rejection`() {
+
+        val subclassDefs = entityHierarchy.concreteEntityDefs.filter { it.entityUqcn != entityDef.entityUqcn }
+
+        if (subclassDefs.isEmpty()) return
+
+        subclassDefs.forEach { addImportFor(it.entityClassDef.fqcn) }
+        val isNoSubclass = subclassDefs.joinToString(" && ") { "upsertEntity !is ${it.entityUqcn}" }
+
+        appendLine("        require($isNoSubclass) {")
+        appendLine("            \"A subclass of ${entityDef.entityUqcn} can only be upserted by its own DAO\"")
+        appendLine("        }")
+        blankLine()
+
+    }
+
+
+    /**
+     * Such a DAO has no upsert: it could write only its own columns and no type discriminator, so only the DAOs of
+     * the concrete subclasses can upsert.
+     */
+    private fun isAbstractWithSubclasses(): Boolean =
+        entityHierarchy.hasSubclasses() && entityDef.typeDiscriminatorOrNull == null
 
 
     /** [indexDef] is null when the unique fields are those of the primary key. */
@@ -2094,7 +2146,7 @@ class JdbcDaoRenderer(
         addImportFor(Fqcns.JDBC_PREPARED_STATEMENT)
         addImportFor(Fqcns.MAIA_RESULT_SET_ADAPTER)
 
-        val uniqueFieldColumnNames = entityFieldDefs.map { indexedExpression(it, indexDef) } + discriminatorConflictColumns()
+        val uniqueFieldColumnNames = entityFieldDefs.map { indexedExpression(it, indexDef) } + discriminatorConflictColumns(indexDef)
         val uniqueFieldNamesAnded = indexDef?.lookupName ?: fieldNamesAnded(entityFieldDefs.map { it.classFieldDef })
 
         blankLine()
@@ -2102,7 +2154,12 @@ class JdbcDaoRenderer(
         appendLine("    fun upsertBy${uniqueFieldNamesAnded}(upsertEntity: ${this.entityDef.entityUqcn}): ${entityDef.entityUqcn} {")
         blankLine()
         `render the condition requirement`(indexDef, argumentPrefix = "upsertEntity.")
-        appendLine("        val persistedEntity = jdbcOps.execute(")
+        `render the subclass rejection`()
+        // History records which happened, which only the database knows: a new row has no updating transaction (xmax).
+        val recordsHistory = entityDef.withVersionHistory.value
+        val result = if (recordsHistory) "(persistedEntity, isInserted)" else "persistedEntity"
+
+        appendLine("        val $result = jdbcOps.execute(")
         appendLine("            \"\"\"")
         appendLine("            insert into ${entityDef.schemaAndTableName} (")
 
@@ -2146,7 +2203,13 @@ class JdbcDaoRenderer(
             newLine()
         }
 
-        appendLine("            returning *;")
+        val mayClashWithSubclass = mayClashWithAnotherSubclass(indexDef)
+
+        if (mayClashWithSubclass) {
+            appendLine("            where ${entityDef.schemaAndTableName}.type_discriminator = '${entityDef.typeDiscriminator}'")
+        }
+
+        appendLine(if (recordsHistory) "            returning *, (xmax = 0) as is_inserted;" else "            returning *;")
         appendLine("            \"\"\".trimIndent(),")
         appendLine("            SqlParams().apply {")
 
@@ -2162,17 +2225,21 @@ class JdbcDaoRenderer(
         appendLine("            },")
         appendLine("            { ps: PreparedStatement ->")
         appendLine("                val rs = ps.executeQuery()")
-        appendLine("                rs.next()")
-        appendLine("                entityRowMapper.mapRow(ResultSetAdapter(rs))")
+        `render the move to the upserted row`(mayClashWithSubclass)
+        if (recordsHistory) {
+            appendLine("                val rsa = ResultSetAdapter(rs)")
+            appendLine("                entityRowMapper.mapRow(rsa) to rsa.readBoolean(\"is_inserted\")")
+        } else {
+            appendLine("                entityRowMapper.mapRow(ResultSetAdapter(rs))")
+        }
         appendLine("            }")
 
-        appendLine("        )")
+        appendLine(if (recordsHistory) "        )!!" else "        )")
 
-        if (entityDef.withVersionHistory.value) {
+        if (recordsHistory) {
             blankLine()
 
-            val primaryKeyPlaceholder = if (entityDef.hasSurrogatePrimaryKey) "id" else "primaryKey"
-            appendLine("        val changeType = if (persistedEntity!!.$primaryKeyPlaceholder != upsertEntity.$primaryKeyPlaceholder) ChangeType.UPDATE else ChangeType.CREATE")
+            appendLine("        val changeType = if (isInserted) ChangeType.CREATE else ChangeType.UPDATE")
 
             if (entityHierarchy.hasSubclasses()) {
 
@@ -2209,14 +2276,18 @@ class JdbcDaoRenderer(
         addImportFor(Fqcns.MAIA_RESULT_SET_ADAPTER)
         addImportFor(Fqcns.MAIA_JDBC_ROW_MAPPER)
 
-        val uniqueFieldColumnNames = entityFieldDefs.map { indexedExpression(it, indexDef) } + discriminatorConflictColumns()
+        val uniqueFieldColumnNames = entityFieldDefs.map { indexedExpression(it, indexDef) } + discriminatorConflictColumns(indexDef)
         val uniqueFieldNamesAnded = indexDef?.lookupName ?: fieldNamesAnded(entityFieldDefs.map { it.classFieldDef })
+
+        val primaryKeyColumnNames = entityDef.primaryKeyFields.map { it.tableColumnName.value }
+        val keyColumns = primaryKeyColumnNames.joinToString(", ")
 
         blankLine()
         blankLine()
         appendLine("    fun upsertBy${uniqueFieldNamesAnded}(upsertEntity: ${this.entityDef.entityUqcn}): ${entityDef.primaryKeyType} {")
         blankLine()
         `render the condition requirement`(indexDef, argumentPrefix = "upsertEntity.")
+        `render the subclass rejection`()
         appendLine("        return jdbcOps.execute(")
         appendLine("            \"\"\"")
         appendLine("            with input_rows(")
@@ -2246,12 +2317,12 @@ class JdbcDaoRenderer(
         appendLine("                )")
         appendLine("                select * from input_rows")
         appendLine("                on conflict ${conflictTarget(uniqueFieldColumnNames, indexDef)} do nothing")
-        appendLine("                returning id")
+        appendLine("                returning $keyColumns")
         appendLine("            )")
-        appendLine("            select 'i' as source, id")
+        appendLine("            select 'i' as source, $keyColumns")
         appendLine("            from ins")
         appendLine("            union all")
-        appendLine("            select 's' as source, c.id")
+        appendLine("            select 's' as source, ${primaryKeyColumnNames.joinToString(", ") { "c.$it" }}")
         appendLine("            from input_rows")
         if (indexDef?.hasLowercasedFields == true) {
 
@@ -2259,13 +2330,16 @@ class JdbcDaoRenderer(
             val joinClauses = entityFieldDefs.map { field ->
                 val column = field.tableColumnName.value
                 "${asIndexed("c.$column", field, indexDef)} = ${asIndexed("input_rows.$column", field, indexDef)}"
-            } + discriminatorConflictColumns().map { "c.$it = input_rows.$it" }
+            } + discriminatorConflictColumns(indexDef).map { "c.$it = input_rows.$it" }
 
             appendLine("            join ${entityDef.schemaAndTableName} c on ${joinClauses.joinToString(" and ")};")
 
         } else {
 
-            appendLine("            join ${entityDef.schemaAndTableName} c using (${uniqueFieldColumnNames.joinToString(", ")});")
+            // The key's conflict target leaves out the discriminator, which the join needs so as to find only this Entity's row.
+            val joinColumns = uniqueFieldColumnNames + listOfNotNull("type_discriminator".takeIf { mayClashWithAnotherSubclass(indexDef) })
+
+            appendLine("            join ${entityDef.schemaAndTableName} c using (${joinColumns.joinToString(", ")});")
 
         }
         appendLine("            \"\"\".trimIndent(),")
@@ -2278,7 +2352,7 @@ class JdbcDaoRenderer(
         appendLine("            },")
         appendLine("            { ps: PreparedStatement ->")
         appendLine("                val rs = ps.executeQuery()")
-        appendLine("                rs.next()")
+        `render the move to the upserted row`(mayClashWithAnotherSubclass(indexDef))
         appendLine("                primaryKeyRowMapper.mapRow(ResultSetAdapter(rs))")
         appendLine("            }")
         appendLine("        )!!")

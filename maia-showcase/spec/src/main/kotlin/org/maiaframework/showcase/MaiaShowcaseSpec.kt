@@ -2837,6 +2837,194 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
     }
 
 
+    /** An abstract root with a unique field, whose root DAO cannot upsert: only the subclass DAOs can. */
+    val upsertModifiableBaseEntityDef = entity(
+        "org.maiaframework.showcase.upsert_hierarchy",
+        "UpsertModifiableBase",
+        recordVersionHistory = false,
+        deletable = Deletable.TRUE,
+        allowDeleteAll = AllowDeleteAll.TRUE
+    ) {
+        isAbstract = true
+        field("code", FieldTypes.string) {
+            fieldDisplayName("Code")
+            unique()
+            lengthConstraint(max = 50)
+        }
+        field("label", FieldTypes.string) {
+            fieldDisplayName("Label")
+            editableByUser()
+            lengthConstraint(max = 50)
+        }
+    }
+
+
+    val upsertModifiableSubEntityDef = entity(
+        "org.maiaframework.showcase.upsert_hierarchy",
+        "UpsertModifiableSub",
+        recordVersionHistory = false,
+        deletable = Deletable.TRUE,
+        allowDeleteAll = AllowDeleteAll.TRUE
+    ) {
+        superclass(upsertModifiableBaseEntityDef)
+        typeDiscriminator("SUB")
+        field("note", FieldTypes.string) {
+            fieldDisplayName("Note")
+            lengthConstraint(max = 50)
+        }
+    }
+
+
+    val upsertFixedBaseEntityDef = entity(
+        "org.maiaframework.showcase.upsert_hierarchy",
+        "UpsertFixedBase",
+        recordVersionHistory = false,
+        deletable = Deletable.TRUE,
+        allowDeleteAll = AllowDeleteAll.TRUE
+    ) {
+        isAbstract = true
+        field("code", FieldTypes.string) {
+            fieldDisplayName("Code")
+            unique()
+            lengthConstraint(max = 50)
+        }
+    }
+
+
+    val upsertFixedSubEntityDef = entity(
+        "org.maiaframework.showcase.upsert_hierarchy",
+        "UpsertFixedSub",
+        recordVersionHistory = false,
+        deletable = Deletable.TRUE,
+        allowDeleteAll = AllowDeleteAll.TRUE
+    ) {
+        superclass(upsertFixedBaseEntityDef)
+        typeDiscriminator("SUB")
+        field("note", FieldTypes.string) {
+            fieldDisplayName("Note")
+            lengthConstraint(max = 50)
+        }
+    }
+
+
+    val upsertModifiableLeafEntityDef = entity(
+        "org.maiaframework.showcase.upsert_hierarchy",
+        "UpsertModifiableLeaf",
+        recordVersionHistory = false,
+        deletable = Deletable.TRUE,
+        allowDeleteAll = AllowDeleteAll.TRUE
+    ) {
+        superclass(upsertModifiableSubEntityDef)
+        typeDiscriminator("LEAF")
+        field("extra", FieldTypes.string) {
+            fieldDisplayName("Extra")
+            lengthConstraint(max = 50)
+        }
+    }
+
+
+    val upsertFixedLeafEntityDef = entity(
+        "org.maiaframework.showcase.upsert_hierarchy",
+        "UpsertFixedLeaf",
+        recordVersionHistory = false,
+        deletable = Deletable.TRUE,
+        allowDeleteAll = AllowDeleteAll.TRUE
+    ) {
+        superclass(upsertFixedSubEntityDef)
+        typeDiscriminator("LEAF")
+        field("extra", FieldTypes.string) {
+            fieldDisplayName("Extra")
+            lengthConstraint(max = 50)
+        }
+    }
+
+
+    /** Hierarchies with a natural primary key, which does not include the type discriminator. */
+    val naturalKeyModifiableBaseEntityDef = entity(
+        "org.maiaframework.showcase.upsert_hierarchy",
+        "NaturalKeyModifiableBase",
+        recordVersionHistory = false,
+        deletable = Deletable.TRUE,
+        allowDeleteAll = AllowDeleteAll.TRUE
+    ) {
+        isAbstract = true
+        field("code", FieldTypes.string) {
+            fieldDisplayName("Code")
+            primaryKey()
+            lengthConstraint(max = 50)
+        }
+        field("label", FieldTypes.string) {
+            fieldDisplayName("Label")
+            editableByUser()
+            lengthConstraint(max = 50)
+        }
+    }
+
+
+    val naturalKeyModifiableOneEntityDef = entity(
+        "org.maiaframework.showcase.upsert_hierarchy",
+        "NaturalKeyModifiableOne",
+        recordVersionHistory = false,
+        deletable = Deletable.TRUE,
+        allowDeleteAll = AllowDeleteAll.TRUE
+    ) {
+        superclass(naturalKeyModifiableBaseEntityDef)
+        typeDiscriminator("ONE")
+    }
+
+
+    val naturalKeyModifiableTwoEntityDef = entity(
+        "org.maiaframework.showcase.upsert_hierarchy",
+        "NaturalKeyModifiableTwo",
+        recordVersionHistory = false,
+        deletable = Deletable.TRUE,
+        allowDeleteAll = AllowDeleteAll.TRUE
+    ) {
+        superclass(naturalKeyModifiableBaseEntityDef)
+        typeDiscriminator("TWO")
+    }
+
+
+    val naturalKeyFixedBaseEntityDef = entity(
+        "org.maiaframework.showcase.upsert_hierarchy",
+        "NaturalKeyFixedBase",
+        recordVersionHistory = false,
+        deletable = Deletable.TRUE,
+        allowDeleteAll = AllowDeleteAll.TRUE
+    ) {
+        isAbstract = true
+        field("code", FieldTypes.string) {
+            fieldDisplayName("Code")
+            primaryKey()
+            lengthConstraint(max = 50)
+        }
+    }
+
+
+    val naturalKeyFixedOneEntityDef = entity(
+        "org.maiaframework.showcase.upsert_hierarchy",
+        "NaturalKeyFixedOne",
+        recordVersionHistory = false,
+        deletable = Deletable.TRUE,
+        allowDeleteAll = AllowDeleteAll.TRUE
+    ) {
+        superclass(naturalKeyFixedBaseEntityDef)
+        typeDiscriminator("ONE")
+    }
+
+
+    val naturalKeyFixedTwoEntityDef = entity(
+        "org.maiaframework.showcase.upsert_hierarchy",
+        "NaturalKeyFixedTwo",
+        recordVersionHistory = false,
+        deletable = Deletable.TRUE,
+        allowDeleteAll = AllowDeleteAll.TRUE
+    ) {
+        superclass(naturalKeyFixedBaseEntityDef)
+        typeDiscriminator("TWO")
+    }
+
+
     val lowercasedIndexBaseEntityDef = entity(
         "org.maiaframework.showcase.lowercased_index",
         "LowercasedIndexBase",

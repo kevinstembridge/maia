@@ -436,7 +436,7 @@ class LowercasedIndexEditableDao(
 
     fun upsertByKeyIgnoreCase(upsertEntity: LowercasedIndexEditableEntity): LowercasedIndexEditableEntity {
 
-        val persistedEntity = jdbcOps.execute(
+        val (persistedEntity, isInserted) = jdbcOps.execute(
             """
             insert into maia.lowercased_index_editable (
                 alias,
@@ -457,7 +457,7 @@ class LowercasedIndexEditableDao(
             do update set
                 label = :label,
                 version = maia.lowercased_index_editable.version + 1
-            returning *;
+            returning *, (xmax = 0) as is_inserted;
             """.trimIndent(),
             SqlParams().apply {
                 addValue("alias", upsertEntity.alias)
@@ -470,11 +470,12 @@ class LowercasedIndexEditableDao(
             { ps: PreparedStatement ->
                 val rs = ps.executeQuery()
                 rs.next()
-                entityRowMapper.mapRow(ResultSetAdapter(rs))
+                val rsa = ResultSetAdapter(rs)
+                entityRowMapper.mapRow(rsa) to rsa.readBoolean("is_inserted")
             }
-        )
+        )!!
 
-        val changeType = if (persistedEntity!!.id != upsertEntity.id) ChangeType.UPDATE else ChangeType.CREATE
+        val changeType = if (isInserted) ChangeType.CREATE else ChangeType.UPDATE
         insertHistory(persistedEntity, persistedEntity.version, changeType)
 
         return persistedEntity!!
@@ -484,7 +485,7 @@ class LowercasedIndexEditableDao(
 
     fun upsertByAliasIgnoreCase(upsertEntity: LowercasedIndexEditableEntity): LowercasedIndexEditableEntity {
 
-        val persistedEntity = jdbcOps.execute(
+        val (persistedEntity, isInserted) = jdbcOps.execute(
             """
             insert into maia.lowercased_index_editable (
                 alias,
@@ -505,7 +506,7 @@ class LowercasedIndexEditableDao(
             do update set
                 label = :label,
                 version = maia.lowercased_index_editable.version + 1
-            returning *;
+            returning *, (xmax = 0) as is_inserted;
             """.trimIndent(),
             SqlParams().apply {
                 addValue("alias", upsertEntity.alias)
@@ -518,11 +519,12 @@ class LowercasedIndexEditableDao(
             { ps: PreparedStatement ->
                 val rs = ps.executeQuery()
                 rs.next()
-                entityRowMapper.mapRow(ResultSetAdapter(rs))
+                val rsa = ResultSetAdapter(rs)
+                entityRowMapper.mapRow(rsa) to rsa.readBoolean("is_inserted")
             }
-        )
+        )!!
 
-        val changeType = if (persistedEntity!!.id != upsertEntity.id) ChangeType.UPDATE else ChangeType.CREATE
+        val changeType = if (isInserted) ChangeType.CREATE else ChangeType.UPDATE
         insertHistory(persistedEntity, persistedEntity.version, changeType)
 
         return persistedEntity!!

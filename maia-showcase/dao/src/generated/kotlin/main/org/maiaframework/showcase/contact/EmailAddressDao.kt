@@ -305,12 +305,12 @@ class EmailAddressDao(
                 )
                 select * from input_rows
                 on conflict (email_address) do nothing
-                returning id
+                returning email_address
             )
-            select 'i' as source, id
+            select 'i' as source, email_address
             from ins
             union all
-            select 's' as source, c.id
+            select 's' as source, c.email_address
             from input_rows
             join maia.email_address c using (email_address);
             """.trimIndent(),

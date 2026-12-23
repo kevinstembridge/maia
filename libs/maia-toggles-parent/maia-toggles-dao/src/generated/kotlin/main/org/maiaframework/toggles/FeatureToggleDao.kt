@@ -560,7 +560,7 @@ class FeatureToggleDao(
 
     fun upsertByFeatureName(upsertEntity: FeatureToggleEntity): FeatureToggleEntity {
 
-        val persistedEntity = jdbcOps.execute(
+        val (persistedEntity, isInserted) = jdbcOps.execute(
             """
             insert into toggles.feature_toggle (
                 activation_strategies,
@@ -609,7 +609,7 @@ class FeatureToggleDao(
                 review_date = :reviewDate,
                 ticket_key = :ticketKey,
                 version = toggles.feature_toggle.version + 1
-            returning *;
+            returning *, (xmax = 0) as is_inserted;
             """.trimIndent(),
             SqlParams().apply {
                 addJsonValue("activationStrategies", jsonMapper.writeValueAsString(upsertEntity.activationStrategies))
@@ -631,11 +631,12 @@ class FeatureToggleDao(
             { ps: PreparedStatement ->
                 val rs = ps.executeQuery()
                 rs.next()
-                entityRowMapper.mapRow(ResultSetAdapter(rs))
+                val rsa = ResultSetAdapter(rs)
+                entityRowMapper.mapRow(rsa) to rsa.readBoolean("is_inserted")
             }
-        )
+        )!!
 
-        val changeType = if (persistedEntity!!.id != upsertEntity.id) ChangeType.UPDATE else ChangeType.CREATE
+        val changeType = if (isInserted) ChangeType.CREATE else ChangeType.UPDATE
         insertHistory(persistedEntity, persistedEntity.version, changeType)
 
         return persistedEntity!!

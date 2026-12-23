@@ -466,7 +466,7 @@ class AmyProjectDao(
 
     fun upsertByName(upsertEntity: AmyProjectEntity): AmyProjectEntity {
 
-        val persistedEntity = jdbcOps.execute(
+        val (persistedEntity, isInserted) = jdbcOps.execute(
             """
             insert into amy.amy_project (
                 backlog_columns,
@@ -506,7 +506,7 @@ class AmyProjectDao(
                 triage_column = :triageColumn,
                 waiting_columns = :waitingColumns,
                 version = amy.amy_project.version + 1
-            returning *;
+            returning *, (xmax = 0) as is_inserted;
             """.trimIndent(),
             SqlParams().apply {
                 addListOfStrings("backlogColumns", upsertEntity.backlogColumns)
@@ -525,11 +525,12 @@ class AmyProjectDao(
             { ps: PreparedStatement ->
                 val rs = ps.executeQuery()
                 rs.next()
-                entityRowMapper.mapRow(ResultSetAdapter(rs))
+                val rsa = ResultSetAdapter(rs)
+                entityRowMapper.mapRow(rsa) to rsa.readBoolean("is_inserted")
             }
-        )
+        )!!
 
-        val changeType = if (persistedEntity!!.id != upsertEntity.id) ChangeType.UPDATE else ChangeType.CREATE
+        val changeType = if (isInserted) ChangeType.CREATE else ChangeType.UPDATE
         insertHistory(persistedEntity, persistedEntity.version, changeType)
 
         return persistedEntity!!

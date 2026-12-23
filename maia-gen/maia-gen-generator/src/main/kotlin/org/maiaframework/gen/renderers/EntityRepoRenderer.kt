@@ -723,7 +723,7 @@ class EntityRepoRenderer(
 
     private fun `render upsert for primary key`() {
 
-        if (this.entityDef.hasSurrogatePrimaryKey == false && this.entityDef.isHistoryEntity == false) {
+        if (this.entityDef.hasSurrogatePrimaryKey == false && this.entityDef.isHistoryEntity == false && !isAbstractWithSubclasses()) {
 
             renderUpsertForUniqueFields(fieldNamesAnded(this.entityDef.primaryKeyFields.map { it.classFieldDef }))
 
@@ -734,7 +734,7 @@ class EntityRepoRenderer(
 
     private fun `render upserts for indexes`() {
 
-        if (this.entityDef.isHistoryEntity) {
+        if (this.entityDef.isHistoryEntity || isAbstractWithSubclasses()) {
             return
         }
 
@@ -743,6 +743,11 @@ class EntityRepoRenderer(
             .forEach { this.renderUpsertForUniqueFields(it.lookupName) }
 
     }
+
+
+    /** The DAO of such an Entity has no upsert to delegate to. */
+    private fun isAbstractWithSubclasses(): Boolean =
+        entityHierarchy.hasSubclasses() && entityDef.typeDiscriminatorOrNull == null
 
 
     private fun renderUpsertForUniqueFields(lookupName: String) {
