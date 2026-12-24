@@ -537,7 +537,8 @@ class AngularUiModuleGenerator(
                 angularFormSystem = entityCreatePageDef.entityDef.angularFormSystem,
                 fetchForEditDtoDef = null,
                 entityIdInjectType = "string",
-                createdEntityDef = entityCreatePageDef.entityDef
+                createdEntityDef = entityCreatePageDef.entityDef,
+                conditionalPresenceRuleDefs = entityCreatePageDef.entityDef.conditionalPresenceRuleDefs
             )
 
             when (angularFormDef.angularFormSystem) {
@@ -614,7 +615,8 @@ class AngularUiModuleGenerator(
                 onSuccessUrl = viewPageDef?.viewPageUrl,
                 requestDtoDef = entityEditPageDef.updateApiDef.requestDtoDef,
                 submitButtonText = null,
-                readOnlyFormFields = entityEditPageDef.updateApiDef.editHtmlFormFields.filter { !it.isEditable }
+                readOnlyFormFields = entityEditPageDef.updateApiDef.editHtmlFormFields.filter { !it.isEditable },
+                conditionalPresenceRuleDefs = entityEditPageDef.entityDef.conditionalPresenceRuleDefs
             )
 
             // The typeahead components provide their own API services.

@@ -3,10 +3,13 @@ package org.maiaframework.gen.renderers.ui
 import org.maiaframework.gen.spec.definition.AngularComponentNames
 import org.maiaframework.gen.spec.definition.AngularFormDef
 import org.maiaframework.gen.spec.definition.AngularFormFieldDef
+import org.maiaframework.gen.spec.definition.ConditionalPresenceKind
+import org.maiaframework.gen.spec.definition.ConditionalPresenceRuleDef
 import org.maiaframework.gen.spec.definition.HtmlInputType
 import org.maiaframework.gen.spec.definition.TypescriptImports
 import org.maiaframework.gen.spec.definition.flags.FormPurpose
 import org.maiaframework.gen.spec.definition.flags.InlineFormOrDialog
+import org.maiaframework.gen.spec.definition.lang.EnumFieldType
 import org.maiaframework.gen.spec.definition.lang.ForeignKeyFieldType
 import org.maiaframework.gen.spec.definition.validation.EmailConstraintDef
 import org.maiaframework.gen.spec.definition.validation.NotBlankConstraintDef
@@ -51,6 +54,22 @@ class AngularSignalFormComponentRenderer(
 
 
     private val withFetchForEdit = this.angularFormDef.fetchForEditDtoDef != null
+
+
+    private val modelFieldNames = modelFields.map { it.fieldName.value }.toSet()
+
+
+    private val fetchedDtoFieldNames = this.angularFormDef.fetchForEditDtoDef?.dtoDef?.allFields?.map { it.classFieldName.value }?.toSet() ?: emptySet()
+
+
+    /**
+     * The Conditional presence rules the form enforces: those whose dependent field is in the form model and whose
+     * controlling field is in the form model or the fetched DTO. Any other rule is left to the server.
+     */
+    private val presenceRules: List<ConditionalPresenceRuleDef> = this.angularFormDef.conditionalPresenceRuleDefs.filter { rule ->
+        rule.dependentFieldDef.classFieldName.value in modelFieldNames
+            && (rule.whenFieldDef.classFieldName.value in modelFieldNames || rule.whenFieldDef.classFieldName.value in fetchedDtoFieldNames)
+    }
 
 
     init {
@@ -477,11 +496,13 @@ class AngularSignalFormComponentRenderer(
         blankLine()
         blankLine()
 
-        if (modelFields.any { it.hasAnyValidationConstraint() } || linkedFields.isNotEmpty()) {
+        if (modelFields.any { it.hasAnyValidationConstraint() } || linkedFields.isNotEmpty() || presenceRules.isNotEmpty()) {
 
             appendLine("    dialogForm = form(this.dialogFormModel, (schemaPath) => {")
 
             modelFields.forEach { `render dialogForm field`(it) }
+
+            presenceRules.forEach { `render conditional presence rule`(it) }
 
             linkedFields.forEach { fieldDef ->
 
@@ -499,6 +520,89 @@ class AngularSignalFormComponentRenderer(
 
             appendLine("    dialogForm = form(this.dialogFormModel);")
 
+        }
+
+    }
+
+
+    /**
+     * A breach is an error on the dependent field, which is re-evaluated when either value changes. The controlling
+     * value is read from the form model if it is there, otherwise from the fetched DTO, where the condition counts
+     * as not met until the DTO has loaded.
+     */
+    private fun `render conditional presence rule`(rule: ConditionalPresenceRuleDef) {
+
+        val dependentName = rule.dependentFieldDef.classFieldName.value
+        val whenName = rule.whenFieldDef.classFieldName.value
+        val enumDef = (rule.whenFieldDef.classFieldDef.fieldType as EnumFieldType).enumDef
+        val dependentFieldDef = modelFields.single { it.fieldName.value == dependentName }
+        val whenInModel = whenName in modelFieldNames
+
+        addImport("@angular/forms/signals", "validate")
+        addImport(enumDef.typescriptImport)
+
+        val valuesArray = rule.values.joinToString(", ") { "${enumDef.uqcn}.$it" }
+
+        val shownValues = rule.values.map { value ->
+            val enumValueDef = enumDef.enumValueDefs.single { it.name == value }
+            if (enumDef.withEnumSelectionOptions) (enumValueDef.displayName?.value ?: value) else value
+        }
+
+        val label = dependentFieldDef.fieldLabel?.toString() ?: dependentName
+        val whenLabel = modelFields.firstOrNull { it.fieldName.value == whenName }?.fieldLabel?.toString()
+            ?: rule.whenFieldDef.classFieldDef.displayName?.value
+            ?: whenName
+
+        val message = when (rule.kind) {
+            ConditionalPresenceKind.REQUIRED_UNLESS -> "$label is required unless $whenLabel is ${readableList(shownValues)}."
+            ConditionalPresenceKind.FORBIDDEN_WHEN -> "$label must be empty when $whenLabel is ${readableList(shownValues)}."
+        }.replace("\\", "\\\\").replace("'", "\\'")
+
+        val path = if (dependentFieldDef.isTypeahead) {
+            addImport("@angular/forms/signals", "SchemaPath")
+            "schemaPath.$dependentName as unknown as SchemaPath<any>"
+        } else {
+            "schemaPath.$dependentName"
+        }
+
+        // A typeahead is present only with a selected object, text only when not blank.
+        val present = if (dependentFieldDef.isTypeahead) {
+            "!!v && typeof v === 'object'"
+        } else {
+            "v !== null && v !== undefined && (typeof v !== 'string' || v.trim() !== '')"
+        }
+
+        val controllingValue = if (whenInModel) "valueOf(schemaPath.$whenName)" else "dto.$whenName"
+
+        // Until the fetched DTO has loaded the condition is not met, so there is no error to flash.
+        val dtoLine = if (whenInModel) "" else "            const dto = this.fetchedDto();\n            if (!dto) {\n                return null;\n            }\n"
+
+        val breached = when (rule.kind) {
+            ConditionalPresenceKind.REQUIRED_UNLESS -> "!present && !isOneOf"
+            ConditionalPresenceKind.FORBIDDEN_WHEN -> "present && isOneOf"
+        }
+
+        val parameters = if (whenInModel) "{value, valueOf}" else "{value}"
+
+        append("        validate($path, ($parameters) => {\n")
+        append(dtoLine)
+        append("            const v = value();\n")
+        append("            const present = $present;\n")
+        append("            const isOneOf = ([$valuesArray] as unknown[]).includes($controllingValue);\n")
+        append("            return $breached\n")
+        append("                ? { kind: '${rule.kind.functionName}', message: '$message' }\n")
+        append("                : null;\n")
+        append("        });\n")
+
+    }
+
+
+    private fun readableList(values: List<String>): String {
+
+        return if (values.size <= 1) {
+            values.joinToString("")
+        } else {
+            values.dropLast(1).joinToString(", ") + " or " + values.last()
         }
 
     }

@@ -213,7 +213,8 @@ class EntityCreateApiDef(
         multiFieldDatabaseIndexDefs = entityDef.multiFieldUniqueIndexDefs,
         onSubmitServiceFunctionName = "create",
         entityDef.crudAngularComponentNames.serviceTypescriptImport,
-        angularFormSystem
+        angularFormSystem,
+        conditionalPresenceRuleDefs = entityDef.conditionalPresenceRuleDefs
     ) }
 
 

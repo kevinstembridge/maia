@@ -43,7 +43,12 @@ class AngularFormDef(
      * Set only for the generated inline entity create form. Such forms always emit the
      * create response on success, and navigate to [onSuccessUrl] only if the host allows it.
      */
-    val createdEntityDef: EntityDef? = null
+    val createdEntityDef: EntityDef? = null,
+    /**
+     * The Conditional presence rules of the Entity the form is for. A signal form enforces each rule whose
+     * dependent field is in the form model.
+     */
+    val conditionalPresenceRuleDefs: List<ConditionalPresenceRuleDef> = emptyList()
 ) {
 
 

@@ -89,4 +89,8 @@ Entities that have not opted in are unchanged. See ADR 0014 for the reasoning.
   `requiredUnless` then requires the field and `forbiddenWhen` does not apply. A declaration that cannot work (the
   other field is not an enum, a value the enum lacks, no values, a field that is not nullable, a field that depends on
   itself, or an Entity that has not opted in) is refused at generation time. The worked example is `optionalNote` on
-  `ValidationSample`.
+  `ValidationSample`. The generated signal forms enforce the rules too: a breach is an error on the dependent field
+  that blocks submit and clears when the other field changes. The server stays the authority. A rule is skipped on a
+  form whose model lacks the dependent field, or has the other field in neither the model nor the fetched DTO.
+  Whitespace-only text counts as absent in the form, which is stricter than the server. The deprecated reactive forms
+  do not enforce the rules.

@@ -26,7 +26,13 @@ abstract class AbstractCrudFormHtmlRenderer(
 
 
     protected open fun renderSingleFormField(formFieldDef: AngularFormFieldDef) {
-        MatFormFieldRenderer.renderSignalFormField(formFieldDef, this)
+        MatFormFieldRenderer.renderSignalFormField(formFieldDef, this, withFieldErrors = isDependentOfConditionalPresenceRule(formFieldDef))
+    }
+
+
+    /** A field with a Conditional presence rule needs its error block even if it has no other validator. */
+    protected fun isDependentOfConditionalPresenceRule(formFieldDef: AngularFormFieldDef): Boolean {
+        return entityDef.conditionalPresenceRuleDefs.any { it.dependentFieldDef.classFieldName == formFieldDef.fieldName }
     }
 
 

@@ -58,10 +58,15 @@ val AngularFormFieldDef.isLocalDate: Boolean
 object MatFormFieldRenderer {
 
 
+    /**
+     * @param withFieldErrors renders the field-level error block even when the field has no validation constraint of
+     *      its own, for a field whose only validator is a Conditional presence rule.
+     */
     fun renderSignalFormField(
         htmlFormField: AngularFormFieldDef,
         r: AbstractSourceRenderer,
-        indentSize: Int = 8
+        indentSize: Int = 8,
+        withFieldErrors: Boolean = false
     ) {
 
         val indent = " ".repeat(indentSize)
@@ -84,15 +89,15 @@ object MatFormFieldRenderer {
 
         } else if (htmlFormField.isEnum) {
 
-            renderSelectFieldForEnum(htmlFormField, r, indent)
+            renderSelectFieldForEnum(htmlFormField, r, indent, withFieldErrors)
 
         } else if (htmlFormField.fieldType is InstantFieldType) {
 
-            renderSignalFormDatepickerField(htmlFormField, r, indent)
+            renderSignalFormDatepickerField(htmlFormField, r, indent, withFieldErrors)
 
         } else if (htmlFormField.isLocalDate) {
 
-            renderSignalFormLocalDateField(htmlFormField, r, indent)
+            renderSignalFormLocalDateField(htmlFormField, r, indent, withFieldErrors)
 
         } else if (htmlFormField.fieldType is BooleanFieldType
             || htmlFormField.fieldType is BooleanTypeFieldType
@@ -103,7 +108,7 @@ object MatFormFieldRenderer {
 
         } else {
 
-            renderHtmlInputField(htmlFormField, r, indent)
+            renderHtmlInputField(htmlFormField, r, indent, withFieldErrors)
 
         }
 
@@ -116,13 +121,14 @@ object MatFormFieldRenderer {
     private fun renderSignalFormFieldErrors(
         htmlFormField: AngularFormFieldDef,
         r: AbstractSourceRenderer,
-        indent: String
+        indent: String,
+        withFieldErrors: Boolean
     ) {
 
         val classFieldDef = htmlFormField.classFieldDef
         val classFieldName = classFieldDef.classFieldName
 
-        if (classFieldDef.hasAnyValidationConstraints() || classFieldDef.isUnique) {
+        if (withFieldErrors || classFieldDef.hasAnyValidationConstraints() || classFieldDef.isUnique) {
 
             r.blankLine()
             r.appendLine("$indent@if (dialogForm.$classFieldName().touched() && dialogForm.$classFieldName().invalid()) {")
@@ -139,7 +145,8 @@ object MatFormFieldRenderer {
     private fun renderSignalFormDatepickerField(
         htmlFormField: AngularFormFieldDef,
         r: AbstractSourceRenderer,
-        indent: String
+        indent: String,
+        withFieldErrors: Boolean = false
     ) {
 
         val classFieldName = htmlFormField.classFieldDef.classFieldName
@@ -156,7 +163,7 @@ object MatFormFieldRenderer {
         r.appendLine("$indent    <mat-datepicker-toggle matIconSuffix [for]=\"${classFieldName}Picker\"></mat-datepicker-toggle>")
         r.appendLine("$indent    <mat-datepicker #${classFieldName}Picker></mat-datepicker>")
 
-        renderSignalFormFieldErrors(htmlFormField, r, "$indent    ")
+        renderSignalFormFieldErrors(htmlFormField, r, "$indent    ", withFieldErrors)
 
         r.appendLine("$indent</mat-form-field>")
         r.appendLine("$indent<mat-form-field appearance=\"outline\">")
@@ -216,7 +223,8 @@ object MatFormFieldRenderer {
     private fun renderSignalFormLocalDateField(
         htmlFormField: AngularFormFieldDef,
         r: AbstractSourceRenderer,
-        indent: String
+        indent: String,
+        withFieldErrors: Boolean = false
     ) {
 
         val classFieldName = htmlFormField.classFieldDef.classFieldName
@@ -232,7 +240,7 @@ object MatFormFieldRenderer {
         r.appendLine("$indent    <mat-datepicker-toggle matIconSuffix [for]=\"${classFieldName}Picker\"></mat-datepicker-toggle>")
         r.appendLine("$indent    <mat-datepicker #${classFieldName}Picker></mat-datepicker>")
 
-        renderSignalFormFieldErrors(htmlFormField, r, "$indent    ")
+        renderSignalFormFieldErrors(htmlFormField, r, "$indent    ", withFieldErrors)
 
         r.appendLine("$indent</mat-form-field>")
 
@@ -400,7 +408,8 @@ object MatFormFieldRenderer {
     private fun renderHtmlInputField(
         htmlFormField: AngularFormFieldDef,
         r: AbstractSourceRenderer,
-        indent: String
+        indent: String,
+        withFieldErrors: Boolean = false
     ) {
 
         val classFieldDef = htmlFormField.classFieldDef
@@ -450,7 +459,7 @@ object MatFormFieldRenderer {
             r.appendLine("$indent    </button>")
         }
 
-        if (classFieldDef.hasAnyValidationConstraints() || classFieldDef.isUnique || classFieldDef.fieldType is BigDecimalFieldType) {
+        if (withFieldErrors || classFieldDef.hasAnyValidationConstraints() || classFieldDef.isUnique || classFieldDef.fieldType is BigDecimalFieldType) {
 
             r.blankLine()
             r.appendLine("$indent    @if (dialogForm.$classFieldName().touched() && dialogForm.$classFieldName().invalid()) {")
@@ -635,7 +644,8 @@ object MatFormFieldRenderer {
     private fun renderSelectFieldForEnum(
         htmlFormField: AngularFormFieldDef,
         r: AbstractSourceRenderer,
-        indent: String
+        indent: String,
+        withFieldErrors: Boolean = false
     ) {
 
         val label = htmlFormField.fieldLabel
@@ -656,7 +666,7 @@ object MatFormFieldRenderer {
             |$indent    </mat-select>
             |""".trimMargin())
 
-        renderSignalFormFieldErrors(htmlFormField, r, "$indent    ")
+        renderSignalFormFieldErrors(htmlFormField, r, "$indent    ", withFieldErrors)
 
         r.appendLine("$indent</mat-form-field>")
 

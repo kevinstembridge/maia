@@ -264,7 +264,8 @@ class EntityUpdateApiDef(
         angularFormSystem,
         fetchForEditDtoDef = entityDef.fetchForEditDtoDef,
         entityIdInjectType = entityIdInjectType,
-        readOnlyFormFields = editHtmlFormFields.filter { !it.isEditable }
+        readOnlyFormFields = editHtmlFormFields.filter { !it.isEditable },
+        conditionalPresenceRuleDefs = entityDef.conditionalPresenceRuleDefs
     ) }
 
 

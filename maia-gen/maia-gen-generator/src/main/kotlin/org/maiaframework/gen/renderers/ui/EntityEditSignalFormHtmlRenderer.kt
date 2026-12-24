@@ -27,7 +27,7 @@ class EntityEditSignalFormHtmlRenderer(
 
     override fun renderSingleFormField(formFieldDef: AngularFormFieldDef) {
         if (formFieldDef.isEditable) {
-            MatFormFieldRenderer.renderSignalFormField(formFieldDef, this)
+            MatFormFieldRenderer.renderSignalFormField(formFieldDef, this, withFieldErrors = isDependentOfConditionalPresenceRule(formFieldDef))
         } else {
             MatFormFieldRenderer.renderSignalReadOnlyField(formFieldDef, this)
         }
