@@ -1,5 +1,7 @@
 package org.maiaframework.gen.spec.definition
 
+import org.maiaframework.gen.spec.definition.lang.EnumFieldType
+
 
 /**
  * Which way a Conditional presence rule turns on the value of its enum field. The enum constant's name is also the
@@ -30,4 +32,21 @@ class ConditionalPresenceRuleDef(
     val dependentFieldDef: EntityFieldDef,
     val whenFieldDef: EntityFieldDef,
     val values: List<String>
-)
+) {
+
+
+    /** The name of the nullable field whose presence the rule governs. */
+    val dependentFieldName: String
+        get() = dependentFieldDef.classFieldName.value
+
+
+    /** The name of the enum field whose value the rule turns on. */
+    val whenFieldName: String
+        get() = whenFieldDef.classFieldName.value
+
+
+    /** The enum of the field whose value the rule turns on. */
+    val whenEnumDef: EnumDef
+        get() = (whenFieldDef.classFieldDef.fieldType as EnumFieldType).enumDef
+
+}

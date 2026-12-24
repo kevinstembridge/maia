@@ -67,8 +67,8 @@ class AngularSignalFormComponentRenderer(
      * controlling field is in the form model or the fetched DTO. Any other rule is left to the server.
      */
     private val presenceRules: List<ConditionalPresenceRuleDef> = this.angularFormDef.conditionalPresenceRuleDefs.filter { rule ->
-        rule.dependentFieldDef.classFieldName.value in modelFieldNames
-            && (rule.whenFieldDef.classFieldName.value in modelFieldNames || rule.whenFieldDef.classFieldName.value in fetchedDtoFieldNames)
+        rule.dependentFieldName in modelFieldNames
+            && (rule.whenFieldName in modelFieldNames || rule.whenFieldName in fetchedDtoFieldNames)
     }
 
 
@@ -532,9 +532,9 @@ class AngularSignalFormComponentRenderer(
      */
     private fun `render conditional presence rule`(rule: ConditionalPresenceRuleDef) {
 
-        val dependentName = rule.dependentFieldDef.classFieldName.value
-        val whenName = rule.whenFieldDef.classFieldName.value
-        val enumDef = (rule.whenFieldDef.classFieldDef.fieldType as EnumFieldType).enumDef
+        val dependentName = rule.dependentFieldName
+        val whenName = rule.whenFieldName
+        val enumDef = rule.whenEnumDef
         val dependentFieldDef = modelFields.single { it.fieldName.value == dependentName }
         val whenInModel = whenName in modelFieldNames
 

@@ -1,5 +1,6 @@
 package org.maiaframework.gen.renderers.ui
 
+import org.maiaframework.gen.spec.definition.ConditionalPresenceKind
 import org.maiaframework.gen.spec.definition.TypeaheadDef
 
 /**
@@ -20,6 +21,15 @@ class TypeaheadAngularComponentRenderer(private val typeaheadDef: TypeaheadDef) 
 
 
     private val searchTermField = typeaheadDef.searchTermFieldName
+
+
+    /** The error block for each Conditional presence rule kind: the rule's message is the error's message. */
+    private val presenceRuleErrors = ConditionalPresenceKind.entries.joinToString("\n") { kind ->
+        """
+        |            @if (ngControl?.errors?.['${kind.functionName}']; as error) {
+        |                <mat-error>{{ error.message }}</mat-error>
+        |            }""".trimMargin()
+    }
 
 
     init {
@@ -131,6 +141,7 @@ class TypeaheadAngularComponentRenderer(private val typeaheadDef: TypeaheadDef) 
             |            @if (ngControl?.errors?.['required']) {
             |                <mat-error>{{ label() }} is required.</mat-error>
             |            }
+            |$presenceRuleErrors
             |        </mat-form-field>
             |    `
             |})

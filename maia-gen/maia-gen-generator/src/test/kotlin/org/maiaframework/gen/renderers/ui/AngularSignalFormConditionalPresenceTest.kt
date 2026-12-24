@@ -162,6 +162,41 @@ class AngularSignalFormConditionalPresenceTest {
 
 
     @Test
+    fun `the typeahead component displays the error of a rule on its field`(@TempDir tempDir: File) {
+
+        val spec = object : AbstractSpec(AppKey("Test")) {
+
+            val region = entity("com.example", "Region", recordVersionHistory = false) {
+                refDtoFieldNames(displayNameFieldName = "name")
+                field("name", FieldTypes.string) { fieldDisplayName("Name") }
+            }
+
+            val regionTypeahead = typeahead(
+                "com.example",
+                "Region",
+                region,
+                sortFieldName = "regionName",
+                searchTermFieldName = "regionName",
+            ) {
+                idFieldFromEntity(dtoFieldName = "regionId", entityFieldName = "id", esDocMappingType = org.maiaframework.gen.spec.definition.EsDocMappingTypes.keyword)
+                fieldFromEntity(dtoFieldName = "regionName", entityFieldName = "name", esDocMappingType = org.maiaframework.gen.spec.definition.EsDocMappingTypes.text)
+            }
+
+        }
+
+        TypeaheadAngularComponentRenderer(spec.regionTypeahead).renderToDir(tempDir)
+
+        val component = tempDir.walkTopDown().single { it.isFile }.readText()
+
+        assertThat(component)
+            .contains("ngControl?.errors?.['requiredUnless']")
+            .contains("ngControl?.errors?.['forbiddenWhen']")
+            .contains("<mat-error>{{ error.message }}</mat-error>")
+
+    }
+
+
+    @Test
     fun `a controlling field that is read-only on an edit form is read from the fetched DTO`(@TempDir tempDir: File) {
 
         val component = renderEditForm(editableParentSpec().editPage, tempDir)

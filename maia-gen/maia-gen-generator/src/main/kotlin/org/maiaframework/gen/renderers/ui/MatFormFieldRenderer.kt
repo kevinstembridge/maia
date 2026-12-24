@@ -146,7 +146,7 @@ object MatFormFieldRenderer {
         htmlFormField: AngularFormFieldDef,
         r: AbstractSourceRenderer,
         indent: String,
-        withFieldErrors: Boolean = false
+        withFieldErrors: Boolean
     ) {
 
         val classFieldName = htmlFormField.classFieldDef.classFieldName
@@ -224,7 +224,7 @@ object MatFormFieldRenderer {
         htmlFormField: AngularFormFieldDef,
         r: AbstractSourceRenderer,
         indent: String,
-        withFieldErrors: Boolean = false
+        withFieldErrors: Boolean
     ) {
 
         val classFieldName = htmlFormField.classFieldDef.classFieldName
@@ -409,7 +409,7 @@ object MatFormFieldRenderer {
         htmlFormField: AngularFormFieldDef,
         r: AbstractSourceRenderer,
         indent: String,
-        withFieldErrors: Boolean = false
+        withFieldErrors: Boolean
     ) {
 
         val classFieldDef = htmlFormField.classFieldDef
@@ -459,16 +459,7 @@ object MatFormFieldRenderer {
             r.appendLine("$indent    </button>")
         }
 
-        if (withFieldErrors || classFieldDef.hasAnyValidationConstraints() || classFieldDef.isUnique || classFieldDef.fieldType is BigDecimalFieldType) {
-
-            r.blankLine()
-            r.appendLine("$indent    @if (dialogForm.$classFieldName().touched() && dialogForm.$classFieldName().invalid()) {")
-            r.appendLine("$indent        @for (error of dialogForm.$classFieldName().errors(); track error) {")
-            r.appendLine("$indent            <mat-error>{{ error.message }}</mat-error>")
-            r.appendLine("$indent        }")
-            r.appendLine("$indent    }")
-
-        }
+        renderSignalFormFieldErrors(htmlFormField, r, "$indent    ", withFieldErrors || classFieldDef.fieldType is BigDecimalFieldType)
 
         r.blankLine()
         r.appendLine("$indent</mat-form-field>")
@@ -645,7 +636,7 @@ object MatFormFieldRenderer {
         htmlFormField: AngularFormFieldDef,
         r: AbstractSourceRenderer,
         indent: String,
-        withFieldErrors: Boolean = false
+        withFieldErrors: Boolean
     ) {
 
         val label = htmlFormField.fieldLabel
