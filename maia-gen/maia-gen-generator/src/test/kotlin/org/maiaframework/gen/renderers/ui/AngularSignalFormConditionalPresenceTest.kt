@@ -177,6 +177,24 @@ class AngularSignalFormConditionalPresenceTest {
 
 
     @Test
+    fun `the condition is not met before the fetched DTO has loaded`(@TempDir tempDir: File) {
+
+        val component = renderEditForm(editableParentSpec().editPage, tempDir)
+
+        // The guard returns no error, and comes before the breach is evaluated, so nothing flashes while loading.
+        assertThat(component).containsSubsequence(
+            "const dto = this.fetchedDto();",
+            "if (!dto) {",
+            "return null;",
+            "const present =",
+            "const isOneOf =",
+            "return !present && !isOneOf",
+        )
+
+    }
+
+
+    @Test
     fun `no rule is rendered when the dependent field is not in the form model`(@TempDir tempDir: File) {
 
         val component = renderEditForm(readOnlyParentSpec().editPage, tempDir)
