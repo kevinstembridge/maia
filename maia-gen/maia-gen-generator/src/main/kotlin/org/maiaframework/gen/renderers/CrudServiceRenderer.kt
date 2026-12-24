@@ -47,6 +47,10 @@ import org.maiaframework.gen.spec.definition.lang.StringValueClassFieldType
 import org.maiaframework.gen.spec.definition.lang.UrlFieldType
 import java.time.Instant
 
+/** The name of the edit DTO parameter in the generated `update(editDto)` functions. */
+private const val EDIT_DTO = "editDto"
+
+
 class CrudServiceRenderer(
     private val entityDef: EntityDef,
     private val applicationModelDef: ApplicationModelDef
@@ -596,7 +600,7 @@ class CrudServiceRenderer(
             appendLine("    fun update(editDto: ${dtoDef.uqcn}) {")
 
             if (this.entityDef.hasEntityValidator) {
-                `render the structure check`("editDto")
+                `render the structure check`(EDIT_DTO)
             }
 
             blankLine()
@@ -1013,12 +1017,13 @@ class CrudServiceRenderer(
 
     /**
      * The update path builds an updater rather than an Entity, so to run the Entity validator we load the stored
-     * Entity and overlay the values from the edit DTO, then validate that candidate before anything is written.
+     * Entity and overlay the values from [overrideSource] (the edit DTO of `update(editDto)`, or the passed Entity
+     * of `update(entity)`), then validate that candidate before anything is written.
      */
     private fun `render validation of the updated entity`(
         overriddenFieldNames: Collection<String>,
         primaryKeyArgs: String,
-        overrideSource: String = "editDto"
+        overrideSource: String = EDIT_DTO
     ) {
 
         val overridden = overriddenFieldNames.toSet()
@@ -1045,10 +1050,11 @@ class CrudServiceRenderer(
 
     /**
      * A versioned Entity with an Entity validator already has the stored row in hand, so a Stale version is refused
-     * here, before validation, rather than after validating state the client never saw. The database lock still
+     * here, before validation, rather than after validating state the client never saw. [versionSource] is the edit
+     * DTO of `update(editDto)` or the passed Entity of `update(entity)`. The database lock still
      * guards writes that race the read.
      */
-    private fun `render the stale version check`(versionSource: String = "editDto") {
+    private fun `render the stale version check`(versionSource: String = EDIT_DTO) {
 
         if (!this.entityDef.versioned.value) return
 
@@ -1084,7 +1090,7 @@ class CrudServiceRenderer(
         appendLine($$"        logger.info(\"BEGIN: update$${fieldName.firstToUpper()}. currentUsername=${currentUsername}, dto=$editDto\")")
 
         if (this.entityDef.hasEntityValidator) {
-            `render the structure check`("editDto")
+            `render the structure check`(EDIT_DTO)
             `render validation of the updated entity`(listOf(fieldName.value), primaryKeyEditDtoFieldNamesCsv)
         }
 
