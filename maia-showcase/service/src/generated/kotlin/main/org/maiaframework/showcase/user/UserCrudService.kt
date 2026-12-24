@@ -104,6 +104,49 @@ class UserCrudService(
     }
 
 
+    @Transactional
+    fun update(entity: UserEntity) {
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(entity.id)
+            ?: throw this.maiaProblems.recordNotFound("User")
+
+        if (entity.version != existing.version) {
+            throw OptimisticLockingException(UserEntityMeta.TABLE_NAME, mapOf("id" to existing.id), entity.version)
+        }
+
+        this.entityValidator.validate(
+            UserEntity(
+                authorities = entity.authorities,
+                createdBy = entity.createdBy,
+                createdTimestamp = existing.createdTimestamp,
+                displayName = existing.displayName,
+                encryptedPassword = entity.encryptedPassword,
+                firstName = entity.firstName,
+                id = existing.id,
+                lastModifiedBy = entity.lastModifiedBy,
+                lastModifiedTimestamp = entity.lastModifiedTimestamp,
+                lastName = entity.lastName,
+                lifecycleState = entity.lifecycleState,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
+        val updater = UserEntityUpdater.forPrimaryKey(entity.id, entity.version) {
+            authorities(entity.authorities)
+            encryptedPassword(entity.encryptedPassword)
+            firstName(entity.firstName)
+            lastName(entity.lastName)
+            createdBy(entity.createdBy)
+            lastModifiedBy(entity.lastModifiedBy)
+            lastModifiedTimestamp(entity.lastModifiedTimestamp)
+            lifecycleState(entity.lifecycleState)
+        }
+
+        setFields(updater)
+
+    }
+
+
     private fun `create userGroup joins`(
         createDto: UserCreateRequestDto,
         entity: UserEntity

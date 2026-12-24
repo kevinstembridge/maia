@@ -40,6 +40,35 @@ class LeftToRightUserEffectiveCrudService(
 
 
     @Transactional
+    fun update(entity: LeftToRightUserEffectiveEntity) {
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(entity.id)
+            ?: throw this.maiaProblems.recordNotFound("LeftToRightUserEffective")
+
+        this.entityValidator.validate(
+            LeftToRightUserEffectiveEntity(
+                createdTimestamp = existing.createdTimestamp,
+                effectiveFrom = entity.effectiveFrom,
+                effectiveTo = entity.effectiveTo,
+                id = existing.id,
+                leftUserEffective = entity.leftUserEffective,
+                rightUserEffective = entity.rightUserEffective
+            )
+        ).throwIfInvalid()
+
+        val updater = LeftToRightUserEffectiveEntityUpdater.forPrimaryKey(entity.id) {
+            effectiveFrom(entity.effectiveFrom)
+            effectiveTo(entity.effectiveTo)
+            leftUserEffective(entity.leftUserEffective)
+            rightUserEffective(entity.rightUserEffective)
+        }
+
+        setFields(updater)
+
+    }
+
+
+    @Transactional
     fun setFields(updater: LeftToRightUserEffectiveEntityUpdater): Int {
 
         val count = this.entityRepo.setFields(updater)

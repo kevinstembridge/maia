@@ -74,6 +74,31 @@ class AlphaCrudService(
     }
 
 
+    @Transactional
+    fun update(entity: AlphaEntity) {
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(entity.id)
+            ?: throw this.maiaProblems.recordNotFound("Alpha")
+
+        this.entityValidator.validate(
+            AlphaEntity(
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                someInt = entity.someInt,
+                someString = entity.someString
+            )
+        ).throwIfInvalid()
+
+        val updater = AlphaEntityUpdater.forPrimaryKey(entity.id) {
+            someInt(entity.someInt)
+            someString(entity.someString)
+        }
+
+        setFields(updater)
+
+    }
+
+
     @Transactional(readOnly = true)
     fun fetchForEdit(id: UUID): AlphaFetchForEditDto {
 

@@ -71,6 +71,29 @@ class SimpleCrudService(
     }
 
 
+    @Transactional
+    fun update(entity: SimpleEntity) {
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(entity.id)
+            ?: throw this.maiaProblems.recordNotFound("Simple")
+
+        this.entityValidator.validate(
+            SimpleEntity(
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                someString = entity.someString
+            )
+        ).throwIfInvalid()
+
+        val updater = SimpleEntityUpdater.forPrimaryKey(entity.id) {
+            someString(entity.someString)
+        }
+
+        setFields(updater)
+
+    }
+
+
     @Transactional(readOnly = true)
     fun existsBySomeString(someString: String): Boolean {
 

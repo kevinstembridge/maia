@@ -39,6 +39,55 @@ class FeatureToggleCrudService(
     }
 
 
+    @Transactional
+    fun update(entity: FeatureToggleEntity) {
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(entity.id)
+            ?: throw this.maiaProblems.recordNotFound("FeatureToggle")
+
+        if (entity.version != existing.version) {
+            throw OptimisticLockingException(FeatureToggleEntityMeta.TABLE_NAME, mapOf("id" to existing.id), entity.version)
+        }
+
+        this.entityValidator.validate(
+            FeatureToggleEntity(
+                activationStrategies = entity.activationStrategies,
+                attributes = entity.attributes,
+                comment = entity.comment,
+                contactPerson = entity.contactPerson,
+                createdTimestamp = existing.createdTimestamp,
+                description = entity.description,
+                enabled = entity.enabled,
+                featureName = existing.featureName,
+                id = existing.id,
+                infoLink = entity.infoLink,
+                lastModifiedByUsername = entity.lastModifiedByUsername,
+                lastModifiedTimestamp = entity.lastModifiedTimestamp,
+                reviewDate = entity.reviewDate,
+                ticketKey = entity.ticketKey,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
+        val updater = FeatureToggleEntityUpdater.forPrimaryKey(entity.id, entity.version) {
+            enabled(entity.enabled)
+            description(entity.description)
+            ticketKey(entity.ticketKey)
+            reviewDate(entity.reviewDate)
+            contactPerson(entity.contactPerson)
+            infoLink(entity.infoLink)
+            attributes(entity.attributes)
+            lastModifiedByUsername(entity.lastModifiedByUsername)
+            lastModifiedTimestamp(entity.lastModifiedTimestamp)
+            comment(entity.comment)
+            activationStrategies(entity.activationStrategies)
+        }
+
+        setFields(updater)
+
+    }
+
+
     @Transactional(readOnly = true)
     fun fetchForEdit(id: UUID): FeatureToggleFetchForEditDto {
 

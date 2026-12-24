@@ -74,6 +74,31 @@ class CharlieCrudService(
     }
 
 
+    @Transactional
+    fun update(entity: CharlieEntity) {
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(entity.id)
+            ?: throw this.maiaProblems.recordNotFound("Charlie")
+
+        this.entityValidator.validate(
+            CharlieEntity(
+                bravo = entity.bravo,
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                someInt = existing.someInt,
+                someString = existing.someString
+            )
+        ).throwIfInvalid()
+
+        val updater = CharlieEntityUpdater.forPrimaryKey(entity.id) {
+            bravo(entity.bravo)
+        }
+
+        setFields(updater)
+
+    }
+
+
     @Transactional(readOnly = true)
     fun fetchForEdit(id: UUID): CharlieFetchForEditDto {
 

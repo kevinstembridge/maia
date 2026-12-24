@@ -42,6 +42,36 @@ class ParentTwoCrudService(
 
 
     @Transactional
+    fun update(entity: ParentTwoEntity) {
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(entity.id)
+            ?: throw this.maiaProblems.recordNotFound("ParentTwo")
+
+        this.entityValidator.validate(
+            ParentTwoEntity(
+                createdBy = existing.createdBy,
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                lastModifiedBy = entity.lastModifiedBy,
+                lastModifiedTimestamp = entity.lastModifiedTimestamp,
+                someInt = entity.someInt,
+                someUniqueString = entity.someUniqueString
+            )
+        ).throwIfInvalid()
+
+        val updater = ParentTwoEntityUpdater.forPrimaryKey(entity.id) {
+            someInt(entity.someInt)
+            someUniqueString(entity.someUniqueString)
+            lastModifiedTimestamp(entity.lastModifiedTimestamp)
+            lastModifiedBy(entity.lastModifiedBy)
+        }
+
+        setFields(updater)
+
+    }
+
+
+    @Transactional
     fun setFields(updater: ParentTwoEntityUpdater): Int {
 
         val count = this.entityRepo.setFields(updater)

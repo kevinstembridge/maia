@@ -147,6 +147,7 @@ class CrudServiceRenderer(
 
         `render create by DTO`()
         `render the create function`()
+        `render the update by entity function`()
         `render private create join functions`()
         `render existsBy functions for unique indexes`()
         `render the fetchForEdit function`()
@@ -253,6 +254,51 @@ class CrudServiceRenderer(
         }
 
         appendLine("        return entity")
+        blankLine()
+        appendLine("    }")
+
+    }
+
+
+    /**
+     * An Entity with the Entity validator gets `update(entity)`, mirroring `create(entity)`. It overlays the modifiable
+     * fields of the passed Entity onto the stored one, validates that merged Entity, then persists through
+     * `setFields` so listeners are notified. The passed Entity's version is the optimistic locking version.
+     */
+    private fun `render the update by entity function`() {
+
+        if (!this.entityDef.hasEntityValidator || this.entityDef.hasNoModifiableFields()) {
+            return
+        }
+
+        val modifiableFields = this.entityDef.allFieldsForEntityUpdaters.map { it.classFieldName.value }
+
+        val primaryKeyArgs = this.entityDef.primaryKeyClassFields.joinToString(", ") { "entity.${it.classFieldName.value}" }
+        val primaryKeyExpression = if (this.entityDef.hasCompositePrimaryKey) {
+            "${this.entityDef.entityPkClassDef.uqcn}($primaryKeyArgs)"
+        } else {
+            primaryKeyArgs
+        }
+
+        blankLine()
+        blankLine()
+        appendTransactional()
+        appendLine("    fun update(entity: ${this.entityDef.entityUqcn}) {")
+
+        `render validation of the updated entity`(modifiableFields, primaryKeyExpression, "entity")
+
+        val updaterName = "${this.entityDef.entityBaseName}EntityUpdater"
+        if (this.entityDef.versioned.value) {
+            appendLine("        val updater = $updaterName.forPrimaryKey($primaryKeyExpression, entity.version) {")
+        } else {
+            appendLine("        val updater = $updaterName.forPrimaryKey($primaryKeyExpression) {")
+        }
+
+        modifiableFields.forEach { name -> appendLine("            $name(entity.$name)") }
+
+        appendLine("        }")
+        blankLine()
+        appendLine("        setFields(updater)")
         blankLine()
         appendLine("    }")
 
@@ -969,19 +1015,23 @@ class CrudServiceRenderer(
      * The update path builds an updater rather than an Entity, so to run the Entity validator we load the stored
      * Entity and overlay the values from the edit DTO, then validate that candidate before anything is written.
      */
-    private fun `render validation of the updated entity`(overriddenFieldNames: Collection<String>, primaryKeyArgs: String) {
+    private fun `render validation of the updated entity`(
+        overriddenFieldNames: Collection<String>,
+        primaryKeyArgs: String,
+        overrideSource: String = "editDto"
+    ) {
 
         val overridden = overriddenFieldNames.toSet()
         val args = this.entityDef.allClassFieldsSorted.map { it.classFieldName.value }
             .joinToString(",\n") { name ->
-                val source = if (name in overridden) "editDto" else "existing"
+                val source = if (name in overridden) overrideSource else "existing"
                 "                $name = $source.$name"
             }
 
         blankLine()
         appendLine("        val existing = this.entityRepo.findByPrimaryKeyOrNull($primaryKeyArgs)")
         appendLine("            ?: throw this.maiaProblems.recordNotFound(\"${this.entityDef.entityBaseName}\")")
-        `render the stale version check`()
+        `render the stale version check`(overrideSource)
         blankLine()
         appendLine("        this.entityValidator.validate(")
         appendLine("            ${this.entityDef.entityUqcn}(")
@@ -998,7 +1048,7 @@ class CrudServiceRenderer(
      * here, before validation, rather than after validating state the client never saw. The database lock still
      * guards writes that race the read.
      */
-    private fun `render the stale version check`() {
+    private fun `render the stale version check`(versionSource: String = "editDto") {
 
         if (!this.entityDef.versioned.value) return
 
@@ -1007,8 +1057,8 @@ class CrudServiceRenderer(
         val primaryKeyExpression = this.entityDef.primaryKeyClassFields.joinToString(", ", "mapOf(", ")") { "\"${it.classFieldName.value}\" to existing.${it.classFieldName.value}" }
 
         blankLine()
-        appendLine("        if (editDto.version != existing.version) {")
-        appendLine("            throw OptimisticLockingException(${this.entityDef.entityBaseName}EntityMeta.TABLE_NAME, $primaryKeyExpression, editDto.version)")
+        appendLine("        if ($versionSource.version != existing.version) {")
+        appendLine("            throw OptimisticLockingException(${this.entityDef.entityBaseName}EntityMeta.TABLE_NAME, $primaryKeyExpression, $versionSource.version)")
         appendLine("        }")
 
     }

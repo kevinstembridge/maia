@@ -76,6 +76,33 @@ class BravoCrudService(
     }
 
 
+    @Transactional
+    fun update(entity: BravoEntity) {
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(entity.id)
+            ?: throw this.maiaProblems.recordNotFound("Bravo")
+
+        this.entityValidator.validate(
+            BravoEntity(
+                alpha = entity.alpha,
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                someInt = entity.someInt,
+                someString = entity.someString
+            )
+        ).throwIfInvalid()
+
+        val updater = BravoEntityUpdater.forPrimaryKey(entity.id) {
+            someInt(entity.someInt)
+            someString(entity.someString)
+            alpha(entity.alpha)
+        }
+
+        setFields(updater)
+
+    }
+
+
     @Transactional(readOnly = true)
     fun fetchForEdit(id: UUID): BravoFetchForEditDto {
 

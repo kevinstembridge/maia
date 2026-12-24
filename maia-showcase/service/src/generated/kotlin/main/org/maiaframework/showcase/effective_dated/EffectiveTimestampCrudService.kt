@@ -35,6 +35,33 @@ class EffectiveTimestampCrudService(
 
 
     @Transactional
+    fun update(entity: EffectiveTimestampEntity) {
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(entity.id)
+            ?: throw this.maiaProblems.recordNotFound("EffectiveTimestamp")
+
+        this.entityValidator.validate(
+            EffectiveTimestampEntity(
+                createdTimestamp = existing.createdTimestamp,
+                effectiveFrom = entity.effectiveFrom,
+                effectiveTo = entity.effectiveTo,
+                id = existing.id,
+                someString = entity.someString
+            )
+        ).throwIfInvalid()
+
+        val updater = EffectiveTimestampEntityUpdater.forPrimaryKey(entity.id) {
+            effectiveFrom(entity.effectiveFrom)
+            effectiveTo(entity.effectiveTo)
+            someString(entity.someString)
+        }
+
+        setFields(updater)
+
+    }
+
+
+    @Transactional
     fun setFields(updater: EffectiveTimestampEntityUpdater): Int {
 
         val count = this.entityRepo.setFields(updater)

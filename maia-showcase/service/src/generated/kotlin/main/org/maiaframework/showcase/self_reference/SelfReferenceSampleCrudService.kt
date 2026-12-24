@@ -82,6 +82,38 @@ class SelfReferenceSampleCrudService(
     }
 
 
+    @Transactional
+    fun update(entity: SelfReferenceSampleEntity) {
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(entity.id)
+            ?: throw this.maiaProblems.recordNotFound("SelfReferenceSample")
+
+        if (entity.version != existing.version) {
+            throw OptimisticLockingException(SelfReferenceSampleEntityMeta.TABLE_NAME, mapOf("id" to existing.id), entity.version)
+        }
+
+        this.entityValidator.validate(
+            SelfReferenceSampleEntity(
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                name = entity.name,
+                replaces = entity.replaces,
+                version = existing.version,
+                within = entity.within
+            )
+        ).throwIfInvalid()
+
+        val updater = SelfReferenceSampleEntityUpdater.forPrimaryKey(entity.id, entity.version) {
+            name(entity.name)
+            within(entity.within)
+            replaces(entity.replaces)
+        }
+
+        setFields(updater)
+
+    }
+
+
     @Transactional(readOnly = true)
     fun fetchForEdit(id: UUID): SelfReferenceSampleFetchForEditDto {
 

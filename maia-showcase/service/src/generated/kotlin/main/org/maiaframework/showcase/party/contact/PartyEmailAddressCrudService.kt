@@ -3,6 +3,7 @@
 
 package org.maiaframework.showcase.party.contact
 
+import org.maiaframework.jdbc.OptimisticLockingException
 import org.maiaframework.problem.MaiaProblems
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
@@ -39,6 +40,49 @@ class PartyEmailAddressCrudService(
 
         this.entityRepo.insert(entity)
         return entity
+
+    }
+
+
+    @Transactional
+    fun update(entity: PartyEmailAddressEntity) {
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(entity.id)
+            ?: throw this.maiaProblems.recordNotFound("PartyEmailAddress")
+
+        if (entity.version != existing.version) {
+            throw OptimisticLockingException(PartyEmailAddressEntityMeta.TABLE_NAME, mapOf("id" to existing.id), entity.version)
+        }
+
+        this.entityValidator.validate(
+            PartyEmailAddressEntity(
+                createdBy = existing.createdBy,
+                createdTimestamp = existing.createdTimestamp,
+                effectiveFrom = entity.effectiveFrom,
+                effectiveTo = entity.effectiveTo,
+                emailAddress = entity.emailAddress,
+                id = existing.id,
+                isPrimaryContact = entity.isPrimaryContact,
+                lastModifiedBy = entity.lastModifiedBy,
+                lastModifiedTimestamp = entity.lastModifiedTimestamp,
+                party = entity.party,
+                purposes = entity.purposes,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
+        val updater = PartyEmailAddressEntityUpdater.forPrimaryKey(entity.id, entity.version) {
+            effectiveFrom(entity.effectiveFrom)
+            effectiveTo(entity.effectiveTo)
+            isPrimaryContact(entity.isPrimaryContact)
+            purposes(entity.purposes)
+            lastModifiedTimestamp(entity.lastModifiedTimestamp)
+            party(entity.party)
+            emailAddress(entity.emailAddress)
+            lastModifiedBy(entity.lastModifiedBy)
+        }
+
+        setFields(updater)
 
     }
 

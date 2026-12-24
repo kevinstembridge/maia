@@ -76,6 +76,36 @@ class SomeVersionedCrudService(
     }
 
 
+    @Transactional
+    fun update(entity: SomeVersionedEntity) {
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(entity.id)
+            ?: throw this.maiaProblems.recordNotFound("SomeVersioned")
+
+        if (entity.version != existing.version) {
+            throw OptimisticLockingException(SomeVersionedEntityMeta.TABLE_NAME, mapOf("id" to existing.id), entity.version)
+        }
+
+        this.entityValidator.validate(
+            SomeVersionedEntity(
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                someInt = entity.someInt,
+                someString = entity.someString,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
+        val updater = SomeVersionedEntityUpdater.forPrimaryKey(entity.id, entity.version) {
+            someString(entity.someString)
+            someInt(entity.someInt)
+        }
+
+        setFields(updater)
+
+    }
+
+
     @Transactional(readOnly = true)
     fun fetchForEdit(id: UUID): SomeVersionedFetchForEditDto {
 

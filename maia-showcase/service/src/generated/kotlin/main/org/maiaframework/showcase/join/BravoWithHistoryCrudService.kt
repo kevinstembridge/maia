@@ -78,6 +78,38 @@ class BravoWithHistoryCrudService(
     }
 
 
+    @Transactional
+    fun update(entity: BravoWithHistoryEntity) {
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(entity.id)
+            ?: throw this.maiaProblems.recordNotFound("BravoWithHistory")
+
+        if (entity.version != existing.version) {
+            throw OptimisticLockingException(BravoWithHistoryEntityMeta.TABLE_NAME, mapOf("id" to existing.id), entity.version)
+        }
+
+        this.entityValidator.validate(
+            BravoWithHistoryEntity(
+                alpha = entity.alpha,
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                someInt = entity.someInt,
+                someString = entity.someString,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
+        val updater = BravoWithHistoryEntityUpdater.forPrimaryKey(entity.id, entity.version) {
+            someInt(entity.someInt)
+            someString(entity.someString)
+            alpha(entity.alpha)
+        }
+
+        setFields(updater)
+
+    }
+
+
     @Transactional(readOnly = true)
     fun fetchForEdit(id: UUID): BravoWithHistoryFetchForEditDto {
 

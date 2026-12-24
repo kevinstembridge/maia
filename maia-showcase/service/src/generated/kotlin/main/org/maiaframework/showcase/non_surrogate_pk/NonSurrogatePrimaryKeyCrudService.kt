@@ -3,6 +3,7 @@
 
 package org.maiaframework.showcase.non_surrogate_pk
 
+import org.maiaframework.jdbc.OptimisticLockingException
 import org.maiaframework.problem.MaiaProblems
 import org.maiaframework.showcase.types.SomeStringValueClass
 import org.slf4j.LoggerFactory
@@ -30,6 +31,34 @@ class NonSurrogatePrimaryKeyCrudService(
 
         this.entityRepo.insert(entity)
         return entity
+
+    }
+
+
+    @Transactional
+    fun update(entity: NonSurrogatePrimaryKeyEntity) {
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(entity.someString)
+            ?: throw this.maiaProblems.recordNotFound("NonSurrogatePrimaryKey")
+
+        if (entity.version != existing.version) {
+            throw OptimisticLockingException(NonSurrogatePrimaryKeyEntityMeta.TABLE_NAME, mapOf("someString" to existing.someString), entity.version)
+        }
+
+        this.entityValidator.validate(
+            NonSurrogatePrimaryKeyEntity(
+                createdTimestamp = existing.createdTimestamp,
+                someModifiableString = entity.someModifiableString,
+                someString = existing.someString,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
+        val updater = NonSurrogatePrimaryKeyEntityUpdater.forPrimaryKey(entity.someString, entity.version) {
+            someModifiableString(entity.someModifiableString)
+        }
+
+        setFields(updater)
 
     }
 

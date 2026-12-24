@@ -40,6 +40,31 @@ class LeftToRightSimpleCrudService(
 
 
     @Transactional
+    fun update(entity: LeftToRightSimpleEntity) {
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(entity.id)
+            ?: throw this.maiaProblems.recordNotFound("LeftToRightSimple")
+
+        this.entityValidator.validate(
+            LeftToRightSimpleEntity(
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                leftSimple = entity.leftSimple,
+                rightSimple = entity.rightSimple
+            )
+        ).throwIfInvalid()
+
+        val updater = LeftToRightSimpleEntityUpdater.forPrimaryKey(entity.id) {
+            leftSimple(entity.leftSimple)
+            rightSimple(entity.rightSimple)
+        }
+
+        setFields(updater)
+
+    }
+
+
+    @Transactional
     fun setFields(updater: LeftToRightSimpleEntityUpdater): Int {
 
         val count = this.entityRepo.setFields(updater)

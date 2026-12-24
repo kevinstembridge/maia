@@ -94,6 +94,38 @@ class LeftManyCrudService(
     }
 
 
+    @Transactional
+    fun update(entity: LeftManyEntity) {
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(entity.id)
+            ?: throw this.maiaProblems.recordNotFound("LeftMany")
+
+        if (entity.version != existing.version) {
+            throw OptimisticLockingException(LeftManyEntityMeta.TABLE_NAME, mapOf("id" to existing.id), entity.version)
+        }
+
+        this.entityValidator.validate(
+            LeftManyEntity(
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                lastModifiedTimestamp = entity.lastModifiedTimestamp,
+                someInt = entity.someInt,
+                someString = entity.someString,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
+        val updater = LeftManyEntityUpdater.forPrimaryKey(entity.id, entity.version) {
+            someInt(entity.someInt)
+            someString(entity.someString)
+            lastModifiedTimestamp(entity.lastModifiedTimestamp)
+        }
+
+        setFields(updater)
+
+    }
+
+
     private fun `create rightSimple joins`(
         createDto: LeftManyCreateRequestDto,
         entity: LeftManyEntity

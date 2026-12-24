@@ -3,6 +3,7 @@
 
 package org.maiaframework.showcase.org
 
+import org.maiaframework.jdbc.OptimisticLockingException
 import org.maiaframework.problem.MaiaProblems
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
@@ -38,6 +39,40 @@ class OrgRoleCrudService(
 
         this.entityRepo.insert(entity)
         return entity
+
+    }
+
+
+    @Transactional
+    fun update(entity: OrgRoleEntity) {
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(entity.id)
+            ?: throw this.maiaProblems.recordNotFound("OrgRole")
+
+        if (entity.version != existing.version) {
+            throw OptimisticLockingException(OrgRoleEntityMeta.TABLE_NAME, mapOf("id" to existing.id), entity.version)
+        }
+
+        this.entityValidator.validate(
+            OrgRoleEntity(
+                createdBy = existing.createdBy,
+                createdTimestamp = existing.createdTimestamp,
+                description = existing.description,
+                displayName = existing.displayName,
+                id = existing.id,
+                key = existing.key,
+                lastModifiedBy = entity.lastModifiedBy,
+                lastModifiedTimestamp = entity.lastModifiedTimestamp,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
+        val updater = OrgRoleEntityUpdater.forPrimaryKey(entity.id, entity.version) {
+            lastModifiedTimestamp(entity.lastModifiedTimestamp)
+            lastModifiedBy(entity.lastModifiedBy)
+        }
+
+        setFields(updater)
 
     }
 

@@ -3,6 +3,7 @@
 
 package org.maiaframework.showcase.person
 
+import org.maiaframework.jdbc.OptimisticLockingException
 import org.maiaframework.problem.MaiaProblems
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
@@ -30,6 +31,45 @@ class PersonCrudService(
 
         this.entityRepo.insert(entity)
         return entity
+
+    }
+
+
+    @Transactional
+    fun update(entity: PersonEntity) {
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(entity.id)
+            ?: throw this.maiaProblems.recordNotFound("Person")
+
+        if (entity.version != existing.version) {
+            throw OptimisticLockingException(PersonEntityMeta.TABLE_NAME, mapOf("id" to existing.id), entity.version)
+        }
+
+        this.entityValidator.validate(
+            PersonEntity(
+                createdBy = entity.createdBy,
+                createdTimestamp = existing.createdTimestamp,
+                displayName = existing.displayName,
+                firstName = entity.firstName,
+                id = existing.id,
+                lastModifiedBy = entity.lastModifiedBy,
+                lastModifiedTimestamp = entity.lastModifiedTimestamp,
+                lastName = entity.lastName,
+                lifecycleState = entity.lifecycleState,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
+        val updater = PersonEntityUpdater.forPrimaryKey(entity.id, entity.version) {
+            firstName(entity.firstName)
+            lastName(entity.lastName)
+            createdBy(entity.createdBy)
+            lastModifiedBy(entity.lastModifiedBy)
+            lastModifiedTimestamp(entity.lastModifiedTimestamp)
+            lifecycleState(entity.lifecycleState)
+        }
+
+        setFields(updater)
 
     }
 

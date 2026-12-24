@@ -3,6 +3,7 @@
 
 package org.maiaframework.showcase.party.contact
 
+import org.maiaframework.jdbc.OptimisticLockingException
 import org.maiaframework.problem.MaiaProblems
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
@@ -37,6 +38,43 @@ class EmailAddressVerificationCrudService(
 
         this.entityRepo.insert(entity)
         return entity
+
+    }
+
+
+    @Transactional
+    fun update(entity: EmailAddressVerificationEntity) {
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(entity.id)
+            ?: throw this.maiaProblems.recordNotFound("EmailAddressVerification")
+
+        if (entity.version != existing.version) {
+            throw OptimisticLockingException(EmailAddressVerificationEntityMeta.TABLE_NAME, mapOf("id" to existing.id), entity.version)
+        }
+
+        this.entityValidator.validate(
+            EmailAddressVerificationEntity(
+                createdBy = existing.createdBy,
+                createdTimestamp = existing.createdTimestamp,
+                effectiveFrom = entity.effectiveFrom,
+                effectiveTo = entity.effectiveTo,
+                emailAddress = existing.emailAddress,
+                id = existing.id,
+                ipAddress = existing.ipAddress,
+                lastModifiedBy = entity.lastModifiedBy,
+                lastModifiedTimestamp = entity.lastModifiedTimestamp,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
+        val updater = EmailAddressVerificationEntityUpdater.forPrimaryKey(entity.id, entity.version) {
+            lastModifiedTimestamp(entity.lastModifiedTimestamp)
+            effectiveFrom(entity.effectiveFrom)
+            effectiveTo(entity.effectiveTo)
+            lastModifiedBy(entity.lastModifiedBy)
+        }
+
+        setFields(updater)
 
     }
 

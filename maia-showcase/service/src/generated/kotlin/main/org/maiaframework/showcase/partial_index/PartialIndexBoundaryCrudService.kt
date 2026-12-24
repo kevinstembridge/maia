@@ -85,6 +85,35 @@ class PartialIndexBoundaryCrudService(
     }
 
 
+    @Transactional
+    fun update(entity: PartialIndexBoundaryEntity) {
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(entity.id)
+            ?: throw this.maiaProblems.recordNotFound("PartialIndexBoundary")
+
+        this.entityValidator.validate(
+            PartialIndexBoundaryEntity(
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                name = entity.name,
+                shortcode = entity.shortcode,
+                type = entity.type,
+                within = entity.within
+            )
+        ).throwIfInvalid()
+
+        val updater = PartialIndexBoundaryEntityUpdater.forPrimaryKey(entity.id) {
+            type(entity.type)
+            name(entity.name)
+            shortcode(entity.shortcode)
+            within(entity.within)
+        }
+
+        setFields(updater)
+
+    }
+
+
     @Transactional(readOnly = true)
     fun existsByWithinAndTypeAndNameIgnoreCase(within: UUID, type: PartialIndexType, name: String): Boolean {
 

@@ -3,6 +3,7 @@
 
 package org.maiaframework.showcase.org
 
+import org.maiaframework.jdbc.OptimisticLockingException
 import org.maiaframework.problem.MaiaProblems
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
@@ -31,6 +32,41 @@ class OrgUserGroupCrudService(
 
         this.entityRepo.insert(entity)
         return entity
+
+    }
+
+
+    @Transactional
+    fun update(entity: OrgUserGroupEntity) {
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(entity.id)
+            ?: throw this.maiaProblems.recordNotFound("OrgUserGroup")
+
+        if (entity.version != existing.version) {
+            throw OptimisticLockingException(OrgUserGroupEntityMeta.TABLE_NAME, mapOf("id" to existing.id), entity.version)
+        }
+
+        this.entityValidator.validate(
+            OrgUserGroupEntity(
+                authorities = entity.authorities,
+                createdTimestamp = existing.createdTimestamp,
+                description = entity.description,
+                id = existing.id,
+                name = entity.name,
+                org = existing.org,
+                systemManaged = entity.systemManaged,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
+        val updater = OrgUserGroupEntityUpdater.forPrimaryKey(entity.id, entity.version) {
+            name(entity.name)
+            description(entity.description)
+            systemManaged(entity.systemManaged)
+            authorities(entity.authorities)
+        }
+
+        setFields(updater)
 
     }
 

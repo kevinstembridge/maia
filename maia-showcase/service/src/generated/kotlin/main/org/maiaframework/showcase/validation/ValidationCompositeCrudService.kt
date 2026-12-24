@@ -74,6 +74,35 @@ class ValidationCompositeCrudService(
     }
 
 
+    @Transactional
+    fun update(entity: ValidationCompositeEntity) {
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(ValidationCompositeEntityPk(entity.keyNumber, entity.keyPart))
+            ?: throw this.maiaProblems.recordNotFound("ValidationComposite")
+
+        if (entity.version != existing.version) {
+            throw OptimisticLockingException(ValidationCompositeEntityMeta.TABLE_NAME, mapOf("keyNumber" to existing.keyNumber, "keyPart" to existing.keyPart), entity.version)
+        }
+
+        this.entityValidator.validate(
+            ValidationCompositeEntity(
+                createdTimestamp = existing.createdTimestamp,
+                keyNumber = existing.keyNumber,
+                keyPart = existing.keyPart,
+                uniqueCode = entity.uniqueCode,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
+        val updater = ValidationCompositeEntityUpdater.forPrimaryKey(ValidationCompositeEntityPk(entity.keyNumber, entity.keyPart), entity.version) {
+            uniqueCode(entity.uniqueCode)
+        }
+
+        setFields(updater)
+
+    }
+
+
     @Transactional(readOnly = true)
     fun existsByUniqueCode(uniqueCode: String): Boolean {
 

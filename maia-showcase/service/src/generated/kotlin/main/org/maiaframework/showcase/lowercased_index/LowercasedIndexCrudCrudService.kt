@@ -82,6 +82,38 @@ class LowercasedIndexCrudCrudService(
     }
 
 
+    @Transactional
+    fun update(entity: LowercasedIndexCrudEntity) {
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(entity.id)
+            ?: throw this.maiaProblems.recordNotFound("LowercasedIndexCrud")
+
+        if (entity.version != existing.version) {
+            throw OptimisticLockingException(LowercasedIndexCrudEntityMeta.TABLE_NAME, mapOf("id" to existing.id), entity.version)
+        }
+
+        this.entityValidator.validate(
+            LowercasedIndexCrudEntity(
+                category = entity.category,
+                code = entity.code,
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                name = entity.name,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
+        val updater = LowercasedIndexCrudEntityUpdater.forPrimaryKey(entity.id, entity.version) {
+            name(entity.name)
+            category(entity.category)
+            code(entity.code)
+        }
+
+        setFields(updater)
+
+    }
+
+
     @Transactional(readOnly = true)
     fun existsByNameIgnoreCase(name: String): Boolean {
 

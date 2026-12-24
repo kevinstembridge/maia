@@ -95,6 +95,43 @@ class OrganizationCrudService(
     }
 
 
+    @Transactional
+    fun update(entity: OrganizationEntity) {
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(entity.id)
+            ?: throw this.maiaProblems.recordNotFound("Organization")
+
+        if (entity.version != existing.version) {
+            throw OptimisticLockingException(OrganizationEntityMeta.TABLE_NAME, mapOf("id" to existing.id), entity.version)
+        }
+
+        this.entityValidator.validate(
+            OrganizationEntity(
+                createdBy = entity.createdBy,
+                createdTimestamp = existing.createdTimestamp,
+                displayName = existing.displayName,
+                id = existing.id,
+                lastModifiedBy = entity.lastModifiedBy,
+                lastModifiedTimestamp = entity.lastModifiedTimestamp,
+                lifecycleState = entity.lifecycleState,
+                orgName = entity.orgName,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
+        val updater = OrganizationEntityUpdater.forPrimaryKey(entity.id, entity.version) {
+            orgName(entity.orgName)
+            createdBy(entity.createdBy)
+            lastModifiedBy(entity.lastModifiedBy)
+            lastModifiedTimestamp(entity.lastModifiedTimestamp)
+            lifecycleState(entity.lifecycleState)
+        }
+
+        setFields(updater)
+
+    }
+
+
     private fun `create role joins`(
         createDto: OrganizationCreateRequestDto,
         entity: OrganizationEntity

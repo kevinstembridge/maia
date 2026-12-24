@@ -40,6 +40,35 @@ class OrgToOrgRoleCrudService(
 
 
     @Transactional
+    fun update(entity: OrgToOrgRoleEntity) {
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(entity.id)
+            ?: throw this.maiaProblems.recordNotFound("OrgToOrgRole")
+
+        this.entityValidator.validate(
+            OrgToOrgRoleEntity(
+                createdTimestamp = existing.createdTimestamp,
+                effectiveFrom = entity.effectiveFrom,
+                effectiveTo = entity.effectiveTo,
+                id = existing.id,
+                org = entity.org,
+                role = entity.role
+            )
+        ).throwIfInvalid()
+
+        val updater = OrgToOrgRoleEntityUpdater.forPrimaryKey(entity.id) {
+            effectiveFrom(entity.effectiveFrom)
+            effectiveTo(entity.effectiveTo)
+            org(entity.org)
+            role(entity.role)
+        }
+
+        setFields(updater)
+
+    }
+
+
+    @Transactional
     fun setFields(updater: OrgToOrgRoleEntityUpdater): Int {
 
         val count = this.entityRepo.setFields(updater)

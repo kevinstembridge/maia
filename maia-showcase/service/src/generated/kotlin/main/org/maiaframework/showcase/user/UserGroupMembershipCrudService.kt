@@ -81,6 +81,35 @@ class UserGroupMembershipCrudService(
     }
 
 
+    @Transactional
+    fun update(entity: UserGroupMembershipEntity) {
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(entity.id)
+            ?: throw this.maiaProblems.recordNotFound("UserGroupMembership")
+
+        this.entityValidator.validate(
+            UserGroupMembershipEntity(
+                createdTimestamp = existing.createdTimestamp,
+                effectiveFrom = entity.effectiveFrom,
+                effectiveTo = entity.effectiveTo,
+                id = existing.id,
+                user = entity.user,
+                userGroup = entity.userGroup
+            )
+        ).throwIfInvalid()
+
+        val updater = UserGroupMembershipEntityUpdater.forPrimaryKey(entity.id) {
+            effectiveFrom(entity.effectiveFrom)
+            effectiveTo(entity.effectiveTo)
+            userGroup(entity.userGroup)
+            user(entity.user)
+        }
+
+        setFields(updater)
+
+    }
+
+
     @Transactional(readOnly = true)
     fun fetchForEdit(id: UUID): UserGroupMembershipFetchForEditDto {
 

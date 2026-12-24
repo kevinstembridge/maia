@@ -50,6 +50,20 @@ in `maia-showcase/service`.
 
 
 
+## Updating a whole Entity from code
+
+An Entity that opts in to the Entity validator gets `update(entity)` on its generated CRUD service, mirroring
+`create(entity)`, for code that builds an Entity directly. It loads the stored row (a missing row throws the same
+`record_not_found` problem as the DTO update), overlays the fields the Spec marks as editable by user or modifiable by
+system (including `effectiveFrom`/`effectiveTo`, `lastModifiedBy` and `lastModifiedTimestamp`, as the caller supplies
+them) and keeps every other stored value, such as the primary key and create-only fields. It validates the merged
+Entity (a breach throws `EntityValidationException`, nothing is written), then persists through `setFields`, so CRUD
+listeners are notified. For a Versioned entity the passed Entity's `version` is the optimistic locking version: a
+stale one throws `OptimisticLockingException`. Entities that have not opted in, or have no modifiable fields, get no
+`update(entity)`; `setFields(updater)` is unchanged and still does not validate.
+
+
+
 ## Migrating to Entity validators
 
 Opting an Entity in with `withEntityValidator = WithEntityValidator.TRUE` changes behaviour for that Entity's clients.

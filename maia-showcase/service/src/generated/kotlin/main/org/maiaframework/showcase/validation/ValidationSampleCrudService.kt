@@ -133,6 +133,81 @@ class ValidationSampleCrudService(
     }
 
 
+    @Transactional
+    fun update(entity: ValidationSampleEntity) {
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(entity.id)
+            ?: throw this.maiaProblems.recordNotFound("ValidationSample")
+
+        this.entityValidator.validate(
+            ValidationSampleEntity(
+                baseCode = entity.baseCode,
+                baseName = entity.baseName,
+                createdTimestamp = existing.createdTimestamp,
+                email = entity.email,
+                emailNullable = entity.emailNullable,
+                groupCode = entity.groupCode,
+                id = existing.id,
+                itemCode = entity.itemCode,
+                lengthText = entity.lengthText,
+                lengthTextNullable = entity.lengthTextNullable,
+                maxCount = entity.maxCount,
+                maxCountNullable = entity.maxCountNullable,
+                minCount = entity.minCount,
+                minCountNullable = entity.minCountNullable,
+                notBlankText = entity.notBlankText,
+                notBlankTextNullable = entity.notBlankTextNullable,
+                notEmptyText = entity.notEmptyText,
+                notEmptyTextNullable = entity.notEmptyTextNullable,
+                optionalNote = entity.optionalNote,
+                optionalRef = entity.optionalRef,
+                ref = entity.ref,
+                requiredNote = entity.requiredNote,
+                sampleEnum = entity.sampleEnum,
+                sampleEnumNullable = entity.sampleEnumNullable,
+                samplePeriod = entity.samplePeriod,
+                samplePeriodNullable = entity.samplePeriodNullable,
+                uniqueCode = entity.uniqueCode,
+                website = entity.website,
+                websiteNullable = entity.websiteNullable
+            )
+        ).throwIfInvalid()
+
+        val updater = ValidationSampleEntityUpdater.forPrimaryKey(entity.id) {
+            requiredNote(entity.requiredNote)
+            optionalNote(entity.optionalNote)
+            notBlankText(entity.notBlankText)
+            notBlankTextNullable(entity.notBlankTextNullable)
+            notEmptyText(entity.notEmptyText)
+            notEmptyTextNullable(entity.notEmptyTextNullable)
+            lengthText(entity.lengthText)
+            lengthTextNullable(entity.lengthTextNullable)
+            minCount(entity.minCount)
+            minCountNullable(entity.minCountNullable)
+            maxCount(entity.maxCount)
+            maxCountNullable(entity.maxCountNullable)
+            email(entity.email)
+            emailNullable(entity.emailNullable)
+            website(entity.website)
+            websiteNullable(entity.websiteNullable)
+            sampleEnum(entity.sampleEnum)
+            sampleEnumNullable(entity.sampleEnumNullable)
+            samplePeriod(entity.samplePeriod)
+            samplePeriodNullable(entity.samplePeriodNullable)
+            uniqueCode(entity.uniqueCode)
+            groupCode(entity.groupCode)
+            itemCode(entity.itemCode)
+            ref(entity.ref)
+            optionalRef(entity.optionalRef)
+            baseName(entity.baseName)
+            baseCode(entity.baseCode)
+        }
+
+        setFields(updater)
+
+    }
+
+
     @Transactional(readOnly = true)
     fun existsByUniqueCode(uniqueCode: String): Boolean {
 

@@ -40,6 +40,35 @@ class LeftToRightSystemSingleEffectiveCrudService(
 
 
     @Transactional
+    fun update(entity: LeftToRightSystemSingleEffectiveEntity) {
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(entity.id)
+            ?: throw this.maiaProblems.recordNotFound("LeftToRightSystemSingleEffective")
+
+        this.entityValidator.validate(
+            LeftToRightSystemSingleEffectiveEntity(
+                createdTimestamp = existing.createdTimestamp,
+                effectiveFrom = entity.effectiveFrom,
+                effectiveTo = entity.effectiveTo,
+                id = existing.id,
+                leftSystemSingleEffective = entity.leftSystemSingleEffective,
+                rightSystemSingleEffective = entity.rightSystemSingleEffective
+            )
+        ).throwIfInvalid()
+
+        val updater = LeftToRightSystemSingleEffectiveEntityUpdater.forPrimaryKey(entity.id) {
+            effectiveFrom(entity.effectiveFrom)
+            effectiveTo(entity.effectiveTo)
+            leftSystemSingleEffective(entity.leftSystemSingleEffective)
+            rightSystemSingleEffective(entity.rightSystemSingleEffective)
+        }
+
+        setFields(updater)
+
+    }
+
+
+    @Transactional
     fun setFields(updater: LeftToRightSystemSingleEffectiveEntityUpdater): Int {
 
         val count = this.entityRepo.setFields(updater)

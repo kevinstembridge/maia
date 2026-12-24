@@ -94,6 +94,41 @@ class HistorySampleCrudService(
     }
 
 
+    @Transactional
+    fun update(entity: HistorySampleEntity) {
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(entity.id)
+            ?: throw this.maiaProblems.recordNotFound("HistorySample")
+
+        if (entity.version != existing.version) {
+            throw OptimisticLockingException(HistorySampleEntityMeta.TABLE_NAME, mapOf("id" to existing.id), entity.version)
+        }
+
+        this.entityValidator.validate(
+            HistorySampleEntity(
+                createdBy = existing.createdBy,
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                lastModifiedBy = entity.lastModifiedBy,
+                lastModifiedTimestamp = entity.lastModifiedTimestamp,
+                someInt = entity.someInt,
+                someString = entity.someString,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
+        val updater = HistorySampleEntityUpdater.forPrimaryKey(entity.id, entity.version) {
+            someString(entity.someString)
+            someInt(entity.someInt)
+            lastModifiedTimestamp(entity.lastModifiedTimestamp)
+            lastModifiedBy(entity.lastModifiedBy)
+        }
+
+        setFields(updater)
+
+    }
+
+
     @Transactional(readOnly = true)
     fun fetchForEdit(id: UUID): HistorySampleFetchForEditDto {
 

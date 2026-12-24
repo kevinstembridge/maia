@@ -42,6 +42,38 @@ class ChildOneCrudService(
 
 
     @Transactional
+    fun update(entity: ChildOneEntity) {
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(entity.id)
+            ?: throw this.maiaProblems.recordNotFound("ChildOne")
+
+        this.entityValidator.validate(
+            ChildOneEntity(
+                createdBy = existing.createdBy,
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                lastModifiedBy = entity.lastModifiedBy,
+                lastModifiedTimestamp = entity.lastModifiedTimestamp,
+                someInt = entity.someInt,
+                someString = entity.someString,
+                someUniqueString = entity.someUniqueString
+            )
+        ).throwIfInvalid()
+
+        val updater = ChildOneEntityUpdater.forPrimaryKey(entity.id) {
+            someInt(entity.someInt)
+            someString(entity.someString)
+            someUniqueString(entity.someUniqueString)
+            lastModifiedTimestamp(entity.lastModifiedTimestamp)
+            lastModifiedBy(entity.lastModifiedBy)
+        }
+
+        setFields(updater)
+
+    }
+
+
+    @Transactional
     fun setFields(updater: ChildOneEntityUpdater): Int {
 
         val count = this.entityRepo.setFields(updater)

@@ -85,6 +85,39 @@ class LeftToRightComplexCrudService(
     }
 
 
+    @Transactional
+    fun update(entity: LeftToRightComplexEntity) {
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(entity.id)
+            ?: throw this.maiaProblems.recordNotFound("LeftToRightComplex")
+
+        this.entityValidator.validate(
+            LeftToRightComplexEntity(
+                createdTimestamp = existing.createdTimestamp,
+                effectiveFrom = entity.effectiveFrom,
+                effectiveTo = entity.effectiveTo,
+                id = existing.id,
+                lastModifiedTimestamp = entity.lastModifiedTimestamp,
+                left = entity.left,
+                right = entity.right,
+                someIntOnComplex = entity.someIntOnComplex
+            )
+        ).throwIfInvalid()
+
+        val updater = LeftToRightComplexEntityUpdater.forPrimaryKey(entity.id) {
+            effectiveFrom(entity.effectiveFrom)
+            effectiveTo(entity.effectiveTo)
+            someIntOnComplex(entity.someIntOnComplex)
+            lastModifiedTimestamp(entity.lastModifiedTimestamp)
+            left(entity.left)
+            right(entity.right)
+        }
+
+        setFields(updater)
+
+    }
+
+
     @Transactional(readOnly = true)
     fun fetchForEdit(id: UUID): LeftToRightComplexFetchForEditDto {
 

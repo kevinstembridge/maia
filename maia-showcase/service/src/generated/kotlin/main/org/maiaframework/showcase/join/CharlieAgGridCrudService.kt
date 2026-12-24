@@ -75,6 +75,31 @@ class CharlieAgGridCrudService(
     }
 
 
+    @Transactional
+    fun update(entity: CharlieAgGridEntity) {
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(entity.id)
+            ?: throw this.maiaProblems.recordNotFound("CharlieAgGrid")
+
+        this.entityValidator.validate(
+            CharlieAgGridEntity(
+                bravo = entity.bravo,
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                someInt = existing.someInt,
+                someString = existing.someString
+            )
+        ).throwIfInvalid()
+
+        val updater = CharlieAgGridEntityUpdater.forPrimaryKey(entity.id) {
+            bravo(entity.bravo)
+        }
+
+        setFields(updater)
+
+    }
+
+
     @Transactional(readOnly = true)
     fun fetchForEdit(id: UUID): CharlieAgGridFetchForEditDto {
 

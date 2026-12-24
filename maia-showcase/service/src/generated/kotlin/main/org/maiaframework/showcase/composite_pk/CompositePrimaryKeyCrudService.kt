@@ -73,6 +73,35 @@ class CompositePrimaryKeyCrudService(
     }
 
 
+    @Transactional
+    fun update(entity: CompositePrimaryKeyEntity) {
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(CompositePrimaryKeyEntityPk(entity.someInt, entity.someString))
+            ?: throw this.maiaProblems.recordNotFound("CompositePrimaryKey")
+
+        if (entity.version != existing.version) {
+            throw OptimisticLockingException(CompositePrimaryKeyEntityMeta.TABLE_NAME, mapOf("someInt" to existing.someInt, "someString" to existing.someString), entity.version)
+        }
+
+        this.entityValidator.validate(
+            CompositePrimaryKeyEntity(
+                createdTimestamp = existing.createdTimestamp,
+                someInt = existing.someInt,
+                someModifiableString = entity.someModifiableString,
+                someString = existing.someString,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
+        val updater = CompositePrimaryKeyEntityUpdater.forPrimaryKey(CompositePrimaryKeyEntityPk(entity.someInt, entity.someString), entity.version) {
+            someModifiableString(entity.someModifiableString)
+        }
+
+        setFields(updater)
+
+    }
+
+
     @Transactional(readOnly = true)
     fun fetchForEdit(primaryKey: CompositePrimaryKeyEntityPk): CompositePrimaryKeyFetchForEditDto {
 

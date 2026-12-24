@@ -77,6 +77,36 @@ class AlphaWithHistoryCrudService(
     }
 
 
+    @Transactional
+    fun update(entity: AlphaWithHistoryEntity) {
+
+        val existing = this.entityRepo.findByPrimaryKeyOrNull(entity.id)
+            ?: throw this.maiaProblems.recordNotFound("AlphaWithHistory")
+
+        if (entity.version != existing.version) {
+            throw OptimisticLockingException(AlphaWithHistoryEntityMeta.TABLE_NAME, mapOf("id" to existing.id), entity.version)
+        }
+
+        this.entityValidator.validate(
+            AlphaWithHistoryEntity(
+                createdTimestamp = existing.createdTimestamp,
+                id = existing.id,
+                someInt = entity.someInt,
+                someString = entity.someString,
+                version = existing.version
+            )
+        ).throwIfInvalid()
+
+        val updater = AlphaWithHistoryEntityUpdater.forPrimaryKey(entity.id, entity.version) {
+            someInt(entity.someInt)
+            someString(entity.someString)
+        }
+
+        setFields(updater)
+
+    }
+
+
     @Transactional(readOnly = true)
     fun fetchForEdit(id: UUID): AlphaWithHistoryFetchForEditDto {
 
