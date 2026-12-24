@@ -502,7 +502,7 @@ class ValidationSampleBlackBoxTest : AbstractBlackBoxTest() {
         "notBlankTextNullable" to "x",
         "notEmptyText" to "x",
         "notEmptyTextNullable" to "x",
-        "optionalNote" to null,
+        "optionalNote" to "note",
         "optionalRef" to null,
         "ref" to refId,
         "requiredNote" to "note",

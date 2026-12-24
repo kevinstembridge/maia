@@ -24,7 +24,7 @@ export class PropsHistoryBlotterService {
     public search(entityId: string, searchModel: any): Observable<SearchResultPage<PropsHistoryBlotterRowDto>> {
 
         return this.http.post<SearchResultPage<PropsHistoryBlotterRowDto>>(
-                `/api/props/${entityId}/history/search`,
+                `/api/sys_ops/props/${entityId}/history/search`,
                 searchModel,
                 this.httpOptions);
 

@@ -24,7 +24,7 @@ export class OrgUserGroupHistoryBlotterService {
     public search(entityId: string, searchModel: any): Observable<SearchResultPage<OrgUserGroupHistoryBlotterRowDto>> {
 
         return this.http.post<SearchResultPage<OrgUserGroupHistoryBlotterRowDto>>(
-                `/api/org-user-group/${entityId}/history/search`,
+                `/api/ops/org-user-group/${entityId}/history/search`,
                 searchModel,
                 this.httpOptions);
 

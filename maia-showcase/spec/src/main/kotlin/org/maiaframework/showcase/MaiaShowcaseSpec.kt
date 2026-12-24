@@ -2717,6 +2717,9 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
             editableByUser()
             nullable()
         }
+        // Conditional presence rules: the optional note is present exactly when the nullable enum above is not OK.
+        requiredUnless("optionalNote", "sampleEnumNullable", "OK")
+        forbiddenWhen("optionalNote", "sampleEnumNullable", "OK")
         field("samplePeriod", FieldTypes.period) {
             fieldDisplayName("Sample Period")
             editableByUser()

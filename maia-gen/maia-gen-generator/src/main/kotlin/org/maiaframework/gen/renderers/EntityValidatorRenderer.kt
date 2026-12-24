@@ -1,6 +1,8 @@
 package org.maiaframework.gen.renderers
 
 import org.maiaframework.gen.spec.definition.lang.ClassFieldDef
+import org.maiaframework.gen.spec.definition.ConditionalPresenceKind
+import org.maiaframework.gen.spec.definition.ConditionalPresenceRuleDef
 import org.maiaframework.gen.spec.definition.DatabaseIndexDef
 import org.maiaframework.gen.spec.definition.EntityDef
 import org.maiaframework.gen.spec.definition.EntityFieldDef
@@ -67,12 +69,42 @@ class EntityValidatorRenderer(
 
         this.entityDef.allEntityFieldsSorted.forEach { renderFieldChecks(it) }
 
+        this.entityDef.conditionalPresenceRuleDefs.forEach { renderConditionalPresenceCheck(it) }
+
         this.entityDef.validatorUniqueIndexDefs.filter { it.isMultiField }.forEach { renderMultiFieldUniqueCheck(it) }
 
         blankLine()
         appendLine("        return violations.toResult()")
         blankLine()
         appendLine("    }")
+
+    }
+
+
+    /**
+     * A Conditional presence rule is about one field's presence given another's value, so it is a field-level
+     * Violation on the dependent field, with the other field and the values as parameters. A null enum field
+     * counts as not being one of the values.
+     */
+    private fun renderConditionalPresenceCheck(rule: ConditionalPresenceRuleDef) {
+
+        val dependent = rule.dependentFieldDef
+        val whenField = rule.whenFieldDef
+        val dependentName = dependent.classFieldName.value
+        val whenName = whenField.classFieldName.value
+        val valueList = rule.values.joinToString(", ") { "\"$it\"" }
+        val whenExpression = if (whenField.nullable) "entity.$whenName?.name" else "entity.$whenName.name"
+        val parameters = "mapOf(\"whenField\" to \"$whenName\", \"values\" to listOf($valueList))"
+        val message = "${`escaped label of`(dependent)} ${rule.kind.messagePhrase} ${`escaped label of`(whenField)} is ${rule.values.joinToString(" or ")}"
+
+        // Required unless: absent while the other field is not one of the values. Forbidden when: present while it is.
+        val (presenceTest, membershipTest) = when (rule.kind) {
+            ConditionalPresenceKind.REQUIRED_UNLESS -> "== null" to "!in"
+            ConditionalPresenceKind.FORBIDDEN_WHEN -> "!= null" to "in"
+        }
+
+        blankLine()
+        appendLine("        if (entity.$dependentName $presenceTest && $whenExpression $membershipTest listOf($valueList)) { violations.add(ConstraintKind.${rule.kind.name}, \"$dependentName\", $parameters, \"$message\") }")
 
     }
 

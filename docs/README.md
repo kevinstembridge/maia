@@ -80,3 +80,13 @@ Entities that have not opted in are unchanged. See ADR 0014 for the reasoning.
   version should reload the record instead.
 - **Field constraints.** `notEmptyConstraint()` is refused at generation time on a non-string field, the same as
   `notBlankConstraint()`; the error names the Entity and field.
+- **Conditional presence rules.** An opted-in Entity can declare that a nullable field's presence depends on the value
+  of an enum field: `requiredUnless(field, whenField, vararg values)` makes the field required unless the enum field
+  has one of the values, and `forbiddenWhen(field, whenField, vararg values)` makes it forbidden when it has one. Both
+  may be declared on one field. A broken rule is a field-level Violation on the dependent field with the code
+  `REQUIRED_UNLESS` or `FORBIDDEN_WHEN` (not `REQUIRED`, which still means a request left out a required field) and
+  the parameters `whenField` and `values`. A null enum field counts as not having one of the values, so
+  `requiredUnless` then requires the field and `forbiddenWhen` does not apply. A declaration that cannot work (the
+  other field is not an enum, a value the enum lacks, no values, a field that is not nullable, a field that depends on
+  itself, or an Entity that has not opted in) is refused at generation time. The worked example is `optionalNote` on
+  `ValidationSample`.

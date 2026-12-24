@@ -30,7 +30,7 @@ export class PropsHistoryBlotterAgGridDatasource implements IDatasource {
     getRows(params: IGetRowsParams): void {
 
         this.http.post<SearchResultPage<PropsHistoryBlotterRowDto>>(
-            `/api/props/${this.entityId}/history/search`,
+            `/api/sys_ops/props/${this.entityId}/history/search`,
             params
         ).subscribe({
            next: searchResultPage => params.successCallback(searchResultPage.results, searchResultPage.totalResultCount)

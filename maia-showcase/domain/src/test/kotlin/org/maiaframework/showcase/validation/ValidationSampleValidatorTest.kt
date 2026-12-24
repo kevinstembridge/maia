@@ -92,7 +92,9 @@ class ValidationSampleValidatorTest {
         groupCode: String = "g",
         itemCode: String = "i",
         ref: UUID = knownRef,
-        optionalRef: UUID? = null
+        optionalRef: UUID? = null,
+        optionalNote: String? = "note",
+        sampleEnumNullable: SomeEnum? = null
     ) = ValidationSampleEntity.newInstance(
         baseCode = baseCode,
         baseName = baseName,
@@ -110,12 +112,12 @@ class ValidationSampleValidatorTest {
         notBlankTextNullable = notBlankTextNullable,
         notEmptyText = notEmptyText,
         notEmptyTextNullable = notEmptyTextNullable,
-        optionalNote = null,
+        optionalNote = optionalNote,
         optionalRef = optionalRef,
         ref = ref,
         requiredNote = requiredNote,
         sampleEnum = SomeEnum.OK,
-        sampleEnumNullable = null,
+        sampleEnumNullable = sampleEnumNullable,
         samplePeriod = java.time.Period.ofYears(1),
         samplePeriodNullable = null,
         uniqueCode = uniqueCode,
@@ -363,6 +365,84 @@ class ValidationSampleValidatorTest {
 
         assertThat(result.violations.single().field).isEqualTo("optionalRef")
         assertThat(result.codesFor("optionalRef")).containsExactly(ConstraintKind.FOREIGN_KEY)
+
+    }
+
+
+
+    @Test
+    fun `a field required unless another is OK is a violation when that is not OK and the field is absent`() {
+
+        val result = validator.validate(sample(sampleEnumNullable = SomeEnum.NOT_OK, optionalNote = null))
+
+        val violation = result.violations.single { it.code == ConstraintKind.REQUIRED_UNLESS }
+        assertThat(violation.field).isEqualTo("optionalNote")
+        assertThat(violation.parameters).isEqualTo(mapOf("whenField" to "sampleEnumNullable", "values" to listOf("OK")))
+        assertThat(violation.message).isEqualTo("Optional Note is required unless Sample Enum Nullable is OK")
+
+    }
+
+
+    @Test
+    fun `a field required unless another is OK is not a violation when that is OK, or when the field is present`() {
+
+        assertThat(validator.validate(sample(sampleEnumNullable = SomeEnum.OK, optionalNote = null)).isValid).isTrue()
+        assertThat(validator.validate(sample(sampleEnumNullable = SomeEnum.NOT_OK, optionalNote = "note")).isValid).isTrue()
+
+    }
+
+
+    @Test
+    fun `when the other field is null the condition is not met, so the field is required`() {
+
+        val absent = validator.validate(sample(sampleEnumNullable = null, optionalNote = null))
+        val present = validator.validate(sample(sampleEnumNullable = null, optionalNote = "note"))
+
+        assertThat(absent.codesFor("optionalNote")).containsExactly(ConstraintKind.REQUIRED_UNLESS)
+        assertThat(present.isValid).isTrue()
+
+    }
+
+
+    @Test
+    fun `a field forbidden when another is OK is a violation when that is OK and the field is present`() {
+
+        val result = validator.validate(sample(sampleEnumNullable = SomeEnum.OK, optionalNote = "note"))
+
+        val violation = result.violations.single { it.code == ConstraintKind.FORBIDDEN_WHEN }
+        assertThat(violation.field).isEqualTo("optionalNote")
+        assertThat(violation.parameters).isEqualTo(mapOf("whenField" to "sampleEnumNullable", "values" to listOf("OK")))
+        assertThat(violation.message).isEqualTo("Optional Note must be empty when Sample Enum Nullable is OK")
+
+    }
+
+
+    @Test
+    fun `a field forbidden when another is OK is not a violation when that is not OK, or the field is absent`() {
+
+        assertThat(validator.validate(sample(sampleEnumNullable = SomeEnum.OK, optionalNote = null)).isValid).isTrue()
+        assertThat(validator.validate(sample(sampleEnumNullable = SomeEnum.NOT_OK, optionalNote = "note")).isValid).isTrue()
+
+    }
+
+
+    @Test
+    fun `when the other field is null a forbiddenWhen rule does not apply`() {
+
+        assertThat(validator.validate(sample(sampleEnumNullable = null, optionalNote = "note")).codesFor("optionalNote")).isEmpty()
+
+    }
+
+
+    @Test
+    fun `both rules on one field make it present exactly when the other field is not OK`() {
+
+        fun codes(enum: SomeEnum?, note: String?) = validator.validate(sample(sampleEnumNullable = enum, optionalNote = note)).codesFor("optionalNote")
+
+        assertThat(codes(SomeEnum.OK, null)).isEmpty()
+        assertThat(codes(SomeEnum.OK, "note")).containsExactly(ConstraintKind.FORBIDDEN_WHEN)
+        assertThat(codes(SomeEnum.NOT_OK, "note")).isEmpty()
+        assertThat(codes(SomeEnum.NOT_OK, null)).containsExactly(ConstraintKind.REQUIRED_UNLESS)
 
     }
 

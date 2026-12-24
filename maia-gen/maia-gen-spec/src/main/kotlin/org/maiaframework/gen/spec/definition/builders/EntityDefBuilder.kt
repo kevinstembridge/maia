@@ -11,6 +11,8 @@ import org.maiaframework.gen.spec.definition.EntityBaseName
 import org.maiaframework.gen.spec.definition.EntityDef
 import org.maiaframework.gen.spec.definition.EntityHistoryBlotterConfig
 import org.maiaframework.gen.spec.definition.EntityFieldDef
+import org.maiaframework.gen.spec.definition.ConditionalPresenceKind
+import org.maiaframework.gen.spec.definition.ConditionalPresenceRuleDef
 import org.maiaframework.gen.spec.definition.EnumDef
 import org.maiaframework.gen.spec.definition.EnumDefs
 import org.maiaframework.gen.spec.definition.ForeignKeyFieldDef
@@ -41,6 +43,7 @@ import org.maiaframework.gen.spec.definition.flags.WithHandCodedDao
 import org.maiaframework.gen.spec.definition.flags.WithHandCodedEntityDao
 import org.maiaframework.gen.spec.definition.flags.WithVersionHistory
 import org.maiaframework.gen.spec.definition.jdbc.TableColumnName
+import org.maiaframework.gen.spec.definition.lang.EnumFieldType
 import org.maiaframework.gen.spec.definition.lang.ClassFieldName
 import org.maiaframework.gen.spec.definition.lang.FieldType
 import org.maiaframework.gen.spec.definition.lang.FieldTypes
@@ -77,6 +80,17 @@ class EntityDefBuilder(
 
 
     private val indexDefBuilders = mutableListOf<IndexDefBuilder>()
+
+
+    private class PendingConditionalPresenceRule(
+        val kind: ConditionalPresenceKind,
+        val fieldName: String,
+        val whenFieldName: String,
+        val values: List<String>
+    )
+
+
+    private val pendingConditionalPresenceRules = mutableListOf<PendingConditionalPresenceRule>()
 
 
     private var tableName: TableName? = null
@@ -136,6 +150,7 @@ class EntityDefBuilder(
 
         val entityFieldDefs = buildEntityFieldDefs()
         val indexDefs = buildIndexDefs(entityFieldDefs)
+        val conditionalPresenceRuleDefs = buildConditionalPresenceRuleDefs(entityFieldDefs)
         val crudDef = this.crudDefBuilder.build(this.superclassEntityDef)
 
         val recordVersionHistory = if (this.superclassEntityDef?.withVersionHistory?.value == true) {
@@ -177,7 +192,8 @@ class EntityDefBuilder(
             isManyToManyJoinEntity = this.isManyToManyJoinEntity,
             historyBlotterConfig = this.historyBlotterConfig,
             shortcodeFieldForEntityRef = this.shortcodeFieldForEntityRef,
-            withEntityValidator = this.withEntityValidator
+            withEntityValidator = this.withEntityValidator,
+            conditionalPresenceRuleDefs = conditionalPresenceRuleDefs
         )
 
     }
@@ -271,6 +287,57 @@ class EntityDefBuilder(
             .plus(createdTimestampField)
             .plus(versionField)
             .filterNotNull()
+
+    }
+
+
+    private fun buildConditionalPresenceRuleDefs(entityFieldDefs: List<EntityFieldDef>): List<ConditionalPresenceRuleDef> {
+
+        if (this.pendingConditionalPresenceRules.isEmpty()) {
+            return emptyList()
+        }
+
+        val allFields = entityFieldDefs + (this.superclassEntityDef?.allEntityFields ?: emptyList())
+
+        return this.pendingConditionalPresenceRules.map { pending ->
+
+            val functionName = pending.kind.functionName
+            val ruleDescription = "$functionName(\"${pending.fieldName}\", \"${pending.whenFieldName}\") on entity '${this.entityBaseName}'"
+
+            if (!this.withEntityValidator.value) {
+                throw ModelDefinitionException("$ruleDescription is declared, but the Entity does not opt in to an Entity validator, which is what checks it. Set withEntityValidator = WithEntityValidator.TRUE.")
+            }
+
+            fun entityFieldNamed(name: String) = allFields.firstOrNull { it.classFieldName.value == name }
+                ?: throw ModelDefinitionException("$ruleDescription names field '$name', which does not exist on the entity.")
+
+            val dependent = entityFieldNamed(pending.fieldName)
+            val whenField = entityFieldNamed(pending.whenFieldName)
+
+            if (dependent.classFieldName == whenField.classFieldName) {
+                throw ModelDefinitionException("$ruleDescription makes field '${pending.fieldName}' depend on itself.")
+            }
+
+            if (!dependent.nullable) {
+                throw ModelDefinitionException("$ruleDescription is on field '${pending.fieldName}', which is not nullable, so its presence cannot depend on anything. Make the field nullable.")
+            }
+
+            val enumDef = (whenField.classFieldDef.fieldType as? EnumFieldType)?.enumDef
+                ?: throw ModelDefinitionException("$ruleDescription depends on field '${pending.whenFieldName}', which is not an enum.")
+
+            if (pending.values.isEmpty()) {
+                throw ModelDefinitionException("$ruleDescription has no values. Give $functionName at least one value of ${enumDef.uqcn}.")
+            }
+
+            val unknownValues = pending.values - enumDef.enumValueDefs.map { it.name }.toSet()
+
+            if (unknownValues.isNotEmpty()) {
+                throw ModelDefinitionException("$ruleDescription has values $unknownValues that are not constants of ${enumDef.uqcn}.")
+            }
+
+            ConditionalPresenceRuleDef(pending.kind, dependent, whenField, pending.values)
+
+        }
 
     }
 
@@ -798,6 +865,32 @@ class EntityDefBuilder(
         indexDefBuilder.init()
         this.indexDefBuilders.add(indexDefBuilder)
         return indexDefBuilder
+
+    }
+
+
+    /**
+     * A Conditional presence rule: the nullable field [fieldName] must be present unless the enum field
+     * [whenFieldName] has one of [values]. Checked by the Entity validator, so the Entity must opt in to one.
+     */
+    fun requiredUnless(fieldName: String, whenFieldName: String, vararg values: String) {
+
+        this.pendingConditionalPresenceRules.add(
+            PendingConditionalPresenceRule(ConditionalPresenceKind.REQUIRED_UNLESS, fieldName, whenFieldName, values.toList())
+        )
+
+    }
+
+
+    /**
+     * A Conditional presence rule: the nullable field [fieldName] must be absent when the enum field
+     * [whenFieldName] has one of [values]. Checked by the Entity validator, so the Entity must opt in to one.
+     */
+    fun forbiddenWhen(fieldName: String, whenFieldName: String, vararg values: String) {
+
+        this.pendingConditionalPresenceRules.add(
+            PendingConditionalPresenceRule(ConditionalPresenceKind.FORBIDDEN_WHEN, fieldName, whenFieldName, values.toList())
+        )
 
     }
 

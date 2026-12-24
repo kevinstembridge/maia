@@ -30,7 +30,7 @@ export class OrgUserGroupHistoryBlotterAgGridDatasource implements IDatasource {
     getRows(params: IGetRowsParams): void {
 
         this.http.post<SearchResultPage<OrgUserGroupHistoryBlotterRowDto>>(
-            `/api/org-user-group/${this.entityId}/history/search`,
+            `/api/ops/org-user-group/${this.entityId}/history/search`,
             params
         ).subscribe({
            next: searchResultPage => params.successCallback(searchResultPage.results, searchResultPage.totalResultCount)

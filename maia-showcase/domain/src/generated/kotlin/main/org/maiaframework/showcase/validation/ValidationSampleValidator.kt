@@ -122,6 +122,10 @@ class ValidationSampleValidator(
             if (!isValidUrl(value)) { violations.add(ConstraintKind.URL, "websiteNullable", emptyMap(), "Website Nullable must be a valid URL") }
         }
 
+        if (entity.optionalNote == null && entity.sampleEnumNullable?.name !in listOf("OK")) { violations.add(ConstraintKind.REQUIRED_UNLESS, "optionalNote", mapOf("whenField" to "sampleEnumNullable", "values" to listOf("OK")), "Optional Note is required unless Sample Enum Nullable is OK") }
+
+        if (entity.optionalNote != null && entity.sampleEnumNullable?.name in listOf("OK")) { violations.add(ConstraintKind.FORBIDDEN_WHEN, "optionalNote", mapOf("whenField" to "sampleEnumNullable", "values" to listOf("OK")), "Optional Note must be empty when Sample Enum Nullable is OK") }
+
         if (this.groupCodeAndItemCodeLookup.isTaken(entity.groupCode, entity.itemCode, entity.id)) { violations.add(ConstraintKind.UNIQUE, null, mapOf("fields" to listOf("groupCode", "itemCode")), "Group Code and Item Code combination is already in use") }
 
         return violations.toResult()

@@ -17,7 +17,7 @@ import java.util.UUID
 class OrgUserGroupHistoryBlotterSearchEndpoint(private val searchService: OrgUserGroupHistoryBlotterRowDtoSearchService) {
 
 
-    @PostMapping("/api/org-user-group/{entityId}/history/search", produces = [MediaType.APPLICATION_JSON_VALUE])
+    @PostMapping("/api/ops/org-user-group/{entityId}/history/search", produces = [MediaType.APPLICATION_JSON_VALUE])
     fun search(
         @PathVariable entityId: UUID,
         @RequestBody searchModel: AgGridSearchModel
@@ -28,7 +28,7 @@ class OrgUserGroupHistoryBlotterSearchEndpoint(private val searchService: OrgUse
     }
 
 
-    @PostMapping("/api/org-user-group/{entityId}/history/count")
+    @PostMapping("/api/ops/org-user-group/{entityId}/history/count")
     fun count(
         @PathVariable entityId: UUID,
         @RequestBody searchModel: AgGridSearchModel

@@ -57,7 +57,9 @@ class ValidationSampleBatchValidationTest : AbstractBlackBoxTest() {
         val lengthText: String = "abcd",
         val uniqueCode: String = "u-${UUID.randomUUID()}",
         val ref: UUID = refId,
-        val groupCode: String = "g-${UUID.randomUUID()}"
+        val groupCode: String = "g-${UUID.randomUUID()}",
+        val optionalNote: String? = "note",
+        val sampleEnumNullable: SomeEnum? = null
     ) {
 
         fun toEntity() = ValidationSampleEntity.newInstance(
@@ -65,8 +67,8 @@ class ValidationSampleBatchValidationTest : AbstractBlackBoxTest() {
             groupCode = groupCode, itemCode = "i", lengthText = lengthText, lengthTextNullable = null,
             maxCount = 100, maxCountNullable = null, minCount = 1, minCountNullable = null,
             notBlankText = "x", notBlankTextNullable = "x", notEmptyText = "x", notEmptyTextNullable = "x",
-            optionalNote = null, optionalRef = null, ref = ref, requiredNote = "note",
-            sampleEnum = SomeEnum.OK, sampleEnumNullable = null,
+            optionalNote = optionalNote, optionalRef = null, ref = ref, requiredNote = "note",
+            sampleEnum = SomeEnum.OK, sampleEnumNullable = sampleEnumNullable,
             samplePeriod = Period.ofYears(1), samplePeriodNullable = null,
             uniqueCode = uniqueCode, website = "https://example.com", websiteNullable = null
         )
@@ -76,8 +78,8 @@ class ValidationSampleBatchValidationTest : AbstractBlackBoxTest() {
             "groupCode" to groupCode, "itemCode" to "i", "lengthText" to lengthText, "lengthTextNullable" to null,
             "maxCount" to 100, "maxCountNullable" to null, "minCount" to 1, "minCountNullable" to null,
             "notBlankText" to "x", "notBlankTextNullable" to "x", "notEmptyText" to "x", "notEmptyTextNullable" to "x",
-            "optionalNote" to null, "optionalRef" to null, "ref" to ref, "requiredNote" to "note",
-            "sampleEnum" to "OK", "sampleEnumNullable" to null, "samplePeriod" to "P1Y", "samplePeriodNullable" to null,
+            "optionalNote" to optionalNote, "optionalRef" to null, "ref" to ref, "requiredNote" to "note",
+            "sampleEnum" to "OK", "sampleEnumNullable" to sampleEnumNullable?.name, "samplePeriod" to "P1Y", "samplePeriodNullable" to null,
             "uniqueCode" to uniqueCode, "website" to "https://example.com", "websiteNullable" to null
         ))
 
@@ -163,6 +165,25 @@ class ValidationSampleBatchValidationTest : AbstractBlackBoxTest() {
         assertThat(outcomes[1].result.shape()).containsExactly(ConstraintKind.LENGTH to "lengthText")
         assertThat(outcomes[3].result.shape()).containsExactly(ConstraintKind.UNIQUE to "uniqueCode")
         assertThat(outcomes[5].result.shape()).containsExactly(ConstraintKind.FOREIGN_KEY to "ref")
+
+    }
+
+
+    @Test
+    fun `a batch records the conditional presence Violations of a row and carries on`() {
+
+        val rows = listOf(
+            Row(),
+            Row(sampleEnumNullable = null, optionalNote = null),
+            Row(sampleEnumNullable = SomeEnum.OK, optionalNote = "note"),
+            Row(sampleEnumNullable = SomeEnum.NOT_OK, optionalNote = "note")
+        )
+
+        val outcomes = batchValidation.validateAll(rows.map { it.toEntity() })
+
+        assertThat(outcomes.map { it.result.isValid }).containsExactly(true, false, false, true)
+        assertThat(outcomes[1].result.shape()).containsExactly(ConstraintKind.REQUIRED_UNLESS to "optionalNote")
+        assertThat(outcomes[2].result.shape()).containsExactly(ConstraintKind.FORBIDDEN_WHEN to "optionalNote")
 
     }
 

@@ -7,6 +7,7 @@ package org.maiaframework.common.entityvalidation
 enum class ConstraintKind {
     EMAIL,
     ENUM,
+    FORBIDDEN_WHEN,
     FOREIGN_KEY,
     LENGTH,
     MAX,
@@ -16,6 +17,7 @@ enum class ConstraintKind {
     NOT_NULL,
     PERIOD,
     REQUIRED,
+    REQUIRED_UNLESS,
     UNIQUE,
     URL
 }

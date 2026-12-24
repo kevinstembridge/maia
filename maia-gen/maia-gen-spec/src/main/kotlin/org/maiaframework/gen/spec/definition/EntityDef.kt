@@ -86,7 +86,9 @@ class EntityDef(
      */
     private val shortcodeFieldForEntityRef: String? = null,
     /** Opt-in: generate an Entity validator. Only concrete, non-history Entities are eligible. */
-    val withEntityValidator: WithEntityValidator = WithEntityValidator.FALSE
+    val withEntityValidator: WithEntityValidator = WithEntityValidator.FALSE,
+    /** The Conditional presence rules the Entity validator checks. Empty unless the Entity opts in to one. */
+    val conditionalPresenceRuleDefs: List<ConditionalPresenceRuleDef> = emptyList()
 ) {
 
 

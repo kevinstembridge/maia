@@ -158,6 +158,10 @@ _Avoid_: Index (which means an Elasticsearch index)
 The generated check, opted into per concrete, non-history Entity, that decides whether an Entity instance obeys the constraints declared on its fields and Database Indexes. It runs automatically before an Entity is created or updated, and can be called directly by code that must carry on after a failure, such as a batch Job.
 _Avoid_: Bean validator, constraint checker
 
+**Conditional presence rule**:
+A rule declared on an Entity that makes one nullable field's presence depend on the value of another enum field: the field is either required unless the other field has one of the listed values, or forbidden when it has one. A broken one is a field-level Violation on the dependent field.
+_Avoid_: Cross-field constraint, dependent field rule
+
 **Validation result**:
 The outcome of running an Entity validator: every Violation found, or none. It is not an exception; the caller decides what to do with it.
 _Avoid_: Validation errors, constraint violations
