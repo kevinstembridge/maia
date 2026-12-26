@@ -12,4 +12,7 @@ dependencies {
 
     annotationProcessor("org.springframework.boot:spring-boot-autoconfigure-processor:3.5.6")
 
+    testImplementation("org.springframework.boot:spring-boot-starter-test")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+
 }

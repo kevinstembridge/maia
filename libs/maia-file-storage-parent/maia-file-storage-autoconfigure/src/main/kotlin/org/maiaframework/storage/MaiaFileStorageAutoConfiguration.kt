@@ -41,6 +41,35 @@ class MaiaFileStorageAutoConfiguration(private val properties: MaiaFileStoragePr
 
 
     @Bean
+    @Profile("fileStorage_s3")
+    @ConditionalOnMissingBean(FileStorage::class)
+    fun s3FileStorage(fileStorageEntryDao: FileStorageEntryDao): FileStorage {
+
+        val s3 = this.properties.s3
+
+        val settings = S3FileStorageSettings(
+            endpoint = s3.endpoint,
+            region = required(s3.region, "region"),
+            bucket = required(s3.bucket, "bucket"),
+            accessKey = required(s3.accessKey, "access-key"),
+            secretKey = required(s3.secretKey, "secret-key"),
+            pathStyleAccess = s3.pathStyleAccess
+        )
+
+        return S3FileStorage(settings, fileStorageEntryDao)
+
+    }
+
+
+    private fun required(value: String?, propertyName: String): String {
+
+        return value?.takeIf { it.isNotBlank() }
+            ?: throw IllegalStateException("Expecting maia.file-storage.s3.$propertyName to be configured.")
+
+    }
+
+
+    @Bean
     @ConditionalOnMissingBean(HazelcastConfig::class)
     fun fileStorageHazelcastConfig(): HazelcastConfig {
 

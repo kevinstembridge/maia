@@ -18,7 +18,17 @@ interface FileStorage {
     ): FileStorageEntryEntity
 
 
+    /** The caller must close the returned stream. */
     fun fetch(storageEntryId: UUID): Pair<FileStorageEntryEntity, InputStream>
+
+
+    /**
+     * Removes the stored bytes and the entry. Does nothing if there is no such entry.
+     *
+     * The bytes are removed first and are not restored if a surrounding transaction rolls back,
+     * so remove anything that references the entry before calling this.
+     */
+    fun delete(storageEntryId: UUID)
 
 
 }
