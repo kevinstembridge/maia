@@ -106,7 +106,7 @@ class ShowcaseSchemaCheckIntegrationTest {
 
         DriverManager.getConnection(container.jdbcUrl, container.username, container.password).use { connection ->
 
-            fun check() = SchemaComparator().compare(
+            fun check() = SchemaComparator(ExpectedCheckConstraintReader(connection)::storedDefinitionsFor).compare(
                 expectedTables,
                 PostgresSchemaIntrospector(connection).introspectSchemas(setOf("maia"))
                     .filter { it.schemaAndTableName == tableName }
@@ -153,7 +153,7 @@ class ShowcaseSchemaCheckIntegrationTest {
 
         DriverManager.getConnection(container.jdbcUrl, container.username, container.password).use { connection ->
 
-            fun check() = SchemaComparator().compare(
+            fun check() = SchemaComparator(ExpectedCheckConstraintReader(connection)::storedDefinitionsFor).compare(
                 expectedTables,
                 PostgresSchemaIntrospector(connection).introspectSchemas(setOf("maia"))
                     .filter { it.schemaAndTableName == tableName }

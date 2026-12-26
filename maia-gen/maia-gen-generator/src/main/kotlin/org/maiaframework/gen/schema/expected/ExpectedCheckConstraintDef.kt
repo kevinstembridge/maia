@@ -14,4 +14,11 @@ data class ExpectedCheckConstraintDef(
         get() = "CONSTRAINT $name CHECK ($conditionSql)"
 
 
+    /**
+     * The [name] as the database holds it, because Postgres folds an unquoted name to lower case. A function rather than a
+     * property, so that it stays out of the schema check's JSON report.
+     */
+    fun foldedName(): String = name.lowercase()
+
+
 }

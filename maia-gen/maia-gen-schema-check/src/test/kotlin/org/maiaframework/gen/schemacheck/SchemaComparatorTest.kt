@@ -15,7 +15,8 @@ import org.maiaframework.gen.spec.definition.jdbc.TableColumnName
 
 class SchemaComparatorTest {
 
-    private val comparator = SchemaComparator()
+    // None of the tables here has a check constraint.
+    private val comparator = SchemaComparator(storedCheckConstraintDefinitions = { emptyMap() })
 
     @Test
     fun `reports a missing table as an error`() {

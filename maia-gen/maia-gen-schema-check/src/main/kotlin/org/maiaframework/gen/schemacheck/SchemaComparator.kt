@@ -1,6 +1,8 @@
 package org.maiaframework.gen.schemacheck
 
+import org.maiaframework.gen.schema.expected.ExpectedCheckConstraintDef
 import org.maiaframework.gen.schema.expected.ExpectedTableDef
+import org.maiaframework.gen.schemacheck.actual.ActualCheckConstraintDef
 import org.maiaframework.gen.schemacheck.actual.ActualTableDef
 
 
@@ -9,7 +11,7 @@ import org.maiaframework.gen.schemacheck.actual.ActualTableDef
  * constraints, by constraint name as Postgres folds it. It must cover every check constraint of the table.
  */
 class SchemaComparator(
-    private val storedCheckConstraintDefinitions: (ExpectedTableDef) -> Map<String, String> = { emptyMap() }
+    private val storedCheckConstraintDefinitions: (ExpectedTableDef) -> Map<String, String>
 ) {
 
     fun compare(
@@ -134,19 +136,7 @@ class SchemaComparator(
             .filter { it.hasExpression || it.isPartial || it.columns.toSet() !in expectedIndexColumnSets }
             .map { it.name }
 
-        val expectedDefinitions = storedCheckConstraintDefinitions(expected)
-        val actualCheckConstraintsByName = actual.checkConstraints.associateBy { it.name }
-
-        val missingCheckConstraints = expected.checkConstraints.filter { it.name.lowercase() !in actualCheckConstraintsByName }
-
-        val mismatchedCheckConstraints = expected.checkConstraints.mapNotNull { checkConstraint ->
-            val actualDefinition = actualCheckConstraintsByName[checkConstraint.name.lowercase()]?.storedDefinition ?: return@mapNotNull null
-            val expectedDefinition = expectedDefinitions.getValue(checkConstraint.name.lowercase())
-            CheckConstraintMismatch(checkConstraint, expectedDefinition, actualDefinition).takeIf { expectedDefinition != actualDefinition }
-        }
-
-        val expectedCheckConstraintNames = expected.checkConstraints.map { it.name.lowercase() }.toSet()
-        val extraCheckConstraints = actual.checkConstraints.filter { it.name !in expectedCheckConstraintNames }
+        val (missingCheckConstraints, mismatchedCheckConstraints, extraCheckConstraints) = diffCheckConstraints(expected, actual)
 
         val status = if (missingColumns.isEmpty() && mismatchedColumns.isEmpty() && primaryKeyMismatch == null
             && missingForeignKeys.isEmpty() && missingCompositeForeignKeys.isEmpty() && missingIndexes.isEmpty()
@@ -178,5 +168,32 @@ class SchemaComparator(
         )
 
     }
+
+
+    private fun diffCheckConstraints(expected: ExpectedTableDef, actual: ActualTableDef): CheckConstraintDiff {
+
+        val expectedDefinitions = storedCheckConstraintDefinitions(expected)
+        val actualByName = actual.checkConstraints.associateBy { it.name }
+        val expectedNames = expected.checkConstraints.map { it.foldedName() }.toSet()
+
+        val mismatched = expected.checkConstraints.mapNotNull { checkConstraint ->
+            val actualDefinition = actualByName[checkConstraint.foldedName()]?.storedDefinition ?: return@mapNotNull null
+            val expectedDefinition = expectedDefinitions.getValue(checkConstraint.foldedName())
+            CheckConstraintMismatch(checkConstraint, expectedDefinition, actualDefinition).takeIf { expectedDefinition != actualDefinition }
+        }
+
+        return CheckConstraintDiff(
+            missing = expected.checkConstraints.filter { it.foldedName() !in actualByName },
+            mismatched = mismatched,
+            extra = actual.checkConstraints.filter { it.name !in expectedNames },
+        )
+
+    }
+
+    private data class CheckConstraintDiff(
+        val missing: List<ExpectedCheckConstraintDef>,
+        val mismatched: List<CheckConstraintMismatch>,
+        val extra: List<ActualCheckConstraintDef>,
+    )
 
 }

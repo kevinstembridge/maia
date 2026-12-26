@@ -3,8 +3,8 @@
 Compares the actual schema of a PostgreSQL database against the schema *implied* by an
 application's `ApplicationModelDef` (i.e. what the generator would derive from an
 `AbstractSpec` and its entity hierarchies), and reports any drift — missing tables/columns,
-type or nullability mismatches, missing primary keys, missing foreign keys, missing indexes,
-and check constraints that are missing or no longer say what the spec implies.
+type or nullability mismatches, missing primary keys, missing foreign keys, missing Database
+Indexes, and check constraints that are missing or no longer say what the spec implies.
 
 It leaves the database as it found it, but it can optionally draft the SQL that would fix
 what it found (`SchemaFixSqlGenerator`) — a starting point for a human to review, not something
@@ -127,8 +127,8 @@ there's no drift (in which case it just says so) — **always review it before r
 - A check constraint that is missing, or no longer says what the spec implies, is added or replaced
   by one live statement, after any column fixes to its table. The statement fails, changing nothing, if
   any row breaks the rule, so fix those rows first; a comment above it says so.
-- Anything that would only fix a WARNING (an extra table/column/foreign key/index/check constraint
-  not in the spec) is emitted commented-out, since the extra item might be intentional.
+- Anything that would only fix a WARNING (an extra table/column/foreign key/Database Index/check
+  constraint not in the spec) is emitted commented-out, since the extra item might be intentional.
 - A wholly missing table isn't reconstructed here — regenerate it via the module's create-table
   SQL script (`maia.sqlCreateScriptsDir`) instead.
 

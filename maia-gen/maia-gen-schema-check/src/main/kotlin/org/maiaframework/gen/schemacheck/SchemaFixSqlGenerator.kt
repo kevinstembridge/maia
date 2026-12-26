@@ -22,8 +22,8 @@ import org.maiaframework.gen.spec.definition.jdbc.TableColumnName
  *   NOT NULL column, or setting NOT NULL on one) is emitted commented-out behind a back-fill
  *   TODO, since the correct back-fill value is something only the spec author knows.
  * - Anything destructive that corrects a mere WARNING (an extra table/column/foreign
- *   key/index/check constraint not in the spec) is emitted commented-out, since the extra item may be
- *   intentional and the tool has no way to tell.
+ *   key/Database Index/check constraint not in the spec) is emitted commented-out, since the extra
+ *   item may be intentional and the tool has no way to tell.
  * - A wholly MISSING table isn't reconstructed here — that's what the generator's own
  *   create-table SQL script (maia.sqlCreateScriptsDir) is for.
  */
