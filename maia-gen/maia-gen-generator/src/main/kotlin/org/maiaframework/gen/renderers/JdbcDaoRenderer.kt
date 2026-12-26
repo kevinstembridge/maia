@@ -1538,7 +1538,7 @@ class JdbcDaoRenderer(
         val fieldNamesAnded = indexDef.lookupName
         val fieldNamesCsv = classFieldDefs.map { it.classFieldName }.joinToString()
 
-        val typeDiscriminatorClause = exactTypeClause()?.let { " and $it" }.orEmpty()
+        val typeDiscriminatorClause = uniqueLookupTypeClause()?.let { " and $it" }.orEmpty()
 
         val whereClause = indexDef.entityFieldDefs.joinToString(" and ") { equalsClause(it, indexDef) } + typeDiscriminatorClause
 
@@ -1693,7 +1693,7 @@ class JdbcDaoRenderer(
 
         appendWhereOrAndClauses(entityFieldDefs, indexDef)
 
-        exactTypeClause()?.let { appendLine("            and $it") }
+        uniqueLookupTypeClause()?.let { appendLine("            and $it") }
 
         appendLine("            \"\"\".trimIndent(),")
         appendLine("            SqlParams().apply {")
@@ -1906,7 +1906,7 @@ class JdbcDaoRenderer(
         appendLine("            from ${this.entityDef.schemaAndTableName}")
 
         appendWhereOrAndClauses(entityFieldDefs, indexDef)
-        exactTypeClause()?.let { appendLine("            and $it") }
+        uniqueLookupTypeClause()?.let { appendLine("            and $it") }
 
         appendLine("            and not ($primaryKeyColumns)")
         appendLine("            \"\"\".trimIndent(),")
@@ -1954,7 +1954,7 @@ class JdbcDaoRenderer(
         appendLine("            from ${this.entityDef.schemaAndTableName}")
 
         appendWhereOrAndClauses(entityFieldDefs, indexDef)
-        val typeClause = if (indexDef == null) subtypeRowsCondition else exactTypeClause()
+        val typeClause = if (indexDef == null) subtypeRowsCondition else uniqueLookupTypeClause()
         typeClause?.let { appendLine("            and $it") }
 
         appendLine("            \"\"\".trimIndent(),")
@@ -2041,10 +2041,11 @@ class JdbcDaoRenderer(
 
     /**
      * A unique Database Index in a hierarchy also covers the type discriminator, so each type may hold the same value. Its
-     * lookups match the exact type, as rows of a descendant could otherwise match too.
+     * lookups match the exact type, as rows of a descendant could otherwise match too. An abstract subtype has no type of its
+     * own, so its lookups match the rows of its descendants.
      */
-    private fun exactTypeClause(): String? =
-        entityDef.typeDiscriminatorOrNull?.let { "type_discriminator = '$it'" }
+    private fun uniqueLookupTypeClause(): String? =
+        entityDef.typeDiscriminatorOrNull?.let { "type_discriminator = '$it'" } ?: subtypeRowsCondition
 
 
     private fun `append the subtype rows clause`() {

@@ -34,7 +34,7 @@ class IndexNameClashTest {
 
 
     @Test
-    fun `siblings may not give the same name to different indexes`() {
+    fun `siblings may not give the same name to different Database Indexes`() {
 
         val limitedIndex: IndexDefBuilder.() -> Unit = {
             unique()
@@ -53,7 +53,7 @@ class IndexNameClashTest {
 
 
     @Test
-    fun `siblings may declare the same index, which is created once`() {
+    fun `siblings may declare the same Database Index, which is created once`() {
 
         val sharedIndex: IndexDefBuilder.() -> Unit = {
             unique()

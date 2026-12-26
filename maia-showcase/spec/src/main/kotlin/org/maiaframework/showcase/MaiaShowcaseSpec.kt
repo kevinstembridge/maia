@@ -3581,4 +3581,70 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
     }
 
 
+    /**
+     * A hierarchy with an abstract Entity in the middle. That has no type discriminator of its own, so the lookups on its unique
+     * Database Index must cover the rows of its two subtypes and leave out those of its sibling.
+     */
+    val abstractSubtypeRootEntityDef = entity(
+        "org.maiaframework.showcase.abstract_subtype",
+        "AbstractSubtypeRoot",
+        recordVersionHistory = false,
+        deletable = Deletable.TRUE
+    ) {
+        isAbstract = true
+        field("code", FieldTypes.string) {
+            fieldDisplayName("Code")
+            lengthConstraint(max = 50)
+        }
+    }
+
+
+    val abstractSubtypeMiddleEntityDef = entity(
+        "org.maiaframework.showcase.abstract_subtype",
+        "AbstractSubtypeMiddle",
+        recordVersionHistory = false,
+        deletable = Deletable.TRUE
+    ) {
+        superclass(abstractSubtypeRootEntityDef)
+        isAbstract = true
+        index {
+            unique()
+            withFieldAscending("code")
+        }
+    }
+
+
+    val abstractSubtypeLeafOneEntityDef = entity(
+        "org.maiaframework.showcase.abstract_subtype",
+        "AbstractSubtypeLeafOne",
+        recordVersionHistory = false,
+        deletable = Deletable.TRUE
+    ) {
+        superclass(abstractSubtypeMiddleEntityDef)
+        typeDiscriminator("LEAF_ONE")
+    }
+
+
+    val abstractSubtypeLeafTwoEntityDef = entity(
+        "org.maiaframework.showcase.abstract_subtype",
+        "AbstractSubtypeLeafTwo",
+        recordVersionHistory = false,
+        deletable = Deletable.TRUE
+    ) {
+        superclass(abstractSubtypeMiddleEntityDef)
+        typeDiscriminator("LEAF_TWO")
+    }
+
+
+    val abstractSubtypeSiblingEntityDef = entity(
+        "org.maiaframework.showcase.abstract_subtype",
+        "AbstractSubtypeSibling",
+        recordVersionHistory = false,
+        deletable = Deletable.TRUE
+    ) {
+        superclass(abstractSubtypeRootEntityDef)
+        typeDiscriminator("SIBLING")
+    }
+
+
 }

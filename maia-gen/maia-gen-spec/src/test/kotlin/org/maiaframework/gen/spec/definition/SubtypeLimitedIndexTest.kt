@@ -27,7 +27,7 @@ class SubtypeLimitedIndexTest {
 
 
     @Test
-    fun `an index limited to its own subtype must be unique`() {
+    fun `a Database Index limited to its own subtype must be unique`() {
 
         assertThatThrownBy {
             specWithIndexOnSubtype {
@@ -45,7 +45,7 @@ class SubtypeLimitedIndexTest {
 
 
     @Test
-    fun `an index limited to its own subtype must have an explicit name`() {
+    fun `a Database Index limited to its own subtype must have an explicit name`() {
 
         assertThatThrownBy {
             specWithIndexOnSubtype {
@@ -62,7 +62,7 @@ class SubtypeLimitedIndexTest {
 
 
     @Test
-    fun `an index limited to its own subtype needs an entity with a type discriminator`() {
+    fun `a Database Index limited to its own subtype needs an entity with a type discriminator`() {
 
         assertThatThrownBy {
             object : AbstractSpec(AppKey("Test")) {

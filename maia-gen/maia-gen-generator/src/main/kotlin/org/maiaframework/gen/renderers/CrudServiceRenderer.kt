@@ -544,12 +544,8 @@ class CrudServiceRenderer(
 
     private fun renderExistsByForUniqueIndex(databaseIndexDef: DatabaseIndexDef) {
 
-        databaseIndexDef.indexDef.classFieldDefs.forEach { fieldDef -> addImportFor(fieldDef.fieldType)}
-
         val functionName = databaseIndexDef.existsByFunctionName
-        val fieldNameAndTypesCsv = databaseIndexDef.indexDef.entityFieldDefs.joinToString(", ") {
-            "${it.classFieldName}: ${it.fieldType.unqualifiedToString}" + if (databaseIndexDef.indexDef.matchesNull(it)) "?" else ""
-        }
+        val fieldNameAndTypesCsv = buildLookupParameters(databaseIndexDef.indexDef).joinToString(", ")
         val fieldNamesCsv = databaseIndexDef.indexDef.classFieldDefs.map { it.classFieldName }.joinToString(", ")
 
         blankLine()

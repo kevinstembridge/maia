@@ -1,6 +1,5 @@
 package org.maiaframework.gen.renderers
 
-import org.maiaframework.domain.types.TypeDiscriminator
 import org.maiaframework.gen.renderers.SqlParamFunctions.sqlParamAddFunctionName
 import org.maiaframework.gen.spec.definition.ApplicationModelDef
 import org.maiaframework.gen.spec.definition.EntityDef
@@ -166,7 +165,7 @@ class SearchableDtoJdbcDaoRenderer(
 
     private fun `render typeDiscriminatorExpression class field`() {
 
-        typeDiscriminatorPredicate("type_discriminator")?.let {
+        typeDiscriminatorPredicate("type_discriminator", typeDiscriminators)?.let {
 
             blankLine()
             appendLine("    private val typeDiscriminatorExpression = \"$it\"")
@@ -379,21 +378,7 @@ class SearchableDtoJdbcDaoRenderer(
     // table in a type-discriminator hierarchy would also have a type_discriminator column.
     private fun typeDiscriminatorPredicate(): String? {
 
-        return typeDiscriminatorPredicate("$rootEntitySchemaAndTable.type_discriminator")
-
-    }
-
-
-    private fun typeDiscriminatorPredicate(
-        column: String,
-        discriminators: Collection<TypeDiscriminator> = typeDiscriminators
-    ): String? {
-
-        return when {
-            discriminators.size == 1 -> "$column = '${discriminators.first()}'"
-            discriminators.size > 1 -> "$column in (${discriminators.joinToString(", ") { "'${it.value}'" }})"
-            else -> null
-        }
+        return typeDiscriminatorPredicate("$rootEntitySchemaAndTable.type_discriminator", typeDiscriminators)
 
     }
 

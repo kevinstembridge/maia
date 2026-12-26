@@ -104,41 +104,35 @@ class IndexDef(
 
     fun asNonUnique(): IndexDef {
 
-        return if (isUnique) {
-            IndexDef(
-                entityBaseName,
-                indexName.replaceUidxSuffix(),
-                indexFieldDefs,
-                isUnique = false,
-                isSparse,
-                expireAfterSeconds,
-                withExistsEndpoint,
-                withPreAuthorize,
-                conditionDef,
-                limitedToSubtype,
-                nullsEqual
-            )
-        } else {
-            this
-        }
+        return if (isUnique) copy(indexName = indexName.replaceUidxSuffix(), isUnique = false) else this
 
     }
 
 
     fun withNamePrefix(prefix: String): IndexDef {
 
+        return copy(indexName = IndexName("${prefix}_${indexName.value}"))
+
+    }
+
+
+    private fun copy(
+        indexName: IndexName,
+        isUnique: Boolean = this.isUnique
+    ): IndexDef {
+
         return IndexDef(
-            entityBaseName,
-            IndexName("${prefix}_${indexName.value}"),
-            indexFieldDefs,
-            isUnique,
-            isSparse,
-            expireAfterSeconds,
-            withExistsEndpoint,
-            withPreAuthorize,
-            conditionDef,
-            limitedToSubtype,
-            nullsEqual
+            entityBaseName = this.entityBaseName,
+            indexName = indexName,
+            indexFieldDefs = this.indexFieldDefs,
+            isUnique = isUnique,
+            isSparse = this.isSparse,
+            expireAfterSeconds = this.expireAfterSeconds,
+            withExistsEndpoint = this.withExistsEndpoint,
+            withPreAuthorize = this.withPreAuthorize,
+            conditionDef = this.conditionDef,
+            limitedToSubtype = this.limitedToSubtype,
+            nullsEqual = this.nullsEqual
         )
 
     }

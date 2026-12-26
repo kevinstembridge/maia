@@ -1,5 +1,6 @@
 package org.maiaframework.gen.renderers
 
+import org.maiaframework.domain.types.TypeDiscriminator
 import org.maiaframework.gen.spec.definition.EntityHierarchy
 
 
@@ -13,12 +14,18 @@ fun EntityHierarchy.subtypeRowsCondition(column: String = "type_discriminator"):
         return null
     }
 
-    val discriminators = this.typeDiscriminators().map { "'$it'" }
+    return typeDiscriminatorPredicate(column, this.typeDiscriminators())
+
+}
+
+
+/** The SQL condition that the column holds one of the type discriminators, or null if there are none. */
+fun typeDiscriminatorPredicate(column: String, discriminators: Collection<TypeDiscriminator>): String? {
 
     return when (discriminators.size) {
         0 -> null
-        1 -> "$column = ${discriminators.single()}"
-        else -> "$column in (${discriminators.joinToString(", ")})"
+        1 -> "$column = '${discriminators.single()}'"
+        else -> "$column in (${discriminators.joinToString(", ") { "'$it'" }})"
     }
 
 }

@@ -986,3 +986,17 @@ CREATE TABLE maia.nulls_equal_fixed_base (
     PRIMARY KEY(id)
 );
 CREATE UNIQUE INDEX nulls_equal_fixed_one_code_note_key ON maia.nulls_equal_fixed_base(code, note, type_discriminator) NULLS NOT DISTINCT WHERE type_discriminator = 'ONE';
+
+
+-- Type Discriminators:
+--    AbstractSubtypeLeafOne -> LEAF_ONE
+--    AbstractSubtypeLeafTwo -> LEAF_TWO
+--    AbstractSubtypeSibling -> SIBLING
+CREATE TABLE maia.abstract_subtype_root (
+    type_discriminator text not null,
+    code text NOT NULL,
+    created_timestamp timestamp(3) with time zone NOT NULL,
+    id uuid NOT NULL,
+    PRIMARY KEY(id)
+);
+CREATE UNIQUE INDEX abstract_subtype_middle_code_uidx ON maia.abstract_subtype_root(code, type_discriminator);

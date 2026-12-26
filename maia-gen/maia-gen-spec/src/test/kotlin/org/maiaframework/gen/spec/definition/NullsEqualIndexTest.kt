@@ -31,7 +31,7 @@ class NullsEqualIndexTest {
 
 
     @Test
-    fun `an index that treats nulls as equal must be unique`() {
+    fun `a Database Index that treats nulls as equal must be unique`() {
 
         assertSpecError("thing_region_key", "must be unique") {
             indexName("thing_region_key")
@@ -43,7 +43,7 @@ class NullsEqualIndexTest {
 
 
     @Test
-    fun `an index that treats nulls as equal must have an explicit name`() {
+    fun `a Database Index that treats nulls as equal must have an explicit name`() {
 
         assertSpecError("indexName") {
             unique()
@@ -55,7 +55,7 @@ class NullsEqualIndexTest {
 
 
     @Test
-    fun `an index that treats nulls as equal must have a nullable field`() {
+    fun `a Database Index that treats nulls as equal must have a nullable field`() {
 
         assertSpecError("thing_name_key", "nullable") {
             unique()

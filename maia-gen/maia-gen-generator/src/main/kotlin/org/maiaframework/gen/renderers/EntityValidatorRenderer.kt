@@ -110,9 +110,9 @@ class EntityValidatorRenderer(
 
 
     /**
-     * A multi-field unique index clash is about the combination, so it is an object-level Violation: no field,
-     * the field names as parameters. A nullable member that is null skips the check, as the database treats
-     * nulls in a unique index as distinct, unless the index treats them as equal.
+     * A clash on a multi-field unique Database Index is about the combination, so it is an object-level Violation: no
+     * field, the field names as parameters. A nullable member that is null skips the check, as the database treats nulls
+     * in a unique Database Index as distinct, unless the Database Index treats them as equal.
      */
     private fun renderMultiFieldUniqueCheck(index: DatabaseIndexDef) {
 
@@ -221,7 +221,7 @@ class EntityValidatorRenderer(
         val uniqueIndexes = this.entityDef.validatorUniqueIndexDefs.filter { !it.isMultiField && it.indexDef.classFieldDefs.single().classFieldName == field.classFieldName }
 
         if (uniqueIndexes.isNotEmpty()) {
-            // Null can clash only on an index that treats nulls as equal, so only the others are guarded.
+            // Null can clash only on a Database Index that treats nulls as equal, so only the others are guarded.
             val (nullsEqualIndexes, otherIndexes) = uniqueIndexes.partition { it.indexDef.nullsEqual }
             val takenTests = { indexes: List<DatabaseIndexDef> ->
                 indexes.joinToString(" || ") { index ->

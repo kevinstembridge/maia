@@ -1,6 +1,5 @@
 package org.maiaframework.gen.renderers
 
-import org.maiaframework.domain.types.TypeDiscriminator
 import org.maiaframework.gen.spec.definition.ApplicationModelDef
 import org.maiaframework.gen.spec.definition.EntityDef
 import org.maiaframework.gen.spec.definition.EsDocDef
@@ -136,13 +135,7 @@ class EsDocRefreshRepoRenderer(
     /** A subclass entity shares its superclass's table, so its rows are restricted by type discriminator. */
     private fun discriminatorPredicate(entityDef: EntityDef, column: String): String? {
 
-        val discriminators: Collection<TypeDiscriminator> = applicationModelDef.entityHierarchyFor(entityDef).typeDiscriminators()
-
-        return when {
-            discriminators.size == 1 -> "$column = '${discriminators.first()}'"
-            discriminators.size > 1 -> "$column in (${discriminators.joinToString(", ") { "'${it.value}'" }})"
-            else -> null
-        }
+        return typeDiscriminatorPredicate(column, applicationModelDef.entityHierarchyFor(entityDef).typeDiscriminators())
 
     }
 
