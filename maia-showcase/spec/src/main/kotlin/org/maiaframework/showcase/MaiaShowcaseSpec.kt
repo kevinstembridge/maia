@@ -3060,6 +3060,111 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
 
 
     /**
+     * A hierarchy whose subtypes link to one another. Regions and cities share a foreign key to a country, and a city may
+     * also link to a region. These are not Self-references: each names one subtype, although all are stored in one table.
+     */
+    val subtypeLinkPlaceEntityDef = entity(
+        "org.maiaframework.showcase.subtype_link",
+        "SubtypeLinkPlace",
+        recordVersionHistory = false,
+        deletable = Deletable.TRUE
+    ) {
+        isAbstract = true
+        field("name", FieldTypes.string) {
+            fieldDisplayName("Name")
+            editableByUser()
+            lengthConstraint(max = 50)
+        }
+    }
+
+
+    val subtypeLinkCountryEntityDef = entity(
+        "org.maiaframework.showcase.subtype_link",
+        "SubtypeLinkCountry",
+        recordVersionHistory = false,
+        deletable = Deletable.TRUE,
+        withEntityValidator = WithEntityValidator.TRUE
+    ) {
+        superclass(subtypeLinkPlaceEntityDef)
+        typeDiscriminator("COUNTRY")
+        refDtoFieldNames("name")
+        crud {
+            authority(partySpec.writeAuthority)
+            create {
+                api {}
+            }
+            update {
+                api {}
+            }
+            delete {
+                api {}
+            }
+        }
+    }
+
+
+    val subtypeLinkRegionEntityDef = entity(
+        "org.maiaframework.showcase.subtype_link",
+        "SubtypeLinkRegion",
+        recordVersionHistory = false,
+        deletable = Deletable.TRUE,
+        withEntityValidator = WithEntityValidator.TRUE
+    ) {
+        superclass(subtypeLinkPlaceEntityDef)
+        typeDiscriminator("REGION")
+        refDtoFieldNames("name")
+        foreignKey("country", subtypeLinkCountryEntityDef) {
+            fieldDisplayName("Country")
+        }
+        crud {
+            authority(partySpec.writeAuthority)
+            create {
+                api {}
+            }
+            update {
+                api {}
+            }
+            delete {
+                api {}
+            }
+        }
+    }
+
+
+    val subtypeLinkCityEntityDef = entity(
+        "org.maiaframework.showcase.subtype_link",
+        "SubtypeLinkCity",
+        recordVersionHistory = false,
+        deletable = Deletable.TRUE,
+        withEntityValidator = WithEntityValidator.TRUE
+    ) {
+        superclass(subtypeLinkPlaceEntityDef)
+        typeDiscriminator("CITY")
+        refDtoFieldNames("name")
+        foreignKey("country", subtypeLinkCountryEntityDef) {
+            fieldDisplayName("Country")
+        }
+        foreignKey("region", subtypeLinkRegionEntityDef) {
+            fieldDisplayName("Region")
+            nullable()
+            editableByUser()
+        }
+        crud {
+            authority(partySpec.writeAuthority)
+            create {
+                api {}
+            }
+            update {
+                api {}
+            }
+            delete {
+                api {}
+            }
+        }
+    }
+
+
+    /**
      * Lowercased Database Indexes on a modifiable Entity, for upsert: `key` is not modifiable, so an upsert keeps its stored
      * casing, and `label` is, so an upsert replaces it. `alias` is nullable.
      */

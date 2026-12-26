@@ -141,6 +141,26 @@ export class ForeignKeyReferenceService {
     }
 
 
+    public checkSubtypeLinkCountryForReferences(id: string): Observable<ForeignKeyReferencesExistResponseDto> {
+
+        return this.http.get<ForeignKeyReferencesExistResponseDto>(
+            '/api/subtype-link-country/check_foreign_references/' + id,
+            this.httpOptions
+        );
+
+    }
+
+
+    public checkSubtypeLinkRegionForReferences(id: string): Observable<ForeignKeyReferencesExistResponseDto> {
+
+        return this.http.get<ForeignKeyReferencesExistResponseDto>(
+            '/api/subtype-link-region/check_foreign_references/' + id,
+            this.httpOptions
+        );
+
+    }
+
+
     public checkPartialIndexBoundaryForReferences(id: string): Observable<ForeignKeyReferencesExistResponseDto> {
 
         return this.http.get<ForeignKeyReferencesExistResponseDto>(
