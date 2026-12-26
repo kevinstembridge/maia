@@ -74,6 +74,30 @@ class EntityHierarchy(val entityDef: EntityDef) {
     }
 
 
+    /**
+     * The Entities of a hierarchy share a table, where the name of a Database Index must be unique. Two of them may still
+     * declare the same Database Index, which is created once.
+     */
+    fun validateDatabaseIndexNames() {
+
+        entityDefs
+            .flatMap { entityDef -> entityDef.indexDefs.map { entityDef.entityBaseName to it } }
+            .groupBy { (_, indexDef) -> indexDef.indexName.value.lowercase() }
+            .values
+            .forEach { declarations ->
+
+                val (firstEntityName, firstIndexDef) = declarations.first()
+
+                declarations.firstOrNull { (_, indexDef) -> !indexDef.isSameInDatabaseAs(firstIndexDef) }
+                    ?.let { (otherEntityName, _) ->
+                        throw ModelDefinitionException("Entities '$firstEntityName' and '$otherEntityName' share a table and declare different Database Indexes with the same name, '${firstIndexDef.indexName}'. Rename one of them.")
+                    }
+
+            }
+
+    }
+
+
     val requiresJsonMapper
         get() = entityDefs.any { it.hasAnyJsonFields } || entityDefs.any { it.hasAnyMapFields }
 

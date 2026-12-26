@@ -8,12 +8,13 @@ import org.maiaframework.showcase.AbstractBlackBoxTest
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.dao.DuplicateKeyException
 import org.springframework.http.HttpStatus
+import java.util.UUID
 
 
 /**
  * Seam: the generated endpoints and repos against real Postgres. A unique Database Index limited to its own subtype keeps
  * that subtype's rows unique, and leaves its siblings alone. A country's name is unique among countries, and a region's
- * name, ignoring case, is unique among the regions of its country. The names of cities are not unique.
+ * name, ignoring case, is unique among the regions of its country. Two cities of a country may have the same name.
  */
 class SubtypeLimitedIndexBlackBoxTest : AbstractBlackBoxTest() {
 
@@ -67,13 +68,16 @@ class SubtypeLimitedIndexBlackBoxTest : AbstractBlackBoxTest() {
     @Test
     fun `two rows of a sibling subtype may hold the same values as each other`() {
 
-        cityRepo.insert(city("Richmond"))
-        cityRepo.insert(city("Richmond"))
-        cityRepo.insert(city("RICHMOND"))
+        val victoria = region("Victoria")
+        val tasmania = region("Tasmania")
+        regionRepo.insert(victoria)
+        regionRepo.insert(tasmania)
 
-        create("city", "name" to "Richmond", "country" to australia.id, "region" to null).hasStatus(HttpStatus.CREATED)
+        cityRepo.insert(city("Richmond"))
+        cityRepo.insert(city("Richmond", victoria.id))
+        create("city", "name" to "Richmond", "country" to australia.id, "region" to tasmania.id).hasStatus(HttpStatus.CREATED)
 
-        assertThat(cityRepo.findAllAsSequence().toList()).hasSize(4)
+        assertThat(cityRepo.findAllAsSequence().toList()).hasSize(3)
 
     }
 
@@ -196,7 +200,8 @@ class SubtypeLimitedIndexBlackBoxTest : AbstractBlackBoxTest() {
     private fun region(name: String) = SubtypeLinkRegionEntity.newInstance(country = australia.id, name = name)
 
 
-    private fun city(name: String) = SubtypeLinkCityEntity.newInstance(country = australia.id, name = name, region = null)
+    private fun city(name: String, region: UUID? = null) =
+        SubtypeLinkCityEntity.newInstance(country = australia.id, name = name, region = region)
 
 
     private fun create(subtype: String, vararg fields: Pair<String, Any?>) =

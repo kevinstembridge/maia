@@ -873,6 +873,7 @@ CREATE TABLE maia.subtype_link_place (
     region_id uuid NULL REFERENCES maia.subtype_link_place(id),
     PRIMARY KEY(id)
 );
+CREATE UNIQUE INDEX subtype_link_city_country_region_name_key ON maia.subtype_link_place(country_id, region_id, lower(name), type_discriminator) NULLS NOT DISTINCT WHERE type_discriminator = 'CITY';
 CREATE UNIQUE INDEX subtype_link_region_country_name_key ON maia.subtype_link_place(country_id, lower(name), type_discriminator) WHERE type_discriminator = 'REGION';
 CREATE UNIQUE INDEX subtype_link_country_name_key ON maia.subtype_link_place(name, type_discriminator) WHERE type_discriminator = 'COUNTRY';
 
@@ -949,3 +950,39 @@ CREATE TABLE maia.partial_index_sample (
     PRIMARY KEY(id)
 );
 CREATE UNIQUE INDEX partial_index_sample_key_type_key ON maia.partial_index_sample(key, type) WHERE type IN ('CITY');
+
+
+CREATE TABLE maia.nulls_equal_sample (
+    alias text NULL,
+    code text NOT NULL,
+    created_timestamp timestamp(3) with time zone NOT NULL,
+    id uuid NOT NULL,
+    label text NULL,
+    type text NULL,
+    PRIMARY KEY(id)
+);
+CREATE UNIQUE INDEX nulls_equal_sample_code_type_key ON maia.nulls_equal_sample(code, type) NULLS NOT DISTINCT;
+CREATE UNIQUE INDEX nulls_equal_sample_type_alias_key ON maia.nulls_equal_sample(type, lower(alias)) NULLS NOT DISTINCT;
+
+
+CREATE TABLE maia.nulls_equal_single (
+    created_timestamp timestamp(3) with time zone NOT NULL,
+    id uuid NOT NULL,
+    key text NULL,
+    PRIMARY KEY(id)
+);
+CREATE UNIQUE INDEX nulls_equal_single_key_key ON maia.nulls_equal_single(key) NULLS NOT DISTINCT;
+
+
+-- Type Discriminators:
+--    NullsEqualFixedOne -> ONE
+--    NullsEqualFixedTwo -> TWO
+CREATE TABLE maia.nulls_equal_fixed_base (
+    type_discriminator text not null,
+    code text NOT NULL,
+    created_timestamp timestamp(3) with time zone NOT NULL,
+    id uuid NOT NULL,
+    note text NULL,
+    PRIMARY KEY(id)
+);
+CREATE UNIQUE INDEX nulls_equal_fixed_one_code_note_key ON maia.nulls_equal_fixed_base(code, note, type_discriminator) NULLS NOT DISTINCT WHERE type_discriminator = 'ONE';

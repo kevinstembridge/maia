@@ -9,6 +9,7 @@ import org.maiaframework.common.entityvalidation.Violations
 
 
 class SubtypeLinkCityValidator(
+    private val countryAndRegionAndNameIgnoreCaseLookup: SubtypeLinkCityCountryAndRegionAndNameIgnoreCaseLookup,
     private val countryExistsLookup: SubtypeLinkCityCountryExistsLookup,
     private val regionExistsLookup: SubtypeLinkCityRegionExistsLookup
 ) {
@@ -30,6 +31,8 @@ class SubtypeLinkCityValidator(
         entity.region.let { value ->
             if (value != null && !this.regionExistsLookup.regionExists(value)) { violations.add(ConstraintKind.FOREIGN_KEY, "region", emptyMap(), "Region must reference an existing record") }
         }
+
+        if (this.countryAndRegionAndNameIgnoreCaseLookup.isTaken(entity.country, entity.region, entity.name, entity.id)) { violations.add(ConstraintKind.UNIQUE, null, mapOf("fields" to listOf("country", "region", "name")), "Country and Region and Name combination is already in use") }
 
         return violations.toResult()
 

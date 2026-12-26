@@ -3063,7 +3063,7 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
      * A hierarchy whose subtypes link to one another. Regions and cities share a foreign key to a country, and a city may
      * also link to a region. These are not Self-references: each names one subtype, although all are stored in one table.
      * The unique Database Indexes on the shared fields cover only their own subtype, so two cities of a country may have the
-     * same name although two regions may not.
+     * same name although two regions may not. The cities must then be in different regions, and having no region counts as one.
      */
     val subtypeLinkPlaceEntityDef = entity(
         "org.maiaframework.showcase.subtype_link",
@@ -3165,6 +3165,16 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
             fieldDisplayName("Region")
             nullable()
             editableByUser()
+        }
+        index {
+            indexName("subtype_link_city_country_region_name_key")
+            unique()
+            withExistsEndpoint()
+            withFieldAscending("country")
+            withFieldAscending("region")
+            withFieldLowercased("name")
+            whereOwnSubtype()
+            nullsEqual()
         }
         crud {
             authority(partySpec.writeAuthority)
@@ -3431,6 +3441,143 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
             withFieldAscending("type")
             whereFieldIn("type", "CITY")
         }
+    }
+
+
+    /**
+     * Database Indexes that treat nulls as equal: over an enum with no other option, over a lowercased field, and over a
+     * single field, of which only one row may lack a value.
+     */
+    val nullsEqualSampleEntityDef = entity(
+        "org.maiaframework.showcase.nulls_equal_index",
+        "NullsEqualSample",
+        recordVersionHistory = false,
+        deletable = Deletable.TRUE,
+        withEntityValidator = WithEntityValidator.TRUE
+    ) {
+        field("code", FieldTypes.string) {
+            fieldDisplayName("Code")
+            lengthConstraint(max = 50)
+        }
+        field("type", FieldTypes.enum(partialIndexTypeEnumDef)) {
+            fieldDisplayName("Type")
+            nullable()
+        }
+        field("alias", FieldTypes.string) {
+            fieldDisplayName("Alias")
+            editableByUser()
+            nullable()
+            lengthConstraint(max = 50)
+        }
+        field("label", FieldTypes.string) {
+            fieldDisplayName("Label")
+            editableByUser()
+            nullable()
+            lengthConstraint(max = 50)
+        }
+        index {
+            unique()
+            indexName("nulls_equal_sample_code_type_key")
+            withFieldAscending("code")
+            withFieldAscending("type")
+            withExistsEndpoint()
+            nullsEqual()
+        }
+        index {
+            unique()
+            indexName("nulls_equal_sample_type_alias_key")
+            withFieldAscending("type")
+            withFieldLowercased("alias")
+            withExistsEndpoint()
+            nullsEqual()
+        }
+        crud {
+            authority(partySpec.writeAuthority)
+            create {
+                api {}
+            }
+            update {
+                api {}
+            }
+        }
+    }
+
+
+    val nullsEqualSingleEntityDef = entity(
+        "org.maiaframework.showcase.nulls_equal_index",
+        "NullsEqualSingle",
+        recordVersionHistory = false,
+        deletable = Deletable.TRUE,
+        withEntityValidator = WithEntityValidator.TRUE
+    ) {
+        field("key", FieldTypes.string) {
+            fieldDisplayName("Key")
+            nullable()
+            lengthConstraint(max = 50)
+        }
+        index {
+            unique()
+            indexName("nulls_equal_single_key_key")
+            withFieldAscending("key")
+            withExistsEndpoint()
+            nullsEqual()
+        }
+        crud {
+            authority(partySpec.writeAuthority)
+            create {
+                api {}
+            }
+        }
+    }
+
+
+    /** An unmodifiable hierarchy, where one subtype has a Database Index limited to its own rows that treats nulls as equal. */
+    val nullsEqualFixedBaseEntityDef = entity(
+        "org.maiaframework.showcase.nulls_equal_index",
+        "NullsEqualFixedBase",
+        recordVersionHistory = false,
+        deletable = Deletable.TRUE
+    ) {
+        isAbstract = true
+        field("code", FieldTypes.string) {
+            fieldDisplayName("Code")
+            lengthConstraint(max = 50)
+        }
+        field("note", FieldTypes.string) {
+            fieldDisplayName("Note")
+            nullable()
+            lengthConstraint(max = 50)
+        }
+    }
+
+
+    val nullsEqualFixedOneEntityDef = entity(
+        "org.maiaframework.showcase.nulls_equal_index",
+        "NullsEqualFixedOne",
+        recordVersionHistory = false,
+        deletable = Deletable.TRUE
+    ) {
+        superclass(nullsEqualFixedBaseEntityDef)
+        typeDiscriminator("ONE")
+        index {
+            unique()
+            indexName("nulls_equal_fixed_one_code_note_key")
+            withFieldAscending("code")
+            withFieldAscending("note")
+            whereOwnSubtype()
+            nullsEqual()
+        }
+    }
+
+
+    val nullsEqualFixedTwoEntityDef = entity(
+        "org.maiaframework.showcase.nulls_equal_index",
+        "NullsEqualFixedTwo",
+        recordVersionHistory = false,
+        deletable = Deletable.TRUE
+    ) {
+        superclass(nullsEqualFixedBaseEntityDef)
+        typeDiscriminator("TWO")
     }
 
 

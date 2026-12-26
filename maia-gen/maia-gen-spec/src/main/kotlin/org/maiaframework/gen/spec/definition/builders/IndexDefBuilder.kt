@@ -22,6 +22,7 @@ class IndexDefBuilder(
     private val lowercasedFieldNames = mutableSetOf<String>()
     private val conditions = mutableListOf<Pair<String, List<String>>>()
     private var limitedToOwnSubtype: Boolean = false
+    private var nullsEqual: Boolean = false
     private var indexName: IndexName? = null
     private var unique: Boolean = false
     private var sparse: Boolean = false
@@ -91,6 +92,19 @@ class IndexDefBuilder(
     }
 
 
+    /**
+     * Treats nulls as equal, so that two rows that both lack a value can clash. Otherwise a row with a null in any of the
+     * fields clashes with nothing. At least one of the fields must be nullable. The Database Index must be unique and named,
+     * and its columns keep the order they are declared in.
+     */
+    fun nullsEqual(): IndexDefBuilder {
+
+        this.nullsEqual = true
+        return this
+
+    }
+
+
     fun unique(): IndexDefBuilder {
 
         this.unique = true
@@ -121,8 +135,8 @@ class IndexDefBuilder(
                     )
                 }.toList()
 
-        // A plain Database Index has its columns in the Entity's field order. An expression or partial one keeps the declared order.
-        val indexFieldDefs = if (this.lowercasedFieldNames.isEmpty() && this.conditions.isEmpty() && !this.limitedToOwnSubtype) {
+        // A plain Database Index has its columns in the Entity's field order. One that uses any other option keeps the declared order.
+        val indexFieldDefs = if (this.lowercasedFieldNames.isEmpty() && this.conditions.isEmpty() && !this.limitedToOwnSubtype && !this.nullsEqual) {
             entityFieldIndexDefs
         } else {
             val declaredFieldNames = this.sortDirectionByFieldName.keys.toList()
@@ -136,6 +150,7 @@ class IndexDefBuilder(
         }
 
         validateLowercasedFields(indexFieldDefs)
+        validateNullsEqual(indexFieldDefs)
 
         val conditionDef = buildConditionDef(entityFieldDefs)
 
@@ -149,7 +164,8 @@ class IndexDefBuilder(
             this.withExistsEndpoint,
             this.withPreAuthorize,
             conditionDef,
-            limitedToSubtypeOrNull(typeDiscriminator)
+            limitedToSubtypeOrNull(typeDiscriminator),
+            this.nullsEqual
         )
 
     }
@@ -238,6 +254,21 @@ class IndexDefBuilder(
                     throw ModelDefinitionException("Database Index '$name' on entity '$entityBaseName' lowercases field '${fieldDef.classFieldName}', which is not text.")
                 }
             }
+
+    }
+
+
+    private fun validateNullsEqual(indexFieldDefs: List<IndexFieldDef>) {
+
+        if (!this.nullsEqual) {
+            return
+        }
+
+        val name = requireUniqueAndNamed("treats nulls as equal")
+
+        if (indexFieldDefs.none { it.entityFieldDef.nullable }) {
+            throw ModelDefinitionException("Database Index '$name' on entity '$entityBaseName' treats nulls as equal, but none of its fields is nullable. Remove nullsEqual() from it.")
+        }
 
     }
 

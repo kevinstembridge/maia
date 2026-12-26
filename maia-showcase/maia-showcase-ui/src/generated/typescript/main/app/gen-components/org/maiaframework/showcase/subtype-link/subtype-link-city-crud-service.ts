@@ -3,10 +3,12 @@
 
 import {HttpClient, HttpHeaders} from '@angular/common/http';
 import {Injectable, inject} from '@angular/core';
+import {SubtypeLinkCityCountryAndRegionAndNameIgnoreCaseRequestDto} from '@app/gen-components/org/maiaframework/showcase/subtype-link/SubtypeLinkCityCountryAndRegionAndNameIgnoreCaseRequestDto';
 import {SubtypeLinkCityCreateRequestDto} from '@app/gen-components/org/maiaframework/showcase/subtype-link/SubtypeLinkCityCreateRequestDto';
 import {SubtypeLinkCityFetchForEditDto} from '@app/gen-components/org/maiaframework/showcase/subtype-link/SubtypeLinkCityFetchForEditDto';
 import {SubtypeLinkCityRefDto} from '@app/gen-components/org/maiaframework/showcase/subtype-link/SubtypeLinkCityRefDto';
 import {SubtypeLinkCityUpdateRequestDto} from '@app/gen-components/org/maiaframework/showcase/subtype-link/SubtypeLinkCityUpdateRequestDto';
+import {FormValidationResponseDto} from '@maia/maia-ui';
 import {Observable} from 'rxjs';
 
 
@@ -29,6 +31,13 @@ export class SubtypeLinkCityCrudService {
                 '/api/subtype-link-city/create',
                 requestDto,
                 this.httpOptions);
+
+    }
+
+
+    public existsByCountryAndRegionAndNameIgnoreCase(requestBody: SubtypeLinkCityCountryAndRegionAndNameIgnoreCaseRequestDto): Observable<FormValidationResponseDto> {
+
+        return this.http.post<FormValidationResponseDto>('/api/subtype_link_city/exists_by_country_and_region_and_name_ignore_case', requestBody, this.httpOptions);
 
     }
 

@@ -64,6 +64,39 @@ class SubtypeLinkCityRepo(private val dao: SubtypeLinkCityDao) {
     }
 
 
+    fun findOneOrNullByCountryAndRegionAndNameIgnoreCase(
+        country: UUID,
+        region: UUID?,
+        name: String
+    ): SubtypeLinkCityEntity? {
+
+        return dao.findOneOrNullByCountryAndRegionAndNameIgnoreCase(country, region, name)
+
+    }
+
+
+    fun findOneByCountryAndRegionAndNameIgnoreCase(
+        country: UUID,
+        region: UUID?,
+        name: String
+    ): SubtypeLinkCityEntity {
+
+        return dao.findOneByCountryAndRegionAndNameIgnoreCase(country, region, name)
+
+    }
+
+
+    fun existsByCountryAndRegionAndNameIgnoreCase(
+        country: UUID,
+        region: UUID?,
+        name: String
+    ): Boolean {
+
+        return dao.existsByCountryAndRegionAndNameIgnoreCase(country, region, name)
+
+    }
+
+
     fun existsByCountry(country: UUID): Boolean {
 
         return dao.existsByCountry(country)
@@ -74,6 +107,18 @@ class SubtypeLinkCityRepo(private val dao: SubtypeLinkCityDao) {
     fun existsByRegion(region: UUID): Boolean {
 
         return dao.existsByRegion(region)
+
+    }
+
+
+    fun existsByCountryAndRegionAndNameIgnoreCaseExcludingPrimaryKey(
+        country: UUID,
+        region: UUID?,
+        name: String,
+        id: UUID
+    ): Boolean {
+
+        return dao.existsByCountryAndRegionAndNameIgnoreCaseExcludingPrimaryKey(country, region, name, id)
 
     }
 
@@ -128,9 +173,25 @@ class SubtypeLinkCityRepo(private val dao: SubtypeLinkCityDao) {
     }
 
 
+    fun upsertByCountryAndRegionAndNameIgnoreCase(upsertEntity: SubtypeLinkCityEntity): SubtypeLinkCityEntity {
+
+        logger.debug("upsert {}", upsertEntity)
+
+        return dao.upsertByCountryAndRegionAndNameIgnoreCase(upsertEntity)
+
+    }
+
+
     fun deleteByPrimaryKey(id: UUID) {
 
         this.dao.deleteByPrimaryKey(id)
+
+    }
+
+
+    fun deleteByCountryAndRegionAndNameIgnoreCase(country: UUID, region: UUID?, name: String): Boolean {
+
+        return dao.deleteByCountryAndRegionAndNameIgnoreCase(country, region, name)
 
     }
 

@@ -2,6 +2,7 @@ package org.maiaframework.gen.renderers
 
 
 import org.maiaframework.gen.spec.definition.Fqcns
+import org.maiaframework.gen.spec.definition.IndexDef
 import org.maiaframework.gen.spec.definition.lang.*
 import java.util.Objects
 
@@ -576,6 +577,18 @@ abstract class AbstractKotlinRenderer protected constructor(
             .map { fieldDef ->
                 addImportFor(fieldDef.fieldType)
                 "${fieldDef.classFieldName}: ${fieldDef.fqcn.uqcn}"
+            }
+
+    }
+
+
+    /** The parameters of a lookup on a Database Index, which accept null where the Database Index treats nulls as equal. */
+    protected fun buildLookupParameters(indexDef: IndexDef): List<String> {
+
+        return indexDef.entityFieldDefs
+            .map { entityFieldDef ->
+                addImportFor(entityFieldDef.fieldType)
+                "${entityFieldDef.classFieldName}: ${indexDef.lookupParameterType(entityFieldDef)}"
             }
 
     }

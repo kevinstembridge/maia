@@ -48,6 +48,7 @@ import org.maiaframework.gen.spec.definition.SimpleResponseDtoDef
 import org.maiaframework.gen.spec.definition.flags.WithGeneratedEndpoint
 import org.maiaframework.gen.spec.definition.lang.ClassDef
 import org.maiaframework.gen.spec.definition.lang.ClassFieldDef.Companion.aClassField
+import org.maiaframework.gen.spec.definition.lang.Nullability
 
 
 fun main(args: Array<String>) {
@@ -358,7 +359,9 @@ class DomainModuleGenerator(
             val dtoSuffix = entityIndexDef.asyncValidator.asyncValidationDtoSuffix
 
             val classFieldDefs = entityIndexDef.indexDef.entityFieldDefs.map { field ->
-                aClassField(field.classFieldName, field.classFieldDef.fieldType).build()
+                aClassField(field.classFieldName, field.classFieldDef.fieldType)
+                    .nullability(Nullability.of(entityIndexDef.indexDef.matchesNull(field)))
+                    .build()
             }.map { RequestDtoFieldDef(it, null) }
 
             val requestDtoDef = RequestDtoDef(

@@ -249,6 +249,8 @@ abstract class AbstractSpec protected constructor(
 
         }
 
+        this.rootEntityHierarchies.forEach { it.validateDatabaseIndexNames() }
+
     }
 
 

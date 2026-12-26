@@ -149,7 +149,7 @@ _Avoid_: Truncated uuid
 ### Database
 
 **Database Index**:
-An index on the table that stores an Entity, declared on the Entity. A unique Database Index is a rule that no two rows may clash. It may cover only the rows meeting a condition, and may treat values that differ only in letter case as the same.
+An index on the table that stores an Entity, declared on the Entity. A unique Database Index is a rule that no two rows may clash. It may cover only the rows meeting a condition, and may treat values that differ only in letter case, or two missing values, as the same.
 _Avoid_: Index (which means an Elasticsearch index)
 
 ### Validation

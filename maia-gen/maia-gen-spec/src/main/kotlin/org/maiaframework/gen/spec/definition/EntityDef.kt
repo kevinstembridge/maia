@@ -568,7 +568,7 @@ class EntityDef(
             .toList()
 
         val historyEntityIndexDefs = providedIndexDefs
-            .filterNot { it.isExpressionOrPartial }
+            .filterNot { it.isMatchedByName }
             .map { it.asNonUnique().withNamePrefix("hist") }
 
         EntityDef(
@@ -768,7 +768,7 @@ class EntityDef(
      */
     fun uniqueLookupParameters(databaseIndexDef: DatabaseIndexDef): String {
 
-        val fieldParameters = databaseIndexDef.indexDef.classFieldDefs.joinToString("") { "${it.classFieldName}: ${it.fqcn.uqcn}, " }
+        val fieldParameters = databaseIndexDef.indexDef.let { indexDef -> indexDef.entityFieldDefs.joinToString("") { "${it.classFieldName}: ${indexDef.lookupParameterType(it)}, " } }
         return "${fieldParameters}excludingPrimaryKey: ${this.primaryKeyType}?"
 
     }

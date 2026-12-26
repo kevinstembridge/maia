@@ -19,7 +19,9 @@ class IndexDef(
     /** Null unless the Database Index covers only the rows with some values of an enum field. */
     val conditionDef: IndexConditionDef? = null,
     /** Null unless the Database Index covers only the rows of the subtype that declares it. */
-    val limitedToSubtype: TypeDiscriminator? = null
+    val limitedToSubtype: TypeDiscriminator? = null,
+    /** True if two rows clash when both have a null in the same field. Otherwise a row with a null clashes with nothing. */
+    val nullsEqual: Boolean = false
 ) {
 
 
@@ -42,10 +44,10 @@ class IndexDef(
 
 
     /**
-     * True for a Database Index with lowercased fields or a condition. It is more than a list of columns, so it keeps its
-     * declared column order and is recognised in the database by its name.
+     * True for a Database Index with lowercased fields or a condition, or that treats nulls as equal. It is more than a list
+     * of columns, so it keeps its declared column order and is recognised in the database by its name.
      */
-    val isExpressionOrPartial = hasLowercasedFields || isPartial
+    val isMatchedByName = hasLowercasedFields || isPartial || nullsEqual
 
 
     val indexName = indexName ?: createIndexName()
@@ -60,6 +62,31 @@ class IndexDef(
 
     fun isLowercased(entityFieldDef: EntityFieldDef): Boolean =
         indexFieldDefs.any { it.isLowercased && it.entityFieldDef == entityFieldDef }
+
+
+    /** True if a lookup on this Database Index accepts a null for the field, and matches it to a row that has null there. */
+    fun matchesNull(entityFieldDef: EntityFieldDef): Boolean = nullsEqual && entityFieldDef.nullable
+
+
+    /** The Kotlin type of the field as a parameter of this Database Index's lookups. */
+    fun lookupParameterType(entityFieldDef: EntityFieldDef): String =
+        "${entityFieldDef.classFieldDef.fqcn.uqcn}" + if (matchesNull(entityFieldDef)) "?" else ""
+
+
+    /** Whether both would create the same Database Index in the table of a hierarchy, if they have the same name. */
+    fun isSameInDatabaseAs(other: IndexDef): Boolean {
+
+        fun IndexDef.definition() = listOf(
+            indexFieldDefs.map { it.databaseColumnName to it.isLowercased },
+            isUnique,
+            conditionDef?.let { it.entityFieldDef.tableColumnName to it.enumValueNames },
+            limitedToSubtype,
+            nullsEqual
+        )
+
+        return this.definition() == other.definition()
+
+    }
 
 
     val isForIdAndVersion = setOf(ClassFieldName.id, ClassFieldName.version) == indexFieldDefs.map { it.entityFieldDef.classFieldName }.toSet()
@@ -88,7 +115,8 @@ class IndexDef(
                 withExistsEndpoint,
                 withPreAuthorize,
                 conditionDef,
-                limitedToSubtype
+                limitedToSubtype,
+                nullsEqual
             )
         } else {
             this
@@ -109,7 +137,8 @@ class IndexDef(
             withExistsEndpoint,
             withPreAuthorize,
             conditionDef,
-            limitedToSubtype
+            limitedToSubtype,
+            nullsEqual
         )
 
     }

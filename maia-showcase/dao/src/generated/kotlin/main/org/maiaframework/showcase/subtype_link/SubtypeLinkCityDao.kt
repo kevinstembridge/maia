@@ -8,9 +8,11 @@ import org.maiaframework.domain.persist.FieldUpdate
 import org.maiaframework.jdbc.EntityNotFoundException
 import org.maiaframework.jdbc.JdbcOps
 import org.maiaframework.jdbc.MaiaRowMapper
+import org.maiaframework.jdbc.ResultSetAdapter
 import org.maiaframework.jdbc.SqlParams
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
+import java.sql.PreparedStatement
 import java.sql.Types
 import java.util.UUID
 
@@ -185,6 +187,44 @@ class SubtypeLinkCityDao(
        
     }
 
+    fun findOneOrNullByCountryAndRegionAndNameIgnoreCase(
+        country: UUID,
+        region: UUID?,
+        name: String
+    ): SubtypeLinkCityEntity? {
+
+        return jdbcOps.queryForList(
+            """
+            select * from maia.subtype_link_place
+            where country_id = :country
+            and region_id is not distinct from :region
+            and lower(name) = lower(:name)
+            and type_discriminator = 'CITY'
+            """.trimIndent(),
+            SqlParams().apply {
+            addValue("country", country)
+            addValue("region", region)
+            addValue("name", name)
+            },
+            this.entityRowMapper
+        ).firstOrNull()
+
+    }
+
+
+    @Throws(EntityNotFoundException::class)
+    fun findOneByCountryAndRegionAndNameIgnoreCase(
+        country: UUID,
+        region: UUID?,
+        name: String
+    ): SubtypeLinkCityEntity {
+
+        return findOneOrNullByCountryAndRegionAndNameIgnoreCase(country, region, name)
+            ?: throw EntityNotFoundException("No record with column [country_id = $country, region_id = $region, name = $name] found in table maia.subtype_link_place.", SubtypeLinkCityEntityMeta.TABLE_NAME)
+
+    }
+
+
     fun findAllBy(filter: SubtypeLinkCityEntityFilter): List<SubtypeLinkCityEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
@@ -281,6 +321,33 @@ class SubtypeLinkCityDao(
     }
 
 
+    fun existsByCountryAndRegionAndNameIgnoreCase(
+        country: UUID,
+        region: UUID?,
+        name: String
+    ): Boolean {
+
+        val count = jdbcOps.queryForInt(
+            """
+            select count(*)
+            from maia.subtype_link_place
+            where country_id = :country
+            and region_id is not distinct from :region
+            and lower(name) = lower(:name)
+            and type_discriminator = 'CITY'
+            """.trimIndent(),
+            SqlParams().apply {
+                addValue("country", country)
+                addValue("region", region)
+                addValue("name", name)
+            }
+        )
+
+        return count > 0
+
+    }
+
+
     fun existsByCountry(country: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
@@ -319,6 +386,36 @@ class SubtypeLinkCityDao(
     }
 
 
+    fun existsByCountryAndRegionAndNameIgnoreCaseExcludingPrimaryKey(
+        country: UUID,
+        region: UUID?,
+        name: String,
+        id: UUID
+    ): Boolean {
+
+        val count = jdbcOps.queryForInt(
+            """
+            select count(*)
+            from maia.subtype_link_place
+            where country_id = :country
+            and region_id is not distinct from :region
+            and lower(name) = lower(:name)
+            and type_discriminator = 'CITY'
+            and not (id = :id)
+            """.trimIndent(),
+            SqlParams().apply {
+                addValue("country", country)
+                addValue("region", region)
+                addValue("name", name)
+                addValue("id", id)
+            }
+        )
+
+        return count > 0
+
+    }
+
+
     fun fetchForEdit(id: UUID): SubtypeLinkCityFetchForEditDto {
 
         return this.jdbcOps.queryForList(
@@ -345,6 +442,50 @@ class SubtypeLinkCityDao(
             this.fetchForEditDtoRowMapper
         ).firstOrNull()
             ?: throw EntityNotFoundException(EntityClassAndPk(SubtypeLinkCityEntity::class.java, mapOf("id" to id)), SubtypeLinkCityEntityMeta.TABLE_NAME)
+
+    }
+
+
+    fun upsertByCountryAndRegionAndNameIgnoreCase(upsertEntity: SubtypeLinkCityEntity): SubtypeLinkCityEntity {
+
+        val persistedEntity = jdbcOps.execute(
+            """
+            insert into maia.subtype_link_place (
+                type_discriminator,
+                country_id,
+                created_timestamp,
+                id,
+                name,
+                region_id
+            ) values (
+                'CITY',
+                :country,
+                :createdTimestamp,
+                :id,
+                :name,
+                :region
+            )
+            on conflict (country_id, region_id, lower(name), type_discriminator) where type_discriminator = 'CITY'
+            do update set
+                name = :name,
+                region_id = :region
+            returning *;
+            """.trimIndent(),
+            SqlParams().apply {
+                addValue("country", upsertEntity.country)
+                addValue("createdTimestamp", upsertEntity.createdTimestamp)
+                addValue("id", upsertEntity.id)
+                addValue("name", upsertEntity.name)
+                addValue("region", upsertEntity.region)
+            },
+            { ps: PreparedStatement ->
+                val rs = ps.executeQuery()
+                rs.next()
+                entityRowMapper.mapRow(ResultSetAdapter(rs))
+            }
+        )
+
+        return persistedEntity!!
 
     }
 
@@ -447,6 +588,24 @@ class SubtypeLinkCityDao(
         }
 
         return found
+
+    }
+
+
+    fun deleteByCountryAndRegionAndNameIgnoreCase(country: UUID, region: UUID?, name: String): Boolean {
+
+        val existingEntity = findOneOrNullByCountryAndRegionAndNameIgnoreCase(country, region, name) ?: return false
+
+        val deletedCount = this.jdbcOps.update(
+            "delete from maia.subtype_link_place where country_id = :country and region_id is not distinct from :region and lower(name) = lower(:name) and type_discriminator = 'CITY'",
+            SqlParams().apply {
+                addValue("country", country)
+                addValue("region", region)
+                addValue("name", name)
+            }
+        )
+
+        return deletedCount > 0
 
     }
 

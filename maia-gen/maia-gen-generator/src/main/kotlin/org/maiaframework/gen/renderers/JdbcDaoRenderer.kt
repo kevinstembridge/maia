@@ -1534,7 +1534,7 @@ class JdbcDaoRenderer(
         }
 
         val classFieldDefs = indexDef.entityFieldDefs.map { it.classFieldDef }
-        val functionParameters = buildFunctionParameters(classFieldDefs).joinToString(", ") { it }
+        val functionParameters = buildLookupParameters(indexDef).joinToString(", ") { it }
         val fieldNamesAnded = indexDef.lookupName
         val fieldNamesCsv = classFieldDefs.map { it.classFieldName }.joinToString()
 
@@ -1664,7 +1664,7 @@ class JdbcDaoRenderer(
 
         val entityFieldDefs = indexDef.entityFieldDefs
         val classFieldDefs = entityFieldDefs.map { it.classFieldDef }
-        val methodParameters = buildFunctionParameters(classFieldDefs)
+        val methodParameters = buildLookupParameters(indexDef)
         val fieldNamesAnded = indexDef.lookupName
         val fieldNamesCsv = classFieldDefs.map { it.classFieldName }.joinToString()
         val columnClauses = buildColumnClauses(entityFieldDefs)
@@ -1889,8 +1889,7 @@ class JdbcDaoRenderer(
 
         val indexDef = databaseIndexDef.indexDef
         val entityFieldDefs = indexDef.entityFieldDefs
-        val classFieldDefs = entityFieldDefs.map { it.classFieldDef }
-        val parameters = buildFunctionParameters(classFieldDefs + this.entityDef.primaryKeyClassFields)
+        val parameters = buildLookupParameters(indexDef) + buildFunctionParameters(this.entityDef.primaryKeyClassFields)
         val primaryKeyColumns = this.entityDef.primaryKeyFields.joinToString(" and ") { "${it.tableColumnName} = :${it.classFieldName}" }
 
         blankLine()
@@ -1929,8 +1928,7 @@ class JdbcDaoRenderer(
 
     private fun `render function existsByForFields`(lookupName: String, entityFieldDefs: List<EntityFieldDef>, indexDef: IndexDef?) {
 
-        val classFieldDefs = entityFieldDefs.map { it.classFieldDef }
-        val methodParameters = buildFunctionParameters(classFieldDefs)
+        val methodParameters = indexDef?.let { buildLookupParameters(it) } ?: buildFunctionParameters(entityFieldDefs.map { it.classFieldDef })
 
         blankLine()
         blankLine()
@@ -1986,14 +1984,21 @@ class JdbcDaoRenderer(
     }
 
 
-    /** Compares a column with its parameter as the Database Index does: a lowercased field ignores case on both sides. */
+    /**
+     * Compares a column with its parameter as the Database Index does: a lowercased field ignores case on both sides, and a
+     * null matches a null if the Database Index treats nulls as equal.
+     */
     private fun equalsClause(entityFieldDef: EntityFieldDef, indexDef: IndexDef?): String {
 
         val parameter = ":${entityFieldDef.classFieldName}"
 
-        return "${indexedExpression(entityFieldDef, indexDef)} = ${asIndexed(parameter, entityFieldDef, indexDef)}"
+        return "${indexedExpression(entityFieldDef, indexDef)} ${equalsOperator(entityFieldDef, indexDef)} ${asIndexed(parameter, entityFieldDef, indexDef)}"
 
     }
+
+
+    private fun equalsOperator(entityFieldDef: EntityFieldDef, indexDef: IndexDef?): String =
+        if (indexDef?.matchesNull(entityFieldDef) == true) "is not distinct from" else "="
 
 
     /** Fails a lookup told of a value outside the Database Index condition, where rows may share values. */
@@ -2345,12 +2350,12 @@ class JdbcDaoRenderer(
         appendLine("            union all")
         appendLine("            select 's' as source, ${primaryKeyColumnNames.joinToString(", ") { "c.$it" }}")
         appendLine("            from input_rows")
-        if (indexDef?.hasLowercasedFields == true) {
+        if (indexDef != null && (indexDef.hasLowercasedFields || indexDef.nullsEqual)) {
 
-            // "using" takes plain column names only, so the lowercased expressions are compared in an "on".
+            // "using" takes plain column names only and never matches nulls, so these are compared in an "on".
             val joinClauses = entityFieldDefs.map { field ->
                 val column = field.tableColumnName.value
-                "${asIndexed("c.$column", field, indexDef)} = ${asIndexed("input_rows.$column", field, indexDef)}"
+                "${asIndexed("c.$column", field, indexDef)} ${equalsOperator(field, indexDef)} ${asIndexed("input_rows.$column", field, indexDef)}"
             } + discriminatorConflictColumns(indexDef).map { "c.$it = input_rows.$it" }
 
             appendLine("            join ${entityDef.schemaAndTableName} c on ${joinClauses.joinToString(" and ")};")

@@ -547,7 +547,9 @@ class CrudServiceRenderer(
         databaseIndexDef.indexDef.classFieldDefs.forEach { fieldDef -> addImportFor(fieldDef.fieldType)}
 
         val functionName = databaseIndexDef.existsByFunctionName
-        val fieldNameAndTypesCsv = databaseIndexDef.indexDef.classFieldDefs.joinToString(", ") { "${it.classFieldName}: ${it.fieldType.unqualifiedToString}" }
+        val fieldNameAndTypesCsv = databaseIndexDef.indexDef.entityFieldDefs.joinToString(", ") {
+            "${it.classFieldName}: ${it.fieldType.unqualifiedToString}" + if (databaseIndexDef.indexDef.matchesNull(it)) "?" else ""
+        }
         val fieldNamesCsv = databaseIndexDef.indexDef.classFieldDefs.map { it.classFieldName }.joinToString(", ")
 
         blankLine()

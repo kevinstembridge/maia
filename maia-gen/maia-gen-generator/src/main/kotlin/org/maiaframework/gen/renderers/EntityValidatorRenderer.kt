@@ -112,7 +112,7 @@ class EntityValidatorRenderer(
     /**
      * A multi-field unique index clash is about the combination, so it is an object-level Violation: no field,
      * the field names as parameters. A nullable member that is null skips the check, as the database treats
-     * nulls in a unique index as distinct.
+     * nulls in a unique index as distinct, unless the index treats them as equal.
      */
     private fun renderMultiFieldUniqueCheck(index: DatabaseIndexDef) {
 
@@ -121,7 +121,7 @@ class EntityValidatorRenderer(
         val primaryKey = `primary key argument`()
         val names = fields.map { it.classFieldName.value }
         val labels = fields.map { `escaped label of`(it) }
-        val nullChecks = fields.filter { it.nullable }.map { "${it.classFieldName} != null" }
+        val nullChecks = fields.filter { it.nullable && !index.indexDef.nullsEqual }.map { "${it.classFieldName} != null" }
         val arguments = names.joinToString(", ") { "entity.$it" }
         val takenTest = "this.$lookup.${this.entityDef.uniqueLookupFunctionName(index)}($arguments, $primaryKey)"
         val test = (nullChecks.map { "entity.${it}" } + takenTest).joinToString(" && ")
@@ -221,10 +221,20 @@ class EntityValidatorRenderer(
         val uniqueIndexes = this.entityDef.validatorUniqueIndexDefs.filter { !it.isMultiField && it.indexDef.classFieldDefs.single().classFieldName == field.classFieldName }
 
         if (uniqueIndexes.isNotEmpty()) {
-            val takenTests = uniqueIndexes.joinToString(" || ") { index ->
-                "this.${this.entityDef.uniqueLookupFieldName(index)}.${this.entityDef.uniqueLookupFunctionName(index)}(value, ${`primary key argument`()})"
+            // Null can clash only on an index that treats nulls as equal, so only the others are guarded.
+            val (nullsEqualIndexes, otherIndexes) = uniqueIndexes.partition { it.indexDef.nullsEqual }
+            val takenTests = { indexes: List<DatabaseIndexDef> ->
+                indexes.joinToString(" || ") { index ->
+                    "this.${this.entityDef.uniqueLookupFieldName(index)}.${this.entityDef.uniqueLookupFunctionName(index)}(value, ${`primary key argument`()})"
+                }
             }
-            val test = `guard against null`(nullable, "value", takenTests, parenthesised = uniqueIndexes.size > 1)
+            val guardedTest = otherIndexes.ifEmpty { null }
+                ?.let { `guard against null`(nullable, "value", takenTests(it), parenthesised = it.size > 1) }
+            val test = when {
+                guardedTest == null -> takenTests(nullsEqualIndexes)
+                nullsEqualIndexes.isEmpty() -> guardedTest
+                else -> "${takenTests(nullsEqualIndexes)} || ($guardedTest)"
+            }
             checks.add("if ($test) { ${violation("UNIQUE", "emptyMap()", "is already in use")} }")
         }
 

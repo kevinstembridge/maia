@@ -7,7 +7,6 @@ import org.maiaframework.gen.spec.definition.EntityHierarchy
 import org.maiaframework.gen.spec.definition.Fqcns
 import org.maiaframework.gen.spec.definition.IndexDef
 import org.maiaframework.gen.spec.definition.lang.ClassFieldDef.Companion.aClassField
-import org.maiaframework.gen.spec.definition.lang.ClassFieldDef
 import java.time.Instant
 
 class EntityRepoRenderer(
@@ -297,7 +296,7 @@ class EntityRepoRenderer(
 
         val entityFieldDefs = indexDef.entityFieldDefs
         val classFieldDefs = entityFieldDefs.map { it.classFieldDef }
-        val methodParameters = buildFunctionParameters(classFieldDefs)
+        val methodParameters = buildLookupParameters(indexDef)
         val fieldNamesAnded = indexDef.lookupName
         val fieldNamesCsv = classFieldDefs.map { it.classFieldName }.joinToString(", ")
 
@@ -385,22 +384,24 @@ class EntityRepoRenderer(
 
     private fun `render existsBy functions`() {
 
-        val uniqueIndexes = this.entityDef.indexDefs.filter { it.isUnique }.map { it.lookupName to it.entityFieldDefs }
-        val foreignKeys = this.entityDef.allForeignKeyEntityFieldDefs.map { fieldNamesAnded(listOf(it.classFieldDef)) to listOf(it) }
+        val uniqueIndexes = this.entityDef.indexDefs.filter { it.isUnique }.map { Triple(it.lookupName, it.entityFieldDefs, buildLookupParameters(it)) }
+        val foreignKeys = this.entityDef.allForeignKeyEntityFieldDefs.map {
+            Triple(fieldNamesAnded(listOf(it.classFieldDef)), listOf(it), buildFunctionParameters(listOf(it.classFieldDef)))
+        }
 
         (uniqueIndexes + foreignKeys)
-            .distinctBy { (lookupName, _) -> lookupName }
-            .forEach { (lookupName, entityFieldDefs) -> `render function existsByForFields`(lookupName, entityFieldDefs) }
+            .distinctBy { (lookupName, _, _) -> lookupName }
+            .forEach { (lookupName, entityFieldDefs, parameters) -> `render function existsByForFields`(lookupName, entityFieldDefs, parameters) }
 
-        this.entityDef.validatorUniqueIndexDefs.forEach { `render function existsByExcludingPrimaryKey`(it.indexDef.entityFieldDefs.map { f -> f.classFieldDef }, it.existsExcludingPrimaryKeyFunctionName) }
+        this.entityDef.validatorUniqueIndexDefs.forEach { `render function existsByExcludingPrimaryKey`(it.indexDef, it.existsExcludingPrimaryKeyFunctionName) }
 
     }
 
 
-    private fun `render function existsByExcludingPrimaryKey`(classFieldDefs: List<ClassFieldDef>, functionName: String) {
+    private fun `render function existsByExcludingPrimaryKey`(indexDef: IndexDef, functionName: String) {
 
-        val allFields = classFieldDefs + this.entityDef.primaryKeyClassFields
-        val parameters = buildFunctionParameters(allFields)
+        val allFields = indexDef.classFieldDefs + this.entityDef.primaryKeyClassFields
+        val parameters = buildLookupParameters(indexDef) + buildFunctionParameters(this.entityDef.primaryKeyClassFields)
 
         blankLine()
         blankLine()
@@ -416,10 +417,9 @@ class EntityRepoRenderer(
     }
 
 
-    private fun `render function existsByForFields`(lookupName: String, entityFieldDefs: List<EntityFieldDef>) {
+    private fun `render function existsByForFields`(lookupName: String, entityFieldDefs: List<EntityFieldDef>, methodParameters: List<String>) {
 
         val classFieldDefs = entityFieldDefs.map { it.classFieldDef }
-        val methodParameters = buildFunctionParameters(classFieldDefs)
         val fieldNames = classFieldDefs.map { it.classFieldName }.joinToString(", ")
 
         blankLine()
@@ -887,7 +887,7 @@ class EntityRepoRenderer(
         }
 
         val classFieldDefs = indexDef.entityFieldDefs.map { it.classFieldDef }
-        val functionParameters = buildFunctionParameters(classFieldDefs).joinToString(", ") { it }
+        val functionParameters = buildLookupParameters(indexDef).joinToString(", ") { it }
         val fieldNamesAnded = indexDef.lookupName
         val fieldNamesCsv = classFieldDefs.map { it.classFieldName }.joinToString()
 
