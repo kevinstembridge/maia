@@ -1,83 +1,41 @@
 package org.maiaframework.storage
 
-import org.maiaframework.domain.UUIDFactory
-import jakarta.xml.bind.DatatypeConverter
-import java.util.UUID
-import org.maiaframework.domain.types.ContentType
-import org.maiaframework.domain.types.FileName
-import org.maiaframework.domain.types.Md5Checksum
 import org.apache.commons.io.FileUtils
-import org.apache.commons.io.input.BoundedInputStream
-import org.slf4j.LoggerFactory
+import org.maiaframework.domain.types.ContentType
 import java.io.File
 import java.io.FileInputStream
 import java.io.InputStream
-import java.security.DigestInputStream
-import java.security.MessageDigest
-import java.time.Instant
+import java.nio.file.Files
+import java.util.UUID
 
 class LocalFileStorage(
     private val baseDir: File,
-    private val fileStorageEntryDao: FileStorageEntryDao
-) : FileStorage {
+    fileStorageEntryDao: FileStorageEntryDao
+) : AbstractFileStorage(fileStorageEntryDao) {
 
 
-    private val logger = LoggerFactory.getLogger(LocalFileStorage::class.java)
+    override fun writeBytes(storageEntryId: UUID, contentType: ContentType, inputStream: InputStream) {
 
-
-    override fun store(
-        fileName: FileName,
-        contentType: ContentType,
-        inputStream: InputStream,
-        description: String?,
-        fileTimestamp: Instant
-    ): FileStorageEntryEntity {
-
-        val messageDigest = createMessageDigest()
-        val digestInputStream = DigestInputStream(inputStream, messageDigest)
-        val countingInputStream = BoundedInputStream.builder().setInputStream(digestInputStream).get()
-
-        val storageEntryId = UUIDFactory.newId()
-        val outputFile = File(baseDir, storageEntryId.toString())
-
-        FileUtils.copyToFile(countingInputStream, outputFile)
-
-        val length = countingInputStream.count
-        val md5String = DatatypeConverter.printHexBinary(messageDigest.digest())
-
-        val entryEntity = FileStorageEntryEntity(
-            contentType,
-            Instant.now(),
-            description,
-            fileName,
-            fileTimestamp,
-            storageEntryId,
-            length,
-            Md5Checksum(md5String)
-        )
-
-        logger.info("Recording file storage entry with id $storageEntryId for file named $fileName")
-
-        this.fileStorageEntryDao.insert(entryEntity)
-
-        return entryEntity
+        FileUtils.copyToFile(inputStream, fileFor(storageEntryId))
 
     }
 
 
-    override fun fetch(storageEntryId: UUID): Pair<FileStorageEntryEntity, InputStream> {
+    override fun readBytes(storageEntryId: UUID): InputStream {
 
-        val storageEntryEntity = this.fileStorageEntryDao.findByPrimaryKey(storageEntryId)
-
-        val file = File(this.baseDir, storageEntryId.toString())
-        val fis = FileInputStream(file)
-
-        return Pair(storageEntryEntity, fis)
+        return FileInputStream(fileFor(storageEntryId))
 
     }
 
 
-    private fun createMessageDigest() = MessageDigest.getInstance("MD5")
+    override fun deleteBytes(storageEntryId: UUID) {
+
+        Files.deleteIfExists(fileFor(storageEntryId).toPath())
+
+    }
+
+
+    private fun fileFor(storageEntryId: UUID) = File(this.baseDir, storageEntryId.toString())
 
 
 }

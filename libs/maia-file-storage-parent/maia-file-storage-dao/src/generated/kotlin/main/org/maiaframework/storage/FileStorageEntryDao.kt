@@ -291,5 +291,34 @@ class FileStorageEntryDao(
     }
 
 
+    fun deleteByPrimaryKey(id: UUID): Boolean {
+
+        val existingEntity = findByPrimaryKeyOrNull(id) ?: return false
+
+        val deletedCount = this.jdbcOps.update(
+            "delete from storage.file_storage_entry where id = :id",
+            SqlParams().apply {
+                addValue("id", id)
+            }
+        )
+
+        return deletedCount > 0
+
+    }
+
+
+    fun removeByPrimaryKey(id: UUID): FileStorageEntryEntity? {
+
+        val found = findByPrimaryKeyOrNull(id)
+
+        if (found != null) {
+            deleteByPrimaryKey(id)
+        }
+
+        return found
+
+    }
+
+
 }
 

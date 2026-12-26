@@ -3,6 +3,7 @@ package org.maiaframework.storage.spec
 import org.maiaframework.domain.persist.SchemaName
 import org.maiaframework.gen.spec.AbstractSpec
 import org.maiaframework.gen.spec.definition.AppKey
+import org.maiaframework.gen.spec.definition.flags.Deletable
 import org.maiaframework.gen.spec.definition.flags.WithEntityValidator
 import org.maiaframework.gen.spec.definition.lang.FieldTypes
 
@@ -25,7 +26,7 @@ class StorageSpec : AbstractSpec(appKey = AppKey("storage"), defaultSchemaName =
     }
 
 
-    val fileStorageEntityDef = entity("org.maiaframework.storage", "FileStorageEntry", recordVersionHistory = false, withEntityValidator = WithEntityValidator.TRUE) {
+    val fileStorageEntityDef = entity("org.maiaframework.storage", "FileStorageEntry", recordVersionHistory = false, withEntityValidator = WithEntityValidator.TRUE, deletable = Deletable.TRUE) {
         field("fileName", fileNameStringType) {
             lengthConstraint(max = 100)
         }
