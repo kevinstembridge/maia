@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 ---
 
 # Subtype presence rules are enforced by generated check constraints
