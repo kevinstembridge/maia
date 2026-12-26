@@ -9,4 +9,5 @@ data class ActualTableDef(
     val foreignKeys: List<ActualForeignKeyDef>,
     val indexes: List<ActualIndexDef>,
     val primaryKeyConstraintName: String? = null,
+    val checkConstraints: List<ActualCheckConstraintDef> = emptyList(),
 )

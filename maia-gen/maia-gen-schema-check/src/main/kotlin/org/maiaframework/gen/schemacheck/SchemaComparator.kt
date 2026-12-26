@@ -4,7 +4,13 @@ import org.maiaframework.gen.schema.expected.ExpectedTableDef
 import org.maiaframework.gen.schemacheck.actual.ActualTableDef
 
 
-class SchemaComparator {
+/**
+ * [storedCheckConstraintDefinitions] gives, for an expected table, the definition that Postgres stores for each of its check
+ * constraints, by constraint name as Postgres folds it. It must cover every check constraint of the table.
+ */
+class SchemaComparator(
+    private val storedCheckConstraintDefinitions: (ExpectedTableDef) -> Map<String, String> = { emptyMap() }
+) {
 
     fun compare(
         expected: List<ExpectedTableDef>,
@@ -128,10 +134,25 @@ class SchemaComparator {
             .filter { it.hasExpression || it.isPartial || it.columns.toSet() !in expectedIndexColumnSets }
             .map { it.name }
 
+        val expectedDefinitions = storedCheckConstraintDefinitions(expected)
+        val actualCheckConstraintsByName = actual.checkConstraints.associateBy { it.name }
+
+        val missingCheckConstraints = expected.checkConstraints.filter { it.name.lowercase() !in actualCheckConstraintsByName }
+
+        val mismatchedCheckConstraints = expected.checkConstraints.mapNotNull { checkConstraint ->
+            val actualDefinition = actualCheckConstraintsByName[checkConstraint.name.lowercase()]?.storedDefinition ?: return@mapNotNull null
+            val expectedDefinition = expectedDefinitions.getValue(checkConstraint.name.lowercase())
+            CheckConstraintMismatch(checkConstraint, expectedDefinition, actualDefinition).takeIf { expectedDefinition != actualDefinition }
+        }
+
+        val expectedCheckConstraintNames = expected.checkConstraints.map { it.name.lowercase() }.toSet()
+        val extraCheckConstraints = actual.checkConstraints.filter { it.name !in expectedCheckConstraintNames }
+
         val status = if (missingColumns.isEmpty() && mismatchedColumns.isEmpty() && primaryKeyMismatch == null
             && missingForeignKeys.isEmpty() && missingCompositeForeignKeys.isEmpty() && missingIndexes.isEmpty()
             && extraColumns.isEmpty() && extraForeignKeys.isEmpty() && extraIndexes.isEmpty()
             && indexUniquenessMismatches.isEmpty()
+            && missingCheckConstraints.isEmpty() && mismatchedCheckConstraints.isEmpty() && extraCheckConstraints.isEmpty()
         ) {
             TableStatus.OK
         } else {
@@ -151,6 +172,9 @@ class SchemaComparator {
             missingIndexes = missingIndexes,
             extraIndexes = extraIndexes,
             indexUniquenessMismatches = indexUniquenessMismatches,
+            missingCheckConstraints = missingCheckConstraints,
+            mismatchedCheckConstraints = mismatchedCheckConstraints,
+            extraCheckConstraints = extraCheckConstraints,
         )
 
     }

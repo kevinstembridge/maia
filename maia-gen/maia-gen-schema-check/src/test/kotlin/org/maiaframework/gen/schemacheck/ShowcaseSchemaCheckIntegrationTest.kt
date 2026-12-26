@@ -32,11 +32,9 @@ class ShowcaseSchemaCheckIntegrationTest {
 
         val applicationModelDef = ApplicationModelDefInstantiator.instantiate("org.maiaframework.showcase.MaiaShowcaseApplicationSpec")
         val expectedTables = ExpectedSchemaExtractor().extract(applicationModelDef.rootEntityHierarchies)
-        val schemas = expectedTables.map { it.schemaAndTableName.substringBefore(".") }.toSet()
 
         val report = DriverManager.getConnection(container.jdbcUrl, container.username, container.password).use { connection ->
-            val actualTables = PostgresSchemaIntrospector(connection).introspectSchemas(schemas)
-            SchemaComparator().compare(expectedTables, actualTables)
+            SchemaChecker(connection).check(expectedTables)
         }
 
         if (report.hasErrors) {
@@ -79,11 +77,8 @@ class ShowcaseSchemaCheckIntegrationTest {
             }
         }
 
-        val schemas = expectedTables.map { it.schemaAndTableName.substringBefore(".") }.toSet()
-
         val report = DriverManager.getConnection(container.jdbcUrl, container.username, container.password).use { connection ->
-            val actualTables = PostgresSchemaIntrospector(connection).introspectSchemas(schemas)
-            SchemaComparator().compare(expectedTables, actualTables)
+            SchemaChecker(connection).check(expectedTables)
         }
 
         assertThat(report.hasErrors).isTrue()

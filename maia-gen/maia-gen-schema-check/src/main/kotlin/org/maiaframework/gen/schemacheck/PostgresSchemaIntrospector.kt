@@ -1,5 +1,6 @@
 package org.maiaframework.gen.schemacheck
 
+import org.maiaframework.gen.schemacheck.actual.ActualCheckConstraintDef
 import org.maiaframework.gen.schemacheck.actual.ActualColumnDef
 import org.maiaframework.gen.schemacheck.actual.ActualForeignKeyDef
 import org.maiaframework.gen.schemacheck.actual.ActualIndexDef
@@ -9,8 +10,8 @@ import java.sql.Connection
 
 /**
  * Introspects the real tables in a given set of Postgres schemas — columns (with types
- * normalized via [PostgresActualTypeNormalizer]), primary key columns, foreign keys, and
- * non-primary-key indexes — via plain JDBC queries against `information_schema`/`pg_catalog`.
+ * normalized via [PostgresActualTypeNormalizer]), primary key columns, foreign keys, check
+ * constraints, and non-primary-key indexes — via plain JDBC queries against `information_schema`/`pg_catalog`.
  *
  * Does NOT own the lifecycle of the [Connection] passed in: the caller is responsible for
  * opening and closing it.
@@ -28,6 +29,7 @@ class PostgresSchemaIntrospector(private val connection: Connection) {
                 foreignKeys = foreignKeysFor(schema, table),
                 indexes = indexesFor(schema, table),
                 primaryKeyConstraintName = primaryKey.constraintName,
+                checkConstraints = checkConstraintsFor(schema, table),
             )
         }
 
@@ -164,6 +166,32 @@ class PostgresSchemaIntrospector(private val connection: Connection) {
                     )
                 }
                 return foreignKeys
+            }
+        }
+
+    }
+
+    private fun checkConstraintsFor(schema: String, table: String): List<ActualCheckConstraintDef> {
+
+        // Not information_schema.check_constraints, which also lists every NOT NULL.
+        val sql = """
+            select con.conname, pg_get_constraintdef(con.oid) as definition
+            from pg_constraint con
+            join pg_class c on c.oid = con.conrelid
+            join pg_namespace n on n.oid = c.relnamespace
+            where con.contype = 'c' and n.nspname = ? and c.relname = ?
+            order by con.conname
+        """.trimIndent()
+
+        connection.prepareStatement(sql).use { statement ->
+            statement.setString(1, schema)
+            statement.setString(2, table)
+            statement.executeQuery().use { rs ->
+                val checkConstraints = mutableListOf<ActualCheckConstraintDef>()
+                while (rs.next()) {
+                    checkConstraints.add(ActualCheckConstraintDef(rs.getString("conname"), rs.getString("definition")))
+                }
+                return checkConstraints
             }
         }
 

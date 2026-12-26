@@ -3,9 +3,10 @@
 Compares the actual schema of a PostgreSQL database against the schema *implied* by an
 application's `ApplicationModelDef` (i.e. what the generator would derive from an
 `AbstractSpec` and its entity hierarchies), and reports any drift — missing tables/columns,
-type or nullability mismatches, missing primary keys, missing foreign keys, missing indexes.
+type or nullability mismatches, missing primary keys, missing foreign keys, missing indexes,
+and check constraints that are missing or no longer say what the spec implies.
 
-It never modifies the database itself, but it can optionally draft the SQL that would fix
+It leaves the database as it found it, but it can optionally draft the SQL that would fix
 what it found (`SchemaFixSqlGenerator`) — a starting point for a human to review, not something
 to run unattended. Use it to catch cases where Flyway migrations have fallen out of sync with
 the spec that generated them.
@@ -16,9 +17,12 @@ the spec that generated them.
    extracts the *expected* schema from its `rootEntityHierarchies` (`ExpectedSchemaExtractor`).
 2. Connects to the target database and introspects the *actual* schema for every schema
    referenced by the expected tables (`PostgresSchemaIntrospector`).
-3. Diffs expected vs. actual (`SchemaComparator`) and renders a report, either as
+3. Asks Postgres how it stores the expected check constraints, by creating them on a temporary
+   table in a transaction that is rolled back (`ExpectedCheckConstraintReader`). This only happens
+   if the spec implies any, and needs the `TEMPORARY` privilege on the database.
+4. Diffs expected vs. actual (`SchemaComparator`) and renders a report, either as
    human-readable text or JSON (`SchemaCheckReporter`).
-4. Optionally, drafts SQL statements to fix everything found (`SchemaFixSqlGenerator`),
+5. Optionally, drafts SQL statements to fix everything found (`SchemaFixSqlGenerator`),
    written to a separate file.
 
 ## Usage
@@ -98,7 +102,7 @@ Exit codes:
 
 - `0` — schema matches, no drift found
 - `1` — drift found (report printed/written)
-- `2` — the check itself failed to run (bad spec class, can't connect, etc.)
+- `2` — the check itself failed to run (bad spec class, can't connect, can't create a temporary table, etc.)
 
 ### Sample text output
 

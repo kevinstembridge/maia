@@ -1,9 +1,11 @@
 package org.maiaframework.gen.schemacheck
 
+import org.maiaframework.gen.schema.expected.ExpectedCheckConstraintDef
 import org.maiaframework.gen.schema.expected.ExpectedColumnDef
 import org.maiaframework.gen.schema.expected.ExpectedCompositeForeignKeyDef
 import org.maiaframework.gen.schema.expected.ExpectedForeignKeyDef
 import org.maiaframework.gen.schema.expected.ExpectedIndexDef
+import org.maiaframework.gen.schemacheck.actual.ActualCheckConstraintDef
 import org.maiaframework.gen.spec.definition.jdbc.TableColumnName
 
 
@@ -20,6 +22,9 @@ data class TableDiff(
     val missingIndexes: List<ExpectedIndexDef> = emptyList(),
     val extraIndexes: List<String> = emptyList(),
     val indexUniquenessMismatches: List<ExpectedIndexDef> = emptyList(),
+    val missingCheckConstraints: List<ExpectedCheckConstraintDef> = emptyList(),
+    val mismatchedCheckConstraints: List<CheckConstraintMismatch> = emptyList(),
+    val extraCheckConstraints: List<ActualCheckConstraintDef> = emptyList(),
 ) {
 
     val hasErrors: Boolean
@@ -31,11 +36,14 @@ data class TableDiff(
                 || missingCompositeForeignKeys.isNotEmpty()
                 || missingIndexes.isNotEmpty()
                 || indexUniquenessMismatches.isNotEmpty()
+                || missingCheckConstraints.isNotEmpty()
+                || mismatchedCheckConstraints.isNotEmpty()
 
     val hasWarnings: Boolean
         get() = status == TableStatus.EXTRA
                 || extraColumns.isNotEmpty()
                 || extraForeignKeys.isNotEmpty()
                 || extraIndexes.isNotEmpty()
+                || extraCheckConstraints.isNotEmpty()
 
 }

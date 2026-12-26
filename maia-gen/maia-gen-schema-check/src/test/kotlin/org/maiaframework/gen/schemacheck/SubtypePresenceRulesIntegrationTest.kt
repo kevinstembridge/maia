@@ -1,22 +1,31 @@
 package org.maiaframework.gen.schemacheck
 
 import org.assertj.core.api.Assertions.assertThat
-import org.junit.jupiter.api.AfterAll
-import org.junit.jupiter.api.BeforeAll
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import org.maiaframework.gen.renderers.CreateTableSqlRenderer
+import org.maiaframework.gen.schema.expected.ExpectedSchemaExtractor
 import org.maiaframework.gen.spec.AbstractSpec
+import org.maiaframework.gen.spec.ApplicationSpec
 import org.maiaframework.gen.spec.definition.AppKey
+import org.maiaframework.gen.spec.definition.ModelDef
 import org.maiaframework.gen.spec.definition.lang.FieldTypes
 import org.maiaframework.testing.postgresql.SingletonPostgresqlContainer
 import org.postgresql.util.PSQLException
+import tools.jackson.databind.json.JsonMapper
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.PrintStream
 import java.sql.Connection
 import java.sql.DriverManager
 
 
-/** Runs the DDL generated from a Spec, then asserts which rows Postgres refuses and by which constraint. */
+/**
+ * Runs the DDL generated from a Spec, then asserts which rows Postgres refuses and by which constraint, and what the schema
+ * check says once the constraints no longer match the Spec.
+ */
 class SubtypePresenceRulesIntegrationTest {
 
 
@@ -57,6 +66,17 @@ class SubtypePresenceRulesIntegrationTest {
             field("code", FieldTypes.string) { nullable() }
         }
 
+        val visitor = entity("com.example", "Visitor", recordVersionHistory = false) {
+            field("name", FieldTypes.string)
+        }
+
+    }
+
+
+    class PlacesApplicationSpec : ApplicationSpec("com.example") {
+
+        override val modelDefs: List<ModelDef> = listOf(PlacesSpec().modelDef)
+
     }
 
 
@@ -71,47 +91,37 @@ class SubtypePresenceRulesIntegrationTest {
         private val historyOfChange = mapOf("change_type" to "'CREATE'")
         private val countryVersion = mapOf("country_version" to "1")
 
-        private lateinit var connection: Connection
+    }
 
-        @JvmStatic
-        @BeforeAll
-        fun createTablesFromSpec(@TempDir tempDir: File) {
 
-            val container = SingletonPostgresqlContainer.instance.also { it.start() }
-            connection = DriverManager.getConnection(container.jdbcUrl, container.username, container.password)
+    @TempDir
+    private lateinit var tempDir: File
 
-            CreateTableSqlRenderer(PlacesSpec().modelDef.rootEntityHierarchies, "create_tables.sql").renderToDir(tempDir)
+    private val container = SingletonPostgresqlContainer.instance.also { it.start() }
 
-            execute("create schema subtypepresence")
-            execute(tempDir.resolve("create_tables.sql").readText())
+    private lateinit var connection: Connection
 
-            insert("place", country, id = COUNTRY_ID)
-            insert("place_history", country + historyOfChange, id = COUNTRY_ID)
 
-        }
+    @BeforeEach
+    fun createTablesFromSpec() {
 
-        @JvmStatic
-        @AfterAll
-        fun dropTables() {
-            connection.use { execute("drop schema subtypepresence cascade") }
-        }
+        connection = DriverManager.getConnection(container.jdbcUrl, container.username, container.password)
 
-        private fun execute(sql: String) {
-            connection.createStatement().use { it.execute(sql) }
-        }
+        CreateTableSqlRenderer(PlacesSpec().modelDef.rootEntityHierarchies, "create_tables.sql").renderToDir(tempDir)
 
-        private fun insert(table: String, values: Map<String, String>, id: String? = null) {
+        execute("create schema subtypepresence")
+        execute(tempDir.resolve("create_tables.sql").readText())
 
-            val row = mapOf(
-                "id" to (id?.let { "'$it'" } ?: "gen_random_uuid()"),
-                "name" to "'x'",
-                "created_timestamp" to "now()",
-                "version" to "1"
-            ) + values
+        insert("place", country, id = COUNTRY_ID)
+        insert("place_history", country + historyOfChange, id = COUNTRY_ID)
 
-            execute("insert into subtypepresence.$table (${row.keys.joinToString()}) values (${row.values.joinToString()})")
+    }
 
-        }
+
+    @AfterEach
+    fun dropTables() {
+
+        connection.use { execute("drop schema subtypepresence cascade") }
 
     }
 
@@ -197,6 +207,196 @@ class SubtypePresenceRulesIntegrationTest {
     fun `refuses a history row that has a required foreign key but not its version`() {
 
         assertRefused("place_history", region + historyOfChange, by = "place_history_country_version_chk")
+
+    }
+
+
+    @Test
+    fun `the schema check reports a missing or different constraint as an error and an unexpected one as a warning`() {
+
+        execute("alter table subtypepresence.place drop constraint place_level_chk")
+        execute("alter table subtypepresence.place drop constraint place_type_discriminator_chk")
+        execute("alter table subtypepresence.place add constraint place_type_discriminator_chk check (type_discriminator in ('COUNTRY', 'REGION'))")
+        execute("alter table subtypepresence.place_history add constraint handwritten_chk check (version > 0)")
+
+        val (exitCode, output) = runSchemaCheck()
+
+        assertThat(exitCode).isEqualTo(1)
+        assertThat(output)
+            .contains("3 tables checked, 2 errors, 1 warnings")
+            .contains("ERROR: missing check constraint 'place_level_chk'")
+            .contains("ERROR: check constraint 'place_type_discriminator_chk' expected CHECK ")
+            .contains("WARNING: extra check constraint 'handwritten_chk'")
+
+    }
+
+
+    @Test
+    fun `the schema check reports no differences for a database created from the generated DDL`() {
+
+        val (exitCode, output) = runSchemaCheck()
+
+        assertThat(exitCode).isEqualTo(0)
+        assertThat(output).contains("3 tables checked, 0 errors, 0 warnings")
+
+    }
+
+
+    @Test
+    fun `an unexpected check constraint does not fail the schema check, also on the table of an Entity without subtypes`() {
+
+        execute("alter table subtypepresence.visitor add constraint handwritten_chk check (name <> '')")
+
+        val (exitCode, output) = runSchemaCheck()
+
+        assertThat(exitCode).isEqualTo(0)
+        assertThat(output)
+            .contains("3 tables checked, 0 errors, 1 warnings")
+            .contains("WARNING: extra check constraint 'handwritten_chk'")
+
+    }
+
+
+    @Test
+    fun `the schema check reports a missing column along with its constraint`() {
+
+        execute("alter table subtypepresence.place drop column mayor")
+
+        val (exitCode, output) = runSchemaCheck()
+
+        assertThat(exitCode).isEqualTo(1)
+        assertThat(output)
+            .contains("3 tables checked, 2 errors, 0 warnings")
+            .contains("ERROR: missing column 'mayor'")
+            .contains("ERROR: missing check constraint 'place_mayor_chk'")
+
+    }
+
+
+    @Test
+    fun `the JSON report includes missing, different and unexpected constraints`() {
+
+        execute("alter table subtypepresence.place drop constraint place_level_chk")
+        execute("alter table subtypepresence.place drop constraint place_mayor_chk")
+        execute("alter table subtypepresence.place add constraint place_mayor_chk check (mayor is null)")
+        execute("alter table subtypepresence.place add constraint handwritten_chk check (name <> '')")
+
+        val (_, output) = runSchemaCheck(format = "json")
+
+        val place = JsonMapper.builder().build().readTree(output)["tables"].single { it["schemaAndTableName"].stringValue() == "subtypepresence.place" }
+
+        assertThat(place["missingCheckConstraints"].toList().map { it["name"].stringValue() }).containsExactly("place_level_chk")
+        assertThat(place["mismatchedCheckConstraints"].toList().map { it["expected"]["name"].stringValue() }).containsExactly("place_mayor_chk")
+        assertThat(place["mismatchedCheckConstraints"].single()["actualStoredDefinition"].stringValue()).isEqualTo("CHECK ((mayor IS NULL))")
+        assertThat(place["extraCheckConstraints"].toList().map { it["name"].stringValue() }).containsExactly("handwritten_chk")
+
+    }
+
+
+    @Test
+    fun `the schema check leaves nothing behind in the database`() {
+
+        val before = relations()
+
+        runSchemaCheck()
+
+        assertThat(relations()).isEqualTo(before)
+
+        // Also while the session lasts: its temporary tables would otherwise go only when it ends.
+        SchemaChecker(connection).check(ExpectedSchemaExtractor().extract(PlacesSpec().modelDef.rootEntityHierarchies))
+
+        assertThat(relations()).isEqualTo(before)
+        assertThat(connection.autoCommit).isTrue()
+
+    }
+
+
+    @Test
+    fun `the schema check says so if it may not create a temporary table`() {
+
+        val database = container.databaseName
+
+        execute("create role no_temp login password 'no_temp'")
+
+        try {
+
+            execute("revoke temporary on database $database from public")
+            execute("grant usage on schema subtypepresence to no_temp")
+            execute("grant select on all tables in schema subtypepresence to no_temp")
+
+            val standardError = System.err
+            val captured = ByteArrayOutputStream()
+            System.setErr(PrintStream(captured, true))
+
+            val (exitCode, _) = try {
+                runSchemaCheck(username = "no_temp", password = "no_temp")
+            } finally {
+                System.setErr(standardError)
+            }
+
+            assertThat(exitCode).isEqualTo(2)
+            assertThat(captured.toString())
+                .contains("Could not create a temporary table")
+                .contains("TEMPORARY privilege")
+                .doesNotContain("Could not connect")
+
+        } finally {
+            execute("grant temporary on database $database to public")
+            execute("drop owned by no_temp")
+            execute("drop role no_temp")
+        }
+
+    }
+
+
+    private fun relations(): List<String> {
+
+        connection.createStatement().use { statement ->
+            statement.executeQuery("select relnamespace::regnamespace || '.' || relname from pg_class where relnamespace::regnamespace::text not like 'pg_toast%' order by 1").use { rs ->
+                return generateSequence { if (rs.next()) rs.getString(1) else null }.toList()
+            }
+        }
+
+    }
+
+
+    private fun runSchemaCheck(format: String = "text", username: String = container.username, password: String = container.password): Pair<Int, String> {
+
+        val outputFile = tempDir.resolve("report")
+
+        val exitCode = runSchemaCheck(
+            SchemaCheckArgs(
+                applicationSpecClassName = PlacesApplicationSpec::class.java.name,
+                jdbcUrl = container.jdbcUrl,
+                username = username,
+                password = password,
+                format = format,
+                outputFile = outputFile,
+            )
+        )
+
+        return exitCode to outputFile.takeIf { it.exists() }?.readText().orEmpty()
+
+    }
+
+
+    private fun execute(sql: String) {
+
+        connection.createStatement().use { it.execute(sql) }
+
+    }
+
+
+    private fun insert(table: String, values: Map<String, String>, id: String? = null) {
+
+        val row = mapOf(
+            "id" to (id?.let { "'$it'" } ?: "gen_random_uuid()"),
+            "name" to "'x'",
+            "created_timestamp" to "now()",
+            "version" to "1"
+        ) + values
+
+        execute("insert into subtypepresence.$table (${row.keys.joinToString()}) values (${row.values.joinToString()})")
 
     }
 

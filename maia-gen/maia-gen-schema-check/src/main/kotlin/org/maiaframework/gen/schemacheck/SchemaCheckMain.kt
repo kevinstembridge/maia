@@ -28,9 +28,8 @@ fun runSchemaCheck(args: SchemaCheckArgs): Int {
     }
 
     val expectedTables = ExpectedSchemaExtractor().extract(applicationModelDef.rootEntityHierarchies)
-    val schemas = expectedTables.map { it.schemaAndTableName.substringBefore(".") }.toSet()
 
-    val report = try {
+    val connection = try {
         // DriverManager only auto-registers drivers via ServiceLoader once per JVM, the first time
         // its class is initialized. When this code runs inside a Gradle worker with classloader
         // isolation, each work item gets its own classloader instance, and DriverManager rejects
@@ -38,12 +37,16 @@ fun runSchemaCheck(args: SchemaCheckArgs): Int {
         // the driver class here (using this class's own classloader) re-registers it every time,
         // so it's always visible to the DriverManager.getConnection() call below.
         Class.forName("org.postgresql.Driver")
-        DriverManager.getConnection(args.jdbcUrl, args.username, args.password).use { connection ->
-            val actualTables = PostgresSchemaIntrospector(connection).introspectSchemas(schemas)
-            SchemaComparator().compare(expectedTables, actualTables, args.ignoreTables)
-        }
+        DriverManager.getConnection(args.jdbcUrl, args.username, args.password)
     } catch (t: Throwable) {
         System.err.println("Could not connect to database at '${args.jdbcUrl}': ${t.message}")
+        return 2
+    }
+
+    val report = try {
+        connection.use { SchemaChecker(it).check(expectedTables, args.ignoreTables) }
+    } catch (t: Throwable) {
+        System.err.println("Could not check the schema of the database at '${args.jdbcUrl}': ${t.message}")
         return 2
     }
 
