@@ -124,8 +124,11 @@ there's no drift (in which case it just says so) — **always review it before r
 - A fix that could fail against existing data — adding a `NOT NULL` column, or tightening an
   existing column to `NOT NULL` — is emitted commented-out behind a back-fill `TODO`, since only
   the spec author knows the correct back-fill value.
-- Anything that would only fix a WARNING (an extra table/column/foreign key/index not in the
-  spec) is emitted commented-out, since the extra item might be intentional.
+- A check constraint that is missing, or no longer says what the spec implies, is added or replaced
+  by one live statement, after any column fixes to its table. The statement fails, changing nothing, if
+  any row breaks the rule, so fix those rows first; a comment above it says so.
+- Anything that would only fix a WARNING (an extra table/column/foreign key/index/check constraint
+  not in the spec) is emitted commented-out, since the extra item might be intentional.
 - A wholly missing table isn't reconstructed here — regenerate it via the module's create-table
   SQL script (`maia.sqlCreateScriptsDir`) instead.
 

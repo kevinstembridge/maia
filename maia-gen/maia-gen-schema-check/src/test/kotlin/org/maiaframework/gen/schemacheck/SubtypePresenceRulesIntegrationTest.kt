@@ -97,6 +97,9 @@ class SubtypePresenceRulesIntegrationTest {
     @TempDir
     private lateinit var tempDir: File
 
+    private val fixSqlFile
+        get() = tempDir.resolve("fix.sql")
+
     private val container = SingletonPostgresqlContainer.instance.also { it.start() }
 
     private lateinit var connection: Connection
@@ -294,6 +297,94 @@ class SubtypePresenceRulesIntegrationTest {
 
 
     @Test
+    fun `the fix SQL restores a missing and a different constraint, and keeps an unexpected one`() {
+
+        execute("alter table subtypepresence.place drop constraint place_level_chk")
+        execute("alter table subtypepresence.place drop constraint place_type_discriminator_chk")
+        execute("alter table subtypepresence.place add constraint place_type_discriminator_chk check (type_discriminator in ('COUNTRY', 'REGION'))")
+        execute("alter table subtypepresence.place add constraint handwritten_chk check (version > 0)")
+
+        runLiveStatements(fixSql())
+
+        val (exitCode, output) = runSchemaCheck()
+
+        assertThat(exitCode).isEqualTo(0)
+        assertThat(output)
+            .contains("3 tables checked, 0 errors, 1 warnings")
+            .contains("WARNING: extra check constraint 'handwritten_chk'")
+
+        assertRefused("place", region - "level", by = "place_level_chk")
+        insert("place", city)
+
+    }
+
+
+    @Test
+    fun `the fix SQL offers a commented-out drop of an unexpected constraint, by its exact name`() {
+
+        execute("alter table subtypepresence.place add constraint \"Hand\"\"Written\" check (version > 0)")
+
+        val lines = fixSql().lines()
+        val drop = lines.single { it.contains("DROP CONSTRAINT") }
+
+        assertThat(drop).startsWith("-- ")
+        assertThat(lines[lines.indexOf(drop) - 1]).startsWith("-- WARNING: extra check constraint 'Hand\"Written'")
+
+        execute(drop.removePrefix("-- "))
+
+        assertThat(runSchemaCheck().second).contains("3 tables checked, 0 errors, 0 warnings")
+
+    }
+
+
+    @Test
+    fun `the fix SQL adds a constraint along with its missing column`() {
+
+        execute("alter table subtypepresence.place drop column mayor")
+
+        runLiveStatements(fixSql())
+
+        assertThat(runSchemaCheck().second).contains("3 tables checked, 0 errors, 0 warnings")
+
+    }
+
+
+    @Test
+    fun `the fix SQL replaces a constraint after correcting the type of its column`() {
+
+        execute("alter table subtypepresence.place alter column type_discriminator type varchar(20)")
+
+        runLiveStatements(fixSql())
+
+        assertThat(runSchemaCheck().second).contains("3 tables checked, 0 errors, 0 warnings")
+
+    }
+
+
+    @Test
+    fun `the fix SQL warns about rows that break the rule, and leaves the old constraint in place if there are any`() {
+
+        execute("alter table subtypepresence.place drop constraint place_level_chk")
+        execute("alter table subtypepresence.place drop constraint place_mayor_chk")
+        execute("alter table subtypepresence.place add constraint place_mayor_chk check (mayor <> 'nobody')")
+        insert("place", region + ("mayor" to "'M'"))
+
+        val lines = fixSql().lines()
+        val add = lines.single { it.contains("ADD CONSTRAINT place_level_chk") }
+        val replace = lines.single { it.contains("ADD CONSTRAINT place_mayor_chk") }
+
+        listOf(add, replace).forEach { statement ->
+            assertThat(lines[lines.indexOf(statement) - 1]).startsWith("-- ").contains("Fix those rows first")
+        }
+
+        execute(add)
+        assertThat(runCatching { execute(replace) }.exceptionOrNull()).hasMessageContaining("place_mayor_chk")
+        assertRefused("place", city + ("mayor" to "'nobody'"), by = "place_mayor_chk")
+
+    }
+
+
+    @Test
     fun `the schema check leaves nothing behind in the database`() {
 
         val before = relations()
@@ -360,6 +451,22 @@ class SubtypePresenceRulesIntegrationTest {
     }
 
 
+    private fun fixSql(): String {
+
+        runSchemaCheck()
+        return fixSqlFile.readText()
+
+    }
+
+
+    /** Runs each statement by itself, as psql does. Sent to Postgres together, they would share a transaction. */
+    private fun runLiveStatements(fixSql: String) {
+
+        fixSql.lines().filterNot { it.isBlank() || it.startsWith("--") }.forEach { execute(it) }
+
+    }
+
+
     private fun runSchemaCheck(format: String = "text", username: String = container.username, password: String = container.password): Pair<Int, String> {
 
         val outputFile = tempDir.resolve("report")
@@ -372,6 +479,7 @@ class SubtypePresenceRulesIntegrationTest {
                 password = password,
                 format = format,
                 outputFile = outputFile,
+                fixSqlOutputFile = fixSqlFile,
             )
         )
 

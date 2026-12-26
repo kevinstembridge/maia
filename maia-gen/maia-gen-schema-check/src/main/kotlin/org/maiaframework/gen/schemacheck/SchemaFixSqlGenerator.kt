@@ -1,9 +1,11 @@
 package org.maiaframework.gen.schemacheck
 
+import org.maiaframework.gen.schema.expected.ExpectedCheckConstraintDef
 import org.maiaframework.gen.schema.expected.ExpectedColumnDef
 import org.maiaframework.gen.schema.expected.ExpectedCompositeForeignKeyDef
 import org.maiaframework.gen.schema.expected.ExpectedForeignKeyDef
 import org.maiaframework.gen.schema.expected.ExpectedIndexDef
+import org.maiaframework.gen.schemacheck.actual.ActualCheckConstraintDef
 import org.maiaframework.gen.spec.definition.jdbc.TableColumnName
 
 /**
@@ -13,11 +15,14 @@ import org.maiaframework.gen.spec.definition.jdbc.TableColumnName
  *
  * - Additive fixes (add column, add FK, create index, drop-then-recreate a mismatched PK) are
  *   emitted as live statements.
+ * - A missing or mismatched check constraint is also fixed by a live statement, under a comment
+ *   saying that rows breaking its rule must be fixed first. If there are any, the statement fails
+ *   and changes nothing.
  * - A missing-column/nullable-tightening fix that could fail against existing data (adding a
  *   NOT NULL column, or setting NOT NULL on one) is emitted commented-out behind a back-fill
  *   TODO, since the correct back-fill value is something only the spec author knows.
  * - Anything destructive that corrects a mere WARNING (an extra table/column/foreign
- *   key/index not in the spec) is emitted commented-out, since the extra item may be
+ *   key/index/check constraint not in the spec) is emitted commented-out, since the extra item may be
  *   intentional and the tool has no way to tell.
  * - A wholly MISSING table isn't reconstructed here — that's what the generator's own
  *   create-table SQL script (maia.sqlCreateScriptsDir) is for.
@@ -72,6 +77,11 @@ object SchemaFixSqlGenerator {
             statements.add(createIndexStatement(table.schemaAndTableName, it))
         }
 
+        // After the column fixes, because a check constraint may refer to a new column, and Postgres stores it differently
+        // depending on the types of its columns.
+        table.missingCheckConstraints.forEach { statements.addAll(addCheckConstraintStatements(table.schemaAndTableName, it)) }
+        table.mismatchedCheckConstraints.forEach { statements.addAll(replaceCheckConstraintStatements(table.schemaAndTableName, it.expected)) }
+
         if (table.status == TableStatus.EXTRA) {
             statements.add("-- WARNING: table exists in the database but not in the spec. Review before dropping:")
             statements.add("-- DROP TABLE ${table.schemaAndTableName};")
@@ -80,6 +90,7 @@ object SchemaFixSqlGenerator {
         table.extraColumns.forEach { statements.addAll(dropExtraColumnStatements(table.schemaAndTableName, it)) }
         table.extraForeignKeys.forEach { statements.addAll(extraForeignKeyNote(table.schemaAndTableName, it)) }
         table.extraIndexes.forEach { statements.addAll(dropExtraIndexStatements(it)) }
+        table.extraCheckConstraints.forEach { statements.addAll(dropExtraCheckConstraintStatements(table.schemaAndTableName, it)) }
 
         return statements
 
@@ -165,6 +176,31 @@ object SchemaFixSqlGenerator {
 
     }
 
+    private fun addCheckConstraintStatements(schemaAndTableName: String, checkConstraint: ExpectedCheckConstraintDef): List<String> {
+
+        return listOf(
+            fixRowsFirstComment(checkConstraint),
+            "ALTER TABLE $schemaAndTableName ADD ${checkConstraint.definitionSql};",
+        )
+
+    }
+
+    private fun replaceCheckConstraintStatements(schemaAndTableName: String, checkConstraint: ExpectedCheckConstraintDef): List<String> {
+
+        // One statement, so that the old constraint stays in place if the new one cannot be added.
+        return listOf(
+            fixRowsFirstComment(checkConstraint),
+            "ALTER TABLE $schemaAndTableName DROP CONSTRAINT ${checkConstraint.name}, ADD ${checkConstraint.definitionSql};",
+        )
+
+    }
+
+    private fun fixRowsFirstComment(checkConstraint: ExpectedCheckConstraintDef): String {
+
+        return "-- Fails if any row breaks the rule of '${checkConstraint.name}'. Fix those rows first."
+
+    }
+
     private fun dropExtraColumnStatements(schemaAndTableName: String, columnName: TableColumnName): List<String> {
 
         return listOf(
@@ -188,6 +224,18 @@ object SchemaFixSqlGenerator {
         return listOf(
             "-- WARNING: extra index '$indexName' not in spec. Review before dropping:",
             "-- DROP INDEX $indexName;",
+        )
+
+    }
+
+    private fun dropExtraCheckConstraintStatements(schemaAndTableName: String, checkConstraint: ActualCheckConstraintDef): List<String> {
+
+        // The name is exactly as the database has it, so it must be quoted in case it has capitals or special characters.
+        val quotedName = "\"${checkConstraint.name.replace("\"", "\"\"")}\""
+
+        return listOf(
+            "-- WARNING: extra check constraint '${checkConstraint.name}' not in spec. Review before dropping:",
+            "-- ALTER TABLE $schemaAndTableName DROP CONSTRAINT $quotedName;",
         )
 
     }
