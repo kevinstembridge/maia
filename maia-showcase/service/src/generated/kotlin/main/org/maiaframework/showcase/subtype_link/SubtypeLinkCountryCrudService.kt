@@ -18,6 +18,7 @@ import java.util.UUID
 class SubtypeLinkCountryCrudService(
     private val entityRepo: SubtypeLinkCountryRepo,
     private val maiaProblems: MaiaProblems,
+    private val nameLookup: SubtypeLinkCountryNameLookup,
     private val subtypeLinkCityRepo: SubtypeLinkCityRepo,
     private val subtypeLinkCountryCrudNotifier: SubtypeLinkCountryCrudNotifier,
     private val subtypeLinkRegionRepo: SubtypeLinkRegionRepo
@@ -27,7 +28,7 @@ class SubtypeLinkCountryCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
-    private val entityValidator = SubtypeLinkCountryValidator()
+    private val entityValidator = SubtypeLinkCountryValidator(nameLookup = nameLookup)
 
 
     @Transactional
@@ -91,6 +92,14 @@ class SubtypeLinkCountryCrudService(
         }
 
         setFields(updater)
+
+    }
+
+
+    @Transactional(readOnly = true)
+    fun existsByName(name: String): Boolean {
+
+        return this.nameLookup.isTaken(name, null)
 
     }
 

@@ -3,6 +3,8 @@
 
 package org.maiaframework.showcase.subtype_link
 
+import jakarta.validation.Valid
+import org.maiaframework.webapp.domain.FormValidationResponseDto
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.security.access.prepost.PreAuthorize
@@ -32,6 +34,24 @@ class SubtypeLinkCountryCrudEndpoint(val crudService: SubtypeLinkCountryCrudServ
             id = entity.id,
             displayName = entity.name
         )
+
+    }
+
+
+    @PostMapping("/api/subtype_link_country/exists_by_name", produces = [MediaType.APPLICATION_JSON_VALUE])
+    fun existsByName(@RequestBody @Valid dto: SubtypeLinkCountryNameRequestDto): FormValidationResponseDto {
+
+        val name = dto.name
+
+        val invalid = this.crudService.existsByName(name)
+
+        val message = if (invalid) {
+            "This Name is already in use."
+        } else {
+            null
+        }
+
+        return FormValidationResponseDto(invalid = invalid, message = message)
 
     }
 

@@ -64,9 +64,50 @@ class SubtypeLinkRegionRepo(private val dao: SubtypeLinkRegionDao) {
     }
 
 
+    fun findOneOrNullByCountryAndNameIgnoreCase(
+        country: UUID,
+        name: String
+    ): SubtypeLinkRegionEntity? {
+
+        return dao.findOneOrNullByCountryAndNameIgnoreCase(country, name)
+
+    }
+
+
+    fun findOneByCountryAndNameIgnoreCase(
+        country: UUID,
+        name: String
+    ): SubtypeLinkRegionEntity {
+
+        return dao.findOneByCountryAndNameIgnoreCase(country, name)
+
+    }
+
+
+    fun existsByCountryAndNameIgnoreCase(
+        country: UUID,
+        name: String
+    ): Boolean {
+
+        return dao.existsByCountryAndNameIgnoreCase(country, name)
+
+    }
+
+
     fun existsByCountry(country: UUID): Boolean {
 
         return dao.existsByCountry(country)
+
+    }
+
+
+    fun existsByCountryAndNameIgnoreCaseExcludingPrimaryKey(
+        country: UUID,
+        name: String,
+        id: UUID
+    ): Boolean {
+
+        return dao.existsByCountryAndNameIgnoreCaseExcludingPrimaryKey(country, name, id)
 
     }
 
@@ -121,9 +162,25 @@ class SubtypeLinkRegionRepo(private val dao: SubtypeLinkRegionDao) {
     }
 
 
+    fun upsertByCountryAndNameIgnoreCase(upsertEntity: SubtypeLinkRegionEntity): SubtypeLinkRegionEntity {
+
+        logger.debug("upsert {}", upsertEntity)
+
+        return dao.upsertByCountryAndNameIgnoreCase(upsertEntity)
+
+    }
+
+
     fun deleteByPrimaryKey(id: UUID) {
 
         this.dao.deleteByPrimaryKey(id)
+
+    }
+
+
+    fun deleteByCountryAndNameIgnoreCase(country: UUID, name: String): Boolean {
+
+        return dao.deleteByCountryAndNameIgnoreCase(country, name)
 
     }
 

@@ -371,7 +371,7 @@ class EntityDefBuilder(
 
         val indexDefs = listOf(uniqueFieldIndexDefBuilders, this.indexDefBuilders)
             .flatten()
-            .map { indexDefBuilder -> indexDefBuilder.build(allFields) }
+            .map { indexDefBuilder -> indexDefBuilder.build(allFields, this.typeDiscriminator) }
 
         validateLookupNamesAreDistinct(indexDefs)
 

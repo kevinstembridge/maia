@@ -64,6 +64,37 @@ class SubtypeLinkCountryRepo(private val dao: SubtypeLinkCountryDao) {
     }
 
 
+    fun findOneOrNullByName(name: String): SubtypeLinkCountryEntity? {
+
+        return dao.findOneOrNullByName(name)
+
+    }
+
+
+    fun findOneByName(name: String): SubtypeLinkCountryEntity {
+
+        return dao.findOneByName(name)
+
+    }
+
+
+    fun existsByName(name: String): Boolean {
+
+        return dao.existsByName(name)
+
+    }
+
+
+    fun existsByNameExcludingPrimaryKey(
+        name: String,
+        id: UUID
+    ): Boolean {
+
+        return dao.existsByNameExcludingPrimaryKey(name, id)
+
+    }
+
+
     fun fetchForEdit(id: UUID): SubtypeLinkCountryFetchForEditDto {
 
         return this.dao.fetchForEdit(id)
@@ -114,9 +145,25 @@ class SubtypeLinkCountryRepo(private val dao: SubtypeLinkCountryDao) {
     }
 
 
+    fun upsertByName(upsertEntity: SubtypeLinkCountryEntity): SubtypeLinkCountryEntity {
+
+        logger.debug("upsert {}", upsertEntity)
+
+        return dao.upsertByName(upsertEntity)
+
+    }
+
+
     fun deleteByPrimaryKey(id: UUID) {
 
         this.dao.deleteByPrimaryKey(id)
+
+    }
+
+
+    fun deleteByName(name: String): Boolean {
+
+        return dao.deleteByName(name)
 
     }
 

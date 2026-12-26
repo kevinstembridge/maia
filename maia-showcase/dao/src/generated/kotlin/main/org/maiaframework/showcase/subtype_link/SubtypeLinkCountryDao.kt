@@ -8,9 +8,11 @@ import org.maiaframework.domain.persist.FieldUpdate
 import org.maiaframework.jdbc.EntityNotFoundException
 import org.maiaframework.jdbc.JdbcOps
 import org.maiaframework.jdbc.MaiaRowMapper
+import org.maiaframework.jdbc.ResultSetAdapter
 import org.maiaframework.jdbc.SqlParams
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
+import java.sql.PreparedStatement
 import java.sql.Types
 import java.util.UUID
 
@@ -173,6 +175,32 @@ class SubtypeLinkCountryDao(
        
     }
 
+    fun findOneOrNullByName(name: String): SubtypeLinkCountryEntity? {
+
+        return jdbcOps.queryForList(
+            """
+            select * from maia.subtype_link_place
+            where name = :name
+            and type_discriminator = 'COUNTRY'
+            """.trimIndent(),
+            SqlParams().apply {
+            addValue("name", name)
+            },
+            this.entityRowMapper
+        ).firstOrNull()
+
+    }
+
+
+    @Throws(EntityNotFoundException::class)
+    fun findOneByName(name: String): SubtypeLinkCountryEntity {
+
+        return findOneOrNullByName(name)
+            ?: throw EntityNotFoundException("No record with column [name = $name] found in table maia.subtype_link_place.", SubtypeLinkCountryEntityMeta.TABLE_NAME)
+
+    }
+
+
     fun findAllBy(filter: SubtypeLinkCountryEntityFilter): List<SubtypeLinkCountryEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
@@ -269,6 +297,49 @@ class SubtypeLinkCountryDao(
     }
 
 
+    fun existsByName(name: String): Boolean {
+
+        val count = jdbcOps.queryForInt(
+            """
+            select count(*)
+            from maia.subtype_link_place
+            where name = :name
+            and type_discriminator = 'COUNTRY'
+            """.trimIndent(),
+            SqlParams().apply {
+                addValue("name", name)
+            }
+        )
+
+        return count > 0
+
+    }
+
+
+    fun existsByNameExcludingPrimaryKey(
+        name: String,
+        id: UUID
+    ): Boolean {
+
+        val count = jdbcOps.queryForInt(
+            """
+            select count(*)
+            from maia.subtype_link_place
+            where name = :name
+            and type_discriminator = 'COUNTRY'
+            and not (id = :id)
+            """.trimIndent(),
+            SqlParams().apply {
+                addValue("name", name)
+                addValue("id", id)
+            }
+        )
+
+        return count > 0
+
+    }
+
+
     fun fetchForEdit(id: UUID): SubtypeLinkCountryFetchForEditDto {
 
         return this.jdbcOps.queryForList(
@@ -287,6 +358,43 @@ class SubtypeLinkCountryDao(
             this.fetchForEditDtoRowMapper
         ).firstOrNull()
             ?: throw EntityNotFoundException(EntityClassAndPk(SubtypeLinkCountryEntity::class.java, mapOf("id" to id)), SubtypeLinkCountryEntityMeta.TABLE_NAME)
+
+    }
+
+
+    fun upsertByName(upsertEntity: SubtypeLinkCountryEntity): SubtypeLinkCountryEntity {
+
+        val persistedEntity = jdbcOps.execute(
+            """
+            insert into maia.subtype_link_place (
+                type_discriminator,
+                created_timestamp,
+                id,
+                name
+            ) values (
+                'COUNTRY',
+                :createdTimestamp,
+                :id,
+                :name
+            )
+            on conflict (name, type_discriminator) where type_discriminator = 'COUNTRY'
+            do update set
+                name = :name
+            returning *;
+            """.trimIndent(),
+            SqlParams().apply {
+                addValue("createdTimestamp", upsertEntity.createdTimestamp)
+                addValue("id", upsertEntity.id)
+                addValue("name", upsertEntity.name)
+            },
+            { ps: PreparedStatement ->
+                val rs = ps.executeQuery()
+                rs.next()
+                entityRowMapper.mapRow(ResultSetAdapter(rs))
+            }
+        )
+
+        return persistedEntity!!
 
     }
 
@@ -388,6 +496,22 @@ class SubtypeLinkCountryDao(
         }
 
         return found
+
+    }
+
+
+    fun deleteByName(name: String): Boolean {
+
+        val existingEntity = findOneOrNullByName(name) ?: return false
+
+        val deletedCount = this.jdbcOps.update(
+            "delete from maia.subtype_link_place where name = :name and type_discriminator = 'COUNTRY'",
+            SqlParams().apply {
+                addValue("name", name)
+            }
+        )
+
+        return deletedCount > 0
 
     }
 

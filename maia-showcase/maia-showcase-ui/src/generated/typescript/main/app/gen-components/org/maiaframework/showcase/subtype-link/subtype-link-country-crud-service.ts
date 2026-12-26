@@ -5,8 +5,10 @@ import {HttpClient, HttpHeaders} from '@angular/common/http';
 import {Injectable, inject} from '@angular/core';
 import {SubtypeLinkCountryCreateRequestDto} from '@app/gen-components/org/maiaframework/showcase/subtype-link/SubtypeLinkCountryCreateRequestDto';
 import {SubtypeLinkCountryFetchForEditDto} from '@app/gen-components/org/maiaframework/showcase/subtype-link/SubtypeLinkCountryFetchForEditDto';
+import {SubtypeLinkCountryNameRequestDto} from '@app/gen-components/org/maiaframework/showcase/subtype-link/SubtypeLinkCountryNameRequestDto';
 import {SubtypeLinkCountryRefDto} from '@app/gen-components/org/maiaframework/showcase/subtype-link/SubtypeLinkCountryRefDto';
 import {SubtypeLinkCountryUpdateRequestDto} from '@app/gen-components/org/maiaframework/showcase/subtype-link/SubtypeLinkCountryUpdateRequestDto';
+import {FormValidationResponseDto} from '@maia/maia-ui';
 import {Observable} from 'rxjs';
 
 
@@ -29,6 +31,13 @@ export class SubtypeLinkCountryCrudService {
                 '/api/subtype-link-country/create',
                 requestDto,
                 this.httpOptions);
+
+    }
+
+
+    public existsByName(requestBody: SubtypeLinkCountryNameRequestDto): Observable<FormValidationResponseDto> {
+
+        return this.http.post<FormValidationResponseDto>('/api/subtype_link_country/exists_by_name', requestBody, this.httpOptions);
 
     }
 

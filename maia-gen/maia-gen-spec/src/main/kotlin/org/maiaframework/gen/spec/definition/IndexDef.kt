@@ -1,6 +1,7 @@
 package org.maiaframework.gen.spec.definition
 
 
+import org.maiaframework.domain.types.TypeDiscriminator
 import org.maiaframework.gen.spec.definition.flags.WithPreAuthorize
 import org.maiaframework.gen.spec.definition.lang.ClassFieldDef
 import org.maiaframework.gen.spec.definition.lang.ClassFieldName
@@ -15,8 +16,10 @@ class IndexDef(
     val expireAfterSeconds: Long? = null,
     val withExistsEndpoint: Boolean = false,
     val withPreAuthorize: WithPreAuthorize? = null,
-    /** Null unless the Database Index covers only some rows. */
-    val conditionDef: IndexConditionDef? = null
+    /** Null unless the Database Index covers only the rows with some values of an enum field. */
+    val conditionDef: IndexConditionDef? = null,
+    /** Null unless the Database Index covers only the rows of the subtype that declares it. */
+    val limitedToSubtype: TypeDiscriminator? = null
 ) {
 
 
@@ -35,7 +38,7 @@ class IndexDef(
     val hasLowercasedFields = indexFieldDefs.any { it.isLowercased }
 
 
-    val isPartial = conditionDef != null
+    val isPartial = conditionDef != null || limitedToSubtype != null
 
 
     /**
@@ -84,7 +87,8 @@ class IndexDef(
                 expireAfterSeconds,
                 withExistsEndpoint,
                 withPreAuthorize,
-                conditionDef
+                conditionDef,
+                limitedToSubtype
             )
         } else {
             this
@@ -104,7 +108,8 @@ class IndexDef(
             expireAfterSeconds,
             withExistsEndpoint,
             withPreAuthorize,
-            conditionDef
+            conditionDef,
+            limitedToSubtype
         )
 
     }

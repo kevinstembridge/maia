@@ -16,6 +16,7 @@ import java.util.UUID
 
 @Component
 class SubtypeLinkRegionCrudService(
+    private val countryAndNameIgnoreCaseLookup: SubtypeLinkRegionCountryAndNameIgnoreCaseLookup,
     private val countryExistsLookup: SubtypeLinkRegionCountryExistsLookup,
     private val entityRepo: SubtypeLinkRegionRepo,
     private val maiaProblems: MaiaProblems,
@@ -27,7 +28,10 @@ class SubtypeLinkRegionCrudService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
-    private val entityValidator = SubtypeLinkRegionValidator(countryExistsLookup = countryExistsLookup)
+    private val entityValidator = SubtypeLinkRegionValidator(
+        countryAndNameIgnoreCaseLookup = countryAndNameIgnoreCaseLookup,
+        countryExistsLookup = countryExistsLookup,
+    )
 
 
     @Transactional
@@ -94,6 +98,14 @@ class SubtypeLinkRegionCrudService(
         }
 
         setFields(updater)
+
+    }
+
+
+    @Transactional(readOnly = true)
+    fun existsByCountryAndNameIgnoreCase(country: UUID, name: String): Boolean {
+
+        return this.countryAndNameIgnoreCaseLookup.isTaken(country, name, null)
 
     }
 

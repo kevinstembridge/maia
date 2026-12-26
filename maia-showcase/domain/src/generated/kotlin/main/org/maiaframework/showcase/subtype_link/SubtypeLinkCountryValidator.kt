@@ -8,7 +8,7 @@ import org.maiaframework.common.entityvalidation.ValidationResult
 import org.maiaframework.common.entityvalidation.Violations
 
 
-class SubtypeLinkCountryValidator {
+class SubtypeLinkCountryValidator(private val nameLookup: SubtypeLinkCountryNameLookup) {
 
 
     fun validate(entity: SubtypeLinkCountryEntity): ValidationResult {
@@ -18,6 +18,7 @@ class SubtypeLinkCountryValidator {
         entity.name.let { value ->
             if (value.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "name", emptyMap(), "Name must not be blank") }
             if (value.length > 50L) { violations.add(ConstraintKind.LENGTH, "name", mapOf("max" to 50L), "Name length must be at most 50") }
+            if (this.nameLookup.isTaken(value, entity.id)) { violations.add(ConstraintKind.UNIQUE, "name", emptyMap(), "Name is already in use") }
         }
 
         return violations.toResult()

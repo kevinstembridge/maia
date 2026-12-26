@@ -2093,7 +2093,7 @@ class JdbcDaoRenderer(
     /** Postgres picks a partial Database Index to conflict on only if its condition is given too. */
     private fun conflictTarget(columnsAndExpressions: List<String>, indexDef: IndexDef?): String {
 
-        val condition = indexDef?.conditionDef?.let { " where ${IndexConditionSql.of(it)}" }.orEmpty()
+        val condition = indexDef?.let { IndexConditionSql.of(it) }?.let { " where $it" }.orEmpty()
 
         return "(${columnsAndExpressions.joinToString(", ")})$condition"
 

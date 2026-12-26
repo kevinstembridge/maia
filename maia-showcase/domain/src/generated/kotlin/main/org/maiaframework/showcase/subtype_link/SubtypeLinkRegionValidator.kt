@@ -8,7 +8,10 @@ import org.maiaframework.common.entityvalidation.ValidationResult
 import org.maiaframework.common.entityvalidation.Violations
 
 
-class SubtypeLinkRegionValidator(private val countryExistsLookup: SubtypeLinkRegionCountryExistsLookup) {
+class SubtypeLinkRegionValidator(
+    private val countryAndNameIgnoreCaseLookup: SubtypeLinkRegionCountryAndNameIgnoreCaseLookup,
+    private val countryExistsLookup: SubtypeLinkRegionCountryExistsLookup
+) {
 
 
     fun validate(entity: SubtypeLinkRegionEntity): ValidationResult {
@@ -23,6 +26,8 @@ class SubtypeLinkRegionValidator(private val countryExistsLookup: SubtypeLinkReg
             if (value.isBlank()) { violations.add(ConstraintKind.NOT_BLANK, "name", emptyMap(), "Name must not be blank") }
             if (value.length > 50L) { violations.add(ConstraintKind.LENGTH, "name", mapOf("max" to 50L), "Name length must be at most 50") }
         }
+
+        if (this.countryAndNameIgnoreCaseLookup.isTaken(entity.country, entity.name, entity.id)) { violations.add(ConstraintKind.UNIQUE, null, mapOf("fields" to listOf("country", "name")), "Country and Name combination is already in use") }
 
         return violations.toResult()
 

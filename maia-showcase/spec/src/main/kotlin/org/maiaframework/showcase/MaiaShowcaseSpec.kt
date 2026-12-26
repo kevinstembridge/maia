@@ -3062,6 +3062,8 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
     /**
      * A hierarchy whose subtypes link to one another. Regions and cities share a foreign key to a country, and a city may
      * also link to a region. These are not Self-references: each names one subtype, although all are stored in one table.
+     * The unique Database Indexes on the shared fields cover only their own subtype, so two cities of a country may have the
+     * same name although two regions may not.
      */
     val subtypeLinkPlaceEntityDef = entity(
         "org.maiaframework.showcase.subtype_link",
@@ -3088,6 +3090,13 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
         superclass(subtypeLinkPlaceEntityDef)
         typeDiscriminator("COUNTRY")
         refDtoFieldNames("name")
+        index {
+            indexName("subtype_link_country_name_key")
+            unique()
+            withExistsEndpoint()
+            withFieldAscending("name")
+            whereOwnSubtype()
+        }
         crud {
             authority(partySpec.writeAuthority)
             create {
@@ -3115,6 +3124,14 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
         refDtoFieldNames("name")
         foreignKey("country", subtypeLinkCountryEntityDef) {
             fieldDisplayName("Country")
+        }
+        index {
+            indexName("subtype_link_region_country_name_key")
+            unique()
+            withExistsEndpoint()
+            withFieldAscending("country")
+            withFieldLowercased("name")
+            whereOwnSubtype()
         }
         crud {
             authority(partySpec.writeAuthority)

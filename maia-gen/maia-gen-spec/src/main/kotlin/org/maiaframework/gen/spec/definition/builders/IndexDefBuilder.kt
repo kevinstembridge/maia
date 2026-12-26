@@ -9,6 +9,7 @@ import org.maiaframework.gen.spec.definition.lang.StringTypeFieldType
 import org.maiaframework.gen.spec.definition.lang.StringValueClassFieldType
 import org.maiaframework.gen.spec.definition.lang.UrlFieldType
 import org.maiaframework.domain.persist.SortDirection
+import org.maiaframework.domain.types.TypeDiscriminator
 import java.util.concurrent.TimeUnit
 
 
@@ -20,6 +21,7 @@ class IndexDefBuilder(
     private val sortDirectionByFieldName = LinkedHashMap<String, SortDirection>()
     private val lowercasedFieldNames = mutableSetOf<String>()
     private val conditions = mutableListOf<Pair<String, List<String>>>()
+    private var limitedToOwnSubtype: Boolean = false
     private var indexName: IndexName? = null
     private var unique: Boolean = false
     private var sparse: Boolean = false
@@ -76,6 +78,19 @@ class IndexDefBuilder(
     }
 
 
+    /**
+     * Restricts the Database Index to rows of the subtype that declares it, so that it does not constrain its siblings, or its
+     * own descendants. The Entity must have a type discriminator. The Database Index must be unique and named, and its columns
+     * keep the order they are declared in.
+     */
+    fun whereOwnSubtype(): IndexDefBuilder {
+
+        this.limitedToOwnSubtype = true
+        return this
+
+    }
+
+
     fun unique(): IndexDefBuilder {
 
         this.unique = true
@@ -92,7 +107,7 @@ class IndexDefBuilder(
     }
 
 
-    fun build(entityFieldDefs: List<EntityFieldDef>): IndexDef {
+    fun build(entityFieldDefs: List<EntityFieldDef>, typeDiscriminator: TypeDiscriminator?): IndexDef {
 
         val entityFieldIndexDefs = entityFieldDefs
                 .asSequence()
@@ -107,7 +122,7 @@ class IndexDefBuilder(
                 }.toList()
 
         // A plain Database Index has its columns in the Entity's field order. An expression or partial one keeps the declared order.
-        val indexFieldDefs = if (this.lowercasedFieldNames.isEmpty() && this.conditions.isEmpty()) {
+        val indexFieldDefs = if (this.lowercasedFieldNames.isEmpty() && this.conditions.isEmpty() && !this.limitedToOwnSubtype) {
             entityFieldIndexDefs
         } else {
             val declaredFieldNames = this.sortDirectionByFieldName.keys.toList()
@@ -133,7 +148,8 @@ class IndexDefBuilder(
             this.expireAfterSeconds,
             this.withExistsEndpoint,
             this.withPreAuthorize,
-            conditionDef
+            conditionDef,
+            limitedToSubtypeOrNull(typeDiscriminator)
         )
 
     }
@@ -150,6 +166,20 @@ class IndexDefBuilder(
         }
 
         return name
+
+    }
+
+
+    private fun limitedToSubtypeOrNull(typeDiscriminator: TypeDiscriminator?): TypeDiscriminator? {
+
+        if (!this.limitedToOwnSubtype) {
+            return null
+        }
+
+        val name = requireUniqueAndNamed("is limited to its own subtype")
+
+        return typeDiscriminator
+            ?: throw ModelDefinitionException("Database Index '$name' on entity '$entityBaseName' is limited to its own subtype, but the entity has no type discriminator. Remove whereOwnSubtype() from it, or declare it on a subtype.")
 
     }
 

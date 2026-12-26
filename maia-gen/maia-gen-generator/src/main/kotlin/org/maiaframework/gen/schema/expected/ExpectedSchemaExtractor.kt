@@ -191,7 +191,8 @@ class ExpectedSchemaExtractor {
             .flatMap { it.indexDefs }
             .distinctBy { indexDef ->
                 // A lowercased or partial Database Index is a different Database Index from a plain one on the same columns.
-                if (indexDef.isExpressionOrPartial) indexDef.indexName else indexDef.indexFieldDefs.map { it.databaseColumnName }
+                // Siblings that each limit one to their own rows need both, so a shared name is left for the database to refuse.
+                if (indexDef.isExpressionOrPartial) indexDef.indexName to indexDef.limitedToSubtype else indexDef.indexFieldDefs.map { it.databaseColumnName }
             }
             .map { indexDef ->
 
@@ -208,7 +209,7 @@ class ExpectedSchemaExtractor {
                     columns = indexColumnNames,
                     unique = indexDef.isUnique,
                     lowercasedColumns = indexDef.indexFieldDefs.filter { it.isLowercased }.map { it.databaseColumnName }.toSet(),
-                    conditionSql = indexDef.conditionDef?.let { IndexConditionSql.of(it) },
+                    conditionSql = IndexConditionSql.of(indexDef),
                 )
 
             }

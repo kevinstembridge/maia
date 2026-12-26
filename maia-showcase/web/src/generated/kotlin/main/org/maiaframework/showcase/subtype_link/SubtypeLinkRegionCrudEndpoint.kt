@@ -3,6 +3,8 @@
 
 package org.maiaframework.showcase.subtype_link
 
+import jakarta.validation.Valid
+import org.maiaframework.webapp.domain.FormValidationResponseDto
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.security.access.prepost.PreAuthorize
@@ -32,6 +34,26 @@ class SubtypeLinkRegionCrudEndpoint(val crudService: SubtypeLinkRegionCrudServic
             id = entity.id,
             displayName = entity.name
         )
+
+    }
+
+
+    @PostMapping("/api/subtype_link_region/exists_by_country_and_name_ignore_case", produces = [MediaType.APPLICATION_JSON_VALUE])
+    fun existsByCountryAndNameIgnoreCase(@RequestBody @Valid dto: SubtypeLinkRegionCountryAndNameIgnoreCaseRequestDto): FormValidationResponseDto {
+
+        val country = dto.country
+
+        val name = dto.name
+
+        val invalid = this.crudService.existsByCountryAndNameIgnoreCase(country, name)
+
+        val message = if (invalid) {
+            "A record already exists for the fields: Country, Name."
+        } else {
+            null
+        }
+
+        return FormValidationResponseDto(invalid = invalid, message = message)
 
     }
 
