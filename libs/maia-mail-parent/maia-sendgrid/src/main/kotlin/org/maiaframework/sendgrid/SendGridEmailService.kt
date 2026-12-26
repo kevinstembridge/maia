@@ -3,6 +3,7 @@ package org.maiaframework.sendgrid
 import org.maiaframework.common.BlankStringException
 import com.sendgrid.Method
 import com.sendgrid.Request
+import com.sendgrid.Response
 import com.sendgrid.SendGridAPI
 import com.sendgrid.helpers.mail.Mail
 import com.sendgrid.helpers.mail.objects.Content
@@ -46,10 +47,19 @@ class SendGridEmailService(private val sendGrid: SendGridAPI) {
                 body = mail.build()
             }
 
-            this.sendGrid.api(request)
+            throwIfRejected(this.sendGrid.api(request))
 
         } catch (e: IOException) {
             throw UncheckedIOException(e)
+        }
+
+    }
+
+
+    private fun throwIfRejected(response: Response) {
+
+        if (response.statusCode !in 200..299) {
+            throw EmailRejectedException(response.statusCode, response.body)
         }
 
     }
