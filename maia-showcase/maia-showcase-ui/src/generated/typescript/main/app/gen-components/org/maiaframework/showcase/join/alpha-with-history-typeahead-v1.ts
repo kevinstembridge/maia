@@ -78,6 +78,12 @@ import {catchError, debounceTime, filter, switchMap, tap} from 'rxjs/operators';
             @if (ngControl?.errors?.['required']) {
                 <mat-error>{{ label() }} is required.</mat-error>
             }
+            @if (ngControl?.errors?.['requiredUnless']; as error) {
+                <mat-error>{{ error.message }}</mat-error>
+            }
+            @if (ngControl?.errors?.['forbiddenWhen']; as error) {
+                <mat-error>{{ error.message }}</mat-error>
+            }
         </mat-form-field>
     `
 })
