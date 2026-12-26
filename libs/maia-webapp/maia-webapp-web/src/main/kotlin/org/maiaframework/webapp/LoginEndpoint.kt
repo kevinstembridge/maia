@@ -48,6 +48,11 @@ class LoginEndpoint(private val loginService: LoginService) {
 
         val securityContext = SecurityContextHolder.getContext()
         val session: HttpSession = request.getSession(true)
+
+        // Prevents session fixation: an id that was known before login must not identify the authenticated session.
+        // Spring Security only does this for its own login mechanisms, not for a custom endpoint like this one.
+        request.changeSessionId()
+
         session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, securityContext)
 
     }
