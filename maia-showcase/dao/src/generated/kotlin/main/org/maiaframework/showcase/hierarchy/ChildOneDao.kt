@@ -118,7 +118,7 @@ class ChildOneDao(
     fun count(): Long {
 
         return jdbcOps.queryForLong(
-            "select count(*) from maia.grandparent",
+            "select count(*) from maia.grandparent where type_discriminator = 'CHILD1'",
             SqlParams()
         )
 
@@ -135,7 +135,7 @@ class ChildOneDao(
         return jdbcOps.queryForLong(
             """
             select count(*) from maia.grandparent
-            where $whereClause
+            where ($whereClause) and type_discriminator = 'CHILD1'
             """.trimIndent(),
             sqlParams
         )
@@ -163,7 +163,7 @@ class ChildOneDao(
     fun findByPrimaryKeyOrNull(id: UUID): ChildOneEntity? {
 
         return jdbcOps.queryForList(
-            "select * from maia.grandparent where id = :id",
+            "select * from maia.grandparent where id = :id and type_discriminator = 'CHILD1'",
             SqlParams().apply {
                 addValue("id", id)
             },
@@ -180,7 +180,7 @@ class ChildOneDao(
         }
 
         return jdbcOps.queryForList(
-            "select * from maia.grandparent where id in (:ids)",
+            "select * from maia.grandparent where id in (:ids) and type_discriminator = 'CHILD1'",
             SqlParams().apply {
                 addValue("ids", ids.map { it }, Types.OTHER)
             },
@@ -193,7 +193,7 @@ class ChildOneDao(
     fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
-            "select count(*) from maia.grandparent where id = :id",
+            "select count(*) from maia.grandparent where id = :id and type_discriminator = 'CHILD1'",
             SqlParams().apply {
                 addValue("id", id)
            }
@@ -237,7 +237,7 @@ class ChildOneDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForList(
-            "select * from maia.grandparent where $whereClause",
+            "select * from maia.grandparent where ($whereClause) and type_discriminator = 'CHILD1'",
             sqlParams,
             this.entityRowMapper
         )
@@ -253,7 +253,7 @@ class ChildOneDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForSequence(
-            "select id from maia.grandparent where $whereClause",
+            "select id from maia.grandparent where ($whereClause) and type_discriminator = 'CHILD1'",
             sqlParams,
             { rsa -> rsa.readUuid("id") }
         )
@@ -264,7 +264,7 @@ class ChildOneDao(
     fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
-            "select id from maia.grandparent;",
+            "select id from maia.grandparent where type_discriminator = 'CHILD1';",
             SqlParams(),
             { rsa -> rsa.readUuid("id") }
         )
@@ -284,7 +284,7 @@ class ChildOneDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForList(
-            "select * from maia.grandparent where $whereClause $orderByClause $limitClause $offsetClause",
+            "select * from maia.grandparent where ($whereClause) and type_discriminator = 'CHILD1' $orderByClause $limitClause $offsetClause",
             sqlParams,
             this.entityRowMapper
         )
@@ -317,7 +317,7 @@ class ChildOneDao(
     fun findAllAsSequence(): Sequence<ChildOneEntity> {
 
         return this.jdbcOps.queryForSequence(
-            "select * from maia.grandparent;",
+            "select * from maia.grandparent where type_discriminator = 'CHILD1';",
             SqlParams(),
             this.entityRowMapper,
         )
@@ -332,6 +332,7 @@ class ChildOneDao(
             select count(*)
             from maia.grandparent
             where some_unique_string = :someUniqueString
+            and type_discriminator = 'CHILD1'
             """.trimIndent(),
             SqlParams().apply {
                 addValue("someUniqueString", someUniqueString)
@@ -350,6 +351,7 @@ class ChildOneDao(
             select count(*)
             from maia.grandparent
             where created_by_id = :createdBy
+            and type_discriminator = 'CHILD1'
             """.trimIndent(),
             SqlParams().apply {
                 addValue("createdBy", createdBy)
@@ -368,6 +370,7 @@ class ChildOneDao(
             select count(*)
             from maia.grandparent
             where last_modified_by_id = :lastModifiedBy
+            and type_discriminator = 'CHILD1'
             """.trimIndent(),
             SqlParams().apply {
                 addValue("lastModifiedBy", lastModifiedBy)
@@ -389,6 +392,7 @@ class ChildOneDao(
             select count(*)
             from maia.grandparent
             where some_unique_string = :someUniqueString
+            and type_discriminator = 'CHILD1'
             and not (id = :id)
             """.trimIndent(),
             SqlParams().apply {
@@ -481,7 +485,7 @@ class ChildOneDao(
             }.joinToString(", ")
 
         sql.append(fieldClauses)
-        sql.append(" where id = :id")
+        sql.append(" where id = :id and type_discriminator = 'CHILD1'")
 
         sqlParams.addValue("id", updater.id)
 
@@ -517,7 +521,7 @@ class ChildOneDao(
                 .joinToString(", ") { field -> "${field.dbColumnName} = :${field.classFieldName}" }
 
             sql.append(fieldClauses)
-            sql.append(" where id = :id")
+            sql.append(" where id = :id and type_discriminator = 'CHILD1'")
 
             val sqlParamsList = group.map { updater ->
                 val sqlParams = SqlParams()
@@ -539,7 +543,7 @@ class ChildOneDao(
         val existingEntity = findByPrimaryKeyOrNull(id) ?: return false
 
         val deletedCount = this.jdbcOps.update(
-            "delete from maia.grandparent where id = :id",
+            "delete from maia.grandparent where id = :id and type_discriminator = 'CHILD1'",
             SqlParams().apply {
                 addValue("id", id)
             }
@@ -564,7 +568,7 @@ class ChildOneDao(
 
 
     fun deleteAll() {
-        this.jdbcOps.update("delete from maia.grandparent")
+        this.jdbcOps.update("delete from maia.grandparent where type_discriminator = 'CHILD1'")
     }
 
 
@@ -573,7 +577,7 @@ class ChildOneDao(
         val existingEntity = findOneOrNullBySomeUniqueString(someUniqueString) ?: return false
 
         val deletedCount = this.jdbcOps.update(
-            "delete from maia.grandparent where some_unique_string = :someUniqueString",
+            "delete from maia.grandparent where some_unique_string = :someUniqueString and type_discriminator = 'CHILD1'",
             SqlParams().apply {
                 addValue("someUniqueString", someUniqueString)
             }

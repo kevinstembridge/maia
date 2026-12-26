@@ -1,14 +1,22 @@
 package org.maiaframework.gen.renderers
 
+import org.maiaframework.gen.spec.definition.EntityHierarchy
 import org.maiaframework.gen.spec.definition.EntityHistoryBlotterDef
 import org.maiaframework.gen.spec.definition.Fqcns
 import org.maiaframework.gen.spec.definition.lang.ClassFieldDef.Companion.aClassField
 
 class EntityHistoryBlotterRowDtoDaoRenderer(
-    private val def: EntityHistoryBlotterDef
+    private val def: EntityHistoryBlotterDef,
+    historyEntityHierarchy: EntityHierarchy
 ) : AbstractKotlinRenderer(
     def.daoClassDef
 ) {
+
+
+    private val andSubtypeRows = historyEntityHierarchy
+        .subtypeRowsCondition("${def.historyTableSchemaAndTable}.type_discriminator")
+        ?.let { " and $it" }
+        .orEmpty()
 
 
     init {
@@ -76,7 +84,7 @@ class EntityHistoryBlotterRowDtoDaoRenderer(
         if (!def.isJoinEntityHistory) {
             append("""
                 |        sqlParams.addValue("entityId", entityId)
-                |        val entityIdFilter = "$table.id = :entityId"
+                |        val entityIdFilter = "$table.id = :entityId$andSubtypeRows"
                 |""".trimMargin())
         }
 
@@ -140,7 +148,7 @@ class EntityHistoryBlotterRowDtoDaoRenderer(
         if (!def.isJoinEntityHistory) {
             append("""
                 |        sqlParams.addValue("entityId", entityId)
-                |        val entityIdFilter = "$table.id = :entityId"
+                |        val entityIdFilter = "$table.id = :entityId$andSubtypeRows"
                 |""".trimMargin())
         }
 

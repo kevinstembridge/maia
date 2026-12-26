@@ -87,7 +87,7 @@ class NaturalKeyModifiableTwoDao(
     fun count(): Long {
 
         return jdbcOps.queryForLong(
-            "select count(*) from maia.natural_key_modifiable_base",
+            "select count(*) from maia.natural_key_modifiable_base where type_discriminator = 'TWO'",
             SqlParams()
         )
 
@@ -104,7 +104,7 @@ class NaturalKeyModifiableTwoDao(
         return jdbcOps.queryForLong(
             """
             select count(*) from maia.natural_key_modifiable_base
-            where $whereClause
+            where ($whereClause) and type_discriminator = 'TWO'
             """.trimIndent(),
             sqlParams
         )
@@ -132,7 +132,7 @@ class NaturalKeyModifiableTwoDao(
     fun findByPrimaryKeyOrNull(code: String): NaturalKeyModifiableTwoEntity? {
 
         return jdbcOps.queryForList(
-            "select * from maia.natural_key_modifiable_base where code = :code",
+            "select * from maia.natural_key_modifiable_base where code = :code and type_discriminator = 'TWO'",
             SqlParams().apply {
                 addValue("code", code)
             },
@@ -149,7 +149,7 @@ class NaturalKeyModifiableTwoDao(
         }
 
         return jdbcOps.queryForList(
-            "select * from maia.natural_key_modifiable_base where code in (:ids)",
+            "select * from maia.natural_key_modifiable_base where code in (:ids) and type_discriminator = 'TWO'",
             SqlParams().apply {
                 addValue("ids", ids.map { it }, Types.VARCHAR)
             },
@@ -162,7 +162,7 @@ class NaturalKeyModifiableTwoDao(
     fun existsByPrimaryKey(code: String): Boolean {
 
         val count = jdbcOps.queryForInt(
-            "select count(*) from maia.natural_key_modifiable_base where code = :code",
+            "select count(*) from maia.natural_key_modifiable_base where code = :code and type_discriminator = 'TWO'",
             SqlParams().apply {
                 addValue("code", code)
            }
@@ -180,7 +180,7 @@ class NaturalKeyModifiableTwoDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForList(
-            "select * from maia.natural_key_modifiable_base where $whereClause",
+            "select * from maia.natural_key_modifiable_base where ($whereClause) and type_discriminator = 'TWO'",
             sqlParams,
             this.entityRowMapper
         )
@@ -196,7 +196,7 @@ class NaturalKeyModifiableTwoDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForSequence(
-            "select code from maia.natural_key_modifiable_base where $whereClause",
+            "select code from maia.natural_key_modifiable_base where ($whereClause) and type_discriminator = 'TWO'",
             sqlParams,
             this.primaryKeyRowMapper
         )
@@ -207,7 +207,7 @@ class NaturalKeyModifiableTwoDao(
     fun findAllPrimaryKeysAsSequence(): Sequence<String> {
 
         return this.jdbcOps.queryForSequence(
-            "select code from maia.natural_key_modifiable_base;",
+            "select code from maia.natural_key_modifiable_base where type_discriminator = 'TWO';",
             SqlParams(),
             this.primaryKeyRowMapper
         )
@@ -227,7 +227,7 @@ class NaturalKeyModifiableTwoDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForList(
-            "select * from maia.natural_key_modifiable_base where $whereClause $orderByClause $limitClause $offsetClause",
+            "select * from maia.natural_key_modifiable_base where ($whereClause) and type_discriminator = 'TWO' $orderByClause $limitClause $offsetClause",
             sqlParams,
             this.entityRowMapper
         )
@@ -260,7 +260,7 @@ class NaturalKeyModifiableTwoDao(
     fun findAllAsSequence(): Sequence<NaturalKeyModifiableTwoEntity> {
 
         return this.jdbcOps.queryForSequence(
-            "select * from maia.natural_key_modifiable_base;",
+            "select * from maia.natural_key_modifiable_base where type_discriminator = 'TWO';",
             SqlParams(),
             this.entityRowMapper,
         )
@@ -331,7 +331,7 @@ class NaturalKeyModifiableTwoDao(
             }.joinToString(", ")
 
         sql.append(fieldClauses)
-        sql.append(" where code = :code")
+        sql.append(" where code = :code and type_discriminator = 'TWO'")
 
         sqlParams.addValue("code", updater.code)
 
@@ -363,7 +363,7 @@ class NaturalKeyModifiableTwoDao(
                 .joinToString(", ") { field -> "${field.dbColumnName} = :${field.classFieldName}" }
 
             sql.append(fieldClauses)
-            sql.append(" where code = :code")
+            sql.append(" where code = :code and type_discriminator = 'TWO'")
 
             val sqlParamsList = group.map { updater ->
                 val sqlParams = SqlParams()
@@ -385,7 +385,7 @@ class NaturalKeyModifiableTwoDao(
         val existingEntity = findByPrimaryKeyOrNull(code) ?: return false
 
         val deletedCount = this.jdbcOps.update(
-            "delete from maia.natural_key_modifiable_base where code = :code",
+            "delete from maia.natural_key_modifiable_base where code = :code and type_discriminator = 'TWO'",
             SqlParams().apply {
                 addValue("code", code)
             }
@@ -410,7 +410,7 @@ class NaturalKeyModifiableTwoDao(
 
 
     fun deleteAll() {
-        this.jdbcOps.update("delete from maia.natural_key_modifiable_base")
+        this.jdbcOps.update("delete from maia.natural_key_modifiable_base where type_discriminator = 'TWO'")
     }
 
 

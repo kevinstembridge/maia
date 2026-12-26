@@ -89,7 +89,7 @@ class LowercasedIndexSubDao(
     fun count(): Long {
 
         return jdbcOps.queryForLong(
-            "select count(*) from maia.lowercased_index_base",
+            "select count(*) from maia.lowercased_index_base where type_discriminator = 'SUB'",
             SqlParams()
         )
 
@@ -106,7 +106,7 @@ class LowercasedIndexSubDao(
         return jdbcOps.queryForLong(
             """
             select count(*) from maia.lowercased_index_base
-            where $whereClause
+            where ($whereClause) and type_discriminator = 'SUB'
             """.trimIndent(),
             sqlParams
         )
@@ -134,7 +134,7 @@ class LowercasedIndexSubDao(
     fun findByPrimaryKeyOrNull(id: UUID): LowercasedIndexSubEntity? {
 
         return jdbcOps.queryForList(
-            "select * from maia.lowercased_index_base where id = :id",
+            "select * from maia.lowercased_index_base where id = :id and type_discriminator = 'SUB'",
             SqlParams().apply {
                 addValue("id", id)
             },
@@ -151,7 +151,7 @@ class LowercasedIndexSubDao(
         }
 
         return jdbcOps.queryForList(
-            "select * from maia.lowercased_index_base where id in (:ids)",
+            "select * from maia.lowercased_index_base where id in (:ids) and type_discriminator = 'SUB'",
             SqlParams().apply {
                 addValue("ids", ids.map { it }, Types.OTHER)
             },
@@ -164,7 +164,7 @@ class LowercasedIndexSubDao(
     fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
-            "select count(*) from maia.lowercased_index_base where id = :id",
+            "select count(*) from maia.lowercased_index_base where id = :id and type_discriminator = 'SUB'",
             SqlParams().apply {
                 addValue("id", id)
            }
@@ -208,7 +208,7 @@ class LowercasedIndexSubDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForList(
-            "select * from maia.lowercased_index_base where $whereClause",
+            "select * from maia.lowercased_index_base where ($whereClause) and type_discriminator = 'SUB'",
             sqlParams,
             this.entityRowMapper
         )
@@ -224,7 +224,7 @@ class LowercasedIndexSubDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForSequence(
-            "select id from maia.lowercased_index_base where $whereClause",
+            "select id from maia.lowercased_index_base where ($whereClause) and type_discriminator = 'SUB'",
             sqlParams,
             { rsa -> rsa.readUuid("id") }
         )
@@ -235,7 +235,7 @@ class LowercasedIndexSubDao(
     fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
-            "select id from maia.lowercased_index_base;",
+            "select id from maia.lowercased_index_base where type_discriminator = 'SUB';",
             SqlParams(),
             { rsa -> rsa.readUuid("id") }
         )
@@ -255,7 +255,7 @@ class LowercasedIndexSubDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForList(
-            "select * from maia.lowercased_index_base where $whereClause $orderByClause $limitClause $offsetClause",
+            "select * from maia.lowercased_index_base where ($whereClause) and type_discriminator = 'SUB' $orderByClause $limitClause $offsetClause",
             sqlParams,
             this.entityRowMapper
         )
@@ -288,7 +288,7 @@ class LowercasedIndexSubDao(
     fun findAllAsSequence(): Sequence<LowercasedIndexSubEntity> {
 
         return this.jdbcOps.queryForSequence(
-            "select * from maia.lowercased_index_base;",
+            "select * from maia.lowercased_index_base where type_discriminator = 'SUB';",
             SqlParams(),
             this.entityRowMapper,
         )
@@ -370,7 +370,7 @@ class LowercasedIndexSubDao(
         val existingEntity = findByPrimaryKeyOrNull(id) ?: return false
 
         val deletedCount = this.jdbcOps.update(
-            "delete from maia.lowercased_index_base where id = :id",
+            "delete from maia.lowercased_index_base where id = :id and type_discriminator = 'SUB'",
             SqlParams().apply {
                 addValue("id", id)
             }

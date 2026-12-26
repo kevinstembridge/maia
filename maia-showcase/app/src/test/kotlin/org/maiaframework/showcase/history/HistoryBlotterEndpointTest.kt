@@ -13,6 +13,10 @@ class HistoryBlotterEndpointTest : AbstractBlackBoxTest() {
     private lateinit var dao: HistorySampleDao
 
 
+    @Autowired
+    private lateinit var historySubTwoDao: HistorySubTwoDao
+
+
     @Test
     fun `search returns 2 history records after create and update`() {
 
@@ -43,6 +47,27 @@ class HistoryBlotterEndpointTest : AbstractBlackBoxTest() {
             .hasStatus(HttpStatus.OK)
             .bodyJson()
             .isLenientlyEqualTo("""{"totalResultCount": 2}""")
+
+    }
+
+
+    @Test
+    fun `the history of a subtype leaves out that of a sibling`() {
+
+        val entity = HistorySubTwoEntityTestBuilder().build()
+        this.historySubTwoDao.insert(entity)
+
+        val requestBody = """{ "filterModel": {}, "sortModel": [], "startRow": 0 }"""
+
+        assertThat_POST("/api/history-sub-two/${entity.id}/history/search", requestBody)
+            .hasStatus(HttpStatus.OK)
+            .bodyJson()
+            .isLenientlyEqualTo("""{"totalResultCount": 1}""")
+
+        assertThat_POST("/api/history-sub-one/${entity.id}/history/search", requestBody)
+            .hasStatus(HttpStatus.OK)
+            .bodyJson()
+            .isLenientlyEqualTo("""{"totalResultCount": 0}""")
 
     }
 

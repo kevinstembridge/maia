@@ -324,7 +324,7 @@ class PersonDao(
     fun count(): Long {
 
         return jdbcOps.queryForLong(
-            "select count(*) from maia.v_party",
+            "select count(*) from maia.v_party where type_discriminator in ('PER', 'USR')",
             SqlParams()
         )
 
@@ -341,7 +341,7 @@ class PersonDao(
         return jdbcOps.queryForLong(
             """
             select count(*) from maia.v_party
-            where $whereClause
+            where ($whereClause) and type_discriminator in ('PER', 'USR')
             """.trimIndent(),
             sqlParams
         )
@@ -369,7 +369,7 @@ class PersonDao(
     fun findByPrimaryKeyOrNull(id: UUID): PersonEntity? {
 
         return jdbcOps.queryForList(
-            "select * from maia.v_party where id = :id",
+            "select * from maia.v_party where id = :id and type_discriminator in ('PER', 'USR')",
             SqlParams().apply {
                 addValue("id", id)
             },
@@ -386,7 +386,7 @@ class PersonDao(
         }
 
         return jdbcOps.queryForList(
-            "select * from maia.v_party where id in (:ids)",
+            "select * from maia.v_party where id in (:ids) and type_discriminator in ('PER', 'USR')",
             SqlParams().apply {
                 addValue("ids", ids.map { it }, Types.OTHER)
             },
@@ -399,7 +399,7 @@ class PersonDao(
     fun findVersionByPrimaryKey(id: UUID): Long {
 
         return jdbcOps.queryForLong(
-            "select version from maia.v_party where id = :id",
+            "select version from maia.v_party where id = :id and type_discriminator in ('PER', 'USR')",
             SqlParams().apply {
                 addValue("id", id)
             }
@@ -411,7 +411,7 @@ class PersonDao(
     fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
-            "select count(*) from maia.v_party where id = :id",
+            "select count(*) from maia.v_party where id = :id and type_discriminator in ('PER', 'USR')",
             SqlParams().apply {
                 addValue("id", id)
            }
@@ -429,7 +429,7 @@ class PersonDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForList(
-            "select * from maia.v_party where $whereClause",
+            "select * from maia.v_party where ($whereClause) and type_discriminator in ('PER', 'USR')",
             sqlParams,
             this.entityRowMapper
         )
@@ -445,7 +445,7 @@ class PersonDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForSequence(
-            "select id from maia.v_party where $whereClause",
+            "select id from maia.v_party where ($whereClause) and type_discriminator in ('PER', 'USR')",
             sqlParams,
             { rsa -> rsa.readUuid("id") }
         )
@@ -456,7 +456,7 @@ class PersonDao(
     fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
-            "select id from maia.v_party;",
+            "select id from maia.v_party where type_discriminator in ('PER', 'USR');",
             SqlParams(),
             { rsa -> rsa.readUuid("id") }
         )
@@ -476,7 +476,7 @@ class PersonDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForList(
-            "select * from maia.v_party where $whereClause $orderByClause $limitClause $offsetClause",
+            "select * from maia.v_party where ($whereClause) and type_discriminator in ('PER', 'USR') $orderByClause $limitClause $offsetClause",
             sqlParams,
             this.entityRowMapper
         )
@@ -509,7 +509,7 @@ class PersonDao(
     fun findAllAsSequence(): Sequence<PersonEntity> {
 
         return this.jdbcOps.queryForSequence(
-            "select * from maia.v_party;",
+            "select * from maia.v_party where type_discriminator in ('PER', 'USR');",
             SqlParams(),
             this.entityRowMapper,
         )
@@ -541,7 +541,7 @@ class PersonDao(
             }.joinToString(", ")
 
         sql.append(fieldClauses)
-        sql.append(" where id = :id")
+        sql.append(" where id = :id and type_discriminator in ('PER', 'USR')")
         sql.append(" and version = :version")
 
         sqlParams.addValue("id", updater.id)
@@ -602,7 +602,7 @@ class PersonDao(
                 .joinToString(", ") { field -> "${field.dbColumnName} = :${field.classFieldName}" }
 
             sql.append(fieldClauses)
-            sql.append(" where id = :id")
+            sql.append(" where id = :id and type_discriminator in ('PER', 'USR')")
             sql.append(" and version = :version")
 
             val sqlParamsList = group.map { updater ->

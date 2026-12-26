@@ -124,7 +124,7 @@ class OrgUserGroupHistoryDao(
     fun count(): Long {
 
         return jdbcOps.queryForLong(
-            "select count(*) from maia.user_group_history",
+            "select count(*) from maia.user_group_history where type_discriminator = 'OUG'",
             SqlParams()
         )
 
@@ -141,7 +141,7 @@ class OrgUserGroupHistoryDao(
         return jdbcOps.queryForLong(
             """
             select count(*) from maia.user_group_history
-            where $whereClause
+            where ($whereClause) and type_discriminator = 'OUG'
             """.trimIndent(),
             sqlParams
         )
@@ -170,7 +170,7 @@ class OrgUserGroupHistoryDao(
     fun findByPrimaryKeyOrNull(primaryKey: OrgUserGroupHistoryEntityPk): OrgUserGroupHistoryEntity? {
 
         return jdbcOps.queryForList(
-            "select * from maia.user_group_history where id = :id and version = :version",
+            "select * from maia.user_group_history where id = :id and version = :version and type_discriminator = 'OUG'",
             SqlParams().apply {
                 addValue("id", primaryKey.id)
                 addValue("version", primaryKey.version)
@@ -191,7 +191,7 @@ class OrgUserGroupHistoryDao(
     fun existsByPrimaryKey(id: UUID, version: Long): Boolean {
 
         val count = jdbcOps.queryForInt(
-            "select count(*) from maia.user_group_history where id = :id and version = :version",
+            "select count(*) from maia.user_group_history where id = :id and version = :version and type_discriminator = 'OUG'",
             SqlParams().apply {
                 addValue("id", id)
                 addValue("version", version)
@@ -210,7 +210,7 @@ class OrgUserGroupHistoryDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForList(
-            "select * from maia.user_group_history where $whereClause",
+            "select * from maia.user_group_history where ($whereClause) and type_discriminator = 'OUG'",
             sqlParams,
             this.entityRowMapper
         )
@@ -226,7 +226,7 @@ class OrgUserGroupHistoryDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForSequence(
-            "select id, version from maia.user_group_history where $whereClause",
+            "select id, version from maia.user_group_history where ($whereClause) and type_discriminator = 'OUG'",
             sqlParams,
             this.primaryKeyRowMapper
         )
@@ -237,7 +237,7 @@ class OrgUserGroupHistoryDao(
     fun findAllPrimaryKeysAsSequence(): Sequence<OrgUserGroupHistoryEntityPk> {
 
         return this.jdbcOps.queryForSequence(
-            "select id, version from maia.user_group_history;",
+            "select id, version from maia.user_group_history where type_discriminator = 'OUG';",
             SqlParams(),
             this.primaryKeyRowMapper
         )
@@ -257,7 +257,7 @@ class OrgUserGroupHistoryDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForList(
-            "select * from maia.user_group_history where $whereClause $orderByClause $limitClause $offsetClause",
+            "select * from maia.user_group_history where ($whereClause) and type_discriminator = 'OUG' $orderByClause $limitClause $offsetClause",
             sqlParams,
             this.entityRowMapper
         )
@@ -290,7 +290,7 @@ class OrgUserGroupHistoryDao(
     fun findAllAsSequence(): Sequence<OrgUserGroupHistoryEntity> {
 
         return this.jdbcOps.queryForSequence(
-            "select * from maia.user_group_history;",
+            "select * from maia.user_group_history where type_discriminator = 'OUG';",
             SqlParams(),
             this.entityRowMapper,
         )
@@ -305,6 +305,7 @@ class OrgUserGroupHistoryDao(
             select count(*)
             from maia.user_group_history
             where org_id = :org
+            and type_discriminator = 'OUG'
             """.trimIndent(),
             SqlParams().apply {
                 addValue("org", org)

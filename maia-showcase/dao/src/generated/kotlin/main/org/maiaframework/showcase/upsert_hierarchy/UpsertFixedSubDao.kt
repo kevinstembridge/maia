@@ -140,7 +140,7 @@ class UpsertFixedSubDao(
     fun count(): Long {
 
         return jdbcOps.queryForLong(
-            "select count(*) from maia.upsert_fixed_base",
+            "select count(*) from maia.upsert_fixed_base where type_discriminator in ('LEAF', 'SUB')",
             SqlParams()
         )
 
@@ -157,7 +157,7 @@ class UpsertFixedSubDao(
         return jdbcOps.queryForLong(
             """
             select count(*) from maia.upsert_fixed_base
-            where $whereClause
+            where ($whereClause) and type_discriminator in ('LEAF', 'SUB')
             """.trimIndent(),
             sqlParams
         )
@@ -185,7 +185,7 @@ class UpsertFixedSubDao(
     fun findByPrimaryKeyOrNull(id: UUID): UpsertFixedSubEntity? {
 
         return jdbcOps.queryForList(
-            "select * from maia.upsert_fixed_base where id = :id",
+            "select * from maia.upsert_fixed_base where id = :id and type_discriminator in ('LEAF', 'SUB')",
             SqlParams().apply {
                 addValue("id", id)
             },
@@ -202,7 +202,7 @@ class UpsertFixedSubDao(
         }
 
         return jdbcOps.queryForList(
-            "select * from maia.upsert_fixed_base where id in (:ids)",
+            "select * from maia.upsert_fixed_base where id in (:ids) and type_discriminator in ('LEAF', 'SUB')",
             SqlParams().apply {
                 addValue("ids", ids.map { it }, Types.OTHER)
             },
@@ -215,7 +215,7 @@ class UpsertFixedSubDao(
     fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
-            "select count(*) from maia.upsert_fixed_base where id = :id",
+            "select count(*) from maia.upsert_fixed_base where id = :id and type_discriminator in ('LEAF', 'SUB')",
             SqlParams().apply {
                 addValue("id", id)
            }
@@ -259,7 +259,7 @@ class UpsertFixedSubDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForList(
-            "select * from maia.upsert_fixed_base where $whereClause",
+            "select * from maia.upsert_fixed_base where ($whereClause) and type_discriminator in ('LEAF', 'SUB')",
             sqlParams,
             this.entityRowMapper
         )
@@ -275,7 +275,7 @@ class UpsertFixedSubDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForSequence(
-            "select id from maia.upsert_fixed_base where $whereClause",
+            "select id from maia.upsert_fixed_base where ($whereClause) and type_discriminator in ('LEAF', 'SUB')",
             sqlParams,
             { rsa -> rsa.readUuid("id") }
         )
@@ -286,7 +286,7 @@ class UpsertFixedSubDao(
     fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
-            "select id from maia.upsert_fixed_base;",
+            "select id from maia.upsert_fixed_base where type_discriminator in ('LEAF', 'SUB');",
             SqlParams(),
             { rsa -> rsa.readUuid("id") }
         )
@@ -306,7 +306,7 @@ class UpsertFixedSubDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForList(
-            "select * from maia.upsert_fixed_base where $whereClause $orderByClause $limitClause $offsetClause",
+            "select * from maia.upsert_fixed_base where ($whereClause) and type_discriminator in ('LEAF', 'SUB') $orderByClause $limitClause $offsetClause",
             sqlParams,
             this.entityRowMapper
         )
@@ -339,7 +339,7 @@ class UpsertFixedSubDao(
     fun findAllAsSequence(): Sequence<UpsertFixedSubEntity> {
 
         return this.jdbcOps.queryForSequence(
-            "select * from maia.upsert_fixed_base;",
+            "select * from maia.upsert_fixed_base where type_discriminator in ('LEAF', 'SUB');",
             SqlParams(),
             this.entityRowMapper,
         )
@@ -354,6 +354,7 @@ class UpsertFixedSubDao(
             select count(*)
             from maia.upsert_fixed_base
             where code = :code
+            and type_discriminator = 'SUB'
             """.trimIndent(),
             SqlParams().apply {
                 addValue("code", code)
@@ -428,7 +429,7 @@ class UpsertFixedSubDao(
         val existingEntity = findByPrimaryKeyOrNull(id) ?: return false
 
         val deletedCount = this.jdbcOps.update(
-            "delete from maia.upsert_fixed_base where id = :id",
+            "delete from maia.upsert_fixed_base where id = :id and type_discriminator in ('LEAF', 'SUB')",
             SqlParams().apply {
                 addValue("id", id)
             }
@@ -453,7 +454,7 @@ class UpsertFixedSubDao(
 
 
     fun deleteAll() {
-        this.jdbcOps.update("delete from maia.upsert_fixed_base")
+        this.jdbcOps.update("delete from maia.upsert_fixed_base where type_discriminator in ('LEAF', 'SUB')")
     }
 
 
@@ -462,7 +463,7 @@ class UpsertFixedSubDao(
         val existingEntity = findOneOrNullByCode(code) ?: return false
 
         val deletedCount = this.jdbcOps.update(
-            "delete from maia.upsert_fixed_base where code = :code",
+            "delete from maia.upsert_fixed_base where code = :code and type_discriminator = 'SUB'",
             SqlParams().apply {
                 addValue("code", code)
             }

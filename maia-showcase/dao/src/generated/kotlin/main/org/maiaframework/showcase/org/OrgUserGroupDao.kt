@@ -179,7 +179,7 @@ class OrgUserGroupDao(
     fun count(): Long {
 
         return jdbcOps.queryForLong(
-            "select count(*) from maia.user_group",
+            "select count(*) from maia.user_group where type_discriminator = 'OUG'",
             SqlParams()
         )
 
@@ -196,7 +196,7 @@ class OrgUserGroupDao(
         return jdbcOps.queryForLong(
             """
             select count(*) from maia.user_group
-            where $whereClause
+            where ($whereClause) and type_discriminator = 'OUG'
             """.trimIndent(),
             sqlParams
         )
@@ -224,7 +224,7 @@ class OrgUserGroupDao(
     fun findByPrimaryKeyOrNull(id: UUID): OrgUserGroupEntity? {
 
         return jdbcOps.queryForList(
-            "select * from maia.user_group where id = :id",
+            "select * from maia.user_group where id = :id and type_discriminator = 'OUG'",
             SqlParams().apply {
                 addValue("id", id)
             },
@@ -241,7 +241,7 @@ class OrgUserGroupDao(
         }
 
         return jdbcOps.queryForList(
-            "select * from maia.user_group where id in (:ids)",
+            "select * from maia.user_group where id in (:ids) and type_discriminator = 'OUG'",
             SqlParams().apply {
                 addValue("ids", ids.map { it }, Types.OTHER)
             },
@@ -254,7 +254,7 @@ class OrgUserGroupDao(
     fun findVersionByPrimaryKey(id: UUID): Long {
 
         return jdbcOps.queryForLong(
-            "select version from maia.user_group where id = :id",
+            "select version from maia.user_group where id = :id and type_discriminator = 'OUG'",
             SqlParams().apply {
                 addValue("id", id)
             }
@@ -266,7 +266,7 @@ class OrgUserGroupDao(
     fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
-            "select count(*) from maia.user_group where id = :id",
+            "select count(*) from maia.user_group where id = :id and type_discriminator = 'OUG'",
             SqlParams().apply {
                 addValue("id", id)
            }
@@ -284,7 +284,7 @@ class OrgUserGroupDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForList(
-            "select * from maia.user_group where $whereClause",
+            "select * from maia.user_group where ($whereClause) and type_discriminator = 'OUG'",
             sqlParams,
             this.entityRowMapper
         )
@@ -300,7 +300,7 @@ class OrgUserGroupDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForSequence(
-            "select id from maia.user_group where $whereClause",
+            "select id from maia.user_group where ($whereClause) and type_discriminator = 'OUG'",
             sqlParams,
             { rsa -> rsa.readUuid("id") }
         )
@@ -311,7 +311,7 @@ class OrgUserGroupDao(
     fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
-            "select id from maia.user_group;",
+            "select id from maia.user_group where type_discriminator = 'OUG';",
             SqlParams(),
             { rsa -> rsa.readUuid("id") }
         )
@@ -331,7 +331,7 @@ class OrgUserGroupDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForList(
-            "select * from maia.user_group where $whereClause $orderByClause $limitClause $offsetClause",
+            "select * from maia.user_group where ($whereClause) and type_discriminator = 'OUG' $orderByClause $limitClause $offsetClause",
             sqlParams,
             this.entityRowMapper
         )
@@ -364,7 +364,7 @@ class OrgUserGroupDao(
     fun findAllAsSequence(): Sequence<OrgUserGroupEntity> {
 
         return this.jdbcOps.queryForSequence(
-            "select * from maia.user_group;",
+            "select * from maia.user_group where type_discriminator = 'OUG';",
             SqlParams(),
             this.entityRowMapper,
         )
@@ -379,6 +379,7 @@ class OrgUserGroupDao(
             select count(*)
             from maia.user_group
             where org_id = :org
+            and type_discriminator = 'OUG'
             """.trimIndent(),
             SqlParams().apply {
                 addValue("org", org)
@@ -414,7 +415,7 @@ class OrgUserGroupDao(
             }.joinToString(", ")
 
         sql.append(fieldClauses)
-        sql.append(" where id = :id")
+        sql.append(" where id = :id and type_discriminator = 'OUG'")
         sql.append(" and version = :version")
 
         sqlParams.addValue("id", updater.id)
@@ -469,7 +470,7 @@ class OrgUserGroupDao(
                 .joinToString(", ") { field -> "${field.dbColumnName} = :${field.classFieldName}" }
 
             sql.append(fieldClauses)
-            sql.append(" where id = :id")
+            sql.append(" where id = :id and type_discriminator = 'OUG'")
             sql.append(" and version = :version")
 
             val sqlParamsList = group.map { updater ->

@@ -120,7 +120,7 @@ class OrganizationHistoryDao(
     fun count(): Long {
 
         return jdbcOps.queryForLong(
-            "select count(*) from maia.v_party_history",
+            "select count(*) from maia.v_party_history where type_discriminator = 'ORG'",
             SqlParams()
         )
 
@@ -137,7 +137,7 @@ class OrganizationHistoryDao(
         return jdbcOps.queryForLong(
             """
             select count(*) from maia.v_party_history
-            where $whereClause
+            where ($whereClause) and type_discriminator = 'ORG'
             """.trimIndent(),
             sqlParams
         )
@@ -166,7 +166,7 @@ class OrganizationHistoryDao(
     fun findByPrimaryKeyOrNull(primaryKey: OrganizationHistoryEntityPk): OrganizationHistoryEntity? {
 
         return jdbcOps.queryForList(
-            "select * from maia.v_party_history where id = :id and version = :version",
+            "select * from maia.v_party_history where id = :id and version = :version and type_discriminator = 'ORG'",
             SqlParams().apply {
                 addValue("id", primaryKey.id)
                 addValue("version", primaryKey.version)
@@ -187,7 +187,7 @@ class OrganizationHistoryDao(
     fun existsByPrimaryKey(id: UUID, version: Long): Boolean {
 
         val count = jdbcOps.queryForInt(
-            "select count(*) from maia.v_party_history where id = :id and version = :version",
+            "select count(*) from maia.v_party_history where id = :id and version = :version and type_discriminator = 'ORG'",
             SqlParams().apply {
                 addValue("id", id)
                 addValue("version", version)
@@ -206,7 +206,7 @@ class OrganizationHistoryDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForList(
-            "select * from maia.v_party_history where $whereClause",
+            "select * from maia.v_party_history where ($whereClause) and type_discriminator = 'ORG'",
             sqlParams,
             this.entityRowMapper
         )
@@ -222,7 +222,7 @@ class OrganizationHistoryDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForSequence(
-            "select id, version from maia.v_party_history where $whereClause",
+            "select id, version from maia.v_party_history where ($whereClause) and type_discriminator = 'ORG'",
             sqlParams,
             this.primaryKeyRowMapper
         )
@@ -233,7 +233,7 @@ class OrganizationHistoryDao(
     fun findAllPrimaryKeysAsSequence(): Sequence<OrganizationHistoryEntityPk> {
 
         return this.jdbcOps.queryForSequence(
-            "select id, version from maia.v_party_history;",
+            "select id, version from maia.v_party_history where type_discriminator = 'ORG';",
             SqlParams(),
             this.primaryKeyRowMapper
         )
@@ -253,7 +253,7 @@ class OrganizationHistoryDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForList(
-            "select * from maia.v_party_history where $whereClause $orderByClause $limitClause $offsetClause",
+            "select * from maia.v_party_history where ($whereClause) and type_discriminator = 'ORG' $orderByClause $limitClause $offsetClause",
             sqlParams,
             this.entityRowMapper
         )
@@ -286,7 +286,7 @@ class OrganizationHistoryDao(
     fun findAllAsSequence(): Sequence<OrganizationHistoryEntity> {
 
         return this.jdbcOps.queryForSequence(
-            "select * from maia.v_party_history;",
+            "select * from maia.v_party_history where type_discriminator = 'ORG';",
             SqlParams(),
             this.entityRowMapper,
         )

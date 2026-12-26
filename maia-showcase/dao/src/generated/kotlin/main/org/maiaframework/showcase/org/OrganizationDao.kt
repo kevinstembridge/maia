@@ -182,7 +182,7 @@ class OrganizationDao(
     fun count(): Long {
 
         return jdbcOps.queryForLong(
-            "select count(*) from maia.v_party",
+            "select count(*) from maia.v_party where type_discriminator = 'ORG'",
             SqlParams()
         )
 
@@ -199,7 +199,7 @@ class OrganizationDao(
         return jdbcOps.queryForLong(
             """
             select count(*) from maia.v_party
-            where $whereClause
+            where ($whereClause) and type_discriminator = 'ORG'
             """.trimIndent(),
             sqlParams
         )
@@ -227,7 +227,7 @@ class OrganizationDao(
     fun findByPrimaryKeyOrNull(id: UUID): OrganizationEntity? {
 
         return jdbcOps.queryForList(
-            "select * from maia.v_party where id = :id",
+            "select * from maia.v_party where id = :id and type_discriminator = 'ORG'",
             SqlParams().apply {
                 addValue("id", id)
             },
@@ -244,7 +244,7 @@ class OrganizationDao(
         }
 
         return jdbcOps.queryForList(
-            "select * from maia.v_party where id in (:ids)",
+            "select * from maia.v_party where id in (:ids) and type_discriminator = 'ORG'",
             SqlParams().apply {
                 addValue("ids", ids.map { it }, Types.OTHER)
             },
@@ -257,7 +257,7 @@ class OrganizationDao(
     fun findVersionByPrimaryKey(id: UUID): Long {
 
         return jdbcOps.queryForLong(
-            "select version from maia.v_party where id = :id",
+            "select version from maia.v_party where id = :id and type_discriminator = 'ORG'",
             SqlParams().apply {
                 addValue("id", id)
             }
@@ -269,7 +269,7 @@ class OrganizationDao(
     fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
-            "select count(*) from maia.v_party where id = :id",
+            "select count(*) from maia.v_party where id = :id and type_discriminator = 'ORG'",
             SqlParams().apply {
                 addValue("id", id)
            }
@@ -287,7 +287,7 @@ class OrganizationDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForList(
-            "select * from maia.v_party where $whereClause",
+            "select * from maia.v_party where ($whereClause) and type_discriminator = 'ORG'",
             sqlParams,
             this.entityRowMapper
         )
@@ -303,7 +303,7 @@ class OrganizationDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForSequence(
-            "select id from maia.v_party where $whereClause",
+            "select id from maia.v_party where ($whereClause) and type_discriminator = 'ORG'",
             sqlParams,
             { rsa -> rsa.readUuid("id") }
         )
@@ -314,7 +314,7 @@ class OrganizationDao(
     fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
-            "select id from maia.v_party;",
+            "select id from maia.v_party where type_discriminator = 'ORG';",
             SqlParams(),
             { rsa -> rsa.readUuid("id") }
         )
@@ -334,7 +334,7 @@ class OrganizationDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForList(
-            "select * from maia.v_party where $whereClause $orderByClause $limitClause $offsetClause",
+            "select * from maia.v_party where ($whereClause) and type_discriminator = 'ORG' $orderByClause $limitClause $offsetClause",
             sqlParams,
             this.entityRowMapper
         )
@@ -367,7 +367,7 @@ class OrganizationDao(
     fun findAllAsSequence(): Sequence<OrganizationEntity> {
 
         return this.jdbcOps.queryForSequence(
-            "select * from maia.v_party;",
+            "select * from maia.v_party where type_discriminator = 'ORG';",
             SqlParams(),
             this.entityRowMapper,
         )
@@ -391,6 +391,7 @@ class OrganizationDao(
                 maia.v_party.version as version
             from maia.v_party
             where maia.v_party.id = :id
+            and maia.v_party.type_discriminator = 'ORG'
             """,
             SqlParams().apply {
                 addValue("id", id)
@@ -426,7 +427,7 @@ class OrganizationDao(
             }.joinToString(", ")
 
         sql.append(fieldClauses)
-        sql.append(" where id = :id")
+        sql.append(" where id = :id and type_discriminator = 'ORG'")
         sql.append(" and version = :version")
 
         sqlParams.addValue("id", updater.id)
@@ -482,7 +483,7 @@ class OrganizationDao(
                 .joinToString(", ") { field -> "${field.dbColumnName} = :${field.classFieldName}" }
 
             sql.append(fieldClauses)
-            sql.append(" where id = :id")
+            sql.append(" where id = :id and type_discriminator = 'ORG'")
             sql.append(" and version = :version")
 
             val sqlParamsList = group.map { updater ->

@@ -87,7 +87,7 @@ class NaturalKeyModifiableOneDao(
     fun count(): Long {
 
         return jdbcOps.queryForLong(
-            "select count(*) from maia.natural_key_modifiable_base",
+            "select count(*) from maia.natural_key_modifiable_base where type_discriminator = 'ONE'",
             SqlParams()
         )
 
@@ -104,7 +104,7 @@ class NaturalKeyModifiableOneDao(
         return jdbcOps.queryForLong(
             """
             select count(*) from maia.natural_key_modifiable_base
-            where $whereClause
+            where ($whereClause) and type_discriminator = 'ONE'
             """.trimIndent(),
             sqlParams
         )
@@ -132,7 +132,7 @@ class NaturalKeyModifiableOneDao(
     fun findByPrimaryKeyOrNull(code: String): NaturalKeyModifiableOneEntity? {
 
         return jdbcOps.queryForList(
-            "select * from maia.natural_key_modifiable_base where code = :code",
+            "select * from maia.natural_key_modifiable_base where code = :code and type_discriminator = 'ONE'",
             SqlParams().apply {
                 addValue("code", code)
             },
@@ -149,7 +149,7 @@ class NaturalKeyModifiableOneDao(
         }
 
         return jdbcOps.queryForList(
-            "select * from maia.natural_key_modifiable_base where code in (:ids)",
+            "select * from maia.natural_key_modifiable_base where code in (:ids) and type_discriminator = 'ONE'",
             SqlParams().apply {
                 addValue("ids", ids.map { it }, Types.VARCHAR)
             },
@@ -162,7 +162,7 @@ class NaturalKeyModifiableOneDao(
     fun existsByPrimaryKey(code: String): Boolean {
 
         val count = jdbcOps.queryForInt(
-            "select count(*) from maia.natural_key_modifiable_base where code = :code",
+            "select count(*) from maia.natural_key_modifiable_base where code = :code and type_discriminator = 'ONE'",
             SqlParams().apply {
                 addValue("code", code)
            }
@@ -180,7 +180,7 @@ class NaturalKeyModifiableOneDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForList(
-            "select * from maia.natural_key_modifiable_base where $whereClause",
+            "select * from maia.natural_key_modifiable_base where ($whereClause) and type_discriminator = 'ONE'",
             sqlParams,
             this.entityRowMapper
         )
@@ -196,7 +196,7 @@ class NaturalKeyModifiableOneDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForSequence(
-            "select code from maia.natural_key_modifiable_base where $whereClause",
+            "select code from maia.natural_key_modifiable_base where ($whereClause) and type_discriminator = 'ONE'",
             sqlParams,
             this.primaryKeyRowMapper
         )
@@ -207,7 +207,7 @@ class NaturalKeyModifiableOneDao(
     fun findAllPrimaryKeysAsSequence(): Sequence<String> {
 
         return this.jdbcOps.queryForSequence(
-            "select code from maia.natural_key_modifiable_base;",
+            "select code from maia.natural_key_modifiable_base where type_discriminator = 'ONE';",
             SqlParams(),
             this.primaryKeyRowMapper
         )
@@ -227,7 +227,7 @@ class NaturalKeyModifiableOneDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForList(
-            "select * from maia.natural_key_modifiable_base where $whereClause $orderByClause $limitClause $offsetClause",
+            "select * from maia.natural_key_modifiable_base where ($whereClause) and type_discriminator = 'ONE' $orderByClause $limitClause $offsetClause",
             sqlParams,
             this.entityRowMapper
         )
@@ -260,7 +260,7 @@ class NaturalKeyModifiableOneDao(
     fun findAllAsSequence(): Sequence<NaturalKeyModifiableOneEntity> {
 
         return this.jdbcOps.queryForSequence(
-            "select * from maia.natural_key_modifiable_base;",
+            "select * from maia.natural_key_modifiable_base where type_discriminator = 'ONE';",
             SqlParams(),
             this.entityRowMapper,
         )
@@ -331,7 +331,7 @@ class NaturalKeyModifiableOneDao(
             }.joinToString(", ")
 
         sql.append(fieldClauses)
-        sql.append(" where code = :code")
+        sql.append(" where code = :code and type_discriminator = 'ONE'")
 
         sqlParams.addValue("code", updater.code)
 
@@ -363,7 +363,7 @@ class NaturalKeyModifiableOneDao(
                 .joinToString(", ") { field -> "${field.dbColumnName} = :${field.classFieldName}" }
 
             sql.append(fieldClauses)
-            sql.append(" where code = :code")
+            sql.append(" where code = :code and type_discriminator = 'ONE'")
 
             val sqlParamsList = group.map { updater ->
                 val sqlParams = SqlParams()
@@ -385,7 +385,7 @@ class NaturalKeyModifiableOneDao(
         val existingEntity = findByPrimaryKeyOrNull(code) ?: return false
 
         val deletedCount = this.jdbcOps.update(
-            "delete from maia.natural_key_modifiable_base where code = :code",
+            "delete from maia.natural_key_modifiable_base where code = :code and type_discriminator = 'ONE'",
             SqlParams().apply {
                 addValue("code", code)
             }
@@ -410,7 +410,7 @@ class NaturalKeyModifiableOneDao(
 
 
     fun deleteAll() {
-        this.jdbcOps.update("delete from maia.natural_key_modifiable_base")
+        this.jdbcOps.update("delete from maia.natural_key_modifiable_base where type_discriminator = 'ONE'")
     }
 
 

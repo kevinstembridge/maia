@@ -80,7 +80,7 @@ class NaturalKeyFixedOneDao(
     fun count(): Long {
 
         return jdbcOps.queryForLong(
-            "select count(*) from maia.natural_key_fixed_base",
+            "select count(*) from maia.natural_key_fixed_base where type_discriminator = 'ONE'",
             SqlParams()
         )
 
@@ -97,7 +97,7 @@ class NaturalKeyFixedOneDao(
         return jdbcOps.queryForLong(
             """
             select count(*) from maia.natural_key_fixed_base
-            where $whereClause
+            where ($whereClause) and type_discriminator = 'ONE'
             """.trimIndent(),
             sqlParams
         )
@@ -125,7 +125,7 @@ class NaturalKeyFixedOneDao(
     fun findByPrimaryKeyOrNull(code: String): NaturalKeyFixedOneEntity? {
 
         return jdbcOps.queryForList(
-            "select * from maia.natural_key_fixed_base where code = :code",
+            "select * from maia.natural_key_fixed_base where code = :code and type_discriminator = 'ONE'",
             SqlParams().apply {
                 addValue("code", code)
             },
@@ -142,7 +142,7 @@ class NaturalKeyFixedOneDao(
         }
 
         return jdbcOps.queryForList(
-            "select * from maia.natural_key_fixed_base where code in (:ids)",
+            "select * from maia.natural_key_fixed_base where code in (:ids) and type_discriminator = 'ONE'",
             SqlParams().apply {
                 addValue("ids", ids.map { it }, Types.VARCHAR)
             },
@@ -155,7 +155,7 @@ class NaturalKeyFixedOneDao(
     fun existsByPrimaryKey(code: String): Boolean {
 
         val count = jdbcOps.queryForInt(
-            "select count(*) from maia.natural_key_fixed_base where code = :code",
+            "select count(*) from maia.natural_key_fixed_base where code = :code and type_discriminator = 'ONE'",
             SqlParams().apply {
                 addValue("code", code)
            }
@@ -173,7 +173,7 @@ class NaturalKeyFixedOneDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForList(
-            "select * from maia.natural_key_fixed_base where $whereClause",
+            "select * from maia.natural_key_fixed_base where ($whereClause) and type_discriminator = 'ONE'",
             sqlParams,
             this.entityRowMapper
         )
@@ -189,7 +189,7 @@ class NaturalKeyFixedOneDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForSequence(
-            "select code from maia.natural_key_fixed_base where $whereClause",
+            "select code from maia.natural_key_fixed_base where ($whereClause) and type_discriminator = 'ONE'",
             sqlParams,
             this.primaryKeyRowMapper
         )
@@ -200,7 +200,7 @@ class NaturalKeyFixedOneDao(
     fun findAllPrimaryKeysAsSequence(): Sequence<String> {
 
         return this.jdbcOps.queryForSequence(
-            "select code from maia.natural_key_fixed_base;",
+            "select code from maia.natural_key_fixed_base where type_discriminator = 'ONE';",
             SqlParams(),
             this.primaryKeyRowMapper
         )
@@ -220,7 +220,7 @@ class NaturalKeyFixedOneDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForList(
-            "select * from maia.natural_key_fixed_base where $whereClause $orderByClause $limitClause $offsetClause",
+            "select * from maia.natural_key_fixed_base where ($whereClause) and type_discriminator = 'ONE' $orderByClause $limitClause $offsetClause",
             sqlParams,
             this.entityRowMapper
         )
@@ -253,7 +253,7 @@ class NaturalKeyFixedOneDao(
     fun findAllAsSequence(): Sequence<NaturalKeyFixedOneEntity> {
 
         return this.jdbcOps.queryForSequence(
-            "select * from maia.natural_key_fixed_base;",
+            "select * from maia.natural_key_fixed_base where type_discriminator = 'ONE';",
             SqlParams(),
             this.entityRowMapper,
         )
@@ -314,7 +314,7 @@ class NaturalKeyFixedOneDao(
         val existingEntity = findByPrimaryKeyOrNull(code) ?: return false
 
         val deletedCount = this.jdbcOps.update(
-            "delete from maia.natural_key_fixed_base where code = :code",
+            "delete from maia.natural_key_fixed_base where code = :code and type_discriminator = 'ONE'",
             SqlParams().apply {
                 addValue("code", code)
             }
@@ -339,7 +339,7 @@ class NaturalKeyFixedOneDao(
 
 
     fun deleteAll() {
-        this.jdbcOps.update("delete from maia.natural_key_fixed_base")
+        this.jdbcOps.update("delete from maia.natural_key_fixed_base where type_discriminator = 'ONE'")
     }
 
 

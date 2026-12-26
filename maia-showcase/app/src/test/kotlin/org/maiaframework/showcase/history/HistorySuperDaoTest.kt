@@ -5,10 +5,12 @@ import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
 import org.maiaframework.jdbc.BulkOptimisticLockingException
+import org.maiaframework.jdbc.OptimisticLockingException
 import org.maiaframework.showcase.AbstractBlackBoxTest
 import org.springframework.beans.factory.annotation.Autowired
 import java.time.Instant
 import java.time.temporal.ChronoUnit
+import java.util.UUID
 
 
 class HistorySuperDaoTest: AbstractBlackBoxTest() {
@@ -227,7 +229,7 @@ class HistorySuperDaoTest: AbstractBlackBoxTest() {
         this.historySubOneDao.insert(subOneEntity)
         this.historySubTwoDao.insert(subTwoEntity)
 
-        val historyCountBeforeBulkSetFields = this.historySubOneHistoryDao.count()
+        val historyCountBeforeBulkSetFields = this.historySuperDao.count()
 
         val newLastModifiedTimestamp = Instant.now().plusSeconds(60).truncatedTo(ChronoUnit.MILLIS)
 
@@ -268,7 +270,33 @@ class HistorySuperDaoTest: AbstractBlackBoxTest() {
 
         // AND bulkSetFields actually inserted exactly the 2 expected new UPDATE rows into the shared
         // history table - one per subtype - on top of whatever was there before (not zero, not duplicated)
-        assertThat(this.historySubOneHistoryDao.count()).isEqualTo(historyCountBeforeBulkSetFields + 2)
+        assertThat(this.historySuperDao.count()).isEqualTo(historyCountBeforeBulkSetFields + 2)
+
+    }
+
+
+    @Test
+    fun `a sibling of a versioned subtype is as good as missing to its DAO`() {
+
+        val sibling = HistorySubTwoEntityTestBuilder().build()
+        this.historySubTwoDao.insert(sibling)
+
+        assertThat(this.historySubOneDao.findVersionByPrimaryKey(sibling.id))
+            .isEqualTo(this.historySubOneDao.findVersionByPrimaryKey(UUID.randomUUID()))
+
+        val updater = HistorySubOneEntityUpdater.forPrimaryKey(sibling.id, sibling.version) {
+            someString("shouldNotApply")
+        }
+
+        assertThatThrownBy { this.historySubOneDao.setFields(updater) }
+            .isInstanceOf(OptimisticLockingException::class.java)
+        assertThatThrownBy { this.historySubOneDao.bulkSetFields(listOf(updater)) }
+            .isInstanceOf(BulkOptimisticLockingException::class.java)
+
+        assertThat(this.historySubOneDao.deleteByPrimaryKey(sibling.id)).isFalse()
+        assertThat(this.historySubTwoDao.findByPrimaryKey(sibling.id).version).isEqualTo(1)
+        assertThat(this.historySubTwoDao.findVersionByPrimaryKey(sibling.id)).isEqualTo(1)
+        assertThat(this.historySubOneHistoryDao.findByPrimaryKeyOrNull(HistorySubOneHistoryEntityPk(sibling.id, 1))).isNull()
 
     }
 

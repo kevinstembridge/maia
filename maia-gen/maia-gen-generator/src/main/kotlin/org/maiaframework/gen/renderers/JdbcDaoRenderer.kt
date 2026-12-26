@@ -66,6 +66,20 @@ class JdbcDaoRenderer(
     private val entityDef = entityHierarchy.entityDef
 
 
+    private val subtypeRowsCondition = entityHierarchy.subtypeRowsCondition()
+
+
+    /** For a query with no other condition. */
+    private val whereSubtypeRows = subtypeRowsCondition?.let { " where $it" }.orEmpty()
+
+
+    private val andSubtypeRows = subtypeRowsCondition?.let { " and $it" }.orEmpty()
+
+
+    /** The filter is in brackets because it may be a disjunction. */
+    private val filterCondition = subtypeRowsCondition?.let { $$"($whereClause) and $$it" } ?: $$"$whereClause"
+
+
     private val primaryKeyFieldNames = if (entityDef.hasCompositePrimaryKey) {
         "primaryKey"
     } else {
@@ -893,7 +907,7 @@ class JdbcDaoRenderer(
 
         blankLine()
         appendLine("        return jdbcOps.queryForList(")
-        appendLine("            \"${EffectiveTimestampRendererHelper.selectStarClause(entityDef)} from ${this.entityDef.schemaAndTableName} where $whereClauseFields\",")
+        appendLine("            \"${EffectiveTimestampRendererHelper.selectStarClause(entityDef)} from ${this.entityDef.schemaAndTableName} where $whereClauseFields$andSubtypeRows\",")
         appendLine("            SqlParams().apply {")
 
         if (entityDef.hasCompositePrimaryKey) {
@@ -952,7 +966,7 @@ class JdbcDaoRenderer(
             appendLine("        }")
             blankLine()
             appendLine("        return jdbcOps.queryForList(")
-            appendLine("            \"${EffectiveTimestampRendererHelper.selectStarClause(entityDef)} from ${entityDef.schemaAndTableName} where ${pkField.tableColumnName} in (:ids)\",")
+            appendLine("            \"${EffectiveTimestampRendererHelper.selectStarClause(entityDef)} from ${entityDef.schemaAndTableName} where ${pkField.tableColumnName} in (:ids)$andSubtypeRows\",")
             appendLine("            SqlParams().apply {")
             appendLine("                addValue(\"ids\", ids.map { $rawValueMappingExpression }, Types.$sqlTypeName)")
             appendLine("            },")
@@ -1024,7 +1038,7 @@ class JdbcDaoRenderer(
             |    fun findVersionByPrimaryKey(id: UUID): Long {
             |
             |        return jdbcOps.queryForLong(
-            |            "select version from ${entityDef.schemaAndTableName} where id = :id",
+            |            "select version from ${entityDef.schemaAndTableName} where id = :id$andSubtypeRows",
             |            SqlParams().apply {
             |                addValue("id", id)
             |            }
@@ -1043,7 +1057,7 @@ class JdbcDaoRenderer(
         appendLine("    fun count(): Long {")
         blankLine()
         appendLine("        return jdbcOps.queryForLong(")
-        appendLine("            \"select count(*) from ${entityDef.schemaAndTableName}\",")
+        appendLine("            \"select count(*) from ${entityDef.schemaAndTableName}$whereSubtypeRows\",")
         appendLine("            SqlParams()")
         appendLine("        )")
         blankLine()
@@ -1066,7 +1080,7 @@ class JdbcDaoRenderer(
         appendLine("        return jdbcOps.queryForLong(")
         appendLine("            \"\"\"")
         appendLine("            select count(*) from ${entityDef.schemaAndTableName}")
-        appendLine($$"            where $whereClause")
+        appendLine("            where $filterCondition")
         appendLine("            \"\"\".trimIndent(),")
         appendLine("            sqlParams")
         appendLine("        )")
@@ -1087,7 +1101,7 @@ class JdbcDaoRenderer(
         appendLine("    fun findAll(): List<${entityDef.entityUqcn}> {")
         blankLine()
         appendLine("        return this.jdbcOps.queryForList(")
-        appendLine("            \"${EffectiveTimestampRendererHelper.selectStarClause(entityDef)} from ${entityDef.schemaAndTableName}\",")
+        appendLine("            \"${EffectiveTimestampRendererHelper.selectStarClause(entityDef)} from ${entityDef.schemaAndTableName}$whereSubtypeRows\",")
         appendLine("            SqlParams(),")
         appendLine("            this.entityRowMapper")
         appendLine("        )")
@@ -1140,6 +1154,7 @@ class JdbcDaoRenderer(
             appendLine("            and (effective_to > current_timestamp or effective_to is null)")
         }
 
+        `append the subtype rows clause`()
         appendLine("            \"\"\".trimIndent(),")
         appendLine("            SqlParams(),")
         appendLine("            this.entityRowMapper")
@@ -1169,10 +1184,10 @@ class JdbcDaoRenderer(
             appendLine("                lower(effective_range) as effective_from,")
             appendLine("                upper(effective_range) as effective_to")
             appendLine("            from ${entityDef.schemaAndTableName}")
-            appendLine($$"            where $whereClause")
+            appendLine("            where $filterCondition")
             appendLine("            \"\"\".trimIndent(),")
         } else {
-            appendLine($$"            \"$${EffectiveTimestampRendererHelper.selectStarClause(entityDef)} from $${entityDef.schemaAndTableName} where $whereClause\",")
+            appendLine($$"            \"$${EffectiveTimestampRendererHelper.selectStarClause(entityDef)} from $${entityDef.schemaAndTableName} where $$filterCondition\",")
         }
         appendLine("            sqlParams,")
         appendLine("            this.entityRowMapper")
@@ -1199,7 +1214,7 @@ class JdbcDaoRenderer(
         appendLine("        filter.populateSqlParams(sqlParams)")
         blankLine()
         appendLine("        return this.jdbcOps.queryForSequence(")
-        appendLine($$"            \"$${EffectiveTimestampRendererHelper.selectStarClause(entityDef)} from $${entityDef.schemaAndTableName} where $whereClause\",")
+        appendLine($$"            \"$${EffectiveTimestampRendererHelper.selectStarClause(entityDef)} from $${entityDef.schemaAndTableName} where $$filterCondition\",")
         appendLine("            sqlParams,")
         appendLine("            this.entityRowMapper")
         appendLine("        )")
@@ -1224,7 +1239,7 @@ class JdbcDaoRenderer(
         appendLine("        filter.populateSqlParams(sqlParams)")
         blankLine()
         appendLine("        return this.jdbcOps.queryForSequence(")
-        appendLine($$"            \"select $$primaryKeyTableColumnNames from $${entityDef.schemaAndTableName} where $whereClause\",")
+        appendLine($$"            \"select $$primaryKeyTableColumnNames from $${entityDef.schemaAndTableName} where $$filterCondition\",")
         appendLine("            sqlParams,")
 
         if (entityDef.hasSurrogatePrimaryKey) {
@@ -1265,13 +1280,13 @@ class JdbcDaoRenderer(
             appendLine("                lower(effective_range) as effective_from,")
             appendLine("                upper(effective_range) as effective_to")
             appendLine("            from ${entityDef.schemaAndTableName}")
-            appendLine($$"            where $whereClause")
+            appendLine("            where $filterCondition")
             appendLine($$"            $orderByClause")
             appendLine($$"            $limitClause")
             appendLine($$"            $offsetClause")
             appendLine("            \"\"\".trimIndent(),")
         } else {
-            appendLine($$"            \"$${EffectiveTimestampRendererHelper.selectStarClause(entityDef)} from $${entityDef.schemaAndTableName} where $whereClause $orderByClause $limitClause $offsetClause\",")
+            appendLine($$"            \"$${EffectiveTimestampRendererHelper.selectStarClause(entityDef)} from $${entityDef.schemaAndTableName} where $$filterCondition $orderByClause $limitClause $offsetClause\",")
         }
         appendLine("            sqlParams,")
         appendLine("            this.entityRowMapper")
@@ -1317,10 +1332,10 @@ class JdbcDaoRenderer(
             appendLine("                *,")
             appendLine("                lower(effective_range) as effective_from,")
             appendLine("                upper(effective_range) as effective_to")
-            appendLine("            from ${entityDef.schemaAndTableName};")
+            appendLine("            from ${entityDef.schemaAndTableName}$whereSubtypeRows;")
             appendLine("            \"\"\".trimIndent(),")
         } else {
-            appendLine("            \"${EffectiveTimestampRendererHelper.selectStarClause(entityDef)} from ${entityDef.schemaAndTableName};\",")
+            appendLine("            \"${EffectiveTimestampRendererHelper.selectStarClause(entityDef)} from ${entityDef.schemaAndTableName}$whereSubtypeRows;\",")
         }
         appendLine("            SqlParams(),")
         appendLine("            this.entityRowMapper,")
@@ -1340,7 +1355,7 @@ class JdbcDaoRenderer(
         appendLine("    fun findAllPrimaryKeysAsSequence(): Sequence<${entityDef.primaryKeyType}> {")
         blankLine()
         appendLine("        return this.jdbcOps.queryForSequence(")
-        appendLine("            \"select $primaryKeyColumnsCsv from ${entityDef.schemaAndTableName};\",")
+        appendLine("            \"select $primaryKeyColumnsCsv from ${entityDef.schemaAndTableName}$whereSubtypeRows;\",")
         appendLine("            SqlParams(),")
 
         if (entityDef.hasSurrogatePrimaryKey) {
@@ -1387,7 +1402,7 @@ class JdbcDaoRenderer(
 
         blankLine()
         appendLine("        val deletedCount = this.jdbcOps.update(")
-        appendLine("            \"delete from ${entityDef.schemaAndTableName} where ${this.entityDef.primaryKeyFields.joinToString(" and ") { "${it.tableColumnName} = :${it.classFieldName}" }}\",")
+        appendLine("            \"delete from ${entityDef.schemaAndTableName} where ${this.entityDef.primaryKeyFields.joinToString(" and ") { "${it.tableColumnName} = :${it.classFieldName}" }}$andSubtypeRows\",")
         appendLine("            SqlParams().apply {")
 
         if (entityDef.hasCompositePrimaryKey) {
@@ -1495,7 +1510,7 @@ class JdbcDaoRenderer(
         blankLine()
         blankLine()
         appendLine("    fun deleteAll() {")
-        appendLine("        this.jdbcOps.update(\"delete from ${entityDef.schemaAndTableName}\")")
+        appendLine("        this.jdbcOps.update(\"delete from ${entityDef.schemaAndTableName}$whereSubtypeRows\")")
         appendLine("    }")
 
     }
@@ -1523,7 +1538,7 @@ class JdbcDaoRenderer(
         val fieldNamesAnded = indexDef.lookupName
         val fieldNamesCsv = classFieldDefs.map { it.classFieldName }.joinToString()
 
-        val typeDiscriminatorClause = subclassClause(indexDef)?.let { " and $it" }.orEmpty()
+        val typeDiscriminatorClause = exactTypeClause()?.let { " and $it" }.orEmpty()
 
         val whereClause = indexDef.entityFieldDefs.joinToString(" and ") { equalsClause(it, indexDef) } + typeDiscriminatorClause
 
@@ -1610,7 +1625,7 @@ class JdbcDaoRenderer(
             |    fun existsByPrimaryKey($fieldNamesAndTypesCsv): Boolean {
             |
             |        val count = jdbcOps.queryForInt(
-            |            "select count(*) from ${this.entityDef.schemaAndTableName} where $whereClause",
+            |            "select count(*) from ${this.entityDef.schemaAndTableName} where $whereClause$andSubtypeRows",
             |            SqlParams().apply {
             |""".trimMargin()
         )
@@ -1678,7 +1693,7 @@ class JdbcDaoRenderer(
 
         appendWhereOrAndClauses(entityFieldDefs, indexDef)
 
-        discriminatorClause()?.let { appendLine("            and $it") }
+        exactTypeClause()?.let { appendLine("            and $it") }
 
         appendLine("            \"\"\".trimIndent(),")
         appendLine("            SqlParams().apply {")
@@ -1753,6 +1768,7 @@ class JdbcDaoRenderer(
         appendLine("            ${EffectiveTimestampRendererHelper.selectStarClause(entityDef)} from ${this.entityDef.schemaAndTableName}")
 
         appendWhereOrAndClauses(entityFieldDefs)
+        `append the subtype rows clause`()
 
         appendLine("            \"\"\".trimIndent(),")
         appendLine("            SqlParams().apply {")
@@ -1819,6 +1835,7 @@ class JdbcDaoRenderer(
         }
 
         appendWhereOrAndClauses(entityFieldDefs)
+        `append the subtype rows clause`()
 
         if (this.entityDef.hasEffectiveTimestamps) {
             appendLine("            and ${EffectiveTimestampRendererHelper.EFFECTIVE_RANGE_WHERE_CLAUSE}")
@@ -1890,7 +1907,7 @@ class JdbcDaoRenderer(
         appendLine("            from ${this.entityDef.schemaAndTableName}")
 
         appendWhereOrAndClauses(entityFieldDefs, indexDef)
-        subclassClause(indexDef)?.let { appendLine("            and $it") }
+        exactTypeClause()?.let { appendLine("            and $it") }
 
         appendLine("            and not ($primaryKeyColumns)")
         appendLine("            \"\"\".trimIndent(),")
@@ -1939,7 +1956,8 @@ class JdbcDaoRenderer(
         appendLine("            from ${this.entityDef.schemaAndTableName}")
 
         appendWhereOrAndClauses(entityFieldDefs, indexDef)
-        subclassClause(indexDef)?.let { appendLine("            and $it") }
+        val typeClause = if (indexDef == null) subtypeRowsCondition else exactTypeClause()
+        typeClause?.let { appendLine("            and $it") }
 
         appendLine("            \"\"\".trimIndent(),")
         appendLine("            SqlParams().apply {")
@@ -2017,15 +2035,18 @@ class JdbcDaoRenderer(
 
 
     /**
-     * Rows of sibling subclasses share the table and may hold the same values, so a lowercased or partial lookup is
-     * narrowed to the subclass the Database Index covers and the finder searches.
+     * A unique Database Index in a hierarchy also covers the type discriminator, so each type may hold the same value. Its
+     * lookups match the exact type, as rows of a descendant could otherwise match too.
      */
-    private fun subclassClause(indexDef: IndexDef?): String? =
-        discriminatorClause()?.takeIf { indexDef?.isExpressionOrPartial == true }
-
-
-    private fun discriminatorClause(): String? =
+    private fun exactTypeClause(): String? =
         entityDef.typeDiscriminatorOrNull?.let { "type_discriminator = '$it'" }
+
+
+    private fun `append the subtype rows clause`() {
+
+        subtypeRowsCondition?.let { appendLine("            and $it") }
+
+    }
 
 
     /**
@@ -2408,11 +2429,12 @@ class JdbcDaoRenderer(
             val foreignKeyFieldDef = entityFieldDef.foreignKeyFieldDef!!
             val foreignEntityDef = foreignKeyFieldDef.foreignEntityDef
 
+            // A record without the optional target must still be found.
+            val join = if (entityFieldDef.nullable) "left join" else "join"
+
             if (needsJoinAlias(foreignKeyFieldDef)) {
 
                 val alias = joinAliasFor(foreignKeyFieldDef)
-                // A Self-reference is optional, and a record without a target must still be found.
-                val join = if (foreignKeyFieldDef.isSelfReference) "left join" else "join"
 
                 """$join ${foreignEntityDef.schemaAndTableName} $alias
                 on $alias.id = ${entityDef.schemaAndTableName}.${entityFieldDef.tableColumnName}
@@ -2420,7 +2442,7 @@ class JdbcDaoRenderer(
 
             } else {
 
-                """join ${foreignEntityDef.schemaAndTableName}
+                """$join ${foreignEntityDef.schemaAndTableName}
                 on ${foreignEntityDef.schemaAndTableName}.id = ${entityDef.schemaAndTableName}.${entityFieldDef.tableColumnName}
                 """.trimIndent()
 
@@ -2447,6 +2469,7 @@ class JdbcDaoRenderer(
         }
 
         appendLine("            where $primaryKeyClauses")
+        entityHierarchy.subtypeRowsCondition("${entityDef.schemaAndTableName}.type_discriminator")?.let { appendLine("            and $it") }
         appendLine("            \"\"\",")
         appendLine("            SqlParams().apply {")
 
@@ -2477,10 +2500,10 @@ class JdbcDaoRenderer(
     }
 
 
-    /** A Self-reference joins the table being selected from, so it always needs an alias. */
+    /** A link to the same table, by a Self-reference or to a subtype of the same hierarchy, always needs an alias. */
     private fun needsJoinAlias(foreignKeyFieldDef: ForeignKeyFieldDef): Boolean {
 
-        return foreignKeyFieldDef.isSelfReference
+        return foreignKeyFieldDef.foreignEntityDef.schemaAndTableName == entityDef.schemaAndTableName
                 || (foreignKeyTableCount[foreignKeyFieldDef.foreignEntityDef.schemaAndTableName] ?: 0) > 1
 
     }
@@ -2589,7 +2612,7 @@ class JdbcDaoRenderer(
         }
         blankLine()
         appendLine("        sql.append(fieldClauses)")
-        appendLine("        sql.append(\" where ${this.entityDef.primaryKeyFields.joinToString(" and ") { "${it.tableColumnName} = :${it.classFieldName}" }}\")")
+        appendLine("        sql.append(\" where ${this.entityDef.primaryKeyFields.joinToString(" and ") { "${it.tableColumnName} = :${it.classFieldName}" }}$andSubtypeRows\")")
 
         if (entityDef.versioned.value) {
             appendLine("        sql.append(\" and version = :version\")")
@@ -2820,7 +2843,7 @@ class JdbcDaoRenderer(
 
         blankLine()
         appendLine("            sql.append(fieldClauses)")
-        appendLine("            sql.append(\" where ${entityDef.primaryKeyFields.joinToString(" and ") { "${it.tableColumnName} = :${it.classFieldName}" }}\")")
+        appendLine("            sql.append(\" where ${entityDef.primaryKeyFields.joinToString(" and ") { "${it.tableColumnName} = :${it.classFieldName}" }}$andSubtypeRows\")")
 
         if (entityDef.versioned.value) {
             appendLine("            sql.append(\" and version = :version\")")

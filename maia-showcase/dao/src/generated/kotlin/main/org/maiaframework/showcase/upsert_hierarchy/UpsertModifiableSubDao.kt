@@ -147,7 +147,7 @@ class UpsertModifiableSubDao(
     fun count(): Long {
 
         return jdbcOps.queryForLong(
-            "select count(*) from maia.upsert_modifiable_base",
+            "select count(*) from maia.upsert_modifiable_base where type_discriminator in ('LEAF', 'SUB')",
             SqlParams()
         )
 
@@ -164,7 +164,7 @@ class UpsertModifiableSubDao(
         return jdbcOps.queryForLong(
             """
             select count(*) from maia.upsert_modifiable_base
-            where $whereClause
+            where ($whereClause) and type_discriminator in ('LEAF', 'SUB')
             """.trimIndent(),
             sqlParams
         )
@@ -192,7 +192,7 @@ class UpsertModifiableSubDao(
     fun findByPrimaryKeyOrNull(id: UUID): UpsertModifiableSubEntity? {
 
         return jdbcOps.queryForList(
-            "select * from maia.upsert_modifiable_base where id = :id",
+            "select * from maia.upsert_modifiable_base where id = :id and type_discriminator in ('LEAF', 'SUB')",
             SqlParams().apply {
                 addValue("id", id)
             },
@@ -209,7 +209,7 @@ class UpsertModifiableSubDao(
         }
 
         return jdbcOps.queryForList(
-            "select * from maia.upsert_modifiable_base where id in (:ids)",
+            "select * from maia.upsert_modifiable_base where id in (:ids) and type_discriminator in ('LEAF', 'SUB')",
             SqlParams().apply {
                 addValue("ids", ids.map { it }, Types.OTHER)
             },
@@ -222,7 +222,7 @@ class UpsertModifiableSubDao(
     fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
-            "select count(*) from maia.upsert_modifiable_base where id = :id",
+            "select count(*) from maia.upsert_modifiable_base where id = :id and type_discriminator in ('LEAF', 'SUB')",
             SqlParams().apply {
                 addValue("id", id)
            }
@@ -266,7 +266,7 @@ class UpsertModifiableSubDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForList(
-            "select * from maia.upsert_modifiable_base where $whereClause",
+            "select * from maia.upsert_modifiable_base where ($whereClause) and type_discriminator in ('LEAF', 'SUB')",
             sqlParams,
             this.entityRowMapper
         )
@@ -282,7 +282,7 @@ class UpsertModifiableSubDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForSequence(
-            "select id from maia.upsert_modifiable_base where $whereClause",
+            "select id from maia.upsert_modifiable_base where ($whereClause) and type_discriminator in ('LEAF', 'SUB')",
             sqlParams,
             { rsa -> rsa.readUuid("id") }
         )
@@ -293,7 +293,7 @@ class UpsertModifiableSubDao(
     fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
-            "select id from maia.upsert_modifiable_base;",
+            "select id from maia.upsert_modifiable_base where type_discriminator in ('LEAF', 'SUB');",
             SqlParams(),
             { rsa -> rsa.readUuid("id") }
         )
@@ -313,7 +313,7 @@ class UpsertModifiableSubDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForList(
-            "select * from maia.upsert_modifiable_base where $whereClause $orderByClause $limitClause $offsetClause",
+            "select * from maia.upsert_modifiable_base where ($whereClause) and type_discriminator in ('LEAF', 'SUB') $orderByClause $limitClause $offsetClause",
             sqlParams,
             this.entityRowMapper
         )
@@ -346,7 +346,7 @@ class UpsertModifiableSubDao(
     fun findAllAsSequence(): Sequence<UpsertModifiableSubEntity> {
 
         return this.jdbcOps.queryForSequence(
-            "select * from maia.upsert_modifiable_base;",
+            "select * from maia.upsert_modifiable_base where type_discriminator in ('LEAF', 'SUB');",
             SqlParams(),
             this.entityRowMapper,
         )
@@ -361,6 +361,7 @@ class UpsertModifiableSubDao(
             select count(*)
             from maia.upsert_modifiable_base
             where code = :code
+            and type_discriminator = 'SUB'
             """.trimIndent(),
             SqlParams().apply {
                 addValue("code", code)
@@ -443,7 +444,7 @@ class UpsertModifiableSubDao(
             }.joinToString(", ")
 
         sql.append(fieldClauses)
-        sql.append(" where id = :id")
+        sql.append(" where id = :id and type_discriminator in ('LEAF', 'SUB')")
 
         sqlParams.addValue("id", updater.id)
 
@@ -475,7 +476,7 @@ class UpsertModifiableSubDao(
                 .joinToString(", ") { field -> "${field.dbColumnName} = :${field.classFieldName}" }
 
             sql.append(fieldClauses)
-            sql.append(" where id = :id")
+            sql.append(" where id = :id and type_discriminator in ('LEAF', 'SUB')")
 
             val sqlParamsList = group.map { updater ->
                 val sqlParams = SqlParams()
@@ -497,7 +498,7 @@ class UpsertModifiableSubDao(
         val existingEntity = findByPrimaryKeyOrNull(id) ?: return false
 
         val deletedCount = this.jdbcOps.update(
-            "delete from maia.upsert_modifiable_base where id = :id",
+            "delete from maia.upsert_modifiable_base where id = :id and type_discriminator in ('LEAF', 'SUB')",
             SqlParams().apply {
                 addValue("id", id)
             }
@@ -522,7 +523,7 @@ class UpsertModifiableSubDao(
 
 
     fun deleteAll() {
-        this.jdbcOps.update("delete from maia.upsert_modifiable_base")
+        this.jdbcOps.update("delete from maia.upsert_modifiable_base where type_discriminator in ('LEAF', 'SUB')")
     }
 
 
@@ -531,7 +532,7 @@ class UpsertModifiableSubDao(
         val existingEntity = findOneOrNullByCode(code) ?: return false
 
         val deletedCount = this.jdbcOps.update(
-            "delete from maia.upsert_modifiable_base where code = :code",
+            "delete from maia.upsert_modifiable_base where code = :code and type_discriminator = 'SUB'",
             SqlParams().apply {
                 addValue("code", code)
             }

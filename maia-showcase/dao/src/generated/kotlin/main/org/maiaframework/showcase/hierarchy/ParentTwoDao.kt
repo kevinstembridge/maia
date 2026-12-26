@@ -112,7 +112,7 @@ class ParentTwoDao(
     fun count(): Long {
 
         return jdbcOps.queryForLong(
-            "select count(*) from maia.grandparent",
+            "select count(*) from maia.grandparent where type_discriminator = 'SUB2'",
             SqlParams()
         )
 
@@ -129,7 +129,7 @@ class ParentTwoDao(
         return jdbcOps.queryForLong(
             """
             select count(*) from maia.grandparent
-            where $whereClause
+            where ($whereClause) and type_discriminator = 'SUB2'
             """.trimIndent(),
             sqlParams
         )
@@ -157,7 +157,7 @@ class ParentTwoDao(
     fun findByPrimaryKeyOrNull(id: UUID): ParentTwoEntity? {
 
         return jdbcOps.queryForList(
-            "select * from maia.grandparent where id = :id",
+            "select * from maia.grandparent where id = :id and type_discriminator = 'SUB2'",
             SqlParams().apply {
                 addValue("id", id)
             },
@@ -174,7 +174,7 @@ class ParentTwoDao(
         }
 
         return jdbcOps.queryForList(
-            "select * from maia.grandparent where id in (:ids)",
+            "select * from maia.grandparent where id in (:ids) and type_discriminator = 'SUB2'",
             SqlParams().apply {
                 addValue("ids", ids.map { it }, Types.OTHER)
             },
@@ -187,7 +187,7 @@ class ParentTwoDao(
     fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
-            "select count(*) from maia.grandparent where id = :id",
+            "select count(*) from maia.grandparent where id = :id and type_discriminator = 'SUB2'",
             SqlParams().apply {
                 addValue("id", id)
            }
@@ -231,7 +231,7 @@ class ParentTwoDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForList(
-            "select * from maia.grandparent where $whereClause",
+            "select * from maia.grandparent where ($whereClause) and type_discriminator = 'SUB2'",
             sqlParams,
             this.entityRowMapper
         )
@@ -247,7 +247,7 @@ class ParentTwoDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForSequence(
-            "select id from maia.grandparent where $whereClause",
+            "select id from maia.grandparent where ($whereClause) and type_discriminator = 'SUB2'",
             sqlParams,
             { rsa -> rsa.readUuid("id") }
         )
@@ -258,7 +258,7 @@ class ParentTwoDao(
     fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
-            "select id from maia.grandparent;",
+            "select id from maia.grandparent where type_discriminator = 'SUB2';",
             SqlParams(),
             { rsa -> rsa.readUuid("id") }
         )
@@ -278,7 +278,7 @@ class ParentTwoDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForList(
-            "select * from maia.grandparent where $whereClause $orderByClause $limitClause $offsetClause",
+            "select * from maia.grandparent where ($whereClause) and type_discriminator = 'SUB2' $orderByClause $limitClause $offsetClause",
             sqlParams,
             this.entityRowMapper
         )
@@ -311,7 +311,7 @@ class ParentTwoDao(
     fun findAllAsSequence(): Sequence<ParentTwoEntity> {
 
         return this.jdbcOps.queryForSequence(
-            "select * from maia.grandparent;",
+            "select * from maia.grandparent where type_discriminator = 'SUB2';",
             SqlParams(),
             this.entityRowMapper,
         )
@@ -326,6 +326,7 @@ class ParentTwoDao(
             select count(*)
             from maia.grandparent
             where some_unique_string = :someUniqueString
+            and type_discriminator = 'SUB2'
             """.trimIndent(),
             SqlParams().apply {
                 addValue("someUniqueString", someUniqueString)
@@ -344,6 +345,7 @@ class ParentTwoDao(
             select count(*)
             from maia.grandparent
             where created_by_id = :createdBy
+            and type_discriminator = 'SUB2'
             """.trimIndent(),
             SqlParams().apply {
                 addValue("createdBy", createdBy)
@@ -362,6 +364,7 @@ class ParentTwoDao(
             select count(*)
             from maia.grandparent
             where last_modified_by_id = :lastModifiedBy
+            and type_discriminator = 'SUB2'
             """.trimIndent(),
             SqlParams().apply {
                 addValue("lastModifiedBy", lastModifiedBy)
@@ -383,6 +386,7 @@ class ParentTwoDao(
             select count(*)
             from maia.grandparent
             where some_unique_string = :someUniqueString
+            and type_discriminator = 'SUB2'
             and not (id = :id)
             """.trimIndent(),
             SqlParams().apply {
@@ -471,7 +475,7 @@ class ParentTwoDao(
             }.joinToString(", ")
 
         sql.append(fieldClauses)
-        sql.append(" where id = :id")
+        sql.append(" where id = :id and type_discriminator = 'SUB2'")
 
         sqlParams.addValue("id", updater.id)
 
@@ -506,7 +510,7 @@ class ParentTwoDao(
                 .joinToString(", ") { field -> "${field.dbColumnName} = :${field.classFieldName}" }
 
             sql.append(fieldClauses)
-            sql.append(" where id = :id")
+            sql.append(" where id = :id and type_discriminator = 'SUB2'")
 
             val sqlParamsList = group.map { updater ->
                 val sqlParams = SqlParams()
@@ -528,7 +532,7 @@ class ParentTwoDao(
         val existingEntity = findByPrimaryKeyOrNull(id) ?: return false
 
         val deletedCount = this.jdbcOps.update(
-            "delete from maia.grandparent where id = :id",
+            "delete from maia.grandparent where id = :id and type_discriminator = 'SUB2'",
             SqlParams().apply {
                 addValue("id", id)
             }
@@ -553,7 +557,7 @@ class ParentTwoDao(
 
 
     fun deleteAll() {
-        this.jdbcOps.update("delete from maia.grandparent")
+        this.jdbcOps.update("delete from maia.grandparent where type_discriminator = 'SUB2'")
     }
 
 
@@ -562,7 +566,7 @@ class ParentTwoDao(
         val existingEntity = findOneOrNullBySomeUniqueString(someUniqueString) ?: return false
 
         val deletedCount = this.jdbcOps.update(
-            "delete from maia.grandparent where some_unique_string = :someUniqueString",
+            "delete from maia.grandparent where some_unique_string = :someUniqueString and type_discriminator = 'SUB2'",
             SqlParams().apply {
                 addValue("someUniqueString", someUniqueString)
             }

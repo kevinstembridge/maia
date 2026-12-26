@@ -105,7 +105,7 @@ class UpsertModifiableLeafDao(
     fun count(): Long {
 
         return jdbcOps.queryForLong(
-            "select count(*) from maia.upsert_modifiable_base",
+            "select count(*) from maia.upsert_modifiable_base where type_discriminator = 'LEAF'",
             SqlParams()
         )
 
@@ -122,7 +122,7 @@ class UpsertModifiableLeafDao(
         return jdbcOps.queryForLong(
             """
             select count(*) from maia.upsert_modifiable_base
-            where $whereClause
+            where ($whereClause) and type_discriminator = 'LEAF'
             """.trimIndent(),
             sqlParams
         )
@@ -150,7 +150,7 @@ class UpsertModifiableLeafDao(
     fun findByPrimaryKeyOrNull(id: UUID): UpsertModifiableLeafEntity? {
 
         return jdbcOps.queryForList(
-            "select * from maia.upsert_modifiable_base where id = :id",
+            "select * from maia.upsert_modifiable_base where id = :id and type_discriminator = 'LEAF'",
             SqlParams().apply {
                 addValue("id", id)
             },
@@ -167,7 +167,7 @@ class UpsertModifiableLeafDao(
         }
 
         return jdbcOps.queryForList(
-            "select * from maia.upsert_modifiable_base where id in (:ids)",
+            "select * from maia.upsert_modifiable_base where id in (:ids) and type_discriminator = 'LEAF'",
             SqlParams().apply {
                 addValue("ids", ids.map { it }, Types.OTHER)
             },
@@ -180,7 +180,7 @@ class UpsertModifiableLeafDao(
     fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
-            "select count(*) from maia.upsert_modifiable_base where id = :id",
+            "select count(*) from maia.upsert_modifiable_base where id = :id and type_discriminator = 'LEAF'",
             SqlParams().apply {
                 addValue("id", id)
            }
@@ -224,7 +224,7 @@ class UpsertModifiableLeafDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForList(
-            "select * from maia.upsert_modifiable_base where $whereClause",
+            "select * from maia.upsert_modifiable_base where ($whereClause) and type_discriminator = 'LEAF'",
             sqlParams,
             this.entityRowMapper
         )
@@ -240,7 +240,7 @@ class UpsertModifiableLeafDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForSequence(
-            "select id from maia.upsert_modifiable_base where $whereClause",
+            "select id from maia.upsert_modifiable_base where ($whereClause) and type_discriminator = 'LEAF'",
             sqlParams,
             { rsa -> rsa.readUuid("id") }
         )
@@ -251,7 +251,7 @@ class UpsertModifiableLeafDao(
     fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
-            "select id from maia.upsert_modifiable_base;",
+            "select id from maia.upsert_modifiable_base where type_discriminator = 'LEAF';",
             SqlParams(),
             { rsa -> rsa.readUuid("id") }
         )
@@ -271,7 +271,7 @@ class UpsertModifiableLeafDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForList(
-            "select * from maia.upsert_modifiable_base where $whereClause $orderByClause $limitClause $offsetClause",
+            "select * from maia.upsert_modifiable_base where ($whereClause) and type_discriminator = 'LEAF' $orderByClause $limitClause $offsetClause",
             sqlParams,
             this.entityRowMapper
         )
@@ -304,7 +304,7 @@ class UpsertModifiableLeafDao(
     fun findAllAsSequence(): Sequence<UpsertModifiableLeafEntity> {
 
         return this.jdbcOps.queryForSequence(
-            "select * from maia.upsert_modifiable_base;",
+            "select * from maia.upsert_modifiable_base where type_discriminator = 'LEAF';",
             SqlParams(),
             this.entityRowMapper,
         )
@@ -319,6 +319,7 @@ class UpsertModifiableLeafDao(
             select count(*)
             from maia.upsert_modifiable_base
             where code = :code
+            and type_discriminator = 'LEAF'
             """.trimIndent(),
             SqlParams().apply {
                 addValue("code", code)
@@ -399,7 +400,7 @@ class UpsertModifiableLeafDao(
             }.joinToString(", ")
 
         sql.append(fieldClauses)
-        sql.append(" where id = :id")
+        sql.append(" where id = :id and type_discriminator = 'LEAF'")
 
         sqlParams.addValue("id", updater.id)
 
@@ -431,7 +432,7 @@ class UpsertModifiableLeafDao(
                 .joinToString(", ") { field -> "${field.dbColumnName} = :${field.classFieldName}" }
 
             sql.append(fieldClauses)
-            sql.append(" where id = :id")
+            sql.append(" where id = :id and type_discriminator = 'LEAF'")
 
             val sqlParamsList = group.map { updater ->
                 val sqlParams = SqlParams()
@@ -453,7 +454,7 @@ class UpsertModifiableLeafDao(
         val existingEntity = findByPrimaryKeyOrNull(id) ?: return false
 
         val deletedCount = this.jdbcOps.update(
-            "delete from maia.upsert_modifiable_base where id = :id",
+            "delete from maia.upsert_modifiable_base where id = :id and type_discriminator = 'LEAF'",
             SqlParams().apply {
                 addValue("id", id)
             }
@@ -478,7 +479,7 @@ class UpsertModifiableLeafDao(
 
 
     fun deleteAll() {
-        this.jdbcOps.update("delete from maia.upsert_modifiable_base")
+        this.jdbcOps.update("delete from maia.upsert_modifiable_base where type_discriminator = 'LEAF'")
     }
 
 
@@ -487,7 +488,7 @@ class UpsertModifiableLeafDao(
         val existingEntity = findOneOrNullByCode(code) ?: return false
 
         val deletedCount = this.jdbcOps.update(
-            "delete from maia.upsert_modifiable_base where code = :code",
+            "delete from maia.upsert_modifiable_base where code = :code and type_discriminator = 'LEAF'",
             SqlParams().apply {
                 addValue("code", code)
             }

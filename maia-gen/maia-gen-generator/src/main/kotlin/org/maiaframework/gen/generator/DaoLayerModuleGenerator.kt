@@ -148,7 +148,7 @@ class DaoLayerModuleGenerator(
     private fun `render EntityHistoryBlotterRowDtoDaos`() {
 
         this.applicationModelDef.entityHistoryBlotterDefs.forEach { def ->
-            EntityHistoryBlotterRowDtoDaoRenderer(def).renderToDir(this.kotlinOutputDir)
+            EntityHistoryBlotterRowDtoDaoRenderer(def, this.applicationModelDef.entityHierarchyFor(def.historyEntityDef)).renderToDir(this.kotlinOutputDir)
         }
 
     }

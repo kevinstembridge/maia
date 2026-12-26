@@ -138,7 +138,7 @@ class UserHistoryDao(
     fun count(): Long {
 
         return jdbcOps.queryForLong(
-            "select count(*) from maia.v_party_history",
+            "select count(*) from maia.v_party_history where type_discriminator = 'USR'",
             SqlParams()
         )
 
@@ -155,7 +155,7 @@ class UserHistoryDao(
         return jdbcOps.queryForLong(
             """
             select count(*) from maia.v_party_history
-            where $whereClause
+            where ($whereClause) and type_discriminator = 'USR'
             """.trimIndent(),
             sqlParams
         )
@@ -184,7 +184,7 @@ class UserHistoryDao(
     fun findByPrimaryKeyOrNull(primaryKey: UserHistoryEntityPk): UserHistoryEntity? {
 
         return jdbcOps.queryForList(
-            "select * from maia.v_party_history where id = :id and version = :version",
+            "select * from maia.v_party_history where id = :id and version = :version and type_discriminator = 'USR'",
             SqlParams().apply {
                 addValue("id", primaryKey.id)
                 addValue("version", primaryKey.version)
@@ -205,7 +205,7 @@ class UserHistoryDao(
     fun existsByPrimaryKey(id: UUID, version: Long): Boolean {
 
         val count = jdbcOps.queryForInt(
-            "select count(*) from maia.v_party_history where id = :id and version = :version",
+            "select count(*) from maia.v_party_history where id = :id and version = :version and type_discriminator = 'USR'",
             SqlParams().apply {
                 addValue("id", id)
                 addValue("version", version)
@@ -224,7 +224,7 @@ class UserHistoryDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForList(
-            "select * from maia.v_party_history where $whereClause",
+            "select * from maia.v_party_history where ($whereClause) and type_discriminator = 'USR'",
             sqlParams,
             this.entityRowMapper
         )
@@ -240,7 +240,7 @@ class UserHistoryDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForSequence(
-            "select id, version from maia.v_party_history where $whereClause",
+            "select id, version from maia.v_party_history where ($whereClause) and type_discriminator = 'USR'",
             sqlParams,
             this.primaryKeyRowMapper
         )
@@ -251,7 +251,7 @@ class UserHistoryDao(
     fun findAllPrimaryKeysAsSequence(): Sequence<UserHistoryEntityPk> {
 
         return this.jdbcOps.queryForSequence(
-            "select id, version from maia.v_party_history;",
+            "select id, version from maia.v_party_history where type_discriminator = 'USR';",
             SqlParams(),
             this.primaryKeyRowMapper
         )
@@ -271,7 +271,7 @@ class UserHistoryDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForList(
-            "select * from maia.v_party_history where $whereClause $orderByClause $limitClause $offsetClause",
+            "select * from maia.v_party_history where ($whereClause) and type_discriminator = 'USR' $orderByClause $limitClause $offsetClause",
             sqlParams,
             this.entityRowMapper
         )
@@ -304,7 +304,7 @@ class UserHistoryDao(
     fun findAllAsSequence(): Sequence<UserHistoryEntity> {
 
         return this.jdbcOps.queryForSequence(
-            "select * from maia.v_party_history;",
+            "select * from maia.v_party_history where type_discriminator = 'USR';",
             SqlParams(),
             this.entityRowMapper,
         )

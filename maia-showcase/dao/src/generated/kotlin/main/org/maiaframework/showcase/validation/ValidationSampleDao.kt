@@ -248,7 +248,7 @@ class ValidationSampleDao(
     fun count(): Long {
 
         return jdbcOps.queryForLong(
-            "select count(*) from maia.validation_base",
+            "select count(*) from maia.validation_base where type_discriminator = 'SAMPLE'",
             SqlParams()
         )
 
@@ -265,7 +265,7 @@ class ValidationSampleDao(
         return jdbcOps.queryForLong(
             """
             select count(*) from maia.validation_base
-            where $whereClause
+            where ($whereClause) and type_discriminator = 'SAMPLE'
             """.trimIndent(),
             sqlParams
         )
@@ -293,7 +293,7 @@ class ValidationSampleDao(
     fun findByPrimaryKeyOrNull(id: UUID): ValidationSampleEntity? {
 
         return jdbcOps.queryForList(
-            "select * from maia.validation_base where id = :id",
+            "select * from maia.validation_base where id = :id and type_discriminator = 'SAMPLE'",
             SqlParams().apply {
                 addValue("id", id)
             },
@@ -310,7 +310,7 @@ class ValidationSampleDao(
         }
 
         return jdbcOps.queryForList(
-            "select * from maia.validation_base where id in (:ids)",
+            "select * from maia.validation_base where id in (:ids) and type_discriminator = 'SAMPLE'",
             SqlParams().apply {
                 addValue("ids", ids.map { it }, Types.OTHER)
             },
@@ -323,7 +323,7 @@ class ValidationSampleDao(
     fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
-            "select count(*) from maia.validation_base where id = :id",
+            "select count(*) from maia.validation_base where id = :id and type_discriminator = 'SAMPLE'",
             SqlParams().apply {
                 addValue("id", id)
            }
@@ -401,7 +401,7 @@ class ValidationSampleDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForList(
-            "select * from maia.validation_base where $whereClause",
+            "select * from maia.validation_base where ($whereClause) and type_discriminator = 'SAMPLE'",
             sqlParams,
             this.entityRowMapper
         )
@@ -417,7 +417,7 @@ class ValidationSampleDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForSequence(
-            "select id from maia.validation_base where $whereClause",
+            "select id from maia.validation_base where ($whereClause) and type_discriminator = 'SAMPLE'",
             sqlParams,
             { rsa -> rsa.readUuid("id") }
         )
@@ -428,7 +428,7 @@ class ValidationSampleDao(
     fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
-            "select id from maia.validation_base;",
+            "select id from maia.validation_base where type_discriminator = 'SAMPLE';",
             SqlParams(),
             { rsa -> rsa.readUuid("id") }
         )
@@ -448,7 +448,7 @@ class ValidationSampleDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForList(
-            "select * from maia.validation_base where $whereClause $orderByClause $limitClause $offsetClause",
+            "select * from maia.validation_base where ($whereClause) and type_discriminator = 'SAMPLE' $orderByClause $limitClause $offsetClause",
             sqlParams,
             this.entityRowMapper
         )
@@ -481,7 +481,7 @@ class ValidationSampleDao(
     fun findAllAsSequence(): Sequence<ValidationSampleEntity> {
 
         return this.jdbcOps.queryForSequence(
-            "select * from maia.validation_base;",
+            "select * from maia.validation_base where type_discriminator = 'SAMPLE';",
             SqlParams(),
             this.entityRowMapper,
         )
@@ -496,6 +496,7 @@ class ValidationSampleDao(
             select count(*)
             from maia.validation_base
             where unique_code = :uniqueCode
+            and type_discriminator = 'SAMPLE'
             """.trimIndent(),
             SqlParams().apply {
                 addValue("uniqueCode", uniqueCode)
@@ -518,6 +519,7 @@ class ValidationSampleDao(
             from maia.validation_base
             where group_code = :groupCode
             and item_code = :itemCode
+            and type_discriminator = 'SAMPLE'
             """.trimIndent(),
             SqlParams().apply {
                 addValue("groupCode", groupCode)
@@ -537,6 +539,7 @@ class ValidationSampleDao(
             select count(*)
             from maia.validation_base
             where ref_id = :ref
+            and type_discriminator = 'SAMPLE'
             """.trimIndent(),
             SqlParams().apply {
                 addValue("ref", ref)
@@ -555,6 +558,7 @@ class ValidationSampleDao(
             select count(*)
             from maia.validation_base
             where optional_ref_id = :optionalRef
+            and type_discriminator = 'SAMPLE'
             """.trimIndent(),
             SqlParams().apply {
                 addValue("optionalRef", optionalRef)
@@ -576,6 +580,7 @@ class ValidationSampleDao(
             select count(*)
             from maia.validation_base
             where unique_code = :uniqueCode
+            and type_discriminator = 'SAMPLE'
             and not (id = :id)
             """.trimIndent(),
             SqlParams().apply {
@@ -601,6 +606,7 @@ class ValidationSampleDao(
             from maia.validation_base
             where group_code = :groupCode
             and item_code = :itemCode
+            and type_discriminator = 'SAMPLE'
             and not (id = :id)
             """.trimIndent(),
             SqlParams().apply {
@@ -654,9 +660,10 @@ class ValidationSampleDao(
             from maia.validation_base
             join maia.validation_ref ref_validation_ref
                 on ref_validation_ref.id = maia.validation_base.ref_id
-            join maia.validation_ref optional_ref_validation_ref
+            left join maia.validation_ref optional_ref_validation_ref
                 on optional_ref_validation_ref.id = maia.validation_base.optional_ref_id
             where maia.validation_base.id = :id
+            and maia.validation_base.type_discriminator = 'SAMPLE'
             """,
             SqlParams().apply {
                 addValue("id", id)
@@ -973,7 +980,7 @@ class ValidationSampleDao(
             }.joinToString(", ")
 
         sql.append(fieldClauses)
-        sql.append(" where id = :id")
+        sql.append(" where id = :id and type_discriminator = 'SAMPLE'")
 
         sqlParams.addValue("id", updater.id)
 
@@ -1031,7 +1038,7 @@ class ValidationSampleDao(
                 .joinToString(", ") { field -> "${field.dbColumnName} = :${field.classFieldName}" }
 
             sql.append(fieldClauses)
-            sql.append(" where id = :id")
+            sql.append(" where id = :id and type_discriminator = 'SAMPLE'")
 
             val sqlParamsList = group.map { updater ->
                 val sqlParams = SqlParams()

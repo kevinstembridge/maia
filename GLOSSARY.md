@@ -57,7 +57,7 @@ The Entity the Generator derives, named `<Entity>History`, for an Entity declare
 _Avoid_: Audit table
 
 **Entity inheritance**:
-An Entity declared with `superclass(parent)` that inherits the parent's fields.
+An Entity declared with `superclass(parent)` that inherits the parent's fields. Its rows share the table of the hierarchy, and its repository covers only those of its own type and its descendants.
 _Avoid_: Subclass table, polymorphic entity
 
 **Type discriminator**:

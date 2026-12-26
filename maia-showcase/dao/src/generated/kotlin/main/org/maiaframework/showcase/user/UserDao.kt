@@ -209,7 +209,7 @@ class UserDao(
     fun count(): Long {
 
         return jdbcOps.queryForLong(
-            "select count(*) from maia.v_party",
+            "select count(*) from maia.v_party where type_discriminator = 'USR'",
             SqlParams()
         )
 
@@ -226,7 +226,7 @@ class UserDao(
         return jdbcOps.queryForLong(
             """
             select count(*) from maia.v_party
-            where $whereClause
+            where ($whereClause) and type_discriminator = 'USR'
             """.trimIndent(),
             sqlParams
         )
@@ -254,7 +254,7 @@ class UserDao(
     fun findByPrimaryKeyOrNull(id: UUID): UserEntity? {
 
         return jdbcOps.queryForList(
-            "select * from maia.v_party where id = :id",
+            "select * from maia.v_party where id = :id and type_discriminator = 'USR'",
             SqlParams().apply {
                 addValue("id", id)
             },
@@ -271,7 +271,7 @@ class UserDao(
         }
 
         return jdbcOps.queryForList(
-            "select * from maia.v_party where id in (:ids)",
+            "select * from maia.v_party where id in (:ids) and type_discriminator = 'USR'",
             SqlParams().apply {
                 addValue("ids", ids.map { it }, Types.OTHER)
             },
@@ -284,7 +284,7 @@ class UserDao(
     fun findVersionByPrimaryKey(id: UUID): Long {
 
         return jdbcOps.queryForLong(
-            "select version from maia.v_party where id = :id",
+            "select version from maia.v_party where id = :id and type_discriminator = 'USR'",
             SqlParams().apply {
                 addValue("id", id)
             }
@@ -296,7 +296,7 @@ class UserDao(
     fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
-            "select count(*) from maia.v_party where id = :id",
+            "select count(*) from maia.v_party where id = :id and type_discriminator = 'USR'",
             SqlParams().apply {
                 addValue("id", id)
            }
@@ -314,7 +314,7 @@ class UserDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForList(
-            "select * from maia.v_party where $whereClause",
+            "select * from maia.v_party where ($whereClause) and type_discriminator = 'USR'",
             sqlParams,
             this.entityRowMapper
         )
@@ -330,7 +330,7 @@ class UserDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForSequence(
-            "select id from maia.v_party where $whereClause",
+            "select id from maia.v_party where ($whereClause) and type_discriminator = 'USR'",
             sqlParams,
             { rsa -> rsa.readUuid("id") }
         )
@@ -341,7 +341,7 @@ class UserDao(
     fun findAllPrimaryKeysAsSequence(): Sequence<UUID> {
 
         return this.jdbcOps.queryForSequence(
-            "select id from maia.v_party;",
+            "select id from maia.v_party where type_discriminator = 'USR';",
             SqlParams(),
             { rsa -> rsa.readUuid("id") }
         )
@@ -361,7 +361,7 @@ class UserDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForList(
-            "select * from maia.v_party where $whereClause $orderByClause $limitClause $offsetClause",
+            "select * from maia.v_party where ($whereClause) and type_discriminator = 'USR' $orderByClause $limitClause $offsetClause",
             sqlParams,
             this.entityRowMapper
         )
@@ -394,7 +394,7 @@ class UserDao(
     fun findAllAsSequence(): Sequence<UserEntity> {
 
         return this.jdbcOps.queryForSequence(
-            "select * from maia.v_party;",
+            "select * from maia.v_party where type_discriminator = 'USR';",
             SqlParams(),
             this.entityRowMapper,
         )
@@ -421,6 +421,7 @@ class UserDao(
                 maia.v_party.version as version
             from maia.v_party
             where maia.v_party.id = :id
+            and maia.v_party.type_discriminator = 'USR'
             """,
             SqlParams().apply {
                 addValue("id", id)
@@ -456,7 +457,7 @@ class UserDao(
             }.joinToString(", ")
 
         sql.append(fieldClauses)
-        sql.append(" where id = :id")
+        sql.append(" where id = :id and type_discriminator = 'USR'")
         sql.append(" and version = :version")
 
         sqlParams.addValue("id", updater.id)
@@ -515,7 +516,7 @@ class UserDao(
                 .joinToString(", ") { field -> "${field.dbColumnName} = :${field.classFieldName}" }
 
             sql.append(fieldClauses)
-            sql.append(" where id = :id")
+            sql.append(" where id = :id and type_discriminator = 'USR'")
             sql.append(" and version = :version")
 
             val sqlParamsList = group.map { updater ->

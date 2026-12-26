@@ -124,7 +124,7 @@ class HistorySubOneHistoryDao(
     fun count(): Long {
 
         return jdbcOps.queryForLong(
-            "select count(*) from maia.history_super_history",
+            "select count(*) from maia.history_super_history where type_discriminator = 'SUB1'",
             SqlParams()
         )
 
@@ -141,7 +141,7 @@ class HistorySubOneHistoryDao(
         return jdbcOps.queryForLong(
             """
             select count(*) from maia.history_super_history
-            where $whereClause
+            where ($whereClause) and type_discriminator = 'SUB1'
             """.trimIndent(),
             sqlParams
         )
@@ -170,7 +170,7 @@ class HistorySubOneHistoryDao(
     fun findByPrimaryKeyOrNull(primaryKey: HistorySubOneHistoryEntityPk): HistorySubOneHistoryEntity? {
 
         return jdbcOps.queryForList(
-            "select * from maia.history_super_history where id = :id and version = :version",
+            "select * from maia.history_super_history where id = :id and version = :version and type_discriminator = 'SUB1'",
             SqlParams().apply {
                 addValue("id", primaryKey.id)
                 addValue("version", primaryKey.version)
@@ -191,7 +191,7 @@ class HistorySubOneHistoryDao(
     fun existsByPrimaryKey(id: UUID, version: Long): Boolean {
 
         val count = jdbcOps.queryForInt(
-            "select count(*) from maia.history_super_history where id = :id and version = :version",
+            "select count(*) from maia.history_super_history where id = :id and version = :version and type_discriminator = 'SUB1'",
             SqlParams().apply {
                 addValue("id", id)
                 addValue("version", version)
@@ -210,7 +210,7 @@ class HistorySubOneHistoryDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForList(
-            "select * from maia.history_super_history where $whereClause",
+            "select * from maia.history_super_history where ($whereClause) and type_discriminator = 'SUB1'",
             sqlParams,
             this.entityRowMapper
         )
@@ -226,7 +226,7 @@ class HistorySubOneHistoryDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForSequence(
-            "select id, version from maia.history_super_history where $whereClause",
+            "select id, version from maia.history_super_history where ($whereClause) and type_discriminator = 'SUB1'",
             sqlParams,
             this.primaryKeyRowMapper
         )
@@ -237,7 +237,7 @@ class HistorySubOneHistoryDao(
     fun findAllPrimaryKeysAsSequence(): Sequence<HistorySubOneHistoryEntityPk> {
 
         return this.jdbcOps.queryForSequence(
-            "select id, version from maia.history_super_history;",
+            "select id, version from maia.history_super_history where type_discriminator = 'SUB1';",
             SqlParams(),
             this.primaryKeyRowMapper
         )
@@ -257,7 +257,7 @@ class HistorySubOneHistoryDao(
         filter.populateSqlParams(sqlParams)
 
         return this.jdbcOps.queryForList(
-            "select * from maia.history_super_history where $whereClause $orderByClause $limitClause $offsetClause",
+            "select * from maia.history_super_history where ($whereClause) and type_discriminator = 'SUB1' $orderByClause $limitClause $offsetClause",
             sqlParams,
             this.entityRowMapper
         )
@@ -290,7 +290,7 @@ class HistorySubOneHistoryDao(
     fun findAllAsSequence(): Sequence<HistorySubOneHistoryEntity> {
 
         return this.jdbcOps.queryForSequence(
-            "select * from maia.history_super_history;",
+            "select * from maia.history_super_history where type_discriminator = 'SUB1';",
             SqlParams(),
             this.entityRowMapper,
         )
@@ -305,6 +305,7 @@ class HistorySubOneHistoryDao(
             select count(*)
             from maia.history_super_history
             where created_by_id = :createdBy
+            and type_discriminator = 'SUB1'
             """.trimIndent(),
             SqlParams().apply {
                 addValue("createdBy", createdBy)
@@ -323,6 +324,7 @@ class HistorySubOneHistoryDao(
             select count(*)
             from maia.history_super_history
             where last_modified_by_id = :lastModifiedBy
+            and type_discriminator = 'SUB1'
             """.trimIndent(),
             SqlParams().apply {
                 addValue("lastModifiedBy", lastModifiedBy)

@@ -29,7 +29,7 @@ class UserHistoryBlotterRowDtoDao(private val jdbcOps: JdbcOps) {
 
         val sqlParams = SqlParams()
         sqlParams.addValue("entityId", entityId)
-        val entityIdFilter = "maia.v_party_history.id = :entityId"
+        val entityIdFilter = "maia.v_party_history.id = :entityId and maia.v_party_history.type_discriminator = 'USR'"
         val whereClause = this.searchModelConverter.buildWhereClauseFor(searchModel.filterModel, sqlParams, entityIdFilter)
         val offsetAndLimitClause = this.searchModelConverter.buildOffsetAndLimitFor(searchModel)
         val orderByClause = this.searchModelConverter.buildOrderByClause(searchModel)
@@ -78,7 +78,7 @@ class UserHistoryBlotterRowDtoDao(private val jdbcOps: JdbcOps) {
 
         val sqlParams = SqlParams()
         sqlParams.addValue("entityId", entityId)
-        val entityIdFilter = "maia.v_party_history.id = :entityId"
+        val entityIdFilter = "maia.v_party_history.id = :entityId and maia.v_party_history.type_discriminator = 'USR'"
         val whereClause = this.searchModelConverter.buildWhereClauseFor(searchModel.filterModel, sqlParams, entityIdFilter)
 
         val sqlForTotalCount = """
