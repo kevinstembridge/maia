@@ -1,6 +1,6 @@
 # Generated check constraints for Subtype presence rules
 
-Status: ready-for-agent
+Status: resolved
 
 ## Problem Statement
 

@@ -6,12 +6,12 @@ See `../spec.md` ("Fix SQL").
 
 **Blocked by:** 02 (The schema check reports missing, outdated and unexpected check constraints)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] A missing constraint is added by a live statement
-- [ ] An outdated constraint is dropped and added in one live statement, so that a failure leaves the old one in place
-- [ ] Each of these has a comment above it saying that rows breaking the rule must be fixed first
-- [ ] They come after the statements that add columns, so that a constraint on a new column can be added in the same run
-- [ ] An unexpected constraint gets a warning and a commented-out drop
-- [ ] A test makes a real database drift (one constraint dropped, one changed, one unexpected), runs the fix SQL, and finds no errors when it checks again. The unexpected constraint is still there
-- [ ] The Maia build passes with `-Dplaywright.headless=true`
+- [x] A missing constraint is added by a live statement
+- [x] An outdated constraint is dropped and added in one live statement, so that a failure leaves the old one in place
+- [x] Each of these has a comment above it saying that rows breaking the rule must be fixed first
+- [x] They come after the statements that add columns, so that a constraint on a new column can be added in the same run
+- [x] An unexpected constraint gets a warning and a commented-out drop
+- [x] A test makes a real database drift (one constraint dropped, one changed, one unexpected), runs the fix SQL, and finds no errors when it checks again. The unexpected constraint is still there
+- [x] The Maia build passes with `-Dplaywright.headless=true`
