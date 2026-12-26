@@ -162,6 +162,10 @@ _Avoid_: Bean validator, constraint checker
 A rule declared on an Entity that makes one nullable field's presence depend on the value of another enum field: the field is either required unless the other field has one of the listed values, or forbidden when it has one. A broken one is a field-level Violation on the dependent field.
 _Avoid_: Cross-field constraint, dependent field rule
 
+**Subtype presence rule**:
+The rule, implied by Entity inheritance, that a stored row has a value for every required field of its own subtype and none for a field that its subtype does not have. Unlike a Conditional presence rule, it is never declared.
+_Avoid_: Check constraint, subtype constraint
+
 **Validation result**:
 The outcome of running an Entity validator: every Violation found, or none. It is not an exception; the caller decides what to do with it.
 _Avoid_: Validation errors, constraint violations
