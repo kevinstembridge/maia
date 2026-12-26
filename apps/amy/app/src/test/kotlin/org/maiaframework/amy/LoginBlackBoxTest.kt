@@ -67,6 +67,19 @@ class LoginBlackBoxTest : AbstractBlackBoxTest() {
 
 
     @Test
+    fun `signing in changes the id of an existing session, to prevent session fixation`() {
+
+        val session = MockHttpSession()
+        val sessionIdBeforeLogin = session.id
+
+        assertThat(login(ADMIN_EMAIL, ADMIN_PASSWORD, session)).hasStatusOk()
+
+        assertThat(session.id).isNotEqualTo(sessionIdBeforeLogin)
+
+    }
+
+
+    @Test
     fun `an unauthenticated request to a protected endpoint is refused`() {
 
         val status = mockMvc.get().uri("/api/amy/anything").exchange().response.status

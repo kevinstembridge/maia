@@ -4,6 +4,7 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule
 import com.hazelcast.core.HazelcastInstance
 import org.maiaframework.jdbc.JdbcOps
 import org.maiaframework.json.JsonFacade
+import org.maiaframework.problem.MaiaProblems
 import org.maiaframework.toggles.activation.ActivationStrategyRegistry
 import org.maiaframework.toggles.activation.UsernameActivationStrategy
 import org.maiaframework.toggles.hazelcast.HazelcastConfig
@@ -49,14 +50,6 @@ class MaiaTogglesAutoConfiguration {
     fun jacksonJavaTimeModule(): JavaTimeModule {
 
         return JavaTimeModule()
-
-    }
-
-
-    @Bean
-    fun toggleJsonFacade(jsonMapper: JsonMapper): JsonFacade {
-
-        return JsonFacade(jsonMapper)
 
     }
 
@@ -150,6 +143,54 @@ class MaiaTogglesAutoConfiguration {
     }
 
 
+    @Bean
+    @ConditionalOnMissingBean
+    fun featureToggleUniqueLookups(
+        featureToggleRepo: FeatureToggleRepo
+    ): FeatureToggleFeatureNameLookup {
+
+        return FeatureToggleUniqueLookups(featureToggleRepo)
+
+    }
+
+
+    @Bean
+    @ConditionalOnMissingBean
+    fun featureToggleCrudService(
+        featureToggleRepo: FeatureToggleRepo,
+        featureNameLookup: FeatureToggleFeatureNameLookup,
+        maiaProblems: MaiaProblems
+    ): FeatureToggleCrudService {
+
+        return FeatureToggleCrudService(featureToggleRepo, featureNameLookup, maiaProblems)
+
+    }
+
+
+    @Bean
+    @ConditionalOnMissingBean
+    fun toggleCrudService(
+        featureToggleCrudService: FeatureToggleCrudService,
+        activationStrategyRegistry: ActivationStrategyRegistry,
+        maiaProblems: MaiaProblems
+    ): ToggleCrudService {
+
+        return ToggleCrudService(featureToggleCrudService, activationStrategyRegistry, maiaProblems)
+
+    }
+
+
+    @Bean
+    @ConditionalOnMissingBean
+    fun featureToggleHistoryBlotterRowDtoSearchService(
+        featureToggleHistoryBlotterRowDtoRepo: FeatureToggleHistoryBlotterRowDtoRepo
+    ): FeatureToggleHistoryBlotterRowDtoSearchService {
+
+        return FeatureToggleHistoryBlotterRowDtoSearchService(featureToggleHistoryBlotterRowDtoRepo)
+
+    }
+
+
     @Configuration
     class TogglesRepoConfiguration() {
 
@@ -169,14 +210,14 @@ class MaiaTogglesAutoConfiguration {
         @Bean
         @ConditionalOnMissingBean
         fun toggleHistoryDao(
-            toggleDataSourceProvider: ObjectProvider<DataSource>,
+            @MaiaTogglesDataSource toggleDataSourceProvider: ObjectProvider<DataSource>,
             dataSourceProvider: ObjectProvider<DataSource>,
-            toggleJsonFacade: JsonFacade,
+            jsonFacade: JsonFacade,
             toggleJsonMapper: JsonMapper
         ): FeatureToggleHistoryDao {
 
             val jdbcOps = toggleJdbcOps(toggleDataSourceProvider, dataSourceProvider)
-            return FeatureToggleHistoryDao(FeatureToggleHistoryEntityFieldConverter(), jdbcOps, toggleJsonFacade, toggleJsonMapper)
+            return FeatureToggleHistoryDao(FeatureToggleHistoryEntityFieldConverter(), jdbcOps, jsonFacade, toggleJsonMapper)
 
         }
 
@@ -184,21 +225,46 @@ class MaiaTogglesAutoConfiguration {
         @Bean
         @ConditionalOnMissingBean
         fun toggleDao(
-            toggleDataSourceProvider: ObjectProvider<DataSource>,
+            @MaiaTogglesDataSource toggleDataSourceProvider: ObjectProvider<DataSource>,
             dataSourceProvider: ObjectProvider<DataSource>,
-            toggleJsonFacade: JsonFacade,
+            jsonFacade: JsonFacade,
             toggleJsonMapper: JsonMapper,
             toggleHistoryDao: FeatureToggleHistoryDao
         ): FeatureToggleDao {
 
             val jdbcOps = toggleJdbcOps(toggleDataSourceProvider, dataSourceProvider)
-            return FeatureToggleDao(FeatureToggleEntityFieldConverter(), toggleHistoryDao, jdbcOps, toggleJsonFacade, toggleJsonMapper)
+            return FeatureToggleDao(FeatureToggleEntityFieldConverter(), toggleHistoryDao, jdbcOps, jsonFacade, toggleJsonMapper)
+
+        }
+
+
+        @Bean
+        @ConditionalOnMissingBean
+        fun featureToggleHistoryBlotterRowDtoRepo(
+            featureToggleHistoryBlotterRowDtoDao: FeatureToggleHistoryBlotterRowDtoDao
+        ): FeatureToggleHistoryBlotterRowDtoRepo {
+
+            return FeatureToggleHistoryBlotterRowDtoRepo(featureToggleHistoryBlotterRowDtoDao)
+
+        }
+
+
+        @Bean
+        @ConditionalOnMissingBean
+        fun featureToggleHistoryBlotterRowDtoDao(
+            @MaiaTogglesDataSource toggleDataSourceProvider: ObjectProvider<DataSource>,
+            dataSourceProvider: ObjectProvider<DataSource>,
+            toggleJsonMapper: JsonMapper
+        ): FeatureToggleHistoryBlotterRowDtoDao {
+
+            val jdbcOps = toggleJdbcOps(toggleDataSourceProvider, dataSourceProvider)
+            return FeatureToggleHistoryBlotterRowDtoDao(jdbcOps, toggleJsonMapper)
 
         }
 
 
         private fun toggleJdbcOps(
-            @MaiaTogglesDataSource togglesDataSourceProvider: ObjectProvider<DataSource>,
+            togglesDataSourceProvider: ObjectProvider<DataSource>,
             dataSourceProvider: ObjectProvider<DataSource>
         ): JdbcOps {
 

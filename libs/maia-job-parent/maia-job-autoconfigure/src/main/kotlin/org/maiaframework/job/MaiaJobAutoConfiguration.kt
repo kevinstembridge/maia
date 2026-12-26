@@ -27,14 +27,6 @@ class MaiaJobAutoConfiguration {
 
 
     @Bean
-    fun jobJsonFacade(jsonMapper: JsonMapper): JsonFacade {
-
-        return JsonFacade(jsonMapper)
-
-    }
-
-
-    @Bean
     @ConditionalOnMissingBean
     fun maiaJobRegistry(): MaiaJobRegistry {
 
@@ -73,12 +65,12 @@ class MaiaJobAutoConfiguration {
         fun jobExecutionDao(
             @MaiaJobsDataSource jobDataSourceProvider: ObjectProvider<DataSource>,
             dataSourceProvider: ObjectProvider<DataSource>,
-            jobJsonFacade: JsonFacade,
+            jsonFacade: JsonFacade,
             jsonMapper: JsonMapper
         ): JobExecutionDao {
 
             val jdbcOps = jobJdbcOps(jobDataSourceProvider, dataSourceProvider)
-            return JobExecutionDao(JobExecutionEntityFieldConverter(), jdbcOps, jobJsonFacade, jsonMapper)
+            return JobExecutionDao(JobExecutionEntityFieldConverter(), jdbcOps, jsonFacade, jsonMapper)
 
         }
 

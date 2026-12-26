@@ -1,1 +1,2 @@
 org.maiaframework.props.MaiaPropsAutoConfiguration
+org.maiaframework.props.MaiaPropsWebAutoConfiguration

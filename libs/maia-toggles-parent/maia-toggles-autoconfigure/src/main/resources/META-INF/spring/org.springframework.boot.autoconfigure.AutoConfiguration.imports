@@ -1,1 +1,2 @@
 org.maiaframework.toggles.MaiaTogglesAutoConfiguration
+org.maiaframework.toggles.MaiaTogglesWebAutoConfiguration
