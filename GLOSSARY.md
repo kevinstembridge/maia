@@ -72,6 +72,10 @@ _Avoid_: Base table
 A minimal identifying projection of an Entity (its primary key, a display name, and optionally a shortcode), used wherever one Entity refers to another, such as foreign-key pickers, many-to-many sides, and the foreign-key columns of an Elasticsearch-backed Blotter, which are filtered and sorted on the display name.
 _Avoid_: Pk and name, lookup, summary
 
+**Selectable Entity**:
+An Entity with few enough records that a user picks one from a list of them all, each shown as its Entity ref, rather than by searching. Wherever another Entity refers to it, that list is offered.
+_Avoid_: Lookup entity, dropdown entity, reference data
+
 **Self-reference**:
 A foreign key from an Entity to itself, declared with `foreignKeySelfReference()`, by which one record of an Entity points at another, such as a category lying within another. It is always optional.
 _Avoid_: Recursive relationship, parent key
