@@ -250,4 +250,103 @@ class CreateTableSqlRendererTest {
 
     }
 
+    @Test
+    fun `renders a check constraint for each column that needs a Subtype presence rule, and for no other`(@TempDir tempDir: File) {
+
+        val spec = object : AbstractSpec(AppKey("Test")) {
+
+            val vehicle = entity("com.example", "Vehicle", recordVersionHistory = false) {
+                isAbstract = true
+                field("name", FieldTypes.string)
+                field("note", FieldTypes.string) { nullable() }
+            }
+
+            val truck = entity("com.example", "Truck", recordVersionHistory = false) {
+                superclass(vehicle)
+                typeDiscriminator("TRUCK")
+                field("payload", FieldTypes.int)
+                field("wheels", FieldTypes.int)
+                field("colour", FieldTypes.string) { nullable() }
+            }
+
+            val car = entity("com.example", "Car", recordVersionHistory = false) {
+                superclass(vehicle)
+                typeDiscriminator("CAR")
+                field("boot", FieldTypes.int) { nullable() }
+                field("wheels", FieldTypes.int)
+                field("colour", FieldTypes.string) { nullable() }
+            }
+
+        }
+
+        val sql = renderSql(spec, tempDir)
+
+        assertThat(sql.lines().dropWhile { !it.contains("PRIMARY KEY") }).startsWith(
+            "    PRIMARY KEY(id),",
+            "    CONSTRAINT vehicle_type_discriminator_chk CHECK (type_discriminator IN ('CAR', 'TRUCK')),",
+            "    CONSTRAINT vehicle_boot_chk CHECK (type_discriminator NOT IN ('TRUCK') OR boot IS NULL),",
+            "    CONSTRAINT vehicle_payload_chk CHECK ((type_discriminator NOT IN ('TRUCK') OR payload IS NOT NULL) AND (type_discriminator NOT IN ('CAR') OR payload IS NULL)),",
+            "    CONSTRAINT vehicle_wheels_chk CHECK (type_discriminator NOT IN ('CAR', 'TRUCK') OR wheels IS NOT NULL)",
+            ");",
+        )
+
+    }
+
+    @Test
+    fun `renders no check constraint for an Entity without subtypes`(@TempDir tempDir: File) {
+
+        val spec = object : AbstractSpec(AppKey("Test")) {
+
+            val vehicle = entity("com.example", "Vehicle") {
+                typeDiscriminator("VEHICLE")
+                field("note", FieldTypes.string) { nullable() }
+            }
+
+        }
+
+        assertThat(renderSql(spec, tempDir)).doesNotContain("CHECK")
+
+    }
+
+    @Test
+    fun `shortens a check constraint name that is too long to a stable, unique one`(@TempDir tempDir: File) {
+
+        val longFieldName = "aFieldWithANameThatIsMuchTooLongToFitWithinTheLimitOfPostgresNumber"
+
+        class LongNamesSpec : AbstractSpec(AppKey("Test")) {
+
+            val vehicle = entity("com.example", "Vehicle", recordVersionHistory = false) {
+                isAbstract = true
+            }
+
+            val car = entity("com.example", "Car", recordVersionHistory = false) {
+                superclass(vehicle)
+                typeDiscriminator("CAR")
+                field("${longFieldName}A", FieldTypes.int)
+                field("${longFieldName}B", FieldTypes.int)
+                field("x".repeat(51), FieldTypes.int)
+                field("y".repeat(52), FieldTypes.int)
+            }
+
+        }
+
+        fun constraintNames() = Regex("CONSTRAINT (\\w+) CHECK").findAll(renderSql(LongNamesSpec(), tempDir)).map { it.groupValues[1] }.toList()
+
+        val names = constraintNames()
+
+        assertThat(names).hasSize(5).doesNotHaveDuplicates().allSatisfy { assertThat(it).hasSizeLessThanOrEqualTo(63) }
+        // Exactly at the limit, so it is left alone. The literals after it pin the hash, which existing databases depend on.
+        assertThat(names).contains("vehicle_${"x".repeat(51)}_chk")
+        assertThat(names).contains("vehicle_yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy_d0056784")
+        assertThat(constraintNames()).isEqualTo(names)
+
+    }
+
+    private fun renderSql(spec: AbstractSpec, dir: File): String {
+
+        CreateTableSqlRenderer(spec.modelDef.rootEntityHierarchies, "create_tables.sql").renderToDir(dir)
+        return dir.resolve("create_tables.sql").readText()
+
+    }
+
 }

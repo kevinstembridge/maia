@@ -111,7 +111,10 @@ class CreateTableSqlRenderer(
         allLines.forEach { appendLine("    $it,") }
 
         val primaryKeyFieldCsv = expectedTableDef.primaryKeyColumnNames().joinToString(", ")
-        appendLine("    PRIMARY KEY($primaryKeyFieldCsv)")
+        val constraintLines = listOf("PRIMARY KEY($primaryKeyFieldCsv)")
+            .plus(expectedTableDef.checkConstraints.map { it.definitionSql })
+
+        appendLine(constraintLines.joinToString(",\n") { "    $it" })
 
         appendLine(");")
 

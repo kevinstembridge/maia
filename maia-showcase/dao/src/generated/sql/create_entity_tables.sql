@@ -22,7 +22,13 @@ CREATE TABLE maia.party (
     lifecycle_state text NOT NULL,
     org_name text NULL,
     version bigint NOT NULL,
-    PRIMARY KEY(id)
+    PRIMARY KEY(id),
+    CONSTRAINT party_type_discriminator_chk CHECK (type_discriminator IN ('ORG', 'PER', 'USR')),
+    CONSTRAINT party_authorities_chk CHECK ((type_discriminator NOT IN ('USR') OR authorities IS NOT NULL) AND (type_discriminator NOT IN ('ORG', 'PER') OR authorities IS NULL)),
+    CONSTRAINT party_encrypted_password_chk CHECK ((type_discriminator NOT IN ('USR') OR encrypted_password IS NOT NULL) AND (type_discriminator NOT IN ('ORG', 'PER') OR encrypted_password IS NULL)),
+    CONSTRAINT party_first_name_chk CHECK (type_discriminator NOT IN ('ORG') OR first_name IS NULL),
+    CONSTRAINT party_last_name_chk CHECK ((type_discriminator NOT IN ('PER', 'USR') OR last_name IS NOT NULL) AND (type_discriminator NOT IN ('ORG') OR last_name IS NULL)),
+    CONSTRAINT party_org_name_chk CHECK ((type_discriminator NOT IN ('ORG') OR org_name IS NOT NULL) AND (type_discriminator NOT IN ('PER', 'USR') OR org_name IS NULL))
 );
 
 
@@ -45,7 +51,13 @@ CREATE TABLE maia.party_history (
     lifecycle_state text NOT NULL,
     org_name text NULL,
     version bigint NOT NULL,
-    PRIMARY KEY(id, version)
+    PRIMARY KEY(id, version),
+    CONSTRAINT party_history_type_discriminator_chk CHECK (type_discriminator IN ('ORG', 'PER', 'USR')),
+    CONSTRAINT party_history_authorities_chk CHECK ((type_discriminator NOT IN ('USR') OR authorities IS NOT NULL) AND (type_discriminator NOT IN ('ORG', 'PER') OR authorities IS NULL)),
+    CONSTRAINT party_history_encrypted_password_chk CHECK ((type_discriminator NOT IN ('USR') OR encrypted_password IS NOT NULL) AND (type_discriminator NOT IN ('ORG', 'PER') OR encrypted_password IS NULL)),
+    CONSTRAINT party_history_first_name_chk CHECK (type_discriminator NOT IN ('ORG') OR first_name IS NULL),
+    CONSTRAINT party_history_last_name_chk CHECK ((type_discriminator NOT IN ('PER', 'USR') OR last_name IS NOT NULL) AND (type_discriminator NOT IN ('ORG') OR last_name IS NULL)),
+    CONSTRAINT party_history_org_name_chk CHECK ((type_discriminator NOT IN ('ORG') OR org_name IS NOT NULL) AND (type_discriminator NOT IN ('PER', 'USR') OR org_name IS NULL))
 );
 
 
@@ -109,7 +121,9 @@ CREATE TABLE maia.user_group (
     org_id uuid NULL REFERENCES maia.party(id),
     system_managed boolean NOT NULL,
     version bigint NOT NULL,
-    PRIMARY KEY(id)
+    PRIMARY KEY(id),
+    CONSTRAINT user_group_type_discriminator_chk CHECK (type_discriminator IN ('OUG', 'UG')),
+    CONSTRAINT user_group_org_id_chk CHECK ((type_discriminator NOT IN ('OUG') OR org_id IS NOT NULL) AND (type_discriminator NOT IN ('UG') OR org_id IS NULL))
 );
 
 
@@ -128,7 +142,10 @@ CREATE TABLE maia.user_group_history (
     org_version bigint NULL,
     system_managed boolean NOT NULL,
     version bigint NOT NULL,
-    PRIMARY KEY(id, version)
+    PRIMARY KEY(id, version),
+    CONSTRAINT user_group_history_type_discriminator_chk CHECK (type_discriminator IN ('OUG', 'UG')),
+    CONSTRAINT user_group_history_org_id_chk CHECK ((type_discriminator NOT IN ('OUG') OR org_id IS NOT NULL) AND (type_discriminator NOT IN ('UG') OR org_id IS NULL)),
+    CONSTRAINT user_group_history_org_version_chk CHECK ((type_discriminator NOT IN ('OUG') OR org_version IS NOT NULL) AND (type_discriminator NOT IN ('UG') OR org_version IS NULL))
 );
 ALTER TABLE maia.user_group_history ADD CONSTRAINT user_group_history_org_id_fkey FOREIGN KEY (org_id, org_version) REFERENCES maia.party_history(id, version);
 
@@ -317,7 +334,11 @@ CREATE TABLE maia.grandparent (
     some_int integer NULL,
     some_string text NULL,
     some_unique_string text NULL,
-    PRIMARY KEY(id)
+    PRIMARY KEY(id),
+    CONSTRAINT grandparent_type_discriminator_chk CHECK (type_discriminator IN ('CHILD1', 'SUB1', 'SUB2')),
+    CONSTRAINT grandparent_some_int_chk CHECK ((type_discriminator NOT IN ('CHILD1', 'SUB2') OR some_int IS NOT NULL) AND (type_discriminator NOT IN ('SUB1') OR some_int IS NULL)),
+    CONSTRAINT grandparent_some_string_chk CHECK ((type_discriminator NOT IN ('CHILD1', 'SUB1') OR some_string IS NOT NULL) AND (type_discriminator NOT IN ('SUB2') OR some_string IS NULL)),
+    CONSTRAINT grandparent_some_unique_string_chk CHECK (type_discriminator NOT IN ('CHILD1', 'SUB1', 'SUB2') OR some_unique_string IS NOT NULL)
 );
 CREATE UNIQUE INDEX parent_two_some_unique_string_uidx ON maia.grandparent(some_unique_string, type_discriminator);
 
@@ -335,7 +356,10 @@ CREATE TABLE maia.history_super (
     some_int integer NULL,
     some_string text NULL,
     version bigint NOT NULL,
-    PRIMARY KEY(id)
+    PRIMARY KEY(id),
+    CONSTRAINT history_super_type_discriminator_chk CHECK (type_discriminator IN ('SUB1', 'SUB2')),
+    CONSTRAINT history_super_some_int_chk CHECK ((type_discriminator NOT IN ('SUB2') OR some_int IS NOT NULL) AND (type_discriminator NOT IN ('SUB1') OR some_int IS NULL)),
+    CONSTRAINT history_super_some_string_chk CHECK ((type_discriminator NOT IN ('SUB1') OR some_string IS NOT NULL) AND (type_discriminator NOT IN ('SUB2') OR some_string IS NULL))
 );
 
 
@@ -355,7 +379,10 @@ CREATE TABLE maia.history_super_history (
     some_int integer NULL,
     some_string text NULL,
     version bigint NOT NULL,
-    PRIMARY KEY(id, version)
+    PRIMARY KEY(id, version),
+    CONSTRAINT history_super_history_type_discriminator_chk CHECK (type_discriminator IN ('SUB1', 'SUB2')),
+    CONSTRAINT history_super_history_some_int_chk CHECK ((type_discriminator NOT IN ('SUB2') OR some_int IS NOT NULL) AND (type_discriminator NOT IN ('SUB1') OR some_int IS NULL)),
+    CONSTRAINT history_super_history_some_string_chk CHECK ((type_discriminator NOT IN ('SUB1') OR some_string IS NOT NULL) AND (type_discriminator NOT IN ('SUB2') OR some_string IS NULL))
 );
 ALTER TABLE maia.history_super_history ADD CONSTRAINT history_super_history_created_by_id_fkey FOREIGN KEY (created_by_id, created_by_version) REFERENCES maia.party_history(id, version);
 ALTER TABLE maia.history_super_history ADD CONSTRAINT history_super_history_last_modified_by_id_fkey FOREIGN KEY (last_modified_by_id, last_modified_by_version) REFERENCES maia.party_history(id, version);
@@ -750,7 +777,21 @@ CREATE TABLE maia.validation_base (
     unique_code text NULL,
     website text NULL,
     website_nullable text NULL,
-    PRIMARY KEY(id)
+    PRIMARY KEY(id),
+    CONSTRAINT validation_base_type_discriminator_chk CHECK (type_discriminator IN ('SAMPLE')),
+    CONSTRAINT validation_base_email_chk CHECK (type_discriminator NOT IN ('SAMPLE') OR email IS NOT NULL),
+    CONSTRAINT validation_base_group_code_chk CHECK (type_discriminator NOT IN ('SAMPLE') OR group_code IS NOT NULL),
+    CONSTRAINT validation_base_item_code_chk CHECK (type_discriminator NOT IN ('SAMPLE') OR item_code IS NOT NULL),
+    CONSTRAINT validation_base_length_text_chk CHECK (type_discriminator NOT IN ('SAMPLE') OR length_text IS NOT NULL),
+    CONSTRAINT validation_base_max_count_chk CHECK (type_discriminator NOT IN ('SAMPLE') OR max_count IS NOT NULL),
+    CONSTRAINT validation_base_min_count_chk CHECK (type_discriminator NOT IN ('SAMPLE') OR min_count IS NOT NULL),
+    CONSTRAINT validation_base_not_blank_text_chk CHECK (type_discriminator NOT IN ('SAMPLE') OR not_blank_text IS NOT NULL),
+    CONSTRAINT validation_base_not_empty_text_chk CHECK (type_discriminator NOT IN ('SAMPLE') OR not_empty_text IS NOT NULL),
+    CONSTRAINT validation_base_ref_id_chk CHECK (type_discriminator NOT IN ('SAMPLE') OR ref_id IS NOT NULL),
+    CONSTRAINT validation_base_sample_enum_chk CHECK (type_discriminator NOT IN ('SAMPLE') OR sample_enum IS NOT NULL),
+    CONSTRAINT validation_base_sample_period_chk CHECK (type_discriminator NOT IN ('SAMPLE') OR sample_period IS NOT NULL),
+    CONSTRAINT validation_base_unique_code_chk CHECK (type_discriminator NOT IN ('SAMPLE') OR unique_code IS NOT NULL),
+    CONSTRAINT validation_base_website_chk CHECK (type_discriminator NOT IN ('SAMPLE') OR website IS NOT NULL)
 );
 CREATE UNIQUE INDEX validation_sample_unique_code_uidx ON maia.validation_base(unique_code, type_discriminator);
 CREATE UNIQUE INDEX validation_sample_group_code_item_code_uidx ON maia.validation_base(group_code, item_code, type_discriminator);
@@ -805,7 +846,10 @@ CREATE TABLE maia.upsert_modifiable_base (
     id uuid NOT NULL,
     label text NOT NULL,
     note text NULL,
-    PRIMARY KEY(id)
+    PRIMARY KEY(id),
+    CONSTRAINT upsert_modifiable_base_type_discriminator_chk CHECK (type_discriminator IN ('LEAF', 'SUB')),
+    CONSTRAINT upsert_modifiable_base_extra_chk CHECK ((type_discriminator NOT IN ('LEAF') OR extra IS NOT NULL) AND (type_discriminator NOT IN ('SUB') OR extra IS NULL)),
+    CONSTRAINT upsert_modifiable_base_note_chk CHECK (type_discriminator NOT IN ('LEAF', 'SUB') OR note IS NOT NULL)
 );
 CREATE UNIQUE INDEX upsert_modifiable_base_code_uidx ON maia.upsert_modifiable_base(code, type_discriminator);
 
@@ -820,7 +864,10 @@ CREATE TABLE maia.upsert_fixed_base (
     extra text NULL,
     id uuid NOT NULL,
     note text NULL,
-    PRIMARY KEY(id)
+    PRIMARY KEY(id),
+    CONSTRAINT upsert_fixed_base_type_discriminator_chk CHECK (type_discriminator IN ('LEAF', 'SUB')),
+    CONSTRAINT upsert_fixed_base_extra_chk CHECK ((type_discriminator NOT IN ('LEAF') OR extra IS NOT NULL) AND (type_discriminator NOT IN ('SUB') OR extra IS NULL)),
+    CONSTRAINT upsert_fixed_base_note_chk CHECK (type_discriminator NOT IN ('LEAF', 'SUB') OR note IS NOT NULL)
 );
 CREATE UNIQUE INDEX upsert_fixed_base_code_uidx ON maia.upsert_fixed_base(code, type_discriminator);
 
@@ -833,7 +880,8 @@ CREATE TABLE maia.natural_key_modifiable_base (
     code text NOT NULL,
     created_timestamp timestamp(3) with time zone NOT NULL,
     label text NOT NULL,
-    PRIMARY KEY(code)
+    PRIMARY KEY(code),
+    CONSTRAINT natural_key_modifiable_base_type_discriminator_chk CHECK (type_discriminator IN ('ONE', 'TWO'))
 );
 
 
@@ -844,7 +892,8 @@ CREATE TABLE maia.natural_key_fixed_base (
     type_discriminator text not null,
     code text NOT NULL,
     created_timestamp timestamp(3) with time zone NOT NULL,
-    PRIMARY KEY(code)
+    PRIMARY KEY(code),
+    CONSTRAINT natural_key_fixed_base_type_discriminator_chk CHECK (type_discriminator IN ('ONE', 'TWO'))
 );
 
 
@@ -855,7 +904,8 @@ CREATE TABLE maia.lowercased_index_base (
     created_timestamp timestamp(3) with time zone NOT NULL,
     id uuid NOT NULL,
     name text NOT NULL,
-    PRIMARY KEY(id)
+    PRIMARY KEY(id),
+    CONSTRAINT lowercased_index_base_type_discriminator_chk CHECK (type_discriminator IN ('SUB'))
 );
 CREATE UNIQUE INDEX lowercased_index_sub_name_key ON maia.lowercased_index_base(lower(name), type_discriminator);
 
@@ -871,7 +921,10 @@ CREATE TABLE maia.subtype_link_place (
     id uuid NOT NULL,
     name text NOT NULL,
     region_id uuid NULL REFERENCES maia.subtype_link_place(id),
-    PRIMARY KEY(id)
+    PRIMARY KEY(id),
+    CONSTRAINT subtype_link_place_type_discriminator_chk CHECK (type_discriminator IN ('CITY', 'COUNTRY', 'REGION')),
+    CONSTRAINT subtype_link_place_country_id_chk CHECK ((type_discriminator NOT IN ('CITY', 'REGION') OR country_id IS NOT NULL) AND (type_discriminator NOT IN ('COUNTRY') OR country_id IS NULL)),
+    CONSTRAINT subtype_link_place_region_id_chk CHECK (type_discriminator NOT IN ('COUNTRY', 'REGION') OR region_id IS NULL)
 );
 CREATE UNIQUE INDEX subtype_link_city_country_region_name_key ON maia.subtype_link_place(country_id, region_id, lower(name), type_discriminator) NULLS NOT DISTINCT WHERE type_discriminator = 'CITY';
 CREATE UNIQUE INDEX subtype_link_region_country_name_key ON maia.subtype_link_place(country_id, lower(name), type_discriminator) WHERE type_discriminator = 'REGION';
@@ -983,7 +1036,8 @@ CREATE TABLE maia.nulls_equal_fixed_base (
     created_timestamp timestamp(3) with time zone NOT NULL,
     id uuid NOT NULL,
     note text NULL,
-    PRIMARY KEY(id)
+    PRIMARY KEY(id),
+    CONSTRAINT nulls_equal_fixed_base_type_discriminator_chk CHECK (type_discriminator IN ('ONE', 'TWO'))
 );
 CREATE UNIQUE INDEX nulls_equal_fixed_one_code_note_key ON maia.nulls_equal_fixed_base(code, note, type_discriminator) NULLS NOT DISTINCT WHERE type_discriminator = 'ONE';
 
@@ -997,6 +1051,7 @@ CREATE TABLE maia.abstract_subtype_root (
     code text NOT NULL,
     created_timestamp timestamp(3) with time zone NOT NULL,
     id uuid NOT NULL,
-    PRIMARY KEY(id)
+    PRIMARY KEY(id),
+    CONSTRAINT abstract_subtype_root_type_discriminator_chk CHECK (type_discriminator IN ('LEAF_ONE', 'LEAF_TWO', 'SIBLING'))
 );
 CREATE UNIQUE INDEX abstract_subtype_middle_code_uidx ON maia.abstract_subtype_root(code, type_discriminator);

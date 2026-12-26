@@ -14,6 +14,7 @@ data class ExpectedTableDef(
     // indexes need an exclusion constraint) so schema-check can recognize these as expected without
     // the renderer mistaking them for indexes that need their own exclusion constraint.
     val exclusionIndexes: List<ExpectedIndexDef> = emptyList(),
+    val checkConstraints: List<ExpectedCheckConstraintDef> = emptyList(),
 ) {
 
 

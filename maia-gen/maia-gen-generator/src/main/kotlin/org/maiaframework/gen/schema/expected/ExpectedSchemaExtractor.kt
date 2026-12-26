@@ -35,15 +35,17 @@ class ExpectedSchemaExtractor {
                     (it.fieldType as ForeignKeyFieldType).foreignKeyFieldDef.foreignEntityDef.withVersionHistory.value
             }
 
+        val columns = `determine expected columns`(entityHierarchy, sqlFieldsForColumns)
         val indexes = `determine expected indexes`(entityHierarchy)
 
         return ExpectedTableDef(
             schemaAndTableName = schemaAndTableNameFor(rootEntityDef),
-            columns = `determine expected columns`(entityHierarchy, sqlFieldsForColumns),
+            columns = columns,
             foreignKeys = `determine foreign keys`(plainFkSqlFields),
             indexes = indexes,
             compositeForeignKeys = `determine expected composite foreign keys`(historizedFkSqlFields, entityHierarchy),
             exclusionIndexes = `determine expected exclusion indexes`(entityHierarchy, indexes),
+            checkConstraints = SubtypePresenceRules.checkConstraintsFor(entityHierarchy, columns),
         )
 
     }
