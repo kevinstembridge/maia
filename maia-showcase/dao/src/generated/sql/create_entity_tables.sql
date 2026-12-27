@@ -914,6 +914,7 @@ CREATE UNIQUE INDEX lowercased_index_sub_name_key ON maia.lowercased_index_base(
 --    SubtypeLinkCountry -> COUNTRY
 --    SubtypeLinkRegion -> REGION
 --    SubtypeLinkCity -> CITY
+--    SubtypeLinkLandmark -> LANDMARK
 CREATE TABLE maia.subtype_link_place (
     type_discriminator text not null,
     country_id uuid NULL REFERENCES maia.subtype_link_place(id),
@@ -922,7 +923,7 @@ CREATE TABLE maia.subtype_link_place (
     name text NOT NULL,
     region_id uuid NULL REFERENCES maia.subtype_link_place(id),
     PRIMARY KEY(id),
-    CONSTRAINT subtype_link_place_type_discriminator_chk CHECK (type_discriminator IN ('CITY', 'COUNTRY', 'REGION')),
+    CONSTRAINT subtype_link_place_type_discriminator_chk CHECK (type_discriminator IN ('CITY', 'COUNTRY', 'LANDMARK', 'REGION')),
     CONSTRAINT subtype_link_place_country_id_chk CHECK ((type_discriminator NOT IN ('CITY', 'REGION') OR country_id IS NOT NULL) AND (type_discriminator NOT IN ('COUNTRY') OR country_id IS NULL)),
     CONSTRAINT subtype_link_place_region_id_chk CHECK (type_discriminator NOT IN ('COUNTRY', 'REGION') OR region_id IS NULL)
 );

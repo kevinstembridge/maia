@@ -21,7 +21,9 @@ class SubtypeLinkCountryCrudService(
     private val nameLookup: SubtypeLinkCountryNameLookup,
     private val subtypeLinkCityRepo: SubtypeLinkCityRepo,
     private val subtypeLinkCountryCrudNotifier: SubtypeLinkCountryCrudNotifier,
-    private val subtypeLinkRegionRepo: SubtypeLinkRegionRepo
+    private val subtypeLinkLandmarkRepo: SubtypeLinkLandmarkRepo,
+    private val subtypeLinkRegionRepo: SubtypeLinkRegionRepo,
+    private val subtypeLinkSiteRepo: SubtypeLinkSiteRepo
 ) {
 
 
@@ -202,6 +204,14 @@ class SubtypeLinkCountryCrudService(
 
         if (this.subtypeLinkCityRepo.existsByCountry(id)) {
             throw this.maiaProblems.foreignKeyRecordsExist("SubtypeLinkCity")
+        }
+
+        if (this.subtypeLinkLandmarkRepo.existsByCountry(id)) {
+            throw this.maiaProblems.foreignKeyRecordsExist("SubtypeLinkLandmark")
+        }
+
+        if (this.subtypeLinkSiteRepo.existsByCountry(id)) {
+            throw this.maiaProblems.foreignKeyRecordsExist("SubtypeLinkSite")
         }
 
         val entityToDelete = this.entityRepo.findByPrimaryKeyOrNull(id)

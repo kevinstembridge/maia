@@ -1,6 +1,7 @@
 package org.maiaframework.showcase.subtype_link
 
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.maiaframework.showcase.AbstractBlackBoxTest
@@ -33,6 +34,10 @@ class SubtypeLinkBlackBoxTest : AbstractBlackBoxTest() {
 
     @Autowired
     private lateinit var cityRepo: SubtypeLinkCityRepo
+
+
+    @Autowired
+    private lateinit var landmarkCrudService: SubtypeLinkLandmarkCrudService
 
 
     @BeforeEach
@@ -329,6 +334,26 @@ class SubtypeLinkBlackBoxTest : AbstractBlackBoxTest() {
 
         create("city", "name" to "Nowhere", "country" to australiaId, "region" to ottawaId)
             .hasForeignKeyViolationsAgainst("region")
+
+    }
+
+
+    @Test
+    fun `a rule on inherited links is checked against the stored records, and does not apply without a country`() {
+
+        val australiaId = createCountry("Australia")
+        val canadaId = createCountry("Canada")
+        val ontarioId = createRegion("Ontario", canadaId)
+
+        assertThatThrownBy {
+            landmarkCrudService.create(SubtypeLinkLandmarkEntity.newInstance(country = australiaId, name = "CN Tower", region = ontarioId))
+        }.hasMessageContaining("Region must have the same Country")
+
+        val landmark = landmarkCrudService.create(SubtypeLinkLandmarkEntity.newInstance(country = null, name = "CN Tower", region = ontarioId))
+
+        val stored = placeRepo.findByPrimaryKey(landmark.id) as SubtypeLinkLandmarkEntity
+        assertThat(stored.country).isNull()
+        assertThat(stored.region).isEqualTo(ontarioId)
 
     }
 

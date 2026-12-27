@@ -34,6 +34,7 @@ class SubtypeLinkPlaceDao(
             is SubtypeLinkCountryEntity -> insertSubtypeLinkCountryEntity(entity)
             is SubtypeLinkRegionEntity -> insertSubtypeLinkRegionEntity(entity)
             is SubtypeLinkCityEntity -> insertSubtypeLinkCityEntity(entity)
+            is SubtypeLinkLandmarkEntity -> insertSubtypeLinkLandmarkEntity(entity)
         }
 
     }
@@ -118,6 +119,39 @@ class SubtypeLinkPlaceDao(
             """.trimIndent(),
             SqlParams().apply {
                 addValue("typeDiscriminator", SubtypeLinkCityEntityMeta.TYPE_DISCRIMINATOR)
+                addValue("country", entity.country)
+                addValue("createdTimestamp", entity.createdTimestamp)
+                addValue("id", entity.id)
+                addValue("name", entity.name)
+                addValue("region", entity.region)
+            }
+        )
+
+    }
+
+
+    private fun insertSubtypeLinkLandmarkEntity(entity: SubtypeLinkLandmarkEntity) {
+
+        jdbcOps.update(
+            """
+            insert into maia.subtype_link_place (
+                type_discriminator,
+                country_id,
+                created_timestamp,
+                id,
+                name,
+                region_id
+            ) values (
+                :typeDiscriminator,
+                :country,
+                :createdTimestamp,
+                :id,
+                :name,
+                :region
+            )
+            """.trimIndent(),
+            SqlParams().apply {
+                addValue("typeDiscriminator", SubtypeLinkLandmarkEntityMeta.TYPE_DISCRIMINATOR)
                 addValue("country", entity.country)
                 addValue("createdTimestamp", entity.createdTimestamp)
                 addValue("id", entity.id)

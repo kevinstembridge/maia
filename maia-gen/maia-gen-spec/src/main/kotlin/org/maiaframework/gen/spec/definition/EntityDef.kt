@@ -815,6 +815,11 @@ class EntityDef(
         "${field.classFieldName.value}ExistsLookup"
 
 
+    /** The name of the function of a foreign-key-exists lookup, such as `countryExists`. */
+    fun foreignKeyExistsLookupFunctionName(field: EntityFieldDef): String =
+        "${field.classFieldName.value}Exists"
+
+
     /** The domain-layer interface answering "which shared record does the record this foreign key points at refer to?". */
     fun sharedReferenceLookupClassDef(rule: SharedReferenceRuleDef) =
         aClassDef(packageName.uqcn("${entityBaseName}${rule.lookupFunctionName.replaceFirstChar { it.uppercase() }}Lookup"))
@@ -825,6 +830,16 @@ class EntityDef(
     /** The constructor parameter name the validator and the CRUD service use for a Shared reference lookup. */
     fun sharedReferenceLookupFieldName(rule: SharedReferenceRuleDef): String =
         "${rule.lookupFunctionName}Lookup"
+
+
+    /**
+     * Every lookup the Entity validator takes through its constructor, which the CRUD service takes too in order to
+     * pass it on. Empty unless the Entity has an Entity validator.
+     */
+    val validatorLookupDefs: List<ValidatorLookupDef>
+        get() = validatorUniqueIndexDefs.map { ValidatorLookupDef(uniqueLookupFieldName(it), uniqueLookupClassDef(it)) } +
+                validatorForeignKeyFieldDefs.map { ValidatorLookupDef(foreignKeyExistsLookupFieldName(it), foreignKeyExistsLookupClassDef(it)) } +
+                sharedReferenceRuleDefs.map { ValidatorLookupDef(sharedReferenceLookupFieldName(it), sharedReferenceLookupClassDef(it)) }
 
 
     /** The repo-layer Spring bean implementing every foreign-key-exists and Shared reference lookup of this Entity. */

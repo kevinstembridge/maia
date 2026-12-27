@@ -145,7 +145,8 @@ Entities that have not opted in are unchanged. See ADR 0014 for the reasoning.
   that blocks submit and clears when the other field changes. The server stays the authority. A rule is skipped on a
   form whose model lacks the dependent field, or has the other field in neither the model nor the fetched DTO.
   Whitespace-only text counts as absent in the form, which is stricter than the server. The deprecated reactive forms
-  do not enforce the rules.
+  do not enforce the rules. A subtype does not inherit a rule declared on its parent Entity: neither its validator nor
+  its forms apply the rule, so each subtype must declare it.
 - **Shared reference rules.** An opted-in Entity can declare `sameReference(field, sharedField)`: the record that the
   foreign key `field` refers to must refer to the same record through `sharedField` as the Entity does, such as a
   City's Region being in the City's own Country. `sharedField` is a foreign key with the same name on both Entities,
@@ -159,4 +160,6 @@ Entities that have not opted in are unchanged. See ADR 0014 for the reasoning.
   that cannot work (a field that does not exist or is not a foreign key, one field named twice, a referenced Entity
   with no foreign key named `sharedField`, shared foreign keys that refer to different Entities, or an Entity that has
   not opted in) is refused at generation time. The worked example is `region` on `SubtypeLinkCity`. The generated
-  forms do not enforce the rule; the server's refusal shows on the field.
+  forms do not enforce the rule; the server's refusal shows on the field. A subtype's validator does not apply a rule
+  declared on its parent Entity, so each subtype must declare it, as `SubtypeLinkLandmark` does for the foreign keys it
+  inherits.

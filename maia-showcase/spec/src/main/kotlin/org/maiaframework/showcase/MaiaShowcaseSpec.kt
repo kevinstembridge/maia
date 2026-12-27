@@ -3201,6 +3201,40 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
     }
 
 
+    /** The nullable foreign keys that a Shared reference rule of a subtype uses, so that the rule inherits both. */
+    val subtypeLinkSiteEntityDef = entity(
+        "org.maiaframework.showcase.subtype_link",
+        "SubtypeLinkSite",
+        recordVersionHistory = false,
+        deletable = Deletable.TRUE
+    ) {
+        superclass(subtypeLinkPlaceEntityDef)
+        isAbstract = true
+        foreignKey("country", subtypeLinkCountryEntityDef) {
+            fieldDisplayName("Country")
+            nullable()
+        }
+        foreignKey("region", subtypeLinkRegionEntityDef) {
+            fieldDisplayName("Region")
+            nullable()
+        }
+    }
+
+
+    /** A Shared reference rule on inherited foreign keys, of which the shared one may be null. */
+    val subtypeLinkLandmarkEntityDef = entity(
+        "org.maiaframework.showcase.subtype_link",
+        "SubtypeLinkLandmark",
+        recordVersionHistory = false,
+        deletable = Deletable.TRUE,
+        withEntityValidator = WithEntityValidator.TRUE
+    ) {
+        superclass(subtypeLinkSiteEntityDef)
+        typeDiscriminator("LANDMARK")
+        sameReference("region", "country")
+    }
+
+
     /**
      * Lowercased Database Indexes on a modifiable Entity, for upsert: `key` is not modifiable, so an upsert keeps its stored
      * casing, and `label` is, so an upsert replaces it. `alias` is nullable.
