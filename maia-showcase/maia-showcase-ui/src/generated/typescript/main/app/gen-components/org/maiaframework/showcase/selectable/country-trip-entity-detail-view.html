@@ -1,0 +1,34 @@
+@if (detailDto$ | async; as detailDto) {
+  <div>
+    <div class="detail-row">
+      <div class="detail-label">Name</div>
+      <div class="detail-value">{{detailDto.name}}</div>
+    </div>
+    <div class="detail-row">
+      <div class="detail-label">Trip Type</div>
+      <div class="detail-value">{{detailDto.tripType}}</div>
+    </div>
+    <div class="detail-row">
+      <div class="detail-label">ID</div>
+      <div class="detail-value"><maia-short-id [id]="detailDto.id" /></div>
+    </div>
+    <div class="detail-row">
+      <div class="detail-label">Origin</div>
+      <div class="detail-value">{{detailDto.origin.displayName}}</div>
+    </div>
+    <div class="detail-row">
+      <div class="detail-label">Destination</div>
+      <div class="detail-value">{{detailDto.destination.displayName}}</div>
+    </div>
+    <div class="detail-row">
+      <div class="detail-label">Stopover</div>
+      <div class="detail-value">{{detailDto.stopover?.displayName}}</div>
+    </div>
+    <div class="detail-row">
+      <div class="detail-label">Created At</div>
+      <div class="detail-value">{{detailDto.createdTimestamp | date: 'EEE MMM dd yyyy HH:mm'}}</div>
+    </div>
+  </div>
+} @else {
+  <mat-spinner></mat-spinner>
+}

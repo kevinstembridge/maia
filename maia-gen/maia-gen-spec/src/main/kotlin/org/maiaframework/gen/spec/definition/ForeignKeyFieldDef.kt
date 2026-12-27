@@ -26,6 +26,14 @@ class ForeignKeyFieldDef(
         get() = target.entityDef
 
 
+    /**
+     * The list a user picks the foreign record from, if the foreign Entity is a Selectable Entity (ADR-0019). A typeahead
+     * declared on the field takes precedence.
+     */
+    val selectOptionsDef: SelectOptionsDef?
+        get() = if (typeaheadDef == null) foreignEntityDef.selectOptionsDef else null
+
+
     val isSelfReference: Boolean = target.isSelfReference
 
 

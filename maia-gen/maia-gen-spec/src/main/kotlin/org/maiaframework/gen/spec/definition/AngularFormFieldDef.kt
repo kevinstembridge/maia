@@ -34,6 +34,14 @@ class AngularFormFieldDef(
     val isTypeahead = classFieldDef.typeaheadDef != null
 
 
+    /** Set if the field is a foreign key that a form offers as a select. Its value is the id of the picked record. */
+    val selectOptionsDef: SelectOptionsDef? = classFieldDef.foreignKeyFieldDef?.selectOptionsDef
+
+
+    /** An optional select with nothing picked is null, as it is once cleared. */
+    val initialFormValue: String? = if (selectOptionsDef != null && classFieldDef.nullable) "null" else classFieldDef.defaultFormFieldValue
+
+
     val isUuid = classFieldDef.fieldType.isUuid && !isTypeahead
 
 

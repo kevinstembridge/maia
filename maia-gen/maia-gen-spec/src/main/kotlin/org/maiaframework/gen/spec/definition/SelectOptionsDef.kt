@@ -2,11 +2,14 @@ package org.maiaframework.gen.spec.definition
 
 import org.maiaframework.gen.spec.definition.builders.ClassDefBuilder.Companion.aClassDef
 import org.maiaframework.gen.spec.definition.lang.ParameterizedType
+import org.maiaframework.gen.spec.definition.lang.TypescriptImport
+import org.maiaframework.lang.text.StringFunctions.toKebabCase
 
 
 /**
  * What is generated to serve the list of a Selectable Entity (ADR-0019): a Hazelcast map of the Entity's RefDto keyed
- * by id, the repo that owns it, the service and endpoint that return it, and the service and job that rebuild it.
+ * by id, the repo that owns it, the service and endpoint that return it, the service and job that rebuild it, and the
+ * Angular service and select component.
  */
 class SelectOptionsDef(
     val entityDef: EntityDef,
@@ -79,6 +82,37 @@ class SelectOptionsDef(
     val endpointClassDef = aClassDef(packageName.uqcn("${baseName}Endpoint"))
         .withClassAnnotation(AnnotationDefs.SPRING_REST_CONTROLLER)
         .build()
+
+
+    private val angularDir = "app/gen-components/${packageName.asTypescriptDirs()}"
+
+
+    val angularServiceClassName = "${baseName}ApiService"
+
+
+    private val angularServiceFileName = "${toKebabCase(baseName)}-api.service"
+
+
+    val angularServiceRenderedFilePath = "$angularDir/$angularServiceFileName.ts"
+
+
+    val angularServiceTypescriptImport = TypescriptImport(angularServiceClassName, "@$angularDir/$angularServiceFileName")
+
+
+    private val angularComponentFileName = "${entityDef.entityBaseName.toKebabCase()}-select"
+
+
+    val angularComponentClassName = "${entityDef.entityBaseName}SelectComponent"
+
+
+    val angularComponentSelector = "app-$angularComponentFileName"
+
+
+    val angularComponentRenderedFilePath = "$angularDir/$angularComponentFileName.ts"
+
+
+    /** A standalone component, so it goes into the `imports` array of the components that use it. */
+    val angularComponentTypescriptImport = TypescriptImport(angularComponentClassName, "@$angularDir/$angularComponentFileName", isModule = true)
 
 
 }

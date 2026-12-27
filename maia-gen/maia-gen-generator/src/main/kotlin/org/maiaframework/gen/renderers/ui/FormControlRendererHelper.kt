@@ -30,12 +30,14 @@ object FormControlRendererHelper {
 
         if (formPurpose == FormPurpose.edit && classFieldDef.isEditableByUser.value == false) {
             addImportFor(classFieldDef.fieldType)
-            appendLine("${indent}${classFieldDef.classFieldName}: new FormControl({value: ${classFieldDef.defaultFormFieldValue}, disabled: true}),")
+            appendLine("${indent}${classFieldDef.classFieldName}: new FormControl({value: ${angularFormFieldDef.initialFormValue}, disabled: true}),")
             return
         }
 
         val validators = if (angularFormFieldDef.typeaheadRequiredValidatorFunctionName != null) {
             if (classFieldDef.nullable) emptyList() else listOf("${angularFormFieldDef.typeaheadRequiredValidatorFunctionName}()")
+        } else if (angularFormFieldDef.selectOptionsDef != null) {
+            if (classFieldDef.nullable) emptyList() else listOf("Validators.required")
         } else {
             determineValidatorsFor(classFieldDef, addTypescriptImport)
         }
@@ -62,7 +64,7 @@ object FormControlRendererHelper {
 
         val controlOptions = optionFields.entries.map { entry -> "${entry.key}: ${entry.value}" }.joinToString(prefix = "{ ", separator = ", ", postfix = " }")
 
-        val initialValue = classFieldDef.defaultFormFieldValue
+        val initialValue = angularFormFieldDef.initialFormValue
 
         appendLine("${indent}${classFieldDef.classFieldName}: new FormControl($initialValue, $controlOptions),")
 

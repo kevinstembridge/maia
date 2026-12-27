@@ -3716,4 +3716,78 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
     }
 
 
+    val tripTypeEnumDef = enumDef("org.maiaframework.showcase.selectable.TripType") {
+        withTypescript(withEnumSelectionOptions = true)
+        value("DIRECT") {
+            displayName = "Direct"
+            description = "Goes straight to the destination"
+        }
+        value("INDIRECT") {
+            displayName = "Indirect"
+            description = "May stop on the way"
+        }
+    }
+
+
+    /**
+     * Refers to a Selectable Entity in each way a form shows it: `origin` is required and read-only once created,
+     * `destination` is required and `stopover` is optional, with a Conditional presence rule.
+     */
+    val countryTripEntityDef = entity(
+        "org.maiaframework.showcase.selectable",
+        "CountryTrip",
+        recordVersionHistory = false,
+        deletable = Deletable.TRUE,
+        withEntityValidator = WithEntityValidator.TRUE
+    ) {
+        field("name", FieldTypes.string) {
+            fieldDisplayName("Name")
+            editableByUser()
+            lengthConstraint(max = 100)
+        }
+        field("tripType", tripTypeEnumDef) {
+            fieldDisplayName("Trip Type")
+            editableByUser()
+        }
+        foreignKey("origin", selectableCountryEntityDef) {
+            fieldDisplayName("Origin")
+        }
+        foreignKey("destination", selectableCountryEntityDef) {
+            fieldDisplayName("Destination")
+            editableByUser()
+        }
+        foreignKey("stopover", selectableCountryEntityDef) {
+            fieldDisplayName("Stopover")
+            nullable()
+            editableByUser()
+        }
+        forbiddenWhen("stopover", "tripType", "DIRECT")
+        crud {
+            authority(partySpec.writeAuthority)
+            create {
+                api {}
+            }
+            update {
+                api {}
+            }
+            delete {
+                api {}
+            }
+        }
+    }
+
+
+    val countryTripCreatePageDef = entityCreatePage(countryTripEntityDef) {
+        authority = partySpec.writeAuthority
+    }
+
+
+    val countryTripViewPageDef = entityViewPage(countryTripEntityDef)
+
+
+    val countryTripEditPageDef = entityEditPage(countryTripEntityDef) {
+        authority = partySpec.writeAuthority
+    }
+
+
 }
