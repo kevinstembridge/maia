@@ -39,6 +39,7 @@ class SelectOptionsRepoRenderer(
     override fun renderPreClassFields() {
 
         addImportFor(Fqcns.MAIA_HAZELCAST_CLUSTER_POPULATOR)
+        addImportFor(Fqcns.MAIA_SELECTABLE_ENTITY_TOO_LARGE_EXCEPTION)
         addImportFor(Fqcns.SPRING_TRANSACTION_TEMPLATE)
 
         append("""
@@ -50,14 +51,15 @@ class SelectOptionsRepoRenderer(
             |    private val populator = HazelcastClusterPopulator(
             |        hazelcastInstance = hazelcastInstance,
             |        mapName = "$mapName",
-            |        dtoName = "${entityRefDef.dtoUqcn}",
+            |        dtoName = "${entityDef.entityBaseName}",
             |        shapeStamp = SHAPE_STAMP,
             |        maxRows = ${selectOptionsDef.selectableDef.maxRows},
             |        idOf = { it.id },
             |        findAllAsSequence = { dao.findAllAsSequence().map { entityRefFor(it) } },
             |        findByIds = { ids -> dao.findAllByPrimaryKeys(ids.toList()).map { entityRefFor(it) } },
             |        inReadTransaction = { block -> readOnlyTransaction.executeWithoutResult { block() } },
-            |        settings = HazelcastClusterPopulator.settingsFrom(props.getStringOrNull(HazelcastClusterPopulator.LOCK_LEASE_PROPERTY))
+            |        settings = HazelcastClusterPopulator.settingsFrom(props.getStringOrNull(HazelcastClusterPopulator.LOCK_LEASE_PROPERTY)),
+            |        tooLargeException = ::SelectableEntityTooLargeException
             |    )
             |""".trimMargin())
 

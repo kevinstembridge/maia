@@ -141,6 +141,7 @@ object Fqcns {
     val MAIA_SEARCH_SORT_MODEL_ITEM = Fqcn.valueOf("org.maiaframework.domain.search.SortModelItem")
     val MAIA_SEARCH_TERM = Fqcn.valueOf("org.maiaframework.elasticsearch.SearchTerm")
     val MAIA_SEARCHABLE_EXCEPTION = Fqcn.valueOf("org.maiaframework.domain.search.SearchableException")
+    val MAIA_SELECTABLE_ENTITY_TOO_LARGE_EXCEPTION = Fqcn.valueOf("org.maiaframework.common.SelectableEntityTooLargeException")
     val MAIA_SORT_MODEL_ITEM = Fqcn.valueOf("org.maiaframework.domain.search.SortModelItem")
     val MAIA_SQL_PARAMS = Fqcn.valueOf("org.maiaframework.jdbc.SqlParams")
     val MAIA_STAGED_FIELD_META = Fqcn.valueOf("org.maiaframework.staging.csv.StagedFieldMeta")

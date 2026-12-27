@@ -8,7 +8,7 @@ package org.maiaframework.common
 class BlotterTooLargeException(
     val searchableDtoName: String,
     val maxRows: Int
-) : RuntimeException(
+) : MaxRowsExceededException(
     "The Hazelcast-backed Searchable DTO $searchableDtoName has more rows than its maxRows limit of $maxRows, " +
             "so its Blotter cannot be loaded. Raise maxRows in the spec or narrow the Searchable DTO."
 )

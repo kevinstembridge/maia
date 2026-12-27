@@ -4,6 +4,7 @@ import com.hazelcast.collection.ISet
 import com.hazelcast.core.HazelcastInstance
 import com.hazelcast.map.IMap
 import org.maiaframework.common.BlotterTooLargeException
+import org.maiaframework.common.MaxRowsExceededException
 import org.slf4j.LoggerFactory
 import java.util.UUID
 import java.util.concurrent.TimeUnit
@@ -51,6 +52,9 @@ import java.util.concurrent.TimeUnit
  * the map (derived data) is rebuilt (eager) or marked unpopulated so the first fetch rebuilds it (lazy). Same-shape
  * restarts and joins never wipe or rebuild a populated map. [onStart] is idempotent: a repeated event on the same
  * node, or the start of the only node of a fresh cluster (whose map is empty, hence unstamped), follow the same rules.
+ *
+ * @param dtoName names the declaration that set `maxRows`, for the message of a `maxRows` failure
+ * @param tooLargeException makes the `maxRows` failure from [dtoName] and `maxRows`
  */
 class HazelcastClusterPopulator<K : Any, V : Any>(
     hazelcastInstance: HazelcastInstance,
@@ -62,7 +66,8 @@ class HazelcastClusterPopulator<K : Any, V : Any>(
     private val findAllAsSequence: () -> Sequence<V>,
     private val findByIds: (Collection<K>) -> List<V>,
     private val inReadTransaction: (() -> Unit) -> Unit = { it() },
-    private val settings: Settings = Settings()
+    private val settings: Settings = Settings(),
+    private val tooLargeException: (String, Int) -> MaxRowsExceededException = ::BlotterTooLargeException
 ) {
 
 
@@ -274,7 +279,7 @@ class HazelcastClusterPopulator<K : Any, V : Any>(
                 findAllAsSequence().chunked(CHUNK_SIZE).forEach { chunk ->
                     requireOwnership(token)
                     if (count + chunk.size > maxRows) {
-                        throw BlotterTooLargeException(dtoName, maxRows)
+                        throw tooLargeException(dtoName, maxRows)
                     }
                     staging.putAll(chunk.associateBy(idOf))
                     count += chunk.size
@@ -286,7 +291,7 @@ class HazelcastClusterPopulator<K : Any, V : Any>(
         } catch (e: PopulationLockLostException) {
             logger.error("Population of Hazelcast map $mapName abandoned: ${e.message}")
             throw e
-        } catch (e: BlotterTooLargeException) {
+        } catch (e: MaxRowsExceededException) {
             emptyAndMarkUnpopulated(token, e)
             throw e
         } catch (t: Throwable) {
