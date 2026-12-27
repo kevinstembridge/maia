@@ -134,7 +134,12 @@ class JdbcDaoRenderer(
      * The expression for the version of the record that [fk] points at. A record that points at itself has the
      * version of the history row being written, which after a delete can no longer be read from the table.
      */
-    private fun versionLookupFor(fk: EntityFieldDef, targetId: String, entity: String, version: String): String {
+    private fun versionLookupFor(
+        fk: EntityFieldDef,
+        targetId: String,
+        entity: String,
+        version: String
+    ): String {
 
         val foreignKeyFieldDef = fk.foreignKeyFieldDef!!
 
@@ -192,7 +197,7 @@ class JdbcDaoRenderer(
 
             val schemaNameClassFieldDef = aClassField("schemaName", Fqcns.STRING).privat().build()
 
-            val annotationDefs = if (entityDef.daoHasSpringAnnotation.value) {
+            val annotationDefs = if (this.entityDef.daoHasSpringAnnotation.value) {
                 listOf(AnnotationDef(Fqcns.SPRING_VALUE_ANNOTATION, value = { $$"\"\\${$$propertyName}\"" }))
             } else {
                 emptyList()
