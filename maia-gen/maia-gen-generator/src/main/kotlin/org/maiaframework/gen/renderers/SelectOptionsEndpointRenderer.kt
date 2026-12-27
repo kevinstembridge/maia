@@ -6,8 +6,8 @@ import org.maiaframework.gen.spec.definition.lang.ClassFieldDef.Companion.aClass
 
 
 /**
- * Renders the single GET that returns the whole list of a Selectable Entity (ADR-0019). It refuses an anonymous caller
- * itself, whatever the application's URL rules allow.
+ * Renders the single GET that returns the whole list of a Selectable Entity (ADR-0019). It refuses a caller without
+ * the declared authority, or an anonymous one if none is declared, whatever the application's URL rules allow.
  */
 class SelectOptionsEndpointRenderer(
     private val selectOptionsDef: SelectOptionsDef
@@ -33,13 +33,20 @@ class SelectOptionsEndpointRenderer(
             |
             |
             |    @GetMapping("${selectOptionsDef.endpointUrl}", produces = [MediaType.APPLICATION_JSON_VALUE])
-            |    @PreAuthorize("isAuthenticated()")
+            |    @PreAuthorize("${accessExpression()}")
             |    fun fetchAll(): List<${selectOptionsDef.entityRefDef.dtoUqcn}> {
             |
             |        return this.selectOptionsService.fetchAll()
             |
             |    }
             |""".trimMargin())
+
+    }
+
+
+    private fun accessExpression(): String {
+
+        return selectOptionsDef.selectableDef.authority?.let { "hasAuthority('${it.name}')" } ?: "isAuthenticated()"
 
     }
 
