@@ -11,6 +11,7 @@ import org.maiaframework.gen.renderers.TimelineBlotterSearchServiceRenderer
 import org.maiaframework.gen.renderers.ForeignKeyReferenceServiceRenderer
 import org.maiaframework.gen.renderers.RequestDtoHandlerRenderer
 import org.maiaframework.gen.renderers.SearchDtoSearchServiceRenderer
+import org.maiaframework.gen.renderers.SelectOptionsRebuildServiceRenderer
 import org.maiaframework.gen.renderers.SelectOptionsServiceRenderer
 import org.maiaframework.gen.renderers.TypeaheadCrudListenerRenderer
 import org.maiaframework.gen.renderers.TypeaheadServiceRenderer
@@ -64,6 +65,7 @@ class ServiceLayerModuleGenerator(
 
         this.applicationModelDef.selectOptionsDefs.forEach {
             SelectOptionsServiceRenderer(it).renderToDir(this.kotlinOutputDir)
+            SelectOptionsRebuildServiceRenderer(it).renderToDir(this.kotlinOutputDir)
         }
 
     }

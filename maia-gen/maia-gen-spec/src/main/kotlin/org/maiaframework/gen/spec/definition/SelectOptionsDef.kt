@@ -6,7 +6,7 @@ import org.maiaframework.gen.spec.definition.lang.ParameterizedType
 
 /**
  * What is generated to serve the list of a Selectable Entity (ADR-0019): a Hazelcast map of the Entity's RefDto keyed
- * by id, the repo that owns it, and the service and endpoint that return it.
+ * by id, the repo that owns it, the service and endpoint that return it, and the service and job that rebuild it.
  */
 class SelectOptionsDef(
     val entityDef: EntityDef,
@@ -59,6 +59,20 @@ class SelectOptionsDef(
 
     val serviceClassDef = aClassDef(packageName.uqcn("${baseName}Service"))
         .withClassAnnotation(AnnotationDefs.SPRING_SERVICE)
+        .build()
+
+
+    val rebuildServiceClassDef = aClassDef(packageName.uqcn("${baseName}RebuildService"))
+        .withClassAnnotation(AnnotationDefs.SPRING_SERVICE)
+        .build()
+
+
+    val rebuildJobName = "rebuild$baseName"
+
+
+    val rebuildJobClassDef = aClassDef(packageName.uqcn("Rebuild${baseName}Job"))
+        .withClassAnnotation(AnnotationDefs.SPRING_COMPONENT)
+        .withInterface(ParameterizedType(Fqcns.MAIA_JOB))
         .build()
 
 
