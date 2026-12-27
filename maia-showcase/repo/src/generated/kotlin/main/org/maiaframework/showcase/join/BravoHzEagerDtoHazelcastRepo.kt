@@ -36,7 +36,7 @@ class BravoHzEagerDtoHazelcastRepo(
     private val populator = HazelcastClusterPopulator(
         hazelcastInstance = hazelcastInstance,
         mapName = "bravo_hz_eager_blotter",
-        dtoName = "BravoHzEagerDto",
+        declarationName = "BravoHzEagerDto",
         shapeStamp = SHAPE_STAMP,
         maxRows = maxRows(),
         idOf = { it.id },

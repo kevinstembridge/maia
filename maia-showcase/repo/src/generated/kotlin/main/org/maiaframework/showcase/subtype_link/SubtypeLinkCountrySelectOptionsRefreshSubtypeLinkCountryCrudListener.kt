@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service
 
 /**
  * Generated. Keeps [SubtypeLinkCountrySelectOptionsRepo] in step with changes to [SubtypeLinkCountryEntity] that raise CrudListener events:
- * creating or deleting a row refreshes its own document, and an update refreshes it when a field the document
+ * creating or deleting a row refreshes its own entry, and an update refreshes it when a field the entry
  * reads changes.
  * Ids are enlisted with [HazelcastRefreshCollector], which refreshes them once the transaction has committed. The
  * created, updated and deleted events are themselves delivered after commit, so ids enlisted from them are
@@ -21,13 +21,13 @@ import org.springframework.stereotype.Service
 @Service
 class SubtypeLinkCountrySelectOptionsRefreshSubtypeLinkCountryCrudListener(
     private val collector: HazelcastRefreshCollector,
-    private val indexService: SubtypeLinkCountrySelectOptionsRepo
+    private val selectOptionsRepo: SubtypeLinkCountrySelectOptionsRepo
 ) : SubtypeLinkCountryCrudListener {
 
 
     override fun onSubtypeLinkCountryEntityCreated(entity: SubtypeLinkCountryEntity) {
 
-        this.collector.enlistRefresh(this.indexService, listOf(entity.id))
+        this.collector.enlistRefresh(this.selectOptionsRepo, listOf(entity.id))
 
     }
 
@@ -38,7 +38,7 @@ class SubtypeLinkCountrySelectOptionsRefreshSubtypeLinkCountryCrudListener(
     override fun onSubtypeLinkCountryEntityUpdated(before: SubtypeLinkCountryEntity, after: SubtypeLinkCountryEntity) {
 
         if (before.name != after.name) {
-            this.collector.enlistRefresh(this.indexService, listOf(after.id))
+            this.collector.enlistRefresh(this.selectOptionsRepo, listOf(after.id))
         }
 
     }
@@ -49,7 +49,7 @@ class SubtypeLinkCountrySelectOptionsRefreshSubtypeLinkCountryCrudListener(
 
     override fun onSubtypeLinkCountryEntityDeleted(entity: SubtypeLinkCountryEntity) {
 
-        this.collector.enlistRefresh(this.indexService, listOf(entity.id))
+        this.collector.enlistRefresh(this.selectOptionsRepo, listOf(entity.id))
 
     }
 

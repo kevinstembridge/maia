@@ -1,5 +1,6 @@
 package org.maiaframework.gen.renderers
 
+import org.maiaframework.gen.spec.definition.SelectOptionsDef
 import org.maiaframework.gen.spec.definition.lang.ClassDef
 import org.maiaframework.gen.spec.definition.lang.ClassFieldDef
 import org.maiaframework.gen.spec.definition.lang.EntityRefFieldType
@@ -12,7 +13,31 @@ import java.security.MessageDigest
  */
 fun shapeStampOf(dtoDef: ClassDef): String {
 
-    val description = "${dtoDef.uqcn}|" + describe(dtoDef.allFieldsSorted)
+    return stampOf(descriptionOf(dtoDef))
+
+}
+
+
+/**
+ * Identifies the shape of the list of a Selectable Entity (ADR-0019). An Entity ref calls its fields `displayName` and
+ * `shortcode` whichever Entity fields supply them, so the names of those fields are part of the shape too.
+ */
+fun shapeStampOf(selectOptionsDef: SelectOptionsDef): String {
+
+    val entityRefDef = selectOptionsDef.entityRefDef
+
+    val sources = "displayName=${entityRefDef.displayNameEntityFieldDef.classFieldName};" +
+            "shortcode=${entityRefDef.shortcodeEntityFieldDef?.classFieldName}"
+
+    return stampOf("${descriptionOf(entityRefDef.dtoDef)}|$sources")
+
+}
+
+
+private fun descriptionOf(dtoDef: ClassDef): String = "${dtoDef.uqcn}|" + describe(dtoDef.allFieldsSorted)
+
+
+private fun stampOf(description: String): String {
 
     val digest = MessageDigest.getInstance("SHA-256").digest(description.toByteArray())
 

@@ -36,7 +36,7 @@ class BravoHzSecuredDtoHazelcastRepo(
     private val populator = HazelcastClusterPopulator(
         hazelcastInstance = hazelcastInstance,
         mapName = "bravo_hz_secured_blotter",
-        dtoName = "BravoHzSecuredDto",
+        declarationName = "BravoHzSecuredDto",
         shapeStamp = SHAPE_STAMP,
         maxRows = maxRows(),
         idOf = { it.id },

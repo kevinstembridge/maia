@@ -32,7 +32,7 @@ class SelectableCountrySelectOptionsRepo(
     private val populator = HazelcastClusterPopulator(
         hazelcastInstance = hazelcastInstance,
         mapName = "selectable_country_select_options",
-        dtoName = "SelectableCountry",
+        declarationName = "SelectableCountry",
         shapeStamp = SHAPE_STAMP,
         maxRows = MAX_ROWS,
         idOf = { it.id },
@@ -116,8 +116,8 @@ class SelectableCountrySelectOptionsRepo(
         const val MAX_ROWS = 1000
 
 
-        /** Identifies the shape of SelectableCountryRefDto: a hash of its field names and types. */
-        const val SHAPE_STAMP = "ec38c57deff426db"
+        /** Identifies the shape of SelectableCountryRefDto: a hash of its field names and types, and of the Entity fields they come from. */
+        const val SHAPE_STAMP = "4230cf4535dc67d5"
 
 
     }

@@ -32,7 +32,7 @@ class SubtypeLinkCountrySelectOptionsRepo(
     private val populator = HazelcastClusterPopulator(
         hazelcastInstance = hazelcastInstance,
         mapName = "subtype_link_country_select_options",
-        dtoName = "SubtypeLinkCountry",
+        declarationName = "SubtypeLinkCountry",
         shapeStamp = SHAPE_STAMP,
         maxRows = MAX_ROWS,
         idOf = { it.id },
@@ -115,8 +115,8 @@ class SubtypeLinkCountrySelectOptionsRepo(
         const val MAX_ROWS = 1000
 
 
-        /** Identifies the shape of SubtypeLinkCountryRefDto: a hash of its field names and types. */
-        const val SHAPE_STAMP = "7da2cf30af30686e"
+        /** Identifies the shape of SubtypeLinkCountryRefDto: a hash of its field names and types, and of the Entity fields they come from. */
+        const val SHAPE_STAMP = "f89d065fec3dd628"
 
 
     }

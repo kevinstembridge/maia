@@ -17,10 +17,11 @@ import org.maiaframework.gen.spec.definition.lang.ParameterizedType
 
 
 /**
- * Renders a Spring bean that keeps one auto-refreshed derived store (an EsDoc version, or a Hazelcast map) of a searchable DTO, or the list of a Selectable Entity, in step with one of its
- * [RefreshDependencyDef]s: it implements the dependency entity's CrudListener and enlists the affected root ids
- * with the store's refresh collector. It overrides exactly the members of that CrudListener interface (see
- * [CrudListenerCallbacks]). Use [EsRefreshListeners.renderersFor] to get the full set for a searchable DTO.
+ * Renders a Spring bean that keeps one auto-refreshed derived store (an EsDoc version, or a Hazelcast map) of a
+ * searchable DTO, or the list of a Selectable Entity, in step with one of its [RefreshDependencyDef]s: it implements
+ * the dependency entity's CrudListener and enlists the affected root ids with the store's refresh collector. It
+ * overrides exactly the members of that CrudListener interface (see [CrudListenerCallbacks]). Use
+ * [EsRefreshListeners.renderersFor] to get the full set for a searchable DTO.
  */
 class RefreshListenerRenderer private constructor(
     val dependency: RefreshDependencyDef,
@@ -126,7 +127,7 @@ class RefreshListenerRenderer private constructor(
             addConstructorArg(aClassField("repo", this.target.repoClassDef.fqcn).privat().build())
         }
 
-        addConstructorArg(aClassField("indexService", this.target.targetClassDef.fqcn).privat().build())
+        addConstructorArg(aClassField(this.target.targetFieldName, this.target.targetClassDef.fqcn).privat().build())
 
     }
 
@@ -145,22 +146,26 @@ class RefreshListenerRenderer private constructor(
 
     private fun classKdoc(): String {
 
-        val indexService = this.target.targetClassDef.uqcn
+        val targetUqcn = this.target.targetClassDef.uqcn
+
+        val stored = this.target.storedNoun
+
+        val storedPlural = this.target.storedPluralNoun
 
         val trigger = when (this.role) {
             RefreshRole.ROOT -> if (this.dependency.refreshOnAnyUpdate) {
-                "creating, updating or deleting a row refreshes its own document. Every update refreshes it, because the\n" +
+                "creating, updating or deleting a row refreshes its own $stored. Every update refreshes it, because the\n" +
                     " * row's many-to-many membership may change in the same operation."
             } else {
-                "creating or deleting a row refreshes its own document, and an update refreshes it when a field the document\n" +
+                "creating or deleting a row refreshes its own $stored, and an update refreshes it when a field the $stored\n" +
                     " * reads changes."
             }
-            RefreshRole.PATH -> "when a field the document reads changes, or before a row is deleted, the documents of every root\n" +
+            RefreshRole.PATH -> "when a field the $stored reads changes, or before a row is deleted, the $storedPlural of every root\n" +
                 " * that reaches the row are refreshed."
-            RefreshRole.CHILD -> "creating a join or child row, changing a field the document reads, or deleting it refreshes the\n" +
-                " * document of the root it joins (before and after, if the row moves to another root). The root id is read\n" +
+            RefreshRole.CHILD -> "creating a join or child row, changing a field the $stored reads, or deleting it refreshes the\n" +
+                " * $stored of the root it joins (before and after, if the row moves to another root). The root id is read\n" +
                 " * straight from the join row's foreign key to the root, so no query is needed."
-            RefreshRole.OTHER_SIDE -> "every update, and every delete, refreshes the documents of the roots the row is\n" +
+            RefreshRole.OTHER_SIDE -> "every update, and every delete, refreshes the $storedPlural of the roots the row is\n" +
                 " * joined to."
         }
 
@@ -178,14 +183,14 @@ class RefreshListenerRenderer private constructor(
 
         return """
             |/**
-            | * Generated. Keeps [$indexService] in step with changes to [${this.entityUqcn}] that raise CrudListener events:
+            | * Generated. Keeps [$targetUqcn] in step with changes to [${this.entityUqcn}] that raise CrudListener events:
             | * $trigger
             | * Ids are enlisted with [${this.target.collectorFqcn.uqcn.value}], which refreshes them once the transaction has committed. The
             | * created, updated and deleted events are themselves delivered after commit, so ids enlisted from them are
             | * refreshed immediately; only the before-update and before-delete events run inside the transaction.
             |$twoPhase *
             | * Changes that raise no CrudListener event (importers, direct DAO writes, join rows edited outside a CrudService
-            | * event) are not seen here; ${this.target.reconciliation(indexService.toString())}
+            | * event) are not seen here; ${this.target.reconciliation(targetUqcn.toString())}
             | */
             |""".trimMargin()
 
@@ -255,7 +260,7 @@ class RefreshListenerRenderer private constructor(
             // resolved from committed state, outside the caller's transaction
             RefreshRole.PATH -> ifWatchedFieldsChanged(enlistRootsAfterCommit())
             RefreshRole.CHILD -> ifWatchedFieldsChanged(listOf(
-                "        this.collector.enlistRefresh(this.indexService, ${this.listOfRootIds}(before.${this.rootForeignKeyProperty}, after.${this.rootForeignKeyProperty}).distinct())"
+                "        this.collector.enlistRefresh(this.${this.target.targetFieldName}, ${this.listOfRootIds}(before.${this.rootForeignKeyProperty}, after.${this.rootForeignKeyProperty}).distinct())"
             ))
             RefreshRole.OTHER_SIDE -> enlistRootsAfterCommit()
         }
@@ -277,7 +282,7 @@ class RefreshListenerRenderer private constructor(
             RefreshRole.ROOT, RefreshRole.CHILD -> emptyList()
         }
 
-        // the index service deletes the documents of ids whose row no longer exists
+        // refreshing an id whose row no longer exists removes what is stored for it
         val deletedBody = when (this.role) {
             RefreshRole.ROOT -> listOf(enlistOwnId("entity"))
             RefreshRole.CHILD -> listOf(enlistRootForeignKey("entity"))
@@ -292,14 +297,14 @@ class RefreshListenerRenderer private constructor(
 
     private fun enlistOwnId(variableName: String): String {
 
-        return "        this.collector.enlistRefresh(this.indexService, listOf($variableName.${this.idProperty}))"
+        return "        this.collector.enlistRefresh(this.${this.target.targetFieldName}, listOf($variableName.${this.idProperty}))"
 
     }
 
 
     private fun enlistRootForeignKey(variableName: String): String {
 
-        return "        this.collector.enlistRefresh(this.indexService, ${this.listOfRootIds}($variableName.${this.rootForeignKeyProperty}))"
+        return "        this.collector.enlistRefresh(this.${this.target.targetFieldName}, ${this.listOfRootIds}($variableName.${this.rootForeignKeyProperty}))"
 
     }
 
@@ -310,7 +315,7 @@ class RefreshListenerRenderer private constructor(
      */
     private fun enlistRootsNow(variableName: String): String {
 
-        return "        this.collector.enlistRefreshNow(this.indexService) { this.repo.${this.reverseJoin!!.functionName}($variableName.${this.idProperty}) }"
+        return "        this.collector.enlistRefreshNow(this.${this.target.targetFieldName}) { this.repo.${this.reverseJoin!!.functionName}($variableName.${this.idProperty}) }"
 
     }
 
@@ -319,7 +324,7 @@ class RefreshListenerRenderer private constructor(
 
         return listOf(
             "        val afterId = after.${this.idProperty}",
-            "        this.collector.enlistRefreshResolved(this.indexService) { this.repo.${this.reverseJoin!!.functionName}(afterId) }"
+            "        this.collector.enlistRefreshResolved(this.${this.target.targetFieldName}) { this.repo.${this.reverseJoin!!.functionName}(afterId) }"
         )
 
     }
@@ -367,6 +372,11 @@ class RefreshListenerRenderer private constructor(
 private class RefreshListenerTarget(
     val ownerName: String,
     val targetClassDef: ClassDef,
+    /** What the listener calls the [RefreshTarget] it holds. */
+    val targetFieldName: String,
+    /** What the target stores for each root, as the listener's KDoc calls it. */
+    val storedNoun: String,
+    val storedPluralNoun: String,
     val repoClassDef: ClassDef,
     val reverseJoins: () -> List<ReverseJoins.ReverseJoin>,
     val collectorFqcn: Fqcn,
@@ -396,6 +406,9 @@ private class RefreshListenerTarget(
         fun forEsDoc(searchableDtoDef: SearchableDtoDef?, esDocDef: EsDocDef) = RefreshListenerTarget(
             "${esDocDef.esDocBaseName}",
             esDocDef.indexServiceClassDef,
+            "indexService",
+            "document",
+            "documents",
             searchableDtoDef?.dtoRepoClassDef ?: esDocDef.refreshRepoClassDef,
             { searchableDtoDef?.let { ReverseJoins.reverseJoinsFor(it) } ?: EsDocReverseJoins.reverseJoinsFor(esDocDef) },
             Fqcns.ES_REFRESH_COLLECTOR,
@@ -407,6 +420,9 @@ private class RefreshListenerTarget(
         fun forHazelcast(searchableDtoDef: SearchableDtoDef) = RefreshListenerTarget(
             "${searchableDtoDef.uqcn}",
             searchableDtoDef.hazelcastRepoClassDef,
+            "hazelcastRepo",
+            "entry",
+            "entries",
             searchableDtoDef.dtoRepoClassDef,
             { ReverseJoins.reverseJoinsFor(searchableDtoDef) },
             Fqcns.HAZELCAST_REFRESH_COLLECTOR,
@@ -418,6 +434,9 @@ private class RefreshListenerTarget(
         fun forSelectOptions(selectOptionsDef: SelectOptionsDef) = RefreshListenerTarget(
             selectOptionsDef.baseName,
             selectOptionsDef.repoClassDef,
+            "selectOptionsRepo",
+            "entry",
+            "entries",
             selectOptionsDef.repoClassDef,
             { emptyList() },
             Fqcns.HAZELCAST_REFRESH_COLLECTOR,

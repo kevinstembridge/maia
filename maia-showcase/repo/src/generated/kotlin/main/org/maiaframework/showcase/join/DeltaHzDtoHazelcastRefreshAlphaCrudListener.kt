@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service
 
 /**
  * Generated. Keeps [DeltaHzDtoHazelcastRepo] in step with changes to [AlphaEntity] that raise CrudListener events:
- * when a field the document reads changes, or before a row is deleted, the documents of every root
+ * when a field the entry reads changes, or before a row is deleted, the entries of every root
  * that reaches the row are refreshed.
  * Ids are enlisted with [HazelcastRefreshCollector], which refreshes them once the transaction has committed. The
  * created, updated and deleted events are themselves delivered after commit, so ids enlisted from them are
@@ -21,7 +21,7 @@ import org.springframework.stereotype.Service
 @Service
 class DeltaHzDtoHazelcastRefreshAlphaCrudListener(
     private val collector: HazelcastRefreshCollector,
-    private val indexService: DeltaHzDtoHazelcastRepo,
+    private val hazelcastRepo: DeltaHzDtoHazelcastRepo,
     private val repo: DeltaHzDtoRepo
 ) : AlphaCrudListener {
 
@@ -36,7 +36,7 @@ class DeltaHzDtoHazelcastRefreshAlphaCrudListener(
 
         if (before.someString != after.someString) {
             val afterId = after.id
-            this.collector.enlistRefreshResolved(this.indexService) { this.repo.findRootIdsViaAlpha(afterId) }
+            this.collector.enlistRefreshResolved(this.hazelcastRepo) { this.repo.findRootIdsViaAlpha(afterId) }
         }
 
     }
@@ -44,7 +44,7 @@ class DeltaHzDtoHazelcastRefreshAlphaCrudListener(
 
     override fun onAlphaEntityBeforeDelete(entity: AlphaEntity) {
 
-        this.collector.enlistRefreshNow(this.indexService) { this.repo.findRootIdsViaAlpha(entity.id) }
+        this.collector.enlistRefreshNow(this.hazelcastRepo) { this.repo.findRootIdsViaAlpha(entity.id) }
 
     }
 

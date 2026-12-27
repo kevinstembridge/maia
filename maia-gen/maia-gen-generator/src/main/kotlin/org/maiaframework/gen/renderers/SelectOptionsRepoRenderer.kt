@@ -51,7 +51,7 @@ class SelectOptionsRepoRenderer(
             |    private val populator = HazelcastClusterPopulator(
             |        hazelcastInstance = hazelcastInstance,
             |        mapName = "$mapName",
-            |        dtoName = "${entityDef.entityBaseName}",
+            |        declarationName = "${entityDef.entityBaseName}",
             |        shapeStamp = SHAPE_STAMP,
             |        maxRows = MAX_ROWS,
             |        idOf = { it.id },
@@ -212,8 +212,8 @@ class SelectOptionsRepoRenderer(
             |        const val MAX_ROWS = ${selectOptionsDef.selectableDef.maxRows}
             |
             |
-            |        /** Identifies the shape of ${entityRefDef.dtoUqcn}: a hash of its field names and types. */
-            |        const val SHAPE_STAMP = "${shapeStampOf(entityRefDef.dtoDef)}"
+            |        /** Identifies the shape of ${entityRefDef.dtoUqcn}: a hash of its field names and types, and of the Entity fields they come from. */
+            |        const val SHAPE_STAMP = "${shapeStampOf(selectOptionsDef)}"
             |
             |
             |    }
