@@ -6,7 +6,7 @@ status: proposed
 
 Maia validates with Jakarta annotations on generated request DTOs, checked by Hibernate Validator at the endpoint. We are replacing this with a generated Entity validator per opted-in Entity, built from the constraints the Spec already declares. Hibernate Validator creates validators itself, so a validator's collaborators are fixed once from the application context. A batch Job therefore cannot give a validator a different repository from the one REST uses. The annotations also tie the rules to DTO constructors, so batch code that builds Entities directly gets no validation.
 
-The Entity validator is a plain class that takes its lookups (unique-value and foreign-key-exists) through its constructor. It returns a Validation result holding field-level and object-level Violations. The generated CRUD service runs it automatically before create and update, and batch code can call it directly.
+The Entity validator is a plain class that takes its lookups (unique-value, foreign-key-exists and Shared reference) through its constructor. It returns a Validation result holding field-level and object-level Violations. The generated CRUD service runs it automatically before create and update, and batch code can call it directly.
 
 ## Considered Options
 
