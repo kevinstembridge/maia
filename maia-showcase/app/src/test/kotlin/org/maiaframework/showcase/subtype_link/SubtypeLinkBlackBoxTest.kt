@@ -273,6 +273,67 @@ class SubtypeLinkBlackBoxTest : AbstractBlackBoxTest() {
 
 
     @Test
+    fun `a city whose region is in another country is refused, and persists nothing`() {
+
+        val australiaId = createCountry("Australia")
+        val canadaId = createCountry("Canada")
+        val ontarioId = createRegion("Ontario", canadaId)
+
+        create("city", "name" to "Perth", "country" to australiaId, "region" to ontarioId)
+            .hasRegionInAnotherCountryViolation()
+
+        assertThat(cityRepo.findAllAsSequence().toList()).isEmpty()
+
+    }
+
+
+    @Test
+    fun `moving a city to a region in another country is refused, and saves nothing`() {
+
+        val australiaId = createCountry("Australia")
+        val canadaId = createCountry("Canada")
+        val westernAustraliaId = createRegion("Western Australia", australiaId)
+        val ontarioId = createRegion("Ontario", canadaId)
+        val cityId = createCity("Perth", australiaId, westernAustraliaId)
+
+        update("city", "id" to cityId, "name" to "Changed", "region" to ontarioId)
+            .hasRegionInAnotherCountryViolation()
+
+        val city = cityRepo.findByPrimaryKey(cityId)
+        assertThat(city.name).isEqualTo("Perth")
+        assertThat(city.region).isEqualTo(westernAustraliaId)
+
+    }
+
+
+    @Test
+    fun `a country that is missing or of another subtype is not also reported as disagreeing with the region`() {
+
+        val countryId = createCountry("Australia")
+        val regionId = createRegion("Western Australia", countryId)
+
+        listOf(UUID.randomUUID(), regionId).forEach { country ->
+            create("city", "name" to "Nowhere", "country" to country, "region" to regionId)
+                .hasForeignKeyViolationsAgainst("country")
+        }
+
+    }
+
+
+    @Test
+    fun `a region that is a city of another country is reported only as a broken link`() {
+
+        val australiaId = createCountry("Australia")
+        val canadaId = createCountry("Canada")
+        val ottawaId = createCity("Ottawa", canadaId, region = null)
+
+        create("city", "name" to "Nowhere", "country" to australiaId, "region" to ottawaId)
+            .hasForeignKeyViolationsAgainst("region")
+
+    }
+
+
+    @Test
     fun `deleting a record that another subtype links to is refused until nothing links to it`() {
 
         val countryId = createCountry("Australia")
@@ -351,6 +412,23 @@ class SubtypeLinkBlackBoxTest : AbstractBlackBoxTest() {
                 .with(user("nigel").authorities(SimpleGrantedAuthority("WRITE")))
                 .exchange()
         )
+
+    }
+
+
+    private fun MvcTestResultAssert.hasRegionInAnotherCountryViolation() {
+
+        hasStatus(422)
+            .bodyJson()
+            .extractingPath("$.violations").asList()
+            .containsExactly(
+                mapOf(
+                    "code" to "SAME_REFERENCE",
+                    "field" to "region",
+                    "parameters" to mapOf("sharedField" to "country"),
+                    "message" to "Region must have the same Country"
+                )
+            )
 
     }
 

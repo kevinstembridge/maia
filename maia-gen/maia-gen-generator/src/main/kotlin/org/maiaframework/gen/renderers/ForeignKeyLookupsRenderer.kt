@@ -5,8 +5,8 @@ import org.maiaframework.gen.spec.definition.lang.ClassFieldDef
 
 
 /**
- * Renders the repo-layer default implementation of every foreign-key-exists lookup of an Entity, as one Spring bean
- * delegating to the referenced Entities' repos.
+ * Renders the repo-layer default implementation of every foreign-key-exists and Shared reference lookup of an Entity,
+ * as one Spring bean delegating to the referenced Entities' repos.
  */
 class ForeignKeyLookupsRenderer(
     private val entityDef: EntityDef
@@ -37,6 +37,22 @@ class ForeignKeyLookupsRenderer(
             appendLine("    override fun ${field.classFieldName}Exists(${field.classFieldName}: ${field.fieldType.fqcn.uqcn}): Boolean {")
             blankLine()
             appendLine("        return this.$repo.existsByPrimaryKey(${field.classFieldName})")
+            blankLine()
+            appendLine("    }")
+
+        }
+
+        this.entityDef.sharedReferenceRuleDefs.forEach { rule ->
+
+            val field = rule.fieldDef
+            val sharedField = rule.sharedFieldDef
+            val repo = field.requireForeignEntityDef().entityRepoFqcn.uqcn.firstToLower()
+
+            blankLine()
+            blankLine()
+            appendLine("    override fun ${rule.lookupFunctionName}(${field.classFieldName}: ${field.fieldType.fqcn.uqcn}): ${sharedField.fieldType.fqcn.uqcn}? {")
+            blankLine()
+            appendLine("        return this.$repo.findByPrimaryKeyOrNull(${field.classFieldName})?.${sharedField.classFieldName}")
             blankLine()
             appendLine("    }")
 

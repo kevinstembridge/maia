@@ -5,6 +5,7 @@ import org.maiaframework.gen.renderers.CrudListenerRenderer
 import org.maiaframework.gen.renderers.DataClassRenderer
 import org.maiaframework.gen.renderers.EntityValidatorRenderer
 import org.maiaframework.gen.renderers.ForeignKeyExistsLookupRenderer
+import org.maiaframework.gen.renderers.SharedReferenceLookupRenderer
 import org.maiaframework.gen.renderers.UniqueLookupRenderer
 import org.maiaframework.gen.renderers.DtoRenderer
 import org.maiaframework.gen.renderers.EntityFieldConverterRenderer
@@ -694,6 +695,7 @@ class DomainModuleGenerator(
                 EntityValidatorRenderer(entityDef).renderToDir(this.kotlinOutputDir)
                 entityDef.validatorUniqueIndexDefs.forEach { UniqueLookupRenderer(entityDef, it).renderToDir(this.kotlinOutputDir) }
                 entityDef.validatorForeignKeyFieldDefs.forEach { ForeignKeyExistsLookupRenderer(entityDef, it).renderToDir(this.kotlinOutputDir) }
+                entityDef.sharedReferenceRuleDefs.forEach { SharedReferenceLookupRenderer(entityDef, it).renderToDir(this.kotlinOutputDir) }
             }
 
     }

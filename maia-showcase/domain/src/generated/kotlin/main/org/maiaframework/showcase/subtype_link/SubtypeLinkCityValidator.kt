@@ -11,6 +11,7 @@ import org.maiaframework.common.entityvalidation.Violations
 class SubtypeLinkCityValidator(
     private val countryAndRegionAndNameIgnoreCaseLookup: SubtypeLinkCityCountryAndRegionAndNameIgnoreCaseLookup,
     private val countryExistsLookup: SubtypeLinkCityCountryExistsLookup,
+    private val countryOfRegionLookup: SubtypeLinkCityCountryOfRegionLookup,
     private val regionExistsLookup: SubtypeLinkCityRegionExistsLookup
 ) {
 
@@ -30,6 +31,13 @@ class SubtypeLinkCityValidator(
 
         entity.region.let { value ->
             if (value != null && !this.regionExistsLookup.regionExists(value)) { violations.add(ConstraintKind.FOREIGN_KEY, "region", emptyMap(), "Region must reference an existing record") }
+        }
+
+        entity.region?.let { value ->
+            entity.country.let { shared ->
+                val sharedOfValue = this.countryOfRegionLookup.countryOfRegion(value)
+                if (sharedOfValue != null && sharedOfValue != shared && this.countryExistsLookup.countryExists(shared)) { violations.add(ConstraintKind.SAME_REFERENCE, "region", mapOf("sharedField" to "country"), "Region must have the same Country") }
+            }
         }
 
         if (this.countryAndRegionAndNameIgnoreCaseLookup.isTaken(entity.country, entity.region, entity.name, entity.id)) { violations.add(ConstraintKind.UNIQUE, null, mapOf("fields" to listOf("country", "region", "name")), "Country and Region and Name combination is already in use") }

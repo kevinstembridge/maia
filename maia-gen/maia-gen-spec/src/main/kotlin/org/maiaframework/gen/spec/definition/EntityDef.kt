@@ -89,6 +89,8 @@ class EntityDef(
     val withEntityValidator: WithEntityValidator = WithEntityValidator.FALSE,
     /** The Conditional presence rules the Entity validator checks. Empty unless the Entity opts in to one. */
     val conditionalPresenceRuleDefs: List<ConditionalPresenceRuleDef> = emptyList(),
+    /** The Shared reference rules the Entity validator checks. Empty unless the Entity opts in to one. */
+    val sharedReferenceRuleDefs: List<SharedReferenceRuleDef> = emptyList(),
     /** Set if this is a Selectable Entity. The builder checks that the Entity can be one. */
     val selectableDef: SelectableDef? = null
 ) {
@@ -813,11 +815,26 @@ class EntityDef(
         "${field.classFieldName.value}ExistsLookup"
 
 
-    /** The repo-layer Spring bean implementing every foreign-key-exists lookup of this Entity. */
+    /** The domain-layer interface answering "which shared record does the record this foreign key points at refer to?". */
+    fun sharedReferenceLookupClassDef(rule: SharedReferenceRuleDef) =
+        aClassDef(packageName.uqcn("${entityBaseName}${rule.lookupFunctionName.replaceFirstChar { it.uppercase() }}Lookup"))
+            .ofType(ClassType.INTERFACE)
+            .build()
+
+
+    /** The constructor parameter name the validator and the CRUD service use for a Shared reference lookup. */
+    fun sharedReferenceLookupFieldName(rule: SharedReferenceRuleDef): String =
+        "${rule.lookupFunctionName}Lookup"
+
+
+    /** The repo-layer Spring bean implementing every foreign-key-exists and Shared reference lookup of this Entity. */
     val foreignKeyLookupsImplClassDef: ClassDef
         get() = aClassDef(packageName.uqcn("${entityBaseName}ForeignKeyLookups"))
             .withClassAnnotation(AnnotationDefs.SPRING_REPOSITORY)
-            .withInterfaces(*validatorForeignKeyFieldDefs.map { ParameterizedType(foreignKeyExistsLookupClassDef(it).fqcn) }.toTypedArray())
+            .withInterfaces(
+                *validatorForeignKeyFieldDefs.map { ParameterizedType(foreignKeyExistsLookupClassDef(it).fqcn) }.toTypedArray(),
+                *sharedReferenceRuleDefs.map { ParameterizedType(sharedReferenceLookupClassDef(it).fqcn) }.toTypedArray()
+            )
             .build()
 
 

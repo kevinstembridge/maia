@@ -18,6 +18,7 @@ import java.util.UUID
 class SubtypeLinkCityCrudService(
     private val countryAndRegionAndNameIgnoreCaseLookup: SubtypeLinkCityCountryAndRegionAndNameIgnoreCaseLookup,
     private val countryExistsLookup: SubtypeLinkCityCountryExistsLookup,
+    private val countryOfRegionLookup: SubtypeLinkCityCountryOfRegionLookup,
     private val entityRepo: SubtypeLinkCityRepo,
     private val maiaProblems: MaiaProblems,
     private val regionExistsLookup: SubtypeLinkCityRegionExistsLookup,
@@ -32,6 +33,7 @@ class SubtypeLinkCityCrudService(
         countryAndRegionAndNameIgnoreCaseLookup = countryAndRegionAndNameIgnoreCaseLookup,
         countryExistsLookup = countryExistsLookup,
         regionExistsLookup = regionExistsLookup,
+        countryOfRegionLookup = countryOfRegionLookup,
     )
 
 

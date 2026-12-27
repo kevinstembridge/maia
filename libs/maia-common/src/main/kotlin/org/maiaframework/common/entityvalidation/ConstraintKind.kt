@@ -18,6 +18,7 @@ enum class ConstraintKind {
     PERIOD,
     REQUIRED,
     REQUIRED_UNLESS,
+    SAME_REFERENCE,
     UNIQUE,
     URL
 }
