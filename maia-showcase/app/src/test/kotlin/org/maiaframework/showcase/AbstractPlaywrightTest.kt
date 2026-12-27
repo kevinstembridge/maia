@@ -51,6 +51,9 @@ import org.maiaframework.showcase.testing.pages.UserGroupMembershipBlotterPage
 import org.maiaframework.showcase.testing.pages.UserGroupMembershipCreatePage
 import org.maiaframework.showcase.testing.pages.UserGroupMembershipEditPage
 import org.maiaframework.showcase.testing.pages.UserGroupMembershipViewPage
+import org.maiaframework.showcase.testing.pages.CountryTripCreatePage
+import org.maiaframework.showcase.testing.pages.CountryTripEditPage
+import org.maiaframework.showcase.testing.pages.CountryTripViewPage
 import org.maiaframework.showcase.testing.pages.CompositePkBlotterPage
 import org.maiaframework.showcase.testing.pages.CompositePkCreatePage
 import org.maiaframework.showcase.testing.pages.CompositePkEditPage
@@ -130,6 +133,15 @@ abstract class AbstractPlaywrightTest : AbstractBlackBoxTest() {
 
 
     protected lateinit var compositePkViewPage: CompositePkViewPage
+
+
+    protected lateinit var countryTripCreatePage: CountryTripCreatePage
+
+
+    protected lateinit var countryTripEditPage: CountryTripEditPage
+
+
+    protected lateinit var countryTripViewPage: CountryTripViewPage
 
 
     protected lateinit var usersBlotterPage: UsersBlotterPage
@@ -280,6 +292,9 @@ abstract class AbstractPlaywrightTest : AbstractBlackBoxTest() {
         compositePkCreatePage = CompositePkCreatePage(page, urlHelper)
         compositePkEditPage = CompositePkEditPage(page, urlHelper)
         compositePkViewPage = CompositePkViewPage(page, urlHelper)
+        countryTripCreatePage = CountryTripCreatePage(page, urlHelper)
+        countryTripEditPage = CountryTripEditPage(page, urlHelper)
+        countryTripViewPage = CountryTripViewPage(page, urlHelper)
         homePage = HomePage(page, urlHelper)
         leftManyBlotterPage = LeftManyBlotterPage(page, urlHelper)
         leftManyCreatePage = LeftManyCreatePage(page, urlHelper)

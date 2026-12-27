@@ -171,5 +171,15 @@ export class ForeignKeyReferenceService {
     }
 
 
+    public checkSelectableCountryForReferences(id: string): Observable<ForeignKeyReferencesExistResponseDto> {
+
+        return this.http.get<ForeignKeyReferencesExistResponseDto>(
+            '/api/ops/selectable-country/check_foreign_references/' + id,
+            this.httpOptions
+        );
+
+    }
+
+
 }
 

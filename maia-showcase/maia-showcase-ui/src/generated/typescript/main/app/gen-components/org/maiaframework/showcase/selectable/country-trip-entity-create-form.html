@@ -1,0 +1,56 @@
+<form novalidate (submit)="onSubmit($event)">
+    <div>
+        @if (problemDetail()) {
+            <p class="alert alert-warning" role="alert">{{ problemDetail()!.title }}</p>
+        }
+        <mat-form-field appearance="outline">
+            <mat-label>Name</mat-label>
+            <input
+                [formField]="dialogForm.name"
+                id="name"
+                type="text"
+                matInput
+            />
+
+            @if (dialogForm.name().touched() && dialogForm.name().invalid()) {
+                @for (error of dialogForm.name().errors(); track error) {
+                    <mat-error>{{ error.message }}</mat-error>
+                }
+            }
+
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+            <mat-label>Trip Type</mat-label>
+            <mat-select [formField]="dialogForm.tripType" id="tripType">
+                @for (tripType of TripTypeSelectOptions; track tripType.name) {
+                    <div [matTooltip]="tripType.description" matTooltipShowDelay="1000">
+                        <mat-option [value]="tripType.name">{{tripType.displayName}}</mat-option>
+                    </div>
+                }
+            </mat-select>
+
+            @if (dialogForm.tripType().touched() && dialogForm.tripType().invalid()) {
+                @for (error of dialogForm.tripType().errors(); track error) {
+                    <mat-error>{{ error.message }}</mat-error>
+                }
+            }
+        </mat-form-field>
+        <app-selectable-country-select
+            [formField]="dialogForm.origin"
+            label="Origin"
+        ></app-selectable-country-select>
+        <app-selectable-country-select
+            [formField]="dialogForm.destination"
+            label="Destination"
+        ></app-selectable-country-select>
+        <app-selectable-country-select
+            [formField]="dialogForm.stopover"
+            label="Stopover"
+            clearable
+        ></app-selectable-country-select>
+    </div>
+    <div class="form-actions">
+        <button mat-flat-button type="submit" color="primary">Submit</button>
+        <button mat-flat-button type="button" (click)="onCancelClicked()">Cancel</button>
+    </div>
+</form>
