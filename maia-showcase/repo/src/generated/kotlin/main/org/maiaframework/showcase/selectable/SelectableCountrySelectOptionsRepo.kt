@@ -34,7 +34,7 @@ class SelectableCountrySelectOptionsRepo(
         mapName = "selectable_country_select_options",
         dtoName = "SelectableCountry",
         shapeStamp = SHAPE_STAMP,
-        maxRows = 1000,
+        maxRows = MAX_ROWS,
         idOf = { it.id },
         findAllAsSequence = { dao.findAllAsSequence().map { entityRefFor(it) } },
         findByIds = { ids -> dao.findAllByPrimaryKeys(ids.toList()).map { entityRefFor(it) } },
@@ -46,7 +46,13 @@ class SelectableCountrySelectOptionsRepo(
 
     fun findAll(): List<SelectableCountryRefDto> {
 
-        return this.populator.findAll()
+        val entityRefs = this.populator.findAll()
+
+        if (entityRefs.size > MAX_ROWS) {
+            throw SelectableEntityTooLargeException("SelectableCountry", MAX_ROWS)
+        }
+
+        return entityRefs
 
     }
 
@@ -105,6 +111,9 @@ class SelectableCountrySelectOptionsRepo(
 
 
     private companion object {
+
+
+        const val MAX_ROWS = 1000
 
 
         /** Identifies the shape of SelectableCountryRefDto: a hash of its field names and types. */

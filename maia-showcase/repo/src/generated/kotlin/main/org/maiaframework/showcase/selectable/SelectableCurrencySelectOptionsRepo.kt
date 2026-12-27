@@ -34,7 +34,7 @@ class SelectableCurrencySelectOptionsRepo(
         mapName = "selectable_currency_select_options",
         dtoName = "SelectableCurrency",
         shapeStamp = SHAPE_STAMP,
-        maxRows = 5,
+        maxRows = MAX_ROWS,
         idOf = { it.id },
         findAllAsSequence = { dao.findAllAsSequence().map { entityRefFor(it) } },
         findByIds = { ids -> dao.findAllByPrimaryKeys(ids.toList()).map { entityRefFor(it) } },
@@ -46,7 +46,13 @@ class SelectableCurrencySelectOptionsRepo(
 
     fun findAll(): List<SelectableCurrencyRefDto> {
 
-        return this.populator.findAll()
+        val entityRefs = this.populator.findAll()
+
+        if (entityRefs.size > MAX_ROWS) {
+            throw SelectableEntityTooLargeException("SelectableCurrency", MAX_ROWS)
+        }
+
+        return entityRefs
 
     }
 
@@ -104,6 +110,9 @@ class SelectableCurrencySelectOptionsRepo(
 
 
     private companion object {
+
+
+        const val MAX_ROWS = 5
 
 
         /** Identifies the shape of SelectableCurrencyRefDto: a hash of its field names and types. */

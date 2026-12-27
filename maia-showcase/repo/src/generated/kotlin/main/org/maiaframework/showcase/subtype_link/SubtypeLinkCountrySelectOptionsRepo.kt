@@ -34,7 +34,7 @@ class SubtypeLinkCountrySelectOptionsRepo(
         mapName = "subtype_link_country_select_options",
         dtoName = "SubtypeLinkCountry",
         shapeStamp = SHAPE_STAMP,
-        maxRows = 1000,
+        maxRows = MAX_ROWS,
         idOf = { it.id },
         findAllAsSequence = { dao.findAllAsSequence().map { entityRefFor(it) } },
         findByIds = { ids -> dao.findAllByPrimaryKeys(ids.toList()).map { entityRefFor(it) } },
@@ -46,7 +46,13 @@ class SubtypeLinkCountrySelectOptionsRepo(
 
     fun findAll(): List<SubtypeLinkCountryRefDto> {
 
-        return this.populator.findAll()
+        val entityRefs = this.populator.findAll()
+
+        if (entityRefs.size > MAX_ROWS) {
+            throw SelectableEntityTooLargeException("SubtypeLinkCountry", MAX_ROWS)
+        }
+
+        return entityRefs
 
     }
 
@@ -104,6 +110,9 @@ class SubtypeLinkCountrySelectOptionsRepo(
 
 
     private companion object {
+
+
+        const val MAX_ROWS = 1000
 
 
         /** Identifies the shape of SubtypeLinkCountryRefDto: a hash of its field names and types. */

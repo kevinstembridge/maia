@@ -14,6 +14,9 @@ import org.maiaframework.showcase.selectable.SelectableCountryEntity
 import org.maiaframework.showcase.selectable.SelectableCountryEntityMeta
 import org.maiaframework.showcase.selectable.SelectableCountryUpdate_codeRequestDto
 import org.maiaframework.showcase.selectable.SelectableCountryUpdate_nameRequestDto
+import org.maiaframework.showcase.selectable.SelectableCurrencyCreateRequestDto
+import org.maiaframework.showcase.selectable.SelectableCurrencyCrudService
+import org.maiaframework.showcase.selectable.SelectableCurrencyEntityMeta
 import org.maiaframework.showcase.subtype_link.SubtypeLinkCountryCreateRequestDto
 import org.maiaframework.showcase.subtype_link.SubtypeLinkCountryCrudService
 import org.maiaframework.showcase.subtype_link.SubtypeLinkCountryEntityMeta
@@ -24,6 +27,8 @@ import org.maiaframework.showcase.subtype_link.SubtypeLinkRegionUpdate_nameReque
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.ApplicationContext
 import org.springframework.context.event.ContextRefreshedEvent
+import org.springframework.mock.web.MockHttpServletResponse
+import org.springframework.security.core.authority.SimpleGrantedAuthority
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.security.test.context.TestSecurityContextHolder
 import org.springframework.security.test.context.support.WithMockUser
@@ -35,7 +40,7 @@ import tools.jackson.databind.json.JsonMapper
 
 /**
  * Black-box tests of how the list of a Selectable Entity follows writes made through the generated CrudServices
- * (ADR-0019). Each test starts with both lists filled, and empty.
+ * (ADR-0019). Each test starts with every list filled, and empty.
  */
 @WithMockUser(authorities = ["WRITE"])
 class SelectOptionsRefreshIntegrationTest : AbstractBlackBoxTest() {
@@ -59,6 +64,10 @@ class SelectOptionsRefreshIntegrationTest : AbstractBlackBoxTest() {
 
     @Autowired
     private lateinit var countryCrudService: SelectableCountryCrudService
+
+
+    @Autowired
+    private lateinit var currencyCrudService: SelectableCurrencyCrudService
 
 
     @Autowired
@@ -170,6 +179,25 @@ class SelectOptionsRefreshIntegrationTest : AbstractBlackBoxTest() {
     }
 
 
+    /** `SelectableCurrency` may hold at most 5 records. */
+    @Test
+    fun `a list that grows past its maximum fails until a record is deleted`() {
+
+        val currencies = (1..6).map { currencyCrudService.create(SelectableCurrencyCreateRequestDto(name_raw = "Currency $it")) }
+
+        val response = get(CURRENCY_URL)
+        assertThat(response.status).isEqualTo(422)
+        assertThat(jsonMapper.readTree(response.contentAsString)["detail"].asString())
+            .contains("Selectable Entity SelectableCurrency ")
+            .contains("limit of 5")
+
+        currencyCrudService.delete(currencies.last().id)
+
+        assertThat(fetch(CURRENCY_URL)).hasSize(5)
+
+    }
+
+
     private fun createCountry(name: String, code: String): SelectableCountryEntity {
 
         return countryCrudService.create(SelectableCountryCreateRequestDto(code_raw = code, name_raw = name))
@@ -180,15 +208,26 @@ class SelectOptionsRefreshIntegrationTest : AbstractBlackBoxTest() {
     /** Each option in the list as its display name, followed by its shortcode if it has one. */
     private fun fetch(url: String): List<String> {
 
-        val result = mockMvc.get().uri(url).with(user("nigel")).exchange()
+        val response = get(url)
+
+        assertThat(response.status).isEqualTo(200)
+
+        return jsonMapper.readTree(response.getContentAsString(Charsets.UTF_8)).toList()
+            .map { listOfNotNull(it["displayName"].asString(), it["shortcode"]?.asString()).joinToString(" ") }
+
+    }
+
+
+    private fun get(url: String): MockHttpServletResponse {
+
+        val result = mockMvc.get().uri(url)
+            .with(user("nigel").authorities(SimpleGrantedAuthority("WRITE")))
+            .exchange()
 
         // MockMvc's security filter chain clears the thread's SecurityContext; restore the @WithMockUser one
         SecurityContextHolder.setContext(TestSecurityContextHolder.getContext())
 
-        assertThat(result.response.status).isEqualTo(200)
-
-        return jsonMapper.readTree(result.response.getContentAsString(Charsets.UTF_8)).toList()
-            .map { listOfNotNull(it["displayName"].asString(), it["shortcode"]?.asString()).joinToString(" ") }
+        return result.response
 
     }
 
@@ -197,6 +236,7 @@ class SelectOptionsRefreshIntegrationTest : AbstractBlackBoxTest() {
     private fun resetLists() {
 
         jdbcOps.update("truncate table ${SelectableCountryEntityMeta.SCHEMA_AND_TABLE_NAME} cascade")
+        jdbcOps.update("truncate table ${SelectableCurrencyEntityMeta.SCHEMA_AND_TABLE_NAME} cascade")
         jdbcOps.update("truncate table ${SubtypeLinkCountryEntityMeta.SCHEMA_AND_TABLE_NAME} cascade")
 
         hazelcastInstance.distributedObjects
@@ -216,6 +256,8 @@ class SelectOptionsRefreshIntegrationTest : AbstractBlackBoxTest() {
     private companion object {
 
         const val COUNTRY_URL = "/api/select-options/selectable-country"
+
+        const val CURRENCY_URL = "/api/select-options/selectable-currency"
 
         const val SUBTYPE_COUNTRY_URL = "/api/select-options/subtype-link-country"
 
