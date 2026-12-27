@@ -22,6 +22,7 @@ import org.maiaframework.gen.spec.definition.IntTypeDef
 import org.maiaframework.gen.spec.definition.LongTypeDef
 import org.maiaframework.gen.spec.definition.ModelDefinitionException
 import org.maiaframework.gen.spec.definition.ModuleName
+import org.maiaframework.gen.spec.definition.SelectableDef
 import org.maiaframework.gen.spec.definition.SimpleResponseDtoDef
 import org.maiaframework.gen.spec.definition.StringTypeDef
 import org.maiaframework.gen.spec.definition.StringValueClassDef
@@ -51,6 +52,7 @@ import org.maiaframework.gen.spec.definition.lang.ListFieldType
 import org.maiaframework.gen.spec.definition.lang.MapFieldType
 import org.maiaframework.gen.spec.definition.lang.PackageName
 import org.maiaframework.gen.spec.definition.lang.ParameterizedType
+import org.maiaframework.gen.spec.definition.lang.UuidFieldType
 import org.maiaframework.jdbc.TableName
 
 @MaiaDslMarker
@@ -117,6 +119,12 @@ class EntityDefBuilder(
     private val crudDefBuilder = CrudDefBuilder()
 
 
+    private var isCrudDeclared = false
+
+
+    private var selectableDef: SelectableDef? = null
+
+
     private var historyBlotterConfig: EntityHistoryBlotterConfig = EntityHistoryBlotterConfig.DEFAULT
 
 
@@ -159,7 +167,7 @@ class EntityDefBuilder(
             this.withVersionHistory
         }
 
-        return EntityDef(
+        val entityDef = EntityDef(
             this.entityBaseName,
             this.tableName,
             this.schemaName,
@@ -193,8 +201,45 @@ class EntityDefBuilder(
             historyBlotterConfig = this.historyBlotterConfig,
             shortcodeFieldForEntityRef = this.shortcodeFieldForEntityRef,
             withEntityValidator = this.withEntityValidator,
-            conditionalPresenceRuleDefs = conditionalPresenceRuleDefs
+            conditionalPresenceRuleDefs = conditionalPresenceRuleDefs,
+            selectableDef = this.selectableDef
         )
+
+        checkCanBeSelectable(entityDef)
+
+        return entityDef
+
+    }
+
+
+    /** The list holds Entity refs keyed by id, and is kept up to date by the Entity's CrudListener. */
+    private fun checkCanBeSelectable(entityDef: EntityDef) {
+
+        if (entityDef.selectableDef == null) {
+            return
+        }
+
+        fun reject(reason: String): Nothing {
+            throw ModelDefinitionException("Entity '${this.entityBaseName}' is declared selectable(), but $reason")
+        }
+
+        if (!entityDef.hasRefDtoDef) {
+            reject("it does not declare its Entity ref fields. Call refDtoFieldNames(...).")
+        }
+
+        if (!this.isCrudDeclared) {
+            reject("it has no crud {} declaration.")
+        }
+
+        if (!entityDef.crudDef.withCrudListener.value) {
+            reject("it declares withCrudListener(false) in its crud {} block.")
+        }
+
+        val primaryKeyField = entityDef.primaryKeyFields.singleOrNull()
+
+        if (primaryKeyField?.classFieldName != ClassFieldName.id || primaryKeyField.fieldType !is UuidFieldType) {
+            reject("it does not have a single UUID primary key named 'id'.")
+        }
 
     }
 
@@ -431,6 +476,17 @@ class EntityDefBuilder(
 
         this.displayNameFieldForEntityRef = displayNameFieldName
         this.shortcodeFieldForEntityRef = shortcodeFieldName
+
+    }
+
+
+    /**
+     * Declares this a Selectable Entity (ADR-0019): one with few enough records that a user picks from a list of them
+     * all. Its Entity refs are kept in a Hazelcast map and served by one endpoint to any authenticated user.
+     */
+    fun selectable() {
+
+        this.selectableDef = SelectableDef()
 
     }
 
@@ -899,6 +955,7 @@ class EntityDefBuilder(
         init: CrudDefBuilder.() -> Unit
     ) {
 
+        this.isCrudDeclared = true
         this.crudDefBuilder.withCrudListener = WithCrudListener.TRUE
         this.crudDefBuilder.init()
 

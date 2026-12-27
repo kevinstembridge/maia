@@ -88,7 +88,9 @@ class EntityDef(
     /** Opt-in: generate an Entity validator. Only concrete, non-history Entities are eligible. */
     val withEntityValidator: WithEntityValidator = WithEntityValidator.FALSE,
     /** The Conditional presence rules the Entity validator checks. Empty unless the Entity opts in to one. */
-    val conditionalPresenceRuleDefs: List<ConditionalPresenceRuleDef> = emptyList()
+    val conditionalPresenceRuleDefs: List<ConditionalPresenceRuleDef> = emptyList(),
+    /** Set if this is a Selectable Entity. The builder checks that the Entity can be one. */
+    val selectableDef: SelectableDef? = null
 ) {
 
 
@@ -323,6 +325,10 @@ class EntityDef(
             )
 
         }
+
+
+    /** What serves the list of this Entity's records, or null if it is not a Selectable Entity. */
+    val selectOptionsDef: SelectOptionsDef? by lazy { this.selectableDef?.let { SelectOptionsDef(this, it) } }
 
 
     private val joinFetchDtoDefsByAssociation: Map<ManyToManyEntityDef, JoinFetchDtoDef> by lazy {
