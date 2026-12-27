@@ -2862,6 +2862,10 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
     }
 
 
+    /**
+     * Also a Selectable Entity that is not abstract and has a subtype, whose records are in its list too. Neither
+     * declares any CRUD operation, so every change to them is made by code that calls the generated CrudServices.
+     */
     val upsertModifiableSubEntityDef = entity(
         "org.maiaframework.showcase.upsert_hierarchy",
         "UpsertModifiableSub",
@@ -2871,10 +2875,13 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
     ) {
         superclass(upsertModifiableBaseEntityDef)
         typeDiscriminator("SUB")
+        refDtoFieldNames("label")
+        selectable()
         field("note", FieldTypes.string) {
             fieldDisplayName("Note")
             lengthConstraint(max = 50)
         }
+        crud {}
     }
 
 
@@ -2923,6 +2930,7 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
             fieldDisplayName("Extra")
             lengthConstraint(max = 50)
         }
+        crud {}
     }
 
 

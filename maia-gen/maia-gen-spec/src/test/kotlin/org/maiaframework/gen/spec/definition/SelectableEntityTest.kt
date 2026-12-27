@@ -7,6 +7,7 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
 import org.maiaframework.gen.spec.AbstractSpec
 import org.maiaframework.gen.spec.definition.builders.EntityDefBuilder
+import org.maiaframework.gen.spec.definition.flags.Deletable
 import org.maiaframework.gen.spec.definition.lang.FieldTypes
 
 
@@ -167,6 +168,71 @@ class SelectableEntityTest {
             selectable()
             crud { create { api {} } }
         }
+
+    }
+
+
+    @Test
+    fun `a subtype of a Selectable Entity must have a CrudListener`() {
+
+        assertSubtypeRejected("has no CrudListener", parentDeletable = true) {}
+        assertSubtypeRejected("has no CrudListener", parentDeletable = true) { crud { withCrudListener(false) } }
+
+    }
+
+
+    /** The CrudListener of an Entity that cannot be deleted has no function to report the delete to. */
+    @Test
+    fun `a Selectable Entity with a deletable subtype must be deletable`() {
+
+        assertSubtypeRejected("can be deleted", parentDeletable = false) { crud {} }
+
+    }
+
+
+    @Test
+    fun `a Selectable Entity may have a subtype whose changes its list can follow`() {
+
+        assertThat(SubtypeSpec(parentDeletable = true) { crud {} }.modelDef).isNotNull()
+
+    }
+
+
+    /** The Entities of an abstract subtype's own subtypes are checked, but no record is of the abstract one itself. */
+    @Test
+    fun `an abstract subtype of a Selectable Entity needs no CrudListener`() {
+
+        assertThat(SubtypeSpec(parentDeletable = true) { isAbstract = true }.modelDef).isNotNull()
+
+    }
+
+
+    private class SubtypeSpec(parentDeletable: Boolean, init: EntityDefBuilder.() -> Unit) : AbstractSpec(AppKey("Test")) {
+
+        val parent = entity("com.example", "BigThing", recordVersionHistory = false, deletable = if (parentDeletable) Deletable.TRUE else Deletable.FALSE) {
+            typeDiscriminator("BIG")
+            field("name", FieldTypes.string) { fieldDisplayName("Name") }
+            refDtoFieldNames("name")
+            selectable()
+            crud {}
+        }
+
+        val subtype = entity("com.example", "HugeThing", recordVersionHistory = false, deletable = Deletable.TRUE) {
+            superclass(parent)
+            typeDiscriminator("HUGE")
+            init()
+        }
+
+    }
+
+
+    private fun assertSubtypeRejected(reason: String, parentDeletable: Boolean, init: EntityDefBuilder.() -> Unit) {
+
+        assertThatThrownBy { SubtypeSpec(parentDeletable, init).modelDef }
+            .isInstanceOf(ModelDefinitionException::class.java)
+            .hasMessageContaining("BigThing")
+            .hasMessageContaining("HugeThing")
+            .hasMessageContaining(reason)
 
     }
 

@@ -1,8 +1,6 @@
 package org.maiaframework.showcase.select_options
 
-import com.hazelcast.collection.ISet
 import com.hazelcast.core.HazelcastInstance
-import com.hazelcast.map.IMap
 import com.microsoft.playwright.Route
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterAll
@@ -226,6 +224,38 @@ class SelectOptionsFormPlaywrightTest : AbstractPlaywrightTest() {
     }
 
 
+    /** The country is inserted without a refresh, so it exists and the list lacks it. */
+    @Test
+    fun `an edit form whose current record is not in the list says so, and keeps it unless another is picked`() {
+
+        val spain = insertCountry("Spain", "ESP")
+        val trip = insertTrip(destination = spain, stopover = null)
+
+        countryTripEditPage.apply {
+            navigateToTrip(trip.id)
+            assertNothingSelected("Destination")
+            assertError("Destination", "The current choice for Destination is no longer in the list.")
+            assertNoError("Stopover")
+            clickSubmitButton()
+        }
+
+        countryTripViewPage.assertOnPage()
+        assertThat(onlyTrip().destination).isEqualTo(spain.id)
+
+        countryTripEditPage.apply {
+            navigateToTrip(trip.id)
+            assertError("Destination", "The current choice for Destination is no longer in the list.")
+            pick("Destination", "France")
+            assertNoError("Destination")
+            clickSubmitButton()
+        }
+
+        countryTripViewPage.assertOnPage()
+        assertThat(onlyTrip().destination).isEqualTo(france.id)
+
+    }
+
+
     @Test
     fun `a list that fails to load shows an error in the field`() {
 
@@ -248,10 +278,10 @@ class SelectOptionsFormPlaywrightTest : AbstractPlaywrightTest() {
     }
 
 
-    private fun insertTrip(stopover: SelectableCountryEntity?): CountryTripEntity {
+    private fun insertTrip(destination: SelectableCountryEntity = alandIslands, stopover: SelectableCountryEntity?): CountryTripEntity {
 
         return CountryTripEntity.newInstance(
-            destination = alandIslands.id,
+            destination = destination.id,
             name = "Holiday",
             origin = peru.id,
             stopover = stopover?.id,
@@ -274,14 +304,7 @@ class SelectOptionsFormPlaywrightTest : AbstractPlaywrightTest() {
     /** The DAOs notify no CrudListener, so the lists are emptied and filled as they are when the application starts. */
     private fun refillLists() {
 
-        hazelcastInstance.distributedObjects
-            .filter { it.name.contains("_select_options") }
-            .forEach { obj ->
-                when (obj) {
-                    is IMap<*, *> -> obj.clear()
-                    is ISet<*> -> obj.clear()
-                }
-            }
+        SelectOptionsTestState.clearAll(hazelcastInstance)
 
         applicationContext.publishEvent(ContextRefreshedEvent(applicationContext))
 

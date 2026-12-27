@@ -32,7 +32,7 @@ class SelectableCurrencySelectOptionsRepo(
     private val populator = HazelcastClusterPopulator(
         hazelcastInstance = hazelcastInstance,
         mapName = "selectable_currency_select_options",
-        dtoName = "SelectableCurrency",
+        declarationName = "SelectableCurrency",
         shapeStamp = SHAPE_STAMP,
         maxRows = MAX_ROWS,
         idOf = { it.id },
@@ -115,8 +115,8 @@ class SelectableCurrencySelectOptionsRepo(
         const val MAX_ROWS = 5
 
 
-        /** Identifies the shape of SelectableCurrencyRefDto: a hash of its field names and types. */
-        const val SHAPE_STAMP = "5a008e5ca9bddf78"
+        /** Identifies the shape of SelectableCurrencyRefDto: a hash of its field names and types, and of the Entity fields they come from. */
+        const val SHAPE_STAMP = "8f0f94e1ab29ffbe"
 
 
     }

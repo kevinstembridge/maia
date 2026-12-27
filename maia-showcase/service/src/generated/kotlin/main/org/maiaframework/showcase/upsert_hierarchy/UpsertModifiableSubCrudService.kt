@@ -13,7 +13,8 @@ import java.util.UUID
 @Component
 class UpsertModifiableSubCrudService(
     private val entityRepo: UpsertModifiableSubRepo,
-    private val maiaProblems: MaiaProblems
+    private val maiaProblems: MaiaProblems,
+    private val upsertModifiableSubCrudNotifier: UpsertModifiableSubCrudNotifier
 ) {
 
 
@@ -24,6 +25,7 @@ class UpsertModifiableSubCrudService(
     fun create(entity: UpsertModifiableSubEntity): UpsertModifiableSubEntity {
 
         this.entityRepo.insert(entity)
+        this.upsertModifiableSubCrudNotifier.onEntityCreated(entity)
         return entity
 
     }
@@ -32,16 +34,34 @@ class UpsertModifiableSubCrudService(
     @Transactional
     fun setFields(updater: UpsertModifiableSubEntityUpdater): Int {
 
+        val before = this.entityRepo.findByPrimaryKeyOrNull(updater.id)
+
+        if (before != null) {
+            this.upsertModifiableSubCrudNotifier.onEntityBeforeUpdate(before)
+        }
+
         val count = this.entityRepo.setFields(updater)
+
+        if (count > 0 && before != null) {
+            val after = this.entityRepo.findByPrimaryKey(updater.id)
+            this.upsertModifiableSubCrudNotifier.onEntityUpdated(before, after)
+        }
+
         return count
-        
+
     }
 
 
     @Transactional
     fun delete(id: UUID) {
 
+        val entityToDelete = this.entityRepo.findByPrimaryKeyOrNull(id)
+                ?: return
+
+        this.upsertModifiableSubCrudNotifier.onEntityBeforeDelete(entityToDelete)
+
         this.entityRepo.deleteByPrimaryKey(id)
+        this.upsertModifiableSubCrudNotifier.onEntityDeleted(entityToDelete)
 
     }
 

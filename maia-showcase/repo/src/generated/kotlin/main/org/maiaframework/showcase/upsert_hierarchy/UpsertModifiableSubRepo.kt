@@ -171,5 +171,16 @@ class UpsertModifiableSubRepo(private val dao: UpsertModifiableSubDao) {
     }
 
 
+    fun entityRefFor(id: UUID): UpsertModifiableSubRefDto {
+
+        val entity = findByPrimaryKey(id)
+        return UpsertModifiableSubRefDto(
+            id = entity.id,
+            displayName = entity.label
+        )
+
+    }
+
+
 }
 

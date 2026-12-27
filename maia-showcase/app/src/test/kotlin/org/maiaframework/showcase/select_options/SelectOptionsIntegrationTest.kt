@@ -1,8 +1,6 @@
 package org.maiaframework.showcase.select_options
 
-import com.hazelcast.collection.ISet
 import com.hazelcast.core.HazelcastInstance
-import com.hazelcast.map.IMap
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.AfterEach
@@ -341,14 +339,7 @@ class SelectOptionsIntegrationTest : AbstractBlackBoxTest() {
     /** The cluster's memory of every list, which it loses when its last node stops. */
     private fun clearLists() {
 
-        hazelcastInstance.distributedObjects
-            .filter { it.name.contains("_select_options") }
-            .forEach { obj ->
-                when (obj) {
-                    is IMap<*, *> -> obj.clear()
-                    is ISet<*> -> obj.clear()
-                }
-            }
+        SelectOptionsTestState.clearAll(hazelcastInstance)
 
     }
 

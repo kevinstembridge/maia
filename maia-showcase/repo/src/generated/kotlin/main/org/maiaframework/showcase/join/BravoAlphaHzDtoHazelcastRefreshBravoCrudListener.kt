@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service
 
 /**
  * Generated. Keeps [BravoAlphaHzDtoHazelcastRepo] in step with changes to [BravoEntity] that raise CrudListener events:
- * creating or deleting a row refreshes its own document, and an update refreshes it when a field the document
+ * creating or deleting a row refreshes its own entry, and an update refreshes it when a field the entry
  * reads changes.
  * Ids are enlisted with [HazelcastRefreshCollector], which refreshes them once the transaction has committed. The
  * created, updated and deleted events are themselves delivered after commit, so ids enlisted from them are
@@ -21,13 +21,13 @@ import org.springframework.stereotype.Service
 @Service
 class BravoAlphaHzDtoHazelcastRefreshBravoCrudListener(
     private val collector: HazelcastRefreshCollector,
-    private val indexService: BravoAlphaHzDtoHazelcastRepo
+    private val hazelcastRepo: BravoAlphaHzDtoHazelcastRepo
 ) : BravoCrudListener {
 
 
     override fun onBravoEntityCreated(entity: BravoEntity) {
 
-        this.collector.enlistRefresh(this.indexService, listOf(entity.id))
+        this.collector.enlistRefresh(this.hazelcastRepo, listOf(entity.id))
 
     }
 
@@ -38,7 +38,7 @@ class BravoAlphaHzDtoHazelcastRefreshBravoCrudListener(
     override fun onBravoEntityUpdated(before: BravoEntity, after: BravoEntity) {
 
         if (before.alpha != after.alpha || before.createdTimestamp != after.createdTimestamp || before.someInt != after.someInt || before.someString != after.someString) {
-            this.collector.enlistRefresh(this.indexService, listOf(after.id))
+            this.collector.enlistRefresh(this.hazelcastRepo, listOf(after.id))
         }
 
     }
@@ -49,7 +49,7 @@ class BravoAlphaHzDtoHazelcastRefreshBravoCrudListener(
 
     override fun onBravoEntityDeleted(entity: BravoEntity) {
 
-        this.collector.enlistRefresh(this.indexService, listOf(entity.id))
+        this.collector.enlistRefresh(this.hazelcastRepo, listOf(entity.id))
 
     }
 

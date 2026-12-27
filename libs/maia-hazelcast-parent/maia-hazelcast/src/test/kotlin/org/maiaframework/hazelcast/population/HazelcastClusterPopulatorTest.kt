@@ -130,7 +130,7 @@ class HazelcastClusterPopulatorTest {
     ) = HazelcastClusterPopulator<String, String>(
         hazelcastInstance = member,
         mapName = mapName,
-        dtoName = "Row",
+        declarationName = "Row",
         shapeStamp = stamp,
         maxRows = maxRows,
         idOf = { it.substringBefore('=') },

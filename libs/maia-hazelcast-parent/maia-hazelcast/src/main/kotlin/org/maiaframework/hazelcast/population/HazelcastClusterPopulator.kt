@@ -53,13 +53,14 @@ import java.util.concurrent.TimeUnit
  * restarts and joins never wipe or rebuild a populated map. [onStart] is idempotent: a repeated event on the same
  * node, or the start of the only node of a fresh cluster (whose map is empty, hence unstamped), follow the same rules.
  *
- * @param dtoName names the declaration that set `maxRows`, for the message of a `maxRows` failure
- * @param tooLargeException makes the `maxRows` failure from [dtoName] and `maxRows`
+ * @param declarationName the Searchable DTO or Selectable Entity that `maxRows` belongs to, named in the message of a
+ * `maxRows` failure
+ * @param tooLargeException makes the `maxRows` failure from [declarationName] and `maxRows`
  */
 class HazelcastClusterPopulator<K : Any, V : Any>(
     hazelcastInstance: HazelcastInstance,
     private val mapName: String,
-    private val dtoName: String,
+    private val declarationName: String,
     private val shapeStamp: String,
     private val maxRows: Int,
     private val idOf: (V) -> K,
@@ -279,7 +280,7 @@ class HazelcastClusterPopulator<K : Any, V : Any>(
                 findAllAsSequence().chunked(CHUNK_SIZE).forEach { chunk ->
                     requireOwnership(token)
                     if (count + chunk.size > maxRows) {
-                        throw tooLargeException(dtoName, maxRows)
+                        throw tooLargeException(declarationName, maxRows)
                     }
                     staging.putAll(chunk.associateBy(idOf))
                     count += chunk.size

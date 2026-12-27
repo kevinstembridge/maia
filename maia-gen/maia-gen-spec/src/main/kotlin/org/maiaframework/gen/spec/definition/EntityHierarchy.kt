@@ -98,6 +98,37 @@ class EntityHierarchy(val entityDef: EntityDef) {
     }
 
 
+    /**
+     * The list of a Selectable Entity (ADR-0019) holds the records of its subtypes too, and hears of a change to one
+     * through the subtype's CrudNotifier, which notifies the CrudListeners of the Entities above it.
+     */
+    fun validateSubtypesOfSelectableEntities() {
+
+        entityHierarchies.filter { it.entityDef.selectableDef != null }.forEach { hierarchy ->
+
+            val selectableEntityDef = hierarchy.entityDef
+
+            hierarchy.concreteEntityDefs.filter { it != selectableEntityDef }.forEach { subtypeDef ->
+
+                fun reject(reason: String): Nothing {
+                    throw ModelDefinitionException("Entity '${selectableEntityDef.entityBaseName}' is declared selectable(), but changes to its subtype '${subtypeDef.entityBaseName}' would not all refresh its list. $reason")
+                }
+
+                if (!subtypeDef.crudDef.withCrudListener.value) {
+                    reject("'${subtypeDef.entityBaseName}' has no CrudListener. Give it a crud {} block, without withCrudListener(false).")
+                }
+
+                if (subtypeDef.isDeletable && selectableEntityDef.isNotDeletable) {
+                    reject("'${subtypeDef.entityBaseName}' can be deleted, but '${selectableEntityDef.entityBaseName}' cannot. Declare both with Deletable.TRUE, or neither.")
+                }
+
+            }
+
+        }
+
+    }
+
+
     val requiresJsonMapper
         get() = entityDefs.any { it.hasAnyJsonFields } || entityDefs.any { it.hasAnyMapFields }
 

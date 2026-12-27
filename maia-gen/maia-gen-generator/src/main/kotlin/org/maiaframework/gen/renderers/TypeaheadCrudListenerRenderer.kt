@@ -31,9 +31,9 @@ class TypeaheadCrudListenerRenderer(
 
     private fun `render function onCreate`() {
 
-        this.entityCrudApiDef.createApiDef?.let { apiDef ->
+        if (CrudListenerCallbacks.hasCreateCallback(this.entityCrudApiDef.entityDef)) {
 
-            val contextDtoDef = apiDef.crudApiDef.context
+            val contextDtoDef = this.entityCrudApiDef.createApiDef?.crudApiDef?.context
             val entityUqcn = this.entityCrudApiDef.entityDef.entityUqcn
 
             if (contextDtoDef != null) {
@@ -66,7 +66,7 @@ class TypeaheadCrudListenerRenderer(
 
     private fun `render function onUpdate`() {
 
-        this.entityCrudApiDef.updateApiDef?.let {
+        if (CrudListenerCallbacks.hasUpdateCallback(this.entityCrudApiDef.entityDef)) {
 
             val entityUqcn = this.entityCrudApiDef.entityDef.entityUqcn
 
@@ -87,7 +87,7 @@ class TypeaheadCrudListenerRenderer(
 
     private fun `render function onDelete`() {
 
-        this.entityCrudApiDef.deleteApiDef?.let {
+        if (CrudListenerCallbacks.hasDeleteCallback(this.entityCrudApiDef.entityDef)) {
             append("""
                 |
                 |

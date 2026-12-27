@@ -23,6 +23,7 @@ import org.maiaframework.showcase.selectable.SelectableCurrencyRefDtoSerializer
 import org.maiaframework.showcase.simple.SimpleEntity
 import org.maiaframework.showcase.simple.SimpleSerializer
 import org.maiaframework.showcase.subtype_link.SubtypeLinkCountryRefDtoSerializer
+import org.maiaframework.showcase.upsert_hierarchy.UpsertModifiableSubRefDtoSerializer
 import org.springframework.stereotype.Component
 
 
@@ -41,7 +42,8 @@ class HazelcastConfig(
     private val selectableCountryRefDtoSerializer: SelectableCountryRefDtoSerializer,
     private val selectableCurrencyRefDtoSerializer: SelectableCurrencyRefDtoSerializer,
     private val simpleSerializer: SimpleSerializer,
-    private val subtypeLinkCountryRefDtoSerializer: SubtypeLinkCountryRefDtoSerializer
+    private val subtypeLinkCountryRefDtoSerializer: SubtypeLinkCountryRefDtoSerializer,
+    private val upsertModifiableSubRefDtoSerializer: UpsertModifiableSubRefDtoSerializer
 ) {
 
 
@@ -57,6 +59,7 @@ class HazelcastConfig(
         bravoAlphaHzBlotterRowDtoSerializer,
         bravoHzSecuredBlotterRowDtoSerializer,
         deltaHzBlotterRowDtoSerializer,
+        upsertModifiableSubRefDtoSerializer,
         subtypeLinkCountryRefDtoSerializer,
         selectableCountryRefDtoSerializer,
         selectableCurrencyRefDtoSerializer,
@@ -71,6 +74,7 @@ class HazelcastConfig(
         MapConfig("bravo_alpha_hz_blotter"),
         MapConfig("bravo_hz_secured_blotter"),
         MapConfig("delta_hz_blotter"),
+        MapConfig("upsert_modifiable_sub_select_options"),
         MapConfig("subtype_link_country_select_options"),
         MapConfig("selectable_country_select_options"),
         MapConfig("selectable_currency_select_options"),

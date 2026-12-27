@@ -60,7 +60,7 @@ class HazelcastBlotterRepoRenderer(
             |    private val populator = HazelcastClusterPopulator(
             |        hazelcastInstance = hazelcastInstance,
             |        mapName = "$mapName",
-            |        dtoName = "${searchableDtoDef.uqcn}",
+            |        declarationName = "${searchableDtoDef.uqcn}",
             |        shapeStamp = SHAPE_STAMP,
             |        maxRows = maxRows(),
             |        idOf = { it.id },

@@ -249,7 +249,10 @@ abstract class AbstractSpec protected constructor(
 
         }
 
-        this.rootEntityHierarchies.forEach { it.validateDatabaseIndexNames() }
+        this.rootEntityHierarchies.forEach {
+            it.validateDatabaseIndexNames()
+            it.validateSubtypesOfSelectableEntities()
+        }
 
     }
 

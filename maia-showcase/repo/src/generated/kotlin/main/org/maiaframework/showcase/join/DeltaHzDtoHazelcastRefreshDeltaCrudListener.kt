@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service
 
 /**
  * Generated. Keeps [DeltaHzDtoHazelcastRepo] in step with changes to [DeltaEntity] that raise CrudListener events:
- * creating or deleting a row refreshes its own document, and an update refreshes it when a field the document
+ * creating or deleting a row refreshes its own entry, and an update refreshes it when a field the entry
  * reads changes.
  * Ids are enlisted with [HazelcastRefreshCollector], which refreshes them once the transaction has committed. The
  * created, updated and deleted events are themselves delivered after commit, so ids enlisted from them are
@@ -21,13 +21,13 @@ import org.springframework.stereotype.Service
 @Service
 class DeltaHzDtoHazelcastRefreshDeltaCrudListener(
     private val collector: HazelcastRefreshCollector,
-    private val indexService: DeltaHzDtoHazelcastRepo
+    private val hazelcastRepo: DeltaHzDtoHazelcastRepo
 ) : DeltaCrudListener {
 
 
     override fun onDeltaEntityCreated(entity: DeltaEntity) {
 
-        this.collector.enlistRefresh(this.indexService, listOf(entity.id))
+        this.collector.enlistRefresh(this.hazelcastRepo, listOf(entity.id))
 
     }
 
@@ -37,7 +37,7 @@ class DeltaHzDtoHazelcastRefreshDeltaCrudListener(
 
     override fun onDeltaEntityDeleted(entity: DeltaEntity) {
 
-        this.collector.enlistRefresh(this.indexService, listOf(entity.id))
+        this.collector.enlistRefresh(this.hazelcastRepo, listOf(entity.id))
 
     }
 

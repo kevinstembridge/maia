@@ -64,6 +64,43 @@ stale one throws `OptimisticLockingException`. Entities that have not opted in, 
 
 
 
+## Selectable Entities
+
+An Entity with few records, such as a Country, can be offered as a list to pick from instead of a typeahead. Declare it
+with `selectable()`:
+
+```kotlin
+refDtoFieldNames("name", shortcodeFieldName = "code")
+selectable(authority = writeAuthority, maxRows = 200)   // both arguments are optional
+crud {}
+```
+
+Maia then keeps the Entity ref of every record in a Hazelcast map and refreshes it after each committed change made
+through the generated CRUD services. See [ADR 0019](adr/0019-selectable-entities-serve-every-entity-ref-from-hazelcast.md)
+for the reasoning.
+
+- **Prerequisites.** The Entity must not be abstract, and needs `refDtoFieldNames(...)`, a `crud {}` block without
+  `withCrudListener(false)`, and a single UUID primary key named `id`. The list includes the records of its subtypes, so
+  each subtype that is not abstract needs a CrudListener too, and may be deletable only if the Entity itself is.
+  Generation fails, naming the Entity, if any of these is missing.
+- **Endpoint.** `GET /api/select-options/<entity-in-kebab-case>` returns the `id`, `displayName` and, if declared,
+  `shortcode` of every record, ordered by display name. The URL leaves out the Entity's module.
+- **`authority`.** The authority a user needs to read the list. Without it, any signed-in user may.
+- **`maxRows`.** The most records the list may hold, 1,000 by default. A longer list is never shortened: the request
+  fails with a **422** whose message names the Entity and the limit. The default population mode is eager, which fills
+  the list when the application starts, so there **an Entity already over its limit stops the application from starting**.
+  In lazy mode (`maia.hazelcast.blotter.population-mode.default=LAZY`, shared with Blotters) the first request fails
+  instead. Raise `maxRows`, or use a typeahead.
+- **Forms.** Every foreign key to the Entity becomes a select in the generated forms, unless the field declares its own
+  typeahead. If a record's current choice is missing from the list, the field says so, and submitting keeps that choice
+  unless the user picks another.
+- **Rebuild job.** Changes that bypass the CRUD services, such as a migration, direct SQL or a DAO call, do not refresh
+  the list, and a restart does not either while another node keeps the list in memory. **Run the generated job
+  `rebuild<Entity>SelectOptions` after such a change**, for example after deploying a migration that touches the table.
+  It has no schedule, so it only runs when someone starts it.
+
+
+
 ## Migrating to Entity validators
 
 Opting an Entity in with `withEntityValidator = WithEntityValidator.TRUE` changes behaviour for that Entity's clients.

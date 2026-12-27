@@ -36,7 +36,7 @@ class DeltaHzDtoHazelcastRepo(
     private val populator = HazelcastClusterPopulator(
         hazelcastInstance = hazelcastInstance,
         mapName = "delta_hz_blotter",
-        dtoName = "DeltaHzDto",
+        declarationName = "DeltaHzDto",
         shapeStamp = SHAPE_STAMP,
         maxRows = maxRows(),
         idOf = { it.id },
