@@ -17,10 +17,25 @@ class SelectOptionsDef(
     val entityRefDef = entityDef.entityRefDef
 
 
-    private val packageName = entityDef.packageName
+    val packageName = entityDef.packageName
 
 
-    private val baseName = "${entityDef.entityBaseName}SelectOptions"
+    val baseName = "${entityDef.entityBaseName}SelectOptions"
+
+
+    /** An Entity ref is read from one row of the Entity, so the Entity itself is all the list depends on. */
+    val refreshDependency = RefreshDependencyDef(
+        entityDef,
+        isRoot = true,
+        watchedFields = setOfNotNull(
+            entityRefDef.displayNameEntityFieldDef.classFieldName,
+            entityRefDef.shortcodeEntityFieldDef?.classFieldName
+        ),
+        pathsFromRoot = listOf(emptyList()),
+        refreshOnAnyUpdate = false,
+        isManyToManyMembership = false,
+        role = RefreshRole.ROOT
+    )
 
 
     val hazelcastMapName: String = "${entityDef.entityBaseName.toSnakeCase()}_select_options"
@@ -38,6 +53,7 @@ class SelectOptionsDef(
 
     val repoClassDef = aClassDef(packageName.uqcn("${baseName}Repo"))
         .withClassAnnotation(AnnotationDefs.SPRING_REPOSITORY)
+        .withInterface(ParameterizedType(Fqcns.MAIA_REFRESH_TARGET))
         .build()
 
 

@@ -69,6 +69,7 @@ class SelectOptionsRepoRenderer(
         `render function findAll`()
         `render function populate`()
         `render function onContextRefreshed`()
+        `render functions refreshByIds and deleteById`()
         `render function populationMode`()
         `render function entityRefFor`()
 
@@ -122,6 +123,31 @@ class SelectOptionsRepoRenderer(
             |    fun onContextRefreshed() {
             |
             |        this.populator.onStart(eager = populationMode() == PopulationMode.EAGER)
+            |
+            |    }
+            |""".trimMargin())
+
+    }
+
+
+    /** The after-commit refresh hooks, as in [HazelcastBlotterRepoRenderer]. */
+    private fun `render functions refreshByIds and deleteById`() {
+
+        addImportFor(Fqcns.JAVA_UTIL_UUID)
+
+        append("""
+            |
+            |
+            |    override fun refreshByIds(ids: Collection<UUID>) {
+            |
+            |        this.populator.refreshByIds(ids)
+            |
+            |    }
+            |
+            |
+            |    override fun deleteById(id: UUID) {
+            |
+            |        this.populator.deleteById(id)
             |
             |    }
             |""".trimMargin())

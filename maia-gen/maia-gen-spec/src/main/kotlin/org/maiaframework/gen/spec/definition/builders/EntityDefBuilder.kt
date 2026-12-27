@@ -223,6 +223,10 @@ class EntityDefBuilder(
             throw ModelDefinitionException("Entity '${this.entityBaseName}' is declared selectable(), but $reason")
         }
 
+        if (!entityDef.isConcrete) {
+            reject("it is abstract, so changes to its records would not refresh its list.")
+        }
+
         if (!entityDef.hasRefDtoDef) {
             reject("it does not declare its Entity ref fields. Call refDtoFieldNames(...).")
         }
