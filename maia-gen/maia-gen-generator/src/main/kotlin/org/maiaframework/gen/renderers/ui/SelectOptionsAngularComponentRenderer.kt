@@ -5,7 +5,8 @@ import org.maiaframework.gen.spec.definition.SelectOptionsDef
 /**
  * Renders a standalone Angular component that offers every record of a Selectable Entity in a Material select. It is a
  * form control (`formControlName`, `[formControl]`, `[formField]`) that shows display names and whose value is the id of
- * the picked record, or null once cleared. It shows the control's validation errors, and a failure to load the list.
+ * the picked record, or null once cleared. It shows the control's validation errors, a failure to load the list, and
+ * that the current value is not in the list. Such a value is kept, and so submitted, until the user picks another.
  */
 class SelectOptionsAngularComponentRenderer(private val selectOptionsDef: SelectOptionsDef) : AbstractTypescriptRenderer() {
 
@@ -125,7 +126,7 @@ class SelectOptionsAngularComponentRenderer(private val selectOptionsDef: Select
             |
             |    /** Shows the error state of the control this component is bound to, not that of the inner select control. */
             |    protected readonly errorStateMatcher: ErrorStateMatcher = {
-            |        isErrorState: () => this.loadFailed() || this.showsValidationErrors()
+            |        isErrorState: () => this.loadFailed() || this.isChoiceMissing() || this.showsValidationErrors()
             |    };
             |
             |
@@ -192,17 +193,37 @@ class SelectOptionsAngularComponentRenderer(private val selectOptionsDef: Select
             |
             |    protected errorMessages(): string[] {
             |
-            |        const loadMessages = this.loadFailed() ? [`The choices for ${this.label()} could not be loaded.`] : [];
+            |        const listMessages = this.listMessages();
             |
             |        if (!this.showsValidationErrors()) {
-            |            return loadMessages;
+            |            return listMessages;
             |        }
             |
             |        const validationMessages = Object.entries(this.ngControl?.errors ?? {})
             |            .map(([kind, error]) => this.messageFor(kind, error))
             |            .filter(message => message !== null);
             |
-            |        return [...loadMessages, ...validationMessages];
+            |        return [...listMessages, ...validationMessages];
+            |
+            |    }
+            |
+            |
+            |    private listMessages(): string[] {
+            |
+            |        if (this.loadFailed()) {
+            |            return [`The choices for ${this.label()} could not be loaded.`];
+            |        }
+            |
+            |        return this.isChoiceMissing() ? [`The current choice for ${this.label()} is no longer in the list.`] : [];
+            |
+            |    }
+            |
+            |
+            |    /** The select looks empty then, although the control still holds the id. */
+            |    private isChoiceMissing(): boolean {
+            |
+            |        const id = this.selectControl.value;
+            |        return !!id && !this.isLoading() && !this.loadFailed() && !this.options().some(option => option.id === id);
             |
             |    }
             |

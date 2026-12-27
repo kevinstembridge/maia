@@ -87,7 +87,7 @@ export class SubtypeLinkCountrySelectComponent implements ControlValueAccessor {
 
     /** Shows the error state of the control this component is bound to, not that of the inner select control. */
     protected readonly errorStateMatcher: ErrorStateMatcher = {
-        isErrorState: () => this.loadFailed() || this.showsValidationErrors()
+        isErrorState: () => this.loadFailed() || this.isChoiceMissing() || this.showsValidationErrors()
     };
 
 
@@ -154,17 +154,37 @@ export class SubtypeLinkCountrySelectComponent implements ControlValueAccessor {
 
     protected errorMessages(): string[] {
 
-        const loadMessages = this.loadFailed() ? [`The choices for ${this.label()} could not be loaded.`] : [];
+        const listMessages = this.listMessages();
 
         if (!this.showsValidationErrors()) {
-            return loadMessages;
+            return listMessages;
         }
 
         const validationMessages = Object.entries(this.ngControl?.errors ?? {})
             .map(([kind, error]) => this.messageFor(kind, error))
             .filter(message => message !== null);
 
-        return [...loadMessages, ...validationMessages];
+        return [...listMessages, ...validationMessages];
+
+    }
+
+
+    private listMessages(): string[] {
+
+        if (this.loadFailed()) {
+            return [`The choices for ${this.label()} could not be loaded.`];
+        }
+
+        return this.isChoiceMissing() ? [`The current choice for ${this.label()} is no longer in the list.`] : [];
+
+    }
+
+
+    /** The select looks empty then, although the control still holds the id. */
+    private isChoiceMissing(): boolean {
+
+        const id = this.selectControl.value;
+        return !!id && !this.isLoading() && !this.loadFailed() && !this.options().some(option => option.id === id);
 
     }
 
