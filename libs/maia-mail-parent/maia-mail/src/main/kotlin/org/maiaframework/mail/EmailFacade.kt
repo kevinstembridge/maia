@@ -1,7 +1,6 @@
 package org.maiaframework.mail
 
 import org.maiaframework.domain.contact.EmailAddress
-import org.maiaframework.sendgrid.SendGridEmailService
 import org.slf4j.LoggerFactory
 import org.thymeleaf.TemplateEngine
 import org.thymeleaf.context.Context
@@ -9,7 +8,7 @@ import java.util.Locale
 
 
 class EmailFacade(
-    private val emailService: SendGridEmailService,
+    private val emailService: EmailService,
     private val thymeleafTemplateEngine: TemplateEngine
 ) {
 

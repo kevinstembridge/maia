@@ -9,15 +9,16 @@ import com.sendgrid.helpers.mail.Mail
 import com.sendgrid.helpers.mail.objects.Content
 import com.sendgrid.helpers.mail.objects.Email
 import org.maiaframework.domain.contact.EmailAddress
+import org.maiaframework.mail.EmailService
 import org.slf4j.LoggerFactory
 import java.io.IOException
 import java.io.UncheckedIOException
 
 
-class SendGridEmailService(private val sendGrid: SendGridAPI) {
+class SendGridEmailService(private val sendGrid: SendGridAPI) : EmailService {
 
 
-    fun send(
+    override fun send(
             recipientEmailAddress: EmailAddress,
             fromAddress: EmailAddress,
             ccAddress: EmailAddress?,

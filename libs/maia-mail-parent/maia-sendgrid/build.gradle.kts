@@ -8,6 +8,7 @@ dependencies {
 
     implementation(project(":libs:maia-common"))
     api(project(":libs:maia-domain"))
+    api(project(":libs:maia-mail-parent:maia-mail"))
     api("com.sendgrid:sendgrid-java")
     implementation("org.slf4j:slf4j-api")
     implementation("org.springframework.boot:spring-boot")
