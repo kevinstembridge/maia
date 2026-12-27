@@ -69,7 +69,9 @@ class SelectOptionsRepoRenderer(
     override fun renderFunctions() {
 
         `render function findAll`()
+        `render function populate`()
         `render function onContextRefreshed`()
+        `render functions refreshByIds and deleteById`()
         `render function populationMode`()
         `render function entityRefFor`()
 
@@ -84,6 +86,22 @@ class SelectOptionsRepoRenderer(
             |    fun findAll(): List<${entityRefDef.dtoUqcn}> {
             |
             |        return this.populator.findAll()
+            |
+            |    }
+            |""".trimMargin())
+
+    }
+
+
+    private fun `render function populate`() {
+
+        append("""
+            |
+            |
+            |    /** Refills the map from the database, always. */
+            |    fun populate() {
+            |
+            |        this.populator.rebuild()
             |
             |    }
             |""".trimMargin())
@@ -107,6 +125,31 @@ class SelectOptionsRepoRenderer(
             |    fun onContextRefreshed() {
             |
             |        this.populator.onStart(eager = populationMode() == PopulationMode.EAGER)
+            |
+            |    }
+            |""".trimMargin())
+
+    }
+
+
+    /** The after-commit refresh hooks, as in [HazelcastBlotterRepoRenderer]. */
+    private fun `render functions refreshByIds and deleteById`() {
+
+        addImportFor(Fqcns.JAVA_UTIL_UUID)
+
+        append("""
+            |
+            |
+            |    override fun refreshByIds(ids: Collection<UUID>) {
+            |
+            |        this.populator.refreshByIds(ids)
+            |
+            |    }
+            |
+            |
+            |    override fun deleteById(id: UUID) {
+            |
+            |        this.populator.deleteById(id)
             |
             |    }
             |""".trimMargin())

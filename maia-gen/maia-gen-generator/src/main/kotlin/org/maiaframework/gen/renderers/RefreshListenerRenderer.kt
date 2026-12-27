@@ -9,6 +9,7 @@ import org.maiaframework.gen.spec.definition.Fqcns
 import org.maiaframework.gen.spec.definition.lang.Fqcn
 import org.maiaframework.gen.spec.definition.lang.PackageName
 import org.maiaframework.gen.spec.definition.SearchableDtoDef
+import org.maiaframework.gen.spec.definition.SelectOptionsDef
 import org.maiaframework.gen.spec.definition.builders.ClassDefBuilder.Companion.aClassDef
 import org.maiaframework.gen.spec.definition.lang.ClassDef
 import org.maiaframework.gen.spec.definition.lang.ClassFieldDef.Companion.aClassField
@@ -16,7 +17,7 @@ import org.maiaframework.gen.spec.definition.lang.ParameterizedType
 
 
 /**
- * Renders a Spring bean that keeps one auto-refreshed derived store (an EsDoc version, or a Hazelcast map) of a searchable DTO in step with one of its
+ * Renders a Spring bean that keeps one auto-refreshed derived store (an EsDoc version, or a Hazelcast map) of a searchable DTO, or the list of a Selectable Entity, in step with one of its
  * [RefreshDependencyDef]s: it implements the dependency entity's CrudListener and enlists the affected root ids
  * with the store's refresh collector. It overrides exactly the members of that CrudListener interface (see
  * [CrudListenerCallbacks]). Use [EsRefreshListeners.renderersFor] to get the full set for a searchable DTO.
@@ -50,6 +51,14 @@ class RefreshListenerRenderer private constructor(
         ): RefreshListenerRenderer {
 
             return RefreshListenerRenderer(dependency, RefreshListenerTarget.forHazelcast(searchableDtoDef))
+
+        }
+
+
+        /** The listener that keeps the list of a Selectable Entity (ADR-0019) in step with the Entity. */
+        fun forSelectOptions(selectOptionsDef: SelectOptionsDef): RefreshListenerRenderer {
+
+            return RefreshListenerRenderer(selectOptionsDef.refreshDependency, RefreshListenerTarget.forSelectOptions(selectOptionsDef))
 
         }
 
@@ -404,6 +413,17 @@ private class RefreshListenerTarget(
             searchableDtoDef.packageName,
             "${searchableDtoDef.uqcn}HazelcastRefresh",
         ) { "[$it.populate] rebuilds the map and reconciles them." }
+
+
+        fun forSelectOptions(selectOptionsDef: SelectOptionsDef) = RefreshListenerTarget(
+            selectOptionsDef.baseName,
+            selectOptionsDef.repoClassDef,
+            selectOptionsDef.repoClassDef,
+            { emptyList() },
+            Fqcns.HAZELCAST_REFRESH_COLLECTOR,
+            selectOptionsDef.packageName,
+            "${selectOptionsDef.baseName}Refresh",
+        ) { "rebuilding the list from the database reconciles them." }
 
     }
 

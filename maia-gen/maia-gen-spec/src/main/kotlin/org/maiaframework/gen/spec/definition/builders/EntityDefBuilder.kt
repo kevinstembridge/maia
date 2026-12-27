@@ -226,6 +226,10 @@ class EntityDefBuilder(
             reject("its maxRows is ${selectableDef.maxRows}. It must be positive.")
         }
 
+        if (!entityDef.isConcrete) {
+            reject("it is abstract, so changes to its records would not refresh its list.")
+        }
+
         if (!entityDef.hasRefDtoDef) {
             reject("it does not declare its Entity ref fields. Call refDtoFieldNames(...).")
         }
