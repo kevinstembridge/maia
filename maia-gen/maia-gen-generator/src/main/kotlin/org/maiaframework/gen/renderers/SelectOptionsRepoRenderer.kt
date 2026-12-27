@@ -67,6 +67,7 @@ class SelectOptionsRepoRenderer(
     override fun renderFunctions() {
 
         `render function findAll`()
+        `render function populate`()
         `render function onContextRefreshed`()
         `render function populationMode`()
         `render function entityRefFor`()
@@ -82,6 +83,22 @@ class SelectOptionsRepoRenderer(
             |    fun findAll(): List<${entityRefDef.dtoUqcn}> {
             |
             |        return this.populator.findAll()
+            |
+            |    }
+            |""".trimMargin())
+
+    }
+
+
+    private fun `render function populate`() {
+
+        append("""
+            |
+            |
+            |    /** Refills the map from the database, always. */
+            |    fun populate() {
+            |
+            |        this.populator.rebuild()
             |
             |    }
             |""".trimMargin())

@@ -1,5 +1,6 @@
 package org.maiaframework.gen.generator
 
+import org.maiaframework.gen.renderers.RebuildSelectOptionsJobRenderer
 import org.maiaframework.gen.renderers.RefreshEsIndexJobRenderer
 import org.maiaframework.gen.spec.definition.EsDocDef
 
@@ -30,6 +31,16 @@ class JobModuleGenerator(
 
         renderTypeaheadIndexRefreshJobs()
         renderEsIndexRefreshJobs()
+        renderSelectOptionsRebuildJobs()
+
+    }
+
+
+    private fun renderSelectOptionsRebuildJobs() {
+
+        this.applicationModelDef.selectOptionsDefs.forEach {
+            RebuildSelectOptionsJobRenderer(it).renderToDir(this.kotlinOutputDir)
+        }
 
     }
 
