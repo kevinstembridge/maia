@@ -12,11 +12,14 @@ internal object CrudListenerCallbacks {
 
     /**
      * True when the entity declares a create operation, with or without an API: the generated CrudService's
-     * `create(entity)` notifies listeners either way.
+     * `create(entity)` notifies listeners either way. Every CrudService has that function, so the list of a Selectable
+     * Entity (ADR-0019) needs the callback even when no create operation is declared.
      */
     fun hasCreateCallback(entityDef: EntityDef): Boolean {
 
-        return entityDef.entityCrudApiDef?.createApiDef != null || entityDef.crudDef.crudOperationDefs.createOperationDef != null
+        return entityDef.entityCrudApiDef?.createApiDef != null
+                || entityDef.crudDef.crudOperationDefs.createOperationDef != null
+                || entityDef.selectableDef != null
 
     }
 
@@ -28,10 +31,13 @@ internal object CrudListenerCallbacks {
     }
 
 
-    /** Covers both `on<E>BeforeDelete` (default no-op) and `on<E>Deleted`. */
+    /**
+     * Covers both `on<E>BeforeDelete` (default no-op) and `on<E>Deleted`. The CrudService of a deletable Entity has a
+     * `delete` function even without a delete API, and the list of a Selectable Entity (ADR-0019) must hear of its use.
+     */
     fun hasDeleteCallback(entityDef: EntityDef): Boolean {
 
-        return entityDef.entityCrudApiDef?.deleteApiDef != null
+        return entityDef.entityCrudApiDef?.deleteApiDef != null || (entityDef.selectableDef != null && entityDef.isDeletable)
 
     }
 

@@ -97,11 +97,7 @@ class CrudNotifierRenderer(
 
         }
 
-        someEntityDef.superclassEntityDef?.let { superEntityDef ->
-            if (superEntityDef.crudDef.withCrudListener.value) {
-                renderFieldForCrudListeners(superEntityDef)
-            }
-        }
+        someEntityDef.superclassEntityDef?.let { renderFieldForCrudListeners(it) }
 
     }
 
@@ -211,7 +207,7 @@ class CrudNotifierRenderer(
 
     private fun renderNotificationOfUpdateListeners(someEntityDef: EntityDef) {
 
-        if (someEntityDef.crudDef.withCrudListener.value) {
+        if (someEntityDef.crudDef.withCrudListener.value && CrudListenerCallbacks.hasUpdateCallback(someEntityDef)) {
 
             blankLine()
             appendLine("${indent}        this.${listenersCollectionFieldName(someEntityDef)}.forEach { (_, listener) ->")
@@ -243,11 +239,11 @@ class CrudNotifierRenderer(
 
     private fun renderNotificationOfBeforeDeleteListeners(someEntityDef: EntityDef) {
 
-        someEntityDef.entityCrudApiDef?.deleteApiDef?.let {
+        if (CrudListenerCallbacks.hasDeleteCallback(someEntityDef)) {
 
             blankLine()
             appendLine("        this.${listenersCollectionFieldName(someEntityDef)}.forEach { (_, listener) ->")
-            appendLine("            listener.on${it.entityDef.entityUqcn}BeforeDelete(entity)")
+            appendLine("            listener.on${someEntityDef.entityUqcn}BeforeDelete(entity)")
             appendLine("        }")
 
         }
@@ -259,11 +255,11 @@ class CrudNotifierRenderer(
 
     private fun renderNotificationOfDeleteListeners(someEntityDef: EntityDef) {
 
-        someEntityDef.entityCrudApiDef?.deleteApiDef?.let {
+        if (CrudListenerCallbacks.hasDeleteCallback(someEntityDef)) {
 
             blankLine()
             appendLine("${indent}        this.${listenersCollectionFieldName(someEntityDef)}.forEach { (_, listener) ->")
-            appendLine("${indent}            safely { listener.on${it.entityDef.entityUqcn}Deleted(entity) }")
+            appendLine("${indent}            safely { listener.on${someEntityDef.entityUqcn}Deleted(entity) }")
             appendLine("${indent}        }")
 
         }

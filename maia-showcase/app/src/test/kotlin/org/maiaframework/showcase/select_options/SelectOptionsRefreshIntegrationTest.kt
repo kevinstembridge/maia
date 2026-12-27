@@ -1,8 +1,6 @@
 package org.maiaframework.showcase.select_options
 
-import com.hazelcast.collection.ISet
 import com.hazelcast.core.HazelcastInstance
-import com.hazelcast.map.IMap
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
@@ -24,6 +22,13 @@ import org.maiaframework.showcase.subtype_link.SubtypeLinkCountryUpdate_nameRequ
 import org.maiaframework.showcase.subtype_link.SubtypeLinkRegionCreateRequestDto
 import org.maiaframework.showcase.subtype_link.SubtypeLinkRegionCrudService
 import org.maiaframework.showcase.subtype_link.SubtypeLinkRegionUpdate_nameRequestDto
+import org.maiaframework.showcase.upsert_hierarchy.UpsertModifiableLeafCrudService
+import org.maiaframework.showcase.upsert_hierarchy.UpsertModifiableLeafEntity
+import org.maiaframework.showcase.upsert_hierarchy.UpsertModifiableLeafEntityUpdater
+import org.maiaframework.showcase.upsert_hierarchy.UpsertModifiableSubCrudService
+import org.maiaframework.showcase.upsert_hierarchy.UpsertModifiableSubEntity
+import org.maiaframework.showcase.upsert_hierarchy.UpsertModifiableSubEntityMeta
+import org.maiaframework.showcase.upsert_hierarchy.UpsertModifiableSubEntityUpdater
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.ApplicationContext
 import org.springframework.context.event.ContextRefreshedEvent
@@ -76,6 +81,14 @@ class SelectOptionsRefreshIntegrationTest : AbstractBlackBoxTest() {
 
     @Autowired
     private lateinit var subtypeRegionCrudService: SubtypeLinkRegionCrudService
+
+
+    @Autowired
+    private lateinit var parentCrudService: UpsertModifiableSubCrudService
+
+
+    @Autowired
+    private lateinit var childCrudService: UpsertModifiableLeafCrudService
 
 
     @BeforeEach
@@ -179,6 +192,37 @@ class SelectOptionsRefreshIntegrationTest : AbstractBlackBoxTest() {
     }
 
 
+    /** `UpsertModifiableSub` declares no create or delete operation, but its CrudService has both functions. */
+    @Test
+    fun `the list of an Entity without CRUD operations follows changes made through its CrudService`() {
+
+        val entity = parentCrudService.create(UpsertModifiableSubEntity.newInstance(code = "a", label = "Before", note = "note"))
+        assertThat(fetch(PARENT_URL)).containsExactly("Before")
+
+        parentCrudService.setFields(UpsertModifiableSubEntityUpdater.forPrimaryKey(entity.id) { label("After") })
+        assertThat(fetch(PARENT_URL)).containsExactly("After")
+
+        parentCrudService.delete(entity.id)
+        assertThat(fetch(PARENT_URL)).isEmpty()
+
+    }
+
+
+    @Test
+    fun `the list of an Entity with a subtype follows changes to the subtype's records`() {
+
+        val entity = childCrudService.create(UpsertModifiableLeafEntity.newInstance(code = "b", extra = "extra", label = "Before", note = "note"))
+        assertThat(fetch(PARENT_URL)).containsExactly("Before")
+
+        childCrudService.setFields(UpsertModifiableLeafEntityUpdater.forPrimaryKey(entity.id) { label("After") })
+        assertThat(fetch(PARENT_URL)).containsExactly("After")
+
+        childCrudService.delete(entity.id)
+        assertThat(fetch(PARENT_URL)).isEmpty()
+
+    }
+
+
     /** `SelectableCurrency` may hold at most 5 records. */
     @Test
     fun `a list that grows past its maximum fails until a record is deleted`() {
@@ -238,15 +282,9 @@ class SelectOptionsRefreshIntegrationTest : AbstractBlackBoxTest() {
         jdbcOps.update("truncate table ${SelectableCountryEntityMeta.SCHEMA_AND_TABLE_NAME} cascade")
         jdbcOps.update("truncate table ${SelectableCurrencyEntityMeta.SCHEMA_AND_TABLE_NAME} cascade")
         jdbcOps.update("truncate table ${SubtypeLinkCountryEntityMeta.SCHEMA_AND_TABLE_NAME} cascade")
+        jdbcOps.update("truncate table ${UpsertModifiableSubEntityMeta.SCHEMA_AND_TABLE_NAME} cascade")
 
-        hazelcastInstance.distributedObjects
-            .filter { it.name.contains("_select_options") }
-            .forEach { obj ->
-                when (obj) {
-                    is IMap<*, *> -> obj.clear()
-                    is ISet<*> -> obj.clear()
-                }
-            }
+        SelectOptionsTestState.clearAll(hazelcastInstance)
 
         applicationContext.publishEvent(ContextRefreshedEvent(applicationContext))
 
@@ -258,6 +296,8 @@ class SelectOptionsRefreshIntegrationTest : AbstractBlackBoxTest() {
         const val COUNTRY_URL = "/api/select-options/selectable-country"
 
         const val CURRENCY_URL = "/api/select-options/selectable-currency"
+
+        const val PARENT_URL = "/api/select-options/upsert-modifiable-sub"
 
         const val SUBTYPE_COUNTRY_URL = "/api/select-options/subtype-link-country"
 
