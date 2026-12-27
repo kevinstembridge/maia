@@ -1055,3 +1055,12 @@ CREATE TABLE maia.abstract_subtype_root (
     CONSTRAINT abstract_subtype_root_type_discriminator_chk CHECK (type_discriminator IN ('LEAF_ONE', 'LEAF_TWO', 'SIBLING'))
 );
 CREATE UNIQUE INDEX abstract_subtype_middle_code_uidx ON maia.abstract_subtype_root(code, type_discriminator);
+
+
+CREATE TABLE maia.selectable_country (
+    code text NOT NULL,
+    created_timestamp timestamp(3) with time zone NOT NULL,
+    id uuid NOT NULL,
+    name text NOT NULL,
+    PRIMARY KEY(id)
+);

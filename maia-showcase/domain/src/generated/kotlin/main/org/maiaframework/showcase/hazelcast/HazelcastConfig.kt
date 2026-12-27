@@ -18,8 +18,10 @@ import org.maiaframework.showcase.join.BravoHzEagerBlotterRowDtoSerializer
 import org.maiaframework.showcase.join.BravoHzLazyBlotterRowDtoSerializer
 import org.maiaframework.showcase.join.BravoHzSecuredBlotterRowDtoSerializer
 import org.maiaframework.showcase.join.DeltaHzBlotterRowDtoSerializer
+import org.maiaframework.showcase.selectable.SelectableCountryRefDtoSerializer
 import org.maiaframework.showcase.simple.SimpleEntity
 import org.maiaframework.showcase.simple.SimpleSerializer
+import org.maiaframework.showcase.subtype_link.SubtypeLinkCountryRefDtoSerializer
 import org.springframework.stereotype.Component
 
 
@@ -35,7 +37,9 @@ class HazelcastConfig(
     private val compositePrimaryKeyPkSerializer: CompositePrimaryKeyPkSerializer,
     private val compositePrimaryKeySerializer: CompositePrimaryKeySerializer,
     private val deltaHzBlotterRowDtoSerializer: DeltaHzBlotterRowDtoSerializer,
-    private val simpleSerializer: SimpleSerializer
+    private val selectableCountryRefDtoSerializer: SelectableCountryRefDtoSerializer,
+    private val simpleSerializer: SimpleSerializer,
+    private val subtypeLinkCountryRefDtoSerializer: SubtypeLinkCountryRefDtoSerializer
 ) {
 
 
@@ -51,6 +55,8 @@ class HazelcastConfig(
         bravoAlphaHzBlotterRowDtoSerializer,
         bravoHzSecuredBlotterRowDtoSerializer,
         deltaHzBlotterRowDtoSerializer,
+        subtypeLinkCountryRefDtoSerializer,
+        selectableCountryRefDtoSerializer,
     )
 
 
@@ -62,6 +68,8 @@ class HazelcastConfig(
         MapConfig("bravo_alpha_hz_blotter"),
         MapConfig("bravo_hz_secured_blotter"),
         MapConfig("delta_hz_blotter"),
+        MapConfig("subtype_link_country_select_options"),
+        MapConfig("selectable_country_select_options"),
     )
 
 
