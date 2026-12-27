@@ -98,8 +98,14 @@ class EntityDefBuilder(
     private val pendingConditionalPresenceRules = mutableListOf<PendingConditionalPresenceRule>()
 
 
-    /** The foreign key and the shared foreign key of each declared Shared reference rule. */
-    private val pendingSharedReferenceRules = linkedSetOf<Pair<String, String>>()
+    /** A data class, so that a rule declared twice counts once in [pendingSharedReferenceRules]. */
+    private data class PendingSharedReferenceRule(
+        val fieldName: String,
+        val sharedFieldName: String
+    )
+
+
+    private val pendingSharedReferenceRules = linkedSetOf<PendingSharedReferenceRule>()
 
 
     private var tableName: TableName? = null
@@ -364,15 +370,10 @@ class EntityDefBuilder(
             val functionName = pending.kind.functionName
             val ruleDescription = "$functionName(\"${pending.fieldName}\", \"${pending.whenFieldName}\") on entity '${this.entityBaseName}'"
 
-            if (!this.withEntityValidator.value) {
-                throw ModelDefinitionException("$ruleDescription is declared, but the Entity does not opt in to an Entity validator, which is what checks it. Set withEntityValidator = WithEntityValidator.TRUE.")
-            }
+            requireEntityValidator(ruleDescription)
 
-            fun entityFieldNamed(name: String) = allFields.firstOrNull { it.classFieldName.value == name }
-                ?: throw ModelDefinitionException("$ruleDescription names field '$name', which does not exist on the entity.")
-
-            val dependent = entityFieldNamed(pending.fieldName)
-            val whenField = entityFieldNamed(pending.whenFieldName)
+            val dependent = fieldNamedByRule(pending.fieldName, allFields, ruleDescription)
+            val whenField = fieldNamedByRule(pending.whenFieldName, allFields, ruleDescription)
 
             if (dependent.classFieldName == whenField.classFieldName) {
                 throw ModelDefinitionException("$ruleDescription makes field '${pending.fieldName}' depend on itself.")
@@ -410,14 +411,11 @@ class EntityDefBuilder(
 
             val ruleDescription = "sameReference(\"$fieldName\", \"$sharedFieldName\") on entity '${this.entityBaseName}'"
 
-            if (!this.withEntityValidator.value) {
-                throw ModelDefinitionException("$ruleDescription is declared, but the Entity does not opt in to an Entity validator, which is what checks it. Set withEntityValidator = WithEntityValidator.TRUE.")
-            }
+            requireEntityValidator(ruleDescription)
 
             fun foreignKeyNamed(name: String): EntityFieldDef {
 
-                val field = allFields.firstOrNull { it.classFieldName.value == name }
-                    ?: throw ModelDefinitionException("$ruleDescription names field '$name', which does not exist on the entity.")
+                val field = fieldNamedByRule(name, allFields, ruleDescription)
 
                 if (field.fieldType !is ForeignKeyFieldType) {
                     throw ModelDefinitionException("$ruleDescription names field '$name', which is not a foreign key.")
@@ -451,6 +449,24 @@ class EntityDefBuilder(
             SharedReferenceRuleDef(field, sharedField)
 
         }
+
+    }
+
+
+    /** Only the Entity validator checks a declared rule, so a rule on an Entity without one is refused. */
+    private fun requireEntityValidator(ruleDescription: String) {
+
+        if (!this.withEntityValidator.value) {
+            throw ModelDefinitionException("$ruleDescription is declared, but the Entity does not opt in to an Entity validator, which is what checks it. Set withEntityValidator = WithEntityValidator.TRUE.")
+        }
+
+    }
+
+
+    private fun fieldNamedByRule(name: String, allFields: List<EntityFieldDef>, ruleDescription: String): EntityFieldDef {
+
+        return allFields.firstOrNull { it.classFieldName.value == name }
+            ?: throw ModelDefinitionException("$ruleDescription names field '$name', which does not exist on the entity.")
 
     }
 
@@ -1031,7 +1047,7 @@ class EntityDefBuilder(
      */
     fun sameReference(fieldName: String, sharedFieldName: String) {
 
-        this.pendingSharedReferenceRules.add(fieldName to sharedFieldName)
+        this.pendingSharedReferenceRules.add(PendingSharedReferenceRule(fieldName, sharedFieldName))
 
     }
 

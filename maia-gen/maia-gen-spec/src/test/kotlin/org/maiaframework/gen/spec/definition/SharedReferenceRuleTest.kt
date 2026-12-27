@@ -88,6 +88,19 @@ class SharedReferenceRuleTest {
 
 
     @Test
+    fun `a rule declared twice counts once`() {
+
+        val spec = specWith {
+            sameReference("region", "country")
+            sameReference("region", "country")
+        }
+
+        assertThat(spec.city.ruleFieldNames()).containsExactly("region" to "country")
+
+    }
+
+
+    @Test
     fun `a rule may use inherited foreign keys`() {
 
         assertThat(specWith {}.town.ruleFieldNames()).containsExactly("region" to "country")
