@@ -20,7 +20,7 @@ object SubtypeLinkPlaceEntityMeta {
 
     val ENTITY_KEY = EntityKey("SubtypeLinkPlace")
 
-    val TYPE_DISCRIMINATORS = sortedSetOf(TypeDiscriminator("CITY"), TypeDiscriminator("COUNTRY"), TypeDiscriminator("REGION"))
+    val TYPE_DISCRIMINATORS = sortedSetOf(TypeDiscriminator("CITY"), TypeDiscriminator("COUNTRY"), TypeDiscriminator("LANDMARK"), TypeDiscriminator("REGION"))
 
     val SCHEMA_NAME = SchemaName("maia")
 
@@ -35,6 +35,7 @@ object SubtypeLinkPlaceEntityMeta {
             is SubtypeLinkCountryEntity -> TypeDiscriminator("COUNTRY")
             is SubtypeLinkRegionEntity -> TypeDiscriminator("REGION")
             is SubtypeLinkCityEntity -> TypeDiscriminator("CITY")
+            is SubtypeLinkLandmarkEntity -> TypeDiscriminator("LANDMARK")
             else -> throw IllegalStateException("Unknown type of PartyEntity: $subtypeLinkPlaceEntity")
         }
 

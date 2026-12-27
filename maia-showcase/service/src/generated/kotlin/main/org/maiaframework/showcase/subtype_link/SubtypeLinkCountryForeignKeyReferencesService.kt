@@ -12,7 +12,9 @@ import java.util.UUID
 @Component
 class SubtypeLinkCountryForeignKeyReferencesService(
     private val subtypeLinkCityRepo: SubtypeLinkCityRepo,
-    private val subtypeLinkRegionRepo: SubtypeLinkRegionRepo
+    private val subtypeLinkLandmarkRepo: SubtypeLinkLandmarkRepo,
+    private val subtypeLinkRegionRepo: SubtypeLinkRegionRepo,
+    private val subtypeLinkSiteRepo: SubtypeLinkSiteRepo
 ) {
 
 
@@ -27,6 +29,14 @@ class SubtypeLinkCountryForeignKeyReferencesService(
 
         if (this.subtypeLinkCityRepo.existsByCountry(id)) {
             return ForeignKeyReferencesExistResponseDto(id, true, "SubtypeLinkCity")
+        }
+
+        if (this.subtypeLinkLandmarkRepo.existsByCountry(id)) {
+            return ForeignKeyReferencesExistResponseDto(id, true, "SubtypeLinkLandmark")
+        }
+
+        if (this.subtypeLinkSiteRepo.existsByCountry(id)) {
+            return ForeignKeyReferencesExistResponseDto(id, true, "SubtypeLinkSite")
         }
 
         return ForeignKeyReferencesExistResponseDto(id, false, null)

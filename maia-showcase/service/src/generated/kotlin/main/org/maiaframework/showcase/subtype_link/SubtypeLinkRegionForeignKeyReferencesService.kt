@@ -10,7 +10,11 @@ import java.util.UUID
 
 
 @Component
-class SubtypeLinkRegionForeignKeyReferencesService(private val subtypeLinkCityRepo: SubtypeLinkCityRepo) {
+class SubtypeLinkRegionForeignKeyReferencesService(
+    private val subtypeLinkCityRepo: SubtypeLinkCityRepo,
+    private val subtypeLinkLandmarkRepo: SubtypeLinkLandmarkRepo,
+    private val subtypeLinkSiteRepo: SubtypeLinkSiteRepo
+) {
 
 
     private val logger = LoggerFactory.getLogger(javaClass)
@@ -20,6 +24,14 @@ class SubtypeLinkRegionForeignKeyReferencesService(private val subtypeLinkCityRe
 
         if (this.subtypeLinkCityRepo.existsByRegion(id)) {
             return ForeignKeyReferencesExistResponseDto(id, true, "SubtypeLinkCity")
+        }
+
+        if (this.subtypeLinkLandmarkRepo.existsByRegion(id)) {
+            return ForeignKeyReferencesExistResponseDto(id, true, "SubtypeLinkLandmark")
+        }
+
+        if (this.subtypeLinkSiteRepo.existsByRegion(id)) {
+            return ForeignKeyReferencesExistResponseDto(id, true, "SubtypeLinkSite")
         }
 
         return ForeignKeyReferencesExistResponseDto(id, false, null)

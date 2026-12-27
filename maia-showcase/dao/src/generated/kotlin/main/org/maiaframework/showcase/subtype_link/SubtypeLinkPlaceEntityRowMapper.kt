@@ -22,6 +22,8 @@ class SubtypeLinkPlaceEntityRowMapper : MaiaRowMapper<SubtypeLinkPlaceEntity> {
 
             "CITY" -> subtypeLinkCityEntityFrom(rsa)
 
+            "LANDMARK" -> subtypeLinkLandmarkEntityFrom(rsa)
+
             else -> throw RuntimeException("A record exists with id " + rsa.readUuid("id") + " but it has an unknown type discriminator: " + typeDiscriminator)
 
         }
@@ -70,6 +72,25 @@ class SubtypeLinkPlaceEntityRowMapper : MaiaRowMapper<SubtypeLinkPlaceEntity> {
         val region = rsa.readUuidOrNull("region_id")
 
         return SubtypeLinkCityEntity(
+                country,
+                createdTimestamp,
+                id,
+                name,
+                region
+        )
+
+    }
+
+
+    private fun subtypeLinkLandmarkEntityFrom(rsa: ResultSetAdapter): SubtypeLinkLandmarkEntity {
+
+        val country = rsa.readUuidOrNull("country_id")
+        val createdTimestamp = rsa.readInstant("created_timestamp")
+        val id = rsa.readUuid("id")
+        val name = rsa.readString("name")
+        val region = rsa.readUuidOrNull("region_id")
+
+        return SubtypeLinkLandmarkEntity(
                 country,
                 createdTimestamp,
                 id,
