@@ -170,6 +170,10 @@ _Avoid_: Cross-field constraint, dependent field rule
 The rule, implied by Entity inheritance, that a stored row has a value for every required field of its own subtype and none for a field that its subtype does not have. Unlike a Conditional presence rule, it is never declared.
 _Avoid_: Check constraint, subtype constraint
 
+**Shared reference rule**:
+A rule declared on an Entity that a record it refers to must itself refer to the same record as the Entity does, such as a City's State or Province being in the City's own Country. It does not apply when either reference is missing. A broken one is a field-level Violation on the reference to the record that disagrees.
+_Avoid_: Matching foreign keys, cross-entity constraint
+
 **Validation result**:
 The outcome of running an Entity validator: every Violation found, or none. It is not an exception; the caller decides what to do with it.
 _Avoid_: Validation errors, constraint violations
