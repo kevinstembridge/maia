@@ -4,6 +4,7 @@
 package org.maiaframework.showcase.selectable
 
 import com.hazelcast.core.HazelcastInstance
+import org.maiaframework.domain.refresh.RefreshTarget
 import org.maiaframework.hazelcast.population.HazelcastClusterPopulator
 import org.maiaframework.hazelcast.population.PopulationMode
 import org.maiaframework.props.Props
@@ -12,6 +13,7 @@ import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.PlatformTransactionManager
 import org.springframework.transaction.support.TransactionTemplate
+import java.util.UUID
 
 
 @Repository
@@ -20,7 +22,7 @@ class SelectableCountrySelectOptionsRepo(
     private val hazelcastInstance: HazelcastInstance,
     private val props: Props,
     private val transactionManager: PlatformTransactionManager
-) {
+) : RefreshTarget {
 
 
     private val readOnlyTransaction = TransactionTemplate(transactionManager).apply { isReadOnly = true }
@@ -47,10 +49,32 @@ class SelectableCountrySelectOptionsRepo(
     }
 
 
+    /** Refills the map from the database, always. */
+    fun populate() {
+
+        this.populator.rebuild()
+
+    }
+
+
     @EventListener(ContextRefreshedEvent::class)
     fun onContextRefreshed() {
 
         this.populator.onStart(eager = populationMode() == PopulationMode.EAGER)
+
+    }
+
+
+    override fun refreshByIds(ids: Collection<UUID>) {
+
+        this.populator.refreshByIds(ids)
+
+    }
+
+
+    override fun deleteById(id: UUID) {
+
+        this.populator.deleteById(id)
 
     }
 

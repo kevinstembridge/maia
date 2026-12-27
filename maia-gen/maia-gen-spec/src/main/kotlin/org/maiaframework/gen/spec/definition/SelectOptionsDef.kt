@@ -8,7 +8,8 @@ import org.maiaframework.lang.text.StringFunctions.toKebabCase
 
 /**
  * What is generated to serve the list of a Selectable Entity (ADR-0019): a Hazelcast map of the Entity's RefDto keyed
- * by id, the repo that owns it, the service and endpoint that return it, and the Angular service and select component.
+ * by id, the repo that owns it, the service and endpoint that return it, the service and job that rebuild it, and the
+ * Angular service and select component.
  */
 class SelectOptionsDef(
     val entityDef: EntityDef,
@@ -19,10 +20,25 @@ class SelectOptionsDef(
     val entityRefDef = entityDef.entityRefDef
 
 
-    private val packageName = entityDef.packageName
+    val packageName = entityDef.packageName
 
 
-    private val baseName = "${entityDef.entityBaseName}SelectOptions"
+    val baseName = "${entityDef.entityBaseName}SelectOptions"
+
+
+    /** An Entity ref is read from one row of the Entity, so the Entity itself is all the list depends on. */
+    val refreshDependency = RefreshDependencyDef(
+        entityDef,
+        isRoot = true,
+        watchedFields = setOfNotNull(
+            entityRefDef.displayNameEntityFieldDef.classFieldName,
+            entityRefDef.shortcodeEntityFieldDef?.classFieldName
+        ),
+        pathsFromRoot = listOf(emptyList()),
+        refreshOnAnyUpdate = false,
+        isManyToManyMembership = false,
+        role = RefreshRole.ROOT
+    )
 
 
     val hazelcastMapName: String = "${entityDef.entityBaseName.toSnakeCase()}_select_options"
@@ -40,11 +56,26 @@ class SelectOptionsDef(
 
     val repoClassDef = aClassDef(packageName.uqcn("${baseName}Repo"))
         .withClassAnnotation(AnnotationDefs.SPRING_REPOSITORY)
+        .withInterface(ParameterizedType(Fqcns.MAIA_REFRESH_TARGET))
         .build()
 
 
     val serviceClassDef = aClassDef(packageName.uqcn("${baseName}Service"))
         .withClassAnnotation(AnnotationDefs.SPRING_SERVICE)
+        .build()
+
+
+    val rebuildServiceClassDef = aClassDef(packageName.uqcn("${baseName}RebuildService"))
+        .withClassAnnotation(AnnotationDefs.SPRING_SERVICE)
+        .build()
+
+
+    val rebuildJobName = "rebuild$baseName"
+
+
+    val rebuildJobClassDef = aClassDef(packageName.uqcn("Rebuild${baseName}Job"))
+        .withClassAnnotation(AnnotationDefs.SPRING_COMPONENT)
+        .withInterface(ParameterizedType(Fqcns.MAIA_JOB))
         .build()
 
 

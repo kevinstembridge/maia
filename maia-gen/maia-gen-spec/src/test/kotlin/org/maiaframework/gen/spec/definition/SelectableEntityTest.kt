@@ -142,6 +142,20 @@ class SelectableEntityTest {
     }
 
 
+    /** No CrudNotifier is generated for an abstract Entity, so nothing would refresh its list. */
+    @Test
+    fun `a Selectable Entity must not be abstract`() {
+
+        assertRejected("it is abstract") {
+            isAbstract = true
+            refDtoFieldNames("name")
+            selectable()
+            crud { create { api {} } }
+        }
+
+    }
+
+
     private fun assertRejected(reason: String, init: EntityDefBuilder.() -> Unit) {
 
         assertThatThrownBy { thing(init) }
