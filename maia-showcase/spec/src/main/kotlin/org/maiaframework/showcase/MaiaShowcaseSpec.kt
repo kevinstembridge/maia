@@ -3686,4 +3686,34 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
     }
 
 
+    /** A Selectable Entity whose list requires an authority, with a low limit so that a test can exceed it. */
+    val selectableCurrencyEntityDef = entity(
+        "org.maiaframework.showcase.selectable",
+        "SelectableCurrency",
+        recordVersionHistory = false,
+        deletable = Deletable.TRUE
+    ) {
+        moduleName("ops")
+        refDtoFieldNames("name")
+        selectable(authority = partySpec.writeAuthority, maxRows = 5)
+        field("name", FieldTypes.string) {
+            fieldDisplayName("Name")
+            editableByUser()
+            lengthConstraint(max = 100)
+        }
+        crud {
+            authority(partySpec.writeAuthority)
+            create {
+                api {}
+            }
+            update {
+                api {}
+            }
+            delete {
+                api {}
+            }
+        }
+    }
+
+
 }

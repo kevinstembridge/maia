@@ -3,6 +3,8 @@ package org.maiaframework.gen.spec.definition
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import org.maiaframework.gen.spec.AbstractSpec
 import org.maiaframework.gen.spec.definition.builders.EntityDefBuilder
 import org.maiaframework.gen.spec.definition.lang.FieldTypes
@@ -136,6 +138,19 @@ class SelectableEntityTest {
             }
             refDtoFieldNames("name")
             selectable()
+            crud { create { api {} } }
+        }
+
+    }
+
+
+    @ParameterizedTest
+    @ValueSource(ints = [0, -1])
+    fun `a Selectable Entity's maximum number of records must be positive`(maxRows: Int) {
+
+        assertRejected("maxRows is $maxRows") {
+            refDtoFieldNames("name")
+            selectable(maxRows = maxRows)
             crud { create { api {} } }
         }
 

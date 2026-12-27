@@ -19,6 +19,7 @@ import org.maiaframework.showcase.join.BravoHzLazyBlotterRowDtoSerializer
 import org.maiaframework.showcase.join.BravoHzSecuredBlotterRowDtoSerializer
 import org.maiaframework.showcase.join.DeltaHzBlotterRowDtoSerializer
 import org.maiaframework.showcase.selectable.SelectableCountryRefDtoSerializer
+import org.maiaframework.showcase.selectable.SelectableCurrencyRefDtoSerializer
 import org.maiaframework.showcase.simple.SimpleEntity
 import org.maiaframework.showcase.simple.SimpleSerializer
 import org.maiaframework.showcase.subtype_link.SubtypeLinkCountryRefDtoSerializer
@@ -38,6 +39,7 @@ class HazelcastConfig(
     private val compositePrimaryKeySerializer: CompositePrimaryKeySerializer,
     private val deltaHzBlotterRowDtoSerializer: DeltaHzBlotterRowDtoSerializer,
     private val selectableCountryRefDtoSerializer: SelectableCountryRefDtoSerializer,
+    private val selectableCurrencyRefDtoSerializer: SelectableCurrencyRefDtoSerializer,
     private val simpleSerializer: SimpleSerializer,
     private val subtypeLinkCountryRefDtoSerializer: SubtypeLinkCountryRefDtoSerializer
 ) {
@@ -57,6 +59,7 @@ class HazelcastConfig(
         deltaHzBlotterRowDtoSerializer,
         subtypeLinkCountryRefDtoSerializer,
         selectableCountryRefDtoSerializer,
+        selectableCurrencyRefDtoSerializer,
     )
 
 
@@ -70,6 +73,7 @@ class HazelcastConfig(
         MapConfig("delta_hz_blotter"),
         MapConfig("subtype_link_country_select_options"),
         MapConfig("selectable_country_select_options"),
+        MapConfig("selectable_currency_select_options"),
     )
 
 

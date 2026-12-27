@@ -3,6 +3,7 @@ package org.maiaframework.gen.spec.definition.builders
 import org.maiaframework.domain.persist.SchemaName
 import org.maiaframework.domain.types.TypeDiscriminator
 import org.maiaframework.gen.spec.definition.AngularFormSystem
+import org.maiaframework.gen.spec.definition.AuthorityDef
 import org.maiaframework.gen.spec.definition.BooleanTypeDef
 import org.maiaframework.gen.spec.definition.CacheableDef
 import org.maiaframework.gen.spec.definition.ConfigurableSchemaPropertyName
@@ -215,12 +216,14 @@ class EntityDefBuilder(
     /** The list holds Entity refs keyed by id, and is kept up to date by the Entity's CrudListener. */
     private fun checkCanBeSelectable(entityDef: EntityDef) {
 
-        if (entityDef.selectableDef == null) {
-            return
-        }
+        val selectableDef = entityDef.selectableDef ?: return
 
         fun reject(reason: String): Nothing {
             throw ModelDefinitionException("Entity '${this.entityBaseName}' is declared selectable(), but $reason")
+        }
+
+        if (selectableDef.maxRows <= 0) {
+            reject("its maxRows is ${selectableDef.maxRows}. It must be positive.")
         }
 
         if (!entityDef.isConcrete) {
@@ -486,11 +489,15 @@ class EntityDefBuilder(
 
     /**
      * Declares this a Selectable Entity (ADR-0019): one with few enough records that a user picks from a list of them
-     * all. Its Entity refs are kept in a Hazelcast map and served by one endpoint to any authenticated user.
+     * all. Its Entity refs are kept in a Hazelcast map and served by one endpoint.
+     *
+     * @param authority if given, the endpoint requires it; otherwise any authenticated user may read the list
+     * @param maxRows the most records the list may hold; a larger set fails with a message naming this Entity and the
+     * limit, rather than being shortened
      */
-    fun selectable() {
+    fun selectable(authority: AuthorityDef? = null, maxRows: Int = SelectableDef.DEFAULT_MAX_ROWS) {
 
-        this.selectableDef = SelectableDef()
+        this.selectableDef = SelectableDef(authority, maxRows)
 
     }
 

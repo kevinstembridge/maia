@@ -39,6 +39,7 @@ class SelectOptionsRepoRenderer(
     override fun renderPreClassFields() {
 
         addImportFor(Fqcns.MAIA_HAZELCAST_CLUSTER_POPULATOR)
+        addImportFor(Fqcns.MAIA_SELECTABLE_ENTITY_TOO_LARGE_EXCEPTION)
         addImportFor(Fqcns.SPRING_TRANSACTION_TEMPLATE)
 
         append("""
@@ -50,14 +51,15 @@ class SelectOptionsRepoRenderer(
             |    private val populator = HazelcastClusterPopulator(
             |        hazelcastInstance = hazelcastInstance,
             |        mapName = "$mapName",
-            |        dtoName = "${entityRefDef.dtoUqcn}",
+            |        dtoName = "${entityDef.entityBaseName}",
             |        shapeStamp = SHAPE_STAMP,
-            |        maxRows = ${selectOptionsDef.selectableDef.maxRows},
+            |        maxRows = MAX_ROWS,
             |        idOf = { it.id },
             |        findAllAsSequence = { dao.findAllAsSequence().map { entityRefFor(it) } },
             |        findByIds = { ids -> dao.findAllByPrimaryKeys(ids.toList()).map { entityRefFor(it) } },
             |        inReadTransaction = { block -> readOnlyTransaction.executeWithoutResult { block() } },
-            |        settings = HazelcastClusterPopulator.settingsFrom(props.getStringOrNull(HazelcastClusterPopulator.LOCK_LEASE_PROPERTY))
+            |        settings = HazelcastClusterPopulator.settingsFrom(props.getStringOrNull(HazelcastClusterPopulator.LOCK_LEASE_PROPERTY)),
+            |        tooLargeException = ::SelectableEntityTooLargeException
             |    )
             |""".trimMargin())
 
@@ -76,6 +78,7 @@ class SelectOptionsRepoRenderer(
     }
 
 
+    /** The populator checks the limit only when it fills the map, but refreshes can take a filled map past it. */
     private fun `render function findAll`() {
 
         append("""
@@ -83,7 +86,13 @@ class SelectOptionsRepoRenderer(
             |
             |    fun findAll(): List<${entityRefDef.dtoUqcn}> {
             |
-            |        return this.populator.findAll()
+            |        val entityRefs = this.populator.findAll()
+            |
+            |        if (entityRefs.size > MAX_ROWS) {
+            |            throw SelectableEntityTooLargeException("${entityDef.entityBaseName}", MAX_ROWS)
+            |        }
+            |
+            |        return entityRefs
             |
             |    }
             |""".trimMargin())
@@ -198,6 +207,9 @@ class SelectOptionsRepoRenderer(
             |
             |
             |    private companion object {
+            |
+            |
+            |        const val MAX_ROWS = ${selectOptionsDef.selectableDef.maxRows}
             |
             |
             |        /** Identifies the shape of ${entityRefDef.dtoUqcn}: a hash of its field names and types. */
