@@ -30,7 +30,8 @@ class RightManyCrudEndpoint(val crudService: RightManyCrudService) {
 
         return RightManyRefDto(
             id = entity.id,
-            displayName = entity.someString
+            displayName = entity.someString,
+            shortcode = entity.someInt
         )
 
     }

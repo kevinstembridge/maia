@@ -42,7 +42,8 @@ class LeftManyEsDtoRowMapper(private val jdbcOps: JdbcOps) : MaiaRowMapper<LeftM
             """
             select
                 other.id,
-                other.some_string
+                other.some_string,
+                other.some_int
             from maia.right_many other
             join maia.left_to_right_complex mtm
                 on other.id = mtm.right_id

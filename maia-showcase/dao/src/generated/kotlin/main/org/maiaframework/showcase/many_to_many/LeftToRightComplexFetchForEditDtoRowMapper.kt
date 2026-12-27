@@ -24,6 +24,7 @@ class LeftToRightComplexFetchForEditDtoRowMapper : MaiaRowMapper<LeftToRightComp
         val right = RightManyRefDto(
             id = rsa.readUuid("rightId"),
             displayName = rsa.readString("rightName"),
+            shortcode = rsa.readInt("rightShortcode"),
         )
         val someIntOnComplex = rsa.readInt("someIntOnComplex")
 

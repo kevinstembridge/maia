@@ -8,7 +8,8 @@ import java.util.UUID
 
 data class RightManyRefDto(
     val displayName: String,
-    val id: UUID
+    val id: UUID,
+    val shortcode: Int
 ) {
 
 

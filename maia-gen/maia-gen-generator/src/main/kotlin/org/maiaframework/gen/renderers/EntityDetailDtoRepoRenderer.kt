@@ -263,6 +263,8 @@ class EntityDetailDtoRepoRenderer(private val entityDetailViewDef: EntityDetailV
             addImportFor(Fqcns.MAIA_SQL_PARAMS)
             addImportFor(entityRefDef.refDtoFqcn)
 
+            val refColumns = otherSideEntity.entityDef.entityRefDef.tableColumnNames.joinToString(",\n                other.")
+
             append("""
                 |
                 |
@@ -271,8 +273,7 @@ class EntityDetailDtoRepoRenderer(private val entityDetailViewDef: EntityDetailV
                 |        return this.jdbcOps.queryForList(
                 |            $tripleQuote
                 |            select
-                |                other.id,
-                |                other.${otherSideEntity.entityDef.entityRefDef.displayNameEntityFieldDef.tableColumnName}
+                |                other.$refColumns
                 |            from ${otherSideEntity.entityDef.schemaAndTableName} other
                 |            join ${manyToManyEntityDef.entityDef.schemaAndTableName} mtm
                 |                on other.id = mtm.${otherSideIdTableColumnName}

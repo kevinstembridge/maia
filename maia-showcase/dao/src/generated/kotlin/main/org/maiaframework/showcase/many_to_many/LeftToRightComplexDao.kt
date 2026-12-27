@@ -446,6 +446,7 @@ class LeftToRightComplexDao(
                 maia.left_many.some_string as leftName,
                 maia.right_many.id as rightId,
                 maia.right_many.some_string as rightName,
+                maia.right_many.some_int as rightShortcode,
                 maia.left_to_right_complex.some_int_on_complex as someIntOnComplex
             from maia.left_to_right_complex
             join maia.left_many

@@ -48,6 +48,12 @@ class EntityRefDef(
     val dtoUqcn = dtoDef.uqcn
 
 
+    /** The columns that [rowMapperDef] reads, so the ones that a query for refs has to select. */
+    val tableColumnNames: List<String> = rowMapperDef.entityFieldDefs
+        .map { it.entityFieldDef.tableColumnName.value }
+        .distinct()
+
+
     companion object {
 
         /** The names of the RefDto's fields, which are also the names of the sub-fields of a ref held in an Elasticsearch document. */

@@ -131,11 +131,13 @@ class LeftSearchableDtoTest : AbstractBlackBoxTest() {
                             "rightEntities": [
                                 {
                                     "id": "${rightEntity1.id}",
-                                    "displayName": "${rightEntity1.someString}"
+                                    "displayName": "${rightEntity1.someString}",
+                                    "shortcode": ${rightEntity1.someInt}
                                 },
                                 {
                                     "id": "${rightEntity2.id}",
-                                    "displayName": "${rightEntity2.someString}"
+                                    "displayName": "${rightEntity2.someString}",
+                                    "shortcode": ${rightEntity2.someInt}
                                 }
                             ],
                             "rightSimpleEntities": [],

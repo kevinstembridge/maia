@@ -227,7 +227,7 @@ class RightManyDao(
     fun findRefByPrimaryKey(id: UUID): RightManyRefDto {
 
         return jdbcOps.queryForList(
-            "select id, some_string from maia.right_many where id = :id",
+            "select id, some_string, some_int from maia.right_many where id = :id",
             SqlParams().apply {
                 addValue("id", id)
             },

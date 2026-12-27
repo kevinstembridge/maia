@@ -5,4 +5,5 @@
 export interface RightManyRefDto {
     displayName: string;
     id: string;
+    shortcode: number;
 }

@@ -992,11 +992,7 @@ class JdbcDaoRenderer(
     /** Selects only the columns that the RefDto row mapper reads. */
     private fun refSelectClause(): String {
 
-        val columns = entityDef.entityRefDef.rowMapperDef.entityFieldDefs
-            .map { it.entityFieldDef.tableColumnName.value }
-            .distinct()
-
-        return "select ${columns.joinToString(", ")}"
+        return "select ${entityDef.entityRefDef.tableColumnNames.joinToString(", ")}"
 
     }
 

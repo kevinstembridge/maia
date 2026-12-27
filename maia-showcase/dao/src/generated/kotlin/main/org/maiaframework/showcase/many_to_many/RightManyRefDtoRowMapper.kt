@@ -14,10 +14,12 @@ class RightManyRefDtoRowMapper : MaiaRowMapper<RightManyRefDto> {
 
         val id = rsa.readUuid("id")
         val displayName = rsa.readString("some_string")
+        val shortcode = rsa.readInt("some_int")
 
         return RightManyRefDto(
             displayName,
             id,
+            shortcode,
         )
 
     }

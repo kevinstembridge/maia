@@ -264,6 +264,8 @@ class RowMapperRenderer(
                     && manyToManyEntityDef.entityDef.effectiveRangeDef?.dateType == EffectiveRangeDateType.TIMESTAMP
                 val effectiveRangeClause = if (isSystemManagedJoin) "\n            and mtm.effective_range @> current_timestamp" else ""
 
+                val refColumns = otherSideEntity.entityDef.entityRefDef.tableColumnNames.joinToString(",\n                other.")
+
                 append("""
                     |
                     |
@@ -272,8 +274,7 @@ class RowMapperRenderer(
                     |        return this.jdbcOps.queryForList(
                     |            $tripleQuote
                     |            select
-                    |                other.id,
-                    |                other.${otherSideEntity.entityDef.entityRefDef.displayNameEntityFieldDef.tableColumnName}
+                    |                other.$refColumns
                     |            from ${otherSideEntity.entityDef.schemaAndTableName} other
                     |            join ${manyToManyEntityDef.entityDef.schemaAndTableName} mtm
                     |                on other.id = mtm.${otherSideIdTableColumnName}

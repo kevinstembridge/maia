@@ -51,7 +51,8 @@ class LeftManyEntityDetailViewDtoRepo(
             """
             select
                 other.id,
-                other.some_string
+                other.some_string,
+                other.some_int
             from maia.right_many other
             join maia.left_to_right_simple mtm
                 on other.id = mtm.right_simple_id
@@ -73,7 +74,8 @@ class LeftManyEntityDetailViewDtoRepo(
             """
             select
                 other.id,
-                other.some_string
+                other.some_string,
+                other.some_int
             from maia.right_many other
             join maia.left_to_right_complex mtm
                 on other.id = mtm.right_id

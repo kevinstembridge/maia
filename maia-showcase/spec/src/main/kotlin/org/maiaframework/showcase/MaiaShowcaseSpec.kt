@@ -2006,7 +2006,7 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
         allowDeleteAll = AllowDeleteAll.TRUE,
         withEntityValidator = WithEntityValidator.TRUE
     ) {
-        refDtoFieldNames("someString")
+        refDtoFieldNames("someString", shortcodeFieldName = "someInt")
         field("someInt", FieldTypes.int) {
             fieldDisplayName("Some Int")
             editableByUser()
