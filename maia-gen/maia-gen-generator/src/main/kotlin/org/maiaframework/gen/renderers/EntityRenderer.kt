@@ -40,6 +40,9 @@ class EntityRenderer(
     }
 
 
+    override fun classKDocText(): String? = this.entityDef.description?.value
+
+
     override fun renderPreClassFields() {
 
         if (this.entityDef.hasSurrogatePrimaryKey == false && this.entityDef.isRootEntity) {

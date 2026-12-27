@@ -8,6 +8,9 @@ import java.time.Instant
 import java.util.UUID
 
 
+/**
+ * A simple many-to-many join between two entities, with a user-managed effective date range.
+ */
 class LeftToRightUserEffectiveEntity(
     val createdTimestamp: Instant,
     val effectiveFrom: Instant?,

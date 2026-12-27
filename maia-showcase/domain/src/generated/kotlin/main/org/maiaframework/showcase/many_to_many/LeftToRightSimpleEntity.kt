@@ -8,6 +8,9 @@ import java.time.Instant
 import java.util.UUID
 
 
+/**
+ * A simple many-to-many join between two entities. No effective date range. No version history.
+ */
 class LeftToRightSimpleEntity(
     val createdTimestamp: Instant,
     val id: UUID,

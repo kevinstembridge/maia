@@ -8,6 +8,9 @@ import java.time.Instant
 import java.util.UUID
 
 
+/**
+ * A many-to-many join between Organizations and the roles that they may have.
+ */
 class OrgToOrgRoleEntity(
     val createdTimestamp: Instant,
     val effectiveFrom: Instant?,

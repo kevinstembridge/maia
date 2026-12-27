@@ -38,6 +38,9 @@ abstract class AbstractKotlinRenderer protected constructor(
         `render the generated code statement`()
         `render the package statement`()
         `render the imports placeholder`()
+        blankLine()
+        blankLine()
+        `render the class KDoc`()
         `render the class annotations`()
         `render the class signature`()
         `render the class body`()
@@ -82,10 +85,54 @@ abstract class AbstractKotlinRenderer protected constructor(
     }
 
 
-    private fun `render the class annotations`() {
+    /** The text of the KDoc on the generated class, which may span several lines. No KDoc is rendered if it is null or blank. */
+    protected open fun classKDocText(): String? = null
 
-        blankLine()
-        blankLine()
+
+    private fun `render the class KDoc`() {
+
+        val text = classKDocText()?.trim()
+
+        if (text.isNullOrEmpty()) {
+            return
+        }
+
+        appendLine("/**")
+        escapedForKDoc(text).lines().flatMap { wrappedForKDoc(it) }.forEach { line -> appendLine(" * $line".trimEnd()) }
+        appendLine(" */")
+
+    }
+
+
+    /** Splits a line between words so that it fits in [MAX_KDOC_LINE_LENGTH]. A single word that is too long is left whole. */
+    private fun wrappedForKDoc(line: String): List<String> {
+
+        val maxTextLength = MAX_KDOC_LINE_LENGTH - " * ".length
+
+        return line.trim().split(WHITESPACE).fold(emptyList()) { wrappedLines, word ->
+
+            val extendedLine = wrappedLines.lastOrNull()?.let { "$it $word" }
+
+            if (extendedLine != null && extendedLine.length <= maxTextLength) {
+                wrappedLines.dropLast(1) + extendedLine
+            } else {
+                wrappedLines + word
+            }
+
+        }
+
+    }
+
+
+    /** Kotlin comments nest, so text that opens a comment is as harmful as text that closes one. */
+    private fun escapedForKDoc(text: String): String {
+
+        return text.replace("*/", "*&#47;").replace("/*", "&#47;*")
+
+    }
+
+
+    private fun `render the class annotations`() {
 
         this.classDef.classAnnotations.forEach { annotationDef ->
             addImportFor(annotationDef)
@@ -685,6 +732,11 @@ abstract class AbstractKotlinRenderer protected constructor(
     companion object {
 
         private const val IMPORTS_PLACEHOLDER = "IMPORTS_PLACEHOLDER"
+
+        /** Includes the leading " * ". */
+        private const val MAX_KDOC_LINE_LENGTH = 100
+
+        private val WHITESPACE = Regex("\\s+")
 
         private val importedByKotlin = setOf(
             "java.util.List",
