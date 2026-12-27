@@ -4,6 +4,7 @@
 package org.maiaframework.showcase.subtype_link
 
 import com.hazelcast.core.HazelcastInstance
+import org.maiaframework.common.SelectableEntityTooLargeException
 import org.maiaframework.hazelcast.population.HazelcastClusterPopulator
 import org.maiaframework.hazelcast.population.PopulationMode
 import org.maiaframework.props.Props
@@ -29,14 +30,15 @@ class SubtypeLinkCountrySelectOptionsRepo(
     private val populator = HazelcastClusterPopulator(
         hazelcastInstance = hazelcastInstance,
         mapName = "subtype_link_country_select_options",
-        dtoName = "SubtypeLinkCountryRefDto",
+        dtoName = "SubtypeLinkCountry",
         shapeStamp = SHAPE_STAMP,
         maxRows = 1000,
         idOf = { it.id },
         findAllAsSequence = { dao.findAllAsSequence().map { entityRefFor(it) } },
         findByIds = { ids -> dao.findAllByPrimaryKeys(ids.toList()).map { entityRefFor(it) } },
         inReadTransaction = { block -> readOnlyTransaction.executeWithoutResult { block() } },
-        settings = HazelcastClusterPopulator.settingsFrom(props.getStringOrNull(HazelcastClusterPopulator.LOCK_LEASE_PROPERTY))
+        settings = HazelcastClusterPopulator.settingsFrom(props.getStringOrNull(HazelcastClusterPopulator.LOCK_LEASE_PROPERTY)),
+        tooLargeException = ::SelectableEntityTooLargeException
     )
 
 

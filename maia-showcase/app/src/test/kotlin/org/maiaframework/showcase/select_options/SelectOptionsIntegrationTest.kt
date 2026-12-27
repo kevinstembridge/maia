@@ -15,6 +15,9 @@ import org.maiaframework.showcase.selectable.SelectableCountryDao
 import org.maiaframework.showcase.selectable.SelectableCountryEntity
 import org.maiaframework.showcase.selectable.SelectableCountryEntityMeta
 import org.maiaframework.showcase.selectable.SelectableCountrySelectOptionsEndpoint
+import org.maiaframework.showcase.selectable.SelectableCurrencyDao
+import org.maiaframework.showcase.selectable.SelectableCurrencyEntity
+import org.maiaframework.showcase.selectable.SelectableCurrencyEntityMeta
 import org.maiaframework.showcase.subtype_link.SubtypeLinkCountryDao
 import org.maiaframework.showcase.subtype_link.SubtypeLinkCountryEntity
 import org.maiaframework.showcase.subtype_link.SubtypeLinkCountryEntityMeta
@@ -25,6 +28,7 @@ import org.springframework.context.ApplicationContext
 import org.springframework.context.event.ContextRefreshedEvent
 import org.springframework.core.env.ConfigurableEnvironment
 import org.springframework.core.env.MapPropertySource
+import org.springframework.mock.web.MockHttpServletResponse
 import org.springframework.security.access.AccessDeniedException
 import org.springframework.security.core.authority.SimpleGrantedAuthority
 import org.springframework.security.test.context.support.WithAnonymousUser
@@ -35,7 +39,8 @@ import tools.jackson.databind.json.JsonMapper
 
 /**
  * Black-box tests of the list of a Selectable Entity (ADR-0019): what its endpoint returns, to whom, and when the list
- * is read from the database. `SelectableCountry` has a shortcode; `SubtypeLinkCountry` has none, and is a subtype.
+ * is read from the database. `SelectableCountry` has a shortcode; `SubtypeLinkCountry` has none, and is a subtype;
+ * `SelectableCurrency` requires the WRITE authority and may hold at most 5 records.
  *
  * Records are inserted through the DAOs, which notify no CrudListener, so only a population can add them to a list.
  * The application context starts once for the class, so a start is simulated by publishing its [ContextRefreshedEvent].
@@ -61,6 +66,10 @@ class SelectOptionsIntegrationTest : AbstractBlackBoxTest() {
 
     @Autowired
     private lateinit var countryEndpoint: SelectableCountrySelectOptionsEndpoint
+
+
+    @Autowired
+    private lateinit var currencyDao: SelectableCurrencyDao
 
 
     @Autowired
@@ -157,6 +166,57 @@ class SelectOptionsIntegrationTest : AbstractBlackBoxTest() {
 
 
     @Test
+    fun `a user with the declared authority gets the list`() {
+
+        insertCurrency("Euro")
+        start()
+
+        assertThat(displayNames(CURRENCY_URL, authority = "WRITE")).containsExactly("Euro")
+
+    }
+
+
+    @Test
+    fun `a signed-in user without the declared authority is refused`() {
+
+        insertCurrency("Euro")
+        start()
+
+        assertThat(get(CURRENCY_URL, authority = "SOMETHING_ELSE").status).isEqualTo(403)
+
+    }
+
+
+    @Test
+    fun `a list may hold as many records as its maximum`() {
+
+        repeat(5) { insertCurrency("Currency $it") }
+        start()
+
+        assertThat(displayNames(CURRENCY_URL, authority = "WRITE")).hasSize(5)
+
+    }
+
+
+    /** Lazy, because in eager mode the failure would come from the start instead of the request. */
+    @Test
+    fun `a list with more records than its maximum fails, naming the Entity and the limit`() {
+
+        useLazyPopulation()
+        repeat(6) { insertCurrency("Currency $it") }
+
+        val response = get(CURRENCY_URL, authority = "WRITE")
+
+        assertThat(response.status).isEqualTo(422)
+        assertThat(jsonMapper.readTree(response.contentAsString)["detail"].asString())
+            .contains("Selectable Entity SelectableCurrency ")
+            .contains("limit of 5")
+            .doesNotContain("Blotter", "Searchable DTO")
+
+    }
+
+
+    @Test
     fun `a filled list is left alone at start-up`() {
 
         insertCountry("France", "FRA")
@@ -226,18 +286,37 @@ class SelectOptionsIntegrationTest : AbstractBlackBoxTest() {
     }
 
 
-    private fun displayNames(url: String): List<String> = fetch(url).map { it["displayName"].asString() }
+    private fun insertCurrency(name: String) {
+
+        currencyDao.insert(SelectableCurrencyEntity.newInstance(name = name))
+
+    }
 
 
-    private fun fetch(url: String): List<JsonNode> {
+    private fun displayNames(url: String, authority: String = "SOMETHING_ELSE"): List<String> {
 
-        val result = mockMvc.get().uri(url)
-            .with(user("nigel").authorities(SimpleGrantedAuthority("SOMETHING_ELSE")))
+        return fetch(url, authority).map { it["displayName"].asString() }
+
+    }
+
+
+    private fun fetch(url: String, authority: String = "SOMETHING_ELSE"): List<JsonNode> {
+
+        val response = get(url, authority)
+
+        assertThat(response.status).isEqualTo(200)
+
+        return jsonMapper.readTree(response.getContentAsString(Charsets.UTF_8)).toList()
+
+    }
+
+
+    private fun get(url: String, authority: String): MockHttpServletResponse {
+
+        return mockMvc.get().uri(url)
+            .with(user("nigel").authorities(SimpleGrantedAuthority(authority)))
             .exchange()
-
-        assertThat(result.response.status).isEqualTo(200)
-
-        return jsonMapper.readTree(result.response.getContentAsString(Charsets.UTF_8)).toList()
+            .response
 
     }
 
@@ -253,6 +332,7 @@ class SelectOptionsIntegrationTest : AbstractBlackBoxTest() {
     private fun truncateTables() {
 
         jdbcOps.update("truncate table ${SelectableCountryEntityMeta.SCHEMA_AND_TABLE_NAME} cascade")
+        jdbcOps.update("truncate table ${SelectableCurrencyEntityMeta.SCHEMA_AND_TABLE_NAME} cascade")
         jdbcOps.update("truncate table ${SubtypeLinkCountryEntityMeta.SCHEMA_AND_TABLE_NAME} cascade")
 
     }
@@ -302,6 +382,8 @@ class SelectOptionsIntegrationTest : AbstractBlackBoxTest() {
     private companion object {
 
         const val COUNTRY_URL = "/api/select-options/selectable-country"
+
+        const val CURRENCY_URL = "/api/select-options/selectable-currency"
 
         const val SUBTYPE_COUNTRY_URL = "/api/select-options/subtype-link-country"
 
