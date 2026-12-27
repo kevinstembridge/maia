@@ -4,7 +4,8 @@ import org.maiaframework.domain.refresh.RefreshCollector
 
 
 /**
- * The [RefreshCollector] of Hazelcast-backed Blotter maps (ADR-0004, ADR-0008). A failed refresh is logged, exactly as
+ * The [RefreshCollector] of the maps of Hazelcast-backed Blotters (ADR-0004, ADR-0008) and Selectable Entities
+ * (ADR-0019). A failed refresh is logged, exactly as
  * an Elasticsearch refresh failure is, and never fails the write that raised it; the entry stays as it was until the
  * next refresh of that row or the next rebuild of the map.
  */
