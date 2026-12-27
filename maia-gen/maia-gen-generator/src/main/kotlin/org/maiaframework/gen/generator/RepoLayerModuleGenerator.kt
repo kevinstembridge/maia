@@ -10,6 +10,7 @@ import org.maiaframework.gen.renderers.TimelineBlotterRowDtoRepoRenderer
 import org.maiaframework.gen.renderers.EntityRepoRenderer
 import org.maiaframework.gen.renderers.ForeignKeyLookupsRenderer
 import org.maiaframework.gen.renderers.UniqueLookupsRenderer
+import org.maiaframework.gen.renderers.RefreshListenerRenderer
 import org.maiaframework.gen.renderers.ResponseDtoRepoRenderer
 import org.maiaframework.gen.renderers.SearchableDtoRepoRenderer
 import org.maiaframework.gen.renderers.SelectOptionsRepoRenderer
@@ -55,6 +56,7 @@ class RepoLayerModuleGenerator(
 
         this.applicationModelDef.selectOptionsDefs.forEach {
             SelectOptionsRepoRenderer(it).renderToDir(this.kotlinOutputDir)
+            RefreshListenerRenderer.forSelectOptions(it).renderToDir(this.kotlinOutputDir)
         }
 
     }
