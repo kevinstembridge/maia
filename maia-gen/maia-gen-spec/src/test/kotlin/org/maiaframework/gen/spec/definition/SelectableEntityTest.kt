@@ -1,0 +1,155 @@
+package org.maiaframework.gen.spec.definition
+
+import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
+import org.junit.jupiter.api.Test
+import org.maiaframework.gen.spec.AbstractSpec
+import org.maiaframework.gen.spec.definition.builders.EntityDefBuilder
+import org.maiaframework.gen.spec.definition.lang.FieldTypes
+
+
+/** What an Entity must declare to be a Selectable Entity (ADR-0019). */
+class SelectableEntityTest {
+
+
+    private class ThingSpec(init: EntityDefBuilder.() -> Unit) : AbstractSpec(AppKey("Test")) {
+
+        val thing = entity("com.example", "BigThing", recordVersionHistory = false) {
+            field("name", FieldTypes.string) { fieldDisplayName("Name") }
+            init()
+        }
+
+    }
+
+
+    private fun thing(init: EntityDefBuilder.() -> Unit): EntityDef = ThingSpec(init).thing
+
+
+    @Test
+    fun `an Entity is not selectable unless it says so`() {
+
+        val thing = thing {
+            refDtoFieldNames("name")
+            crud { create { api {} } }
+        }
+
+        assertThat(thing.selectOptionsDef).isNull()
+
+    }
+
+
+    @Test
+    fun `the URL has the Entity name in kebab case and not its module`() {
+
+        val thing = thing {
+            moduleName("ops")
+            refDtoFieldNames("name")
+            selectable()
+            crud { create { api {} } }
+        }
+
+        assertThat(thing.selectOptionsDef!!.endpointUrl).isEqualTo("/api/select-options/big-thing")
+
+    }
+
+
+    @Test
+    fun `a Selectable Entity must declare its Entity ref fields`() {
+
+        assertRejected("refDtoFieldNames") {
+            selectable()
+            crud { create { api {} } }
+        }
+
+    }
+
+
+    @Test
+    fun `a Selectable Entity must have a CRUD declaration`() {
+
+        assertRejected("no crud {} declaration") {
+            refDtoFieldNames("name")
+            selectable()
+        }
+
+    }
+
+
+    @Test
+    fun `a Selectable Entity must not turn its CrudListener off`() {
+
+        assertRejected("withCrudListener(false)") {
+            refDtoFieldNames("name")
+            selectable()
+            crud {
+                withCrudListener(false)
+                create { api {} }
+            }
+        }
+
+    }
+
+
+    @Test
+    fun `a Selectable Entity must not have a composite primary key`() {
+
+        assertRejected("single UUID primary key named 'id'") {
+            field("id", FieldTypes.uuid) {
+                fieldDisplayName("Key")
+                primaryKey()
+            }
+            field("other", FieldTypes.uuid) {
+                fieldDisplayName("Key")
+                primaryKey()
+            }
+            refDtoFieldNames("name")
+            selectable()
+            crud { create { api {} } }
+        }
+
+    }
+
+
+    @Test
+    fun `a Selectable Entity's primary key must be a UUID`() {
+
+        assertRejected("single UUID primary key named 'id'") {
+            field("id", FieldTypes.string) {
+                fieldDisplayName("Key")
+                primaryKey()
+            }
+            refDtoFieldNames("name")
+            selectable()
+            crud { create { api {} } }
+        }
+
+    }
+
+
+    @Test
+    fun `a Selectable Entity's primary key must be named id`() {
+
+        assertRejected("single UUID primary key named 'id'") {
+            field("code", FieldTypes.uuid) {
+                fieldDisplayName("Key")
+                primaryKey()
+            }
+            refDtoFieldNames("name")
+            selectable()
+            crud { create { api {} } }
+        }
+
+    }
+
+
+    private fun assertRejected(reason: String, init: EntityDefBuilder.() -> Unit) {
+
+        assertThatThrownBy { thing(init) }
+            .isInstanceOf(ModelDefinitionException::class.java)
+            .hasMessageContaining("BigThing")
+            .hasMessageContaining(reason)
+
+    }
+
+
+}

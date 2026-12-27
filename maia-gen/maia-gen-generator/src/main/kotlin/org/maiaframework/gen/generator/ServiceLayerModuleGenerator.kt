@@ -11,6 +11,7 @@ import org.maiaframework.gen.renderers.TimelineBlotterSearchServiceRenderer
 import org.maiaframework.gen.renderers.ForeignKeyReferenceServiceRenderer
 import org.maiaframework.gen.renderers.RequestDtoHandlerRenderer
 import org.maiaframework.gen.renderers.SearchDtoSearchServiceRenderer
+import org.maiaframework.gen.renderers.SelectOptionsServiceRenderer
 import org.maiaframework.gen.renderers.TypeaheadCrudListenerRenderer
 import org.maiaframework.gen.renderers.TypeaheadServiceRenderer
 import org.maiaframework.gen.spec.definition.BlotterEsDocSourceDef
@@ -54,6 +55,16 @@ class ServiceLayerModuleGenerator(
         `render TableDtoSearchServices`()
         `render EntityHistoryBlotterServices`()
         `render TimelineBlotterServices`()
+        `render select options services`()
+
+    }
+
+
+    private fun `render select options services`() {
+
+        this.applicationModelDef.selectOptionsDefs.forEach {
+            SelectOptionsServiceRenderer(it).renderToDir(this.kotlinOutputDir)
+        }
 
     }
 

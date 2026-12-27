@@ -67,6 +67,10 @@ class ApplicationModelDef(
     val entityCrudApiDefs = entityDefs.mapNotNull { it.entityCrudApiDef }
 
 
+    /** One for each Selectable Entity. */
+    val selectOptionsDefs: List<SelectOptionsDef> = entityDefs.mapNotNull { it.selectOptionsDef }
+
+
     val fetchForEditDtoDefs = entityDefs.filter { it.isConcrete }.mapNotNull { it.fetchForEditDtoDef }
 
 

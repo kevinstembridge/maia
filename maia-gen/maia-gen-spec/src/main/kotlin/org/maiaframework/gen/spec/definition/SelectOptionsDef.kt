@@ -1,0 +1,54 @@
+package org.maiaframework.gen.spec.definition
+
+import org.maiaframework.gen.spec.definition.builders.ClassDefBuilder.Companion.aClassDef
+import org.maiaframework.gen.spec.definition.lang.ParameterizedType
+
+
+/**
+ * What is generated to serve the list of a Selectable Entity (ADR-0019): a Hazelcast map of the Entity's RefDto keyed
+ * by id, the repo that owns it, and the service and endpoint that return it.
+ */
+class SelectOptionsDef(
+    val entityDef: EntityDef,
+    val selectableDef: SelectableDef
+) {
+
+
+    val entityRefDef = entityDef.entityRefDef
+
+
+    private val packageName = entityDef.packageName
+
+
+    private val baseName = "${entityDef.entityBaseName}SelectOptions"
+
+
+    val hazelcastMapName: String = "${entityDef.entityBaseName.toSnakeCase()}_select_options"
+
+
+    /** The Entity's module is left out, because applications restrict access by module. */
+    val endpointUrl: String = "/api/select-options/${entityDef.entityBaseName.toKebabCase()}"
+
+
+    val hazelcastSerializerClassDef = aClassDef(entityRefDef.refDtoFqcn.withSuffix("Serializer"))
+        .withClassAnnotation(AnnotationDefs.SPRING_COMPONENT)
+        .withInterface(ParameterizedTypes.hazelcastCompactSerializer(ParameterizedType(entityRefDef.refDtoFqcn)))
+        .build()
+
+
+    val repoClassDef = aClassDef(packageName.uqcn("${baseName}Repo"))
+        .withClassAnnotation(AnnotationDefs.SPRING_REPOSITORY)
+        .build()
+
+
+    val serviceClassDef = aClassDef(packageName.uqcn("${baseName}Service"))
+        .withClassAnnotation(AnnotationDefs.SPRING_SERVICE)
+        .build()
+
+
+    val endpointClassDef = aClassDef(packageName.uqcn("${baseName}Endpoint"))
+        .withClassAnnotation(AnnotationDefs.SPRING_REST_CONTROLLER)
+        .build()
+
+
+}

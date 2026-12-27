@@ -4,10 +4,7 @@ import org.maiaframework.gen.spec.definition.Fqcns
 import org.maiaframework.gen.spec.definition.SearchDtoDef
 import org.maiaframework.gen.spec.definition.HazelcastMapDef
 import org.maiaframework.gen.spec.definition.SearchableDtoDef
-import org.maiaframework.gen.spec.definition.lang.ClassFieldDef
 import org.maiaframework.gen.spec.definition.lang.ClassFieldDef.Companion.aClassField
-import org.maiaframework.gen.spec.definition.lang.EntityRefFieldType
-import java.security.MessageDigest
 
 
 /**
@@ -275,38 +272,11 @@ class HazelcastBlotterRepoRenderer(
             |
             |
             |        /** Identifies the row shape of ${rowDtoDef.uqcn}: a hash of its field names and types. */
-            |        const val SHAPE_STAMP = "${shapeStamp()}"
+            |        const val SHAPE_STAMP = "${shapeStampOf(rowDtoDef.dtoDef)}"
             |
             |
             |    }
             |""".trimMargin())
-
-    }
-
-
-    /** A hash of the stored DTO's name (the compact type name) and the names, types and nullability of its fields, including those of embedded entity refs. */
-    private fun shapeStamp(): String {
-
-        val description = "${rowDtoDef.uqcn}|" + describe(rowDtoDef.dtoDef.allFieldsSorted)
-
-        val digest = MessageDigest.getInstance("SHA-256").digest(description.toByteArray())
-
-        return digest.take(8).joinToString("") { "%02x".format(it) }
-
-    }
-
-
-    private fun describe(fields: List<ClassFieldDef>): String {
-
-        return fields.joinToString(";") { field ->
-
-            val type = field.fieldType
-
-            val nested = if (type is EntityRefFieldType) "{" + describe(type.entityRefDef.dtoDef.allFieldsSorted) + "}" else ""
-
-            "${field.classFieldName}:${field.fqcn}:${field.nullable}$nested"
-
-        }
 
     }
 

@@ -1,21 +1,20 @@
 package org.maiaframework.gen.renderers
 
 import org.maiaframework.gen.spec.definition.EntityDef
-import org.maiaframework.gen.spec.definition.SearchDtoDef
 import org.maiaframework.gen.spec.definition.Fqcns
 import org.maiaframework.gen.spec.definition.lang.ClassDef
 import org.maiaframework.gen.spec.definition.lang.ClassFieldDef
 import org.maiaframework.gen.spec.definition.lang.ClassFieldDef.Companion.aClassField
 
 
-/** A Hazelcast-backed Blotter's map: its name, and the row DTO it stores. */
-data class HazelcastBlotterMap(val mapName: String, val rowDtoDef: SearchDtoDef)
+/** The map behind a Hazelcast-backed Blotter or a Selectable Entity: its name, and the serializer of the DTO it stores. */
+data class HazelcastDtoMap(val mapName: String, val serializerClassDef: ClassDef)
 
 
 class HazelcastEntityConfigRenderer(
     private val cacheableEntityDefs: List<EntityDef>,
     hazelcastEntityConfigClassDef: ClassDef,
-    private val hazelcastBlotterMaps: List<HazelcastBlotterMap> = emptyList()
+    private val hazelcastDtoMaps: List<HazelcastDtoMap> = emptyList()
 ) : AbstractKotlinRenderer(
     hazelcastEntityConfigClassDef
 ) {
@@ -45,11 +44,11 @@ class HazelcastEntityConfigRenderer(
 
         }
 
-        hazelcastBlotterMaps.forEach {
+        hazelcastDtoMaps.forEach {
 
             val classFieldDef = aClassField(
-                it.rowDtoDef.hazelcastSerializerClassDef.uqcn.firstToLower(),
-                it.rowDtoDef.hazelcastSerializerClassDef.fqcn
+                it.serializerClassDef.uqcn.firstToLower(),
+                it.serializerClassDef.fqcn
             ).privat().build()
 
             addConstructorArg(classFieldDef)
@@ -83,8 +82,8 @@ class HazelcastEntityConfigRenderer(
 
         }
 
-        hazelcastBlotterMaps.forEach {
-            appendLine("        ${it.rowDtoDef.hazelcastSerializerClassDef.uqcn.firstToLower()},")
+        hazelcastDtoMaps.forEach {
+            appendLine("        ${it.serializerClassDef.uqcn.firstToLower()},")
         }
 
         append("""
@@ -97,7 +96,7 @@ class HazelcastEntityConfigRenderer(
 
         // TODO render MapConfig for each cache that defines it
 
-        hazelcastBlotterMaps.forEach {
+        hazelcastDtoMaps.forEach {
             appendLine("        MapConfig(\"${it.mapName}\"),")
         }
 

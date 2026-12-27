@@ -3090,6 +3090,7 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
         superclass(subtypeLinkPlaceEntityDef)
         typeDiscriminator("COUNTRY")
         refDtoFieldNames("name")
+        selectable()
         index {
             indexName("subtype_link_country_name_key")
             unique()
@@ -3644,6 +3645,44 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
     ) {
         superclass(abstractSubtypeRootEntityDef)
         typeDiscriminator("SIBLING")
+    }
+
+
+    /**
+     * A Selectable Entity with a shortcode, in a module that its select options URL leaves out. `SubtypeLinkCountry` is
+     * another, which has no shortcode and is a subtype.
+     */
+    val selectableCountryEntityDef = entity(
+        "org.maiaframework.showcase.selectable",
+        "SelectableCountry",
+        recordVersionHistory = false,
+        deletable = Deletable.TRUE
+    ) {
+        moduleName("ops")
+        refDtoFieldNames("name", shortcodeFieldName = "code")
+        selectable()
+        field("name", FieldTypes.string) {
+            fieldDisplayName("Name")
+            editableByUser()
+            lengthConstraint(max = 100)
+        }
+        field("code", FieldTypes.string) {
+            fieldDisplayName("Code")
+            editableByUser()
+            lengthConstraint(max = 3)
+        }
+        crud {
+            authority(partySpec.writeAuthority)
+            create {
+                api {}
+            }
+            update {
+                api {}
+            }
+            delete {
+                api {}
+            }
+        }
     }
 
 

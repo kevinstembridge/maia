@@ -17,7 +17,7 @@ import org.maiaframework.gen.renderers.EntityRenderer
 import org.maiaframework.gen.renderers.EntityUpdaterRenderer
 import org.maiaframework.gen.renderers.EnumRenderer
 import org.maiaframework.gen.renderers.FormModelRenderer
-import org.maiaframework.gen.renderers.HazelcastBlotterMap
+import org.maiaframework.gen.renderers.HazelcastDtoMap
 import org.maiaframework.gen.renderers.HazelcastEntityConfigRenderer
 import org.maiaframework.gen.renderers.HazelcastSerializerRenderer
 import org.maiaframework.gen.renderers.RequestDtoRenderer
@@ -90,6 +90,7 @@ class DomainModuleGenerator(
         `render form models`()
         `render HazelcastEntityConfig`()
         `render RefDtos`()
+        `render select options serializers`()
         `render IntTypes`()
         `render LongTypes`()
         `render RequestDtos`()
@@ -139,14 +140,17 @@ class DomainModuleGenerator(
             .flatMap { it.entityDefs }
             .filter { it.cacheableDef != null }
 
-        val hazelcastBlotterDtoDefs = this.applicationModelDef.allSearchableDtoDefs
+        val hazelcastBlotterMaps = this.applicationModelDef.allSearchableDtoDefs
             .filter { it.isHazelcastBacked }
-            .map { HazelcastBlotterMap(it.hazelcastMapName, this.applicationModelDef.hazelcastRowDtoDefFor(it)) }
+            .map { HazelcastDtoMap(it.hazelcastMapName, this.applicationModelDef.hazelcastRowDtoDefFor(it).hazelcastSerializerClassDef) }
+
+        val selectOptionsMaps = this.applicationModelDef.selectOptionsDefs
+            .map { HazelcastDtoMap(it.hazelcastMapName, it.hazelcastSerializerClassDef) }
 
         HazelcastEntityConfigRenderer(
             cacheableEntityDefs,
             this.applicationModelDef.hazelcastEntityConfigClassDef,
-            hazelcastBlotterDtoDefs
+            hazelcastBlotterMaps + selectOptionsMaps
         ).renderToDir(this.kotlinOutputDir)
 
     }
@@ -159,6 +163,23 @@ class DomainModuleGenerator(
             .filter { it.hasRefDtoDef }
             .map { it.entityRefDef.dtoDef }
             .forEach { renderDto(it) }
+
+    }
+
+
+    private fun `render select options serializers`() {
+
+        this.applicationModelDef.selectOptionsDefs.forEach {
+
+            val refDtoDef = it.entityRefDef.dtoDef
+
+            HazelcastSerializerRenderer(
+                CacheName(refDtoDef.uqcn.toString()),
+                refDtoDef,
+                it.hazelcastSerializerClassDef
+            ).renderToDir(this.kotlinOutputDir)
+
+        }
 
     }
 
