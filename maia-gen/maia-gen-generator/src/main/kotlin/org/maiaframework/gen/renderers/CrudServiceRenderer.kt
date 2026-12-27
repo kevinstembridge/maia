@@ -99,6 +99,10 @@ class CrudServiceRenderer(
             addConstructorArg(ClassFieldDef.aClassField(this.entityDef.foreignKeyExistsLookupFieldName(field), this.entityDef.foreignKeyExistsLookupClassDef(field).fqcn).privat().build())
         }
 
+        this.entityDef.sharedReferenceRuleDefs.forEach { rule ->
+            addConstructorArg(ClassFieldDef.aClassField(this.entityDef.sharedReferenceLookupFieldName(rule), this.entityDef.sharedReferenceLookupClassDef(rule).fqcn).privat().build())
+        }
+
         if (this.entityDef.crudDef.withCrudListener.value) {
             addConstructorArg(ClassFieldDef.aClassField(this.entityDef.crudNotifierClassDef.uqcn.firstToLower(), this.entityDef.crudNotifierClassDef.fqcn).privat().build())
         }
@@ -121,7 +125,8 @@ class CrudServiceRenderer(
         if (this.entityDef.hasEntityValidator) {
 
             val lookupNames = this.entityDef.validatorUniqueIndexDefs.map { this.entityDef.uniqueLookupFieldName(it) } +
-                    this.entityDef.validatorForeignKeyFieldDefs.map { this.entityDef.foreignKeyExistsLookupFieldName(it) }
+                    this.entityDef.validatorForeignKeyFieldDefs.map { this.entityDef.foreignKeyExistsLookupFieldName(it) } +
+                    this.entityDef.sharedReferenceRuleDefs.map { this.entityDef.sharedReferenceLookupFieldName(it) }
 
             blankLine()
             blankLine()
@@ -986,17 +991,6 @@ class CrudServiceRenderer(
         this.entityDef.entityCrudApiDef?.updateApiDef?.let { apiDef ->
             apiDef.inlineEditDtoDefs.forEach { `render inline update function`(it) }
         }
-
-    }
-
-
-    /** The lookups the Entity validator needs, passed by name from the service's own constructor parameters. */
-    private fun `entity validator constructor arguments`(): String {
-
-        val lookupNames = this.entityDef.validatorUniqueIndexDefs.map { this.entityDef.uniqueLookupFieldName(it) } +
-            this.entityDef.validatorForeignKeyFieldDefs.map { this.entityDef.foreignKeyExistsLookupFieldName(it) }
-
-        return lookupNames.joinToString(", ") { "$it = $it" }
 
     }
 

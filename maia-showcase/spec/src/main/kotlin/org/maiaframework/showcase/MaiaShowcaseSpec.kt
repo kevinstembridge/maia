@@ -3175,6 +3175,7 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
             nullable()
             editableByUser()
         }
+        sameReference("region", "country")
         index {
             indexName("subtype_link_city_country_region_name_key")
             unique()

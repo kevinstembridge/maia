@@ -24,6 +24,7 @@ import org.maiaframework.gen.spec.definition.LongTypeDef
 import org.maiaframework.gen.spec.definition.ModelDefinitionException
 import org.maiaframework.gen.spec.definition.ModuleName
 import org.maiaframework.gen.spec.definition.SelectableDef
+import org.maiaframework.gen.spec.definition.SharedReferenceRuleDef
 import org.maiaframework.gen.spec.definition.SimpleResponseDtoDef
 import org.maiaframework.gen.spec.definition.StringTypeDef
 import org.maiaframework.gen.spec.definition.StringValueClassDef
@@ -46,6 +47,7 @@ import org.maiaframework.gen.spec.definition.flags.WithHandCodedEntityDao
 import org.maiaframework.gen.spec.definition.flags.WithVersionHistory
 import org.maiaframework.gen.spec.definition.jdbc.TableColumnName
 import org.maiaframework.gen.spec.definition.lang.EnumFieldType
+import org.maiaframework.gen.spec.definition.lang.ForeignKeyFieldType
 import org.maiaframework.gen.spec.definition.lang.ClassFieldName
 import org.maiaframework.gen.spec.definition.lang.FieldType
 import org.maiaframework.gen.spec.definition.lang.FieldTypes
@@ -94,6 +96,10 @@ class EntityDefBuilder(
 
 
     private val pendingConditionalPresenceRules = mutableListOf<PendingConditionalPresenceRule>()
+
+
+    /** The foreign key and the shared foreign key of each declared Shared reference rule. */
+    private val pendingSharedReferenceRules = linkedSetOf<Pair<String, String>>()
 
 
     private var tableName: TableName? = null
@@ -160,6 +166,7 @@ class EntityDefBuilder(
         val entityFieldDefs = buildEntityFieldDefs()
         val indexDefs = buildIndexDefs(entityFieldDefs)
         val conditionalPresenceRuleDefs = buildConditionalPresenceRuleDefs(entityFieldDefs)
+        val sharedReferenceRuleDefs = buildSharedReferenceRuleDefs(entityFieldDefs)
         val crudDef = this.crudDefBuilder.build(this.superclassEntityDef)
 
         val recordVersionHistory = if (this.superclassEntityDef?.withVersionHistory?.value == true) {
@@ -203,6 +210,7 @@ class EntityDefBuilder(
             shortcodeFieldForEntityRef = this.shortcodeFieldForEntityRef,
             withEntityValidator = this.withEntityValidator,
             conditionalPresenceRuleDefs = conditionalPresenceRuleDefs,
+            sharedReferenceRuleDefs = sharedReferenceRuleDefs,
             selectableDef = this.selectableDef
         )
 
@@ -388,6 +396,59 @@ class EntityDefBuilder(
             }
 
             ConditionalPresenceRuleDef(pending.kind, dependent, whenField, pending.values)
+
+        }
+
+    }
+
+
+    private fun buildSharedReferenceRuleDefs(entityFieldDefs: List<EntityFieldDef>): List<SharedReferenceRuleDef> {
+
+        val allFields = entityFieldDefs + (this.superclassEntityDef?.allEntityFields ?: emptyList())
+
+        return this.pendingSharedReferenceRules.map { (fieldName, sharedFieldName) ->
+
+            val ruleDescription = "sameReference(\"$fieldName\", \"$sharedFieldName\") on entity '${this.entityBaseName}'"
+
+            if (!this.withEntityValidator.value) {
+                throw ModelDefinitionException("$ruleDescription is declared, but the Entity does not opt in to an Entity validator, which is what checks it. Set withEntityValidator = WithEntityValidator.TRUE.")
+            }
+
+            fun foreignKeyNamed(name: String): EntityFieldDef {
+
+                val field = allFields.firstOrNull { it.classFieldName.value == name }
+                    ?: throw ModelDefinitionException("$ruleDescription names field '$name', which does not exist on the entity.")
+
+                if (field.fieldType !is ForeignKeyFieldType) {
+                    throw ModelDefinitionException("$ruleDescription names field '$name', which is not a foreign key.")
+                }
+
+                return field
+
+            }
+
+            val field = foreignKeyNamed(fieldName)
+            val sharedField = foreignKeyNamed(sharedFieldName)
+
+            if (fieldName == sharedFieldName) {
+                throw ModelDefinitionException("$ruleDescription names the same field twice.")
+            }
+
+            // The Entity that a Self-reference points at is the one being built, so its fields are the ones at hand.
+            val target = field.foreignKeyFieldDef!!.target
+            val referencedFields = if (target.isSelfReference) allFields else target.entityDef.allEntityFields
+
+            val sharedFieldOnReferenced = referencedFields.firstOrNull { it.classFieldName == sharedField.classFieldName && it.fieldType is ForeignKeyFieldType }
+                ?: throw ModelDefinitionException("$ruleDescription cannot be checked: entity '${target.entityBaseName}' has no foreign key named '$sharedFieldName'. The shared foreign key must have the same name on both Entities.")
+
+            val sharedEntity = sharedField.foreignKeyFieldDef!!.foreignEntityBaseName
+            val sharedEntityOnReferenced = sharedFieldOnReferenced.foreignKeyFieldDef!!.foreignEntityBaseName
+
+            if (sharedEntity != sharedEntityOnReferenced) {
+                throw ModelDefinitionException("$ruleDescription could never pass: '$sharedFieldName' refers to '$sharedEntity' on '${this.entityBaseName}' but to '$sharedEntityOnReferenced' on '${target.entityBaseName}'.")
+            }
+
+            SharedReferenceRuleDef(field, sharedField)
 
         }
 
@@ -958,6 +1019,19 @@ class EntityDefBuilder(
         this.pendingConditionalPresenceRules.add(
             PendingConditionalPresenceRule(ConditionalPresenceKind.FORBIDDEN_WHEN, fieldName, whenFieldName, values.toList())
         )
+
+    }
+
+
+    /**
+     * A Shared reference rule: the record that the foreign key [fieldName] refers to must have the same
+     * [sharedFieldName] as this Entity, such as a City's region being in the City's own country. [sharedFieldName] is
+     * a foreign key with that name on both Entities. The rule does not apply when any of the references is missing.
+     * Checked by the Entity validator, so the Entity must opt in to one.
+     */
+    fun sameReference(fieldName: String, sharedFieldName: String) {
+
+        this.pendingSharedReferenceRules.add(fieldName to sharedFieldName)
 
     }
 

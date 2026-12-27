@@ -30,9 +30,10 @@ See the [Getting Started](getting_started.md) section to begin creating your fir
 ## Entity validators in a batch Job
 
 A generated Entity validator (for example `ValidationSampleValidator`) is a plain class. It takes its lookups through
-its constructor: one interface per unique index and per foreign key, all in the domain layer. REST uses the repo-backed
-defaults (`ValidationSampleUniqueLookups`, `ValidationSampleForeignKeyLookups`). A Job builds the same validator with
-its own lookups, for example wrapping the repo-backed ones in a cache that lives for one run:
+its constructor: one interface per unique index, per foreign key and per Shared reference rule, all in the domain
+layer. REST uses the repo-backed defaults (`ValidationSampleUniqueLookups`, `ValidationSampleForeignKeyLookups`). A
+Job builds the same validator with its own lookups, for example wrapping the repo-backed ones in a cache that lives
+for one run:
 
 ```kotlin
 val caching = CachingValidationSampleForeignKeyLookups(foreignKeyLookups, foreignKeyLookups)
@@ -145,3 +146,17 @@ Entities that have not opted in are unchanged. See ADR 0014 for the reasoning.
   form whose model lacks the dependent field, or has the other field in neither the model nor the fetched DTO.
   Whitespace-only text counts as absent in the form, which is stricter than the server. The deprecated reactive forms
   do not enforce the rules.
+- **Shared reference rules.** An opted-in Entity can declare `sameReference(field, sharedField)`: the record that the
+  foreign key `field` refers to must refer to the same record through `sharedField` as the Entity does, such as a
+  City's Region being in the City's own Country. `sharedField` is a foreign key with the same name on both Entities,
+  and inherited foreign keys count. A broken rule is a field-level Violation on `field` with the code `SAME_REFERENCE`
+  and the parameter `sharedField`. Its message, such as "Region must have the same Country", is made from the display
+  names and cannot be overridden. The rule runs on create and on every update, against the merged Entity. It does not
+  apply when `field` or `sharedField` is null, or when the referenced record has no `sharedField`. A referenced record
+  that does not exist, or is the wrong subtype, is reported only as `FOREIGN_KEY`. The validator takes one more lookup
+  per rule, `<Entity><SharedField>Of<Field>Lookup`, which returns the `sharedField` of the record that `field` refers
+  to, or null if there is none; the Entity's generated `ForeignKeyLookups` is the repo-backed default. A declaration
+  that cannot work (a field that does not exist or is not a foreign key, one field named twice, a referenced Entity
+  with no foreign key named `sharedField`, shared foreign keys that refer to different Entities, or an Entity that has
+  not opted in) is refused at generation time. The worked example is `region` on `SubtypeLinkCity`. The generated
+  forms do not enforce the rule; the server's refusal shows on the field.

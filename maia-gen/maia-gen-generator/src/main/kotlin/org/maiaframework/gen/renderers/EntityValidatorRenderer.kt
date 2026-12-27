@@ -6,6 +6,7 @@ import org.maiaframework.gen.spec.definition.ConditionalPresenceRuleDef
 import org.maiaframework.gen.spec.definition.DatabaseIndexDef
 import org.maiaframework.gen.spec.definition.EntityDef
 import org.maiaframework.gen.spec.definition.EntityFieldDef
+import org.maiaframework.gen.spec.definition.SharedReferenceRuleDef
 import org.maiaframework.gen.spec.definition.lang.BigDecimalFieldType
 import org.maiaframework.gen.spec.definition.lang.DoubleFieldType
 import org.maiaframework.gen.spec.definition.lang.IntFieldType
@@ -49,6 +50,10 @@ class EntityValidatorRenderer(
             addConstructorArg(ClassFieldDef.aClassField(entityDef.foreignKeyExistsLookupFieldName(field), entityDef.foreignKeyExistsLookupClassDef(field).fqcn).privat().build())
         }
 
+        this.entityDef.sharedReferenceRuleDefs.forEach { rule ->
+            addConstructorArg(ClassFieldDef.aClassField(entityDef.sharedReferenceLookupFieldName(rule), entityDef.sharedReferenceLookupClassDef(rule).fqcn).privat().build())
+        }
+
     }
 
 
@@ -70,6 +75,8 @@ class EntityValidatorRenderer(
         this.entityDef.allEntityFieldsSorted.forEach { renderFieldChecks(it) }
 
         this.entityDef.conditionalPresenceRuleDefs.forEach { renderConditionalPresenceCheck(it) }
+
+        this.entityDef.sharedReferenceRuleDefs.forEach { renderSharedReferenceCheck(it) }
 
         this.entityDef.validatorUniqueIndexDefs.filter { it.isMultiField }.forEach { renderMultiFieldUniqueCheck(it) }
 
@@ -105,6 +112,34 @@ class EntityValidatorRenderer(
 
         blankLine()
         appendLine("        if (entity.$dependentName $presenceTest && $whenExpression $membershipTest listOf($valueList)) { violations.add(ConstraintKind.${rule.kind.name}, \"$dependentName\", $parameters, \"$message\") }")
+
+    }
+
+
+    /**
+     * A Shared reference rule is a field-level Violation on the reference to the record that disagrees. A referenced
+     * record that does not exist is reported by the foreign key check alone: the lookup answers null when it is the
+     * disagreeing one, and the shared one is confirmed to exist before the rule is reported as broken.
+     */
+    private fun renderSharedReferenceCheck(rule: SharedReferenceRuleDef) {
+
+        val field = rule.fieldDef
+        val sharedField = rule.sharedFieldDef
+        val name = field.classFieldName.value
+        val sharedName = sharedField.classFieldName.value
+        val lookup = this.entityDef.sharedReferenceLookupFieldName(rule)
+        val existsLookup = this.entityDef.foreignKeyExistsLookupFieldName(sharedField)
+        val message = "${`escaped label of`(field)} must have the same ${`escaped label of`(sharedField)}"
+
+        fun safeCall(field: EntityFieldDef) = if (field.nullable) "?." else "."
+
+        blankLine()
+        appendLine("        entity.$name${safeCall(field)}let { value ->")
+        appendLine("            entity.$sharedName${safeCall(sharedField)}let { shared ->")
+        appendLine("                val sharedOfValue = this.$lookup.${rule.lookupFunctionName}(value)")
+        appendLine("                if (sharedOfValue != null && sharedOfValue != shared && this.$existsLookup.${sharedName}Exists(shared)) { violations.add(ConstraintKind.SAME_REFERENCE, \"$name\", mapOf(\"sharedField\" to \"$sharedName\"), \"$message\") }")
+        appendLine("            }")
+        appendLine("        }")
 
     }
 

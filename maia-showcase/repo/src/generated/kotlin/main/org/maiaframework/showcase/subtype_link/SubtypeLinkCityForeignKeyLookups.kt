@@ -11,7 +11,7 @@ import java.util.UUID
 class SubtypeLinkCityForeignKeyLookups(
     private val subtypeLinkCountryRepo: SubtypeLinkCountryRepo,
     private val subtypeLinkRegionRepo: SubtypeLinkRegionRepo
-) : SubtypeLinkCityCountryExistsLookup, SubtypeLinkCityRegionExistsLookup {
+) : SubtypeLinkCityCountryExistsLookup, SubtypeLinkCityRegionExistsLookup, SubtypeLinkCityCountryOfRegionLookup {
 
 
     override fun countryExists(country: UUID): Boolean {
@@ -24,6 +24,13 @@ class SubtypeLinkCityForeignKeyLookups(
     override fun regionExists(region: UUID): Boolean {
 
         return this.subtypeLinkRegionRepo.existsByPrimaryKey(region)
+
+    }
+
+
+    override fun countryOfRegion(region: UUID): UUID? {
+
+        return this.subtypeLinkRegionRepo.findByPrimaryKeyOrNull(region)?.country
 
     }
 
