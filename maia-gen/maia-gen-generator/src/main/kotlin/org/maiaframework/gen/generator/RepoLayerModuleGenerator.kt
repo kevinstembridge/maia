@@ -12,6 +12,7 @@ import org.maiaframework.gen.renderers.ForeignKeyLookupsRenderer
 import org.maiaframework.gen.renderers.UniqueLookupsRenderer
 import org.maiaframework.gen.renderers.ResponseDtoRepoRenderer
 import org.maiaframework.gen.renderers.SearchableDtoRepoRenderer
+import org.maiaframework.gen.renderers.SelectOptionsRepoRenderer
 import org.maiaframework.gen.spec.definition.SearchableDtoDef
 
 
@@ -45,6 +46,16 @@ class RepoLayerModuleGenerator(
         `render EntityDetailDto repos`()
         `render EntityHistoryBlotter repos`()
         `render TimelineBlotter repos`()
+        `render select options repos`()
+
+    }
+
+
+    private fun `render select options repos`() {
+
+        this.applicationModelDef.selectOptionsDefs.forEach {
+            SelectOptionsRepoRenderer(it).renderToDir(this.kotlinOutputDir)
+        }
 
     }
 

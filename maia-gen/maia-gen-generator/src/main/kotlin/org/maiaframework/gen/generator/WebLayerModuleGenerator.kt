@@ -2,6 +2,7 @@ package org.maiaframework.gen.generator
 
 import org.maiaframework.gen.renderers.*
 import org.maiaframework.gen.renderers.RequestDtoEndpointRenderer
+import org.maiaframework.gen.renderers.SelectOptionsEndpointRenderer
 import org.maiaframework.gen.renderers.TimelineBlotterSearchEndpointRenderer
 import org.maiaframework.gen.spec.definition.*
 import org.maiaframework.gen.spec.definition.flags.WithGeneratedEndpoint
@@ -42,6 +43,16 @@ class WebLayerModuleGenerator(
         renderTypeaheadEndpoints()
         renderEntityHistoryBlotterEndpoints()
         renderTimelineBlotterEndpoints()
+        renderSelectOptionsEndpoints()
+
+    }
+
+
+    private fun renderSelectOptionsEndpoints() {
+
+        this.applicationModelDef.selectOptionsDefs.forEach {
+            SelectOptionsEndpointRenderer(it).renderToDir(this.kotlinOutputDir)
+        }
 
     }
 
