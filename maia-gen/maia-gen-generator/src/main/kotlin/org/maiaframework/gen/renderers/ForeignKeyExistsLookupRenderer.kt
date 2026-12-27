@@ -9,7 +9,7 @@ import org.maiaframework.gen.spec.definition.EntityFieldDef
  * validator. It answers "does the row this key points at exist?".
  */
 class ForeignKeyExistsLookupRenderer(
-    entityDef: EntityDef,
+    private val entityDef: EntityDef,
     private val field: EntityFieldDef
 ) : AbstractKotlinRenderer(
     entityDef.foreignKeyExistsLookupClassDef(field)
@@ -22,7 +22,7 @@ class ForeignKeyExistsLookupRenderer(
 
         blankLine()
         blankLine()
-        appendLine("    fun ${this.field.classFieldName}Exists(${this.field.classFieldName}: ${this.field.fieldType.fqcn.uqcn}): Boolean")
+        appendLine("    fun ${this.entityDef.foreignKeyExistsLookupFunctionName(this.field)}(${this.field.classFieldName}: ${this.field.fieldType.fqcn.uqcn}): Boolean")
 
     }
 

@@ -33,10 +33,10 @@ class SubtypeLinkCityValidator(
             if (value != null && !this.regionExistsLookup.regionExists(value)) { violations.add(ConstraintKind.FOREIGN_KEY, "region", emptyMap(), "Region must reference an existing record") }
         }
 
-        entity.region?.let { value ->
-            entity.country.let { shared ->
-                val sharedOfValue = this.countryOfRegionLookup.countryOfRegion(value)
-                if (sharedOfValue != null && sharedOfValue != shared && this.countryExistsLookup.countryExists(shared)) { violations.add(ConstraintKind.SAME_REFERENCE, "region", mapOf("sharedField" to "country"), "Region must have the same Country") }
+        entity.region?.let { entityRegion ->
+            entity.country.let { entityCountry ->
+                val countryOfRegion = this.countryOfRegionLookup.countryOfRegion(entityRegion)
+                if (countryOfRegion != null && countryOfRegion != entityCountry && this.countryExistsLookup.countryExists(entityCountry)) { violations.add(ConstraintKind.SAME_REFERENCE, "region", mapOf("sharedField" to "country"), "Region must have the same Country") }
             }
         }
 

@@ -34,7 +34,7 @@ class ForeignKeyLookupsRenderer(
 
             blankLine()
             blankLine()
-            appendLine("    override fun ${field.classFieldName}Exists(${field.classFieldName}: ${field.fieldType.fqcn.uqcn}): Boolean {")
+            appendLine("    override fun ${this.entityDef.foreignKeyExistsLookupFunctionName(field)}(${field.classFieldName}: ${field.fieldType.fqcn.uqcn}): Boolean {")
             blankLine()
             appendLine("        return this.$repo.existsByPrimaryKey(${field.classFieldName})")
             blankLine()

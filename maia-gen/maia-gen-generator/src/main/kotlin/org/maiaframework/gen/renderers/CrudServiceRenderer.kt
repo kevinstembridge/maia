@@ -91,16 +91,8 @@ class CrudServiceRenderer(
             addConstructorArg(ClassFieldDef.aClassField(referencingEntityDef.entityRepoFqcn.uqcn.firstToLower(), referencingEntityDef.entityRepoFqcn).privat().build())
         }
 
-        this.entityDef.validatorUniqueIndexDefs.forEach { index ->
-            addConstructorArg(ClassFieldDef.aClassField(this.entityDef.uniqueLookupFieldName(index), this.entityDef.uniqueLookupClassDef(index).fqcn).privat().build())
-        }
-
-        this.entityDef.validatorForeignKeyFieldDefs.forEach { field ->
-            addConstructorArg(ClassFieldDef.aClassField(this.entityDef.foreignKeyExistsLookupFieldName(field), this.entityDef.foreignKeyExistsLookupClassDef(field).fqcn).privat().build())
-        }
-
-        this.entityDef.sharedReferenceRuleDefs.forEach { rule ->
-            addConstructorArg(ClassFieldDef.aClassField(this.entityDef.sharedReferenceLookupFieldName(rule), this.entityDef.sharedReferenceLookupClassDef(rule).fqcn).privat().build())
+        this.entityDef.validatorLookupDefs.forEach { lookup ->
+            addConstructorArg(ClassFieldDef.aClassField(lookup.fieldName, lookup.classDef.fqcn).privat().build())
         }
 
         if (this.entityDef.crudDef.withCrudListener.value) {
@@ -124,9 +116,7 @@ class CrudServiceRenderer(
 
         if (this.entityDef.hasEntityValidator) {
 
-            val lookupNames = this.entityDef.validatorUniqueIndexDefs.map { this.entityDef.uniqueLookupFieldName(it) } +
-                    this.entityDef.validatorForeignKeyFieldDefs.map { this.entityDef.foreignKeyExistsLookupFieldName(it) } +
-                    this.entityDef.sharedReferenceRuleDefs.map { this.entityDef.sharedReferenceLookupFieldName(it) }
+            val lookupNames = this.entityDef.validatorLookupDefs.map { it.fieldName }
 
             blankLine()
             blankLine()

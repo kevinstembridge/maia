@@ -42,16 +42,8 @@ class EntityValidatorRenderer(
 
     init {
 
-        this.entityDef.validatorUniqueIndexDefs.forEach { index ->
-            addConstructorArg(ClassFieldDef.aClassField(entityDef.uniqueLookupFieldName(index), entityDef.uniqueLookupClassDef(index).fqcn).privat().build())
-        }
-
-        this.entityDef.validatorForeignKeyFieldDefs.forEach { field ->
-            addConstructorArg(ClassFieldDef.aClassField(entityDef.foreignKeyExistsLookupFieldName(field), entityDef.foreignKeyExistsLookupClassDef(field).fqcn).privat().build())
-        }
-
-        this.entityDef.sharedReferenceRuleDefs.forEach { rule ->
-            addConstructorArg(ClassFieldDef.aClassField(entityDef.sharedReferenceLookupFieldName(rule), entityDef.sharedReferenceLookupClassDef(rule).fqcn).privat().build())
+        this.entityDef.validatorLookupDefs.forEach { lookup ->
+            addConstructorArg(ClassFieldDef.aClassField(lookup.fieldName, lookup.classDef.fqcn).privat().build())
         }
 
     }
@@ -129,15 +121,21 @@ class EntityValidatorRenderer(
         val sharedName = sharedField.classFieldName.value
         val lookup = this.entityDef.sharedReferenceLookupFieldName(rule)
         val existsLookup = this.entityDef.foreignKeyExistsLookupFieldName(sharedField)
+        val existsFunction = this.entityDef.foreignKeyExistsLookupFunctionName(sharedField)
         val message = "${`escaped label of`(field)} must have the same ${`escaped label of`(sharedField)}"
+
+        // The prefix keeps a foreign key named "entity" or "violations" from hiding what validate() itself declares.
+        val value = "entity${name.replaceFirstChar { it.uppercase() }}"
+        val sharedValue = "entity${sharedName.replaceFirstChar { it.uppercase() }}"
+        val sharedValueOfReferenced = rule.lookupFunctionName
 
         fun safeCall(field: EntityFieldDef) = if (field.nullable) "?." else "."
 
         blankLine()
-        appendLine("        entity.$name${safeCall(field)}let { value ->")
-        appendLine("            entity.$sharedName${safeCall(sharedField)}let { shared ->")
-        appendLine("                val sharedOfValue = this.$lookup.${rule.lookupFunctionName}(value)")
-        appendLine("                if (sharedOfValue != null && sharedOfValue != shared && this.$existsLookup.${sharedName}Exists(shared)) { violations.add(ConstraintKind.SAME_REFERENCE, \"$name\", mapOf(\"sharedField\" to \"$sharedName\"), \"$message\") }")
+        appendLine("        entity.$name${safeCall(field)}let { $value ->")
+        appendLine("            entity.$sharedName${safeCall(sharedField)}let { $sharedValue ->")
+        appendLine("                val $sharedValueOfReferenced = this.$lookup.${rule.lookupFunctionName}($value)")
+        appendLine("                if ($sharedValueOfReferenced != null && $sharedValueOfReferenced != $sharedValue && this.$existsLookup.$existsFunction($sharedValue)) { violations.add(ConstraintKind.SAME_REFERENCE, \"$name\", mapOf(\"sharedField\" to \"$sharedName\"), \"$message\") }")
         appendLine("            }")
         appendLine("        }")
 
@@ -275,7 +273,8 @@ class EntityValidatorRenderer(
 
         if (field in this.entityDef.validatorForeignKeyFieldDefs) {
             val lookup = this.entityDef.foreignKeyExistsLookupFieldName(field)
-            val test = `guard against null`(nullable, "value", "!this.$lookup.${field.classFieldName}Exists(value)")
+            val function = this.entityDef.foreignKeyExistsLookupFunctionName(field)
+            val test = `guard against null`(nullable, "value", "!this.$lookup.$function(value)")
             checks.add("if ($test) { ${violation("FOREIGN_KEY", "emptyMap()", "must reference an existing record")} }")
         }
 
