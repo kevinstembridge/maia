@@ -1756,15 +1756,14 @@ class JdbcDaoRenderer(
             renderSqlParamAddValueFor(field, "                ", entityParameterName = null, 12, { line -> appendLine(line) })
         }
 
-        append(
-            """
+        append("""
             |           }
             |        )
             |       
             |        return count > 0
             |       
             |    }
-            """.trimMargin()
+            |""".trimMargin()
         )
 
     }
