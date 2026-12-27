@@ -109,11 +109,7 @@ class AlphaAgGridRepo(private val dao: AlphaAgGridDao) {
 
     fun entityRefFor(id: UUID): AlphaAgGridRefDto {
 
-        val entity = findByPrimaryKey(id)
-        return AlphaAgGridRefDto(
-            id = entity.id,
-            displayName = entity.someString
-        )
+        return dao.findRefByPrimaryKey(id)
 
     }
 

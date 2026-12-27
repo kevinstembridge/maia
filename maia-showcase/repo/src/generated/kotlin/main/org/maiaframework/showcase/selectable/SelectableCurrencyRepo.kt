@@ -136,11 +136,7 @@ class SelectableCurrencyRepo(private val dao: SelectableCurrencyDao) {
 
     fun entityRefFor(id: UUID): SelectableCurrencyRefDto {
 
-        val entity = findByPrimaryKey(id)
-        return SelectableCurrencyRefDto(
-            id = entity.id,
-            displayName = entity.name
-        )
+        return dao.findRefByPrimaryKey(id)
 
     }
 

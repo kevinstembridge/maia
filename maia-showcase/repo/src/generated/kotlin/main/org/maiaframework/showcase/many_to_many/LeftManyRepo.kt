@@ -143,11 +143,7 @@ class LeftManyRepo(private val dao: LeftManyDao) {
 
     fun entityRefFor(id: UUID): LeftManyRefDto {
 
-        val entity = findByPrimaryKey(id)
-        return LeftManyRefDto(
-            id = entity.id,
-            displayName = entity.someString
-        )
+        return dao.findRefByPrimaryKey(id)
 
     }
 

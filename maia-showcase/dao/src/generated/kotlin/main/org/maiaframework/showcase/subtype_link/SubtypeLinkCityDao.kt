@@ -30,6 +30,9 @@ class SubtypeLinkCityDao(
     private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
+    private val refRowMapper = SubtypeLinkCityRefDtoRowMapper()
+
+
     private val fetchForEditDtoRowMapper = SubtypeLinkCityFetchForEditDtoRowMapper()
 
 
@@ -170,6 +173,29 @@ class SubtypeLinkCityDao(
             },
             this.entityRowMapper
         )
+
+    }
+
+
+    @Throws(EntityNotFoundException::class)
+    fun findRefByPrimaryKey(id: UUID): SubtypeLinkCityRefDto {
+
+        return jdbcOps.queryForList(
+            "select id, name from maia.subtype_link_place where id = :id and type_discriminator = 'CITY'",
+            SqlParams().apply {
+                addValue("id", id)
+            },
+            this.refRowMapper
+        ).firstOrNull()
+            ?: throw EntityNotFoundException(
+                EntityClassAndPk(
+                    SubtypeLinkCityEntity::class.java,
+                    mapOf(
+                        "id" to id,
+                    )
+                ),
+                SubtypeLinkCityEntityMeta.TABLE_NAME
+            )
 
     }
 

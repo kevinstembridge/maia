@@ -27,6 +27,9 @@ class BravoAgGridDao(
     private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
+    private val refRowMapper = BravoAgGridRefDtoRowMapper()
+
+
     fun insert(entity: BravoAgGridEntity) {
 
         jdbcOps.update(
@@ -160,6 +163,29 @@ class BravoAgGridDao(
             },
             this.entityRowMapper
         )
+
+    }
+
+
+    @Throws(EntityNotFoundException::class)
+    fun findRefByPrimaryKey(id: UUID): BravoAgGridRefDto {
+
+        return jdbcOps.queryForList(
+            "select id, some_string from maia.bravo_ag_grid where id = :id",
+            SqlParams().apply {
+                addValue("id", id)
+            },
+            this.refRowMapper
+        ).firstOrNull()
+            ?: throw EntityNotFoundException(
+                EntityClassAndPk(
+                    BravoAgGridEntity::class.java,
+                    mapOf(
+                        "id" to id,
+                    )
+                ),
+                BravoAgGridEntityMeta.TABLE_NAME
+            )
 
     }
 

@@ -173,11 +173,7 @@ class AmyProjectRepo(private val dao: AmyProjectDao) {
 
     fun entityRefFor(id: UUID): AmyProjectRefDto {
 
-        val entity = findByPrimaryKey(id)
-        return AmyProjectRefDto(
-            id = entity.id,
-            displayName = entity.name
-        )
+        return dao.findRefByPrimaryKey(id)
 
     }
 

@@ -268,6 +268,19 @@ class JdbcDaoRenderer(
 
         }
 
+        if (entityDef.hasRefQueries) {
+
+            val refRowMapperClassDef = entityDef.entityRefDef.rowMapperDef.classDef
+            addImportFor(refRowMapperClassDef.fqcn)
+
+            append("""
+                |
+                |
+                |    private val refRowMapper = ${refRowMapperClassDef.uqcn}()
+                |""".trimMargin())
+
+        }
+
         if (this.entityDef.isModifiable == false && this.entityDef.isHistoryEntity == false && this.entityDef.uniqueIndexDefs.isNotEmpty()) {
 
             addImportFor(Fqcns.MAIA_JDBC_ROW_MAPPER)
@@ -312,6 +325,8 @@ class JdbcDaoRenderer(
         `render the findByPrimaryKey function`()
         `render the findByPrimaryKeyOrNull function`()
         `render the findAllByPrimaryKeys function`()
+        `render the findRefByPrimaryKey function`()
+        `render the findRefsByPrimaryKeys function`()
         `render the findVersionByPrimaryKey function`()
         `render the existsByPrimaryKey function`()
         `render finders for indexes`()
@@ -324,6 +339,7 @@ class JdbcDaoRenderer(
         `render the findAllPrimaryKeysAsSequence function`()
         `render the findAllByFilterAndPageRequest function`()
         `render the findAllAsSequence function`()
+        `render the findAllRefsAsSequence function`()
         `render the existsBy functions`()
         `render the fetchForEdit function`()
         `render upsert for primary key`()
@@ -848,15 +864,25 @@ class JdbcDaoRenderer(
     private fun `render the findByPrimaryKey function`() {
 
         this.entityDef.primaryKeyClassFields.forEach { addImportFor(it.fieldType) }
-        addImportFor(Fqcns.MAIA_ENTITY_NOT_FOUND_EXCEPTION)
-        addImportFor(Fqcns.MAIA_ENTITY_CLASS_AND_PK)
-
         blankLine()
         blankLine()
         appendLine("    @Throws(EntityNotFoundException::class)")
         appendLine("    fun findByPrimaryKey($primaryKeyNameAndType): ${entityDef.entityUqcn} {")
         blankLine()
         appendLine("        return findByPrimaryKeyOrNull($primaryKeyFieldNames)")
+        `render the throw if not found`()
+        blankLine()
+        appendLine("    }")
+
+    }
+
+
+    /** Completes a `return` of a query result that may be null. */
+    private fun `render the throw if not found`() {
+
+        addImportFor(Fqcns.MAIA_ENTITY_NOT_FOUND_EXCEPTION)
+        addImportFor(Fqcns.MAIA_ENTITY_CLASS_AND_PK)
+
         appendLine("            ?: throw EntityNotFoundException(")
         appendLine("                EntityClassAndPk(")
         appendLine("                    ${entityDef.entityUqcn}::class.java,")
@@ -880,8 +906,6 @@ class JdbcDaoRenderer(
         appendLine("                ),")
         appendLine("                ${entityDef.metaClassDef.uqcn}.TABLE_NAME")
         appendLine("            )")
-        blankLine()
-        appendLine("    }")
 
     }
 
@@ -890,10 +914,6 @@ class JdbcDaoRenderer(
 
         val fieldNamesAndTypesCsv = this.entityDef.primaryKeyFields.joinToString(", ") {
             "${it.classFieldName}: ${it.fieldType.unqualifiedToString}"
-        }
-
-        val whereClauseFields = this.entityDef.primaryKeyFields.joinToString(" and ") {
-            "${it.tableColumnName} = :${it.classFieldName}"
         }
 
         blankLine()
@@ -906,8 +926,23 @@ class JdbcDaoRenderer(
         }
 
         blankLine()
+        `render the query by primary key`(EffectiveTimestampRendererHelper.selectStarClause(entityDef), "this.entityRowMapper")
+        blankLine()
+        appendLine("    }")
+
+
+    }
+
+
+    /** A `return` of the one row with the given primary key, or null. */
+    private fun `render the query by primary key`(selectClause: String, rowMapper: String) {
+
+        val whereClauseFields = this.entityDef.primaryKeyFields.joinToString(" and ") {
+            "${it.tableColumnName} = :${it.classFieldName}"
+        }
+
         appendLine("        return jdbcOps.queryForList(")
-        appendLine("            \"${EffectiveTimestampRendererHelper.selectStarClause(entityDef)} from ${this.entityDef.schemaAndTableName} where $whereClauseFields$andSubtypeRows\",")
+        appendLine("            \"$selectClause from ${this.entityDef.schemaAndTableName} where $whereClauseFields$andSubtypeRows\",")
         appendLine("            SqlParams().apply {")
 
         if (entityDef.hasCompositePrimaryKey) {
@@ -925,11 +960,47 @@ class JdbcDaoRenderer(
         }
 
         appendLine("            },")
-        appendLine("            this.entityRowMapper")
+        appendLine("            $rowMapper")
         appendLine("        ).firstOrNull()")
+
+    }
+
+
+    private fun `render the findRefByPrimaryKey function`() {
+
+        if (entityDef.hasFindRefByPrimaryKeyQuery == false) {
+            return
+        }
+
+        val entityRefDef = entityDef.entityRefDef
+        addImportFor(entityRefDef.refDtoFqcn)
+        addImportFor(Fqcns.MAIA_SQL_PARAMS)
+
+        blankLine()
+        blankLine()
+        appendLine("    @Throws(EntityNotFoundException::class)")
+        appendLine("    fun findRefByPrimaryKey($primaryKeyNameAndType): ${entityRefDef.dtoUqcn} {")
+        blankLine()
+        `render the query by primary key`(refSelectClause(), "this.refRowMapper")
+        `render the throw if not found`()
         blankLine()
         appendLine("    }")
 
+    }
+
+
+    /** Selects only the columns that the RefDto row mapper reads. */
+    private fun refSelectClause(): String {
+
+        val entityRefDef = entityDef.entityRefDef
+
+        val columns = listOfNotNull(
+            entityRefDef.pkEntityFieldDef,
+            entityRefDef.displayNameEntityFieldDef,
+            entityRefDef.shortcodeEntityFieldDef
+        ).map { it.tableColumnName.value }.distinct()
+
+        return "select ${columns.joinToString(", ")}"
 
     }
 
@@ -949,33 +1020,62 @@ class JdbcDaoRenderer(
 
         } else {
 
-            val pkField = entityDef.primaryKeyFields.single()
-            val pkFieldType = pkField.fieldType
-
-            addImportFor(pkFieldType)
-            addImportFor(Fqcns.SQL_TYPES)
-
-            val pkTypeName = pkFieldType.unqualifiedToString
-            val sqlTypeName = pkFieldType.sqlType ?: "VARCHAR"
-            val rawValueMappingExpression = `raw value mapping expression for`(pkFieldType)
-
-            appendLine("    fun findAllByPrimaryKeys(ids: List<$pkTypeName>): List<${entityDef.entityUqcn}> {")
-            blankLine()
-            appendLine("        if (ids.isEmpty()) {")
-            appendLine("            return emptyList()")
-            appendLine("        }")
-            blankLine()
-            appendLine("        return jdbcOps.queryForList(")
-            appendLine("            \"${EffectiveTimestampRendererHelper.selectStarClause(entityDef)} from ${entityDef.schemaAndTableName} where ${pkField.tableColumnName} in (:ids)$andSubtypeRows\",")
-            appendLine("            SqlParams().apply {")
-            appendLine("                addValue(\"ids\", ids.map { $rawValueMappingExpression }, Types.$sqlTypeName)")
-            appendLine("            },")
-            appendLine("            this.entityRowMapper")
-            appendLine("        )")
-            blankLine()
-            appendLine("    }")
+            `render a query by primary keys`(
+                "findAllByPrimaryKeys",
+                entityDef.entityUqcn.value,
+                EffectiveTimestampRendererHelper.selectStarClause(entityDef),
+                "this.entityRowMapper"
+            )
 
         }
+
+    }
+
+
+    private fun `render the findRefsByPrimaryKeys function`() {
+
+        if (entityDef.hasRefListQueries == false) {
+            return
+        }
+
+        val entityRefDef = entityDef.entityRefDef
+        addImportFor(entityRefDef.refDtoFqcn)
+
+        blankLine()
+        blankLine()
+        `render a query by primary keys`("findRefsByPrimaryKeys", entityRefDef.dtoUqcn.toString(), refSelectClause(), "this.refRowMapper")
+
+    }
+
+
+    /** For an Entity with a single primary key field. */
+    private fun `render a query by primary keys`(functionName: String, rowType: String, selectClause: String, rowMapper: String) {
+
+        val pkField = entityDef.primaryKeyFields.single()
+        val pkFieldType = pkField.fieldType
+
+        addImportFor(pkFieldType)
+        addImportFor(Fqcns.SQL_TYPES)
+
+        val pkTypeName = pkFieldType.unqualifiedToString
+        val sqlTypeName = pkFieldType.sqlType ?: "VARCHAR"
+        val rawValueMappingExpression = `raw value mapping expression for`(pkFieldType)
+
+        appendLine("    fun $functionName(ids: List<$pkTypeName>): List<$rowType> {")
+        blankLine()
+        appendLine("        if (ids.isEmpty()) {")
+        appendLine("            return emptyList()")
+        appendLine("        }")
+        blankLine()
+        appendLine("        return jdbcOps.queryForList(")
+        appendLine("            \"$selectClause from ${entityDef.schemaAndTableName} where ${pkField.tableColumnName} in (:ids)$andSubtypeRows\",")
+        appendLine("            SqlParams().apply {")
+        appendLine("                addValue(\"ids\", ids.map { $rawValueMappingExpression }, Types.$sqlTypeName)")
+        appendLine("            },")
+        appendLine("            $rowMapper")
+        appendLine("        )")
+        blankLine()
+        appendLine("    }")
 
     }
 
@@ -1339,6 +1439,31 @@ class JdbcDaoRenderer(
         }
         appendLine("            SqlParams(),")
         appendLine("            this.entityRowMapper,")
+        appendLine("        )")
+        blankLine()
+        appendLine("    }")
+
+    }
+
+
+    private fun `render the findAllRefsAsSequence function`() {
+
+        if (entityDef.hasRefListQueries == false) {
+            return
+        }
+
+        val entityRefDef = entityDef.entityRefDef
+        addImportFor(entityRefDef.refDtoFqcn)
+        addImportFor(Fqcns.MAIA_SQL_PARAMS)
+
+        blankLine()
+        blankLine()
+        appendLine("    fun findAllRefsAsSequence(): Sequence<${entityRefDef.dtoUqcn}> {")
+        blankLine()
+        appendLine("        return this.jdbcOps.queryForSequence(")
+        appendLine("            \"${refSelectClause()} from ${entityDef.schemaAndTableName}$whereSubtypeRows;\",")
+        appendLine("            SqlParams(),")
+        appendLine("            this.refRowMapper,")
         appendLine("        )")
         blankLine()
         appendLine("    }")

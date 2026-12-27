@@ -136,12 +136,7 @@ class SelectableCountryRepo(private val dao: SelectableCountryDao) {
 
     fun entityRefFor(id: UUID): SelectableCountryRefDto {
 
-        val entity = findByPrimaryKey(id)
-        return SelectableCountryRefDto(
-            id = entity.id,
-            displayName = entity.name,
-            shortcode = entity.code
-        )
+        return dao.findRefByPrimaryKey(id)
 
     }
 

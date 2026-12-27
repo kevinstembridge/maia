@@ -38,6 +38,9 @@ class OrgRoleDao(
     private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
+    private val refRowMapper = OrgRoleRefDtoRowMapper()
+
+
     fun insert(entity: OrgRoleEntity) {
 
         jdbcOps.update(
@@ -258,6 +261,29 @@ class OrgRoleDao(
             },
             this.entityRowMapper
         )
+
+    }
+
+
+    @Throws(EntityNotFoundException::class)
+    fun findRefByPrimaryKey(id: UUID): OrgRoleRefDto {
+
+        return jdbcOps.queryForList(
+            "select id, display_name from maia.org_role where id = :id",
+            SqlParams().apply {
+                addValue("id", id)
+            },
+            this.refRowMapper
+        ).firstOrNull()
+            ?: throw EntityNotFoundException(
+                EntityClassAndPk(
+                    OrgRoleEntity::class.java,
+                    mapOf(
+                        "id" to id,
+                    )
+                ),
+                OrgRoleEntityMeta.TABLE_NAME
+            )
 
     }
 

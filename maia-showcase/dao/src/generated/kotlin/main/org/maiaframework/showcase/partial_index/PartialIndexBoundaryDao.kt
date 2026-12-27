@@ -30,6 +30,9 @@ class PartialIndexBoundaryDao(
     private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
+    private val refRowMapper = PartialIndexBoundaryRefDtoRowMapper()
+
+
     private val fetchForEditDtoRowMapper = PartialIndexBoundaryFetchForEditDtoRowMapper()
 
 
@@ -172,6 +175,29 @@ class PartialIndexBoundaryDao(
             },
             this.entityRowMapper
         )
+
+    }
+
+
+    @Throws(EntityNotFoundException::class)
+    fun findRefByPrimaryKey(id: UUID): PartialIndexBoundaryRefDto {
+
+        return jdbcOps.queryForList(
+            "select id, name from maia.partial_index_boundary where id = :id",
+            SqlParams().apply {
+                addValue("id", id)
+            },
+            this.refRowMapper
+        ).firstOrNull()
+            ?: throw EntityNotFoundException(
+                EntityClassAndPk(
+                    PartialIndexBoundaryEntity::class.java,
+                    mapOf(
+                        "id" to id,
+                    )
+                ),
+                PartialIndexBoundaryEntityMeta.TABLE_NAME
+            )
 
     }
 

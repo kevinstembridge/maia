@@ -33,6 +33,9 @@ class LeftManyDao(
     private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
+    private val refRowMapper = LeftManyRefDtoRowMapper()
+
+
     private val fetchForEditDtoRowMapper = LeftManyFetchForEditDtoRowMapper(this.jdbcOps)
 
 
@@ -225,6 +228,29 @@ class LeftManyDao(
             },
             this.entityRowMapper
         )
+
+    }
+
+
+    @Throws(EntityNotFoundException::class)
+    fun findRefByPrimaryKey(id: UUID): LeftManyRefDto {
+
+        return jdbcOps.queryForList(
+            "select id, some_string from maia.left_many where id = :id",
+            SqlParams().apply {
+                addValue("id", id)
+            },
+            this.refRowMapper
+        ).firstOrNull()
+            ?: throw EntityNotFoundException(
+                EntityClassAndPk(
+                    LeftManyEntity::class.java,
+                    mapOf(
+                        "id" to id,
+                    )
+                ),
+                LeftManyEntityMeta.TABLE_NAME
+            )
 
     }
 

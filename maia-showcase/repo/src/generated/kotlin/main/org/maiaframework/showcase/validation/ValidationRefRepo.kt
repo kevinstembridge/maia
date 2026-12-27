@@ -82,11 +82,7 @@ class ValidationRefRepo(private val dao: ValidationRefDao) {
 
     fun entityRefFor(id: UUID): ValidationRefRefDto {
 
-        val entity = findByPrimaryKey(id)
-        return ValidationRefRefDto(
-            id = entity.id,
-            displayName = entity.name
-        )
+        return dao.findRefByPrimaryKey(id)
 
     }
 

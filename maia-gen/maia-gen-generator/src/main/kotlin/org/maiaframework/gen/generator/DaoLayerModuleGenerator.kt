@@ -129,9 +129,14 @@ class DaoLayerModuleGenerator(
 
     private fun `render RowMapperDefs`() {
 
-        this.applicationModelDef.rowMapperDefs.forEach { rowMapperDef ->
-            RowMapperRenderer(rowMapperDef).renderToDir(this.kotlinOutputDir)
-        }
+        val refQueryRowMapperDefs = this.applicationModelDef.entityHierarchies
+            .map { it.entityDef }
+            .filter { it.hasRefQueries }
+            .map { it.entityRefDef.rowMapperDef }
+
+        (this.applicationModelDef.rowMapperDefs + refQueryRowMapperDefs)
+            .distinctBy { it.classDef.fqcn }
+            .forEach { RowMapperRenderer(it).renderToDir(this.kotlinOutputDir) }
 
     }
 

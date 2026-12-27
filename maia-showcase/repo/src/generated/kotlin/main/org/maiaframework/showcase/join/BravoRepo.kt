@@ -150,11 +150,7 @@ class BravoRepo(private val dao: BravoDao) {
 
     fun entityRefFor(id: UUID): BravoRefDto {
 
-        val entity = findByPrimaryKey(id)
-        return BravoRefDto(
-            id = entity.id,
-            displayName = entity.someString
-        )
+        return dao.findRefByPrimaryKey(id)
 
     }
 

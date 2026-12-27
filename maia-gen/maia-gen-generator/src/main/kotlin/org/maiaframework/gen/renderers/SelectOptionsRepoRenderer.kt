@@ -55,8 +55,8 @@ class SelectOptionsRepoRenderer(
             |        shapeStamp = SHAPE_STAMP,
             |        maxRows = MAX_ROWS,
             |        idOf = { it.id },
-            |        findAllAsSequence = { dao.findAllAsSequence().map { entityRefFor(it) } },
-            |        findByIds = { ids -> dao.findAllByPrimaryKeys(ids.toList()).map { entityRefFor(it) } },
+            |        findAllAsSequence = { dao.findAllRefsAsSequence() },
+            |        findByIds = { ids -> dao.findRefsByPrimaryKeys(ids.toList()) },
             |        inReadTransaction = { block -> readOnlyTransaction.executeWithoutResult { block() } },
             |        settings = HazelcastClusterPopulator.settingsFrom(props.getStringOrNull(HazelcastClusterPopulator.LOCK_LEASE_PROPERTY)),
             |        tooLargeException = ::SelectableEntityTooLargeException
@@ -73,7 +73,6 @@ class SelectOptionsRepoRenderer(
         `render function onContextRefreshed`()
         `render functions refreshByIds and deleteById`()
         `render function populationMode`()
-        `render function entityRefFor`()
 
     }
 
@@ -181,21 +180,6 @@ class SelectOptionsRepoRenderer(
             |
             |
             |    private fun populationMode(propertyName: String): PopulationMode? = this.props.getEnumOrNull(propertyName, PopulationMode::class.java)
-            |""".trimMargin())
-
-    }
-
-
-    private fun `render function entityRefFor`() {
-
-        append("""
-            |
-            |
-            |    private fun entityRefFor(entity: ${entityDef.entityUqcn}): ${entityRefDef.dtoUqcn} {
-            |
-            |        return ${entityRefDef.constructionFrom("entity", "        ")}
-            |
-            |    }
             |""".trimMargin())
 
     }

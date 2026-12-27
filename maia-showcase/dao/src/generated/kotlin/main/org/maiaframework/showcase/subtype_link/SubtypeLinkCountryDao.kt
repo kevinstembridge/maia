@@ -30,6 +30,9 @@ class SubtypeLinkCountryDao(
     private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
+    private val refRowMapper = SubtypeLinkCountryRefDtoRowMapper()
+
+
     private val fetchForEditDtoRowMapper = SubtypeLinkCountryFetchForEditDtoRowMapper()
 
 
@@ -157,6 +160,46 @@ class SubtypeLinkCountryDao(
                 addValue("ids", ids.map { it }, Types.OTHER)
             },
             this.entityRowMapper
+        )
+
+    }
+
+
+    @Throws(EntityNotFoundException::class)
+    fun findRefByPrimaryKey(id: UUID): SubtypeLinkCountryRefDto {
+
+        return jdbcOps.queryForList(
+            "select id, name from maia.subtype_link_place where id = :id and type_discriminator = 'COUNTRY'",
+            SqlParams().apply {
+                addValue("id", id)
+            },
+            this.refRowMapper
+        ).firstOrNull()
+            ?: throw EntityNotFoundException(
+                EntityClassAndPk(
+                    SubtypeLinkCountryEntity::class.java,
+                    mapOf(
+                        "id" to id,
+                    )
+                ),
+                SubtypeLinkCountryEntityMeta.TABLE_NAME
+            )
+
+    }
+
+
+    fun findRefsByPrimaryKeys(ids: List<UUID>): List<SubtypeLinkCountryRefDto> {
+
+        if (ids.isEmpty()) {
+            return emptyList()
+        }
+
+        return jdbcOps.queryForList(
+            "select id, name from maia.subtype_link_place where id in (:ids) and type_discriminator = 'COUNTRY'",
+            SqlParams().apply {
+                addValue("ids", ids.map { it }, Types.OTHER)
+            },
+            this.refRowMapper
         )
 
     }
@@ -292,6 +335,17 @@ class SubtypeLinkCountryDao(
             "select * from maia.subtype_link_place where type_discriminator = 'COUNTRY';",
             SqlParams(),
             this.entityRowMapper,
+        )
+
+    }
+
+
+    fun findAllRefsAsSequence(): Sequence<SubtypeLinkCountryRefDto> {
+
+        return this.jdbcOps.queryForSequence(
+            "select id, name from maia.subtype_link_place where type_discriminator = 'COUNTRY';",
+            SqlParams(),
+            this.refRowMapper,
         )
 
     }

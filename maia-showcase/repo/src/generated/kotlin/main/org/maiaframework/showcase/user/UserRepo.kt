@@ -116,11 +116,7 @@ class UserRepo(private val dao: UserDao) {
 
     fun entityRefFor(id: UUID): UserRefDto {
 
-        val entity = findByPrimaryKey(id)
-        return UserRefDto(
-            id = entity.id,
-            displayName = entity.displayName
-        )
+        return dao.findRefByPrimaryKey(id)
 
     }
 

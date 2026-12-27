@@ -32,6 +32,9 @@ class SelfReferenceSampleDao(
     private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
+    private val refRowMapper = SelfReferenceSampleRefDtoRowMapper()
+
+
     private val fetchForEditDtoRowMapper = SelfReferenceSampleFetchForEditDtoRowMapper()
 
 
@@ -231,6 +234,29 @@ class SelfReferenceSampleDao(
             },
             this.entityRowMapper
         )
+
+    }
+
+
+    @Throws(EntityNotFoundException::class)
+    fun findRefByPrimaryKey(id: UUID): SelfReferenceSampleRefDto {
+
+        return jdbcOps.queryForList(
+            "select id, name from maia.self_reference_sample where id = :id",
+            SqlParams().apply {
+                addValue("id", id)
+            },
+            this.refRowMapper
+        ).firstOrNull()
+            ?: throw EntityNotFoundException(
+                EntityClassAndPk(
+                    SelfReferenceSampleEntity::class.java,
+                    mapOf(
+                        "id" to id,
+                    )
+                ),
+                SelfReferenceSampleEntityMeta.TABLE_NAME
+            )
 
     }
 

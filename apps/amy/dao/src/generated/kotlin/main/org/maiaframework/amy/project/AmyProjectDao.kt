@@ -37,6 +37,9 @@ class AmyProjectDao(
     private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
+    private val refRowMapper = AmyProjectRefDtoRowMapper()
+
+
     fun insert(entity: AmyProjectEntity) {
 
         jdbcOps.update(
@@ -278,6 +281,29 @@ class AmyProjectDao(
             },
             this.entityRowMapper
         )
+
+    }
+
+
+    @Throws(EntityNotFoundException::class)
+    fun findRefByPrimaryKey(id: UUID): AmyProjectRefDto {
+
+        return jdbcOps.queryForList(
+            "select id, name from amy.amy_project where id = :id",
+            SqlParams().apply {
+                addValue("id", id)
+            },
+            this.refRowMapper
+        ).firstOrNull()
+            ?: throw EntityNotFoundException(
+                EntityClassAndPk(
+                    AmyProjectEntity::class.java,
+                    mapOf(
+                        "id" to id,
+                    )
+                ),
+                AmyProjectEntityMeta.TABLE_NAME
+            )
 
     }
 

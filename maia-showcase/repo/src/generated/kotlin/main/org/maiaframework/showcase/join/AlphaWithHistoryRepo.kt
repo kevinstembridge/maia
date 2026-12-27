@@ -143,11 +143,7 @@ class AlphaWithHistoryRepo(private val dao: AlphaWithHistoryDao) {
 
     fun entityRefFor(id: UUID): AlphaWithHistoryRefDto {
 
-        val entity = findByPrimaryKey(id)
-        return AlphaWithHistoryRefDto(
-            id = entity.id,
-            displayName = entity.someString
-        )
+        return dao.findRefByPrimaryKey(id)
 
     }
 

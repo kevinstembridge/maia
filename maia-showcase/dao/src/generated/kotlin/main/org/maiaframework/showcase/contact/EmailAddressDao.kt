@@ -30,6 +30,9 @@ class EmailAddressDao(
     private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readString("email_address") { EmailAddress(it) } }
 
 
+    private val refRowMapper = EmailAddressRefDtoRowMapper()
+
+
     fun insert(entity: EmailAddressEntity) {
 
         jdbcOps.update(
@@ -151,6 +154,29 @@ class EmailAddressDao(
             },
             this.entityRowMapper
         )
+
+    }
+
+
+    @Throws(EntityNotFoundException::class)
+    fun findRefByPrimaryKey(emailAddress: EmailAddress): EmailAddressRefDto {
+
+        return jdbcOps.queryForList(
+            "select email_address from maia.email_address where email_address = :emailAddress",
+            SqlParams().apply {
+                addValue("emailAddress", emailAddress)
+            },
+            this.refRowMapper
+        ).firstOrNull()
+            ?: throw EntityNotFoundException(
+                EntityClassAndPk(
+                    EmailAddressEntity::class.java,
+                    mapOf(
+                        "emailAddress" to emailAddress,
+                    )
+                ),
+                EmailAddressEntityMeta.TABLE_NAME
+            )
 
     }
 

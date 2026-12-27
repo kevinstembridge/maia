@@ -136,11 +136,7 @@ class PartyRepo(private val dao: PartyDao) {
 
     fun entityRefFor(id: UUID): PartyRefDto {
 
-        val entity = findByPrimaryKey(id)
-        return PartyRefDto(
-            id = entity.id,
-            displayName = entity.displayName
-        )
+        return dao.findRefByPrimaryKey(id)
 
     }
 

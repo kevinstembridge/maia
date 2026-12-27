@@ -183,11 +183,7 @@ class SubtypeLinkCountryRepo(private val dao: SubtypeLinkCountryDao) {
 
     fun entityRefFor(id: UUID): SubtypeLinkCountryRefDto {
 
-        val entity = findByPrimaryKey(id)
-        return SubtypeLinkCountryRefDto(
-            id = entity.id,
-            displayName = entity.name
-        )
+        return dao.findRefByPrimaryKey(id)
 
     }
 

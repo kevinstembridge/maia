@@ -211,11 +211,7 @@ class SubtypeLinkCityRepo(private val dao: SubtypeLinkCityDao) {
 
     fun entityRefFor(id: UUID): SubtypeLinkCityRefDto {
 
-        val entity = findByPrimaryKey(id)
-        return SubtypeLinkCityRefDto(
-            id = entity.id,
-            displayName = entity.name
-        )
+        return dao.findRefByPrimaryKey(id)
 
     }
 

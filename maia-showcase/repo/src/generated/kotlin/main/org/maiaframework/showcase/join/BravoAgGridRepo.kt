@@ -116,11 +116,7 @@ class BravoAgGridRepo(private val dao: BravoAgGridDao) {
 
     fun entityRefFor(id: UUID): BravoAgGridRefDto {
 
-        val entity = findByPrimaryKey(id)
-        return BravoAgGridRefDto(
-            id = entity.id,
-            displayName = entity.someString
-        )
+        return dao.findRefByPrimaryKey(id)
 
     }
 

@@ -30,6 +30,9 @@ class SubtypeLinkRegionDao(
     private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
+    private val refRowMapper = SubtypeLinkRegionRefDtoRowMapper()
+
+
     private val fetchForEditDtoRowMapper = SubtypeLinkRegionFetchForEditDtoRowMapper()
 
 
@@ -164,6 +167,29 @@ class SubtypeLinkRegionDao(
             },
             this.entityRowMapper
         )
+
+    }
+
+
+    @Throws(EntityNotFoundException::class)
+    fun findRefByPrimaryKey(id: UUID): SubtypeLinkRegionRefDto {
+
+        return jdbcOps.queryForList(
+            "select id, name from maia.subtype_link_place where id = :id and type_discriminator = 'REGION'",
+            SqlParams().apply {
+                addValue("id", id)
+            },
+            this.refRowMapper
+        ).firstOrNull()
+            ?: throw EntityNotFoundException(
+                EntityClassAndPk(
+                    SubtypeLinkRegionEntity::class.java,
+                    mapOf(
+                        "id" to id,
+                    )
+                ),
+                SubtypeLinkRegionEntityMeta.TABLE_NAME
+            )
 
     }
 

@@ -200,11 +200,7 @@ class SubtypeLinkRegionRepo(private val dao: SubtypeLinkRegionDao) {
 
     fun entityRefFor(id: UUID): SubtypeLinkRegionRefDto {
 
-        val entity = findByPrimaryKey(id)
-        return SubtypeLinkRegionRefDto(
-            id = entity.id,
-            displayName = entity.name
-        )
+        return dao.findRefByPrimaryKey(id)
 
     }
 

@@ -34,6 +34,9 @@ class OrganizationDao(
     private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
+    private val refRowMapper = OrganizationRefDtoRowMapper()
+
+
     private val fetchForEditDtoRowMapper = OrganizationFetchForEditDtoRowMapper(this.jdbcOps)
 
 
@@ -250,6 +253,29 @@ class OrganizationDao(
             },
             this.entityRowMapper
         )
+
+    }
+
+
+    @Throws(EntityNotFoundException::class)
+    fun findRefByPrimaryKey(id: UUID): OrganizationRefDto {
+
+        return jdbcOps.queryForList(
+            "select id, org_name from maia.v_party where id = :id and type_discriminator = 'ORG'",
+            SqlParams().apply {
+                addValue("id", id)
+            },
+            this.refRowMapper
+        ).firstOrNull()
+            ?: throw EntityNotFoundException(
+                EntityClassAndPk(
+                    OrganizationEntity::class.java,
+                    mapOf(
+                        "id" to id,
+                    )
+                ),
+                OrganizationEntityMeta.TABLE_NAME
+            )
 
     }
 

@@ -27,6 +27,9 @@ class ValidationRefDao(
     private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
+    private val refRowMapper = ValidationRefRefDtoRowMapper()
+
+
     fun insert(entity: ValidationRefEntity) {
 
         jdbcOps.update(
@@ -148,6 +151,29 @@ class ValidationRefDao(
             },
             this.entityRowMapper
         )
+
+    }
+
+
+    @Throws(EntityNotFoundException::class)
+    fun findRefByPrimaryKey(id: UUID): ValidationRefRefDto {
+
+        return jdbcOps.queryForList(
+            "select id, name from maia.validation_ref where id = :id",
+            SqlParams().apply {
+                addValue("id", id)
+            },
+            this.refRowMapper
+        ).firstOrNull()
+            ?: throw EntityNotFoundException(
+                EntityClassAndPk(
+                    ValidationRefEntity::class.java,
+                    mapOf(
+                        "id" to id,
+                    )
+                ),
+                ValidationRefEntityMeta.TABLE_NAME
+            )
 
     }
 

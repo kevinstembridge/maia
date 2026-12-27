@@ -32,6 +32,9 @@ class RightManyDao(
     private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
+    private val refRowMapper = RightManyRefDtoRowMapper()
+
+
     private val fetchForEditDtoRowMapper = RightManyFetchForEditDtoRowMapper(this.jdbcOps)
 
 
@@ -216,6 +219,29 @@ class RightManyDao(
             },
             this.entityRowMapper
         )
+
+    }
+
+
+    @Throws(EntityNotFoundException::class)
+    fun findRefByPrimaryKey(id: UUID): RightManyRefDto {
+
+        return jdbcOps.queryForList(
+            "select id, some_string from maia.right_many where id = :id",
+            SqlParams().apply {
+                addValue("id", id)
+            },
+            this.refRowMapper
+        ).firstOrNull()
+            ?: throw EntityNotFoundException(
+                EntityClassAndPk(
+                    RightManyEntity::class.java,
+                    mapOf(
+                        "id" to id,
+                    )
+                ),
+                RightManyEntityMeta.TABLE_NAME
+            )
 
     }
 

@@ -301,6 +301,20 @@ class EntityDef(
         get() = this.hasRefDtoDef && this.primaryKeyFields.size == 1
 
 
+    /** The lists of Selectable Entities are read with ref queries on the DAO, which select only the columns of the Entity ref. */
+    val hasRefListQueries: Boolean
+        get() = this.selectableDef != null
+
+
+    /** A cacheable Entity has no such query, because its Entity ref is read from the Entity held in the cache. */
+    val hasFindRefByPrimaryKeyQuery: Boolean
+        get() = this.hasRefDtoDef && this.cacheableDef == null
+
+
+    val hasRefQueries: Boolean
+        get() = this.hasRefListQueries || this.hasFindRefByPrimaryKeyQuery
+
+
     val entityRefDef: EntityRefDef
         get() {
 

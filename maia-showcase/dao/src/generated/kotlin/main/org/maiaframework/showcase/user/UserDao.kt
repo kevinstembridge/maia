@@ -37,6 +37,9 @@ class UserDao(
     private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
+    private val refRowMapper = UserRefDtoRowMapper()
+
+
     private val fetchForEditDtoRowMapper = UserFetchForEditDtoRowMapper(this.jdbcOps)
 
 
@@ -277,6 +280,29 @@ class UserDao(
             },
             this.entityRowMapper
         )
+
+    }
+
+
+    @Throws(EntityNotFoundException::class)
+    fun findRefByPrimaryKey(id: UUID): UserRefDto {
+
+        return jdbcOps.queryForList(
+            "select id, display_name from maia.v_party where id = :id and type_discriminator = 'USR'",
+            SqlParams().apply {
+                addValue("id", id)
+            },
+            this.refRowMapper
+        ).firstOrNull()
+            ?: throw EntityNotFoundException(
+                EntityClassAndPk(
+                    UserEntity::class.java,
+                    mapOf(
+                        "id" to id,
+                    )
+                ),
+                UserEntityMeta.TABLE_NAME
+            )
 
     }
 

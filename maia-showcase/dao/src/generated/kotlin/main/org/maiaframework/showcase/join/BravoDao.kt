@@ -28,6 +28,9 @@ class BravoDao(
     private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
+    private val refRowMapper = BravoRefDtoRowMapper()
+
+
     private val fetchForEditDtoRowMapper = BravoFetchForEditDtoRowMapper()
 
 
@@ -164,6 +167,29 @@ class BravoDao(
             },
             this.entityRowMapper
         )
+
+    }
+
+
+    @Throws(EntityNotFoundException::class)
+    fun findRefByPrimaryKey(id: UUID): BravoRefDto {
+
+        return jdbcOps.queryForList(
+            "select id, some_string from maia.bravo where id = :id",
+            SqlParams().apply {
+                addValue("id", id)
+            },
+            this.refRowMapper
+        ).firstOrNull()
+            ?: throw EntityNotFoundException(
+                EntityClassAndPk(
+                    BravoEntity::class.java,
+                    mapOf(
+                        "id" to id,
+                    )
+                ),
+                BravoEntityMeta.TABLE_NAME
+            )
 
     }
 

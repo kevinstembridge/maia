@@ -3729,6 +3729,26 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
     }
 
 
+    /** A cacheable Entity with an Entity ref, whose ref is read through its cache. */
+    val cachedCountryEntityDef = entity(
+        "org.maiaframework.showcase.entity_ref",
+        "CachedCountry",
+        recordVersionHistory = false,
+        deletable = Deletable.TRUE
+    ) {
+        cacheable {  }
+        refDtoFieldNames("name", shortcodeFieldName = "code")
+        field("name", FieldTypes.string) {
+            fieldDisplayName("Name")
+            lengthConstraint(max = 100)
+        }
+        field("code", FieldTypes.string) {
+            fieldDisplayName("Code")
+            lengthConstraint(max = 3)
+        }
+    }
+
+
     /** A Selectable Entity whose list requires an authority, with a low limit so that a test can exceed it. */
     val selectableCurrencyEntityDef = entity(
         "org.maiaframework.showcase.selectable",

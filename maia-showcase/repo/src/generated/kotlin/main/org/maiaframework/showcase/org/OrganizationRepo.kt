@@ -116,11 +116,7 @@ class OrganizationRepo(private val dao: OrganizationDao) {
 
     fun entityRefFor(id: UUID): OrganizationRefDto {
 
-        val entity = findByPrimaryKey(id)
-        return OrganizationRefDto(
-            id = entity.id,
-            displayName = entity.orgName
-        )
+        return dao.findRefByPrimaryKey(id)
 
     }
 

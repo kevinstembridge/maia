@@ -33,6 +33,9 @@ class BravoWithHistoryDao(
     private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
+    private val refRowMapper = BravoWithHistoryRefDtoRowMapper()
+
+
     private val fetchForEditDtoRowMapper = BravoWithHistoryFetchForEditDtoRowMapper()
 
 
@@ -229,6 +232,29 @@ class BravoWithHistoryDao(
             },
             this.entityRowMapper
         )
+
+    }
+
+
+    @Throws(EntityNotFoundException::class)
+    fun findRefByPrimaryKey(id: UUID): BravoWithHistoryRefDto {
+
+        return jdbcOps.queryForList(
+            "select id, some_string from maia.bravo_with_history where id = :id",
+            SqlParams().apply {
+                addValue("id", id)
+            },
+            this.refRowMapper
+        ).firstOrNull()
+            ?: throw EntityNotFoundException(
+                EntityClassAndPk(
+                    BravoWithHistoryEntity::class.java,
+                    mapOf(
+                        "id" to id,
+                    )
+                ),
+                BravoWithHistoryEntityMeta.TABLE_NAME
+            )
 
     }
 

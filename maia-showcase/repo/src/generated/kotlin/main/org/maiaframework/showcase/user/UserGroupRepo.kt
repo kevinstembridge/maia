@@ -109,11 +109,7 @@ class UserGroupRepo(private val dao: UserGroupDao) {
 
     fun entityRefFor(id: UUID): UserGroupRefDto {
 
-        val entity = findByPrimaryKey(id)
-        return UserGroupRefDto(
-            id = entity.id,
-            displayName = entity.name
-        )
+        return dao.findRefByPrimaryKey(id)
 
     }
 

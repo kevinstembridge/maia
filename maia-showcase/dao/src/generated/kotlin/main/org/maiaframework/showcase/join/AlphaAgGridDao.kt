@@ -27,6 +27,9 @@ class AlphaAgGridDao(
     private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
+    private val refRowMapper = AlphaAgGridRefDtoRowMapper()
+
+
     fun insert(entity: AlphaAgGridEntity) {
 
         jdbcOps.update(
@@ -154,6 +157,29 @@ class AlphaAgGridDao(
             },
             this.entityRowMapper
         )
+
+    }
+
+
+    @Throws(EntityNotFoundException::class)
+    fun findRefByPrimaryKey(id: UUID): AlphaAgGridRefDto {
+
+        return jdbcOps.queryForList(
+            "select id, some_string from maia.alpha_ag_grid where id = :id",
+            SqlParams().apply {
+                addValue("id", id)
+            },
+            this.refRowMapper
+        ).firstOrNull()
+            ?: throw EntityNotFoundException(
+                EntityClassAndPk(
+                    AlphaAgGridEntity::class.java,
+                    mapOf(
+                        "id" to id,
+                    )
+                ),
+                AlphaAgGridEntityMeta.TABLE_NAME
+            )
 
     }
 

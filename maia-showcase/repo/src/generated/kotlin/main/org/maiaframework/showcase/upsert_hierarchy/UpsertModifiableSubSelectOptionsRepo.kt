@@ -36,8 +36,8 @@ class UpsertModifiableSubSelectOptionsRepo(
         shapeStamp = SHAPE_STAMP,
         maxRows = MAX_ROWS,
         idOf = { it.id },
-        findAllAsSequence = { dao.findAllAsSequence().map { entityRefFor(it) } },
-        findByIds = { ids -> dao.findAllByPrimaryKeys(ids.toList()).map { entityRefFor(it) } },
+        findAllAsSequence = { dao.findAllRefsAsSequence() },
+        findByIds = { ids -> dao.findRefsByPrimaryKeys(ids.toList()) },
         inReadTransaction = { block -> readOnlyTransaction.executeWithoutResult { block() } },
         settings = HazelcastClusterPopulator.settingsFrom(props.getStringOrNull(HazelcastClusterPopulator.LOCK_LEASE_PROPERTY)),
         tooLargeException = ::SelectableEntityTooLargeException
@@ -97,16 +97,6 @@ class UpsertModifiableSubSelectOptionsRepo(
 
 
     private fun populationMode(propertyName: String): PopulationMode? = this.props.getEnumOrNull(propertyName, PopulationMode::class.java)
-
-
-    private fun entityRefFor(entity: UpsertModifiableSubEntity): UpsertModifiableSubRefDto {
-
-        return UpsertModifiableSubRefDto(
-            id = entity.id,
-            displayName = entity.label
-        )
-
-    }
 
 
     private companion object {

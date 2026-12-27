@@ -28,6 +28,9 @@ class AlphaDao(
     private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
+    private val refRowMapper = AlphaRefDtoRowMapper()
+
+
     private val fetchForEditDtoRowMapper = AlphaFetchForEditDtoRowMapper()
 
 
@@ -158,6 +161,29 @@ class AlphaDao(
             },
             this.entityRowMapper
         )
+
+    }
+
+
+    @Throws(EntityNotFoundException::class)
+    fun findRefByPrimaryKey(id: UUID): AlphaRefDto {
+
+        return jdbcOps.queryForList(
+            "select id, some_string from maia.alpha where id = :id",
+            SqlParams().apply {
+                addValue("id", id)
+            },
+            this.refRowMapper
+        ).firstOrNull()
+            ?: throw EntityNotFoundException(
+                EntityClassAndPk(
+                    AlphaEntity::class.java,
+                    mapOf(
+                        "id" to id,
+                    )
+                ),
+                AlphaEntityMeta.TABLE_NAME
+            )
 
     }
 

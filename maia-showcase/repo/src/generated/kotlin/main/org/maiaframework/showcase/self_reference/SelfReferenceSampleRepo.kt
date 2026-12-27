@@ -150,11 +150,7 @@ class SelfReferenceSampleRepo(private val dao: SelfReferenceSampleDao) {
 
     fun entityRefFor(id: UUID): SelfReferenceSampleRefDto {
 
-        val entity = findByPrimaryKey(id)
-        return SelfReferenceSampleRefDto(
-            id = entity.id,
-            displayName = entity.name
-        )
+        return dao.findRefByPrimaryKey(id)
 
     }
 

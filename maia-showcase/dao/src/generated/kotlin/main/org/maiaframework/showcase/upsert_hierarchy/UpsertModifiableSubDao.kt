@@ -30,6 +30,9 @@ class UpsertModifiableSubDao(
     private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
+    private val refRowMapper = UpsertModifiableSubRefDtoRowMapper()
+
+
     fun insert(entity: UpsertModifiableSubEntity) {
 
         when (entity) {
@@ -219,6 +222,46 @@ class UpsertModifiableSubDao(
     }
 
 
+    @Throws(EntityNotFoundException::class)
+    fun findRefByPrimaryKey(id: UUID): UpsertModifiableSubRefDto {
+
+        return jdbcOps.queryForList(
+            "select id, label from maia.upsert_modifiable_base where id = :id and type_discriminator in ('LEAF', 'SUB')",
+            SqlParams().apply {
+                addValue("id", id)
+            },
+            this.refRowMapper
+        ).firstOrNull()
+            ?: throw EntityNotFoundException(
+                EntityClassAndPk(
+                    UpsertModifiableSubEntity::class.java,
+                    mapOf(
+                        "id" to id,
+                    )
+                ),
+                UpsertModifiableSubEntityMeta.TABLE_NAME
+            )
+
+    }
+
+
+    fun findRefsByPrimaryKeys(ids: List<UUID>): List<UpsertModifiableSubRefDto> {
+
+        if (ids.isEmpty()) {
+            return emptyList()
+        }
+
+        return jdbcOps.queryForList(
+            "select id, label from maia.upsert_modifiable_base where id in (:ids) and type_discriminator in ('LEAF', 'SUB')",
+            SqlParams().apply {
+                addValue("ids", ids.map { it }, Types.OTHER)
+            },
+            this.refRowMapper
+        )
+
+    }
+
+
     fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
@@ -349,6 +392,17 @@ class UpsertModifiableSubDao(
             "select * from maia.upsert_modifiable_base where type_discriminator in ('LEAF', 'SUB');",
             SqlParams(),
             this.entityRowMapper,
+        )
+
+    }
+
+
+    fun findAllRefsAsSequence(): Sequence<UpsertModifiableSubRefDto> {
+
+        return this.jdbcOps.queryForSequence(
+            "select id, label from maia.upsert_modifiable_base where type_discriminator in ('LEAF', 'SUB');",
+            SqlParams(),
+            this.refRowMapper,
         )
 
     }

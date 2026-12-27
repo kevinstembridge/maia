@@ -49,6 +49,9 @@ class PartyDao(
     private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
+    private val refRowMapper = PartyRefDtoRowMapper()
+
+
     fun insert(entity: PartyEntity) {
 
         when (entity) {
@@ -485,6 +488,29 @@ class PartyDao(
             },
             this.entityRowMapper
         )
+
+    }
+
+
+    @Throws(EntityNotFoundException::class)
+    fun findRefByPrimaryKey(id: UUID): PartyRefDto {
+
+        return jdbcOps.queryForList(
+            "select id, display_name from maia.v_party where id = :id",
+            SqlParams().apply {
+                addValue("id", id)
+            },
+            this.refRowMapper
+        ).firstOrNull()
+            ?: throw EntityNotFoundException(
+                EntityClassAndPk(
+                    PartyEntity::class.java,
+                    mapOf(
+                        "id" to id,
+                    )
+                ),
+                PartyEntityMeta.TABLE_NAME
+            )
 
     }
 

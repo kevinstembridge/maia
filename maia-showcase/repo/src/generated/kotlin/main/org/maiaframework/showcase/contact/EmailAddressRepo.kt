@@ -99,11 +99,7 @@ class EmailAddressRepo(private val dao: EmailAddressDao) {
 
     fun entityRefFor(emailAddress: EmailAddress): EmailAddressRefDto {
 
-        val entity = findByPrimaryKey(emailAddress)
-        return EmailAddressRefDto(
-            id = entity.emailAddress,
-            displayName = entity.emailAddress
-        )
+        return dao.findRefByPrimaryKey(emailAddress)
 
     }
 

@@ -28,6 +28,9 @@ class SelectableCountryDao(
     private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
+    private val refRowMapper = SelectableCountryRefDtoRowMapper()
+
+
     private val fetchForEditDtoRowMapper = SelectableCountryFetchForEditDtoRowMapper()
 
 
@@ -162,6 +165,46 @@ class SelectableCountryDao(
     }
 
 
+    @Throws(EntityNotFoundException::class)
+    fun findRefByPrimaryKey(id: UUID): SelectableCountryRefDto {
+
+        return jdbcOps.queryForList(
+            "select id, name, code from maia.selectable_country where id = :id",
+            SqlParams().apply {
+                addValue("id", id)
+            },
+            this.refRowMapper
+        ).firstOrNull()
+            ?: throw EntityNotFoundException(
+                EntityClassAndPk(
+                    SelectableCountryEntity::class.java,
+                    mapOf(
+                        "id" to id,
+                    )
+                ),
+                SelectableCountryEntityMeta.TABLE_NAME
+            )
+
+    }
+
+
+    fun findRefsByPrimaryKeys(ids: List<UUID>): List<SelectableCountryRefDto> {
+
+        if (ids.isEmpty()) {
+            return emptyList()
+        }
+
+        return jdbcOps.queryForList(
+            "select id, name, code from maia.selectable_country where id in (:ids)",
+            SqlParams().apply {
+                addValue("ids", ids.map { it }, Types.OTHER)
+            },
+            this.refRowMapper
+        )
+
+    }
+
+
     fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
@@ -266,6 +309,17 @@ class SelectableCountryDao(
             "select * from maia.selectable_country;",
             SqlParams(),
             this.entityRowMapper,
+        )
+
+    }
+
+
+    fun findAllRefsAsSequence(): Sequence<SelectableCountryRefDto> {
+
+        return this.jdbcOps.queryForSequence(
+            "select id, name, code from maia.selectable_country;",
+            SqlParams(),
+            this.refRowMapper,
         )
 
     }

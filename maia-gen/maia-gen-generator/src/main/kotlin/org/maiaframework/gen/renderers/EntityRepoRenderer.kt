@@ -941,18 +941,14 @@ class EntityRepoRenderer(
         val entityRefDef = entityDef.entityRefDef
         addImportFor(entityRefDef.refDtoFqcn)
 
-        append(
-            """
-            |
-            |
-            |    fun entityRefFor($primaryKeyFieldNamesAndTypesCsv): ${entityRefDef.dtoUqcn} {
-            |
-            |        val entity = findByPrimaryKey($primaryKeyFieldNamesCsv)
-            |        return ${entityRefDef.constructionFrom("entity", "        ")}
-            |
-            |    }
-            |""".trimMargin()
-        )
+        val body = if (entityDef.hasFindRefByPrimaryKeyQuery) {
+            "        return dao.findRefByPrimaryKey($primaryKeyFieldNamesCsv)"
+        } else {
+            "        val entity = findByPrimaryKey($primaryKeyFieldNamesCsv)\n" +
+                "        return ${entityRefDef.constructionFrom("entity", "        ")}"
+        }
+
+        append("\n\n    fun entityRefFor($primaryKeyFieldNamesAndTypesCsv): ${entityRefDef.dtoUqcn} {\n\n$body\n\n    }\n")
 
     }
 

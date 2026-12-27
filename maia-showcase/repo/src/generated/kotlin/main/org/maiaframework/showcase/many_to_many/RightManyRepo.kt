@@ -143,11 +143,7 @@ class RightManyRepo(private val dao: RightManyDao) {
 
     fun entityRefFor(id: UUID): RightManyRefDto {
 
-        val entity = findByPrimaryKey(id)
-        return RightManyRefDto(
-            id = entity.id,
-            displayName = entity.someString
-        )
+        return dao.findRefByPrimaryKey(id)
 
     }
 

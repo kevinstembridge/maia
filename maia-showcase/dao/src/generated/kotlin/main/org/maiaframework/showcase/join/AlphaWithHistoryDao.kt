@@ -32,6 +32,9 @@ class AlphaWithHistoryDao(
     private val primaryKeyRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("id") }
 
 
+    private val refRowMapper = AlphaWithHistoryRefDtoRowMapper()
+
+
     private val fetchForEditDtoRowMapper = AlphaWithHistoryFetchForEditDtoRowMapper()
 
 
@@ -216,6 +219,29 @@ class AlphaWithHistoryDao(
             },
             this.entityRowMapper
         )
+
+    }
+
+
+    @Throws(EntityNotFoundException::class)
+    fun findRefByPrimaryKey(id: UUID): AlphaWithHistoryRefDto {
+
+        return jdbcOps.queryForList(
+            "select id, some_string from maia.alpha_with_history where id = :id",
+            SqlParams().apply {
+                addValue("id", id)
+            },
+            this.refRowMapper
+        ).firstOrNull()
+            ?: throw EntityNotFoundException(
+                EntityClassAndPk(
+                    AlphaWithHistoryEntity::class.java,
+                    mapOf(
+                        "id" to id,
+                    )
+                ),
+                AlphaWithHistoryEntityMeta.TABLE_NAME
+            )
 
     }
 

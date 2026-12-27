@@ -11,6 +11,8 @@ import org.maiaframework.showcase.composite_pk.CompositePrimaryKeyEntity
 import org.maiaframework.showcase.composite_pk.CompositePrimaryKeyEntityPk
 import org.maiaframework.showcase.composite_pk.CompositePrimaryKeyPkSerializer
 import org.maiaframework.showcase.composite_pk.CompositePrimaryKeySerializer
+import org.maiaframework.showcase.entity_ref.CachedCountryEntity
+import org.maiaframework.showcase.entity_ref.CachedCountrySerializer
 import org.maiaframework.showcase.join.BravoAlphaHzBlotterRowDtoSerializer
 import org.maiaframework.showcase.join.BravoHzBlotterRowDtoSerializer
 import org.maiaframework.showcase.join.BravoHzCappedBlotterRowDtoSerializer
@@ -36,6 +38,7 @@ class HazelcastConfig(
     private val bravoHzLazyBlotterRowDtoSerializer: BravoHzLazyBlotterRowDtoSerializer,
     private val bravoHzSecuredBlotterRowDtoSerializer: BravoHzSecuredBlotterRowDtoSerializer,
     private val cachedBigDecimalSerializer: CachedBigDecimalSerializer,
+    private val cachedCountrySerializer: CachedCountrySerializer,
     private val compositePrimaryKeyPkSerializer: CompositePrimaryKeyPkSerializer,
     private val compositePrimaryKeySerializer: CompositePrimaryKeySerializer,
     private val deltaHzBlotterRowDtoSerializer: DeltaHzBlotterRowDtoSerializer,
@@ -52,6 +55,7 @@ class HazelcastConfig(
         simpleSerializer,
         compositePrimaryKeySerializer,
         compositePrimaryKeyPkSerializer,
+        cachedCountrySerializer,
         bravoHzBlotterRowDtoSerializer,
         bravoHzLazyBlotterRowDtoSerializer,
         bravoHzEagerBlotterRowDtoSerializer,

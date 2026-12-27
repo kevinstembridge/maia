@@ -308,11 +308,7 @@ class PartialIndexBoundaryRepo(private val dao: PartialIndexBoundaryDao) {
 
     fun entityRefFor(id: UUID): PartialIndexBoundaryRefDto {
 
-        val entity = findByPrimaryKey(id)
-        return PartialIndexBoundaryRefDto(
-            id = entity.id,
-            displayName = entity.name
-        )
+        return dao.findRefByPrimaryKey(id)
 
     }
 
