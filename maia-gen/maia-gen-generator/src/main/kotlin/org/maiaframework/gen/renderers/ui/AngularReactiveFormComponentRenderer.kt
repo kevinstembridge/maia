@@ -651,8 +651,11 @@ class AngularReactiveFormComponentRenderer(
 
                 if (typeaheadDef != null) {
                     appendLine("                    ${formFieldName}: dto.${formFieldName},")
+                } else if (angularFormFieldDef.selectOptionsDef != null) {
+                    // The value of a select is the id within the EntityRef object
+                    appendLine("                    ${formFieldName}: dto.${formFieldName}?.id ?? null,")
                 } else if (classFieldDef.fieldType is ForeignKeyFieldType) {
-                    // Skip non-typeahead FK fields — DTO uses a EntityRef object shape
+                    // Skip other non-typeahead FK fields — DTO uses a EntityRef object shape
                 } else {
                     appendLine("                    ${formFieldName}: dto.${formFieldName},")
                 }
@@ -1166,7 +1169,14 @@ class AngularReactiveFormComponentRenderer(
                 is DoubleFieldType -> {}
                 is EnumFieldType -> `add imports for Material Select component`(fieldType)
                 is EsDocFieldType -> {}
-                is ForeignKeyFieldType -> if (!angularFormFieldDef.isTypeahead) `add imports for Material Autocomplete`()
+                is ForeignKeyFieldType -> {
+                    val selectOptionsDef = angularFormFieldDef.selectOptionsDef
+                    if (selectOptionsDef != null) {
+                        addImport(selectOptionsDef.angularComponentTypescriptImport)
+                    } else if (!angularFormFieldDef.isTypeahead) {
+                        `add imports for Material Autocomplete`()
+                    }
+                }
                 is FqcnFieldType -> {}
                 is JoinFetchDtoFieldType -> TODO("YAGNI?")
                 is InstantFieldType -> `add imports for date and time pickers`()

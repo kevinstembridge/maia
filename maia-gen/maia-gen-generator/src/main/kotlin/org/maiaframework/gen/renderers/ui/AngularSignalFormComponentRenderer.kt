@@ -43,6 +43,9 @@ class AngularSignalFormComponentRenderer(
     private val typeaheadFields = modelFields.filter { it.isTypeahead }
 
 
+    private val clearableSelectFields = modelFields.filter { it.selectOptionsDef != null && it.classFieldDef.nullable }
+
+
     private val localDateFields = modelFields.filter { it.isLocalDate }
 
 
@@ -143,6 +146,10 @@ class AngularSignalFormComponentRenderer(
 
         this.angularFormDef.allTypeaheadDefs.forEach { typeaheadDef ->
             addImport(typeaheadDef.typescriptComponentImport)
+        }
+
+        modelFields.mapNotNull { it.selectOptionsDef }.forEach {
+            addImport(it.angularComponentTypescriptImport)
         }
 
         if (freeListFields.isNotEmpty()) {
@@ -450,13 +457,15 @@ class AngularSignalFormComponentRenderer(
             }
 
             // A typeahead holds the selected document (or the text being typed) until it is mapped to its id on submit.
-            val overrides = numberFields.map { "${it.fieldName}: number | null" } + typeaheadFields.map { "${it.fieldName}: any" }
+            val overrides = numberFields.map { "${it.fieldName}: number | null" } +
+                typeaheadFields.map { "${it.fieldName}: any" } +
+                clearableSelectFields.map { "${it.fieldName}: string | null" }
 
             if (overrides.isEmpty()) {
                 return dtoType
             }
 
-            val omitted = (numberFields + typeaheadFields).joinToString(" | ") { "'${it.fieldName}'" }
+            val omitted = (numberFields + typeaheadFields + clearableSelectFields).joinToString(" | ") { "'${it.fieldName}'" }
 
             return "Omit<$dtoType, $omitted> & { ${overrides.joinToString("; ")} }"
 
@@ -476,7 +485,7 @@ class AngularSignalFormComponentRenderer(
 
             append(
                 """
-                    |        ${fieldDef.classFieldDef.classFieldName}: ${fieldDef.classFieldDef.defaultFormFieldValue},
+                    |        ${fieldDef.fieldName}: ${fieldDef.initialFormValue},
                     |""".trimMargin()
             )
 
@@ -958,8 +967,15 @@ class AngularSignalFormComponentRenderer(
             val classFieldDef = angularFormFieldDef.classFieldDef
             val formFieldName = angularFormFieldDef.fieldName
 
-            // Non-typeahead FK fields are skipped because the DTO uses a EntityRef object shape.
-            if (classFieldDef.typeaheadDef != null || classFieldDef.fieldType !is ForeignKeyFieldType) {
+            // The DTO holds a foreign key as an EntityRef object. A select's value is the id within it, a typeahead's is
+            // the object itself, and any other foreign key field is skipped.
+            if (angularFormFieldDef.selectOptionsDef != null) {
+                if (classFieldDef.nullable) {
+                    appendLine("                    ${formFieldName}: dto.${formFieldName}?.id ?? null,")
+                } else {
+                    appendLine("                    ${formFieldName}: dto.${formFieldName}.id,")
+                }
+            } else if (classFieldDef.typeaheadDef != null || classFieldDef.fieldType !is ForeignKeyFieldType) {
                 if (classFieldDef.nullable) {
                     appendLine("                    ${formFieldName}: dto.${formFieldName} ?? model.${formFieldName},")
                 } else {

@@ -75,6 +75,10 @@ object MatFormFieldRenderer {
 
             renderFieldWithTypeahead(htmlFormField, r, indent)
 
+        } else if (htmlFormField.selectOptionsDef != null) {
+
+            renderFieldWithSelectOptions(htmlFormField, r, indent, "[formField]=\"dialogForm.${htmlFormField.fieldName}\"")
+
         } else if (htmlFormField.isFreeList) {
 
             renderSignalFormFreeListField(htmlFormField, r, indent)
@@ -372,6 +376,10 @@ object MatFormFieldRenderer {
         if (htmlFormField.isTypeahead) {
 
             renderReactiveFormFieldWithTypeahead(htmlFormField, r, indent)
+
+        } else if (htmlFormField.selectOptionsDef != null) {
+
+            renderFieldWithSelectOptions(htmlFormField, r, indent, "formControlName=\"${htmlFormField.fieldName}\"")
 
         } else if (htmlFormField.isEnumList) {
 
@@ -783,6 +791,33 @@ object MatFormFieldRenderer {
         }
 
         r.appendLine("$indent></${typeaheadDef.angularComponentSelector}>")
+
+    }
+
+
+    /** The select of a foreign key to a Selectable Entity. The component shows the field's errors itself. */
+    private fun renderFieldWithSelectOptions(
+        htmlFormField: AngularFormFieldDef,
+        r: AbstractSourceRenderer,
+        indent: String,
+        controlBinding: String
+    ) {
+
+        val selector = htmlFormField.selectOptionsDef!!.angularComponentSelector
+
+        r.appendLine("$indent<$selector")
+        r.appendLine("$indent    $controlBinding")
+        r.appendLine("$indent    label=\"${htmlFormField.fieldLabel}\"")
+
+        htmlFormField.placeholder?.let {
+            r.appendLine("$indent    placeholder=\"$it\"")
+        }
+
+        if (htmlFormField.classFieldDef.nullable) {
+            r.appendLine("$indent    clearable")
+        }
+
+        r.appendLine("$indent></$selector>")
 
     }
 

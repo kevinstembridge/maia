@@ -32,10 +32,12 @@ class EntityDetailViewContentHtmlRenderer(private val entityDetailViewDef: Entit
 
             if (fieldType is EntityRefFieldType) {
 
+                val accessor = if (classFieldDef.nullable) "?." else "."
+
                 append("""
                     |    <div class="detail-row">
                     |      <div class="detail-label">${classFieldDef.displayName}</div>
-                    |      <div class="detail-value">{{detailDto.${classFieldDef.classFieldName}.displayName$pipes}}</div>
+                    |      <div class="detail-value">{{detailDto.${classFieldDef.classFieldName}${accessor}displayName$pipes}}</div>
                     |    </div>
                     |""".trimMargin()
                 )

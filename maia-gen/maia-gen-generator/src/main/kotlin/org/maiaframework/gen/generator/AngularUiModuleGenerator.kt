@@ -71,6 +71,8 @@ import org.maiaframework.gen.renderers.ui.TimelineBlotterHtmlRenderer
 import org.maiaframework.gen.renderers.ui.TimelineBlotterPageComponentRenderer
 import org.maiaframework.gen.renderers.ui.TimelineBlotterPageHtmlRenderer
 import org.maiaframework.gen.renderers.ui.TimelineBlotterRowDtoTypescriptRenderer
+import org.maiaframework.gen.renderers.ui.SelectOptionsAngularComponentRenderer
+import org.maiaframework.gen.renderers.ui.SelectOptionsAngularServiceRenderer
 import org.maiaframework.gen.renderers.ui.TypeaheadAngularComponentRenderer
 import org.maiaframework.gen.renderers.ui.TypeaheadAngularServiceRenderer
 import org.maiaframework.gen.renderers.ui.TypeaheadFieldValidatorRenderer
@@ -238,6 +240,7 @@ class AngularUiModuleGenerator(
         renderTypeaheadDtos()
         renderTypeaheadServices()
         renderValidatorsForTypeaheadFields()
+        renderSelectOptions()
 
     }
 
@@ -943,6 +946,16 @@ class AngularUiModuleGenerator(
         this.applicationModelDef.typeaheadDefs.forEach {
             TypeaheadAngularServiceRenderer(it).renderToDir(this.typescriptOutputDir)
             TypeaheadAngularComponentRenderer(it).renderToDir(this.typescriptOutputDir)
+        }
+
+    }
+
+
+    private fun renderSelectOptions() {
+
+        this.applicationModelDef.selectOptionsDefs.forEach {
+            SelectOptionsAngularServiceRenderer(it).renderToDir(this.typescriptOutputDir)
+            SelectOptionsAngularComponentRenderer(it).renderToDir(this.typescriptOutputDir)
         }
 
     }
