@@ -47,6 +47,14 @@ class SelectableCountrySelectOptionsRepo(
     }
 
 
+    /** Refills the map from the database, always. */
+    fun populate() {
+
+        this.populator.rebuild()
+
+    }
+
+
     @EventListener(ContextRefreshedEvent::class)
     fun onContextRefreshed() {
 
