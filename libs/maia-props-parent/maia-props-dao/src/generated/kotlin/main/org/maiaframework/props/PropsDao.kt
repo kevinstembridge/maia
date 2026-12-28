@@ -276,6 +276,7 @@ class PropsDao(
        
     }
 
+
     fun findOneOrNullByPropertyName(propertyName: String): PropsEntity? {
 
         return jdbcOps.queryForList(

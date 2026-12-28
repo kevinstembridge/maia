@@ -236,6 +236,7 @@ class FeatureToggleHistoryDao(
        
     }
 
+
     fun findByFeatureName(featureName: FeatureName): List<FeatureToggleHistoryEntity> {
 
         return jdbcOps.queryForList(

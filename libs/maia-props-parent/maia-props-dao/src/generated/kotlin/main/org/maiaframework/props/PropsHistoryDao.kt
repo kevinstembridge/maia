@@ -196,6 +196,7 @@ class PropsHistoryDao(
        
     }
 
+
     fun findByPropertyName(propertyName: String): List<PropsHistoryEntity> {
 
         return jdbcOps.queryForList(

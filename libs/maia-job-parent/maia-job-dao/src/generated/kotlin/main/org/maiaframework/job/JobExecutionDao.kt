@@ -217,6 +217,7 @@ class JobExecutionDao(
        
     }
 
+
     fun findByJobName(jobName: JobName): List<JobExecutionEntity> {
 
         return jdbcOps.queryForList(

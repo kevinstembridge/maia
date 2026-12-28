@@ -336,6 +336,7 @@ class FeatureToggleDao(
        
     }
 
+
     fun findOneOrNullByFeatureName(featureName: FeatureName): FeatureToggleEntity? {
 
         return jdbcOps.queryForList(
