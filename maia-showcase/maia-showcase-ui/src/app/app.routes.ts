@@ -1,4 +1,5 @@
 import {Routes} from '@angular/router';
+import {airportVisitRoutes} from '@app/gen-components/org/maiaframework/showcase/selectable/airport-visit-routes';
 import {allFieldTypesRoutes} from '@app/gen-components/org/maiaframework/showcase/all-field-types/all-field-types-routes';
 import {bravoRoutes} from '@app/gen-components/org/maiaframework/showcase/join/bravo-routes';
 import {charlieRoutes} from '@app/gen-components/org/maiaframework/showcase/join/charlie-routes';
@@ -29,6 +30,7 @@ export const routes: Routes = [
                 (m) => m.HomePage,
             ),
     },
+    ...airportVisitRoutes,
     ...allFieldTypesRoutes,
     ...alphaRoutes,
     ...bravoRoutes,

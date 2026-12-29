@@ -69,6 +69,11 @@ import org.maiaframework.showcase.testing.pages.SomeVersionedViewPage
 import org.maiaframework.showcase.testing.pages.TogglesDashboardPage
 import org.maiaframework.showcase.testing.pages.HomePage
 import org.maiaframework.showcase.testing.pages.SubtypeLinkCityCreatePage
+import org.maiaframework.showcase.testing.pages.SubtypeLinkCityEditPage
+import org.maiaframework.showcase.testing.pages.SubtypeLinkCityViewPage
+import org.maiaframework.showcase.testing.pages.AirportVisitCreatePage
+import org.maiaframework.showcase.testing.pages.AirportVisitEditPage
+import org.maiaframework.showcase.testing.pages.AirportVisitViewPage
 import org.maiaframework.webtesting.AbstractPage
 import org.maiaframework.webtesting.UrlHelper
 import org.springframework.beans.factory.annotation.Autowired
@@ -146,6 +151,21 @@ abstract class AbstractPlaywrightTest : AbstractBlackBoxTest() {
 
 
     protected lateinit var subtypeLinkCityCreatePage: SubtypeLinkCityCreatePage
+
+
+    protected lateinit var subtypeLinkCityEditPage: SubtypeLinkCityEditPage
+
+
+    protected lateinit var subtypeLinkCityViewPage: SubtypeLinkCityViewPage
+
+
+    protected lateinit var airportVisitCreatePage: AirportVisitCreatePage
+
+
+    protected lateinit var airportVisitEditPage: AirportVisitEditPage
+
+
+    protected lateinit var airportVisitViewPage: AirportVisitViewPage
 
 
     protected lateinit var usersBlotterPage: UsersBlotterPage
@@ -300,6 +320,11 @@ abstract class AbstractPlaywrightTest : AbstractBlackBoxTest() {
         countryTripEditPage = CountryTripEditPage(page, urlHelper)
         countryTripViewPage = CountryTripViewPage(page, urlHelper)
         subtypeLinkCityCreatePage = SubtypeLinkCityCreatePage(page, urlHelper)
+        subtypeLinkCityEditPage = SubtypeLinkCityEditPage(page, urlHelper)
+        subtypeLinkCityViewPage = SubtypeLinkCityViewPage(page, urlHelper)
+        airportVisitCreatePage = AirportVisitCreatePage(page, urlHelper)
+        airportVisitEditPage = AirportVisitEditPage(page, urlHelper)
+        airportVisitViewPage = AirportVisitViewPage(page, urlHelper)
         homePage = HomePage(page, urlHelper)
         leftManyBlotterPage = LeftManyBlotterPage(page, urlHelper)
         leftManyCreatePage = LeftManyCreatePage(page, urlHelper)

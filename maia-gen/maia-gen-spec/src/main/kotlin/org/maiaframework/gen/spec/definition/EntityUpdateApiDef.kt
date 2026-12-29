@@ -14,7 +14,7 @@ class EntityUpdateApiDef(
     entityDef: EntityDef,
     val crudApiDef: CrudApiDef,
     private val moduleName: ModuleName?,
-    angularFormSystem: AngularFormSystem
+    private val angularFormSystem: AngularFormSystem
 ) : AbstractEntityApiDef(entityDef) {
 
 
@@ -36,36 +36,7 @@ class EntityUpdateApiDef(
             val classFieldDef = entityFieldDef.classFieldDef
             val classFieldName = classFieldDef.classFieldName
             (classFieldName != ClassFieldName.createdTimestamp && classFieldName != ClassFieldName.lastModifiedTimestamp)
-        }.map {
-
-            val classFieldDef = it.classFieldDef
-
-            val typeaheadRequiredValidatorFunctionName = if (classFieldDef.typeaheadDef != null) {
-                it.typeaheadRequiredValidatorFunctionName
-            } else {
-                null
-            }
-
-            val typeaheadRequiredValidatorTypescriptImport = if (classFieldDef.typeaheadDef != null) {
-                it.typeaheadRequiredValidatorTypescriptImport
-            } else {
-                null
-            }
-
-            AngularFormFieldDef(
-                dtoBaseName,
-                classFieldDef,
-                classFieldDef.displayName?.let { name -> FieldLabel(name.value) },
-                renderFieldLabel = true,
-                classFieldDef.formPlaceholderText,
-                HtmlInputType.text,
-                autoFocus = false,
-                autocomplete = null,
-                typeaheadRequiredValidatorFunctionName,
-                typeaheadRequiredValidatorTypescriptImport,
-                asyncValidatorDef = this.entityDef.findUniqueDatabaseIndexDefFor(classFieldDef.classFieldName)?.asyncValidator
-            )
-        }
+        }.map { angularFormFieldDefFor(it) }
 
 
     val editHtmlFormFields: List<AngularFormFieldDef> = this.entityDef.allEntityFields
@@ -78,72 +49,62 @@ class EntityUpdateApiDef(
                 && classFieldName != ClassFieldName.lastModifiedTimestamp
                 && classFieldDef.displayName != null
         }
-        .map {
-
-            val classFieldDef = it.classFieldDef
-
-            val typeaheadRequiredValidatorFunctionName = if (classFieldDef.typeaheadDef != null) {
-                it.typeaheadRequiredValidatorFunctionName
-            } else {
-                null
-            }
-
-            val typeaheadRequiredValidatorTypescriptImport = if (classFieldDef.typeaheadDef != null) {
-                it.typeaheadRequiredValidatorTypescriptImport
-            } else {
-                null
-            }
-
-            AngularFormFieldDef(
-                dtoBaseName,
-                classFieldDef,
-                classFieldDef.displayName?.let { name -> FieldLabel(name.value) },
-                renderFieldLabel = true,
-                classFieldDef.formPlaceholderText,
-                HtmlInputType.text,
-                autoFocus = false,
-                autocomplete = null,
-                typeaheadRequiredValidatorFunctionName,
-                typeaheadRequiredValidatorTypescriptImport,
-                asyncValidatorDef = this.entityDef.findUniqueDatabaseIndexDefFor(classFieldDef.classFieldName)?.asyncValidator
-            )
-
-        }
+        .map { angularFormFieldDefFor(it) }
 
 
     val htmlFormFields: List<AngularFormFieldDef> = this.entityDef.allEntityFields
         .filter { entityFieldDef -> entityFieldDef.classFieldDef.isEditableByUser.value }
-        .map {
+        .map { angularFormFieldDefFor(it) }
 
-            val classFieldDef = it.classFieldDef
 
-            val typeaheadRequiredValidatorFunctionName = if (classFieldDef.typeaheadDef != null) {
-                it.typeaheadRequiredValidatorFunctionName
-            } else {
-                null
-            }
+    private fun angularFormFieldDefFor(entityFieldDef: EntityFieldDef): AngularFormFieldDef {
 
-            val typeaheadRequiredValidatorTypescriptImport = if (classFieldDef.typeaheadDef != null) {
-                it.typeaheadRequiredValidatorTypescriptImport
-            } else {
-                null
-            }
+        val classFieldDef = entityFieldDef.classFieldDef
+        val selectSourceFieldDef = selectSourceFieldDefFor(entityFieldDef)
 
-            AngularFormFieldDef(
-                dtoBaseName,
-                classFieldDef,
-                classFieldDef.displayName?.let { name -> FieldLabel(name.value) },
-                renderFieldLabel = true,
-                classFieldDef.formPlaceholderText,
-                HtmlInputType.text,
-                autoFocus = false,
-                autocomplete = null,
-                typeaheadRequiredValidatorFunctionName,
-                typeaheadRequiredValidatorTypescriptImport,
-                asyncValidatorDef = this.entityDef.findUniqueDatabaseIndexDefFor(classFieldDef.classFieldName)?.asyncValidator
-            )
+        return AngularFormFieldDef(
+            dtoBaseName,
+            classFieldDef,
+            classFieldDef.displayName?.let { name -> FieldLabel(name.value) },
+            renderFieldLabel = true,
+            classFieldDef.formPlaceholderText,
+            HtmlInputType.text,
+            autoFocus = false,
+            autocomplete = null,
+            entityFieldDef.typeaheadRequiredValidatorFunctionName.takeIf { classFieldDef.typeaheadDef != null },
+            if (classFieldDef.typeaheadDef != null) entityFieldDef.typeaheadRequiredValidatorTypescriptImport else null,
+            asyncValidatorDef = this.entityDef.findUniqueDatabaseIndexDefFor(classFieldDef.classFieldName)?.asyncValidator,
+            selectSourceFieldDef = selectSourceFieldDef?.classFieldDef,
+            selectSourceIsReadOnly = selectSourceFieldDef != null && !selectSourceFieldDef.classFieldDef.isEditableByUser.value
+        )
 
-        }
+    }
+
+
+    /** The source of a dependent select (ADR-0020), or null if this form does not offer the field as one. */
+    private fun selectSourceFieldDefFor(entityFieldDef: EntityFieldDef): EntityFieldDef? {
+
+        return this.entityDef.selectSourceFieldDefFor(entityFieldDef)
+            ?.takeIf { entityFieldDef.classFieldDef.isEditableByUser.value && loadsReferenceOf(it) }
+
+    }
+
+
+    /**
+     * True if the form knows which record this foreign key refers to. A signal form shows a read-only one from the fetched
+     * DTO. The form model gets the current value only of one offered as a select or a typeahead, not of one shown as a text
+     * box for the id.
+     */
+    fun loadsReferenceOf(foreignKey: EntityFieldDef): Boolean {
+
+        val isReadOnly = !foreignKey.classFieldDef.isEditableByUser.value
+
+        return (isReadOnly && angularFormSystem == AngularFormSystem.SIGNAL)
+            || foreignKey.classFieldDef.typeaheadDef != null
+            || foreignKey.foreignKeyFieldDef?.selectOptionsDef != null
+            || selectSourceFieldDefFor(foreignKey) != null
+
+    }
 
 
     private val dtoFields: List<RequestDtoFieldDef> by lazy { this.entityDef.allEntityFields

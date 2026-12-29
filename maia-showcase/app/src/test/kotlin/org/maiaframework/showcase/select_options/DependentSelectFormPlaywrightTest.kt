@@ -22,8 +22,8 @@ import org.springframework.context.event.ContextRefreshedEvent
 
 
 /**
- * Picking a record of a split Selectable Entity (ADR-0020) in a generated create form: a City's Region is offered from the
- * Regions of the Country picked in the same form.
+ * Picking a record of a split Selectable Entity (ADR-0020) in a generated form: a City's Region is offered from the Regions
+ * of the Country picked in the same create form, and from those of the City's own Country in the edit form.
  */
 class DependentSelectFormPlaywrightTest : AbstractPlaywrightTest() {
 
@@ -57,6 +57,9 @@ class DependentSelectFormPlaywrightTest : AbstractPlaywrightTest() {
     private lateinit var uusimaa: SubtypeLinkRegionEntity
 
 
+    private lateinit var lapland: SubtypeLinkRegionEntity
+
+
     private lateinit var cusco: SubtypeLinkRegionEntity
 
 
@@ -72,7 +75,7 @@ class DependentSelectFormPlaywrightTest : AbstractPlaywrightTest() {
         insertCountry("Monaco")
         uusimaa = insertRegion("Uusimaa", finland)
         insertRegion("Åland", finland)
-        insertRegion("Lapland", finland)
+        lapland = insertRegion("Lapland", finland)
         cusco = insertRegion("Cusco", peru)
         refillLists()
 
@@ -80,7 +83,7 @@ class DependentSelectFormPlaywrightTest : AbstractPlaywrightTest() {
 
 
     @BeforeEach
-    fun openForm() {
+    fun openCreateForm() {
 
         jdbcOps.update("delete from $PLACE_TABLE where type_discriminator = 'CITY'")
         `log out`()
@@ -120,8 +123,10 @@ class DependentSelectFormPlaywrightTest : AbstractPlaywrightTest() {
             assertSelected("Region", "Uusimaa")
             assertNoError("Region")
             fillName("Helsinki")
-            submitSuccessfully()
+            clickSubmitButton()
         }
+
+        subtypeLinkCityViewPage.assertOnPage()
 
         val city = onlyCity()
         assertThat(city.country).isEqualTo(finland.id)
@@ -142,8 +147,10 @@ class DependentSelectFormPlaywrightTest : AbstractPlaywrightTest() {
             assertOptions("Region", "None", "Cusco")
             pick("Region", "Cusco")
             fillName("Machu Picchu")
-            submitSuccessfully()
+            clickSubmitButton()
         }
+
+        subtypeLinkCityViewPage.assertOnPage()
 
         val city = onlyCity()
         assertThat(city.country).isEqualTo(peru.id)
@@ -162,8 +169,10 @@ class DependentSelectFormPlaywrightTest : AbstractPlaywrightTest() {
             pick("Country", "Peru")
             assertNothingSelected("Region")
             fillName("Lima")
-            submitSuccessfully()
+            clickSubmitButton()
         }
+
+        subtypeLinkCityViewPage.assertOnPage()
 
         val city = onlyCity()
         assertThat(city.country).isEqualTo(peru.id)
@@ -182,8 +191,10 @@ class DependentSelectFormPlaywrightTest : AbstractPlaywrightTest() {
             assertNothingSelected("Region")
             assertNoError("Region")
             fillName("Helsinki")
-            submitSuccessfully()
+            clickSubmitButton()
         }
+
+        subtypeLinkCityViewPage.assertOnPage()
 
         assertThat(onlyCity().region).isNull()
 
@@ -198,8 +209,10 @@ class DependentSelectFormPlaywrightTest : AbstractPlaywrightTest() {
             assertOptions("Region", "None")
             assertNoError("Region")
             fillName("Monte Carlo")
-            submitSuccessfully()
+            clickSubmitButton()
         }
+
+        subtypeLinkCityViewPage.assertOnPage()
 
         assertThat(onlyCity().region).isNull()
 
@@ -250,6 +263,142 @@ class DependentSelectFormPlaywrightTest : AbstractPlaywrightTest() {
             assertNoError("Region")
             assertOptions("Region", "None", "Cusco")
         }
+
+    }
+
+
+    @Test
+    fun `an edit form shows the current choice, offers only the records of its read-only source, and saves another choice`() {
+
+        val city = insertCity(uusimaa)
+
+        subtypeLinkCityEditPage.apply {
+            navigateToCity(city.id)
+            assertReadOnly("Country", "Finland")
+            assertSelected("Region", "Uusimaa")
+            assertNoError("Region")
+            assertOptions("Region", "None", "Åland", "Lapland", "Uusimaa")
+            pick("Region", "Lapland")
+            clickSubmitButton()
+        }
+
+        subtypeLinkCityViewPage.assertOnPage()
+
+        val updated = onlyCity()
+        assertThat(updated.country).isEqualTo(finland.id)
+        assertThat(updated.region).isEqualTo(lapland.id)
+
+    }
+
+
+    @Test
+    fun `an edit form submitted unchanged keeps the current choice`() {
+
+        val city = insertCity(uusimaa)
+
+        subtypeLinkCityEditPage.apply {
+            navigateToCity(city.id)
+            assertSelected("Region", "Uusimaa")
+            clickSubmitButton()
+        }
+
+        subtypeLinkCityViewPage.assertOnPage()
+        assertThat(onlyCity().region).isEqualTo(uusimaa.id)
+
+    }
+
+
+    @Test
+    fun `an optional choice can be cleared in an edit form`() {
+
+        val city = insertCity(uusimaa)
+
+        subtypeLinkCityEditPage.apply {
+            navigateToCity(city.id)
+            assertSelected("Region", "Uusimaa")
+            pick("Region", "None")
+            assertNothingSelected("Region")
+            clickSubmitButton()
+        }
+
+        subtypeLinkCityViewPage.assertOnPage()
+        assertThat(onlyCity().region).isNull()
+
+    }
+
+
+    @Test
+    fun `an edit form keeps the current choice while its list loads, and shows it once it has`() {
+
+        val city = insertCity(uusimaa)
+        var heldRoute: Route? = null
+        page.route(LIST_URL) { route -> heldRoute = route }
+
+        subtypeLinkCityEditPage.apply {
+            navigateToCity(city.id)
+            assertReadOnly("Country", "Finland")
+            page.waitForCondition { heldRoute != null }
+            assertNoError("Region")
+            heldRoute!!.resume()
+            assertSelected("Region", "Uusimaa")
+            assertNoError("Region")
+        }
+
+    }
+
+
+    /** The Region is inserted without a refresh, so it exists and the list lacks it. */
+    @Test
+    fun `an edit form whose current choice is not in its list says so, and keeps it unless another is picked`() {
+
+        val kainuu = insertRegion("Kainuu", finland)
+        val city = insertCity(kainuu)
+
+        subtypeLinkCityEditPage.apply {
+            navigateToCity(city.id)
+            assertNothingSelected("Region")
+            assertError("Region", "The current choice for Region is no longer in the list.")
+            clickSubmitButton()
+        }
+
+        subtypeLinkCityViewPage.assertOnPage()
+        assertThat(onlyCity().region).isEqualTo(kainuu.id)
+
+        subtypeLinkCityEditPage.apply {
+            navigateToCity(city.id)
+            assertError("Region", "The current choice for Region is no longer in the list.")
+            pick("Region", "Lapland")
+            assertNoError("Region")
+            clickSubmitButton()
+        }
+
+        subtypeLinkCityViewPage.assertOnPage()
+        assertThat(onlyCity().region).isEqualTo(lapland.id)
+
+    }
+
+
+    @Test
+    fun `an edit form whose list fails to load says so, and keeps the current choice`() {
+
+        val city = insertCity(uusimaa)
+        page.route(LIST_URL) { route -> route.fulfill(Route.FulfillOptions().setStatus(500)) }
+
+        subtypeLinkCityEditPage.apply {
+            navigateToCity(city.id)
+            assertError("Region", "The choices for Region could not be loaded.")
+            clickSubmitButton()
+        }
+
+        subtypeLinkCityViewPage.assertOnPage()
+        assertThat(onlyCity().region).isEqualTo(uusimaa.id)
+
+    }
+
+
+    private fun insertCity(region: SubtypeLinkRegionEntity): SubtypeLinkCityEntity {
+
+        return SubtypeLinkCityEntity.newInstance(country = region.country, name = "Tornio", region = region.id).also { cityDao.insert(it) }
 
     }
 

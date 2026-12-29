@@ -3209,6 +3209,15 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
     }
 
 
+    val subtypeLinkCityViewPageDef = entityViewPage(subtypeLinkCityEntityDef)
+
+
+    /** The Country is read-only here, so the Regions offered are those of the City's own Country. */
+    val subtypeLinkCityEditPageDef = entityEditPage(subtypeLinkCityEntityDef) {
+        authority = partySpec.writeAuthority
+    }
+
+
     /** The nullable foreign keys that a Shared reference rule of a subtype uses, so that the rule inherits both. */
     val subtypeLinkSiteEntityDef = entity(
         "org.maiaframework.showcase.subtype_link",
@@ -3904,6 +3913,60 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
 
 
     val countryTripEditPageDef = entityEditPage(countryTripEntityDef) {
+        authority = partySpec.writeAuthority
+    }
+
+
+    /**
+     * Refers to a split Selectable Entity in a way that `SubtypeLinkCity` does not: `airport` is required, and its source,
+     * `country`, is optional and stays editable once created.
+     */
+    val airportVisitEntityDef = entity(
+        "org.maiaframework.showcase.selectable",
+        "AirportVisit",
+        recordVersionHistory = false,
+        deletable = Deletable.TRUE,
+        withEntityValidator = WithEntityValidator.TRUE
+    ) {
+        field("name", FieldTypes.string) {
+            fieldDisplayName("Name")
+            editableByUser()
+            lengthConstraint(max = 100)
+        }
+        foreignKey("country", selectableCountryEntityDef) {
+            fieldDisplayName("Country")
+            nullable()
+            editableByUser()
+        }
+        foreignKey("airport", selectableAirportEntityDef) {
+            fieldDisplayName("Airport")
+            editableByUser()
+        }
+        sameReference("airport", "country")
+        crud {
+            authority(partySpec.writeAuthority)
+            create {
+                api {}
+            }
+            update {
+                api {}
+            }
+            delete {
+                api {}
+            }
+        }
+    }
+
+
+    val airportVisitCreatePageDef = entityCreatePage(airportVisitEntityDef) {
+        authority = partySpec.writeAuthority
+    }
+
+
+    val airportVisitViewPageDef = entityViewPage(airportVisitEntityDef)
+
+
+    val airportVisitEditPageDef = entityEditPage(airportVisitEntityDef) {
         authority = partySpec.writeAuthority
     }
 

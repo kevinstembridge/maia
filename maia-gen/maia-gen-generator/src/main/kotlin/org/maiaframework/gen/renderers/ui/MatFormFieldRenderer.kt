@@ -6,6 +6,7 @@ import org.maiaframework.gen.spec.definition.HtmlInputType
 import org.maiaframework.gen.spec.definition.lang.BooleanFieldType
 import org.maiaframework.gen.spec.definition.lang.BooleanTypeFieldType
 import org.maiaframework.gen.spec.definition.lang.BooleanValueClassFieldType
+import org.maiaframework.gen.spec.definition.lang.ClassFieldDef
 import org.maiaframework.gen.spec.definition.lang.ClassFieldName
 import org.maiaframework.gen.spec.definition.lang.DoubleFieldType
 import org.maiaframework.gen.spec.definition.lang.EnumFieldType
@@ -78,7 +79,10 @@ object MatFormFieldRenderer {
 
         } else if (htmlFormField.selectOptionsDef != null) {
 
-            renderFieldWithSelectOptions(htmlFormField, r, indent, "[formField]=\"dialogForm.${htmlFormField.fieldName}\"") { "dialogFormModel().$it" }
+            renderFieldWithSelectOptions(htmlFormField, r, indent, "[formField]=\"dialogForm.${htmlFormField.fieldName}\"") { sourceFieldName ->
+                // The model holds only what the form submits, and the fetched DTO holds a foreign key as an Entity ref.
+                if (htmlFormField.selectSourceIsReadOnly) "fetchedDto()?.$sourceFieldName?.id" else "dialogFormModel().$sourceFieldName${typeaheadIdAccess(htmlFormField.selectSourceFieldDef)}"
+            }
 
         } else if (htmlFormField.isFreeList) {
 
@@ -380,7 +384,9 @@ object MatFormFieldRenderer {
 
         } else if (htmlFormField.selectOptionsDef != null) {
 
-            renderFieldWithSelectOptions(htmlFormField, r, indent, "formControlName=\"${htmlFormField.fieldName}\"") { "\$any(formGroup.controls['$it'].value)" }
+            renderFieldWithSelectOptions(htmlFormField, r, indent, "formControlName=\"${htmlFormField.fieldName}\"") { sourceFieldName ->
+                "\$any(formGroup.controls['$sourceFieldName'].value)${typeaheadIdAccess(htmlFormField.selectSourceFieldDef)}"
+            }
 
         } else if (htmlFormField.isEnumList) {
 
@@ -806,7 +812,7 @@ object MatFormFieldRenderer {
         r: AbstractSourceRenderer,
         indent: String,
         controlBinding: String,
-        valueOf: (ClassFieldName) -> String
+        sourceIdOf: (ClassFieldName) -> String
     ) {
 
         val selector = htmlFormField.selectOptionsDef!!.angularComponentSelector
@@ -815,9 +821,7 @@ object MatFormFieldRenderer {
         r.appendLine("$indent    $controlBinding")
 
         htmlFormField.selectSourceFieldDef?.let { sourceFieldDef ->
-            // The value of a typeahead is the picked document, or the text being typed, which has no id.
-            val idAccess = sourceFieldDef.typeaheadDef?.let { "?.${it.esDocIdFieldName}" } ?: ""
-            r.appendLine("$indent    [sourceId]=\"${valueOf(sourceFieldDef.classFieldName)}$idAccess\"")
+            r.appendLine("$indent    [sourceId]=\"${sourceIdOf(sourceFieldDef.classFieldName)}\"")
         }
 
         r.appendLine("$indent    label=\"${htmlFormField.fieldLabel}\"")
@@ -833,6 +837,11 @@ object MatFormFieldRenderer {
         r.appendLine("$indent></$selector>")
 
     }
+
+
+    /** The value of a typeahead is the picked document, or the text being typed, which has no id. */
+    private fun typeaheadIdAccess(fieldDef: ClassFieldDef?): String =
+        fieldDef?.typeaheadDef?.let { "?.${it.esDocIdFieldName}" } ?: ""
 
 
     // TODO Delete after cooling off: 2027-01-18. Part of reactive forms, replaced by signal forms.

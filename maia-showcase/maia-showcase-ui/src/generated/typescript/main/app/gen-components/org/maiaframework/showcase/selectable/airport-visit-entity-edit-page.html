@@ -1,0 +1,11 @@
+<maia-page-layout pageTitle="Edit Airport Visit" dataPageId="airport_visit_edit">
+    @if (entityId(); as id) {
+        <div class="edit-form-container">
+            <app-airport-visit-entity-edit-form
+                [entityId]="id"
+                (onSave)="onSaveClicked()"
+                (onCancel)="onCancelClicked()"
+            />
+        </div>
+    }
+</maia-page-layout>

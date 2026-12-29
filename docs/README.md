@@ -127,9 +127,12 @@ never both. Everything above still applies, except as follows. See
   number of records in all the lists together.
 - **Refresh.** A committed change made through the CRUD services reads the whole list of the Country concerned again. If
   the State's Country itself was edited, the State leaves the old Country's list and joins the new one's.
-- **Forms.** On a generated create form, a foreign key to the Entity becomes a select that follows the field named by
-  `by`, its source. It is disabled until the source is picked, then offers only that record's list. Changing the source
-  clears the choice. On an edit form it is still a text box for the id, unless it has a typeahead.
+- **Forms.** On a generated create or edit form, a foreign key to the Entity becomes a select that follows the field named
+  by `by`, its source. It is disabled while there is no source, and otherwise offers only that record's list. A user who
+  changes the source clears the choice. Loading a record into an edit form does not, and where the source is read-only
+  there, the list is that of the record's current one.
+- **Handwritten forms.** The select component takes the id of the source as its `sourceId` input. To load a record, set the
+  source and the choice together. If the source is set in a later render, that counts as a change and clears the choice.
 
 The form finds the source through the Shared reference rule that names the foreign key together with the `by` field, so
 the select offers only what the Entity validator accepts:
@@ -141,13 +144,16 @@ sameReference("stateOrProvince", "country")
 ```
 
 Other Shared reference rules on the field make no difference, and a typeahead declared on it takes precedence. For an
-Entity with a generated create page, generation fails, naming the Entity and the field, if a user can set the foreign key
-and:
+Entity with a generated create or edit page, generation fails, naming the Entity and the field, if a user can set the
+foreign key on that page and:
 
 - it has neither that rule nor a typeahead, or
-- the source is not on the form, because it is `notCreatableByUser()`.
+- the source is not on the create form, because it is `notCreatableByUser()`, or
+- the edit form does not have the source's current value, because the source is `editableByUser()` and is shown as a text
+  box for the id. Make the Entity it refers to `selectable()`, or declare a typeahead on it.
 
-A foreign key that is itself `notCreatableByUser()` needs no rule.
+A foreign key that is itself `notCreatableByUser()` needs no rule for the create form, nor one for the edit form unless it
+is `editableByUser()`.
 
 
 

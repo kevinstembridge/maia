@@ -16,6 +16,7 @@ import java.util.UUID
 
 @Component
 class SelectableCountryCrudService(
+    private val airportVisitRepo: AirportVisitRepo,
     private val countryTripRepo: CountryTripRepo,
     private val entityRepo: SelectableCountryRepo,
     private val maiaProblems: MaiaProblems,
@@ -155,6 +156,10 @@ class SelectableCountryCrudService(
 
         if (this.countryTripRepo.existsByOrigin(id)) {
             throw this.maiaProblems.foreignKeyRecordsExist("CountryTrip")
+        }
+
+        if (this.airportVisitRepo.existsByCountry(id)) {
+            throw this.maiaProblems.foreignKeyRecordsExist("AirportVisit")
         }
 
         val entityToDelete = this.entityRepo.findByPrimaryKeyOrNull(id)

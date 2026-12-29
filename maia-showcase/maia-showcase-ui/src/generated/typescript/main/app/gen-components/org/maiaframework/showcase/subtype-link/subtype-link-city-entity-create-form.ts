@@ -6,6 +6,7 @@ import {FormField, form, maxLength, required, submit} from '@angular/forms/signa
 import {MatButtonModule} from '@angular/material/button';
 import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatInputModule} from '@angular/material/input';
+import {Router} from '@angular/router';
 import {SubtypeLinkCityCreateRequestDto} from '@app/gen-components/org/maiaframework/showcase/subtype-link/SubtypeLinkCityCreateRequestDto';
 import {SubtypeLinkCityRefDto} from '@app/gen-components/org/maiaframework/showcase/subtype-link/SubtypeLinkCityRefDto';
 import {SubtypeLinkCityCrudService} from '@app/gen-components/org/maiaframework/showcase/subtype-link/subtype-link-city-crud-service';
@@ -62,6 +63,9 @@ export class SubtypeLinkCityEntityCreateForm {
     });
 
 
+    private readonly router = inject(Router);
+
+
     async onSubmit(e: Event) {
 
         e.preventDefault();
@@ -76,6 +80,9 @@ export class SubtypeLinkCityEntityCreateForm {
             try {
                 const dto = await firstValueFrom(this.formService.create(requestDto));
                 this.onSuccess.emit(dto);
+                if (this.navigateOnSuccess()) {
+                    this.router.navigate(['/subtype-link-city/view', dto.id]);
+                }
             } catch (err: any) {
                 this.problemDetail.set(err.error);
             }

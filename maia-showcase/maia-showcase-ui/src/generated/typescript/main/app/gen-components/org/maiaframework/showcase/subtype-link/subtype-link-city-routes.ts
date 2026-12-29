@@ -7,10 +7,22 @@ import {Authority} from '@app/gen-components/org/maiaframework/showcase/Authorit
 
 export const subtypeLinkCityRoutes: Routes = [
     {
+        path: 'subtype-link-city/view/:id',
+        data: {authorities: [Authority.WRITE]},
+        loadComponent: () =>
+            import('./subtype-link-city-entity-detail-view-page').then(m => m.SubtypeLinkCityEntityDetailViewPage),
+    },
+    {
         path: 'subtype-link-city/create',
         data: {authorities: [Authority.WRITE]},
         loadComponent: () =>
             import('./subtype-link-city-entity-create-page').then(m => m.SubtypeLinkCityEntityCreatePage),
+    },
+    {
+        path: 'subtype-link-city/edit/:id',
+        data: {authorities: [Authority.WRITE]},
+        loadComponent: () =>
+            import('./subtype-link-city-entity-edit-page').then(m => m.SubtypeLinkCityEntityEditPage),
     },
 ];
 

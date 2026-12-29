@@ -16,6 +16,7 @@ import java.util.UUID
 
 @Component
 class SelectableAirportCrudService(
+    private val airportVisitRepo: AirportVisitRepo,
     private val entityRepo: SelectableAirportRepo,
     private val maiaProblems: MaiaProblems,
     private val selectableAirportCrudNotifier: SelectableAirportCrudNotifier
@@ -186,6 +187,10 @@ class SelectableAirportCrudService(
     @Transactional
     @PreAuthorize("hasAuthority('WRITE')")
     fun delete(id: UUID) {
+
+        if (this.airportVisitRepo.existsByAirport(id)) {
+            throw this.maiaProblems.foreignKeyRecordsExist("AirportVisit")
+        }
 
         val entityToDelete = this.entityRepo.findByPrimaryKeyOrNull(id)
                 ?: return

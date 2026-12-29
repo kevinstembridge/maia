@@ -11,6 +11,7 @@ import java.util.UUID
 
 @Component
 class SelectableCountryForeignKeyReferencesService(
+    private val airportVisitRepo: AirportVisitRepo,
     private val countryTripRepo: CountryTripRepo,
     private val selectableAirportRepo: SelectableAirportRepo
 ) {
@@ -27,6 +28,10 @@ class SelectableCountryForeignKeyReferencesService(
 
         if (this.countryTripRepo.existsByOrigin(id)) {
             return ForeignKeyReferencesExistResponseDto(id, true, "CountryTrip")
+        }
+
+        if (this.airportVisitRepo.existsByCountry(id)) {
+            return ForeignKeyReferencesExistResponseDto(id, true, "AirportVisit")
         }
 
         return ForeignKeyReferencesExistResponseDto(id, false, null)

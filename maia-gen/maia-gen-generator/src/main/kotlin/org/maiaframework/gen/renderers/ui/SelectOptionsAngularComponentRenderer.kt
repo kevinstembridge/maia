@@ -9,8 +9,8 @@ import org.maiaframework.gen.spec.definition.SelectOptionsDef
  * that the current value is not in the list. Such a value is kept, and so submitted, until the user picks another.
  *
  * If the Entity is split (ADR-0020), it offers the list of the record whose id is its `sourceId` input, and is disabled
- * without one. Changing from one source to another, or to none, clears the choice. Getting a first source does not, so
- * that a form can load a source and a choice together.
+ * without one. A change of source clears the choice, unless the form sets a choice together with it, as it does when it
+ * loads a record. A form that is loaded by hand must therefore not set the source after the choice, in a later render.
  */
 class SelectOptionsAngularComponentRenderer(private val selectOptionsDef: SelectOptionsDef) : AbstractTypescriptRenderer() {
 
@@ -41,6 +41,8 @@ class SelectOptionsAngularComponentRenderer(private val selectOptionsDef: Select
         addImport(selectOptionsDef.entityRefDef.refDtoTypescriptImport)
 
         if (selectOptionsDef.isSplit) {
+            addImport("@angular/core", "Injector")
+            addImport("@angular/core", "afterNextRender")
             addImport("@angular/core", "effect")
             addImport("@angular/core", "untracked")
             addImport("rxjs", "Subscription")
@@ -161,7 +163,7 @@ class SelectOptionsAngularComponentRenderer(private val selectOptionsDef: Select
             |
             |    writeValue(value: string | null): void {
             |
-            |        this.selectControl.reset(value ?? null, { emitEvent: false });
+            |$${noteChoiceSetByForm()}        this.selectControl.reset(value ?? null, { emitEvent: false });
             |
             |    }
             |
@@ -273,6 +275,13 @@ class SelectOptionsAngularComponentRenderer(private val selectOptionsDef: Select
         |    private isDisabledByForm = false;
         |
         |
+        |    private readonly injector = inject(Injector);
+        |
+        |
+        |    /** True from when the form sets another choice until the next render, by when a source set with it has arrived. */
+        |    private isChoiceJustSetByForm = false;
+        |
+        |
         |""".trimMargin()
 
 
@@ -298,8 +307,8 @@ class SelectOptionsAngularComponentRenderer(private val selectOptionsDef: Select
         |        this.isLoading.set(sourceId !== null);
         |        this.applyDisabledState();
         |
-        |        // Not when the first source arrives, because a form may load it together with the choice.
-        |        if (previousSourceId !== null && previousSourceId !== sourceId && this.selectControl.value) {
+        |        // Not when the form set the choice together with the source, as it does when it loads a record.
+        |        if (previousSourceId !== sourceId && !this.isChoiceJustSetByForm && this.selectControl.value) {
         |            this.selectControl.setValue(null);
         |        }
         |
@@ -311,6 +320,16 @@ class SelectOptionsAngularComponentRenderer(private val selectOptionsDef: Select
     } else {
         "        inject(${selectOptionsDef.angularServiceClassName}).fetchAll().pipe(takeUntilDestroyed())${subscribeToOptions()}"
     }
+
+
+    private fun noteChoiceSetByForm(): String = if (!selectOptionsDef.isSplit) "" else """
+        |        // A form also writes back the choice made here, which says nothing about the source.
+        |        if ((value ?? null) !== this.selectControl.value) {
+        |            this.isChoiceJustSetByForm = true;
+        |            afterNextRender(() => this.isChoiceJustSetByForm = false, { injector: this.injector });
+        |        }
+        |
+        |""".trimMargin()
 
 
     private fun subscribeToOptions(): String = """

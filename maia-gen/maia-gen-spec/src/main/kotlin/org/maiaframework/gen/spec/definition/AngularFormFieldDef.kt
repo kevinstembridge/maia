@@ -26,7 +26,9 @@ class AngularFormFieldDef(
      * Set only for a foreign key to a split Selectable Entity (ADR-0020) that the form offers as a select: the field whose
      * record decides which of the lists is offered.
      */
-    val selectSourceFieldDef: ClassFieldDef? = null
+    val selectSourceFieldDef: ClassFieldDef? = null,
+    /** True on an edit form that shows the source without letting the user change it, so that it is not in the form model. */
+    val selectSourceIsReadOnly: Boolean = false
 ) {
 
 

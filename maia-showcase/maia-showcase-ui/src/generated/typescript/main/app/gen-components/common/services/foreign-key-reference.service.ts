@@ -181,5 +181,15 @@ export class ForeignKeyReferenceService {
     }
 
 
+    public checkSelectableAirportForReferences(id: string): Observable<ForeignKeyReferencesExistResponseDto> {
+
+        return this.http.get<ForeignKeyReferencesExistResponseDto>(
+            '/api/ops/selectable-airport/check_foreign_references/' + id,
+            this.httpOptions
+        );
+
+    }
+
+
 }
 
