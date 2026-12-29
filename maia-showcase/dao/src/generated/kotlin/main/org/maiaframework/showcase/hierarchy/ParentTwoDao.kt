@@ -197,6 +197,7 @@ class ParentTwoDao(
        
     }
 
+
     fun findOneOrNullBySomeUniqueString(someUniqueString: String): ParentTwoEntity? {
 
         return jdbcOps.queryForList(

@@ -208,6 +208,7 @@ class EmailAddressVerificationDao(
        
     }
 
+
     fun currentDbTimestamp(): Instant {
 
         return this.jdbcOps.queryForObjectOrNull("select clock_timestamp() as now", SqlParams()) { rsa -> rsa.readInstant("now") }!!

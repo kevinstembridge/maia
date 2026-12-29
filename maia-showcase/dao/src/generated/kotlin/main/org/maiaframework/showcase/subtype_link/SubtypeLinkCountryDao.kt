@@ -218,6 +218,7 @@ class SubtypeLinkCountryDao(
        
     }
 
+
     fun findOneOrNullByName(name: String): SubtypeLinkCountryEntity? {
 
         return jdbcOps.queryForList(

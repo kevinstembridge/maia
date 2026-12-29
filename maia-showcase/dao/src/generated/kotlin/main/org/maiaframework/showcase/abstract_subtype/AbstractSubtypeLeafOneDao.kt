@@ -169,6 +169,7 @@ class AbstractSubtypeLeafOneDao(
        
     }
 
+
     fun findAllBy(filter: AbstractSubtypeLeafOneEntityFilter): List<AbstractSubtypeLeafOneEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

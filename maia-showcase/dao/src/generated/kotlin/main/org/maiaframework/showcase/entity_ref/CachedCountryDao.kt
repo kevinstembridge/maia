@@ -171,6 +171,7 @@ class CachedCountryDao(
        
     }
 
+
     fun findAllBy(filter: CachedCountryEntityFilter): List<CachedCountryEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

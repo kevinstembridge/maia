@@ -175,6 +175,7 @@ class EffectiveTimestampDao(
        
     }
 
+
     fun findBySomeString(someString: String): List<EffectiveTimestampEntity> {
 
         return jdbcOps.queryForList(

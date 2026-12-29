@@ -190,6 +190,7 @@ class SubtypeLinkSiteDao(
        
     }
 
+
     fun findAllBy(filter: SubtypeLinkSiteEntityFilter): List<SubtypeLinkSiteEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

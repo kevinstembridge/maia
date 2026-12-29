@@ -203,6 +203,7 @@ class BravoAgGridDao(
        
     }
 
+
     fun findAllBy(filter: BravoAgGridEntityFilter): List<BravoAgGridEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

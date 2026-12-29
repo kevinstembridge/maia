@@ -195,6 +195,7 @@ class NaturalKeyFixedBaseDao(
        
     }
 
+
     fun findAllBy(filter: NaturalKeyFixedBaseEntityFilter): List<NaturalKeyFixedBaseEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

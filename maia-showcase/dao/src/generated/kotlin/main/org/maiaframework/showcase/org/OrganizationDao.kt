@@ -305,6 +305,7 @@ class OrganizationDao(
        
     }
 
+
     fun findAllBy(filter: OrganizationEntityFilter): List<OrganizationEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

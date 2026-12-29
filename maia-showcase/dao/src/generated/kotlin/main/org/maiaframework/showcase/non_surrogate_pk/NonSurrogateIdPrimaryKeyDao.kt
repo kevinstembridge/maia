@@ -176,6 +176,7 @@ class NonSurrogateIdPrimaryKeyDao(
        
     }
 
+
     fun findAllBy(filter: NonSurrogateIdPrimaryKeyEntityFilter): List<NonSurrogateIdPrimaryKeyEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

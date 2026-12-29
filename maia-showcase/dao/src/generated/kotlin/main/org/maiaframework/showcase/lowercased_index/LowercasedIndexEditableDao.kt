@@ -252,6 +252,7 @@ class LowercasedIndexEditableDao(
        
     }
 
+
     fun findOneOrNullByKeyIgnoreCase(key: String): LowercasedIndexEditableEntity? {
 
         return jdbcOps.queryForList(

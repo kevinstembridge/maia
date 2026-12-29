@@ -277,6 +277,7 @@ class SubtypeLinkPlaceDao(
        
     }
 
+
     fun findAllBy(filter: SubtypeLinkPlaceEntityFilter): List<SubtypeLinkPlaceEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

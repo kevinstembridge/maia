@@ -194,6 +194,7 @@ class EmailAddressDao(
        
     }
 
+
     fun findAllBy(filter: EmailAddressEntityFilter): List<EmailAddressEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

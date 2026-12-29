@@ -170,6 +170,7 @@ class NullsEqualSingleDao(
        
     }
 
+
     fun findOneOrNullByKey(key: String?): NullsEqualSingleEntity? {
 
         return jdbcOps.queryForList(

@@ -259,6 +259,7 @@ class ValidationBaseDao(
        
     }
 
+
     fun findAllBy(filter: ValidationBaseEntityFilter): List<ValidationBaseEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

@@ -203,6 +203,7 @@ class ChildOneDao(
        
     }
 
+
     fun findOneOrNullBySomeUniqueString(someUniqueString: String): ChildOneEntity? {
 
         return jdbcOps.queryForList(

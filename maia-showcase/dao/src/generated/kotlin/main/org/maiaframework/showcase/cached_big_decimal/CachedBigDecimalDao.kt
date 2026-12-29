@@ -177,6 +177,7 @@ class CachedBigDecimalDao(
        
     }
 
+
     fun findAllBy(filter: CachedBigDecimalEntityFilter): List<CachedBigDecimalEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

@@ -217,6 +217,7 @@ class UpsertFixedBaseDao(
        
     }
 
+
     fun findOneOrNullByCode(code: String): UpsertFixedBaseEntity? {
 
         return jdbcOps.queryForList(

@@ -332,6 +332,7 @@ class UserDao(
        
     }
 
+
     fun findAllBy(filter: UserEntityFilter): List<UserEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

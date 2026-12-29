@@ -412,6 +412,7 @@ class UserGroupDao(
        
     }
 
+
     fun findAllBy(filter: UserGroupEntityFilter): List<UserGroupEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

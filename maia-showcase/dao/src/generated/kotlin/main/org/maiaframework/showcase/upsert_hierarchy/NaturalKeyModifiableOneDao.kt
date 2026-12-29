@@ -172,6 +172,7 @@ class NaturalKeyModifiableOneDao(
        
     }
 
+
     fun findAllBy(filter: NaturalKeyModifiableOneEntityFilter): List<NaturalKeyModifiableOneEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

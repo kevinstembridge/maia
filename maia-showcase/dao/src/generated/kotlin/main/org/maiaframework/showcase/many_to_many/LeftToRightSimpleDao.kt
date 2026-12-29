@@ -172,6 +172,7 @@ class LeftToRightSimpleDao(
        
     }
 
+
     fun findByLeftSimple(leftSimple: UUID): List<LeftToRightSimpleEntity> {
 
         return jdbcOps.queryForList(

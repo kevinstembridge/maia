@@ -174,6 +174,7 @@ class LowercasedIndexSubDao(
        
     }
 
+
     fun findOneOrNullByNameIgnoreCase(name: String): LowercasedIndexSubEntity? {
 
         return jdbcOps.queryForList(

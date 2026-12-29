@@ -174,6 +174,7 @@ class AlphaWithHistoryHistoryDao(
        
     }
 
+
     fun findAllBy(filter: AlphaWithHistoryHistoryEntityFilter): List<AlphaWithHistoryHistoryEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

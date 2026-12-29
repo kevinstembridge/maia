@@ -185,6 +185,7 @@ class SomeVersionedDao(
        
     }
 
+
     fun findOneOrNullBySomeInt(someInt: Int): SomeVersionedEntity? {
 
         return jdbcOps.queryForList(

@@ -286,6 +286,7 @@ class SelfReferenceSampleDao(
        
     }
 
+
     fun findAllBy(filter: SelfReferenceSampleEntityFilter): List<SelfReferenceSampleEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

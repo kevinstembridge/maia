@@ -333,6 +333,7 @@ class ValidationSampleDao(
        
     }
 
+
     fun findOneOrNullByUniqueCode(uniqueCode: String): ValidationSampleEntity? {
 
         return jdbcOps.queryForList(

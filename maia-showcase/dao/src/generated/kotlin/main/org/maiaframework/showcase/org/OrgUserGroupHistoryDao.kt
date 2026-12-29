@@ -202,6 +202,7 @@ class OrgUserGroupHistoryDao(
        
     }
 
+
     fun findAllBy(filter: OrgUserGroupHistoryEntityFilter): List<OrgUserGroupHistoryEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

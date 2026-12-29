@@ -224,6 +224,7 @@ class UpsertModifiableBaseDao(
        
     }
 
+
     fun findOneOrNullByCode(code: String): UpsertModifiableBaseEntity? {
 
         return jdbcOps.queryForList(

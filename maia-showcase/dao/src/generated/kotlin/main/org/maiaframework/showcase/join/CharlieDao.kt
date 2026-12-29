@@ -181,6 +181,7 @@ class CharlieDao(
        
     }
 
+
     fun findAllBy(filter: CharlieEntityFilter): List<CharlieEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

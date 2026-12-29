@@ -178,6 +178,7 @@ class WithOptionalIndexFieldDao(
        
     }
 
+
     fun findBySomeOptionalString1(someOptionalString1: SomeStringType): List<WithOptionalIndexFieldEntity> {
 
         return jdbcOps.queryForList(

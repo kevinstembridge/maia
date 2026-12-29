@@ -175,6 +175,7 @@ class CompositePrimaryKeyDao(
        
     }
 
+
     fun findAllBy(filter: CompositePrimaryKeyEntityFilter): List<CompositePrimaryKeyEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

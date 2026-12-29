@@ -249,6 +249,7 @@ class AgGridFilterSampleDao(
        
     }
 
+
     fun findAllBy(filter: AgGridFilterSampleEntityFilter): List<AgGridFilterSampleEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

@@ -211,6 +211,7 @@ class OrgRoleHistoryDao(
        
     }
 
+
     fun findByKey(key: OrgRoleKey): List<OrgRoleHistoryEntity> {
 
         return jdbcOps.queryForList(

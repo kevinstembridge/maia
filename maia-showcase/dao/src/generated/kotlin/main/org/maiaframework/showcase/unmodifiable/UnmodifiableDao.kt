@@ -170,6 +170,7 @@ class UnmodifiableDao(
        
     }
 
+
     fun findOneOrNullBySomeUniqueInt(someUniqueInt: Int): UnmodifiableEntity? {
 
         return jdbcOps.queryForList(

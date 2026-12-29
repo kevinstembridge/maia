@@ -208,6 +208,7 @@ class AbstractSubtypeMiddleDao(
        
     }
 
+
     fun findOneOrNullByCode(code: String): AbstractSubtypeMiddleEntity? {
 
         return jdbcOps.queryForList(

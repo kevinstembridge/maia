@@ -176,6 +176,7 @@ class PartialIndexSampleDao(
        
     }
 
+
     fun findOneOrNullByKeyAndType(
         key: String,
         type: PartialIndexType

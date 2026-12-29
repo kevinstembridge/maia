@@ -176,6 +176,7 @@ class UniqueLookupOverloadSampleDao(
        
     }
 
+
     fun findOneOrNullByCode(code: String): UniqueLookupOverloadSampleEntity? {
 
         return jdbcOps.queryForList(

@@ -192,6 +192,7 @@ class SelfReferenceSampleHistoryDao(
        
     }
 
+
     fun findAllBy(filter: SelfReferenceSampleHistoryEntityFilter): List<SelfReferenceSampleHistoryEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

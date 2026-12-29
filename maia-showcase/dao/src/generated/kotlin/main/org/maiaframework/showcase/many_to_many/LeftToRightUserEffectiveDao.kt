@@ -181,6 +181,7 @@ class LeftToRightUserEffectiveDao(
        
     }
 
+
     fun findByLeftUserEffective(leftUserEffective: UUID): List<LeftToRightUserEffectiveEntity> {
 
         return jdbcOps.queryForList(

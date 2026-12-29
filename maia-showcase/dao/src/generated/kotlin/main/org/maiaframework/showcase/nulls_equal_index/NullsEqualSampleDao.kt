@@ -190,6 +190,7 @@ class NullsEqualSampleDao(
        
     }
 
+
     fun findOneOrNullByCodeAndType(
         code: String,
         type: PartialIndexType?

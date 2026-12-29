@@ -281,6 +281,7 @@ class HistorySampleDao(
        
     }
 
+
     fun findOneOrNullBySomeString(someString: String): HistorySampleEntity? {
 
         return jdbcOps.queryForList(

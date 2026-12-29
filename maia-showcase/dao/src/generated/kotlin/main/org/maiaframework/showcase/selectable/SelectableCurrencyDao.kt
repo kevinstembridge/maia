@@ -212,6 +212,7 @@ class SelectableCurrencyDao(
        
     }
 
+
     fun findAllBy(filter: SelectableCurrencyEntityFilter): List<SelectableCurrencyEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

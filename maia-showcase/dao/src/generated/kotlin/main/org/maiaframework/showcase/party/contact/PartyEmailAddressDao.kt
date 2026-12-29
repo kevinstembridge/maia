@@ -221,6 +221,7 @@ class PartyEmailAddressDao(
        
     }
 
+
     fun findByParty(party: UUID): List<PartyEmailAddressEntity> {
 
         return jdbcOps.queryForList(

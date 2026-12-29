@@ -271,6 +271,7 @@ class RightManyDao(
        
     }
 
+
     fun findAllBy(filter: RightManyEntityFilter): List<RightManyEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

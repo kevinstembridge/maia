@@ -215,6 +215,7 @@ class PartialIndexBoundaryDao(
        
     }
 
+
     fun findOneOrNullByWithinAndTypeAndNameIgnoreCase(
         within: UUID,
         type: PartialIndexType,

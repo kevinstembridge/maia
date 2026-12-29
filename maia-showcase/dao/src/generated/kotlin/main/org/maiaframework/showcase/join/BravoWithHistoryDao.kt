@@ -284,6 +284,7 @@ class BravoWithHistoryDao(
        
     }
 
+
     fun findAllBy(filter: BravoWithHistoryEntityFilter): List<BravoWithHistoryEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

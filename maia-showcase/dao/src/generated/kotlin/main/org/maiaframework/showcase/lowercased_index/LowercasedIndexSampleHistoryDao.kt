@@ -180,6 +180,7 @@ class LowercasedIndexSampleHistoryDao(
        
     }
 
+
     fun findByCode(code: String): List<LowercasedIndexSampleHistoryEntity> {
 
         return jdbcOps.queryForList(

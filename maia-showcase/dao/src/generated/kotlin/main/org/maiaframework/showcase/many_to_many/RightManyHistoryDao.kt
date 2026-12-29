@@ -174,6 +174,7 @@ class RightManyHistoryDao(
        
     }
 
+
     fun findAllBy(filter: RightManyHistoryEntityFilter): List<RightManyHistoryEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

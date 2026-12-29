@@ -218,6 +218,7 @@ class SelectableCountryDao(
        
     }
 
+
     fun findAllBy(filter: SelectableCountryEntityFilter): List<SelectableCountryEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

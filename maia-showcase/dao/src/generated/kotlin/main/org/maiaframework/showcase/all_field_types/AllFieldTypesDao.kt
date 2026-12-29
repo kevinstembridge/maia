@@ -424,6 +424,7 @@ class AllFieldTypesDao(
        
     }
 
+
     fun findOneOrNullBySomeIntType(someIntType: SomeIntType): AllFieldTypesEntity? {
 
         return jdbcOps.queryForList(

@@ -175,6 +175,7 @@ class NullsEqualFixedTwoDao(
        
     }
 
+
     fun findAllBy(filter: NullsEqualFixedTwoEntityFilter): List<NullsEqualFixedTwoEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

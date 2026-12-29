@@ -191,6 +191,7 @@ class ValidationRefDao(
        
     }
 
+
     fun findAllBy(filter: ValidationRefEntityFilter): List<ValidationRefEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

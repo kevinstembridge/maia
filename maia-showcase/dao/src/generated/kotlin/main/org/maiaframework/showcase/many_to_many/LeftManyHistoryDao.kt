@@ -180,6 +180,7 @@ class LeftManyHistoryDao(
        
     }
 
+
     fun findAllBy(filter: LeftManyHistoryEntityFilter): List<LeftManyHistoryEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

@@ -193,6 +193,7 @@ class CountryTripDao(
        
     }
 
+
     fun findAllBy(filter: CountryTripEntityFilter): List<CountryTripEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

@@ -201,6 +201,7 @@ class AlphaDao(
        
     }
 
+
     fun findAllBy(filter: AlphaEntityFilter): List<AlphaEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

@@ -175,6 +175,7 @@ class ValidationCompositeDao(
        
     }
 
+
     fun findOneOrNullByUniqueCode(uniqueCode: String): ValidationCompositeEntity? {
 
         return jdbcOps.queryForList(

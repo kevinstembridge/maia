@@ -180,6 +180,7 @@ class NullsEqualFixedOneDao(
        
     }
 
+
     fun findOneOrNullByCodeAndNote(
         code: String,
         note: String?

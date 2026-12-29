@@ -213,6 +213,7 @@ class SubtypeLinkCityDao(
        
     }
 
+
     fun findOneOrNullByCountryAndRegionAndNameIgnoreCase(
         country: UUID,
         region: UUID?,

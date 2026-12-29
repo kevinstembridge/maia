@@ -197,6 +197,7 @@ class AlphaAgGridDao(
        
     }
 
+
     fun findAllBy(filter: AlphaAgGridEntityFilter): List<AlphaAgGridEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

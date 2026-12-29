@@ -180,6 +180,7 @@ class LowercasedIndexEditableHistoryDao(
        
     }
 
+
     fun findAllBy(filter: LowercasedIndexEditableHistoryEntityFilter): List<LowercasedIndexEditableHistoryEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

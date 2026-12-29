@@ -182,6 +182,7 @@ class SubtypeLinkLandmarkDao(
        
     }
 
+
     fun findAllBy(filter: SubtypeLinkLandmarkEntityFilter): List<SubtypeLinkLandmarkEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

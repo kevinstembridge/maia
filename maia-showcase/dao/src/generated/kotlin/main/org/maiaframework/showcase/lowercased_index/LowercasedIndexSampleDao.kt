@@ -252,6 +252,7 @@ class LowercasedIndexSampleDao(
        
     }
 
+
     fun findOneOrNullByCategoryAndNameIgnoreCase(
         category: String,
         name: String

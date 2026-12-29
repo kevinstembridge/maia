@@ -214,6 +214,7 @@ class NullsEqualFixedBaseDao(
        
     }
 
+
     fun findAllBy(filter: NullsEqualFixedBaseEntityFilter): List<NullsEqualFixedBaseEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

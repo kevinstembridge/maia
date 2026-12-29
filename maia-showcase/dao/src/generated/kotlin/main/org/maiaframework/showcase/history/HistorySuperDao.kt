@@ -381,6 +381,7 @@ class HistorySuperDao(
        
     }
 
+
     fun findAllBy(filter: HistorySuperEntityFilter): List<HistorySuperEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

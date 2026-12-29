@@ -202,6 +202,7 @@ class HistorySubOneHistoryDao(
        
     }
 
+
     fun findAllBy(filter: HistorySubOneHistoryEntityFilter): List<HistorySubOneHistoryEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

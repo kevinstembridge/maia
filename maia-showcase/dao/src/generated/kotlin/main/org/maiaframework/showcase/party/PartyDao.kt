@@ -540,6 +540,7 @@ class PartyDao(
        
     }
 
+
     fun findAllBy(filter: PartyEntityFilter): List<PartyEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

@@ -216,6 +216,7 @@ class UserHistoryDao(
        
     }
 
+
     fun findAllBy(filter: UserHistoryEntityFilter): List<UserHistoryEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

@@ -177,6 +177,7 @@ class LowercasedIndexBaseDao(
        
     }
 
+
     fun findAllBy(filter: LowercasedIndexBaseEntityFilter): List<LowercasedIndexBaseEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

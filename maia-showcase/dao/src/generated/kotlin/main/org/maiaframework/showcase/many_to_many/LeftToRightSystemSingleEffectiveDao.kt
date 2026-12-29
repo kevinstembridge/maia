@@ -181,6 +181,7 @@ class LeftToRightSystemSingleEffectiveDao(
        
     }
 
+
     fun findByLeftSystemSingleEffective(leftSystemSingleEffective: UUID): List<LeftToRightSystemSingleEffectiveEntity> {
 
         return jdbcOps.queryForList(

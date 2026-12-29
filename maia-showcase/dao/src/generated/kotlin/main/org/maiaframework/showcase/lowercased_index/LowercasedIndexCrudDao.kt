@@ -191,6 +191,7 @@ class LowercasedIndexCrudDao(
        
     }
 
+
     fun findOneOrNullByNameIgnoreCase(name: String): LowercasedIndexCrudEntity? {
 
         return jdbcOps.queryForList(

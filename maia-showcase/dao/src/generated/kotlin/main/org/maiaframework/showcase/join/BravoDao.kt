@@ -207,6 +207,7 @@ class BravoDao(
        
     }
 
+
     fun findAllBy(filter: BravoEntityFilter): List<BravoEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

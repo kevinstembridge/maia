@@ -280,6 +280,7 @@ class LeftManyDao(
        
     }
 
+
     fun findAllBy(filter: LeftManyEntityFilter): List<LeftManyEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

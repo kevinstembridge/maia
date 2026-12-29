@@ -256,6 +256,7 @@ class HistorySuperHistoryDao(
        
     }
 
+
     fun findAllBy(filter: HistorySuperHistoryEntityFilter): List<HistorySuperHistoryEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

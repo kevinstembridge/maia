@@ -275,6 +275,7 @@ class UpsertModifiableSubDao(
        
     }
 
+
     fun findOneOrNullByCode(code: String): UpsertModifiableSubEntity? {
 
         return jdbcOps.queryForList(

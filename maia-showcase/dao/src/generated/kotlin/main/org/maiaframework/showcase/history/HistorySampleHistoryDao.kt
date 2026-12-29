@@ -204,6 +204,7 @@ class HistorySampleHistoryDao(
        
     }
 
+
     fun findBySomeString(someString: String): List<HistorySampleHistoryEntity> {
 
         return jdbcOps.queryForList(

@@ -205,6 +205,7 @@ class NaturalKeyModifiableBaseDao(
        
     }
 
+
     fun findAllBy(filter: NaturalKeyModifiableBaseEntityFilter): List<NaturalKeyModifiableBaseEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

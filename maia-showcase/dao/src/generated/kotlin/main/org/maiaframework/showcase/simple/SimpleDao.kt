@@ -171,6 +171,7 @@ class SimpleDao(
        
     }
 
+
     fun findOneOrNullBySomeString(someString: String): SimpleEntity? {
 
         return jdbcOps.queryForList(

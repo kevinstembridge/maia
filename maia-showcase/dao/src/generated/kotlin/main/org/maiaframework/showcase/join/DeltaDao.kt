@@ -177,6 +177,7 @@ class DeltaDao(
        
     }
 
+
     fun findAllBy(filter: DeltaEntityFilter): List<DeltaEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

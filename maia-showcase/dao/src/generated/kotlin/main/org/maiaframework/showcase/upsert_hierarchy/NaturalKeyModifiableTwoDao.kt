@@ -172,6 +172,7 @@ class NaturalKeyModifiableTwoDao(
        
     }
 
+
     fun findAllBy(filter: NaturalKeyModifiableTwoEntityFilter): List<NaturalKeyModifiableTwoEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

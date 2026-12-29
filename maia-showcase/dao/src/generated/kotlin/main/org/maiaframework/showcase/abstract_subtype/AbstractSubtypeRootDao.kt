@@ -233,6 +233,7 @@ class AbstractSubtypeRootDao(
        
     }
 
+
     fun findAllBy(filter: AbstractSubtypeRootEntityFilter): List<AbstractSubtypeRootEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

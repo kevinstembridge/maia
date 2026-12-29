@@ -169,6 +169,7 @@ class AbstractSubtypeSiblingDao(
        
     }
 
+
     fun findAllBy(filter: AbstractSubtypeSiblingEntityFilter): List<AbstractSubtypeSiblingEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

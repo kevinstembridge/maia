@@ -315,6 +315,7 @@ class PartyHistoryDao(
        
     }
 
+
     fun findAllBy(filter: PartyHistoryEntityFilter): List<PartyHistoryEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

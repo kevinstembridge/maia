@@ -165,6 +165,7 @@ class NaturalKeyFixedTwoDao(
        
     }
 
+
     fun findAllBy(filter: NaturalKeyFixedTwoEntityFilter): List<NaturalKeyFixedTwoEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

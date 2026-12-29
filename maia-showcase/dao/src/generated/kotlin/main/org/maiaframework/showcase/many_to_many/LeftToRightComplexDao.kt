@@ -196,6 +196,7 @@ class LeftToRightComplexDao(
        
     }
 
+
     fun findByLeft(left: UUID): List<LeftToRightComplexEntity> {
 
         return jdbcOps.queryForList(

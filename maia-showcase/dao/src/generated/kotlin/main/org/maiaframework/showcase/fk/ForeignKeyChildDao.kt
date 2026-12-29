@@ -171,6 +171,7 @@ class ForeignKeyChildDao(
        
     }
 
+
     fun findAllBy(filter: ForeignKeyChildEntityFilter): List<ForeignKeyChildEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

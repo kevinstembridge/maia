@@ -181,6 +181,7 @@ class CharlieAgGridDao(
        
     }
 
+
     fun findAllBy(filter: CharlieAgGridEntityFilter): List<CharlieAgGridEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)
