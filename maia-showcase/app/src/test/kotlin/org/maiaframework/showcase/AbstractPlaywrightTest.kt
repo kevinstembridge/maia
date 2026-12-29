@@ -68,6 +68,7 @@ import org.maiaframework.showcase.testing.pages.SomeVersionedEditPage
 import org.maiaframework.showcase.testing.pages.SomeVersionedViewPage
 import org.maiaframework.showcase.testing.pages.TogglesDashboardPage
 import org.maiaframework.showcase.testing.pages.HomePage
+import org.maiaframework.showcase.testing.pages.SubtypeLinkCityCreatePage
 import org.maiaframework.webtesting.AbstractPage
 import org.maiaframework.webtesting.UrlHelper
 import org.springframework.beans.factory.annotation.Autowired
@@ -142,6 +143,9 @@ abstract class AbstractPlaywrightTest : AbstractBlackBoxTest() {
 
 
     protected lateinit var countryTripViewPage: CountryTripViewPage
+
+
+    protected lateinit var subtypeLinkCityCreatePage: SubtypeLinkCityCreatePage
 
 
     protected lateinit var usersBlotterPage: UsersBlotterPage
@@ -295,6 +299,7 @@ abstract class AbstractPlaywrightTest : AbstractBlackBoxTest() {
         countryTripCreatePage = CountryTripCreatePage(page, urlHelper)
         countryTripEditPage = CountryTripEditPage(page, urlHelper)
         countryTripViewPage = CountryTripViewPage(page, urlHelper)
+        subtypeLinkCityCreatePage = SubtypeLinkCityCreatePage(page, urlHelper)
         homePage = HomePage(page, urlHelper)
         leftManyBlotterPage = LeftManyBlotterPage(page, urlHelper)
         leftManyCreatePage = LeftManyCreatePage(page, urlHelper)

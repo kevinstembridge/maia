@@ -9,8 +9,8 @@ import org.maiaframework.webtesting.PageExtensions.inputForField
 import org.maiaframework.webtesting.UrlHelper
 
 
-/** What the create and edit forms of a CountryTrip have in common. Selects are found by their label. */
-abstract class AbstractCountryTripFormPage(
+/** What the forms that pick records of Selectable Entities have in common. Selects are found by their label. */
+abstract class AbstractSelectOptionsFormPage(
     protected val page: Page,
     urlHelper: UrlHelper,
     pageUrl: String,
@@ -59,6 +59,20 @@ abstract class AbstractCountryTripFormPage(
     fun assertNothingSelected(label: String) {
 
         assertThat(select(label)).hasText("")
+
+    }
+
+
+    fun assertDisabled(label: String) {
+
+        assertThat(select(label)).isDisabled()
+
+    }
+
+
+    fun assertEnabled(label: String) {
+
+        assertThat(select(label)).isEnabled()
 
     }
 

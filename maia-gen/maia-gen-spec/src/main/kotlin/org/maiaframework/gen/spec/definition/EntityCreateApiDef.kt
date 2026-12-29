@@ -104,7 +104,8 @@ class EntityCreateApiDef(
                 autocomplete = null,
                 typeaheadRequiredValidatorFunctionName,
                 typeaheadRequiredValidatorTypescriptImport,
-                asyncValidatorDef = this.entityDef.findUniqueDatabaseIndexDefFor(classFieldDef.classFieldName)?.asyncValidator
+                asyncValidatorDef = this.entityDef.findUniqueDatabaseIndexDefFor(classFieldDef.classFieldName)?.asyncValidator,
+                selectSourceFieldDef = this.entityDef.selectSourceFieldDefFor(entityFieldDef)?.takeIf { it.isCreatableByUser.value }?.classFieldDef
             )
 
         }

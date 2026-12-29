@@ -8,6 +8,7 @@ import {deltaRoutes} from '@app/gen-components/org/maiaframework/showcase/join/d
 import {leftManyRoutes} from '@app/gen-components/org/maiaframework/showcase/many-to-many/left-many-routes';
 import {simpleRoutes} from '@app/gen-components/org/maiaframework/showcase/simple/simple-routes';
 import {someVersionedRoutes} from '@app/gen-components/org/maiaframework/showcase/versioned/some-versioned-routes';
+import {subtypeLinkCityRoutes} from '@app/gen-components/org/maiaframework/showcase/subtype-link/subtype-link-city-routes';
 import {userRoutes} from '@app/gen-components/org/maiaframework/showcase/user/user-routes';
 import {alphaRoutes} from '@app/gen-components/org/maiaframework/showcase/join/alpha-routes';
 import {rightManyRoutes} from '@app/gen-components/org/maiaframework/showcase/many-to-many/right-many-routes';
@@ -43,6 +44,7 @@ export const routes: Routes = [
     ...rightManyRoutes,
     ...simpleRoutes,
     ...someVersionedRoutes,
+    ...subtypeLinkCityRoutes,
     ...userRoutes,
     {
         path: 'dialog-form',

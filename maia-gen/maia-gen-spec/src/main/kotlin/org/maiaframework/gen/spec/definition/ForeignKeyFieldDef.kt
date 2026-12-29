@@ -28,11 +28,19 @@ class ForeignKeyFieldDef(
 
     /**
      * The list a user picks the foreign record from, if the foreign Entity is a Selectable Entity (ADR-0019). A typeahead
-     * declared on the field takes precedence. A split Selectable Entity (ADR-0020) has no list to offer here, because a
-     * form does not say yet which of its lists is wanted.
+     * declared on the field takes precedence. Null if that Entity is split, see [splitSelectOptionsDef].
      */
     val selectOptionsDef: SelectOptionsDef?
         get() = if (typeaheadDef == null) foreignEntityDef.selectOptionsDef?.takeUnless { it.isSplit } else null
+
+
+    /**
+     * The lists a user picks the foreign record from, if the foreign Entity is a split Selectable Entity (ADR-0020). Only a
+     * form that has a source field, which decides which of them is wanted, can offer one. A typeahead declared on the field
+     * takes precedence.
+     */
+    val splitSelectOptionsDef: SelectOptionsDef?
+        get() = if (typeaheadDef == null) foreignEntityDef.selectOptionsDef?.takeIf { it.isSplit } else null
 
 
     val isSelfReference: Boolean = target.isSelfReference

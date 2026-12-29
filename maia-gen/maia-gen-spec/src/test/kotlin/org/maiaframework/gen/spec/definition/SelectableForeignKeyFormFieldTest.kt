@@ -70,9 +70,9 @@ class SelectableForeignKeyFormFieldTest {
     }
 
 
-    /** Its list cannot be loaded without knowing the country, which no form supplies yet. */
+    /** Its list cannot be loaded without knowing the country. See [DependentSelectCreateFormTest] for when it is known. */
     @Test
-    fun `a foreign key to a split Selectable Entity is not picked from a list`() {
+    fun `a foreign key to a split Selectable Entity is not picked from a list without a source field`() {
 
         assertThat(formField("region").selectOptionsDef).isNull()
 

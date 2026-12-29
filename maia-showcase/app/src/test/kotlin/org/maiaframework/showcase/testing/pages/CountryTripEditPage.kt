@@ -10,7 +10,7 @@ import java.util.UUID
 class CountryTripEditPage(
     page: Page,
     urlHelper: UrlHelper
-) : AbstractCountryTripFormPage(
+) : AbstractSelectOptionsFormPage(
     page,
     urlHelper,
     "/country-trip/edit",

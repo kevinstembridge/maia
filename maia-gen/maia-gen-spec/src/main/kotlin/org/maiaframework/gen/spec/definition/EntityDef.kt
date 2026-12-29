@@ -352,6 +352,22 @@ class EntityDef(
     val selectOptionsDef: SelectOptionsDef? by lazy { this.selectableDef?.let { SelectOptionsDef(this, it) } }
 
 
+    /**
+     * The field whose record decides which list is offered for [fieldDef], a foreign key to a split Selectable Entity
+     * (ADR-0020): the one that a Shared reference rule names together with it, and by which that Entity is split. Null if
+     * there is no such rule, or if [fieldDef] is not picked from such a list.
+     */
+    fun selectSourceFieldDefFor(fieldDef: EntityFieldDef): EntityFieldDef? {
+
+        val splitByFieldName = fieldDef.foreignKeyFieldDef?.splitSelectOptionsDef?.splitByFieldDef?.classFieldName ?: return null
+
+        return this.sharedReferenceRuleDefs
+            .firstOrNull { it.fieldDef.classFieldName == fieldDef.classFieldName && it.sharedFieldDef.classFieldName == splitByFieldName }
+            ?.sharedFieldDef
+
+    }
+
+
     private val joinFetchDtoDefsByAssociation: Map<ManyToManyEntityDef, JoinFetchDtoDef> by lazy {
         manyToManyAssociations
             .filter { it.entityDef.effectiveRangeDef?.dateType == EffectiveRangeDateType.TIMESTAMP }

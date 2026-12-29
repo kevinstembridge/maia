@@ -1,0 +1,37 @@
+<form novalidate (submit)="onSubmit($event)">
+    <div>
+        @if (problemDetail()) {
+            <p class="alert alert-warning" role="alert">{{ problemDetail()!.title }}</p>
+        }
+        <app-subtype-link-country-select
+            [formField]="dialogForm.country"
+            label="Country"
+        ></app-subtype-link-country-select>
+        <app-subtype-link-region-select
+            [formField]="dialogForm.region"
+            [sourceId]="dialogFormModel().country"
+            label="Region"
+            clearable
+        ></app-subtype-link-region-select>
+        <mat-form-field appearance="outline">
+            <mat-label>Name</mat-label>
+            <input
+                [formField]="dialogForm.name"
+                id="name"
+                type="text"
+                matInput
+            />
+
+            @if (dialogForm.name().touched() && dialogForm.name().invalid()) {
+                @for (error of dialogForm.name().errors(); track error) {
+                    <mat-error>{{ error.message }}</mat-error>
+                }
+            }
+
+        </mat-form-field>
+    </div>
+    <div class="form-actions">
+        <button mat-flat-button type="submit" color="primary">Submit</button>
+        <button mat-flat-button type="button" (click)="onCancelClicked()">Cancel</button>
+    </div>
+</form>

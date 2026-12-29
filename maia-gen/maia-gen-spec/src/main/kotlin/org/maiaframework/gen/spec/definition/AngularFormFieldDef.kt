@@ -21,7 +21,12 @@ class AngularFormFieldDef(
     val autocomplete: FormAutocompleteText?,
     val typeaheadRequiredValidatorFunctionName: String?,
     val typeaheadRequiredValidatorTypescriptImport: TypescriptImport?,
-    val asyncValidatorDef: AsyncValidatorDef?
+    val asyncValidatorDef: AsyncValidatorDef?,
+    /**
+     * Set only for a foreign key to a split Selectable Entity (ADR-0020) that the form offers as a select: the field whose
+     * record decides which of the lists is offered.
+     */
+    val selectSourceFieldDef: ClassFieldDef? = null
 ) {
 
 
@@ -35,7 +40,9 @@ class AngularFormFieldDef(
 
 
     /** Set if the field is a foreign key that a form offers as a select. Its value is the id of the picked record. */
-    val selectOptionsDef: SelectOptionsDef? = classFieldDef.foreignKeyFieldDef?.selectOptionsDef
+    val selectOptionsDef: SelectOptionsDef? = classFieldDef.foreignKeyFieldDef?.let {
+        if (selectSourceFieldDef == null) it.selectOptionsDef else it.splitSelectOptionsDef
+    }
 
 
     /** An optional select with nothing picked is null, as it is once cleared. */

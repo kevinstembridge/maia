@@ -7,7 +7,7 @@ import org.maiaframework.webtesting.UrlHelper
 class CountryTripCreatePage(
     page: Page,
     urlHelper: UrlHelper
-) : AbstractCountryTripFormPage(
+) : AbstractSelectOptionsFormPage(
     page,
     urlHelper,
     "/country-trip/create",

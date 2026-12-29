@@ -3203,6 +3203,12 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
     }
 
 
+    /** Its Region is a dependent select, which offers the Regions of the Country picked in the same form. */
+    val subtypeLinkCityCreatePageDef = entityCreatePage(subtypeLinkCityEntityDef) {
+        authority = partySpec.writeAuthority
+    }
+
+
     /** The nullable foreign keys that a Shared reference rule of a subtype uses, so that the rule inherits both. */
     val subtypeLinkSiteEntityDef = entity(
         "org.maiaframework.showcase.subtype_link",

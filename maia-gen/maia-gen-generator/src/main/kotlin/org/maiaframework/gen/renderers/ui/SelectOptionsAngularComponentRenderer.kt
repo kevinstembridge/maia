@@ -7,6 +7,10 @@ import org.maiaframework.gen.spec.definition.SelectOptionsDef
  * form control (`formControlName`, `[formControl]`, `[formField]`) that shows display names and whose value is the id of
  * the picked record, or null once cleared. It shows the control's validation errors, a failure to load the list, and
  * that the current value is not in the list. Such a value is kept, and so submitted, until the user picks another.
+ *
+ * If the Entity is split (ADR-0020), it offers the list of the record whose id is its `sourceId` input, and is disabled
+ * without one. Changing from one source to another, or to none, clears the choice. Getting a first source does not, so
+ * that a form can load a source and a choice together.
  */
 class SelectOptionsAngularComponentRenderer(private val selectOptionsDef: SelectOptionsDef) : AbstractTypescriptRenderer() {
 
@@ -35,6 +39,12 @@ class SelectOptionsAngularComponentRenderer(private val selectOptionsDef: Select
         addImport("@angular/material/select", "MatSelect")
         addImport(selectOptionsDef.angularServiceTypescriptImport)
         addImport(selectOptionsDef.entityRefDef.refDtoTypescriptImport)
+
+        if (selectOptionsDef.isSplit) {
+            addImport("@angular/core", "effect")
+            addImport("@angular/core", "untracked")
+            addImport("rxjs", "Subscription")
+        }
 
     }
 
@@ -100,13 +110,13 @@ class SelectOptionsAngularComponentRenderer(private val selectOptionsDef: Select
             |    readonly clearable = input(false, { transform: booleanAttribute });
             |
             |
-            |    protected readonly selectControl = new FormControl<string | null>(null);
+            |$${sourceIdInput()}    protected readonly selectControl = new FormControl<string | null>(null);
             |
             |
             |    protected readonly options = signal<$$refDtoName[]>([]);
             |
             |
-            |    protected readonly isLoading = signal(true);
+            |    protected readonly isLoading = signal($${!selectOptionsDef.isSplit});
             |
             |
             |    protected readonly loadFailed = signal(false);
@@ -118,7 +128,7 @@ class SelectOptionsAngularComponentRenderer(private val selectOptionsDef: Select
             |    private readonly parentForm = inject(FormGroupDirective, { optional: true });
             |
             |
-            |    private onChange: (value: string | null) => void = () => {};
+            |$${sourceStateFields()}    private onChange: (value: string | null) => void = () => {};
             |
             |
             |    private onTouched: () => void = () => {};
@@ -144,17 +154,7 @@ class SelectOptionsAngularComponentRenderer(private val selectOptionsDef: Select
             |            }
             |        });
             |
-            |        inject($${selectOptionsDef.angularServiceClassName}).fetchAll().pipe(takeUntilDestroyed()).subscribe({
-            |            next: options => {
-            |                this.options.set(options);
-            |                this.isLoading.set(false);
-            |            },
-            |            error: err => {
-            |                console.error(err);
-            |                this.loadFailed.set(true);
-            |                this.isLoading.set(false);
-            |            }
-            |        });
+            |$${loadOptions()}
             |
             |    }
             |
@@ -182,11 +182,7 @@ class SelectOptionsAngularComponentRenderer(private val selectOptionsDef: Select
             |
             |    setDisabledState(isDisabled: boolean): void {
             |
-            |        if (isDisabled) {
-            |            this.selectControl.disable({ emitEvent: false });
-            |        } else {
-            |            this.selectControl.enable({ emitEvent: false });
-            |        }
+            |$${applyDisabledState()}
             |
             |    }
             |
@@ -256,6 +252,106 @@ class SelectOptionsAngularComponentRenderer(private val selectOptionsDef: Select
             |""".trimMargin())
 
     }
+
+
+    private fun sourceIdInput(): String = if (!selectOptionsDef.isSplit) "" else """
+        |    /** The id of the ${splitByFieldName()} whose records are offered. The select is disabled without one. */
+        |    readonly sourceId = input<string | null | undefined>(null);
+        |
+        |
+        |""".trimMargin()
+
+
+    private fun sourceStateFields(): String = if (!selectOptionsDef.isSplit) "" else """
+        |    private readonly optionsService = inject(${selectOptionsDef.angularServiceClassName});
+        |
+        |
+        |    /** The source whose list is offered, or is being loaded. */
+        |    private currentSourceId: string | null = null;
+        |
+        |
+        |    private isDisabledByForm = false;
+        |
+        |
+        |""".trimMargin()
+
+
+    private fun loadOptions(): String = if (selectOptionsDef.isSplit) {
+        """
+        |        // Stops waiting for the list of the previous source, so that a slow answer cannot replace a later one.
+        |        effect(onCleanup => {
+        |            const sourceId = this.sourceId() || null;
+        |            const subscription = untracked(() => this.changeSource(sourceId));
+        |            onCleanup(() => subscription?.unsubscribe());
+        |        });
+        |
+        |    }
+        |
+        |
+        |    private changeSource(sourceId: string | null): Subscription | null {
+        |
+        |        const previousSourceId = this.currentSourceId;
+        |        this.currentSourceId = sourceId;
+        |
+        |        this.options.set([]);
+        |        this.loadFailed.set(false);
+        |        this.isLoading.set(sourceId !== null);
+        |        this.applyDisabledState();
+        |
+        |        // Not when the first source arrives, because a form may load it together with the choice.
+        |        if (previousSourceId !== null && previousSourceId !== sourceId && this.selectControl.value) {
+        |            this.selectControl.setValue(null);
+        |        }
+        |
+        |        if (sourceId === null) {
+        |            return null;
+        |        }
+        |
+        |        return this.optionsService.${selectOptionsDef.splitFetchFunctionName}(sourceId)${subscribeToOptions()}""".trimMargin()
+    } else {
+        "        inject(${selectOptionsDef.angularServiceClassName}).fetchAll().pipe(takeUntilDestroyed())${subscribeToOptions()}"
+    }
+
+
+    private fun subscribeToOptions(): String = """
+        |.subscribe({
+        |            next: options => {
+        |                this.options.set(options);
+        |                this.isLoading.set(false);
+        |            },
+        |            error: err => {
+        |                console.error(err);
+        |                this.loadFailed.set(true);
+        |                this.isLoading.set(false);
+        |            }
+        |        });""".trimMargin()
+
+
+    private fun applyDisabledState(): String = if (selectOptionsDef.isSplit) {
+        """
+        |        this.isDisabledByForm = isDisabled;
+        |        this.applyDisabledState();
+        |
+        |    }
+        |
+        |
+        |    private applyDisabledState(): void {
+        |
+        |${enableOrDisable("this.isDisabledByForm || this.currentSourceId === null")}""".trimMargin()
+    } else {
+        enableOrDisable("isDisabled")
+    }
+
+
+    private fun enableOrDisable(disabledCondition: String): String = """
+        |        if ($disabledCondition) {
+        |            this.selectControl.disable({ emitEvent: false });
+        |        } else {
+        |            this.selectControl.enable({ emitEvent: false });
+        |        }""".trimMargin()
+
+
+    private fun splitByFieldName() = selectOptionsDef.splitByFieldDef!!.classFieldName
 
 
 }

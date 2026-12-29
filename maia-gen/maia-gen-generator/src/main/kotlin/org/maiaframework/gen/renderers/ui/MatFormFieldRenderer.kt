@@ -6,6 +6,7 @@ import org.maiaframework.gen.spec.definition.HtmlInputType
 import org.maiaframework.gen.spec.definition.lang.BooleanFieldType
 import org.maiaframework.gen.spec.definition.lang.BooleanTypeFieldType
 import org.maiaframework.gen.spec.definition.lang.BooleanValueClassFieldType
+import org.maiaframework.gen.spec.definition.lang.ClassFieldName
 import org.maiaframework.gen.spec.definition.lang.DoubleFieldType
 import org.maiaframework.gen.spec.definition.lang.EnumFieldType
 import org.maiaframework.gen.spec.definition.lang.ForeignKeyFieldType
@@ -77,7 +78,7 @@ object MatFormFieldRenderer {
 
         } else if (htmlFormField.selectOptionsDef != null) {
 
-            renderFieldWithSelectOptions(htmlFormField, r, indent, "[formField]=\"dialogForm.${htmlFormField.fieldName}\"")
+            renderFieldWithSelectOptions(htmlFormField, r, indent, "[formField]=\"dialogForm.${htmlFormField.fieldName}\"") { "dialogFormModel().$it" }
 
         } else if (htmlFormField.isFreeList) {
 
@@ -379,7 +380,7 @@ object MatFormFieldRenderer {
 
         } else if (htmlFormField.selectOptionsDef != null) {
 
-            renderFieldWithSelectOptions(htmlFormField, r, indent, "formControlName=\"${htmlFormField.fieldName}\"")
+            renderFieldWithSelectOptions(htmlFormField, r, indent, "formControlName=\"${htmlFormField.fieldName}\"") { "\$any(formGroup.controls['$it'].value)" }
 
         } else if (htmlFormField.isEnumList) {
 
@@ -795,18 +796,30 @@ object MatFormFieldRenderer {
     }
 
 
-    /** The select of a foreign key to a Selectable Entity. The component shows the field's errors itself. */
+    /**
+     * The select of a foreign key to a Selectable Entity. The component shows the field's errors itself.
+     *
+     * @param valueOf renders the expression for the current value of the field with the given name
+     */
     private fun renderFieldWithSelectOptions(
         htmlFormField: AngularFormFieldDef,
         r: AbstractSourceRenderer,
         indent: String,
-        controlBinding: String
+        controlBinding: String,
+        valueOf: (ClassFieldName) -> String
     ) {
 
         val selector = htmlFormField.selectOptionsDef!!.angularComponentSelector
 
         r.appendLine("$indent<$selector")
         r.appendLine("$indent    $controlBinding")
+
+        htmlFormField.selectSourceFieldDef?.let { sourceFieldDef ->
+            // The value of a typeahead is the picked document, or the text being typed, which has no id.
+            val idAccess = sourceFieldDef.typeaheadDef?.let { "?.${it.esDocIdFieldName}" } ?: ""
+            r.appendLine("$indent    [sourceId]=\"${valueOf(sourceFieldDef.classFieldName)}$idAccess\"")
+        }
+
         r.appendLine("$indent    label=\"${htmlFormField.fieldLabel}\"")
 
         htmlFormField.placeholder?.let {

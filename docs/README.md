@@ -126,8 +126,27 @@ never both. Everything above still applies, except as follows. See
   Entity, the id and the limit. The other lists are still served, and the application still starts. Nothing limits the
   number of records in all the lists together.
 - **Refresh.** The lists do not follow changes made through the CRUD services yet: run the rebuild job.
-- **Forms.** A foreign key to a split Selectable Entity does not become a select yet: without a typeahead, it is a text
-  box for the id.
+- **Forms.** On a generated create form, a foreign key to the Entity becomes a select that follows the field named by
+  `by`, its source. It is disabled until the source is picked, then offers only that record's list. Changing the source
+  clears the choice. On an edit form it is still a text box for the id, unless it has a typeahead.
+
+The form finds the source through the Shared reference rule that names the foreign key together with the `by` field, so
+the select offers only what the Entity validator accepts:
+
+```kotlin
+foreignKey("country", countryEntityDef) { fieldDisplayName("Country") }
+foreignKey("stateOrProvince", stateOrProvinceEntityDef) { fieldDisplayName("State or Province") }
+sameReference("stateOrProvince", "country")
+```
+
+Other Shared reference rules on the field make no difference, and a typeahead declared on it takes precedence. For an
+Entity with a generated create page, generation fails, naming the Entity and the field, if a user can set the foreign key
+and:
+
+- it has neither that rule nor a typeahead, or
+- the source is not on the form, because it is `notCreatableByUser()`.
+
+A foreign key that is itself `notCreatableByUser()` needs no rule.
 
 
 
