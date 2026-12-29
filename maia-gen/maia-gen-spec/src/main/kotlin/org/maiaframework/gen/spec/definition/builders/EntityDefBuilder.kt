@@ -262,6 +262,32 @@ class EntityDefBuilder(
             reject("it does not have a single UUID primary key named 'id'.")
         }
 
+        selectableDef.by?.let { checkCanBeSplitBy(it, entityDef) }
+
+    }
+
+
+    /** A record whose reference is null would be in no list, so nobody could pick it. */
+    private fun checkCanBeSplitBy(fieldName: String, entityDef: EntityDef) {
+
+        fun reject(reason: String): Nothing {
+            throw ModelDefinitionException("Entity '${this.entityBaseName}' is declared selectable(by = \"$fieldName\"), but $reason")
+        }
+
+        val fieldDef = entityDef.findFieldByNameOrNull(fieldName)
+            ?: reject("it has no such field: '$fieldName'.")
+
+        val fieldType = fieldDef.fieldType as? ForeignKeyFieldType
+            ?: reject("'$fieldName' is not a foreign key.")
+
+        if (fieldDef.nullable) {
+            reject("'$fieldName' is nullable, so a record without one would be in no list.")
+        }
+
+        if (fieldType.pkFieldType !is UuidFieldType) {
+            reject("'$fieldName' refers to an Entity whose primary key is not a UUID.")
+        }
+
     }
 
 
@@ -571,10 +597,16 @@ class EntityDefBuilder(
      * @param authority if given, the endpoint requires it; otherwise any authenticated user may read the list
      * @param maxRows the most records the list may hold; a larger set fails with a message naming this Entity and the
      * limit, rather than being shortened
+     * @param by if given, one of this Entity's required foreign keys. Instead of one list, there is then one for each
+     * record it refers to (ADR-0020), such as the States of each Country, and [maxRows] applies to each of them
      */
-    fun selectable(authority: AuthorityDef? = null, maxRows: Int = SelectableDef.DEFAULT_MAX_ROWS) {
+    fun selectable(
+        authority: AuthorityDef? = null,
+        maxRows: Int = SelectableDef.DEFAULT_MAX_ROWS,
+        by: String? = null
+    ) {
 
-        this.selectableDef = SelectableDef(authority, maxRows)
+        this.selectableDef = SelectableDef(authority, maxRows, by)
 
     }
 

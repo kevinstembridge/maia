@@ -365,6 +365,46 @@ class HazelcastClusterPopulatorTest {
 
 
     @Test
+    fun `findByKey populates an unpopulated map once and then serves single keys from it`() {
+        seed(3)
+        val p = populator()
+
+        assertThat(p.findByKey("id1")).isEqualTo("id1=v1")
+        assertThat(p.findByKey("id2")).isEqualTo("id2=v2")
+        assertThat(p.findByKey("unknown")).isNull()
+
+        assertThat(db.streams.get()).isEqualTo(1)
+    }
+
+
+    /** The copy starts by clearing the served map, so a read that ignored it would miss the key. */
+    @Test
+    fun `findByKey always finds a key that every set holds while rebuilds run`() {
+        seed(1200)
+        val p = populator()
+        p.rebuild()
+        val stop = AtomicBoolean(false)
+        val reads = AtomicInteger()
+        val missed = AtomicInteger()
+        val readers = (1..3).map { n ->
+            executor.submit {
+                while (!stop.get()) {
+                    if (p.findByKey("id${n * 300}") == null) missed.incrementAndGet()
+                    reads.incrementAndGet()
+                }
+            }
+        }
+
+        repeat(6) { p.rebuild() }
+        stop.set(true)
+        readers.forEach { it.get(30, TimeUnit.SECONDS) }
+
+        assertThat(reads.get()).isPositive()
+        assertThat(missed.get()).isZero()
+    }
+
+
+    @Test
     fun `a node whose shape stamp equals the stamp in the map leaves a populated map alone`() {
         seed(2)
         populator(stamp = "A").ensurePopulated()

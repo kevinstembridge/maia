@@ -100,6 +100,35 @@ for the reasoning.
   `rebuild<Entity>SelectOptions` after such a change**, for example after deploying a migration that touches the table.
   It has no schedule, so it only runs when someone starts it.
 
+### Splitting the list
+
+When a user should pick from only some of the records, such as the States of a chosen Country, name the foreign key that
+decides which:
+
+```kotlin
+foreignKey("country", countryEntityDef) { fieldDisplayName("Country") }
+selectable(by = "country")
+```
+
+Maia then keeps one list for each Country instead of one of all the records. An Entity is either split or offered whole,
+never both. Everything above still applies, except as follows. See
+[ADR 0020](adr/0020-split-selectable-entities-hold-one-list-per-referenced-record.md) for the reasoning.
+
+- **`by`.** One of the Entity's own foreign keys. Generation fails, naming the Entity and the field, if the field does
+  not exist, is not a foreign key, is nullable, or refers to an Entity whose primary key is not a UUID.
+- **Endpoint.** `GET /api/select-options/<entity-in-kebab-case>?<by>=<id>`, such as
+  `/api/select-options/state-or-province?country=<id>`, returns the records that refer to that one. A missing or malformed
+  id gives a **400**. An id that refers to nothing gives an empty list, as does a Country without States.
+- **Handwritten code.** `<Entity>SelectOptionsService.fetchBy<By>(id)` returns the same list on the server, without
+  checking the authority. The Angular `<Entity>SelectOptionsApiService.fetchBy<By>(id)` fetches it, and leaves a failure
+  to the caller.
+- **`maxRows`.** Applies to each list, when that list is read. A list over it fails with the **422**, which names the
+  Entity, the id and the limit. The other lists are still served, and the application still starts. Nothing limits the
+  number of records in all the lists together.
+- **Refresh.** The lists do not follow changes made through the CRUD services yet: run the rebuild job.
+- **Forms.** A foreign key to a split Selectable Entity does not become a select yet: without a typeahead, it is a text
+  box for the id.
+
 
 
 ## Migrating to Entity validators

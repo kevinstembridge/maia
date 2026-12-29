@@ -955,7 +955,10 @@ class AngularUiModuleGenerator(
 
         this.applicationModelDef.selectOptionsDefs.forEach {
             SelectOptionsAngularServiceRenderer(it).renderToDir(this.typescriptOutputDir)
-            SelectOptionsAngularComponentRenderer(it).renderToDir(this.typescriptOutputDir)
+            // The component loads the one list there is, which a split Entity does not have.
+            if (!it.isSplit) {
+                SelectOptionsAngularComponentRenderer(it).renderToDir(this.typescriptOutputDir)
+            }
         }
 
     }

@@ -303,7 +303,12 @@ class EntityDef(
 
     /** The lists of Selectable Entities are read with ref queries on the DAO, which select only the columns of the Entity ref. */
     val hasRefListQueries: Boolean
-        get() = this.selectableDef != null
+        get() = this.selectableDef != null && this.selectableDef.by == null
+
+
+    /** Those queries for a split Selectable Entity (ADR-0020), which also select the foreign key that splits it. */
+    val hasSplitRefListQueries: Boolean
+        get() = this.selectableDef?.by != null
 
 
     /** A cacheable Entity has no such query, because its Entity ref is read from the Entity held in the cache. */
@@ -312,7 +317,7 @@ class EntityDef(
 
 
     val hasRefQueries: Boolean
-        get() = this.hasRefListQueries || this.hasFindRefByPrimaryKeyQuery
+        get() = this.hasRefListQueries || this.hasSplitRefListQueries || this.hasFindRefByPrimaryKeyQuery
 
 
     val entityRefDef: EntityRefDef

@@ -63,6 +63,17 @@ class JdbcDaoRenderer(
 ) {
 
 
+    companion object {
+
+        /** The query for the refs of every record of a split Selectable Entity (ADR-0020), grouped by the reference that splits it. */
+        fun findAllRefsByFunctionName(splitByFieldDef: EntityFieldDef) = "findAllRefsBy${splitByFieldDef.classFieldName.firstToUpper()}"
+
+        /** That query for the records of given references only. */
+        fun findRefsByFunctionName(splitByFieldDef: EntityFieldDef) = "findRefsBy${splitByFieldDef.classFieldName.firstToUpper()}"
+
+    }
+
+
     private val entityDef = entityHierarchy.entityDef
 
 
@@ -286,6 +297,18 @@ class JdbcDaoRenderer(
 
         }
 
+        entityDef.selectOptionsDef?.splitByFieldDef?.let { splitByFieldDef ->
+
+            addImportFor(Fqcns.MAIA_JDBC_ROW_MAPPER)
+
+            append("""
+                |
+                |
+                |    private val ${refByRowMapperName(splitByFieldDef)} = MaiaRowMapper { rsa -> rsa.readUuid("${splitByFieldDef.tableColumnName}") to refRowMapper.mapRow(rsa) }
+                |""".trimMargin())
+
+        }
+
         if (this.entityDef.isModifiable == false && this.entityDef.isHistoryEntity == false && this.entityDef.uniqueIndexDefs.isNotEmpty()) {
 
             addImportFor(Fqcns.MAIA_JDBC_ROW_MAPPER)
@@ -332,6 +355,7 @@ class JdbcDaoRenderer(
         `render the findAllByPrimaryKeys function`()
         `render the findRefByPrimaryKey function`()
         `render the findRefsByPrimaryKeys function`()
+        `render the ref queries of a split Selectable Entity`()
         `render the findVersionByPrimaryKey function`()
         `render the existsByPrimaryKey function`()
         `render finders for indexes`()
@@ -1043,6 +1067,63 @@ class JdbcDaoRenderer(
         `render a query by primary keys`("findRefsByPrimaryKeys", entityRefDef.dtoUqcn.toString(), refSelectClause(), "this.refRowMapper")
 
     }
+
+
+    /** The queries behind the lists of a split Selectable Entity (ADR-0020), whose foreign key refers to a UUID. */
+    private fun `render the ref queries of a split Selectable Entity`() {
+
+        val splitByFieldDef = entityDef.selectOptionsDef?.splitByFieldDef ?: return
+
+        val entityRefDef = entityDef.entityRefDef
+        val fieldName = splitByFieldDef.classFieldName
+        val columnName = splitByFieldDef.tableColumnName
+        val columnNames = (entityRefDef.tableColumnNames + columnName.value).distinct().joinToString(", ")
+        val selectFrom = "select $columnNames from ${entityDef.schemaAndTableName}"
+        val mapType = "Map<UUID, List<${entityRefDef.dtoUqcn}>>"
+        val groupByReference = ".groupBy({ it.first }, { it.second })"
+
+        addImportFor(entityRefDef.refDtoFqcn)
+        addImportFor(Fqcns.JAVA_UTIL_UUID)
+        addImportFor(Fqcns.MAIA_SQL_PARAMS)
+        addImportFor(Fqcns.SQL_TYPES)
+
+        append("""
+            |
+            |
+            |    /** The Entity refs of all records, grouped by [${entityDef.entityUqcn}.$fieldName]. */
+            |    fun ${findAllRefsByFunctionName(splitByFieldDef)}(): $mapType {
+            |
+            |        return this.jdbcOps.queryForSequence(
+            |            "$selectFrom$whereSubtypeRows",
+            |            SqlParams(),
+            |            this.${refByRowMapperName(splitByFieldDef)}
+            |        )$groupByReference
+            |
+            |    }
+            |
+            |
+            |    /** The Entity refs of the records whose [${entityDef.entityUqcn}.$fieldName] is one of [ids], grouped by it. */
+            |    fun ${findRefsByFunctionName(splitByFieldDef)}(ids: List<UUID>): $mapType {
+            |
+            |        if (ids.isEmpty()) {
+            |            return emptyMap()
+            |        }
+            |
+            |        return this.jdbcOps.queryForSequence(
+            |            "$selectFrom where $columnName in (:ids)$andSubtypeRows",
+            |            SqlParams().apply {
+            |                addValue("ids", ids, Types.OTHER)
+            |            },
+            |            this.${refByRowMapperName(splitByFieldDef)}
+            |        )$groupByReference
+            |
+            |    }
+            |""".trimMargin())
+
+    }
+
+
+    private fun refByRowMapperName(splitByFieldDef: EntityFieldDef) = "refBy${splitByFieldDef.classFieldName.firstToUpper()}RowMapper"
 
 
     /** For an Entity with a single primary key field. */

@@ -10,6 +10,8 @@ import org.maiaframework.lang.text.StringFunctions.toKebabCase
  * What is generated to serve the list of a Selectable Entity (ADR-0019): a Hazelcast map of the Entity's RefDto keyed
  * by id, the repo that owns it, the service and endpoint that return it, the service and job that rebuild it, and the
  * Angular service and select component.
+ *
+ * If the Entity is split (ADR-0020), the map holds a list of RefDtos per referenced record, keyed by that record's id.
  */
 class SelectOptionsDef(
     val entityDef: EntityDef,
@@ -21,6 +23,17 @@ class SelectOptionsDef(
 
 
     val packageName = entityDef.packageName
+
+
+    /** The foreign key by which the Entity is split, or null if it is offered as one list. */
+    val splitByFieldDef: EntityFieldDef? = selectableDef.by?.let { entityDef.findFieldByName(it) }
+
+
+    val isSplit = splitByFieldDef != null
+
+
+    /** What returns the list of one referenced record, in the service, the endpoint and the Angular service. */
+    val splitFetchFunctionName = splitByFieldDef?.let { "fetchBy${it.classFieldName.firstToUpper()}" }
 
 
     val baseName = "${entityDef.entityBaseName}SelectOptions"
@@ -56,7 +69,7 @@ class SelectOptionsDef(
 
     val repoClassDef = aClassDef(packageName.uqcn("${baseName}Repo"))
         .withClassAnnotation(AnnotationDefs.SPRING_REPOSITORY)
-        .withInterface(ParameterizedType(Fqcns.MAIA_REFRESH_TARGET))
+        .let { if (isSplit) it else it.withInterface(ParameterizedType(Fqcns.MAIA_REFRESH_TARGET)) }
         .build()
 
 

@@ -56,7 +56,10 @@ class RepoLayerModuleGenerator(
 
         this.applicationModelDef.selectOptionsDefs.forEach {
             SelectOptionsRepoRenderer(it).renderToDir(this.kotlinOutputDir)
-            RefreshListenerRenderer.forSelectOptions(it).renderToDir(this.kotlinOutputDir)
+            // The listener enlists the ids of changed records, which are not the keys of a split Entity's map.
+            if (!it.isSplit) {
+                RefreshListenerRenderer.forSelectOptions(it).renderToDir(this.kotlinOutputDir)
+            }
         }
 
     }

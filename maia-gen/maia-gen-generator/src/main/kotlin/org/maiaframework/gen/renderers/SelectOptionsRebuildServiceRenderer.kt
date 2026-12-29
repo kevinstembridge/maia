@@ -9,7 +9,7 @@ import org.maiaframework.gen.spec.definition.lang.ClassFieldDef.Companion.aClass
  * CRUD service (ADR-0019). There is no endpoint for it: [RebuildSelectOptionsJobRenderer] renders the Job that calls it.
  */
 class SelectOptionsRebuildServiceRenderer(
-    selectOptionsDef: SelectOptionsDef
+    private val selectOptionsDef: SelectOptionsDef
 ) : AbstractKotlinRenderer(
     selectOptionsDef.rebuildServiceClassDef
 ) {
@@ -24,10 +24,12 @@ class SelectOptionsRebuildServiceRenderer(
 
     override fun renderFunctions() {
 
+        val whatIsReplaced = if (selectOptionsDef.isSplit) "every list" else "the whole list"
+
         append("""
             |
             |
-            |    /** Replaces the whole list with what the database holds now. */
+            |    /** Replaces $whatIsReplaced with what the database holds now. */
             |    fun rebuild() {
             |
             |        this.selectOptionsRepo.populate()

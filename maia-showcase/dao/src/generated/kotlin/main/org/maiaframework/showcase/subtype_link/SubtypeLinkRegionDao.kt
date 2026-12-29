@@ -33,6 +33,9 @@ class SubtypeLinkRegionDao(
     private val refRowMapper = SubtypeLinkRegionRefDtoRowMapper()
 
 
+    private val refByCountryRowMapper = MaiaRowMapper { rsa -> rsa.readUuid("country_id") to refRowMapper.mapRow(rsa) }
+
+
     private val fetchForEditDtoRowMapper = SubtypeLinkRegionFetchForEditDtoRowMapper()
 
 
@@ -194,6 +197,36 @@ class SubtypeLinkRegionDao(
     }
 
 
+    /** The Entity refs of all records, grouped by [SubtypeLinkRegionEntity.country]. */
+    fun findAllRefsByCountry(): Map<UUID, List<SubtypeLinkRegionRefDto>> {
+
+        return this.jdbcOps.queryForSequence(
+            "select id, name, country_id from maia.subtype_link_place where type_discriminator = 'REGION'",
+            SqlParams(),
+            this.refByCountryRowMapper
+        ).groupBy({ it.first }, { it.second })
+
+    }
+
+
+    /** The Entity refs of the records whose [SubtypeLinkRegionEntity.country] is one of [ids], grouped by it. */
+    fun findRefsByCountry(ids: List<UUID>): Map<UUID, List<SubtypeLinkRegionRefDto>> {
+
+        if (ids.isEmpty()) {
+            return emptyMap()
+        }
+
+        return this.jdbcOps.queryForSequence(
+            "select id, name, country_id from maia.subtype_link_place where country_id in (:ids) and type_discriminator = 'REGION'",
+            SqlParams().apply {
+                addValue("ids", ids, Types.OTHER)
+            },
+            this.refByCountryRowMapper
+        ).groupBy({ it.first }, { it.second })
+
+    }
+
+
     fun existsByPrimaryKey(id: UUID): Boolean {
 
         val count = jdbcOps.queryForInt(
@@ -206,6 +239,7 @@ class SubtypeLinkRegionDao(
         return count > 0
        
     }
+
 
     fun findOneOrNullByCountryAndNameIgnoreCase(
         country: UUID,

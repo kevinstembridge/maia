@@ -1,5 +1,6 @@
 package org.maiaframework.gen.renderers
 
+import org.maiaframework.gen.spec.definition.EntityFieldDef
 import org.maiaframework.gen.spec.definition.Fqcns
 import org.maiaframework.gen.spec.definition.SelectOptionsDef
 import org.maiaframework.gen.spec.definition.lang.ClassFieldDef.Companion.aClassField
@@ -9,6 +10,8 @@ import org.maiaframework.gen.spec.definition.lang.ClassFieldDef.Companion.aClass
  * Renders the repo that owns the Hazelcast map of a Selectable Entity (ADR-0019): one RefDto per record, keyed by id.
  * As in [HazelcastBlotterRepoRenderer], the repo is wiring: `HazelcastClusterPopulator` owns the population protocol
  * (ADR-0008), and the population mode and lock lease come from the same properties as those of a Blotter.
+ *
+ * If the Entity is split (ADR-0020), the map holds one list per referenced record, keyed by that record's id.
  */
 class SelectOptionsRepoRenderer(
     private val selectOptionsDef: SelectOptionsDef
@@ -24,6 +27,9 @@ class SelectOptionsRepoRenderer(
 
 
     private val mapName = selectOptionsDef.hazelcastMapName
+
+
+    private val splitByFieldDef = selectOptionsDef.splitByFieldDef
 
 
     init {
@@ -42,6 +48,19 @@ class SelectOptionsRepoRenderer(
         addImportFor(Fqcns.MAIA_SELECTABLE_ENTITY_TOO_LARGE_EXCEPTION)
         addImportFor(Fqcns.SPRING_TRANSACTION_TEMPLATE)
 
+        val populatorArguments = if (splitByFieldDef == null) """
+            |        maxRows = MAX_ROWS,
+            |        idOf = { it.id },
+            |        findAllAsSequence = { dao.findAllRefsAsSequence() },
+            |        findByIds = { ids -> dao.findRefsByPrimaryKeys(ids.toList()) },
+        """.trimMargin() else """
+            |        maxRows = Int.MAX_VALUE,
+            |        findAllEntries = { dao.${JdbcDaoRenderer.findAllRefsByFunctionName(splitByFieldDef)}().asSequence().map { it.toPair() } },
+            |        findEntriesByKeys = { ids -> dao.${JdbcDaoRenderer.findRefsByFunctionName(splitByFieldDef)}(ids.toList()) },
+        """.trimMargin()
+
+        val tooLargeArgument = if (splitByFieldDef == null) ",\n        tooLargeException = ::SelectableEntityTooLargeException" else ""
+
         append("""
             |
             |
@@ -53,13 +72,9 @@ class SelectOptionsRepoRenderer(
             |        mapName = "$mapName",
             |        declarationName = "${entityDef.entityBaseName}",
             |        shapeStamp = SHAPE_STAMP,
-            |        maxRows = MAX_ROWS,
-            |        idOf = { it.id },
-            |        findAllAsSequence = { dao.findAllRefsAsSequence() },
-            |        findByIds = { ids -> dao.findRefsByPrimaryKeys(ids.toList()) },
+            |$populatorArguments
             |        inReadTransaction = { block -> readOnlyTransaction.executeWithoutResult { block() } },
-            |        settings = HazelcastClusterPopulator.settingsFrom(props.getStringOrNull(HazelcastClusterPopulator.LOCK_LEASE_PROPERTY)),
-            |        tooLargeException = ::SelectableEntityTooLargeException
+            |        settings = HazelcastClusterPopulator.settingsFrom(props.getStringOrNull(HazelcastClusterPopulator.LOCK_LEASE_PROPERTY))$tooLargeArgument
             |    )
             |""".trimMargin())
 
@@ -68,10 +83,19 @@ class SelectOptionsRepoRenderer(
 
     override fun renderFunctions() {
 
-        `render function findAll`()
+        if (splitByFieldDef == null) {
+            `render function findAll`()
+        } else {
+            `render function findBy`(splitByFieldDef)
+        }
+
         `render function populate`()
         `render function onContextRefreshed`()
-        `render functions refreshByIds and deleteById`()
+
+        if (splitByFieldDef == null) {
+            `render functions refreshByIds and deleteById`()
+        }
+
         `render function populationMode`()
 
     }
@@ -89,6 +113,33 @@ class SelectOptionsRepoRenderer(
             |
             |        if (entityRefs.size > MAX_ROWS) {
             |            throw SelectableEntityTooLargeException("${entityDef.entityBaseName}", MAX_ROWS)
+            |        }
+            |
+            |        return entityRefs
+            |
+            |    }
+            |""".trimMargin())
+
+    }
+
+
+    /** The populator does not check the limit, so that a list over it fails on its own and the others are still served. */
+    private fun `render function findBy`(splitByFieldDef: EntityFieldDef) {
+
+        addImportFor(Fqcns.JAVA_UTIL_UUID)
+
+        val fieldName = splitByFieldDef.classFieldName
+
+        append("""
+            |
+            |
+            |    /** Empty if no record refers to [$fieldName], or if it does not exist. */
+            |    fun ${findByFunctionName(splitByFieldDef)}($fieldName: UUID): List<${entityRefDef.dtoUqcn}> {
+            |
+            |        val entityRefs = this.populator.findByKey($fieldName).orEmpty()
+            |
+            |        if (entityRefs.size > MAX_ROWS) {
+            |            throw SelectableEntityTooLargeException("${entityDef.entityBaseName}", "$fieldName", $fieldName, MAX_ROWS)
             |        }
             |
             |        return entityRefs
@@ -181,6 +232,14 @@ class SelectOptionsRepoRenderer(
             |
             |    private fun populationMode(propertyName: String): PopulationMode? = this.props.getEnumOrNull(propertyName, PopulationMode::class.java)
             |""".trimMargin())
+
+    }
+
+
+    companion object {
+
+        /** The function that returns the list of one referenced record of a split Selectable Entity. */
+        fun findByFunctionName(splitByFieldDef: EntityFieldDef) = "findBy${splitByFieldDef.classFieldName.firstToUpper()}"
 
     }
 

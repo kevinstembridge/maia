@@ -20,7 +20,8 @@ fun shapeStampOf(dtoDef: ClassDef): String {
 
 /**
  * Identifies the shape of the list of a Selectable Entity (ADR-0019). An Entity ref calls its fields `displayName` and
- * `shortcode` whichever Entity fields supply them, so the names of those fields are part of the shape too.
+ * `shortcode` whichever Entity fields supply them, so the names of those fields are part of the shape too. So is the
+ * foreign key that splits the Entity (ADR-0020), because it decides the keys of the map.
  */
 fun shapeStampOf(selectOptionsDef: SelectOptionsDef): String {
 
@@ -29,7 +30,11 @@ fun shapeStampOf(selectOptionsDef: SelectOptionsDef): String {
     val sources = "displayName=${entityRefDef.displayNameEntityFieldDef.classFieldName};" +
             "shortcode=${entityRefDef.shortcodeEntityFieldDef?.classFieldName}"
 
-    return stampOf("${descriptionOf(entityRefDef.dtoDef)}|$sources")
+    val split = selectOptionsDef.splitByFieldDef
+        ?.let { ";by=${it.classFieldName}:${it.foreignKeyFieldDef!!.foreignEntityBaseName}" }
+        .orEmpty()
+
+    return stampOf("${descriptionOf(entityRefDef.dtoDef)}|$sources$split")
 
 }
 

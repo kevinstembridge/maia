@@ -24,13 +24,15 @@ class RebuildSelectOptionsJobRenderer(
 
         addImportFor(Fqcns.MAIA_JOB_NAME)
 
+        val lists = if (selectOptionsDef.isSplit) "lists" else "list"
+
         append("""
             |
             |
             |    override val jobName = JobName("${selectOptionsDef.rebuildJobName}")
             |
             |
-            |    override val description = "Rebuild the list of ${selectOptionsDef.entityDef.entityBaseName} records from the database, after a change that bypassed the CRUD service"
+            |    override val description = "Rebuild the $lists of ${selectOptionsDef.entityDef.entityBaseName} records from the database, after a change that bypassed the CRUD service"
             |""".trimMargin())
 
     }

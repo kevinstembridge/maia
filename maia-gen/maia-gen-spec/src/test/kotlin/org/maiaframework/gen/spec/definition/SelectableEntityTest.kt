@@ -207,6 +207,86 @@ class SelectableEntityTest {
     }
 
 
+    @Test
+    fun `a Selectable Entity may be split by one of its foreign keys`() {
+
+        assertThat(SplitSpec("country").thing.selectOptionsDef!!.splitByFieldDef!!.classFieldName.value).isEqualTo("country")
+
+    }
+
+
+    @Test
+    fun `a Selectable Entity cannot be split by a field that does not exist`() {
+
+        assertSplitRejected("county", "no such field")
+
+    }
+
+
+    @Test
+    fun `a Selectable Entity cannot be split by a field that is not a foreign key`() {
+
+        assertSplitRejected("name", "not a foreign key")
+
+    }
+
+
+    @Test
+    fun `a Selectable Entity cannot be split by a nullable foreign key`() {
+
+        assertSplitRejected("formerCountry", "nullable")
+
+    }
+
+
+    @Test
+    fun `a Selectable Entity cannot be split by a foreign key that is not a UUID`() {
+
+        assertSplitRejected("currency", "UUID")
+
+    }
+
+
+    private class SplitSpec(by: String) : AbstractSpec(AppKey("Test")) {
+
+        val country = entity("com.example", "Country", recordVersionHistory = false) {
+            field("name", FieldTypes.string) { fieldDisplayName("Name") }
+        }
+
+        val currency = entity("com.example", "Currency", recordVersionHistory = false) {
+            field("code", FieldTypes.string) {
+                fieldDisplayName("Code")
+                primaryKey()
+            }
+        }
+
+        val thing = entity("com.example", "BigThing", recordVersionHistory = false) {
+            field("name", FieldTypes.string) { fieldDisplayName("Name") }
+            foreignKey("country", country) { fieldDisplayName("Country") }
+            foreignKey("currency", currency) { fieldDisplayName("Currency") }
+            foreignKey("formerCountry", country) {
+                fieldDisplayName("Former country")
+                nullable()
+            }
+            refDtoFieldNames("name")
+            selectable(by = by)
+            crud { create { api {} } }
+        }
+
+    }
+
+
+    private fun assertSplitRejected(by: String, reason: String) {
+
+        assertThatThrownBy { SplitSpec(by) }
+            .isInstanceOf(ModelDefinitionException::class.java)
+            .hasMessageContaining("BigThing")
+            .hasMessageContaining("'$by'")
+            .hasMessageContaining(reason)
+
+    }
+
+
     private class SubtypeSpec(parentDeletable: Boolean, init: EntityDefBuilder.() -> Unit) : AbstractSpec(AppKey("Test")) {
 
         val parent = entity("com.example", "BigThing", recordVersionHistory = false, deletable = if (parentDeletable) Deletable.TRUE else Deletable.FALSE) {

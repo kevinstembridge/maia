@@ -3121,6 +3121,7 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
     }
 
 
+    /** A split Selectable Entity, with an authority, and a low limit for each list so that a test can exceed it. */
     val subtypeLinkRegionEntityDef = entity(
         "org.maiaframework.showcase.subtype_link",
         "SubtypeLinkRegion",
@@ -3131,6 +3132,7 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
         superclass(subtypeLinkPlaceEntityDef)
         typeDiscriminator("REGION")
         refDtoFieldNames("name")
+        selectable(authority = partySpec.writeAuthority, maxRows = 5, by = "country")
         foreignKey("country", subtypeLinkCountryEntityDef) {
             fieldDisplayName("Country")
         }

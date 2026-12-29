@@ -25,6 +25,14 @@ class SelectableForeignKeyFormFieldTest {
             crud { create { api {} } }
         }
 
+        val region = entity("com.example", "Region", recordVersionHistory = false) {
+            field("name", FieldTypes.string) { fieldDisplayName("Name") }
+            foreignKey("country", country) { fieldDisplayName("Country") }
+            refDtoFieldNames("name")
+            selectable(by = "country")
+            crud { create { api {} } }
+        }
+
         val countryTypeahead = typeahead("com.example", "Country", country, sortFieldName = "name", searchTermFieldName = "name", indexVersion = 1) {
             idField("id", FieldTypes.uuid)
             field("name", FieldTypes.string)
@@ -36,6 +44,7 @@ class SelectableForeignKeyFormFieldTest {
                 fieldDisplayName("Origin")
                 typeaheadField(countryTypeahead)
             }
+            foreignKey("region", region) { fieldDisplayName("Region") }
             foreignKey("guide", person) { fieldDisplayName("Guide") }
             field("name", FieldTypes.string) { fieldDisplayName("Name") }
             crud { create { api {} } }
@@ -57,6 +66,15 @@ class SelectableForeignKeyFormFieldTest {
 
         assertThat(formField("origin").isTypeahead).isTrue()
         assertThat(formField("origin").selectOptionsDef).isNull()
+
+    }
+
+
+    /** Its list cannot be loaded without knowing the country, which no form supplies yet. */
+    @Test
+    fun `a foreign key to a split Selectable Entity is not picked from a list`() {
+
+        assertThat(formField("region").selectOptionsDef).isNull()
 
     }
 

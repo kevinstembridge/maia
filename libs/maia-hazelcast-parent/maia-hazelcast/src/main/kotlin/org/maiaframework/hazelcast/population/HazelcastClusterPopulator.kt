@@ -53,8 +53,14 @@ import java.util.concurrent.TimeUnit
  * restarts and joins never wipe or rebuild a populated map. [onStart] is idempotent: a repeated event on the same
  * node, or the start of the only node of a fresh cluster (whose map is empty, hence unstamped), follow the same rules.
  *
+ * Keys. A map usually holds rows that know their own key, and then the constructor that takes `idOf` fits. The primary
+ * constructor is for values that do not, such as the lists of a split Selectable Entity (ADR-0020), whose key is the
+ * record that their Entity refs share. Everything above that is said of rows and their ids holds for those too.
+ *
  * @param declarationName the Searchable DTO or Selectable Entity that `maxRows` belongs to, named in the message of a
  * `maxRows` failure
+ * @param findAllEntries reads every key and its value from the database
+ * @param findEntriesByKeys reads those of the given keys; a key it leaves out is removed from the map
  * @param tooLargeException makes the `maxRows` failure from [declarationName] and `maxRows`
  */
 class HazelcastClusterPopulator<K : Any, V : Any>(
@@ -63,13 +69,38 @@ class HazelcastClusterPopulator<K : Any, V : Any>(
     private val declarationName: String,
     private val shapeStamp: String,
     private val maxRows: Int,
-    private val idOf: (V) -> K,
-    private val findAllAsSequence: () -> Sequence<V>,
-    private val findByIds: (Collection<K>) -> List<V>,
+    private val findAllEntries: () -> Sequence<Pair<K, V>>,
+    private val findEntriesByKeys: (Collection<K>) -> Map<K, V>,
     private val inReadTransaction: (() -> Unit) -> Unit = { it() },
     private val settings: Settings = Settings(),
     private val tooLargeException: (String, Int) -> MaxRowsExceededException = ::BlotterTooLargeException
 ) {
+
+
+    constructor(
+        hazelcastInstance: HazelcastInstance,
+        mapName: String,
+        declarationName: String,
+        shapeStamp: String,
+        maxRows: Int,
+        idOf: (V) -> K,
+        findAllAsSequence: () -> Sequence<V>,
+        findByIds: (Collection<K>) -> List<V>,
+        inReadTransaction: (() -> Unit) -> Unit = { it() },
+        settings: Settings = Settings(),
+        tooLargeException: (String, Int) -> MaxRowsExceededException = ::BlotterTooLargeException
+    ) : this(
+        hazelcastInstance = hazelcastInstance,
+        mapName = mapName,
+        declarationName = declarationName,
+        shapeStamp = shapeStamp,
+        maxRows = maxRows,
+        findAllEntries = { findAllAsSequence().map { idOf(it) to it } },
+        findEntriesByKeys = { ids -> findByIds(ids).associateBy(idOf) },
+        inReadTransaction = inReadTransaction,
+        settings = settings,
+        tooLargeException = tooLargeException
+    )
 
 
     private val logger = LoggerFactory.getLogger(javaClass)
@@ -89,7 +120,14 @@ class HazelcastClusterPopulator<K : Any, V : Any>(
      * The first fetch of an unpopulated map (on any node) fills it; every later fetch, on every node, just reads it.
      * A rebuild running elsewhere does not block the read: the previous complete set is served.
      */
-    fun findAll(): List<V> {
+    fun findAll(): List<V> = readServedMap { it.values.toList() }
+
+
+    /** The value of one key, or null if the map has none. Fills an unpopulated map first, as [findAll] does. */
+    fun findByKey(key: K): V? = readServedMap { listOfNotNull(it[key]) }.firstOrNull()
+
+
+    private fun readServedMap(read: (IMap<K, V>) -> List<V>): List<V> {
 
         val deadline = System.currentTimeMillis() + settings.readTimeoutMillis
 
@@ -99,7 +137,7 @@ class HazelcastClusterPopulator<K : Any, V : Any>(
                 ensurePopulated()
             }
 
-            readServedSet()?.let { return it }
+            readCompleteSet(read)?.let { return it }
 
             if (System.currentTimeMillis() >= deadline) {
                 throw PopulationLockTimeoutException("Timed out reading Hazelcast map $mapName")
@@ -112,8 +150,8 @@ class HazelcastClusterPopulator<K : Any, V : Any>(
     }
 
 
-    /** The served set, or null when the read has to be retried because it overlapped a copy or the map is not populated. */
-    private fun readServedSet(): List<V>? {
+    /** What [read] returns from the served set, or null when the read has to be retried because it overlapped a copy or the map is not populated. */
+    private fun readCompleteSet(read: (IMap<K, V>) -> List<V>): List<V>? {
 
         val before = state.swapSequence
 
@@ -121,7 +159,7 @@ class HazelcastClusterPopulator<K : Any, V : Any>(
             return null
         }
 
-        val rows = this.map.values.toList()
+        val rows = read(this.map)
 
         return if (state.swapSequence == before) rows else null
 
@@ -277,12 +315,12 @@ class HazelcastClusterPopulator<K : Any, V : Any>(
         try {
 
             inReadTransaction {
-                findAllAsSequence().chunked(CHUNK_SIZE).forEach { chunk ->
+                findAllEntries().chunked(CHUNK_SIZE).forEach { chunk ->
                     requireOwnership(token)
                     if (count + chunk.size > maxRows) {
                         throw tooLargeException(declarationName, maxRows)
                     }
-                    staging.putAll(chunk.associateBy(idOf))
+                    staging.putAll(chunk.toMap())
                     count += chunk.size
                 }
             }
@@ -525,7 +563,7 @@ class HazelcastClusterPopulator<K : Any, V : Any>(
 
         ids.chunked(CHUNK_SIZE).forEach { chunk ->
 
-            val found = findByIds(chunk).associateBy(idOf)
+            val found = findEntriesByKeys(chunk)
 
             target.putAll(found)
 
