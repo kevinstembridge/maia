@@ -186,6 +186,7 @@ class UserGroupMembershipHistoryDao(
        
     }
 
+
     fun findByUserGroup(userGroup: UUID): List<UserGroupMembershipHistoryEntity> {
 
         return jdbcOps.queryForList(

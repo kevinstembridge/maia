@@ -186,6 +186,7 @@ class GroupProjectLinkHistoryDao(
        
     }
 
+
     fun findByUserGroup(userGroup: UUID): List<GroupProjectLinkHistoryEntity> {
 
         return jdbcOps.queryForList(

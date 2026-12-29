@@ -193,6 +193,7 @@ class UserHistoryDao(
        
     }
 
+
     fun findByEmailAddress(emailAddress: EmailAddress): List<UserHistoryEntity> {
 
         return jdbcOps.queryForList(

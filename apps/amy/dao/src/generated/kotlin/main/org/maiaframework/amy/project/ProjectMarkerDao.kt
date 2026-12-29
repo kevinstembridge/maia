@@ -177,6 +177,7 @@ class ProjectMarkerDao(
        
     }
 
+
     fun findAllBy(filter: ProjectMarkerEntityFilter): List<ProjectMarkerEntity> {
 
         val whereClause = filter.whereClause(this.fieldConverter)

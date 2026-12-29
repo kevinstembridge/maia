@@ -296,6 +296,7 @@ class UserDao(
        
     }
 
+
     fun findOneOrNullByEmailAddress(emailAddress: EmailAddress): UserEntity? {
 
         return jdbcOps.queryForList(

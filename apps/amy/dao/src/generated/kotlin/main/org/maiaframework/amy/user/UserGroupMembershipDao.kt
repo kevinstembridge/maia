@@ -251,6 +251,7 @@ class UserGroupMembershipDao(
        
     }
 
+
     fun findByUserGroup(userGroup: UUID): List<UserGroupMembershipEntity> {
 
         return jdbcOps.queryForList(

@@ -279,6 +279,7 @@ class UserGroupDao(
        
     }
 
+
     fun findOneOrNullByName(name: String): UserGroupEntity? {
 
         return jdbcOps.queryForList(

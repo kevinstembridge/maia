@@ -180,6 +180,7 @@ class UserGroupHistoryDao(
        
     }
 
+
     fun findByName(name: String): List<UserGroupHistoryEntity> {
 
         return jdbcOps.queryForList(
