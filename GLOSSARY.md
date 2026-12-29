@@ -73,7 +73,7 @@ A minimal identifying projection of an Entity (its primary key, a display name, 
 _Avoid_: Pk and name, lookup, summary
 
 **Selectable Entity**:
-An Entity with few enough records that a user picks one from a list of them all, each shown as its Entity ref, rather than by searching. Wherever another Entity refers to it, that list is offered.
+An Entity with few enough records that a user picks one from a list of them all, each shown as its Entity ref, rather than by searching. Wherever another Entity refers to it, that list is offered. The list may instead be split by one of the Entity's own references, so that the user picks from only the records that share it, such as the States of a chosen Country.
 _Avoid_: Lookup entity, dropdown entity, reference data
 
 **Self-reference**:

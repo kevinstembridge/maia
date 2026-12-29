@@ -21,4 +21,4 @@ Population, after-commit refresh and start-up follow [ADR-0008](0008-hazelcast-b
 
 - A change that does not go through the generated CRUD service, such as a migration or direct SQL, does not refresh the list. An instance that joins a running cluster keeps the list it finds there, so the list can stay stale after a rolling deployment. Someone must then run the generated rebuild job, which has no schedule.
 - An Entity that outgrows its limit (1,000 records by default) fails with an error instead of returning a shortened list. It should then get a typeahead instead.
-- A select whose choices depend on another field, such as the States of a chosen Country, is not covered.
+- A select whose choices depend on another field, such as the States of a chosen Country, is not covered here. See [ADR-0020](0020-split-selectable-entities-hold-one-list-per-referenced-record.md).
