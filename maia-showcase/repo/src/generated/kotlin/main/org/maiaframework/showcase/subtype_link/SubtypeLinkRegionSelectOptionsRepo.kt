@@ -5,6 +5,7 @@ package org.maiaframework.showcase.subtype_link
 
 import com.hazelcast.core.HazelcastInstance
 import org.maiaframework.common.SelectableEntityTooLargeException
+import org.maiaframework.domain.refresh.RefreshTarget
 import org.maiaframework.hazelcast.population.HazelcastClusterPopulator
 import org.maiaframework.hazelcast.population.PopulationMode
 import org.maiaframework.props.Props
@@ -22,7 +23,7 @@ class SubtypeLinkRegionSelectOptionsRepo(
     private val hazelcastInstance: HazelcastInstance,
     private val props: Props,
     private val transactionManager: PlatformTransactionManager
-) {
+) : RefreshTarget {
 
 
     private val readOnlyTransaction = TransactionTemplate(transactionManager).apply { isReadOnly = true }
@@ -67,6 +68,22 @@ class SubtypeLinkRegionSelectOptionsRepo(
     fun onContextRefreshed() {
 
         this.populator.onStart(eager = populationMode() == PopulationMode.EAGER)
+
+    }
+
+
+    /** Reads the whole list of each [SubtypeLinkRegionEntity.country] in [ids] again. */
+    override fun refreshByIds(ids: Collection<UUID>) {
+
+        this.populator.refreshByIds(ids)
+
+    }
+
+
+    /** Removes the whole list of a [SubtypeLinkRegionEntity.country]. To remove one record from its list, refresh the list. */
+    override fun deleteById(id: UUID) {
+
+        this.populator.deleteById(id)
 
     }
 

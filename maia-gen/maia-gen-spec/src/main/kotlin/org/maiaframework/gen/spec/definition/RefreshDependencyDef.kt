@@ -65,8 +65,8 @@ enum class RefreshRole {
     PATH,
 
     /**
-     * A row that holds a foreign key to the root: the join entity of a many-to-many, or a child entity of a
-     * hand-built EsDoc. Its foreign key to the root is the affected root id.
+     * A row that holds a foreign key to the root: the join entity of a many-to-many, a child entity of a hand-built
+     * EsDoc, or a split Selectable Entity. Its foreign key to the root is the affected root id.
      */
     CHILD,
 

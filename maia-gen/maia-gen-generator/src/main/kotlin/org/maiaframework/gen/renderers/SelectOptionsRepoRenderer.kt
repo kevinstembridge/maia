@@ -91,11 +91,7 @@ class SelectOptionsRepoRenderer(
 
         `render function populate`()
         `render function onContextRefreshed`()
-
-        if (splitByFieldDef == null) {
-            `render functions refreshByIds and deleteById`()
-        }
-
+        `render functions refreshByIds and deleteById`()
         `render function populationMode`()
 
     }
@@ -194,16 +190,24 @@ class SelectOptionsRepoRenderer(
 
         addImportFor(Fqcns.JAVA_UTIL_UUID)
 
+        val refreshKdoc = splitByFieldDef
+            ?.let { "\n    /** Reads the whole list of each [${entityDef.entityUqcn}.${it.classFieldName}] in [ids] again. */" }
+            .orEmpty()
+
+        val deleteKdoc = splitByFieldDef
+            ?.let { "\n    /** Removes the whole list of a [${entityDef.entityUqcn}.${it.classFieldName}]. To remove one record from its list, refresh the list. */" }
+            .orEmpty()
+
         append("""
             |
-            |
+            |$refreshKdoc
             |    override fun refreshByIds(ids: Collection<UUID>) {
             |
             |        this.populator.refreshByIds(ids)
             |
             |    }
             |
-            |
+            |$deleteKdoc
             |    override fun deleteById(id: UUID) {
             |
             |        this.populator.deleteById(id)

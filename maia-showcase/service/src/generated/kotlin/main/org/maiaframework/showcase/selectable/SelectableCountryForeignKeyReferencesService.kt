@@ -10,13 +10,20 @@ import java.util.UUID
 
 
 @Component
-class SelectableCountryForeignKeyReferencesService(private val countryTripRepo: CountryTripRepo) {
+class SelectableCountryForeignKeyReferencesService(
+    private val countryTripRepo: CountryTripRepo,
+    private val selectableAirportRepo: SelectableAirportRepo
+) {
 
 
     private val logger = LoggerFactory.getLogger(javaClass)
 
 
     fun checkForeignKeyReferences(id: UUID): ForeignKeyReferencesExistResponseDto {
+
+        if (this.selectableAirportRepo.existsByCountry(id)) {
+            return ForeignKeyReferencesExistResponseDto(id, true, "SelectableAirport")
+        }
 
         if (this.countryTripRepo.existsByOrigin(id)) {
             return ForeignKeyReferencesExistResponseDto(id, true, "CountryTrip")

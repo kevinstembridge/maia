@@ -39,19 +39,33 @@ class SelectOptionsDef(
     val baseName = "${entityDef.entityBaseName}SelectOptions"
 
 
-    /** An Entity ref is read from one row of the Entity, so the Entity itself is all the list depends on. */
+    /**
+     * An Entity ref is read from one row of the Entity, so the Entity itself is all the list depends on. The lists of a
+     * split Entity are keyed by the referenced record, so there the Entity is a [RefreshRole.CHILD] of that record: a
+     * change refreshes the list of the record referred to before it and that of the one referred to after it.
+     */
     val refreshDependency = RefreshDependencyDef(
         entityDef,
-        isRoot = true,
+        isRoot = isSplit == false,
         watchedFields = setOfNotNull(
             entityRefDef.displayNameEntityFieldDef.classFieldName,
-            entityRefDef.shortcodeEntityFieldDef?.classFieldName
+            entityRefDef.shortcodeEntityFieldDef?.classFieldName,
+            splitByFieldDef?.classFieldName
         ),
-        pathsFromRoot = listOf(emptyList()),
+        pathsFromRoot = listOf(listOfNotNull(splitByFieldDef?.let { hopFromReferencedEntity(it) })),
         refreshOnAnyUpdate = false,
-        isManyToManyMembership = false,
-        role = RefreshRole.ROOT
+        isManyToManyMembership = isSplit,
+        role = if (isSplit) RefreshRole.CHILD else RefreshRole.ROOT
     )
+
+
+    private fun hopFromReferencedEntity(splitByFieldDef: EntityFieldDef): JoinHop {
+
+        val referencedEntityDef = splitByFieldDef.foreignKeyFieldDef!!.foreignEntityDef
+
+        return JoinHop(referencedEntityDef, referencedEntityDef.primaryKeyFields.single(), entityDef, splitByFieldDef)
+
+    }
 
 
     val hazelcastMapName: String = "${entityDef.entityBaseName.toSnakeCase()}_select_options"
@@ -69,7 +83,7 @@ class SelectOptionsDef(
 
     val repoClassDef = aClassDef(packageName.uqcn("${baseName}Repo"))
         .withClassAnnotation(AnnotationDefs.SPRING_REPOSITORY)
-        .let { if (isSplit) it else it.withInterface(ParameterizedType(Fqcns.MAIA_REFRESH_TARGET)) }
+        .withInterface(ParameterizedType(Fqcns.MAIA_REFRESH_TARGET))
         .build()
 
 
