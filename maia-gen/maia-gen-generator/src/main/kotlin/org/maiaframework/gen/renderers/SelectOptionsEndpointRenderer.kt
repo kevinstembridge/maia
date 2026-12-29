@@ -37,7 +37,7 @@ class SelectOptionsEndpointRenderer(
             addImportFor(Fqcns.JAVA_UTIL_UUID)
         }
 
-        val functionName = selectOptionsDef.splitFetchFunctionName ?: "fetchAll"
+        val functionName = selectOptionsDef.fetchFunctionName
         val parameter = splitByFieldDef?.let { "@RequestParam(\"${it.classFieldName}\") ${it.classFieldName}: UUID" }.orEmpty()
         val argument = splitByFieldDef?.classFieldName?.toString().orEmpty()
 

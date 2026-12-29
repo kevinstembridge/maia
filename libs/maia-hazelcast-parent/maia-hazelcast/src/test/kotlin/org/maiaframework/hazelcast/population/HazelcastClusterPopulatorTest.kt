@@ -3,6 +3,7 @@ package org.maiaframework.hazelcast.population
 import com.hazelcast.config.Config
 import com.hazelcast.core.Hazelcast
 import com.hazelcast.core.HazelcastInstance
+import com.hazelcast.map.IMap
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.AfterAll
@@ -12,6 +13,8 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
 import org.maiaframework.common.BlotterTooLargeException
+import java.lang.reflect.InvocationTargetException
+import java.lang.reflect.Proxy
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CountDownLatch
@@ -154,6 +157,53 @@ class HazelcastClusterPopulatorTest {
     }
 
 
+    /**
+     * A member whose maps call [afterWrite], with the name of the map, after each write and before the writer goes on, so
+     * that a test can look at the cluster between two steps of the protocol. If it throws, the write appears to fail.
+     */
+    private fun observedMember(afterWrite: (String) -> Unit): HazelcastInstance = decorated(member1) { method, args, result ->
+        if (method == "getMap") {
+            decorated(result as IMap<*, *>) { mapMethod, _, mapResult ->
+                if (mapMethod in setOf("set", "putAll", "clear", "delete")) afterWrite(args.first() as String)
+                mapResult
+            }
+        } else {
+            result
+        }
+    }
+
+
+    private inline fun <reified T : Any> decorated(target: T, crossinline after: (String, List<Any?>, Any?) -> Any?): T {
+        return Proxy.newProxyInstance(javaClass.classLoader, arrayOf(T::class.java)) { _, method, args ->
+            val result = try {
+                method.invoke(target, *args.orEmpty())
+            } catch (e: InvocationTargetException) {
+                throw e.targetException
+            }
+            after(method.name, args.orEmpty().toList(), result)
+        } as T
+    }
+
+
+    /**
+     * What another node's reads return at one moment, as sets of rows. A read that would have to wait for the running
+     * population gives up at once, and is left out.
+     */
+    private fun answersOfAnotherNode(): List<Set<String>> {
+        val reader = populator(settings = Settings(populateLockWaitMillis = 1, readTimeoutMillis = 1))
+        val reads = listOf({ reader.findAll().toSet() }, { setOfNotNull(reader.findByKey("id0")) })
+        return executor.submit<List<Set<String>>> {
+            reads.mapNotNull { read ->
+                try {
+                    read()
+                } catch (_: PopulationLockTimeoutException) {
+                    null
+                }
+            }
+        }.get(30, TimeUnit.SECONDS)
+    }
+
+
     private fun values(p: HazelcastClusterPopulator<String, String>) = p.findAll().map { it.substringAfter('=') }.sorted()
 
 
@@ -282,6 +332,46 @@ class HazelcastClusterPopulatorTest {
         assertThat(member1.getMap<String, String>(mapName).size).isZero()
         assertThat(member1.getMap<String, String>(mapName + "__staging").size).isZero()
         assertThatThrownBy { capped.findAll() }.isInstanceOf(BlotterTooLargeException::class.java)
+    }
+
+
+    @Test
+    fun `no read returns an empty result while an interrupted copy is cleared away`() {
+        seed(3)
+        populator().rebuild()
+        val copyFailed = AtomicBoolean(false)
+        val answers = mutableListOf<Set<String>>()
+        var writesToServedMap = 0
+        val failing = populator(member = observedMember { writtenMap ->
+            if (copyFailed.get()) {
+                answers += answersOfAnotherNode()
+            } else if (writtenMap == mapName && ++writesToServedMap == 2) {
+                // the copy clears the served map, then fills it
+                copyFailed.set(true)
+                throw IllegalStateException("copy interrupted")
+            }
+        })
+
+        assertThatThrownBy { failing.rebuild() }.hasMessage("copy interrupted")
+
+        assertThat(copyFailed).isTrue()
+        assertThat(answers).doesNotContain(emptySet())
+        assertThat(failing.isPopulated()).isFalse()
+        assertThat(values(populator())).containsExactly("v0", "v1", "v2")
+    }
+
+
+    @Test
+    fun `no read returns an empty result while a maxRows failure empties the map`() {
+        seed(3)
+        populator().rebuild()
+        seed(8)
+        val answers = mutableListOf<Set<String>>()
+        val capped = populator(maxRows = 5, member = observedMember { answers += answersOfAnotherNode() })
+
+        assertThatThrownBy { capped.rebuild() }.isInstanceOf(BlotterTooLargeException::class.java)
+
+        assertThat(answers).contains(setOf("id0=v0", "id1=v1", "id2=v2")).doesNotContain(emptySet())
     }
 
 

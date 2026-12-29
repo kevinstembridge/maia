@@ -46,7 +46,6 @@ import org.mockito.AdditionalAnswers
 import org.mockito.Mockito
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.ApplicationContext
-import org.springframework.context.event.ContextRefreshedEvent
 import org.springframework.mock.web.MockHttpServletResponse
 import org.springframework.security.core.authority.SimpleGrantedAuthority
 import org.springframework.security.core.context.SecurityContextHolder
@@ -511,9 +510,7 @@ class SelectOptionsRefreshIntegrationTest : AbstractBlackBoxTest() {
         jdbcOps.update("truncate table ${SubtypeLinkCountryEntityMeta.SCHEMA_AND_TABLE_NAME} cascade")
         jdbcOps.update("truncate table ${UpsertModifiableSubEntityMeta.SCHEMA_AND_TABLE_NAME} cascade")
 
-        SelectOptionsTestState.clearAll(hazelcastInstance)
-
-        applicationContext.publishEvent(ContextRefreshedEvent(applicationContext))
+        SelectOptionsTestState.refillLists(hazelcastInstance, applicationContext)
 
     }
 

@@ -54,7 +54,7 @@ class SelectOptionsRepoRenderer(
             |        findAllAsSequence = { dao.findAllRefsAsSequence() },
             |        findByIds = { ids -> dao.findRefsByPrimaryKeys(ids.toList()) },
         """.trimMargin() else """
-            |        maxRows = Int.MAX_VALUE,
+            |        maxRows = null,
             |        findAllEntries = { dao.${JdbcDaoRenderer.findAllRefsByFunctionName(splitByFieldDef)}().asSequence().map { it.toPair() } },
             |        findEntriesByKeys = { ids -> dao.${JdbcDaoRenderer.findRefsByFunctionName(splitByFieldDef)}(ids.toList()) },
         """.trimMargin()
@@ -103,7 +103,7 @@ class SelectOptionsRepoRenderer(
         append("""
             |
             |
-            |    fun findAll(): List<${entityRefDef.dtoUqcn}> {
+            |    fun ${selectOptionsDef.repoFindFunctionName}(): List<${entityRefDef.dtoUqcn}> {
             |
             |        val entityRefs = this.populator.findAll()
             |
@@ -130,7 +130,7 @@ class SelectOptionsRepoRenderer(
             |
             |
             |    /** Empty if no record refers to [$fieldName], or if it does not exist. */
-            |    fun ${findByFunctionName(splitByFieldDef)}($fieldName: UUID): List<${entityRefDef.dtoUqcn}> {
+            |    fun ${selectOptionsDef.repoFindFunctionName}($fieldName: UUID): List<${entityRefDef.dtoUqcn}> {
             |
             |        val entityRefs = this.populator.findByKey($fieldName).orEmpty()
             |
@@ -236,14 +236,6 @@ class SelectOptionsRepoRenderer(
             |
             |    private fun populationMode(propertyName: String): PopulationMode? = this.props.getEnumOrNull(propertyName, PopulationMode::class.java)
             |""".trimMargin())
-
-    }
-
-
-    companion object {
-
-        /** The function that returns the list of one referenced record of a split Selectable Entity. */
-        fun findByFunctionName(splitByFieldDef: EntityFieldDef) = "findBy${splitByFieldDef.classFieldName.firstToUpper()}"
 
     }
 

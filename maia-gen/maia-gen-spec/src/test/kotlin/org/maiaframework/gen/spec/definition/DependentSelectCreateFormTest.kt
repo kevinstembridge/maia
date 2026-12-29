@@ -3,10 +3,7 @@ package org.maiaframework.gen.spec.definition
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
-import org.maiaframework.gen.spec.AbstractSpec
 import org.maiaframework.gen.spec.definition.builders.EntityDefBuilder
-import org.maiaframework.gen.spec.definition.flags.WithEntityValidator
-import org.maiaframework.gen.spec.definition.lang.FieldTypes
 
 
 /**
@@ -16,47 +13,7 @@ import org.maiaframework.gen.spec.definition.lang.FieldTypes
 class DependentSelectCreateFormTest {
 
 
-    /** Each City declares its own foreign keys and rules. The Region it may refer to is split by its country. */
-    private open class CitySpec(init: EntityDefBuilder.(CitySpec) -> Unit) : AbstractSpec(AppKey("Test")) {
-
-        val country = entity("com.example", "Country", recordVersionHistory = false) {
-            field("name", FieldTypes.string) { fieldDisplayName("Name") }
-            refDtoFieldNames("name")
-            selectable()
-            crud { create { api {} } }
-        }
-
-        val climate = entity("com.example", "Climate", recordVersionHistory = false) {
-            field("name", FieldTypes.string) { fieldDisplayName("Name") }
-        }
-
-        val region = entity("com.example", "Region", recordVersionHistory = false) {
-            field("name", FieldTypes.string) { fieldDisplayName("Name") }
-            foreignKey("country", country) { fieldDisplayName("Country") }
-            foreignKey("climate", climate) { fieldDisplayName("Climate") }
-            refDtoFieldNames("name")
-            selectable(by = "country")
-            crud { create { api {} } }
-        }
-
-        val regionTypeahead = typeahead("com.example", "Region", region, sortFieldName = "name", searchTermFieldName = "name", indexVersion = 1) {
-            idField("id", FieldTypes.uuid)
-            field("name", FieldTypes.string)
-        }
-
-        val city = entity("com.example", "City", recordVersionHistory = false, withEntityValidator = WithEntityValidator.TRUE) {
-            field("name", FieldTypes.string) { fieldDisplayName("Name") }
-            init(this@CitySpec)
-            crud { create { api {} } }
-        }
-
-        fun createField(name: String): AngularFormFieldDef =
-            city.entityCrudApiDef!!.createApiDef!!.htmlFormFields.single { it.fieldName.value == name }
-
-    }
-
-
-    private class CitySpecWithCreatePage(init: EntityDefBuilder.(CitySpec) -> Unit) : CitySpec(init) {
+    private class CitySpecWithCreatePage(init: EntityDefBuilder.(DependentSelectCitySpec) -> Unit) : DependentSelectCitySpec(init = init) {
 
         val cityCreatePage = entityCreatePage(city)
 
@@ -73,7 +30,7 @@ class DependentSelectCreateFormTest {
         }
 
         assertThat(spec.createField("region").selectOptionsDef!!.entityDef).isSameAs(spec.region)
-        assertThat(spec.createField("region").selectSourceFieldDef!!.classFieldName.value).isEqualTo("country")
+        assertThat(spec.createField("region").selectSourceDef!!.fieldDef.classFieldName.value).isEqualTo("country")
 
     }
 
@@ -89,7 +46,7 @@ class DependentSelectCreateFormTest {
             sameReference("region", "country")
         }
 
-        assertThat(spec.createField("region").selectSourceFieldDef!!.classFieldName.value).isEqualTo("country")
+        assertThat(spec.createField("region").selectSourceDef!!.fieldDef.classFieldName.value).isEqualTo("country")
 
     }
 
@@ -116,7 +73,7 @@ class DependentSelectCreateFormTest {
         listOf(withRule, withoutRule).forEach { spec ->
             assertThat(spec.createField("region").isTypeahead).isTrue()
             assertThat(spec.createField("region").selectOptionsDef).isNull()
-            assertThat(spec.createField("region").selectSourceFieldDef).isNull()
+            assertThat(spec.createField("region").selectSourceDef).isNull()
         }
 
     }
@@ -180,7 +137,7 @@ class DependentSelectCreateFormTest {
     @Test
     fun `an Entity without a create form needs no rule`() {
 
-        val spec = CitySpec {
+        val spec = DependentSelectCitySpec {
             foreignKey("country", it.country) { fieldDisplayName("Country") }
             foreignKey("region", it.region) { fieldDisplayName("Region") }
         }
@@ -190,7 +147,7 @@ class DependentSelectCreateFormTest {
     }
 
 
-    private fun assertRejected(reason: String, init: EntityDefBuilder.(CitySpec) -> Unit) {
+    private fun assertRejected(reason: String, init: EntityDefBuilder.(DependentSelectCitySpec) -> Unit) {
 
         assertThatThrownBy { CitySpecWithCreatePage(init) }
             .isInstanceOf(ModelDefinitionException::class.java)

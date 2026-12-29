@@ -3,11 +3,11 @@ package org.maiaframework.gen.renderers.ui
 import org.maiaframework.gen.renderers.AbstractSourceRenderer
 import org.maiaframework.gen.spec.definition.AngularFormFieldDef
 import org.maiaframework.gen.spec.definition.HtmlInputType
+import org.maiaframework.gen.spec.definition.SelectSourceDef
 import org.maiaframework.gen.spec.definition.lang.BooleanFieldType
 import org.maiaframework.gen.spec.definition.lang.BooleanTypeFieldType
 import org.maiaframework.gen.spec.definition.lang.BooleanValueClassFieldType
 import org.maiaframework.gen.spec.definition.lang.ClassFieldDef
-import org.maiaframework.gen.spec.definition.lang.ClassFieldName
 import org.maiaframework.gen.spec.definition.lang.DoubleFieldType
 import org.maiaframework.gen.spec.definition.lang.EnumFieldType
 import org.maiaframework.gen.spec.definition.lang.ForeignKeyFieldType
@@ -79,9 +79,10 @@ object MatFormFieldRenderer {
 
         } else if (htmlFormField.selectOptionsDef != null) {
 
-            renderFieldWithSelectOptions(htmlFormField, r, indent, "[formField]=\"dialogForm.${htmlFormField.fieldName}\"") { sourceFieldName ->
+            renderFieldWithSelectOptions(htmlFormField, r, indent, "[formField]=\"dialogForm.${htmlFormField.fieldName}\"") { sourceDef ->
                 // The model holds only what the form submits, and the fetched DTO holds a foreign key as an Entity ref.
-                if (htmlFormField.selectSourceIsReadOnly) "fetchedDto()?.$sourceFieldName?.id" else "dialogFormModel().$sourceFieldName${typeaheadIdAccess(htmlFormField.selectSourceFieldDef)}"
+                val sourceFieldName = sourceDef.fieldDef.classFieldName
+                if (sourceDef.isReadOnly) "fetchedDto()?.$sourceFieldName?.id" else "dialogFormModel().$sourceFieldName${typeaheadIdAccess(sourceDef.fieldDef)}"
             }
 
         } else if (htmlFormField.isFreeList) {
@@ -384,8 +385,8 @@ object MatFormFieldRenderer {
 
         } else if (htmlFormField.selectOptionsDef != null) {
 
-            renderFieldWithSelectOptions(htmlFormField, r, indent, "formControlName=\"${htmlFormField.fieldName}\"") { sourceFieldName ->
-                "\$any(formGroup.controls['$sourceFieldName'].value)${typeaheadIdAccess(htmlFormField.selectSourceFieldDef)}"
+            renderFieldWithSelectOptions(htmlFormField, r, indent, "formControlName=\"${htmlFormField.fieldName}\"") { sourceDef ->
+                "\$any(formGroup.controls['${sourceDef.fieldDef.classFieldName}'].value)${typeaheadIdAccess(sourceDef.fieldDef)}"
             }
 
         } else if (htmlFormField.isEnumList) {
@@ -805,14 +806,14 @@ object MatFormFieldRenderer {
     /**
      * The select of a foreign key to a Selectable Entity. The component shows the field's errors itself.
      *
-     * @param valueOf renders the expression for the current value of the field with the given name
+     * @param sourceIdOf renders the expression for the id of the record that the given source currently holds
      */
     private fun renderFieldWithSelectOptions(
         htmlFormField: AngularFormFieldDef,
         r: AbstractSourceRenderer,
         indent: String,
         controlBinding: String,
-        sourceIdOf: (ClassFieldName) -> String
+        sourceIdOf: (SelectSourceDef) -> String
     ) {
 
         val selector = htmlFormField.selectOptionsDef!!.angularComponentSelector
@@ -820,8 +821,8 @@ object MatFormFieldRenderer {
         r.appendLine("$indent<$selector")
         r.appendLine("$indent    $controlBinding")
 
-        htmlFormField.selectSourceFieldDef?.let { sourceFieldDef ->
-            r.appendLine("$indent    [sourceId]=\"${sourceIdOf(sourceFieldDef.classFieldName)}\"")
+        htmlFormField.selectSourceDef?.let { sourceDef ->
+            r.appendLine("$indent    [sourceId]=\"${sourceIdOf(sourceDef)}\"")
         }
 
         r.appendLine("$indent    label=\"${htmlFormField.fieldLabel}\"")
@@ -840,8 +841,8 @@ object MatFormFieldRenderer {
 
 
     /** The value of a typeahead is the picked document, or the text being typed, which has no id. */
-    private fun typeaheadIdAccess(fieldDef: ClassFieldDef?): String =
-        fieldDef?.typeaheadDef?.let { "?.${it.esDocIdFieldName}" } ?: ""
+    private fun typeaheadIdAccess(fieldDef: ClassFieldDef): String =
+        fieldDef.typeaheadDef?.let { "?.${it.esDocIdFieldName}" } ?: ""
 
 
     // TODO Delete after cooling off: 2027-01-18. Part of reactive forms, replaced by signal forms.

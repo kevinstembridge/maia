@@ -18,7 +18,6 @@ import org.maiaframework.showcase.selectable.SelectableCountryEntityMeta
 import org.maiaframework.showcase.selectable.TripType
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.ApplicationContext
-import org.springframework.context.event.ContextRefreshedEvent
 
 
 /** Picking a record of a Selectable Entity (ADR-0019) in the generated create and edit forms of an Entity that refers to it. */
@@ -60,7 +59,7 @@ class SelectOptionsFormPlaywrightTest : AbstractPlaywrightTest() {
         peru = insertCountry("Peru", "PER")
         alandIslands = insertCountry("Åland Islands", "ALA")
         france = insertCountry("France", "FRA")
-        refillLists()
+        SelectOptionsTestState.refillLists(hazelcastInstance, applicationContext)
 
     }
 
@@ -87,7 +86,7 @@ class SelectOptionsFormPlaywrightTest : AbstractPlaywrightTest() {
     fun leaveEmptyLists() {
 
         truncateCountries()
-        refillLists()
+        SelectOptionsTestState.refillLists(hazelcastInstance, applicationContext)
 
     }
 
@@ -297,16 +296,6 @@ class SelectOptionsFormPlaywrightTest : AbstractPlaywrightTest() {
     private fun truncateCountries() {
 
         jdbcOps.update("truncate table ${SelectableCountryEntityMeta.SCHEMA_AND_TABLE_NAME} cascade")
-
-    }
-
-
-    /** The DAOs notify no CrudListener, so the lists are emptied and filled as they are when the application starts. */
-    private fun refillLists() {
-
-        SelectOptionsTestState.clearAll(hazelcastInstance)
-
-        applicationContext.publishEvent(ContextRefreshedEvent(applicationContext))
 
     }
 

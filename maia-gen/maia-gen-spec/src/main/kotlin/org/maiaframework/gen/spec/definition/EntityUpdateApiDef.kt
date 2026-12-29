@@ -60,7 +60,6 @@ class EntityUpdateApiDef(
     private fun angularFormFieldDefFor(entityFieldDef: EntityFieldDef): AngularFormFieldDef {
 
         val classFieldDef = entityFieldDef.classFieldDef
-        val selectSourceFieldDef = selectSourceFieldDefFor(entityFieldDef)
 
         return AngularFormFieldDef(
             dtoBaseName,
@@ -74,8 +73,7 @@ class EntityUpdateApiDef(
             entityFieldDef.typeaheadRequiredValidatorFunctionName.takeIf { classFieldDef.typeaheadDef != null },
             if (classFieldDef.typeaheadDef != null) entityFieldDef.typeaheadRequiredValidatorTypescriptImport else null,
             asyncValidatorDef = this.entityDef.findUniqueDatabaseIndexDefFor(classFieldDef.classFieldName)?.asyncValidator,
-            selectSourceFieldDef = selectSourceFieldDef?.classFieldDef,
-            selectSourceIsReadOnly = selectSourceFieldDef != null && !selectSourceFieldDef.classFieldDef.isEditableByUser.value
+            selectSourceDef = selectSourceFieldDefFor(entityFieldDef)?.classFieldDef?.let { SelectSourceDef(it, isReadOnly = !it.isEditableByUser.value) }
         )
 
     }

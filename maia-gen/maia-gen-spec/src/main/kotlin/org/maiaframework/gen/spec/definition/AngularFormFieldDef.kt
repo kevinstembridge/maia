@@ -22,13 +22,8 @@ class AngularFormFieldDef(
     val typeaheadRequiredValidatorFunctionName: String?,
     val typeaheadRequiredValidatorTypescriptImport: TypescriptImport?,
     val asyncValidatorDef: AsyncValidatorDef?,
-    /**
-     * Set only for a foreign key to a split Selectable Entity (ADR-0020) that the form offers as a select: the field whose
-     * record decides which of the lists is offered.
-     */
-    val selectSourceFieldDef: ClassFieldDef? = null,
-    /** True on an edit form that shows the source without letting the user change it, so that it is not in the form model. */
-    val selectSourceIsReadOnly: Boolean = false
+    /** Set only for a foreign key to a split Selectable Entity (ADR-0020) that the form offers as a dependent select. */
+    val selectSourceDef: SelectSourceDef? = null
 ) {
 
 
@@ -43,7 +38,7 @@ class AngularFormFieldDef(
 
     /** Set if the field is a foreign key that a form offers as a select. Its value is the id of the picked record. */
     val selectOptionsDef: SelectOptionsDef? = classFieldDef.foreignKeyFieldDef?.let {
-        if (selectSourceFieldDef == null) it.selectOptionsDef else it.splitSelectOptionsDef
+        if (selectSourceDef == null) it.selectOptionsDef else it.splitSelectOptionsDef
     }
 
 

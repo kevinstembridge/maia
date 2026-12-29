@@ -32,8 +32,16 @@ class SelectOptionsDef(
     val isSplit = splitByFieldDef != null
 
 
-    /** What returns the list of one referenced record, in the service, the endpoint and the Angular service. */
-    val splitFetchFunctionName = splitByFieldDef?.let { "fetchBy${it.classFieldName.firstToUpper()}" }
+    /** "All", or for a split Entity "By" and the field whose record's list is returned. */
+    private val functionNameSuffix = splitByFieldDef?.let { "By${it.classFieldName.firstToUpper()}" } ?: "All"
+
+
+    /** What returns the list in the service, the endpoint and the Angular service. */
+    val fetchFunctionName = "fetch$functionNameSuffix"
+
+
+    /** What returns the list, not yet ordered, in the repo. */
+    val repoFindFunctionName = "find$functionNameSuffix"
 
 
     val baseName = "${entityDef.entityBaseName}SelectOptions"
@@ -54,7 +62,6 @@ class SelectOptionsDef(
         ),
         pathsFromRoot = listOf(listOfNotNull(splitByFieldDef?.let { hopFromReferencedEntity(it) })),
         refreshOnAnyUpdate = false,
-        isManyToManyMembership = isSplit,
         role = if (isSplit) RefreshRole.CHILD else RefreshRole.ROOT
     )
 

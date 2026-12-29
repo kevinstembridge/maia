@@ -9,7 +9,7 @@ import org.maiaframework.gen.spec.definition.SelectOptionsDef
  * that the current value is not in the list. Such a value is kept, and so submitted, until the user picks another.
  *
  * If the Entity is split (ADR-0020), it offers the list of the record whose id is its `sourceId` input, and is disabled
- * without one. A change of source clears the choice, unless the form sets a choice together with it, as it does when it
+ * without one, when it says why it cannot show a choice that is set. A change of source clears the choice, unless the form sets a choice together with it, as it does when it
  * loads a record. A form that is loaded by hand must therefore not set the source after the choice, in a later render.
  */
 class SelectOptionsAngularComponentRenderer(private val selectOptionsDef: SelectOptionsDef) : AbstractTypescriptRenderer() {
@@ -212,7 +212,7 @@ class SelectOptionsAngularComponentRenderer(private val selectOptionsDef: Select
             |            return [`The choices for ${this.label()} could not be loaded.`];
             |        }
             |
-            |        return this.isChoiceMissing() ? [`The current choice for ${this.label()} is no longer in the list.`] : [];
+            |$${missingChoiceMessages()}
             |
             |    }
             |
@@ -254,6 +254,18 @@ class SelectOptionsAngularComponentRenderer(private val selectOptionsDef: Select
             |""".trimMargin())
 
     }
+
+
+    private fun missingChoiceMessages(): String = if (selectOptionsDef.isSplit) $$"""
+        |        if (!this.isChoiceMissing()) {
+        |            return [];
+        |        }
+        |
+        |        return this.currentSourceId === null
+        |            ? [`The current choice for ${this.label()} cannot be shown because the field it depends on is empty.`]
+        |            : [`The current choice for ${this.label()} is no longer in the list.`];""".trimMargin()
+    else $$"""
+        |        return this.isChoiceMissing() ? [`The current choice for ${this.label()} is no longer in the list.`] : [];""".trimMargin()
 
 
     private fun sourceIdInput(): String = if (!selectOptionsDef.isSplit) "" else """
@@ -316,9 +328,9 @@ class SelectOptionsAngularComponentRenderer(private val selectOptionsDef: Select
         |            return null;
         |        }
         |
-        |        return this.optionsService.${selectOptionsDef.splitFetchFunctionName}(sourceId)${subscribeToOptions()}""".trimMargin()
+        |        return this.optionsService.${selectOptionsDef.fetchFunctionName}(sourceId)${subscribeToOptions()}""".trimMargin()
     } else {
-        "        inject(${selectOptionsDef.angularServiceClassName}).fetchAll().pipe(takeUntilDestroyed())${subscribeToOptions()}"
+        "        inject(${selectOptionsDef.angularServiceClassName}).${selectOptionsDef.fetchFunctionName}().pipe(takeUntilDestroyed())${subscribeToOptions()}"
     }
 
 

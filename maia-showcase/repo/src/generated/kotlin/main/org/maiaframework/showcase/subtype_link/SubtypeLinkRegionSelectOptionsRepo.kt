@@ -34,7 +34,7 @@ class SubtypeLinkRegionSelectOptionsRepo(
         mapName = "subtype_link_region_select_options",
         declarationName = "SubtypeLinkRegion",
         shapeStamp = SHAPE_STAMP,
-        maxRows = Int.MAX_VALUE,
+        maxRows = null,
         findAllEntries = { dao.findAllRefsByCountry().asSequence().map { it.toPair() } },
         findEntriesByKeys = { ids -> dao.findRefsByCountry(ids.toList()) },
         inReadTransaction = { block -> readOnlyTransaction.executeWithoutResult { block() } },

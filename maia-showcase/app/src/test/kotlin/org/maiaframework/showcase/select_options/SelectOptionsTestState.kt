@@ -3,6 +3,8 @@ package org.maiaframework.showcase.select_options
 import com.hazelcast.collection.ISet
 import com.hazelcast.core.HazelcastInstance
 import com.hazelcast.map.IMap
+import org.springframework.context.ApplicationContext
+import org.springframework.context.event.ContextRefreshedEvent
 
 
 /**
@@ -23,6 +25,19 @@ object SelectOptionsTestState {
                     is ISet<*> -> obj.clear()
                 }
             }
+
+    }
+
+
+    /**
+     * Fills every list from the database as a start of the application does. For records written through the DAOs, which
+     * notify no CrudListener.
+     */
+    fun refillLists(hazelcastInstance: HazelcastInstance, applicationContext: ApplicationContext) {
+
+        clearAll(hazelcastInstance)
+
+        applicationContext.publishEvent(ContextRefreshedEvent(applicationContext))
 
     }
 

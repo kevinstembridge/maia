@@ -165,7 +165,7 @@ class EsDocDefBuilder(
         val rootBuilder = listOf(
             dependency(
                 esDocDescription, rootEntityDef, isRoot = true, watchedFields = this.sourceEntityWatchedFields,
-                refreshOnAnyUpdate = this.sourceEntityWatchedFields.isEmpty(), isChild = false, paths = listOf(emptyList()),
+                refreshOnAnyUpdate = this.sourceEntityWatchedFields.isEmpty(), paths = listOf(emptyList()),
                 role = RefreshRole.ROOT
             )
         )
@@ -176,7 +176,7 @@ class EsDocDefBuilder(
             }
             dependency(
                 esDocDescription, source.entityDef, isRoot = false, watchedFields = source.watchedFields,
-                refreshOnAnyUpdate = source.watchedFields.isEmpty(), isChild = false, paths = listOf(emptyList()),
+                refreshOnAnyUpdate = source.watchedFields.isEmpty(), paths = listOf(emptyList()),
                 role = RefreshRole.ROOT
             )
         }
@@ -201,7 +201,7 @@ class EsDocDefBuilder(
 
             dependency(
                 esDocDescription, source.entityDef, isRoot = false, watchedFields = watchedFields,
-                refreshOnAnyUpdate = false, isChild = true, paths = listOf(listOf(hop)), role = RefreshRole.CHILD
+                refreshOnAnyUpdate = false, paths = listOf(listOf(hop)), role = RefreshRole.CHILD
             )
 
         }
@@ -219,7 +219,7 @@ class EsDocDefBuilder(
 
             dependency(
                 esDocDescription, entityDef, isRoot = false, watchedFields = watchedFields,
-                refreshOnAnyUpdate = false, isChild = false, paths = paths, role = RefreshRole.PATH
+                refreshOnAnyUpdate = false, paths = paths, role = RefreshRole.PATH
             )
 
         }
@@ -273,7 +273,6 @@ class EsDocDefBuilder(
         isRoot: Boolean,
         watchedFields: List<String>,
         refreshOnAnyUpdate: Boolean,
-        isChild: Boolean,
         paths: List<List<JoinHop>>,
         role: RefreshRole
     ): RefreshDependencyDef {
@@ -298,7 +297,6 @@ class EsDocDefBuilder(
             watchedFields.map { ClassFieldName(it) }.toSet(),
             paths,
             refreshOnAnyUpdate,
-            isManyToManyMembership = isChild,
             role = role
         )
 

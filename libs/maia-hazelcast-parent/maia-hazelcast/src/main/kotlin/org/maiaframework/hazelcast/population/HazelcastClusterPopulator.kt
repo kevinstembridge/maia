@@ -59,6 +59,7 @@ import java.util.concurrent.TimeUnit
  *
  * @param declarationName the Searchable DTO or Selectable Entity that `maxRows` belongs to, named in the message of a
  * `maxRows` failure
+ * @param maxRows the most entries that a population may store, or null for no limit
  * @param findAllEntries reads every key and its value from the database
  * @param findEntriesByKeys reads those of the given keys; a key it leaves out is removed from the map
  * @param tooLargeException makes the `maxRows` failure from [declarationName] and `maxRows`
@@ -68,7 +69,7 @@ class HazelcastClusterPopulator<K : Any, V : Any>(
     private val mapName: String,
     private val declarationName: String,
     private val shapeStamp: String,
-    private val maxRows: Int,
+    private val maxRows: Int?,
     private val findAllEntries: () -> Sequence<Pair<K, V>>,
     private val findEntriesByKeys: (Collection<K>) -> Map<K, V>,
     private val inReadTransaction: (() -> Unit) -> Unit = { it() },
@@ -317,7 +318,7 @@ class HazelcastClusterPopulator<K : Any, V : Any>(
             inReadTransaction {
                 findAllEntries().chunked(CHUNK_SIZE).forEach { chunk ->
                     requireOwnership(token)
-                    if (count + chunk.size > maxRows) {
+                    if (maxRows != null && count + chunk.size > maxRows) {
                         throw tooLargeException(declarationName, maxRows)
                     }
                     staging.putAll(chunk.toMap())
@@ -451,8 +452,7 @@ class HazelcastClusterPopulator<K : Any, V : Any>(
 
                 logger.warn("Population of Hazelcast map $mapName exceeded maxRows $maxRows; the map is left empty and unpopulated")
                 discardWork()
-                clearServedMap()
-                state.populated = false
+                markUnpopulatedAndClearServedMap()
                 state.shapeStamp = null
 
             }
@@ -482,15 +482,20 @@ class HazelcastClusterPopulator<K : Any, V : Any>(
 
         if (state.isCopying) {
             logger.warn("A copy into Hazelcast map $mapName was interrupted; clearing the partial set")
-            clearServedMap()
-            state.populated = false
+            markUnpopulatedAndClearServedMap()
         }
 
     }
 
 
-    /** Clears the served map between two increments of the sequence, so readers never see it half cleared. */
-    private fun clearServedMap() {
+    /**
+     * Clears the served map between two increments of the sequence, so readers never see it half cleared. The map is marked
+     * unpopulated first: a read that saw the final sequence while it still counted as populated would return nothing, as if
+     * the set were empty.
+     */
+    private fun markUnpopulatedAndClearServedMap() {
+
+        state.populated = false
 
         val sequence = if (state.isCopying) state.swapSequence else state.swapSequence + 1
         state.swapSequence = sequence

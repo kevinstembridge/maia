@@ -76,6 +76,10 @@ _Avoid_: Pk and name, lookup, summary
 An Entity with few enough records that a user picks one from a list of them all, each shown as its Entity ref, rather than by searching. Wherever another Entity refers to it, that list is offered. The list may instead be split by one of the Entity's own references, so that the user picks from only the records that share it, such as the States of a chosen Country.
 _Avoid_: Lookup entity, dropdown entity, reference data
 
+**Dependent select**:
+The form field with which a user picks a record of a Selectable Entity whose list is split. What it offers depends on another field of the same form, its **source**, which holds the record that the choices must share: the State or Province select offers only the States of the Country in the Country field. Without a source it offers nothing, and changing the source clears the choice.
+_Avoid_: Cascading dropdown, linked select, child select
+
 **Self-reference**:
 A foreign key from an Entity to itself, declared with `foreignKeySelfReference()`, by which one record of an Entity points at another, such as a category lying within another. It is always optional.
 _Avoid_: Recursive relationship, parent key

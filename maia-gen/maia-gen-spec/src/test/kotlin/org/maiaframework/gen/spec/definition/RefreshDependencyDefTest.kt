@@ -374,7 +374,7 @@ class RefreshDependencyDefTest {
 
 
     private fun SearchableDtoDef.describe(): List<String> = this.refreshDependencies.map { dep ->
-        "${dep.entityDef.entityBaseName} root=${dep.isRoot} watched=${dep.watchedFields.map { it.value }} paths=${dep.describePaths()} any=${dep.refreshOnAnyUpdate} m2m=${dep.isManyToManyMembership} listener=${dep.hasCrudListener}"
+        "${dep.entityDef.entityBaseName} root=${dep.isRoot} watched=${dep.watchedFields.map { it.value }} paths=${dep.describePaths()} any=${dep.refreshOnAnyUpdate} role=${dep.role} listener=${dep.hasCrudListener}"
     }
 
 
@@ -391,13 +391,13 @@ class RefreshDependencyDefTest {
         assertThat(orderDep.watched()).containsExactlyInAnyOrder("orderNo", "customer")
         assertThat(orderDep.pathsFromRoot).containsExactly(emptyList())
         assertThat(orderDep.refreshOnAnyUpdate).isFalse()
-        assertThat(orderDep.isManyToManyMembership).isFalse()
+        assertThat(orderDep.role).isEqualTo(RefreshRole.ROOT)
 
         assertThat(customerDep.isRoot).isFalse()
         assertThat(customerDep.watched()).containsExactlyInAnyOrder("name", "region")
         assertThat(customerDep.describePaths()).containsExactly(listOf("Order.customer->Customer.id"))
         assertThat(customerDep.refreshOnAnyUpdate).isFalse()
-        assertThat(customerDep.isManyToManyMembership).isFalse()
+        assertThat(customerDep.role).isEqualTo(RefreshRole.PATH)
 
         assertThat(regionDep.watched()).containsExactly("name")
         assertThat(regionDep.describePaths()).containsExactly(listOf("Order.customer->Customer.id", "Customer.region->Region.id"))
@@ -448,17 +448,17 @@ class RefreshDependencyDefTest {
         assertThat(leftDep.watched()).containsExactly("name")
         assertThat(leftDep.pathsFromRoot).containsExactly(emptyList())
         assertThat(leftDep.refreshOnAnyUpdate).isTrue()
-        assertThat(leftDep.isManyToManyMembership).isFalse()
+        assertThat(leftDep.role).isEqualTo(RefreshRole.ROOT)
 
         assertThat(joinDep.isRoot).isFalse()
-        assertThat(joinDep.isManyToManyMembership).isTrue()
+        assertThat(joinDep.role).isEqualTo(RefreshRole.CHILD)
         assertThat(joinDep.watched()).containsExactlyInAnyOrder("left", "right", "weight")
         assertThat(joinDep.describePaths()).containsExactly(listOf("Left.id->LeftRight.left"))
 
         assertThat(joinDep.refreshOnAnyUpdate).isFalse()
         assertThat(joinDep.hasCrudListener).isTrue()
 
-        assertThat(rightDep.isManyToManyMembership).isTrue()
+        assertThat(rightDep.role).isEqualTo(RefreshRole.OTHER_SIDE)
         assertThat(rightDep.refreshOnAnyUpdate).isTrue()
         assertThat(rightDep.hasCrudListener).isTrue()
         assertThat(rightDep.watched()).containsExactly("name")
@@ -482,7 +482,7 @@ class RefreshDependencyDefTest {
         assertThat(joinDep.describePaths()).containsExactly(listOf("Right.id->LeftRight.right"))
 
         assertThat(leftDep.entityDef).isSameAs(spec.left)
-        assertThat(leftDep.isManyToManyMembership).isTrue()
+        assertThat(leftDep.role).isEqualTo(RefreshRole.OTHER_SIDE)
         assertThat(leftDep.refreshOnAnyUpdate).isTrue()
         assertThat(leftDep.describePaths()).containsExactly(listOf("Right.id->LeftRight.right", "LeftRight.left->Left.id"))
 
@@ -523,11 +523,11 @@ class RefreshDependencyDefTest {
         assertThat(leftDep.refreshOnAnyUpdate).isTrue()
         assertThat(leftDep.watched()).containsExactly("name")
 
-        assertThat(joinDep.isManyToManyMembership).isTrue()
+        assertThat(joinDep.role).isEqualTo(RefreshRole.CHILD)
         assertThat(joinDep.refreshOnAnyUpdate).isFalse()
         assertThat(joinDep.describePaths()).containsExactly(listOf("Left.id->LeftRight.left"))
 
-        assertThat(rightDep.isManyToManyMembership).isTrue()
+        assertThat(rightDep.role).isEqualTo(RefreshRole.OTHER_SIDE)
         assertThat(rightDep.refreshOnAnyUpdate).isTrue()
         assertThat(rightDep.watched()).containsExactly("name")
         assertThat(rightDep.describePaths()).containsExactly(listOf("Left.id->LeftRight.left", "LeftRight.right->Right.id"))
@@ -652,7 +652,7 @@ class RefreshDependencyDefTest {
 
         assertThat(deps.map { it.entityDef.entityBaseName.value }).containsExactly("Left", "LeftRightSimple", "Right")
         assertThat(deps[0].hasCrudListener).isTrue()
-        assertThat(deps[1].isManyToManyMembership).isTrue()
+        assertThat(deps[1].role).isEqualTo(RefreshRole.CHILD)
         assertThat(deps[1].hasCrudListener).isFalse()
         assertThat(deps[2].hasCrudListener).isTrue()
         assertThat(deps[2].refreshOnAnyUpdate).isTrue()
@@ -667,7 +667,7 @@ class RefreshDependencyDefTest {
 
         assertThat(deps.map { it.entityDef.entityBaseName.value }).containsExactly("Left", "LeftRight")
         assertThat(deps[0].refreshOnAnyUpdate).isTrue()
-        assertThat(deps[1].isManyToManyMembership).isTrue()
+        assertThat(deps[1].role).isEqualTo(RefreshRole.CHILD)
         assertThat(deps[1].describePaths()).containsExactly(listOf("Left.id->LeftRight.left"))
 
     }

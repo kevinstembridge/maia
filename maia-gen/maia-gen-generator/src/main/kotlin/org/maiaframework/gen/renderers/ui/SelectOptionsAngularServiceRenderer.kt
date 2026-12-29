@@ -56,7 +56,7 @@ class SelectOptionsAngularServiceRenderer(private val selectOptionsDef: SelectOp
 
         val splitByFieldDef = selectOptionsDef.splitByFieldDef ?: return """
             |    /** Every record, ordered by display name. The caller handles a failure. */
-            |    fetchAll(): Observable<$refDtoName[]> {
+            |    ${selectOptionsDef.fetchFunctionName}(): Observable<$refDtoName[]> {
             |
             |        return this.http.get<$refDtoName[]>('${selectOptionsDef.endpointUrl}');
             |
@@ -66,7 +66,7 @@ class SelectOptionsAngularServiceRenderer(private val selectOptionsDef: SelectOp
 
         return """
             |    /** The records of the $fieldName with the given id, ordered by display name. The caller handles a failure. */
-            |    ${selectOptionsDef.splitFetchFunctionName}($fieldName: string): Observable<$refDtoName[]> {
+            |    ${selectOptionsDef.fetchFunctionName}($fieldName: string): Observable<$refDtoName[]> {
             |
             |        return this.http.get<$refDtoName[]>('${selectOptionsDef.endpointUrl}', { params: { $fieldName } });
             |

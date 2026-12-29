@@ -40,9 +40,9 @@ class SelectOptionsServiceRenderer(
 
         splitByFieldDef?.let { addImportFor(Fqcns.JAVA_UTIL_UUID) }
 
-        val functionName = selectOptionsDef.splitFetchFunctionName ?: "fetchAll"
+        val functionName = selectOptionsDef.fetchFunctionName
         val parameter = splitByFieldDef?.let { "${it.classFieldName}: UUID" }.orEmpty()
-        val repoCall = splitByFieldDef?.let { "${SelectOptionsRepoRenderer.findByFunctionName(it)}(${it.classFieldName})" } ?: "findAll()"
+        val argument = splitByFieldDef?.classFieldName?.toString().orEmpty()
 
         append("""
             |
@@ -52,7 +52,7 @@ class SelectOptionsServiceRenderer(
             |
             |        val collator = Collator.getInstance(Locale.ENGLISH).apply { decomposition = Collator.CANONICAL_DECOMPOSITION }
             |
-            |        return this.selectOptionsRepo.$repoCall
+            |        return this.selectOptionsRepo.${selectOptionsDef.repoFindFunctionName}($argument)
             |            .sortedWith(compareBy(collator) { ref: $refDtoUqcn -> ref.${EntityRefDef.DISPLAY_NAME_FIELD}$toText }.thenBy { it.${EntityRefDef.ID_FIELD} })
             |
             |    }

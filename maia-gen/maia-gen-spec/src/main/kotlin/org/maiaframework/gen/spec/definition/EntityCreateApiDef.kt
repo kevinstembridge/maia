@@ -105,7 +105,9 @@ class EntityCreateApiDef(
                 typeaheadRequiredValidatorFunctionName,
                 typeaheadRequiredValidatorTypescriptImport,
                 asyncValidatorDef = this.entityDef.findUniqueDatabaseIndexDefFor(classFieldDef.classFieldName)?.asyncValidator,
-                selectSourceFieldDef = this.entityDef.selectSourceFieldDefFor(entityFieldDef)?.takeIf { it.isCreatableByUser.value }?.classFieldDef
+                selectSourceDef = this.entityDef.selectSourceFieldDefFor(entityFieldDef)
+                    ?.takeIf { it.isCreatableByUser.value }
+                    ?.let { SelectSourceDef(it.classFieldDef, isReadOnly = false) }
             )
 
         }

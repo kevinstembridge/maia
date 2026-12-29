@@ -127,10 +127,10 @@ never both. Everything above still applies, except as follows. See
   number of records in all the lists together.
 - **Refresh.** A committed change made through the CRUD services reads the whole list of the Country concerned again. If
   the State's Country itself was edited, the State leaves the old Country's list and joins the new one's.
-- **Forms.** On a generated create or edit form, a foreign key to the Entity becomes a select that follows the field named
-  by `by`, its source. It is disabled while there is no source, and otherwise offers only that record's list. A user who
-  changes the source clears the choice. Loading a record into an edit form does not, and where the source is read-only
-  there, the list is that of the record's current one.
+- **Forms.** On a generated create or edit form, a foreign key to the Entity becomes a **dependent select**, which
+  follows the field named by `by`, its source. It is disabled while there is no source, and otherwise offers only that
+  record's list. A user who changes the source clears the choice. Loading a record into an edit form does not, and where
+  the source is read-only there, the list is that of the record's current one.
 - **Handwritten forms.** The select component takes the id of the source as its `sourceId` input. To load a record, set the
   source and the choice together. If the source is set in a later render, that counts as a change and clears the choice.
 
@@ -214,7 +214,9 @@ Entities that have not opted in are unchanged. See ADR 0014 for the reasoning.
   to, or null if there is none; the Entity's generated `ForeignKeyLookups` is the repo-backed default. A declaration
   that cannot work (a field that does not exist or is not a foreign key, one field named twice, a referenced Entity
   with no foreign key named `sharedField`, shared foreign keys that refer to different Entities, or an Entity that has
-  not opted in) is refused at generation time. The worked example is `region` on `SubtypeLinkCity`. The generated
-  forms do not enforce the rule; the server's refusal shows on the field. A subtype's validator does not apply a rule
-  declared on its parent Entity, so each subtype must declare it, as `SubtypeLinkLandmark` does for the foreign keys it
-  inherits.
+  not opted in) is refused at generation time. The worked example is `region` on `SubtypeLinkCity`. If the
+  referenced Entity is `selectable(by = sharedField)`, as Region is, the generated forms show `field` as a dependent
+  select, which offers only the matching choices (see [Splitting the list](#splitting-the-list)). Otherwise the forms do
+  nothing about the rule. Either way the validator remains the check, and its refusal shows on the field. A subtype's
+  validator does not apply a rule declared on its parent Entity, so each subtype must declare it, as
+  `SubtypeLinkLandmark` does for the foreign keys it inherits.

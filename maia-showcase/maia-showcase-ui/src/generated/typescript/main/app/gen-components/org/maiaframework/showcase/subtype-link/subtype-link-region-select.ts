@@ -240,7 +240,13 @@ export class SubtypeLinkRegionSelectComponent implements ControlValueAccessor {
             return [`The choices for ${this.label()} could not be loaded.`];
         }
 
-        return this.isChoiceMissing() ? [`The current choice for ${this.label()} is no longer in the list.`] : [];
+        if (!this.isChoiceMissing()) {
+            return [];
+        }
+
+        return this.currentSourceId === null
+            ? [`The current choice for ${this.label()} cannot be shown because the field it depends on is empty.`]
+            : [`The current choice for ${this.label()} is no longer in the list.`];
 
     }
 

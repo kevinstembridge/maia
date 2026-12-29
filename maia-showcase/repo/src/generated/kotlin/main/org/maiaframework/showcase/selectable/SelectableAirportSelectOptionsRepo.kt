@@ -34,7 +34,7 @@ class SelectableAirportSelectOptionsRepo(
         mapName = "selectable_airport_select_options",
         declarationName = "SelectableAirport",
         shapeStamp = SHAPE_STAMP,
-        maxRows = Int.MAX_VALUE,
+        maxRows = null,
         findAllEntries = { dao.findAllRefsByCountry().asSequence().map { it.toPair() } },
         findEntriesByKeys = { ids -> dao.findRefsByCountry(ids.toList()) },
         inReadTransaction = { block -> readOnlyTransaction.executeWithoutResult { block() } },

@@ -18,7 +18,6 @@ import org.maiaframework.showcase.subtype_link.SubtypeLinkRegionDao
 import org.maiaframework.showcase.subtype_link.SubtypeLinkRegionEntity
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.ApplicationContext
-import org.springframework.context.event.ContextRefreshedEvent
 
 
 /**
@@ -77,7 +76,7 @@ class DependentSelectFormPlaywrightTest : AbstractPlaywrightTest() {
         insertRegion("Åland", finland)
         lapland = insertRegion("Lapland", finland)
         cusco = insertRegion("Cusco", peru)
-        refillLists()
+        SelectOptionsTestState.refillLists(hazelcastInstance, applicationContext)
 
     }
 
@@ -105,7 +104,7 @@ class DependentSelectFormPlaywrightTest : AbstractPlaywrightTest() {
     fun leaveEmptyLists() {
 
         truncatePlaces()
-        refillLists()
+        SelectOptionsTestState.refillLists(hazelcastInstance, applicationContext)
 
     }
 
@@ -423,16 +422,6 @@ class DependentSelectFormPlaywrightTest : AbstractPlaywrightTest() {
     private fun truncatePlaces() {
 
         jdbcOps.update("truncate table $PLACE_TABLE cascade")
-
-    }
-
-
-    /** The DAOs notify no CrudListener, so the lists are emptied and filled as they are when the application starts. */
-    private fun refillLists() {
-
-        SelectOptionsTestState.clearAll(hazelcastInstance)
-
-        applicationContext.publishEvent(ContextRefreshedEvent(applicationContext))
 
     }
 

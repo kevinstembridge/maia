@@ -134,13 +134,10 @@ class RefreshDependencyDef(
      */
     val refreshOnAnyUpdate: Boolean,
     /**
-     * True for the join entity or other-side entity of a many-to-many join. Root ids reached through
-     * the other-side entity are subject to the two-phase resolution described on [refreshOnAnyUpdate].
-     * The join entity (membership without [refreshOnAnyUpdate]) needs no resolution query: its foreign
-     * key to the root (the target field of its single path's first hop) is the root id itself.
+     * Root ids reached through a [RefreshRole.OTHER_SIDE] entity are subject to the two-phase resolution
+     * described on [refreshOnAnyUpdate]. A [RefreshRole.CHILD] needs no resolution query: its foreign key
+     * to the root (the target field of its single path's first hop) is the root id itself.
      */
-    val isManyToManyMembership: Boolean,
-    /** Derived from [isRoot], [isManyToManyMembership] and [refreshOnAnyUpdate] by [RefreshRole.of]. */
     val role: RefreshRole
 ) {
 
@@ -233,6 +230,7 @@ object RefreshDependencyFactory {
         var refreshOnAnyUpdate = false
 
 
+        /** True for the join entity or the other-side entity of a many-to-many join. */
         var isManyToManyMembership = false
 
 
@@ -247,7 +245,6 @@ object RefreshDependencyFactory {
                 watchedFields.toSet(),
                 paths.toList(),
                 refreshOnAnyUpdate,
-                isManyToManyMembership,
                 RefreshRole.of(isRoot, isManyToManyMembership, refreshOnAnyUpdate)
             )
 

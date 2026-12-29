@@ -19,7 +19,6 @@ import org.maiaframework.showcase.selectable.SelectableCountryEntity
 import org.maiaframework.showcase.selectable.SelectableCountryEntityMeta
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.ApplicationContext
-import org.springframework.context.event.ContextRefreshedEvent
 
 
 /**
@@ -74,7 +73,7 @@ class EditableSourceSelectFormPlaywrightTest : AbstractPlaywrightTest() {
         insertAirport("Oulu", "OUL", finland)
         insertAirport("Cusco", "CUZ", peru)
         lima = insertAirport("Lima", "LIM", peru)
-        refillLists()
+        SelectOptionsTestState.refillLists(hazelcastInstance, applicationContext)
 
     }
 
@@ -101,7 +100,7 @@ class EditableSourceSelectFormPlaywrightTest : AbstractPlaywrightTest() {
     fun leaveEmptyLists() {
 
         truncateCountries()
-        refillLists()
+        SelectOptionsTestState.refillLists(hazelcastInstance, applicationContext)
 
     }
 
@@ -206,6 +205,28 @@ class EditableSourceSelectFormPlaywrightTest : AbstractPlaywrightTest() {
     }
 
 
+    @Test
+    fun `an edit form of a record that has a choice but no source says why the choice is not shown, and keeps it`() {
+
+        val visit = insertVisit(country = null, airport = helsinki)
+
+        airportVisitEditPage.apply {
+            navigateToVisit(visit.id)
+            assertDisabled("Airport")
+            assertNothingSelected("Airport")
+            assertError("Airport", CHOICE_WITHOUT_SOURCE)
+            clickSubmitButton()
+        }
+
+        airportVisitViewPage.assertOnPage()
+
+        val saved = visitDao.findAllAsSequence().toList().single()
+        assertThat(saved.country).isNull()
+        assertThat(saved.airport).isEqualTo(helsinki.id)
+
+    }
+
+
     /** The choice is cleared even though the list of the picked source has it, as for any other change of source. */
     @Test
     fun `picking a first source for a record that has a choice but no source clears the choice`() {
@@ -215,7 +236,7 @@ class EditableSourceSelectFormPlaywrightTest : AbstractPlaywrightTest() {
         airportVisitEditPage.apply {
             navigateToVisit(visit.id)
             assertDisabled("Airport")
-            assertError("Airport", "The current choice for Airport is no longer in the list.")
+            assertError("Airport", CHOICE_WITHOUT_SOURCE)
             pick("Country", "Finland")
             assertEnabled("Airport")
             assertNothingSelected("Airport")
@@ -293,19 +314,11 @@ class EditableSourceSelectFormPlaywrightTest : AbstractPlaywrightTest() {
     }
 
 
-    /** The DAOs notify no CrudListener, so the lists are emptied and filled as they are when the application starts. */
-    private fun refillLists() {
-
-        SelectOptionsTestState.clearAll(hazelcastInstance)
-
-        applicationContext.publishEvent(ContextRefreshedEvent(applicationContext))
-
-    }
-
-
     private companion object {
 
         const val FETCH_FOR_EDIT_URL = "**/api/airport-visit/fetch-for-edit/*"
+
+        const val CHOICE_WITHOUT_SOURCE = "The current choice for Airport cannot be shown because the field it depends on is empty."
 
     }
 
