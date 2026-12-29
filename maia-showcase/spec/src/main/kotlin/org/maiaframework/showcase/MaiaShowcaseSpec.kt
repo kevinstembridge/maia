@@ -3787,6 +3787,53 @@ class MaiaShowcaseSpec : AbstractSpec(AppKey("maia")) {
     }
 
 
+    /**
+     * A split Selectable Entity whose splitting foreign key can be edited, so that a record can move to another list, and
+     * which has a shortcode. Changing `note` alters no list. `SubtypeLinkRegion` is another, which has neither and is a subtype.
+     */
+    val selectableAirportEntityDef = entity(
+        "org.maiaframework.showcase.selectable",
+        "SelectableAirport",
+        recordVersionHistory = false,
+        deletable = Deletable.TRUE
+    ) {
+        moduleName("ops")
+        refDtoFieldNames("name", shortcodeFieldName = "code")
+        selectable(by = "country")
+        field("name", FieldTypes.string) {
+            fieldDisplayName("Name")
+            editableByUser()
+            lengthConstraint(max = 100)
+        }
+        field("code", FieldTypes.string) {
+            fieldDisplayName("Code")
+            editableByUser()
+            lengthConstraint(max = 3)
+        }
+        field("note", FieldTypes.string) {
+            fieldDisplayName("Note")
+            editableByUser()
+            lengthConstraint(max = 100)
+        }
+        foreignKey("country", selectableCountryEntityDef) {
+            fieldDisplayName("Country")
+            editableByUser()
+        }
+        crud {
+            authority(partySpec.writeAuthority)
+            create {
+                api {}
+            }
+            update {
+                api {}
+            }
+            delete {
+                api {}
+            }
+        }
+    }
+
+
     val tripTypeEnumDef = enumDef("org.maiaframework.showcase.selectable.TripType") {
         withTypescript(withEnumSelectionOptions = true)
         value("DIRECT") {

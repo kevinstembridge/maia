@@ -162,7 +162,7 @@ class RefreshListenerRenderer private constructor(
             }
             RefreshRole.PATH -> "when a field the $stored reads changes, or before a row is deleted, the $storedPlural of every root\n" +
                 " * that reaches the row are refreshed."
-            RefreshRole.CHILD -> "creating a join or child row, changing a field the $stored reads, or deleting it refreshes the\n" +
+            RefreshRole.CHILD -> this.target.childTrigger ?: "creating a join or child row, changing a field the $stored reads, or deleting it refreshes the\n" +
                 " * $stored of the root it joins (before and after, if the row moves to another root). The root id is read\n" +
                 " * straight from the join row's foreign key to the root, so no query is needed."
             RefreshRole.OTHER_SIDE -> "every update, and every delete, refreshes the $storedPlural of the roots the row is\n" +
@@ -382,6 +382,8 @@ private class RefreshListenerTarget(
     val collectorFqcn: Fqcn,
     private val listenerPackageName: PackageName,
     private val listenerClassNamePrefix: String,
+    /** What the listener's KDoc says of a [RefreshRole.CHILD], if the default does not fit. */
+    val childTrigger: String? = null,
     private val reconciliationText: (String) -> String
 ) {
 
@@ -442,6 +444,10 @@ private class RefreshListenerTarget(
             Fqcns.HAZELCAST_REFRESH_COLLECTOR,
             selectOptionsDef.packageName,
             "${selectOptionsDef.baseName}Refresh",
+            childTrigger = selectOptionsDef.splitByFieldDef?.classFieldName?.let {
+                "creating or deleting a row refreshes the whole list of its `$it`, and so does an update when a field the\n" +
+                    " * list reads changes. If `$it` itself changes, both the old and the new one's lists are refreshed."
+            }
         ) { "rebuilding the list from the database reconciles them." }
 
     }

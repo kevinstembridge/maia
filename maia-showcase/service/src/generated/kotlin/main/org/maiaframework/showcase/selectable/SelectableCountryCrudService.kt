@@ -19,6 +19,7 @@ class SelectableCountryCrudService(
     private val countryTripRepo: CountryTripRepo,
     private val entityRepo: SelectableCountryRepo,
     private val maiaProblems: MaiaProblems,
+    private val selectableAirportRepo: SelectableAirportRepo,
     private val selectableCountryCrudNotifier: SelectableCountryCrudNotifier
 ) {
 
@@ -147,6 +148,10 @@ class SelectableCountryCrudService(
     @Transactional
     @PreAuthorize("hasAuthority('WRITE')")
     fun delete(id: UUID) {
+
+        if (this.selectableAirportRepo.existsByCountry(id)) {
+            throw this.maiaProblems.foreignKeyRecordsExist("SelectableAirport")
+        }
 
         if (this.countryTripRepo.existsByOrigin(id)) {
             throw this.maiaProblems.foreignKeyRecordsExist("CountryTrip")

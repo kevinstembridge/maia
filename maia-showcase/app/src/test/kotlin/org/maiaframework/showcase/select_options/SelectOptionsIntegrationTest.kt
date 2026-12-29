@@ -9,6 +9,8 @@ import org.junit.jupiter.api.Test
 import org.maiaframework.hazelcast.population.ControlState
 import org.maiaframework.hazelcast.population.PopulationMode
 import org.maiaframework.showcase.AbstractBlackBoxTest
+import org.maiaframework.showcase.selectable.SelectableAirportDao
+import org.maiaframework.showcase.selectable.SelectableAirportEntity
 import org.maiaframework.showcase.selectable.SelectableCountryDao
 import org.maiaframework.showcase.selectable.SelectableCountryEntity
 import org.maiaframework.showcase.selectable.SelectableCountryEntityMeta
@@ -41,7 +43,8 @@ import java.util.UUID
  * Black-box tests of the list of a Selectable Entity (ADR-0019): what its endpoint returns, to whom, and when the list
  * is read from the database. `SelectableCountry` has a shortcode; `SubtypeLinkCountry` has none, and is a subtype;
  * `SelectableCurrency` requires the WRITE authority and may hold at most 5 records. `SubtypeLinkRegion` is split by its
- * country (ADR-0020), and requires the WRITE authority and allows at most 5 records in each list.
+ * country (ADR-0020), and requires the WRITE authority and allows at most 5 records in each list. `SelectableAirport`
+ * is split by its country too, and has a shortcode.
  *
  * Records are inserted through the DAOs, which notify no CrudListener, so only a population can add them to a list.
  * The application context starts once for the class, so a start is simulated by publishing its [ContextRefreshedEvent].
@@ -59,6 +62,10 @@ class SelectOptionsIntegrationTest : AbstractBlackBoxTest() {
 
     @Autowired
     private lateinit var jsonMapper: JsonMapper
+
+
+    @Autowired
+    private lateinit var airportDao: SelectableAirportDao
 
 
     @Autowired
@@ -307,6 +314,23 @@ class SelectOptionsIntegrationTest : AbstractBlackBoxTest() {
 
 
     @Test
+    fun `a split list holds the shortcode of each record`() {
+
+        val france = insertCountry("France", "FRA").id
+        val nice = SelectableAirportEntity.newInstance(code = "NCE", country = france, name = "Nice", note = "note").also { airportDao.insert(it) }
+        start()
+
+        val option = fetch("$AIRPORT_URL?country=$france").single()
+
+        assertThat(option.propertyNames().toSet()).containsExactlyInAnyOrder("id", "displayName", "shortcode")
+        assertThat(option["id"].asString()).isEqualTo(nice.id.toString())
+        assertThat(option["displayName"].asString()).isEqualTo("Nice")
+        assertThat(option["shortcode"].asString()).isEqualTo("NCE")
+
+    }
+
+
+    @Test
     fun `a split list is empty for a reference without records and for an unknown one`() {
 
         val finland = insertSubtypeCountry("Finland")
@@ -524,6 +548,8 @@ class SelectOptionsIntegrationTest : AbstractBlackBoxTest() {
 
 
     private companion object {
+
+        const val AIRPORT_URL = "/api/select-options/selectable-airport"
 
         const val COUNTRY_URL = "/api/select-options/selectable-country"
 

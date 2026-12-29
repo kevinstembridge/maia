@@ -125,7 +125,8 @@ never both. Everything above still applies, except as follows. See
 - **`maxRows`.** Applies to each list, when that list is read. A list over it fails with the **422**, which names the
   Entity, the id and the limit. The other lists are still served, and the application still starts. Nothing limits the
   number of records in all the lists together.
-- **Refresh.** The lists do not follow changes made through the CRUD services yet: run the rebuild job.
+- **Refresh.** A committed change made through the CRUD services reads the whole list of the Country concerned again. If
+  the State's Country itself was edited, the State leaves the old Country's list and joins the new one's.
 - **Forms.** On a generated create form, a foreign key to the Entity becomes a select that follows the field named by
   `by`, its source. It is disabled until the source is picked, then offers only that record's list. Changing the source
   clears the choice. On an edit form it is still a text box for the id, unless it has a typeahead.
