@@ -1,30 +1,28 @@
 @if (detailDto$ | async; as detailDto) {
-  <div>
-    <div class="detail-row">
-      <div class="detail-label">Name</div>
-      <div class="detail-value">{{detailDto.name}}</div>
-    </div>
-    <div class="detail-row">
-      <div class="detail-label">Description</div>
-      <div class="detail-value">{{detailDto.description}}</div>
-    </div>
-    <div class="detail-row">
-      <div class="detail-label">Authorities</div>
-      <div class="detail-value">{{detailDto.authorities}}</div>
-    </div>
-    <div class="detail-row">
-      <div class="detail-label">ID</div>
-      <div class="detail-value"><maia-short-id [id]="detailDto.id" /></div>
-    </div>
-    <div class="detail-row">
-      <div class="detail-label">Created At</div>
-      <div class="detail-value">{{detailDto.createdTimestamp | date: 'EEE MMM dd yyyy HH:mm'}}</div>
-    </div>
-    <div class="detail-row">
-      <div class="detail-label">Version</div>
-      <div class="detail-value">{{detailDto.version}}</div>
-    </div>
+  <div class="maia-detail-row maia-detail-row--name">
+    <div class="maia-detail-label">Name</div>
+    <div class="maia-detail-value">{{detailDto.name}}</div>
+  </div>
+  <div class="maia-detail-row maia-detail-row--description">
+    <div class="maia-detail-label">Description</div>
+    <div class="maia-detail-value">{{detailDto.description}}</div>
+  </div>
+  <div class="maia-detail-row maia-detail-row--authorities">
+    <div class="maia-detail-label">Authorities</div>
+    <div class="maia-detail-value">{{detailDto.authorities}}</div>
+  </div>
+  <div class="maia-detail-row maia-detail-row--id">
+    <div class="maia-detail-label">ID</div>
+    <div class="maia-detail-value"><maia-short-id [id]="detailDto.id" /></div>
+  </div>
+  <div class="maia-detail-row maia-detail-row--created-timestamp">
+    <div class="maia-detail-label">Created At</div>
+    <div class="maia-detail-value">{{detailDto.createdTimestamp | date: 'EEE MMM dd yyyy HH:mm'}}</div>
+  </div>
+  <div class="maia-detail-row maia-detail-row--version">
+    <div class="maia-detail-label">Version</div>
+    <div class="maia-detail-value">{{detailDto.version}}</div>
   </div>
 } @else {
-  <mat-spinner></mat-spinner>
+  <div class="maia-loading"><mat-spinner></mat-spinner></div>
 }

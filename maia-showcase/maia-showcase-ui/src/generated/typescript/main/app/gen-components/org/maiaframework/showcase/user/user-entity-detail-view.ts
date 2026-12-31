@@ -18,7 +18,7 @@ import {Observable} from 'rxjs';
         MatProgressSpinner,
         ShortId
     ],
-    host: {class: 'entity-detail-view'},
+    host: {class: 'maia-detail-view maia-detail-view--user'},
     selector: 'app-user-entity-detail-view',
     templateUrl: './user-entity-detail-view.html'
 })

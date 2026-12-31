@@ -31,14 +31,14 @@ describe('UuidAgGridCellRendererComponent in AG Grid', () => {
         await fixture.whenStable();
         await sleep(100);
 
-        const text = el.querySelector('.short-id-text');
+        const text = el.querySelector('.maia-short-id-text');
         expect(text?.textContent?.trim()).toBe('426614174000');
 
-        (el.querySelector('.short-id') as HTMLElement).dispatchEvent(new Event('mouseenter'));
+        (el.querySelector('.maia-short-id') as HTMLElement).dispatchEvent(new Event('mouseenter'));
         await sleep(900);
         await fixture.whenStable();
 
-        expect(el.querySelector('.short-id-copy')).not.toBeNull();
+        expect(el.querySelector('.maia-short-id-copy')).not.toBeNull();
     });
 
 });

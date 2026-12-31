@@ -17,7 +17,6 @@ const VISIBLE_CHARS = 12;
   standalone: true,
   imports: [MatTooltip, MatIcon, MatIconButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: './short-id.scss',
   templateUrl: './short-id.html'
 })
 export class ShortId implements OnDestroy {

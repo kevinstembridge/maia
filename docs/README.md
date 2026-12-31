@@ -25,6 +25,8 @@ why we think the good outweighs the bad, see
 
 See the [Getting Started](getting_started.md) section to begin creating your first application.
 
+See [Styling the UI](ui-styling.md) for how an application styles the generated components.
+
 
 
 ## Entity validators in a batch Job

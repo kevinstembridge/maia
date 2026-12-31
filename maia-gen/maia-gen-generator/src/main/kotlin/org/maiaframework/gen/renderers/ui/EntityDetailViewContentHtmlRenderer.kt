@@ -18,8 +18,6 @@ class EntityDetailViewContentHtmlRenderer(private val entityDetailViewDef: Entit
     override fun renderSource(): String {
 
         appendLine("@if (detailDto$ | async; as detailDto) {")
-        appendLine("  <div>")
-
         this.entityDetailViewDef.dtoDef.allFields.forEach { classFieldDef ->
 
             val pipes = if (classFieldDef.pipes.isEmpty()) {
@@ -28,6 +26,7 @@ class EntityDetailViewContentHtmlRenderer(private val entityDetailViewDef: Entit
                 classFieldDef.pipes.joinToString(prefix = " | ", separator = " | ")
             }
 
+            val rowClasses = StylingContract.detailRowClasses(classFieldDef.classFieldName)
             val fieldType = classFieldDef.fieldType
 
             if (fieldType is EntityRefFieldType) {
@@ -35,42 +34,42 @@ class EntityDetailViewContentHtmlRenderer(private val entityDetailViewDef: Entit
                 val accessor = if (classFieldDef.nullable) "?." else "."
 
                 append("""
-                    |    <div class="detail-row">
-                    |      <div class="detail-label">${classFieldDef.displayName}</div>
-                    |      <div class="detail-value">{{detailDto.${classFieldDef.classFieldName}${accessor}displayName$pipes}}</div>
-                    |    </div>
+                    |  <div class="$rowClasses">
+                    |    <div class="maia-detail-label">${classFieldDef.displayName}</div>
+                    |    <div class="maia-detail-value">{{detailDto.${classFieldDef.classFieldName}${accessor}displayName$pipes}}</div>
+                    |  </div>
                     |""".trimMargin()
                 )
 
             } else if (fieldType.isUuid) {
 
                 append("""
-                    |    <div class="detail-row">
-                    |      <div class="detail-label">${classFieldDef.displayName}</div>
-                    |      <div class="detail-value"><maia-short-id [id]="detailDto.${classFieldDef.classFieldName}" /></div>
-                    |    </div>
+                    |  <div class="$rowClasses">
+                    |    <div class="maia-detail-label">${classFieldDef.displayName}</div>
+                    |    <div class="maia-detail-value"><maia-short-id [id]="detailDto.${classFieldDef.classFieldName}" /></div>
+                    |  </div>
                     |""".trimMargin()
                 )
 
             } else if (fieldType is ListFieldType && fieldType.parameterFieldType is EntityRefFieldType) {
 
                 append("""
-                    |    <div class="detail-row">
-                    |      <div class="detail-label">${classFieldDef.displayName}</div>
-                    |      <div class="detail-value">
-                    |        @for (item of detailDto.${classFieldDef.classFieldName}; track item.id) {<span>{{item.displayName}}</span>}
-                    |      </div>
+                    |  <div class="$rowClasses">
+                    |    <div class="maia-detail-label">${classFieldDef.displayName}</div>
+                    |    <div class="maia-detail-value">
+                    |      @for (item of detailDto.${classFieldDef.classFieldName}; track item.id) {<span>{{item.displayName}}</span>}
                     |    </div>
+                    |  </div>
                     |""".trimMargin()
                 )
 
             } else {
 
                 append("""
-                    |    <div class="detail-row">
-                    |      <div class="detail-label">${classFieldDef.displayName}</div>
-                    |      <div class="detail-value">{{detailDto.${classFieldDef.classFieldName}$pipes}}</div>
-                    |    </div>
+                    |  <div class="$rowClasses">
+                    |    <div class="maia-detail-label">${classFieldDef.displayName}</div>
+                    |    <div class="maia-detail-value">{{detailDto.${classFieldDef.classFieldName}$pipes}}</div>
+                    |  </div>
                     |""".trimMargin()
                 )
 
@@ -78,9 +77,8 @@ class EntityDetailViewContentHtmlRenderer(private val entityDetailViewDef: Entit
 
         }
 
-        appendLine("  </div>")
         appendLine("} @else {")
-        appendLine("  <mat-spinner></mat-spinner>")
+        appendLine("""  <div class="maia-loading"><mat-spinner></mat-spinner></div>""")
         appendLine("}")
 
         return sourceCode.toString()

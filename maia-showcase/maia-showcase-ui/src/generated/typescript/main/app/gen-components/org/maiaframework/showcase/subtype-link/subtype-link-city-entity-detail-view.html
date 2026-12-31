@@ -1,26 +1,24 @@
 @if (detailDto$ | async; as detailDto) {
-  <div>
-    <div class="detail-row">
-      <div class="detail-label">Country</div>
-      <div class="detail-value">{{detailDto.country.displayName}}</div>
-    </div>
-    <div class="detail-row">
-      <div class="detail-label">Region</div>
-      <div class="detail-value">{{detailDto.region?.displayName}}</div>
-    </div>
-    <div class="detail-row">
-      <div class="detail-label">Name</div>
-      <div class="detail-value">{{detailDto.name}}</div>
-    </div>
-    <div class="detail-row">
-      <div class="detail-label">ID</div>
-      <div class="detail-value"><maia-short-id [id]="detailDto.id" /></div>
-    </div>
-    <div class="detail-row">
-      <div class="detail-label">Created At</div>
-      <div class="detail-value">{{detailDto.createdTimestamp | date: 'EEE MMM dd yyyy HH:mm'}}</div>
-    </div>
+  <div class="maia-detail-row maia-detail-row--country">
+    <div class="maia-detail-label">Country</div>
+    <div class="maia-detail-value">{{detailDto.country.displayName}}</div>
+  </div>
+  <div class="maia-detail-row maia-detail-row--region">
+    <div class="maia-detail-label">Region</div>
+    <div class="maia-detail-value">{{detailDto.region?.displayName}}</div>
+  </div>
+  <div class="maia-detail-row maia-detail-row--name">
+    <div class="maia-detail-label">Name</div>
+    <div class="maia-detail-value">{{detailDto.name}}</div>
+  </div>
+  <div class="maia-detail-row maia-detail-row--id">
+    <div class="maia-detail-label">ID</div>
+    <div class="maia-detail-value"><maia-short-id [id]="detailDto.id" /></div>
+  </div>
+  <div class="maia-detail-row maia-detail-row--created-timestamp">
+    <div class="maia-detail-label">Created At</div>
+    <div class="maia-detail-value">{{detailDto.createdTimestamp | date: 'EEE MMM dd yyyy HH:mm'}}</div>
   </div>
 } @else {
-  <mat-spinner></mat-spinner>
+  <div class="maia-loading"><mat-spinner></mat-spinner></div>
 }

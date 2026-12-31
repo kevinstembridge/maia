@@ -1,54 +1,52 @@
 @if (detailDto$ | async; as detailDto) {
-  <div>
-    <div class="detail-row">
-      <div class="detail-label">Authorities</div>
-      <div class="detail-value">{{detailDto.authorities}}</div>
-    </div>
-    <div class="detail-row">
-      <div class="detail-label">null</div>
-      <div class="detail-value">{{detailDto.encryptedPassword}}</div>
-    </div>
-    <div class="detail-row">
-      <div class="detail-label">First Name</div>
-      <div class="detail-value">{{detailDto.firstName}}</div>
-    </div>
-    <div class="detail-row">
-      <div class="detail-label">Last Name</div>
-      <div class="detail-value">{{detailDto.lastName}}</div>
-    </div>
-    <div class="detail-row">
-      <div class="detail-label">null</div>
-      <div class="detail-value">{{detailDto.displayName}}</div>
-    </div>
-    <div class="detail-row">
-      <div class="detail-label">Created By</div>
-      <div class="detail-value"><maia-short-id [id]="detailDto.createdBy" /></div>
-    </div>
-    <div class="detail-row">
-      <div class="detail-label">Last Modified By</div>
-      <div class="detail-value"><maia-short-id [id]="detailDto.lastModifiedBy" /></div>
-    </div>
-    <div class="detail-row">
-      <div class="detail-label">Last Modified Timestamp</div>
-      <div class="detail-value">{{detailDto.lastModifiedTimestamp | date: 'EEE MMM dd yyyy HH:mm'}}</div>
-    </div>
-    <div class="detail-row">
-      <div class="detail-label">Lifecycle State</div>
-      <div class="detail-value">{{detailDto.lifecycleState}}</div>
-    </div>
-    <div class="detail-row">
-      <div class="detail-label">ID</div>
-      <div class="detail-value"><maia-short-id [id]="detailDto.id" /></div>
-    </div>
-    <div class="detail-row">
-      <div class="detail-label">Created At</div>
-      <div class="detail-value">{{detailDto.createdTimestamp | date: 'EEE MMM dd yyyy HH:mm'}}</div>
-    </div>
-    <div class="detail-row">
-      <div class="detail-label">Version</div>
-      <div class="detail-value">{{detailDto.version}}</div>
-    </div>
+  <div class="maia-detail-row maia-detail-row--authorities">
+    <div class="maia-detail-label">Authorities</div>
+    <div class="maia-detail-value">{{detailDto.authorities}}</div>
+  </div>
+  <div class="maia-detail-row maia-detail-row--encrypted-password">
+    <div class="maia-detail-label">null</div>
+    <div class="maia-detail-value">{{detailDto.encryptedPassword}}</div>
+  </div>
+  <div class="maia-detail-row maia-detail-row--first-name">
+    <div class="maia-detail-label">First Name</div>
+    <div class="maia-detail-value">{{detailDto.firstName}}</div>
+  </div>
+  <div class="maia-detail-row maia-detail-row--last-name">
+    <div class="maia-detail-label">Last Name</div>
+    <div class="maia-detail-value">{{detailDto.lastName}}</div>
+  </div>
+  <div class="maia-detail-row maia-detail-row--display-name">
+    <div class="maia-detail-label">null</div>
+    <div class="maia-detail-value">{{detailDto.displayName}}</div>
+  </div>
+  <div class="maia-detail-row maia-detail-row--created-by">
+    <div class="maia-detail-label">Created By</div>
+    <div class="maia-detail-value"><maia-short-id [id]="detailDto.createdBy" /></div>
+  </div>
+  <div class="maia-detail-row maia-detail-row--last-modified-by">
+    <div class="maia-detail-label">Last Modified By</div>
+    <div class="maia-detail-value"><maia-short-id [id]="detailDto.lastModifiedBy" /></div>
+  </div>
+  <div class="maia-detail-row maia-detail-row--last-modified-timestamp">
+    <div class="maia-detail-label">Last Modified Timestamp</div>
+    <div class="maia-detail-value">{{detailDto.lastModifiedTimestamp | date: 'EEE MMM dd yyyy HH:mm'}}</div>
+  </div>
+  <div class="maia-detail-row maia-detail-row--lifecycle-state">
+    <div class="maia-detail-label">Lifecycle State</div>
+    <div class="maia-detail-value">{{detailDto.lifecycleState}}</div>
+  </div>
+  <div class="maia-detail-row maia-detail-row--id">
+    <div class="maia-detail-label">ID</div>
+    <div class="maia-detail-value"><maia-short-id [id]="detailDto.id" /></div>
+  </div>
+  <div class="maia-detail-row maia-detail-row--created-timestamp">
+    <div class="maia-detail-label">Created At</div>
+    <div class="maia-detail-value">{{detailDto.createdTimestamp | date: 'EEE MMM dd yyyy HH:mm'}}</div>
+  </div>
+  <div class="maia-detail-row maia-detail-row--version">
+    <div class="maia-detail-label">Version</div>
+    <div class="maia-detail-value">{{detailDto.version}}</div>
   </div>
 } @else {
-  <mat-spinner></mat-spinner>
+  <div class="maia-loading"><mat-spinner></mat-spinner></div>
 }

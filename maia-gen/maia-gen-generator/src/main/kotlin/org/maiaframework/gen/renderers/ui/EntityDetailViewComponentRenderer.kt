@@ -47,7 +47,7 @@ class EntityDetailViewComponentRenderer(
             |        DatePipe,
             |        MatProgressSpinner${if (hasUuidIdField) ",\n            |        ShortId" else ""}
             |    ],
-            |    host: {class: 'entity-detail-view'},
+            |    host: {class: '${StylingContract.detailViewClasses(this.entityDetailViewDef.entityDef.entityBaseName)}'},
             |    selector: '${this.entityDetailViewDef.viewContentAngularComponentNames.componentSelector}',
             |    templateUrl: './${this.entityDetailViewDef.viewContentAngularComponentNames.htmlFileName}'
             |})

@@ -16,7 +16,7 @@ import {Observable} from 'rxjs';
         DatePipe,
         MatProgressSpinner
     ],
-    host: {class: 'entity-detail-view'},
+    host: {class: 'maia-detail-view maia-detail-view--composite-primary-key'},
     selector: 'app-composite-primary-key-entity-detail-view',
     templateUrl: './composite-primary-key-entity-detail-view.html'
 })

@@ -35,9 +35,9 @@
                 }
             }
         </mat-form-field>
-        <div class="detail-row">
-            <span class="detail-label">Origin</span>
-            <span class="detail-value">{{ fetchedDto()?.origin?.displayName }}</span>
+        <div class="maia-detail-row maia-detail-row--origin">
+            <span class="maia-detail-label">Origin</span>
+            <span class="maia-detail-value">{{ fetchedDto()?.origin?.displayName }}</span>
         </div>
         <app-selectable-country-select
             [formField]="dialogForm.destination"

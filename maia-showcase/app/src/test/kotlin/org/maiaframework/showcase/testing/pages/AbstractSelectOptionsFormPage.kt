@@ -79,8 +79,8 @@ abstract class AbstractSelectOptionsFormPage(
 
     fun assertReadOnly(label: String, value: String) {
 
-        val row = page.locator(".detail-row").filter(Locator.FilterOptions().setHasText(label))
-        assertThat(row.locator(".detail-value")).hasText(value)
+        val row = page.locator(".maia-detail-row").filter(Locator.FilterOptions().setHasText(label))
+        assertThat(row.locator(".maia-detail-value")).hasText(value)
         assertThat(select(label)).hasCount(0)
 
     }
