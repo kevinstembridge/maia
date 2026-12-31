@@ -34,6 +34,14 @@ _Avoid_: Demo, example app
 A static HTML site describing the domain model declared by one or more Specs: Entities, database tables, enums and value types. Derived from the Specs alone, never committed.
 _Avoid_: API docs, Javadoc
 
+**Styling contract**:
+The set of class names, all starting with `maia-`, that Generated code and the Maia UI libraries promise to applications as the means of styling them. They say what an element is, never how it looks. Renaming one is a breaking change.
+_Avoid_: CSS hooks, theme
+
+**Default stylesheet**:
+An optional stylesheet, supplied by a Maia UI library, that gives the classes of the Styling contract a basic appearance. An application chooses whether to include it, and any ordinary rule of the application overrides it.
+_Avoid_: Base theme, Maia theme
+
 ### Entities and types
 
 **Entity**:
