@@ -3,9 +3,9 @@
         @if (problemDetail()) {
             <p class="alert alert-warning" role="alert">{{ problemDetail()!.title }}</p>
         }
-        <div class="detail-row">
-            <span class="detail-label">Some BigDecimal</span>
-            <span class="detail-value">{{ fetchedDto()?.someBigDecimal }}</span>
+        <div class="maia-detail-row maia-detail-row--some-big-decimal">
+            <span class="maia-detail-label">Some BigDecimal</span>
+            <span class="maia-detail-value">{{ fetchedDto()?.someBigDecimal }}</span>
         </div>
         <mat-form-field appearance="outline">
             <mat-label>Some BigDecimal Modifiable</mat-label>
@@ -39,37 +39,37 @@
             }
 
         </mat-form-field>
-        <div class="detail-row">
-            <span class="detail-label">Some Boolean</span>
-            <span class="detail-value">{{ fetchedDto()?.someBoolean }}</span>
+        <div class="maia-detail-row maia-detail-row--some-boolean">
+            <span class="maia-detail-label">Some Boolean</span>
+            <span class="maia-detail-value">{{ fetchedDto()?.someBoolean }}</span>
         </div>
-        <div class="detail-row">
-            <span class="detail-label">Some Boolean Nullable</span>
-            <span class="detail-value">{{ fetchedDto()?.someBooleanNullable }}</span>
+        <div class="maia-detail-row maia-detail-row--some-boolean-nullable">
+            <span class="maia-detail-label">Some Boolean Nullable</span>
+            <span class="maia-detail-value">{{ fetchedDto()?.someBooleanNullable }}</span>
         </div>
-        <div class="detail-row">
-            <span class="detail-label">Some Boolean Type</span>
-            <span class="detail-value">{{ fetchedDto()?.someBooleanType }}</span>
+        <div class="maia-detail-row maia-detail-row--some-boolean-type">
+            <span class="maia-detail-label">Some Boolean Type</span>
+            <span class="maia-detail-value">{{ fetchedDto()?.someBooleanType }}</span>
         </div>
-        <div class="detail-row">
-            <span class="detail-label">Some Boolean Type Nullable</span>
-            <span class="detail-value">{{ fetchedDto()?.someBooleanTypeNullable }}</span>
+        <div class="maia-detail-row maia-detail-row--some-boolean-type-nullable">
+            <span class="maia-detail-label">Some Boolean Type Nullable</span>
+            <span class="maia-detail-value">{{ fetchedDto()?.someBooleanTypeNullable }}</span>
         </div>
-        <div class="detail-row">
-            <span class="detail-label">Some Boolean Type Provided</span>
-            <span class="detail-value">{{ fetchedDto()?.someBooleanTypeProvided }}</span>
+        <div class="maia-detail-row maia-detail-row--some-boolean-type-provided">
+            <span class="maia-detail-label">Some Boolean Type Provided</span>
+            <span class="maia-detail-value">{{ fetchedDto()?.someBooleanTypeProvided }}</span>
         </div>
-        <div class="detail-row">
-            <span class="detail-label">Some Boolean Type Provided Nullable</span>
-            <span class="detail-value">{{ fetchedDto()?.someBooleanTypeProvidedNullable }}</span>
+        <div class="maia-detail-row maia-detail-row--some-boolean-type-provided-nullable">
+            <span class="maia-detail-label">Some Boolean Type Provided Nullable</span>
+            <span class="maia-detail-value">{{ fetchedDto()?.someBooleanTypeProvidedNullable }}</span>
         </div>
-        <div class="detail-row">
-            <span class="detail-label">Some Instant</span>
-            <span class="detail-value">{{ fetchedDto()?.someInstant }}</span>
+        <div class="maia-detail-row maia-detail-row--some-instant">
+            <span class="maia-detail-label">Some Instant</span>
+            <span class="maia-detail-value">{{ fetchedDto()?.someInstant }}</span>
         </div>
-        <div class="detail-row">
-            <span class="detail-label">Some Instant Nullable</span>
-            <span class="detail-value">{{ fetchedDto()?.someInstantNullable }}</span>
+        <div class="maia-detail-row maia-detail-row--some-instant-nullable">
+            <span class="maia-detail-label">Some Instant Nullable</span>
+            <span class="maia-detail-value">{{ fetchedDto()?.someInstantNullable }}</span>
         </div>
         <mat-form-field appearance="outline">
             <mat-label>Some Instant Modifiable Date</mat-label>
@@ -121,9 +121,9 @@
             <mat-timepicker #someInstantModifiableNullableTimepicker></mat-timepicker>
             <mat-timepicker-toggle matSuffix [for]="someInstantModifiableNullableTimepicker"></mat-timepicker-toggle>
         </mat-form-field>
-        <div class="detail-row">
-            <span class="detail-label">Some Int</span>
-            <span class="detail-value">{{ fetchedDto()?.someInt }}</span>
+        <div class="maia-detail-row maia-detail-row--some-int">
+            <span class="maia-detail-label">Some Int</span>
+            <span class="maia-detail-value">{{ fetchedDto()?.someInt }}</span>
         </div>
         <mat-form-field appearance="outline">
             <mat-label>Some Int Modifiable</mat-label>
@@ -151,37 +151,37 @@
             />
 
         </mat-form-field>
-        <div class="detail-row">
-            <span class="detail-label">Some Int Type</span>
-            <span class="detail-value">{{ fetchedDto()?.someIntType }}</span>
+        <div class="maia-detail-row maia-detail-row--some-int-type">
+            <span class="maia-detail-label">Some Int Type</span>
+            <span class="maia-detail-value">{{ fetchedDto()?.someIntType }}</span>
         </div>
-        <div class="detail-row">
-            <span class="detail-label">Some Int Type Nullable</span>
-            <span class="detail-value">{{ fetchedDto()?.someIntTypeNullable }}</span>
+        <div class="maia-detail-row maia-detail-row--some-int-type-nullable">
+            <span class="maia-detail-label">Some Int Type Nullable</span>
+            <span class="maia-detail-value">{{ fetchedDto()?.someIntTypeNullable }}</span>
         </div>
-        <div class="detail-row">
-            <span class="detail-label">Some Int Type Provided</span>
-            <span class="detail-value">{{ fetchedDto()?.someIntTypeProvided }}</span>
+        <div class="maia-detail-row maia-detail-row--some-int-type-provided">
+            <span class="maia-detail-label">Some Int Type Provided</span>
+            <span class="maia-detail-value">{{ fetchedDto()?.someIntTypeProvided }}</span>
         </div>
-        <div class="detail-row">
-            <span class="detail-label">Some Int Type Provided Nullable</span>
-            <span class="detail-value">{{ fetchedDto()?.someIntTypeProvidedNullable }}</span>
+        <div class="maia-detail-row maia-detail-row--some-int-type-provided-nullable">
+            <span class="maia-detail-label">Some Int Type Provided Nullable</span>
+            <span class="maia-detail-value">{{ fetchedDto()?.someIntTypeProvidedNullable }}</span>
         </div>
-        <div class="detail-row">
-            <span class="detail-label">Some Long Type</span>
-            <span class="detail-value">{{ fetchedDto()?.someLongType }}</span>
+        <div class="maia-detail-row maia-detail-row--some-long-type">
+            <span class="maia-detail-label">Some Long Type</span>
+            <span class="maia-detail-value">{{ fetchedDto()?.someLongType }}</span>
         </div>
-        <div class="detail-row">
-            <span class="detail-label">Some Long Type Nullable</span>
-            <span class="detail-value">{{ fetchedDto()?.someLongTypeNullable }}</span>
+        <div class="maia-detail-row maia-detail-row--some-long-type-nullable">
+            <span class="maia-detail-label">Some Long Type Nullable</span>
+            <span class="maia-detail-value">{{ fetchedDto()?.someLongTypeNullable }}</span>
         </div>
-        <div class="detail-row">
-            <span class="detail-label">Some Long Type Provided</span>
-            <span class="detail-value">{{ fetchedDto()?.someLongTypeProvided }}</span>
+        <div class="maia-detail-row maia-detail-row--some-long-type-provided">
+            <span class="maia-detail-label">Some Long Type Provided</span>
+            <span class="maia-detail-value">{{ fetchedDto()?.someLongTypeProvided }}</span>
         </div>
-        <div class="detail-row">
-            <span class="detail-label">Some Long Type Provided Nullable</span>
-            <span class="detail-value">{{ fetchedDto()?.someLongTypeProvidedNullable }}</span>
+        <div class="maia-detail-row maia-detail-row--some-long-type-provided-nullable">
+            <span class="maia-detail-label">Some Long Type Provided Nullable</span>
+            <span class="maia-detail-value">{{ fetchedDto()?.someLongTypeProvidedNullable }}</span>
         </div>
         <mat-form-field appearance="outline">
             <mat-label>Some LocalDate Modifiable</mat-label>
@@ -216,21 +216,21 @@
             }
 
         </mat-form-field>
-        <div class="detail-row">
-            <span class="detail-label">Some Period Nullable</span>
-            <span class="detail-value">{{ fetchedDto()?.somePeriodNullable }}</span>
+        <div class="maia-detail-row maia-detail-row--some-period-nullable">
+            <span class="maia-detail-label">Some Period Nullable</span>
+            <span class="maia-detail-value">{{ fetchedDto()?.somePeriodNullable }}</span>
         </div>
-        <div class="detail-row">
-            <span class="detail-label">Some Enum</span>
-            <span class="detail-value">{{ fetchedDto()?.someEnum }}</span>
+        <div class="maia-detail-row maia-detail-row--some-enum">
+            <span class="maia-detail-label">Some Enum</span>
+            <span class="maia-detail-value">{{ fetchedDto()?.someEnum }}</span>
         </div>
-        <div class="detail-row">
-            <span class="detail-label">Some Enum Nullable</span>
-            <span class="detail-value">{{ fetchedDto()?.someEnumNullable }}</span>
+        <div class="maia-detail-row maia-detail-row--some-enum-nullable">
+            <span class="maia-detail-label">Some Enum Nullable</span>
+            <span class="maia-detail-value">{{ fetchedDto()?.someEnumNullable }}</span>
         </div>
-        <div class="detail-row">
-            <span class="detail-label">Some String</span>
-            <span class="detail-value">{{ fetchedDto()?.someString }}</span>
+        <div class="maia-detail-row maia-detail-row--some-string">
+            <span class="maia-detail-label">Some String</span>
+            <span class="maia-detail-value">{{ fetchedDto()?.someString }}</span>
         </div>
         <mat-form-field appearance="outline">
             <mat-label>Some String Modifiable</mat-label>
@@ -248,25 +248,25 @@
             }
 
         </mat-form-field>
-        <div class="detail-row">
-            <span class="detail-label">Some String Nullable</span>
-            <span class="detail-value">{{ fetchedDto()?.someStringNullable }}</span>
+        <div class="maia-detail-row maia-detail-row--some-string-nullable">
+            <span class="maia-detail-label">Some String Nullable</span>
+            <span class="maia-detail-value">{{ fetchedDto()?.someStringNullable }}</span>
         </div>
-        <div class="detail-row">
-            <span class="detail-label">Some String Type</span>
-            <span class="detail-value">{{ fetchedDto()?.someStringType }}</span>
+        <div class="maia-detail-row maia-detail-row--some-string-type">
+            <span class="maia-detail-label">Some String Type</span>
+            <span class="maia-detail-value">{{ fetchedDto()?.someStringType }}</span>
         </div>
-        <div class="detail-row">
-            <span class="detail-label">Some String Type Nullable</span>
-            <span class="detail-value">{{ fetchedDto()?.someStringTypeNullable }}</span>
+        <div class="maia-detail-row maia-detail-row--some-string-type-nullable">
+            <span class="maia-detail-label">Some String Type Nullable</span>
+            <span class="maia-detail-value">{{ fetchedDto()?.someStringTypeNullable }}</span>
         </div>
-        <div class="detail-row">
-            <span class="detail-label">Some Provided String Type</span>
-            <span class="detail-value">{{ fetchedDto()?.someProvidedStringType }}</span>
+        <div class="maia-detail-row maia-detail-row--some-provided-string-type">
+            <span class="maia-detail-label">Some Provided String Type</span>
+            <span class="maia-detail-value">{{ fetchedDto()?.someProvidedStringType }}</span>
         </div>
-        <div class="detail-row">
-            <span class="detail-label">Some Provided String Type Nullable</span>
-            <span class="detail-value">{{ fetchedDto()?.someProvidedStringTypeNullable }}</span>
+        <div class="maia-detail-row maia-detail-row--some-provided-string-type-nullable">
+            <span class="maia-detail-label">Some Provided String Type Nullable</span>
+            <span class="maia-detail-value">{{ fetchedDto()?.someProvidedStringTypeNullable }}</span>
         </div>
         <mat-form-field appearance="outline">
             <mat-label>Some List Of Strings</mat-label>
@@ -293,21 +293,21 @@
                 <div class="mat-mdc-form-field-error">{{ error.message }}</div>
             }
         }
-        <div class="detail-row">
-            <span class="detail-label">Created By</span>
-            <span class="detail-value">{{ fetchedDto()?.createdByUsername }}</span>
+        <div class="maia-detail-row maia-detail-row--created-by-username">
+            <span class="maia-detail-label">Created By</span>
+            <span class="maia-detail-value">{{ fetchedDto()?.createdByUsername }}</span>
         </div>
-        <div class="detail-row">
-            <span class="detail-label">Last Modified By</span>
-            <span class="detail-value">{{ fetchedDto()?.lastModifiedByUsername }}</span>
+        <div class="maia-detail-row maia-detail-row--last-modified-by-username">
+            <span class="maia-detail-label">Last Modified By</span>
+            <span class="maia-detail-value">{{ fetchedDto()?.lastModifiedByUsername }}</span>
         </div>
-        <div class="detail-row">
-            <span class="detail-label">Created By</span>
-            <span class="detail-value">{{ fetchedDto()?.createdBy?.displayName }}</span>
+        <div class="maia-detail-row maia-detail-row--created-by">
+            <span class="maia-detail-label">Created By</span>
+            <span class="maia-detail-value">{{ fetchedDto()?.createdBy?.displayName }}</span>
         </div>
-        <div class="detail-row">
-            <span class="detail-label">Last Modified By</span>
-            <span class="detail-value">{{ fetchedDto()?.lastModifiedBy?.displayName }}</span>
+        <div class="maia-detail-row maia-detail-row--last-modified-by">
+            <span class="maia-detail-label">Last Modified By</span>
+            <span class="maia-detail-value">{{ fetchedDto()?.lastModifiedBy?.displayName }}</span>
         </div>
     </div>
     <div class="form-actions">

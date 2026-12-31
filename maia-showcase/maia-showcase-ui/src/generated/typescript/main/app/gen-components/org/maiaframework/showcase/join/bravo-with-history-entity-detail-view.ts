@@ -18,7 +18,7 @@ import {Observable} from 'rxjs';
         MatProgressSpinner,
         ShortId
     ],
-    host: {class: 'entity-detail-view'},
+    host: {class: 'maia-detail-view maia-detail-view--bravo-with-history'},
     selector: 'app-bravo-with-history-entity-detail-view',
     templateUrl: './bravo-with-history-entity-detail-view.html'
 })

@@ -309,12 +309,13 @@ object MatFormFieldRenderer {
         val indent = " ".repeat(indentSize)
         val fieldLabel = htmlFormField.fieldLabel ?: return
         val fieldName = htmlFormField.fieldName
+        val rowClasses = StylingContract.detailRowClasses(htmlFormField.classFieldDef.classFieldName)
 
         if (htmlFormField.isUuid) {
             r.append("""
-                |${indent}<div class="detail-row">
-                |${indent}    <span class="detail-label">${fieldLabel}</span>
-                |${indent}    <span class="detail-value"><maia-short-id [id]="formGroup.getRawValue().${fieldName}" /></span>
+                |${indent}<div class="$rowClasses">
+                |${indent}    <span class="maia-detail-label">${fieldLabel}</span>
+                |${indent}    <span class="maia-detail-value"><maia-short-id [id]="formGroup.getRawValue().${fieldName}" /></span>
                 |${indent}</div>
                 |""".trimMargin())
             return
@@ -327,9 +328,9 @@ object MatFormFieldRenderer {
         }
 
         r.append("""
-            |${indent}<div class="detail-row">
-            |${indent}    <span class="detail-label">${fieldLabel}</span>
-            |${indent}    <span class="detail-value">{{ ${valueExpr} }}</span>
+            |${indent}<div class="$rowClasses">
+            |${indent}    <span class="maia-detail-label">${fieldLabel}</span>
+            |${indent}    <span class="maia-detail-value">{{ ${valueExpr} }}</span>
             |${indent}</div>
             |""".trimMargin())
     }
@@ -343,14 +344,15 @@ object MatFormFieldRenderer {
         val indent = " ".repeat(indentSize)
         val fieldLabel = htmlFormField.fieldLabel ?: return
         val fieldName = htmlFormField.fieldName
+        val rowClasses = StylingContract.detailRowClasses(htmlFormField.classFieldDef.classFieldName)
 
         val isNamedReference = htmlFormField.isTypeahead || htmlFormField.fieldType is ForeignKeyFieldType
 
         if (htmlFormField.isUuid && !isNamedReference) {
             r.append("""
-                |${indent}<div class="detail-row">
-                |${indent}    <span class="detail-label">${fieldLabel}</span>
-                |${indent}    <span class="detail-value"><maia-short-id [id]="fetchedDto()?.${fieldName}" /></span>
+                |${indent}<div class="$rowClasses">
+                |${indent}    <span class="maia-detail-label">${fieldLabel}</span>
+                |${indent}    <span class="maia-detail-value"><maia-short-id [id]="fetchedDto()?.${fieldName}" /></span>
                 |${indent}</div>
                 |""".trimMargin())
             return
@@ -363,9 +365,9 @@ object MatFormFieldRenderer {
         }
 
         r.append("""
-            |${indent}<div class="detail-row">
-            |${indent}    <span class="detail-label">${fieldLabel}</span>
-            |${indent}    <span class="detail-value">{{ ${valueExpr} }}</span>
+            |${indent}<div class="$rowClasses">
+            |${indent}    <span class="maia-detail-label">${fieldLabel}</span>
+            |${indent}    <span class="maia-detail-value">{{ ${valueExpr} }}</span>
             |${indent}</div>
             |""".trimMargin())
     }

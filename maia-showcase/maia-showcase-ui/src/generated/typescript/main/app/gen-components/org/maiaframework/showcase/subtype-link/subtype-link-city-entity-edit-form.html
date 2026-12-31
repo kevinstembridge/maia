@@ -3,9 +3,9 @@
         @if (problemDetail()) {
             <p class="alert alert-warning" role="alert">{{ problemDetail()!.title }}</p>
         }
-        <div class="detail-row">
-            <span class="detail-label">Country</span>
-            <span class="detail-value">{{ fetchedDto()?.country?.displayName }}</span>
+        <div class="maia-detail-row maia-detail-row--country">
+            <span class="maia-detail-label">Country</span>
+            <span class="maia-detail-value">{{ fetchedDto()?.country?.displayName }}</span>
         </div>
         <app-subtype-link-region-select
             [formField]="dialogForm.region"

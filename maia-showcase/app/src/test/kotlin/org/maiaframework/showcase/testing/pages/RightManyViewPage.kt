@@ -29,9 +29,9 @@ class RightManyViewPage(
 
     private fun detailValue(label: String): Locator {
 
-        return page.locator(".detail-row")
+        return page.locator(".maia-detail-row")
             .filter(Locator.FilterOptions().setHasText(label))
-            .locator(".detail-value")
+            .locator(".maia-detail-value")
 
     }
 

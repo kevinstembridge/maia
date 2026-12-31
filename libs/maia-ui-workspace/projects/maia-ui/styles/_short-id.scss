@@ -1,0 +1,25 @@
+@layer maia {
+
+  .maia-short-id {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .maia-short-id-text {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  // Material's own rules are unlayered and beat this layer, so the button is sized through its variables.
+  .maia-short-id-copy {
+    --mat-icon-button-state-layer-size: 1.5rem;
+    --mat-icon-button-icon-size: 1rem;
+
+    // An inline icon takes on the size of the button. The margin centres it over the button's padding.
+    .mat-icon {
+      margin: -0.25rem;
+      vertical-align: top;
+    }
+  }
+
+}

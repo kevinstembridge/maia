@@ -1,5 +1,6 @@
 package org.maiaframework.showcase.testing.pages
 
+import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import com.microsoft.playwright.options.AriaRole
@@ -30,6 +31,10 @@ class SimpleViewPage(
     fun assertShowsText(text: String) {
         assertThat(page.getByText(text, Page.GetByTextOptions().setExact(true))).isVisible()
     }
+
+
+    /** The label and value of a field, found by the classes of the Styling contract. */
+    fun detailRow(fieldName: String): Locator = page.locator(".maia-detail-view--simple > .maia-detail-row--$fieldName")
 
 
     private fun editButton() =

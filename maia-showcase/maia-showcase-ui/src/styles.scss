@@ -1,3 +1,5 @@
+@use '../maia-libs/maia-ui/styles/defaults';
+
 .centered-page {
   display: flex;
   flex-direction: column;
@@ -24,26 +26,6 @@
   margin-inline-start: auto;
 }
 
-.detail-row {
-  display: grid;
-  grid-template-columns: 11.25rem 1fr;
-  border-bottom: 1px solid var(--mat-sys-surface-variant);
-}
-
-.detail-label {
-  padding: 0.4375rem 0;
-  font-size: 0.6875rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--mat-sys-outline);
-}
-
-.detail-value {
-  padding: 0.4375rem 0;
-  font-size: 0.8125rem;
-  color: var(--mat-sys-on-surface);
-}
-
 .edit-form-container {
   max-width: 36rem;
   margin: 0 auto;
@@ -52,4 +34,11 @@
 .form-actions {
   display: flex;
   gap: 8px;
+}
+
+// An ordinary rule of the application overrides Maia's Default stylesheet without needing a more specific selector.
+// This one has no specificity at all, so only the cascade layer of the defaults lets it win.
+// See DetailViewStylingPlaywrightTest.
+:where(.maia-detail-label) {
+  text-transform: none;
 }

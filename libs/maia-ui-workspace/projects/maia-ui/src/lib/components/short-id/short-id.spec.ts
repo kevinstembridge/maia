@@ -18,11 +18,11 @@ describe('ShortId', () => {
   const el = () => fixture.nativeElement as HTMLElement;
 
   it('shows the last 12 characters', () => {
-    expect(el().querySelector('.short-id-text')?.textContent?.trim()).toBe('426614174000');
+    expect(el().querySelector('.maia-short-id-text')?.textContent?.trim()).toBe('426614174000');
   });
 
   it('shows the copy icon only after 700ms of hover', () => {
-    const host = el().querySelector('.short-id') as HTMLElement;
+    const host = el().querySelector('.maia-short-id') as HTMLElement;
     host.dispatchEvent(new Event('mouseenter'));
     vi.advanceTimersByTime(699);
     fixture.detectChanges();
@@ -38,7 +38,7 @@ describe('ShortId', () => {
   it('copies the full id', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', {value: {writeText}, configurable: true});
-    (el().querySelector('.short-id') as HTMLElement).dispatchEvent(new Event('mouseenter'));
+    (el().querySelector('.maia-short-id') as HTMLElement).dispatchEvent(new Event('mouseenter'));
     vi.advanceTimersByTime(700);
     fixture.detectChanges();
     (el().querySelector('button') as HTMLElement).click();

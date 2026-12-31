@@ -1,0 +1,7 @@
+// Maia's Default stylesheet: a basic appearance for the classes of the Styling contract. Optional.
+// See docs/ui-styling.md and docs/adr/0021.
+//
+// Every rule is in the cascade layer `maia`, so that any unlayered rule of the application wins.
+// Colours and fonts come only from Material's system variables.
+@use './detail-view';
+@use './short-id';
