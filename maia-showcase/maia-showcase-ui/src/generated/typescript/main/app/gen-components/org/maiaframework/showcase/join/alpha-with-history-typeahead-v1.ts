@@ -32,10 +32,9 @@ import {catchError, debounceTime, filter, switchMap, tap} from 'rxjs/operators';
         AlphaWithHistoryTypeaheadV1ApiService,
     ],
     selector: 'app-alpha-with-history-typeahead-v1',
-    // Lay out as if the form field were a direct child of the host's parent.
-    styles: [':host { display: contents; }'],
+    host: {class: 'maia-typeahead'},
     template: `
-        <mat-form-field appearance="outline">
+        <mat-form-field>
             <mat-label>{{ label() }}</mat-label>
             @if (chips()) {
                 <mat-chip-grid #chipGrid>
@@ -76,13 +75,13 @@ import {catchError, debounceTime, filter, switchMap, tap} from 'rxjs/operators';
                 }
             </mat-autocomplete>
             @if (ngControl?.errors?.['required']) {
-                <mat-error>{{ label() }} is required.</mat-error>
+                <mat-error class="maia-form-field-error">{{ label() }} is required.</mat-error>
             }
             @if (ngControl?.errors?.['requiredUnless']; as error) {
-                <mat-error>{{ error.message }}</mat-error>
+                <mat-error class="maia-form-field-error">{{ error.message }}</mat-error>
             }
             @if (ngControl?.errors?.['forbiddenWhen']; as error) {
-                <mat-error>{{ error.message }}</mat-error>
+                <mat-error class="maia-form-field-error">{{ error.message }}</mat-error>
             }
         </mat-form-field>
     `

@@ -24,7 +24,6 @@ import {firstValueFrom} from 'rxjs';
         MatInputModule,
     ],
     selector: 'app-lowercased-index-crud-entity-edit-form',
-    styleUrls: ['./lowercased-index-crud-entity-edit-form.scss'],
     templateUrl: './lowercased-index-crud-entity-edit-form.html'
 })
 export class LowercasedIndexCrudEntityEditForm implements OnInit {

@@ -30,16 +30,6 @@ body {
   margin-inline-start: auto;
 }
 
-.edit-form-container {
-  max-width: 36rem;
-  margin: 0 auto;
-}
-
-.form-actions {
-  display: flex;
-  gap: 8px;
-}
-
 // Chart tooltips are rendered by AG Charts outside any component view, so their styles are global
 .chart-tooltip-heading {
   display: flex;

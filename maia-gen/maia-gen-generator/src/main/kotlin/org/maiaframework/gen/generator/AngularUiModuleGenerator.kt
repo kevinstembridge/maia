@@ -24,11 +24,9 @@ import org.maiaframework.gen.renderers.ui.DataClassTypescriptRenderer
 import org.maiaframework.gen.renderers.ui.DtoCrudServiceTypescriptRenderer
 import org.maiaframework.gen.renderers.ui.EntityCreateDialogHtmlRenderer
 import org.maiaframework.gen.renderers.ui.EntityCreateDialogReactiveFormHtmlRenderer
-import org.maiaframework.gen.renderers.ui.EntityCreateDialogScssRenderer
 import org.maiaframework.gen.renderers.ui.EntityCreateFormHtmlRenderer
 import org.maiaframework.gen.renderers.ui.EntityCreateSignalFormHtmlRenderer
 import org.maiaframework.gen.renderers.ui.EntityCreateFormPageComponentRenderer
-import org.maiaframework.gen.renderers.ui.EntityCreateFormScssRenderer
 import org.maiaframework.gen.renderers.ui.EntityCreatePageHtmlRenderer
 import org.maiaframework.gen.renderers.ui.EntityCreateReactiveFormHtmlRenderer
 import org.maiaframework.gen.renderers.ui.EntityCrudRoutesRenderer
@@ -40,9 +38,7 @@ import org.maiaframework.gen.renderers.ui.EntityDetailViewContentHtmlRenderer
 import org.maiaframework.gen.renderers.ui.EntityDetailViewPageComponentRenderer
 import org.maiaframework.gen.renderers.ui.EntityDetailViewPageHtmlRenderer
 import org.maiaframework.gen.renderers.ui.EntityEditDialogHtmlRenderer
-import org.maiaframework.gen.renderers.ui.EntityEditDialogScssRenderer
 import org.maiaframework.gen.renderers.ui.EntityEditFormPageComponentRenderer
-import org.maiaframework.gen.renderers.ui.EntityEditFormScssRenderer
 import org.maiaframework.gen.renderers.ui.EntityEditPageHtmlRenderer
 import org.maiaframework.gen.renderers.ui.EntityEditReactiveDialogHtmlRenderer
 import org.maiaframework.gen.renderers.ui.EntityEditReactiveFormHtmlRenderer
@@ -60,7 +56,6 @@ import org.maiaframework.gen.renderers.ui.ForeignKeyReferenceServiceRenderer
 import org.maiaframework.gen.renderers.ui.ForeignKeyReferencesExistResponseDtoRenderer
 import org.maiaframework.gen.renderers.ui.FormHtmlRenderer
 import org.maiaframework.gen.renderers.ui.SignalFormHtmlRenderer
-import org.maiaframework.gen.renderers.ui.FormScssRenderer
 import org.maiaframework.gen.renderers.ui.ManyToManyChipFieldDef
 import org.maiaframework.gen.renderers.ui.ManyToManyTimestampedFieldDef
 import org.maiaframework.gen.renderers.ui.SearchDtoServiceTypescriptRenderer
@@ -331,7 +326,6 @@ class AngularUiModuleGenerator(
             }
 
             renderEntityForm(it, it.componentNames)
-            FormScssRenderer(it).renderToDir(this.typescriptOutputDir)
             AngularFormServiceRenderer(it).renderToDir(this.typescriptOutputDir)
 
         }
@@ -576,8 +570,6 @@ class AngularUiModuleGenerator(
                 }
 
             }
-
-            EntityCreateFormScssRenderer(entityCreatePageDef).renderToDir(this.typescriptOutputDir)
             EntityCreateFormPageComponentRenderer(entityCreatePageDef, blotterPageDef).renderToDir(this.typescriptOutputDir)
             EntityCreatePageHtmlRenderer(entityCreatePageDef).renderToDir(this.typescriptOutputDir)
 
@@ -659,7 +651,6 @@ class AngularUiModuleGenerator(
             }
 
 //            EntityEditFormComponentRenderer(entityEditPageDef).renderToDir(this.typescriptOutputDir)
-            EntityEditFormScssRenderer(entityEditPageDef).renderToDir(this.typescriptOutputDir)
             EntityEditFormPageComponentRenderer(entityEditPageDef).renderToDir(this.typescriptOutputDir)
             EntityEditPageHtmlRenderer(entityEditPageDef).renderToDir(this.typescriptOutputDir)
 
@@ -853,7 +844,6 @@ class AngularUiModuleGenerator(
                 // TODO MTM:
                 val chipFields = manyToManyChipFieldsFor(it.entityDef, it.entityDef.manyToManyAssociations)
                 renderEntityForm(it.angularDialogDef, it.angularDialogComponentNames, chipFields)
-                EntityCreateDialogScssRenderer(it).renderToDir(this.typescriptOutputDir)
 
             }
 
@@ -868,7 +858,6 @@ class AngularUiModuleGenerator(
             entityCrudApiDef.updateApiDef?.let { apiDef ->
 
                 renderEntityEditDialogHtml(apiDef)
-                EntityEditDialogScssRenderer(apiDef).renderToDir(this.typescriptOutputDir)
 
             }
 

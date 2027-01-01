@@ -24,31 +24,32 @@ class FormHtmlRenderer(private val angularFormDef: AngularFormDef) : AbstractSou
         if (this.angularFormDef.fetchForEditDtoDef != null) {
             append("""
                 |@if (loading()) {
-                |    <div mat-dialog-content style="display: flex; justify-content: center; padding: 24px;">
+                |    <div class="maia-loading">
                 |        <mat-spinner diameter="40"></mat-spinner>
                 |    </div>
                 |} @else {
                 |""".trimMargin())
         }
 
-        appendLine("<form [formGroup]=\"formGroup\" (ngSubmit)=\"onSubmit()\">")
+        appendLine("<form class=\"${StylingContract.formClasses(this.angularFormDef.componentBaseName)}\" [formGroup]=\"formGroup\" (ngSubmit)=\"onSubmit()\">")
 
-        if (this.angularFormDef.inlineFormOrDialog == InlineFormOrDialog.DIALOG) {
+        val isDialog = this.angularFormDef.inlineFormOrDialog == InlineFormOrDialog.DIALOG
+
+        if (isDialog) {
 
             append("""
-                |    <div mat-dialog-content>
-                |
-                |        @if (problemDetail()) {
-                |            <p class="alert alert-warning" role="alert">{{ problemDetail().title }}</p>
-                |        }
-                |
-                |        @if (formGroup.errors?.message && (formGroup.touched || formGroup.dirty)) {
-                |            {{ formGroup.errors.message }}
-                |        }
-                |
+                |  <div mat-dialog-content>
+                |    @if (problemDetail()) {
+                |        <p class="maia-form-error" role="alert">{{ problemDetail().title }}</p>
+                |    }
+                |    @if (formGroup.errors?.message && (formGroup.touched || formGroup.dirty)) {
+                |        <p class="maia-form-error" role="alert">{{ formGroup.errors.message }}</p>
+                |    }
                 |""".trimMargin())
 
         }
+
+        appendLine("    <div class=\"maia-form-fields\">")
 
         // TODO we might need some way of defining form-level and cross-field validators
 //        if (this.angularFormDef.entityDef.entityIndexDefs.isNotEmpty()) {
@@ -75,26 +76,24 @@ class FormHtmlRenderer(private val angularFormDef: AngularFormDef) : AbstractSou
 
         }
 
-        when (this.angularFormDef.inlineFormOrDialog) {
+        appendLine("    </div>")
 
-            InlineFormOrDialog.INLINE_FORM -> {
-                appendLine("""    <button mat-flat-button color="primary" type="submit" name="submit${this.angularFormDef.htmlFormName}Btn">${this.angularFormDef.submitButtonText ?: "Submit"}</button>""")
-            }
-
-            InlineFormOrDialog.DIALOG -> {
-
-                append("""
-                    |    </div>
-                    |    <div class="form-actions" mat-dialog-actions>
-                    |        <button mat-flat-button color="primary" type="submit" name="submit${this.angularFormDef.htmlFormName}Btn">${this.angularFormDef.submitButtonText ?: "Submit"}</button>
-                    |        <button mat-flat-button type="button" (click)="onCancelClicked()">Cancel</button>
-                    |    </div>
-                    |""".trimMargin())
-
-            }
-
+        if (isDialog) {
+            appendLine("  </div>")
         }
 
+        val matDialogActionsText = if (isDialog) " mat-dialog-actions" else ""
+
+        append("""
+            |    <div class="maia-form-actions"$matDialogActionsText>
+            |        <button class="maia-submit-button" mat-flat-button type="submit" name="submit${this.angularFormDef.htmlFormName}Btn">${this.angularFormDef.submitButtonText ?: "Submit"}</button>
+            |""".trimMargin())
+
+        if (isDialog) {
+            appendLine("        <button class=\"maia-cancel-button\" mat-button type=\"button\" (click)=\"onCancelClicked()\">Cancel</button>")
+        }
+
+        appendLine("    </div>")
         appendLine("</form>")
 
         if (this.angularFormDef.fetchForEditDtoDef != null) {

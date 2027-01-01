@@ -73,10 +73,9 @@ class SelectOptionsAngularComponentRenderer(private val selectOptionsDef: Select
             |        ReactiveFormsModule,
             |    ],
             |    selector: '$${selectOptionsDef.angularComponentSelector}',
-            |    // Lay out as if the form field were a direct child of the host's parent.
-            |    styles: [':host { display: contents; }'],
+            |    host: {class: 'maia-select'},
             |    template: `
-            |        <mat-form-field appearance="outline">
+            |        <mat-form-field>
             |            <mat-label>{{ label() }}</mat-label>
             |            <mat-select
             |                [placeholder]="placeholder()"
@@ -94,7 +93,7 @@ class SelectOptionsAngularComponentRenderer(private val selectOptionsDef: Select
             |                }
             |            </mat-select>
             |            @for (message of errorMessages(); track message) {
-            |                <mat-error>{{ message }}</mat-error>
+            |                <mat-error class="maia-form-field-error">{{ message }}</mat-error>
             |            }
             |        </mat-form-field>
             |    `

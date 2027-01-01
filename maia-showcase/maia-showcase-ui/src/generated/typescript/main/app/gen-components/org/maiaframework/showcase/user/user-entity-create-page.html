@@ -1,8 +1,6 @@
 <maia-page-layout pageTitle="Create User" dataPageId="user_create">
-    <div class="edit-form-container">
-        <app-user-entity-create-form
-            (onSave)="onSaveClicked()"
-            (onCancel)="onCancelClicked()"
-        />
-    </div>
+    <app-user-entity-create-form
+        (onSave)="onSaveClicked()"
+        (onCancel)="onCancelClicked()"
+    />
 </maia-page-layout>

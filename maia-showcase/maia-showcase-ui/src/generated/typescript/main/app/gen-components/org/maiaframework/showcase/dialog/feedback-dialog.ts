@@ -25,7 +25,6 @@ import {firstValueFrom} from 'rxjs';
         MatInputModule,
     ],
     selector: 'app-feedback-dialog',
-    styleUrls: ['./feedback-dialog.scss'],
     templateUrl: './feedback-dialog.html'
 })
 export class FeedbackDialog {

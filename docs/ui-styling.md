@@ -5,7 +5,7 @@ the **Styling contract**, and the application styles those classes in its own gl
 needed to change the styling. See [ADR 0021](adr/0021-generated-ui-carries-classes-and-the-application-owns-styling.md)
 for the reasoning.
 
-Detail views and short ids follow the contract so far. The other generated components are being moved to it.
+Detail views, forms and short ids follow the contract so far. The other generated components are being moved to it.
 
 
 ## Class names
@@ -22,7 +22,19 @@ renames its class, and CSS that uses the old name stops applying without an erro
 | `maia-detail-row--<field>` | The same element, for one field |
 | `maia-detail-label` | The label in a detail row |
 | `maia-detail-value` | The value in a detail row |
-| `maia-loading` | What is shown while a detail view loads |
+| `maia-form` | The `<form>` element of every generated form |
+| `maia-form--<entity or form>` | The same element, for the forms of one Entity, or for one standalone form |
+| `maia-form-fields` | The container of the fields of a form |
+| `maia-form-field` | The wrapper of one field. The date and time inputs of a timestamp share one |
+| `maia-form-field--<field>` | The same element, for one field |
+| `maia-select` | The host of a generated select |
+| `maia-typeahead` | The host of a generated typeahead |
+| `maia-form-field-error` | An error message of one field |
+| `maia-form-error` | An error message of the whole form |
+| `maia-form-actions` | The container of the buttons of a form |
+| `maia-submit-button` | The button that submits a form |
+| `maia-cancel-button` | The button that cancels a form |
+| `maia-loading` | What is shown while a detail view or a form loads |
 | `maia-short-id` | A shortened id with its copy button |
 | `maia-short-id-text` | The text of a short id |
 | `maia-short-id-copy` | The copy button of a short id |
@@ -35,6 +47,23 @@ Detail rows are direct children of the element with `maia-detail-view`, so the r
   grid-template-columns: 1fr 1fr;
 }
 ```
+
+The fields of a form are direct children of `maia-form-fields`, and can be laid out the same way. The read-only fields
+of an edit form are detail rows in that container:
+
+```css
+.maia-form--city .maia-form-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 1rem;
+}
+
+.maia-form--city .maia-form-field--name {
+  grid-column: 1 / -1;
+}
+```
+
+By default a form is at most `36rem` wide. An application that wants a wide one sets `max-width` on `maia-form`.
 
 
 ## The Default stylesheet
@@ -81,3 +110,10 @@ that utilities still win:
 
 The component styles of Angular Material are unlayered, so they beat the Default stylesheet. Change the inside of a
 Material control through the variables of its theme, not through the classes above.
+
+Generated form fields do not set an appearance. Choose one for the whole application, generated and hand-written fields
+alike, with a provider in the application's configuration. Without it, Material's own default is the filled appearance:
+
+```ts
+{provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: {appearance: 'outline'}}
+```

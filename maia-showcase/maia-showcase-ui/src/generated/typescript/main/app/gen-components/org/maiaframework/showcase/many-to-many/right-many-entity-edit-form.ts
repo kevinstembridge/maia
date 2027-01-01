@@ -36,7 +36,6 @@ import {firstValueFrom} from 'rxjs';
         MatTimepickerToggle,
     ],
     selector: 'app-right-many-entity-edit-form',
-    styleUrls: ['./right-many-entity-edit-form.scss'],
     templateUrl: './right-many-entity-edit-form.html'
 })
 export class RightManyEntityEditForm implements OnInit {

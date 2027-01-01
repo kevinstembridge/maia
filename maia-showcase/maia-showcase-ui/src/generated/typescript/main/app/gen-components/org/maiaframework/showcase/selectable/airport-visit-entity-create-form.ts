@@ -26,7 +26,6 @@ import {firstValueFrom} from 'rxjs';
         SelectableCountrySelectComponent,
     ],
     selector: 'app-airport-visit-entity-create-form',
-    styleUrls: ['./airport-visit-entity-create-form.scss'],
     templateUrl: './airport-visit-entity-create-form.html'
 })
 export class AirportVisitEntityCreateForm {

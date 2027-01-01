@@ -1,11 +1,9 @@
 <maia-page-layout pageTitle="Edit User" dataPageId="user_edit">
     @if (entityId(); as id) {
-        <div class="edit-form-container">
-            <app-user-entity-edit-form
-                [entityId]="id"
-                (onSave)="onSaveClicked()"
-                (onCancel)="onCancelClicked()"
-            />
-        </div>
+        <app-user-entity-edit-form
+            [entityId]="id"
+            (onSave)="onSaveClicked()"
+            (onCancel)="onCancelClicked()"
+        />
     }
 </maia-page-layout>

@@ -1,11 +1,9 @@
 <maia-page-layout pageTitle="Edit All Field Types" dataPageId="all_field_types_edit">
     @if (entityId(); as id) {
-        <div class="edit-form-container">
-            <app-all-field-types-entity-edit-form
-                [entityId]="id"
-                (onSave)="onSaveClicked()"
-                (onCancel)="onCancelClicked()"
-            />
-        </div>
+        <app-all-field-types-entity-edit-form
+            [entityId]="id"
+            (onSave)="onSaveClicked()"
+            (onCancel)="onCancelClicked()"
+        />
     }
 </maia-page-layout>

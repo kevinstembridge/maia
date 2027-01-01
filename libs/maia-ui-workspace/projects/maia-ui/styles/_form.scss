@@ -1,0 +1,70 @@
+@layer maia {
+
+  .maia-form {
+    display: block;
+    max-width: 36rem;
+    margin-inline: auto;
+  }
+
+  .maia-form-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+
+    // The buttons that add a record to a many-to-many field keep their own width.
+    > button {
+      align-self: flex-start;
+    }
+  }
+
+  // The inputs of one field, such as the date and the time of a timestamp, share a row if there is room.
+  .maia-form-field {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
+
+    > * {
+      flex: 1 1 12rem;
+      min-width: 0;
+    }
+
+    // Anywhere on a checkbox toggles it, so it is no wider than its label.
+    > mat-checkbox {
+      flex: 0 1 auto;
+    }
+
+    > .maia-form-field-error {
+      flex-basis: 100%;
+    }
+  }
+
+  .maia-form mat-form-field {
+    width: 100%;
+  }
+
+  .maia-select,
+  .maia-typeahead {
+    display: block;
+  }
+
+  .maia-form-field-error {
+    font-size: 0.75rem;
+    color: var(--mat-sys-error);
+  }
+
+  .maia-form-error {
+    margin: 0 0 1rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--mat-sys-corner-small);
+    background-color: var(--mat-sys-error-container);
+    color: var(--mat-sys-on-error-container);
+  }
+
+  .maia-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+}

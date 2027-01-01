@@ -191,7 +191,7 @@ class AngularSignalFormConditionalPresenceTest {
         assertThat(component)
             .contains("ngControl?.errors?.['requiredUnless']")
             .contains("ngControl?.errors?.['forbiddenWhen']")
-            .contains("<mat-error>{{ error.message }}</mat-error>")
+            .contains("""<mat-error class="maia-form-field-error">{{ error.message }}</mat-error>""")
 
     }
 
@@ -269,7 +269,7 @@ class AngularSignalFormConditionalPresenceTest {
 
         assertThat(html)
             .contains("dialogForm.parent().touched() && dialogForm.parent().invalid()")
-            .contains("<mat-error>{{ error.message }}</mat-error>")
+            .contains("""<mat-error class="maia-form-field-error">{{ error.message }}</mat-error>""")
 
     }
 

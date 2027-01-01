@@ -1,11 +1,9 @@
 <maia-page-layout pageTitle="Edit Country Trip" dataPageId="country_trip_edit">
     @if (entityId(); as id) {
-        <div class="edit-form-container">
-            <app-country-trip-entity-edit-form
-                [entityId]="id"
-                (onSave)="onSaveClicked()"
-                (onCancel)="onCancelClicked()"
-            />
-        </div>
+        <app-country-trip-entity-edit-form
+            [entityId]="id"
+            (onSave)="onSaveClicked()"
+            (onCancel)="onCancelClicked()"
+        />
     }
 </maia-page-layout>

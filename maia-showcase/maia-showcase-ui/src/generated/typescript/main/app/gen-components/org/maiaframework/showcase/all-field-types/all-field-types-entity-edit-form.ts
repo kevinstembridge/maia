@@ -35,7 +35,6 @@ import {firstValueFrom} from 'rxjs';
         MatTimepickerToggle,
     ],
     selector: 'app-all-field-types-entity-edit-form',
-    styleUrls: ['./all-field-types-entity-edit-form.scss'],
     templateUrl: './all-field-types-entity-edit-form.html'
 })
 export class AllFieldTypesEntityEditForm implements OnInit {

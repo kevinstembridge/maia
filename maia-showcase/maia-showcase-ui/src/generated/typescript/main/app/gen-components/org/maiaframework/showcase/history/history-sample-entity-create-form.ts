@@ -22,7 +22,6 @@ import {firstValueFrom} from 'rxjs';
         MatInputModule,
     ],
     selector: 'app-history-sample-entity-create-form',
-    styleUrls: ['./history-sample-entity-create-form.scss'],
     templateUrl: './history-sample-entity-create-form.html'
 })
 export class HistorySampleEntityCreateForm {

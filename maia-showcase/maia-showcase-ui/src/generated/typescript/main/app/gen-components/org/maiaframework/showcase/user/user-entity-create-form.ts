@@ -29,7 +29,6 @@ import {firstValueFrom} from 'rxjs';
         MatTooltip,
     ],
     selector: 'app-user-entity-create-form',
-    styleUrls: ['./user-entity-create-form.scss'],
     templateUrl: './user-entity-create-form.html'
 })
 export class UserEntityCreateForm {

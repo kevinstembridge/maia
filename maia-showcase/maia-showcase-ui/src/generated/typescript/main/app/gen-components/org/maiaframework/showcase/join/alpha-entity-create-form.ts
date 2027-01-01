@@ -23,7 +23,6 @@ import {firstValueFrom} from 'rxjs';
         MatInputModule,
     ],
     selector: 'app-alpha-entity-create-form',
-    styleUrls: ['./alpha-entity-create-form.scss'],
     templateUrl: './alpha-entity-create-form.html'
 })
 export class AlphaEntityCreateForm {

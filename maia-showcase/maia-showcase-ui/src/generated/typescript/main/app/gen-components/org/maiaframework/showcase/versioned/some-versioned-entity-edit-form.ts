@@ -23,7 +23,6 @@ import {firstValueFrom} from 'rxjs';
         MatInputModule,
     ],
     selector: 'app-some-versioned-entity-edit-form',
-    styleUrls: ['./some-versioned-entity-edit-form.scss'],
     templateUrl: './some-versioned-entity-edit-form.html'
 })
 export class SomeVersionedEntityEditForm implements OnInit {

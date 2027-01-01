@@ -23,7 +23,6 @@ import {firstValueFrom} from 'rxjs';
         MatInputModule,
     ],
     selector: 'app-left-to-right-complex-entity-edit-form',
-    styleUrls: ['./left-to-right-complex-entity-edit-form.scss'],
     templateUrl: './left-to-right-complex-entity-edit-form.html'
 })
 export class LeftToRightComplexEntityEditForm implements OnInit {

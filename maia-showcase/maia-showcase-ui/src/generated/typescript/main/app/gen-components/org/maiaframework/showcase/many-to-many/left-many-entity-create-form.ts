@@ -36,7 +36,6 @@ import {firstValueFrom} from 'rxjs';
         RightManyTypeaheadV1Component,
     ],
     selector: 'app-left-many-entity-create-form',
-    styleUrls: ['./left-many-entity-create-form.scss'],
     templateUrl: './left-many-entity-create-form.html'
 })
 export class LeftManyEntityCreateForm {

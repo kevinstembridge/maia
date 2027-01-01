@@ -26,16 +26,6 @@
   margin-inline-start: auto;
 }
 
-.edit-form-container {
-  max-width: 36rem;
-  margin: 0 auto;
-}
-
-.form-actions {
-  display: flex;
-  gap: 8px;
-}
-
 // An ordinary rule of the application overrides Maia's Default stylesheet without needing a more specific selector.
 // This one has no specificity at all, so only the cascade layer of the defaults lets it win.
 // See DetailViewStylingPlaywrightTest.

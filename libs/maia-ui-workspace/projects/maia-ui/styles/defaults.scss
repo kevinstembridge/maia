@@ -4,4 +4,5 @@
 // Every rule is in the cascade layer `maia`, so that any unlayered rule of the application wins.
 // Colours and fonts come only from Material's system variables.
 @use './detail-view';
+@use './form';
 @use './short-id';

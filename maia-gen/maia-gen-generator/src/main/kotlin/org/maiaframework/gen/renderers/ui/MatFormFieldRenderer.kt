@@ -71,7 +71,10 @@ object MatFormFieldRenderer {
         withFieldErrors: Boolean = false
     ) {
 
-        val indent = " ".repeat(indentSize)
+        val wrapperIndent = " ".repeat(indentSize)
+        val indent = "$wrapperIndent    "
+
+        r.appendLine("$wrapperIndent<div class=\"${StylingContract.formFieldClasses(htmlFormField.classFieldDef.classFieldName.value)}\">")
 
         if (htmlFormField.isTypeahead) {
 
@@ -122,6 +125,8 @@ object MatFormFieldRenderer {
 
         }
 
+        r.appendLine("$wrapperIndent</div>")
+
     }
 
 
@@ -143,7 +148,7 @@ object MatFormFieldRenderer {
             r.blankLine()
             r.appendLine("$indent@if (dialogForm.$classFieldName().touched() && dialogForm.$classFieldName().invalid()) {")
             r.appendLine("$indent    @for (error of dialogForm.$classFieldName().errors(); track error) {")
-            r.appendLine("$indent        <mat-error>{{ error.message }}</mat-error>")
+            r.appendLine("$indent        <mat-error class=\"maia-form-field-error\">{{ error.message }}</mat-error>")
             r.appendLine("$indent    }")
             r.appendLine("$indent}")
 
@@ -162,7 +167,7 @@ object MatFormFieldRenderer {
         val classFieldName = htmlFormField.classFieldDef.classFieldName
         val fieldLabel = htmlFormField.fieldLabel
 
-        r.appendLine("$indent<mat-form-field appearance=\"outline\">")
+        r.appendLine("$indent<mat-form-field>")
         r.appendLine("$indent    <mat-label>${fieldLabel} Date</mat-label>")
         r.appendLine("$indent    <input")
         r.appendLine("$indent        matInput")
@@ -176,7 +181,7 @@ object MatFormFieldRenderer {
         renderSignalFormFieldErrors(htmlFormField, r, "$indent    ", withFieldErrors)
 
         r.appendLine("$indent</mat-form-field>")
-        r.appendLine("$indent<mat-form-field appearance=\"outline\">")
+        r.appendLine("$indent<mat-form-field>")
         r.appendLine("$indent    <mat-label>${fieldLabel} Time</mat-label>")
         r.appendLine("$indent    <input")
         r.appendLine("$indent        matInput")
@@ -200,7 +205,7 @@ object MatFormFieldRenderer {
         val classFieldName = htmlFormField.classFieldDef.classFieldName
 
         r.append("""
-            |$indent<mat-form-field appearance="outline">
+            |$indent<mat-form-field>
             |$indent    <mat-label>${htmlFormField.fieldLabel}</mat-label>
             |$indent    <mat-chip-grid #${classFieldName}Grid>
             |$indent        @for (item of dialogForm.$classFieldName().value(); track ${'$'}index) {
@@ -222,7 +227,7 @@ object MatFormFieldRenderer {
             |$indent</mat-form-field>
             |$indent@if (dialogForm.$classFieldName().touched() && dialogForm.$classFieldName().invalid()) {
             |$indent    @for (error of dialogForm.$classFieldName().errors(); track error) {
-            |$indent        <div class="mat-mdc-form-field-error">{{ error.message }}</div>
+            |$indent        <div class="maia-form-field-error">{{ error.message }}</div>
             |$indent    }
             |$indent}
             |""".trimMargin())
@@ -239,7 +244,7 @@ object MatFormFieldRenderer {
 
         val classFieldName = htmlFormField.classFieldDef.classFieldName
 
-        r.appendLine("$indent<mat-form-field appearance=\"outline\">")
+        r.appendLine("$indent<mat-form-field>")
         r.appendLine("$indent    <mat-label>${htmlFormField.fieldLabel}</mat-label>")
         r.appendLine("$indent    <input")
         r.appendLine("$indent        matInput")
@@ -286,7 +291,7 @@ object MatFormFieldRenderer {
         val classFieldName = htmlFormField.classFieldDef.classFieldName
 
         r.append("""
-            |$indent<mat-form-field appearance="outline">
+            |$indent<mat-form-field>
             |$indent    <mat-label>${htmlFormField.fieldLabel}</mat-label>
             |$indent    <mat-select [formField]="dialogForm.$classFieldName" id="$classFieldName" multiple>
             |$indent        @for ($classFieldName of $selectOptionsUqcn; track $classFieldName.name) {
@@ -379,7 +384,10 @@ object MatFormFieldRenderer {
         indentSize: Int = 8
     ) {
 
-        val indent = " ".repeat(indentSize)
+        val wrapperIndent = " ".repeat(indentSize)
+        val indent = "$wrapperIndent    "
+
+        r.appendLine("$wrapperIndent<div class=\"${StylingContract.formFieldClasses(htmlFormField.classFieldDef.classFieldName.value)}\">")
 
         if (htmlFormField.isTypeahead) {
 
@@ -420,6 +428,8 @@ object MatFormFieldRenderer {
 
         }
 
+        r.appendLine("$wrapperIndent</div>")
+
     }
 
 
@@ -434,7 +444,7 @@ object MatFormFieldRenderer {
         val classFieldName = classFieldDef.classFieldName
         val fieldLabel = htmlFormField.fieldLabel
 
-        r.appendLine("$indent<mat-form-field appearance=\"outline\">")
+        r.appendLine("$indent<mat-form-field>")
 
         if (htmlFormField.renderFieldLabel) {
             r.appendLine("$indent    <mat-label>${fieldLabel}</mat-label>")
@@ -495,7 +505,7 @@ object MatFormFieldRenderer {
         val classFieldName = classFieldDef.classFieldName
         val fieldLabel = htmlFormField.fieldLabel
 
-        r.appendLine("$indent<mat-form-field appearance=\"outline\">")
+        r.appendLine("$indent<mat-form-field>")
 
         if (htmlFormField.renderFieldLabel) {
 
@@ -552,49 +562,49 @@ object MatFormFieldRenderer {
                 || classFieldDef.hasValidationConstraint(NotBlankConstraintDef::class.java)
             ) {
                 r.appendLine("$indent    @if (formGroup.controls['$classFieldName'].hasError('required')) {")
-                r.appendLine("$indent        <mat-error>${fieldLabel} is required.</mat-error>")
+                r.appendLine("$indent        <mat-error class=\"maia-form-field-error\">${fieldLabel} is required.</mat-error>")
                 r.appendLine("$indent    }")
             }
 
             if (classFieldDef.hasValidationConstraint(EmailConstraintDef::class.java)) {
                 r.appendLine("$indent    @if (formGroup.controls['$classFieldName'].hasError('email')) {")
-                r.appendLine("$indent        <mat-error>${fieldLabel} must be valid.</mat-error>")
+                r.appendLine("$indent        <mat-error class=\"maia-form-field-error\">${fieldLabel} must be valid.</mat-error>")
                 r.appendLine("$indent    }")
             }
 
             if (classFieldDef.hasValidationConstraint(UrlConstraintDef::class.java)) {
                 r.appendLine("$indent    @if (formGroup.controls['$classFieldName'].hasError('invalidUrl')) {")
-                r.appendLine("$indent        <mat-error>${fieldLabel} must be a valid URL.</mat-error>")
+                r.appendLine("$indent        <mat-error class=\"maia-form-field-error\">${fieldLabel} must be a valid URL.</mat-error>")
                 r.appendLine("$indent    }")
             }
 
             classFieldDef.minConstraint?.minValue?.let { min ->
                 r.appendLine("$indent  @if (formGroup.controls['$classFieldName'].hasError('min')) {")
-                r.appendLine("$indent      <mat-error>${fieldLabel} must be at least $min.</mat-error>")
+                r.appendLine("$indent      <mat-error class=\"maia-form-field-error\">${fieldLabel} must be at least $min.</mat-error>")
                 r.appendLine("$indent  }")
             }
 
             classFieldDef.maxConstraint?.maxValue?.let { max ->
                 r.appendLine("$indent    @if (formGroup.controls['$classFieldName'].hasError('max')) {")
-                r.appendLine("$indent        <mat-error>${fieldLabel} must not be more than $max.</mat-error>")
+                r.appendLine("$indent        <mat-error class=\"maia-form-field-error\">${fieldLabel} must not be more than $max.</mat-error>")
                 r.appendLine("$indent    }")
             }
 
             classFieldDef.lengthConstraint?.min?.let { minLength ->
                 r.appendLine("$indent    @if (formGroup.controls['$classFieldName'].hasError('minlength')) {")
-                r.appendLine("$indent        <mat-error>${fieldLabel} must be at least $minLength characters.</mat-error>")
+                r.appendLine("$indent        <mat-error class=\"maia-form-field-error\">${fieldLabel} must be at least $minLength characters.</mat-error>")
                 r.appendLine("$indent    }")
             }
 
             classFieldDef.lengthConstraint?.max?.let { maxLength ->
                 r.appendLine("$indent    @if (formGroup.controls['$classFieldName'].hasError('maxlength')) {")
-                r.appendLine("$indent        <mat-error>${fieldLabel} must not be more than $maxLength characters.</mat-error>")
+                r.appendLine("$indent        <mat-error class=\"maia-form-field-error\">${fieldLabel} must not be more than $maxLength characters.</mat-error>")
                 r.appendLine("$indent    }")
             }
 
             if (classFieldDef.isUnique) {
                 r.appendLine("$indent    @if (formGroup.controls['$classFieldName'].hasError('message')) {")
-                r.appendLine("$indent        <mat-error>{{ formGroup.controls['$classFieldName']?.['errors']?.['message'] }}</mat-error>")
+                r.appendLine("$indent        <mat-error class=\"maia-form-field-error\">{{ formGroup.controls['$classFieldName']?.['errors']?.['message'] }}</mat-error>")
                 r.appendLine("$indent    }")
             }
 
@@ -615,7 +625,7 @@ object MatFormFieldRenderer {
         val classFieldName = classFieldDef.classFieldName
         val fieldLabel = htmlFormField.fieldLabel
 
-        r.appendLine("$indent<mat-form-field appearance=\"outline\">")
+        r.appendLine("$indent<mat-form-field>")
         r.appendLine("$indent    <mat-label>${fieldLabel} Date</mat-label>")
         r.appendLine("$indent    <input")
         r.appendLine("$indent        matInput")
@@ -630,12 +640,12 @@ object MatFormFieldRenderer {
             || classFieldDef.hasValidationConstraint(NotBlankConstraintDef::class.java)
         ) {
             r.appendLine("$indent    @if (formGroup.controls['$classFieldName'].hasError('required')) {")
-            r.appendLine("$indent        <mat-error>${fieldLabel} is required.</mat-error>")
+            r.appendLine("$indent        <mat-error class=\"maia-form-field-error\">${fieldLabel} is required.</mat-error>")
             r.appendLine("$indent    }")
         }
 
         r.appendLine("$indent</mat-form-field>")
-        r.appendLine("$indent<mat-form-field appearance=\"outline\">")
+        r.appendLine("$indent<mat-form-field>")
         r.appendLine("$indent    <mat-label>${fieldLabel} Time</mat-label>")
         r.appendLine("$indent    <input")
         r.appendLine("$indent        matInput")
@@ -664,7 +674,7 @@ object MatFormFieldRenderer {
         val enumDef = enumFieldType.enumDef
 
         r.append("""
-            |$indent<mat-form-field appearance="outline">
+            |$indent<mat-form-field>
             |$indent    <mat-label>$label</mat-label>
             |$indent    <mat-select [formField]="dialogForm.$classFieldName" id="$classFieldName">
             |$indent        @for ($classFieldName of ${enumDef.selectOptionsUqcn}; track $classFieldName.name) {
@@ -695,7 +705,7 @@ object MatFormFieldRenderer {
         val enumDef = htmlFormField.enumListDef!!
 
         r.append("""
-            |$indent<mat-form-field appearance="outline">
+            |$indent<mat-form-field>
             |$indent    <mat-label>$label</mat-label>
             |$indent    <mat-select formControlName="$classFieldName" multiple>
             |$indent        @for ($classFieldName of ${enumDef.selectOptionsUqcn}; track $classFieldName.name) {
@@ -723,7 +733,7 @@ object MatFormFieldRenderer {
         val enumOptionsDef = htmlFormField.stringValueClassListEnumOptionsDef!!
 
         r.append("""
-            |$indent<mat-form-field appearance="outline">
+            |$indent<mat-form-field>
             |$indent    <mat-label>$label</mat-label>
             |$indent    <mat-select formControlName="$classFieldName" multiple>
             |$indent        @for ($classFieldName of ${enumOptionsDef.selectOptionsUqcn}; track $classFieldName.name) {
@@ -753,7 +763,7 @@ object MatFormFieldRenderer {
         val enumDef = enumFieldType.enumDef
 
         r.append("""
-            |$indent<mat-form-field appearance="outline">
+            |$indent<mat-form-field>
             |$indent    <mat-label>$label</mat-label>
             |$indent    <mat-select formControlName="$classFieldName">
             |$indent        @for ($classFieldName of ${enumDef.selectOptionsUqcn}; track $classFieldName.name) {
@@ -767,13 +777,13 @@ object MatFormFieldRenderer {
         if (classFieldDef.hasValidationConstraint(NotNullConstraintDef::class.java)
             || classFieldDef.hasValidationConstraint(NotBlankConstraintDef::class.java)) {
             r.appendLine("$indent    @if (formGroup.controls['$classFieldName'].hasError('required')) {")
-            r.appendLine("$indent        <mat-error>$label is required.</mat-error>")
+            r.appendLine("$indent        <mat-error class=\"maia-form-field-error\">$label is required.</mat-error>")
             r.appendLine("$indent    }")
         }
 
         if (classFieldDef.isUnique) {
             r.appendLine("$indent    @if (formGroup.controls['$classFieldName'].hasError('notUnique')) {")
-            r.appendLine("$indent        <mat-error>{{ formGroup.controls['$classFieldName'].errors.message }}</mat-error>")
+            r.appendLine("$indent        <mat-error class=\"maia-form-field-error\">{{ formGroup.controls['$classFieldName'].errors.message }}</mat-error>")
             r.appendLine("$indent    }")
         }
 

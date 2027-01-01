@@ -25,7 +25,6 @@ import {firstValueFrom} from 'rxjs';
         MatInputModule,
     ],
     selector: 'app-bravo-with-history-entity-edit-form',
-    styleUrls: ['./bravo-with-history-entity-edit-form.scss'],
     templateUrl: './bravo-with-history-entity-edit-form.html'
 })
 export class BravoWithHistoryEntityEditForm implements OnInit {

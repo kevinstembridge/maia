@@ -1,56 +1,64 @@
-<form novalidate (submit)="onSubmit($event)">
-    <div>
-        @if (problemDetail()) {
-            <p class="alert alert-warning" role="alert">{{ problemDetail()!.title }}</p>
-        }
-        <mat-form-field appearance="outline">
-            <mat-label>Name</mat-label>
-            <input
-                [formField]="dialogForm.name"
-                id="name"
-                type="text"
-                matInput
-            />
+<form class="maia-form maia-form--country-trip" novalidate (submit)="onSubmit($event)">
+    @if (problemDetail()) {
+        <p class="maia-form-error" role="alert">{{ problemDetail()!.title }}</p>
+    }
+    <div class="maia-form-fields">
+        <div class="maia-form-field maia-form-field--name">
+            <mat-form-field>
+                <mat-label>Name</mat-label>
+                <input
+                    [formField]="dialogForm.name"
+                    id="name"
+                    type="text"
+                    matInput
+                />
 
-            @if (dialogForm.name().touched() && dialogForm.name().invalid()) {
-                @for (error of dialogForm.name().errors(); track error) {
-                    <mat-error>{{ error.message }}</mat-error>
+                @if (dialogForm.name().touched() && dialogForm.name().invalid()) {
+                    @for (error of dialogForm.name().errors(); track error) {
+                        <mat-error class="maia-form-field-error">{{ error.message }}</mat-error>
+                    }
                 }
-            }
 
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-            <mat-label>Trip Type</mat-label>
-            <mat-select [formField]="dialogForm.tripType" id="tripType">
-                @for (tripType of TripTypeSelectOptions; track tripType.name) {
-                    <div [matTooltip]="tripType.description" matTooltipShowDelay="1000">
-                        <mat-option [value]="tripType.name">{{tripType.displayName}}</mat-option>
-                    </div>
-                }
-            </mat-select>
+            </mat-form-field>
+        </div>
+        <div class="maia-form-field maia-form-field--trip-type">
+            <mat-form-field>
+                <mat-label>Trip Type</mat-label>
+                <mat-select [formField]="dialogForm.tripType" id="tripType">
+                    @for (tripType of TripTypeSelectOptions; track tripType.name) {
+                        <div [matTooltip]="tripType.description" matTooltipShowDelay="1000">
+                            <mat-option [value]="tripType.name">{{tripType.displayName}}</mat-option>
+                        </div>
+                    }
+                </mat-select>
 
-            @if (dialogForm.tripType().touched() && dialogForm.tripType().invalid()) {
-                @for (error of dialogForm.tripType().errors(); track error) {
-                    <mat-error>{{ error.message }}</mat-error>
+                @if (dialogForm.tripType().touched() && dialogForm.tripType().invalid()) {
+                    @for (error of dialogForm.tripType().errors(); track error) {
+                        <mat-error class="maia-form-field-error">{{ error.message }}</mat-error>
+                    }
                 }
-            }
-        </mat-form-field>
+            </mat-form-field>
+        </div>
         <div class="maia-detail-row maia-detail-row--origin">
             <span class="maia-detail-label">Origin</span>
             <span class="maia-detail-value">{{ fetchedDto()?.origin?.displayName }}</span>
         </div>
-        <app-selectable-country-select
-            [formField]="dialogForm.destination"
-            label="Destination"
-        ></app-selectable-country-select>
-        <app-selectable-country-select
-            [formField]="dialogForm.stopover"
-            label="Stopover"
-            clearable
-        ></app-selectable-country-select>
+        <div class="maia-form-field maia-form-field--destination">
+            <app-selectable-country-select
+                [formField]="dialogForm.destination"
+                label="Destination"
+            ></app-selectable-country-select>
+        </div>
+        <div class="maia-form-field maia-form-field--stopover">
+            <app-selectable-country-select
+                [formField]="dialogForm.stopover"
+                label="Stopover"
+                clearable
+            ></app-selectable-country-select>
+        </div>
     </div>
-    <div class="form-actions">
-        <button mat-flat-button type="submit" color="primary">Submit</button>
-        <button mat-flat-button type="button" (click)="onCancelClicked()">Cancel</button>
+    <div class="maia-form-actions">
+        <button class="maia-submit-button" mat-flat-button type="submit">Submit</button>
+        <button class="maia-cancel-button" mat-button type="button" (click)="onCancelClicked()">Cancel</button>
     </div>
 </form>

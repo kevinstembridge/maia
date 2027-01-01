@@ -25,7 +25,6 @@ import {firstValueFrom} from 'rxjs';
         MatInputModule,
     ],
     selector: 'app-bravo-entity-create-form',
-    styleUrls: ['./bravo-entity-create-form.scss'],
     templateUrl: './bravo-entity-create-form.html'
 })
 export class BravoEntityCreateForm {

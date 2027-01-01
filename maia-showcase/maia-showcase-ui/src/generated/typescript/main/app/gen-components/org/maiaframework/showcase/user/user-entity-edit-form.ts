@@ -30,7 +30,6 @@ import {firstValueFrom} from 'rxjs';
         ShortId,
     ],
     selector: 'app-user-entity-edit-form',
-    styleUrls: ['./user-entity-edit-form.scss'],
     templateUrl: './user-entity-edit-form.html'
 })
 export class UserEntityEditForm implements OnInit {

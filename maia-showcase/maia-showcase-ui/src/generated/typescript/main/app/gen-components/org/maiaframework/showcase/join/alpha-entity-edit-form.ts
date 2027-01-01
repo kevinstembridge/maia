@@ -23,7 +23,6 @@ import {firstValueFrom} from 'rxjs';
         MatInputModule,
     ],
     selector: 'app-alpha-entity-edit-form',
-    styleUrls: ['./alpha-entity-edit-form.scss'],
     templateUrl: './alpha-entity-edit-form.html'
 })
 export class AlphaEntityEditForm implements OnInit {

@@ -31,7 +31,6 @@ import {firstValueFrom} from 'rxjs';
         MatTooltip,
     ],
     selector: 'app-partial-index-boundary-entity-edit-form',
-    styleUrls: ['./partial-index-boundary-entity-edit-form.scss'],
     templateUrl: './partial-index-boundary-entity-edit-form.html'
 })
 export class PartialIndexBoundaryEntityEditForm implements OnInit {

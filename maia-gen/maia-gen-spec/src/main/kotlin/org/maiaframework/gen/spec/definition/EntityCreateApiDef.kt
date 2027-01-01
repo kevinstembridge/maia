@@ -195,9 +195,6 @@ class EntityCreateApiDef(
     val angularEntityFormComponentHtmlFilePath = angularFormComponentNames.htmlRenderedFilePath
 
 
-    val angularDialogScssPath = angularDialogComponentNames.componentScssRenderedFilePath
-
-
     val angularDialogDef by lazy { AngularFormDef(
         angularComponentBaseName,
         requestDtoDef,

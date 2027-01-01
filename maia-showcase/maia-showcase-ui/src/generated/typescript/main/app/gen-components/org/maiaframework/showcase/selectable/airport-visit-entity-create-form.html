@@ -1,37 +1,43 @@
-<form novalidate (submit)="onSubmit($event)">
-    <div>
-        @if (problemDetail()) {
-            <p class="alert alert-warning" role="alert">{{ problemDetail()!.title }}</p>
-        }
-        <mat-form-field appearance="outline">
-            <mat-label>Name</mat-label>
-            <input
-                [formField]="dialogForm.name"
-                id="name"
-                type="text"
-                matInput
-            />
+<form class="maia-form maia-form--airport-visit" novalidate (submit)="onSubmit($event)">
+    @if (problemDetail()) {
+        <p class="maia-form-error" role="alert">{{ problemDetail()!.title }}</p>
+    }
+    <div class="maia-form-fields">
+        <div class="maia-form-field maia-form-field--name">
+            <mat-form-field>
+                <mat-label>Name</mat-label>
+                <input
+                    [formField]="dialogForm.name"
+                    id="name"
+                    type="text"
+                    matInput
+                />
 
-            @if (dialogForm.name().touched() && dialogForm.name().invalid()) {
-                @for (error of dialogForm.name().errors(); track error) {
-                    <mat-error>{{ error.message }}</mat-error>
+                @if (dialogForm.name().touched() && dialogForm.name().invalid()) {
+                    @for (error of dialogForm.name().errors(); track error) {
+                        <mat-error class="maia-form-field-error">{{ error.message }}</mat-error>
+                    }
                 }
-            }
 
-        </mat-form-field>
-        <app-selectable-country-select
-            [formField]="dialogForm.country"
-            label="Country"
-            clearable
-        ></app-selectable-country-select>
-        <app-selectable-airport-select
-            [formField]="dialogForm.airport"
-            [sourceId]="dialogFormModel().country"
-            label="Airport"
-        ></app-selectable-airport-select>
+            </mat-form-field>
+        </div>
+        <div class="maia-form-field maia-form-field--country">
+            <app-selectable-country-select
+                [formField]="dialogForm.country"
+                label="Country"
+                clearable
+            ></app-selectable-country-select>
+        </div>
+        <div class="maia-form-field maia-form-field--airport">
+            <app-selectable-airport-select
+                [formField]="dialogForm.airport"
+                [sourceId]="dialogFormModel().country"
+                label="Airport"
+            ></app-selectable-airport-select>
+        </div>
     </div>
-    <div class="form-actions">
-        <button mat-flat-button type="submit" color="primary">Submit</button>
-        <button mat-flat-button type="button" (click)="onCancelClicked()">Cancel</button>
+    <div class="maia-form-actions">
+        <button class="maia-submit-button" mat-flat-button type="submit">Submit</button>
+        <button class="maia-cancel-button" mat-button type="button" (click)="onCancelClicked()">Cancel</button>
     </div>
 </form>
