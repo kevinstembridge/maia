@@ -1,11 +1,13 @@
 <maia-page-layout pageTitle="Airport Visit" dataPageId="airport_visit_view">
+    <div class="maia-page-actions">
+        @if (canEdit && entityId()) {
+            <button matButton aria-label="Edit" (click)="onEditClicked()">
+                <mat-icon>edit</mat-icon>
+                Edit
+            </button>
+        }
+    </div>
     @if (entityId(); as id) {
         <app-airport-visit-entity-detail-view [entityId]="id" />
-    }
-    @if (canEdit && entityId()) {
-        <button matButton aria-label="Edit" (click)="onEditClicked()">
-            <mat-icon>edit</mat-icon>
-            Edit
-        </button>
     }
 </maia-page-layout>

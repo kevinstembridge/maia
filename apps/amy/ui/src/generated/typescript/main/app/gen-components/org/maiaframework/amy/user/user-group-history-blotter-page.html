@@ -1,9 +1,11 @@
 <maia-page-layout pageTitle="UserGroup History" dataPageId="user_group_history_blotter">
+    <div class="maia-page-actions">
+        <button matButton aria-label="View" (click)="onViewClicked()">
+            <mat-icon>visibility</mat-icon>
+            View
+        </button>
+    </div>
     @if (entityId(); as id) {
         <app-user-group-history-blotter [entityId]="id" />
     }
-    <button matButton aria-label="View" (click)="onViewClicked()">
-        <mat-icon>visibility</mat-icon>
-        View
-    </button>
 </maia-page-layout>

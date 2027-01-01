@@ -18,6 +18,15 @@ class SimpleViewPage(
 ) {
 
 
+    val title: Locator = page.locator(".maia-page > .maia-page-title")
+
+
+    val actions: Locator = page.locator(".maia-page > .maia-page-actions")
+
+
+    val content: Locator = page.locator(".maia-page > .maia-page-content")
+
+
     fun assertEditButtonIsVisible() {
         assertThat(editButton()).isVisible()
     }
