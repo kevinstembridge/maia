@@ -26,23 +26,4 @@ class EntityCreateDialogHtmlRenderer(
     }
 
 
-    // TODO MTM: this is duplicated in the Edit renderer
-    override fun renderManyToManyChipFields() {
-
-        chipFields.forEach { chip ->
-            append("""
-                |        <${chip.typeaheadDef.angularComponentSelector}
-                |            chips
-                |            label="${chip.labelText}"
-                |            placeholder="${chip.searchPlaceholder}"
-                |            [selected]="${chip.selectedFieldName}"
-                |            (added)="${chip.addMethodName}(${'$'}event)"
-                |            (removed)="${chip.removeMethodName}(${'$'}event)"
-                |        ></${chip.typeaheadDef.angularComponentSelector}>
-                |""".trimMargin())
-        }
-
-    }
-
-
 }

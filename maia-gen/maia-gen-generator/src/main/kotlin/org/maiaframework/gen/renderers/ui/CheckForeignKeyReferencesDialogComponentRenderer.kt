@@ -45,6 +45,7 @@ class CheckForeignKeyReferencesDialogComponentRenderer(private val entityDef: En
 
             @Component({
                 imports: [MatDialogTitle, MatDialogContent, MatProgressSpinnerModule, MessagePanelComponent, MatDialogActions, MatButtonModule],
+                host: {class: '${StylingContract.DIALOG_CLASS}'},
                 selector: '${this.entityDef.checkForeignKeyReferencesDialogComponentNames.componentSelector}',
                 templateUrl: './${this.entityDef.checkForeignKeyReferencesDialogComponentNames.htmlFileName}'
             })

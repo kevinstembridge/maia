@@ -12,13 +12,11 @@ import {ProblemDetail} from '@maia/maia-ui';
 
 @Component({
     imports: [MatDialogTitle, MatDialogContent, MatFormFieldModule, MatDialogActions, MatButtonModule],
+    host: {class: 'maia-dialog'},
     selector: 'app-some-versioned-entity-delete-dialog',
     templateUrl: './some-versioned-entity-delete-dialog.html'
 })
 export class SomeVersionedEntityDeleteDialog {
-
-
-    message?: string;
 
 
     problemDetail = signal<ProblemDetail | null>(null);

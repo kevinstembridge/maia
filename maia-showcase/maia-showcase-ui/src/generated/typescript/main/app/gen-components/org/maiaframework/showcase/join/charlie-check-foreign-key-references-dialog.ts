@@ -14,6 +14,7 @@ import {catchError, tap} from 'rxjs/operators';
 
 @Component({
     imports: [MatDialogTitle, MatDialogContent, MatProgressSpinnerModule, MessagePanelComponent, MatDialogActions, MatButtonModule],
+    host: {class: 'maia-dialog'},
     selector: 'app-charlie-check-foreign-key-references-dialog',
     templateUrl: './charlie-check-foreign-key-references-dialog.html'
 })

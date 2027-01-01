@@ -82,4 +82,29 @@ class FormStylingPlaywrightTest : AbstractPlaywrightTest() {
     }
 
 
+    @Test
+    fun `the form of a dialog is as wide as the dialog allows, whatever the width of a form on a page`() {
+
+        `log in as admin user`()
+
+        `navigate to the`(dialogFormPage)
+
+        dialogFormPage.openFeedbackDialog()
+
+        // On a page, the form is centred, with a maximum width.
+        assertThat(dialogFormPage.dialogForm).hasCSS("max-width", "none")
+        assertThat(dialogFormPage.dialogForm).hasCSS("margin-left", "0px")
+
+        // offsetWidth, because the dialog is scaled while it opens.
+        val formWidth = dialogFormPage.dialogForm.evaluate("e => e.offsetWidth")
+        val dialogWidth = dialogFormPage.dialog().evaluate("e => e.offsetWidth")
+
+        assertThat(formWidth).isEqualTo(dialogWidth)
+
+        // Material already puts a margin between the buttons.
+        assertThat(dialogFormPage.dialogForm.locator(".maia-form-actions")).hasCSS("gap", "0px")
+
+    }
+
+
 }

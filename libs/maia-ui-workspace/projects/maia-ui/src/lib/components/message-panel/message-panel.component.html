@@ -1,11 +1,9 @@
 @if (messageDetails().errorDetails) {
 
-  <div class="alert alert-danger" role="alert">
+  <div class="maia-form-error" role="alert">
 
     @if (messageDetails().errorDetails?.summary) {
-      <div>
-        <h3>{{messageDetails().errorDetails?.summary}}</h3>
-      </div>
+      <div>{{messageDetails().errorDetails?.summary}}</div>
     }
 
     @if (messageDetails().errorDetails?.context) {

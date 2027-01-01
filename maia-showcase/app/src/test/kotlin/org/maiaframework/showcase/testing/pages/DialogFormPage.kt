@@ -19,6 +19,9 @@ class DialogFormPage(
 ) {
 
 
+    val dialogForm: Locator = page.locator(".maia-dialog .maia-form")
+
+
     fun openFeedbackDialog() {
         page.locator("#openFeedbackDialog").click()
         assertThat(dialog()).isVisible()
@@ -61,7 +64,7 @@ class DialogFormPage(
     }
 
 
-    private fun dialog() = page.locator("mat-dialog-container")
+    fun dialog(): Locator = page.locator("mat-dialog-container")
 
 
 }

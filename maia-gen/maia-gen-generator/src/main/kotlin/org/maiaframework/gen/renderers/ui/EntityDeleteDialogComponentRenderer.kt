@@ -48,13 +48,11 @@ class EntityDeleteDialogComponentRenderer(private val apiDef: EntityDeleteApiDef
             |
             |@Component({
             |    imports: [MatDialogTitle, MatDialogContent, MatFormFieldModule, MatDialogActions, MatButtonModule],
+            |    host: {class: '${StylingContract.DIALOG_CLASS}'},
             |    selector: '${this.apiDef.angularDialogComponentSelector}',
             |    templateUrl: './${this.apiDef.angularDialogComponentHtmlFileName}'
             |})
             |export class ${this.apiDef.angularDialogComponentName} {
-            |
-            |
-            |    message?: string;
             |
             |
             |    problemDetail = signal<ProblemDetail | null>(null);

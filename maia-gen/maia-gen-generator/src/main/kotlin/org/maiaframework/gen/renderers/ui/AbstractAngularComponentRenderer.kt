@@ -11,6 +11,10 @@ abstract class AbstractAngularComponentRenderer(
     val className = angularComponentNames.componentName
 
 
+    /** The class names on the host element of the component, if it has any. */
+    protected open val hostClasses: String? = null
+
+
     override fun renderedFilePath(): String {
 
         return this.angularComponentNames.componentRenderedFilePath
@@ -44,6 +48,8 @@ abstract class AbstractAngularComponentRenderer(
             }
             appendLine("    ],")
         }
+
+        hostClasses?.let { appendLine("    host: {class: '$it'},") }
 
         append("""
             |    selector: '${this.angularComponentNames.componentSelector}',

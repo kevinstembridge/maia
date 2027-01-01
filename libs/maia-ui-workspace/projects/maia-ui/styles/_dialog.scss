@@ -1,0 +1,18 @@
+@layer maia {
+
+  // The width of a dialog is set where it is opened, and its form fills it.
+  .maia-dialog .maia-form {
+    max-width: none;
+    margin-inline: 0;
+  }
+
+  // Material already puts a margin between the buttons of a dialog.
+  .maia-dialog .maia-form-actions {
+    gap: 0;
+  }
+
+  .maia-dialog-message {
+    margin: 0;
+  }
+
+}
