@@ -1,0 +1,53 @@
+@layer maia {
+
+  // The entries, the button that opens the form for adding one, and that form, each on a row of their own.
+  .maia-form-field > :is(.maia-join-entries, .maia-join-mini-form) {
+    flex-basis: 100%;
+  }
+
+  .maia-form-field > .maia-join-add-button {
+    flex: 0 1 auto;
+    margin-bottom: 1rem;
+  }
+
+  .maia-join-entry {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 0.25rem 0;
+    border-bottom: 1px solid var(--mat-sys-surface-variant);
+
+    // The effective dates go below the name and the remove button.
+    > .maia-form-field {
+      flex-basis: 100%;
+    }
+  }
+
+  // Wide enough to keep the remove button at the end of the row.
+  .maia-join-name {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .maia-join-entry:last-of-type {
+    margin-bottom: 0.75rem;
+  }
+
+  .maia-join-mini-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-bottom: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--mat-sys-outline-variant);
+    border-radius: var(--mat-sys-corner-small);
+  }
+
+  .maia-join-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+}

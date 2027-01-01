@@ -6,12 +6,12 @@ See `../spec.md` and ADR-0021. The old names are replaced outright, in Showcase,
 
 **Blocked by:** 02: Form fields and form actions follow the Styling contract
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] The `join-*` class names become `maia-join-*`, for signal and reactive forms, with and without effective dates
-- [ ] The controls have no inline styles and no utility classes
-- [ ] The Default stylesheet lays out the entries, the form for adding one, and the remove button
-- [ ] Renderer tests pin the class names
-- [ ] Showcase page objects that find entries by the old names use the new ones, and the many-to-many tests pass
-- [ ] The docs page lists the classes added here
-- [ ] Showcase, Amy and Little Aircraft are regenerated, and their tests pass
+- [x] The `join-*` class names become `maia-join-*`, for signal and reactive forms, with and without effective dates
+- [x] The controls have no inline styles and no utility classes
+- [x] The Default stylesheet lays out the entries, the form for adding one, and the remove button
+- [x] Renderer tests pin the class names
+- [x] Showcase page objects that find entries by the old names use the new ones, and the many-to-many tests pass
+- [x] The docs page lists the classes added here
+- [x] Showcase, Amy and Little Aircraft are regenerated, and their tests pass

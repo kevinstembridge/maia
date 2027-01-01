@@ -38,117 +38,22 @@ abstract class AbstractCrudReactiveFormHtmlRenderer(
     }
 
 
-    protected open fun renderManyToManyTimestampedFields() {
+    private fun renderManyToManyTimestampedFields() {
 
         timestampedFields.forEach { field ->
 
-            append("""
-                |        <div class="join-entries">
-                |            @for (join of ${field.joinsFieldName}; track join.entityId) {
-                |                <div class="join-entry">
-                |                    <span>{{ join.entityName }}</span>
-                |""".trimMargin())
+            val bindings = ManyToManyTimestampedFieldRenderer.Bindings(
+                entriesLoop = "join of ${field.joinsFieldName}; track join.entityId",
+                entryName = "join.entityName",
+                entryEffectiveFrom = """[(ngModel)]="join.effectiveFrom" [ngModelOptions]="{standalone: true}"""",
+                entryEffectiveTo = """[(ngModel)]="join.effectiveTo" [ngModelOptions]="{standalone: true}"""",
+                newEntity = """[formControl]="${field.addEntityControlName}"""",
+                newEffectiveFrom = """[formControl]="${field.effectiveFromControlName}"""",
+                newEffectiveTo = """[formControl]="${field.effectiveToControlName}"""",
+                newExtraInputs = extraTimestampedJoinInputs(field)
+            )
 
-            if (!field.isManagedBySystem) {
-                append("""
-                |                    <mat-form-field>
-                |                        <mat-label>Effective From Date</mat-label>
-                |                        <input matInput class="join-effective-from-date" [matDatepicker]="effectiveFromDatePicker"
-                |                            [(ngModel)]="join.effectiveFrom" [ngModelOptions]="{standalone: true}" />
-                |                        <mat-datepicker-toggle matIconSuffix [for]="effectiveFromDatePicker"></mat-datepicker-toggle>
-                |                        <mat-datepicker #effectiveFromDatePicker></mat-datepicker>
-                |                    </mat-form-field>
-                |                    <mat-form-field>
-                |                        <mat-label>Effective From Time</mat-label>
-                |                        <input matInput class="join-effective-from-time" [matTimepicker]="effectiveFromTimePicker"
-                |                            [(ngModel)]="join.effectiveFrom" [ngModelOptions]="{standalone: true}" />
-                |                        <mat-timepicker #effectiveFromTimePicker></mat-timepicker>
-                |                        <mat-timepicker-toggle matSuffix [for]="effectiveFromTimePicker"></mat-timepicker-toggle>
-                |                    </mat-form-field>
-                |                    <mat-form-field>
-                |                        <mat-label>Effective To Date</mat-label>
-                |                        <input matInput class="join-effective-to-date" [matDatepicker]="effectiveToDatePicker"
-                |                            [(ngModel)]="join.effectiveTo" [ngModelOptions]="{standalone: true}" />
-                |                        <mat-datepicker-toggle matIconSuffix [for]="effectiveToDatePicker"></mat-datepicker-toggle>
-                |                        <mat-datepicker #effectiveToDatePicker></mat-datepicker>
-                |                    </mat-form-field>
-                |                    <mat-form-field>
-                |                        <mat-label>Effective To Time</mat-label>
-                |                        <input matInput class="join-effective-to-time" [matTimepicker]="effectiveToTimePicker"
-                |                            [(ngModel)]="join.effectiveTo" [ngModelOptions]="{standalone: true}" />
-                |                        <mat-timepicker #effectiveToTimePicker></mat-timepicker>
-                |                        <mat-timepicker-toggle matSuffix [for]="effectiveToTimePicker"></mat-timepicker-toggle>
-                |                    </mat-form-field>
-                |""".trimMargin())
-            }
-
-            append("""
-                |                    <button mat-icon-button type="button" class="join-remove-button" (click)="${field.removeMethodName}(${'$'}index)">
-                |                        <mat-icon>delete</mat-icon>
-                |                    </button>
-                |                </div>
-                |            }
-                |        </div>
-                |        <button mat-stroked-button type="button" (click)="${field.showFormSignalName}.set(true)">
-                |            <mat-icon>add</mat-icon> Add ${field.labelText}
-                |        </button>
-                |        @if (${field.showFormSignalName}()) {
-                |            <div class="join-mini-form">
-                |                <${field.typeaheadDef.angularComponentSelector}
-                |                    [formControl]="${field.addEntityControlName}"
-                |                    label="${field.labelText}"
-                |                    placeholder="${field.searchPlaceholder}"
-                |                ></${field.typeaheadDef.angularComponentSelector}>
-                |""".trimMargin())
-
-            if (!field.isManagedBySystem) {
-                append("""
-                |                <mat-form-field>
-                |                    <mat-label>Effective From Date</mat-label>
-                |                    <input matInput [matDatepicker]="effectiveFromPicker${field.fieldName}"
-                |                        [formControl]="${field.effectiveFromControlName}" />
-                |                    <mat-datepicker-toggle matIconSuffix [for]="effectiveFromPicker${field.fieldName}"></mat-datepicker-toggle>
-                |                    <mat-datepicker #effectiveFromPicker${field.fieldName}></mat-datepicker>
-                |                </mat-form-field>
-                |                <mat-form-field>
-                |                    <mat-label>Effective From Time</mat-label>
-                |                    <input matInput [matTimepicker]="effectiveFromTimepicker${field.fieldName}"
-                |                        [formControl]="${field.effectiveFromControlName}" />
-                |                    <mat-timepicker #effectiveFromTimepicker${field.fieldName}></mat-timepicker>
-                |                    <mat-timepicker-toggle matSuffix [for]="effectiveFromTimepicker${field.fieldName}"></mat-timepicker-toggle>
-                |                </mat-form-field>
-                |                <mat-form-field>
-                |                    <mat-label>Effective To Date</mat-label>
-                |                    <input matInput [matDatepicker]="effectiveToPicker${field.fieldName}"
-                |                        [formControl]="${field.effectiveToControlName}" />
-                |                    <mat-datepicker-toggle matIconSuffix [for]="effectiveToPicker${field.fieldName}"></mat-datepicker-toggle>
-                |                    <mat-datepicker #effectiveToPicker${field.fieldName}></mat-datepicker>
-                |                </mat-form-field>
-                |                <mat-form-field>
-                |                    <mat-label>Effective To Time</mat-label>
-                |                    <input matInput [matTimepicker]="effectiveToTimepicker${field.fieldName}"
-                |                        [formControl]="${field.effectiveToControlName}" />
-                |                    <mat-timepicker #effectiveToTimepicker${field.fieldName}></mat-timepicker>
-                |                    <mat-timepicker-toggle matSuffix [for]="effectiveToTimepicker${field.fieldName}"></mat-timepicker-toggle>
-                |                </mat-form-field>
-                |""".trimMargin())
-            }
-
-            extraTimestampedJoinHtmlFields(field).forEach { extra ->
-                append("""
-                    |                <mat-form-field>
-                    |                    <mat-label>${extra.label}</mat-label>
-                    |                    <input matInput type="${extra.inputType}" [formControl]="${extra.controlName}" />
-                    |                </mat-form-field>
-                    |""".trimMargin())
-            }
-
-            append("""
-                |                <button mat-flat-button type="button" (click)="${field.confirmMethodName}()">Add</button>
-                |                <button mat-flat-button type="button" (click)="${field.cancelMethodName}()">Cancel</button>
-                |            </div>
-                |        }
-                |""".trimMargin())
+            ManyToManyTimestampedFieldRenderer.render(field, bindings, this)
 
         }
 
@@ -160,7 +65,7 @@ abstract class AbstractCrudReactiveFormHtmlRenderer(
         chipFields.forEach { chip ->
 
             append("""
-                |        <div class="${StylingContract.formFieldClasses(chip.fieldName)}">
+                |        <div class="${StylingContract.formFieldClasses(chip.uniqueFieldName)}">
                 |            <${chip.typeaheadDef.angularComponentSelector}
                 |                chips
                 |                label="${chip.labelText}"
@@ -177,10 +82,7 @@ abstract class AbstractCrudReactiveFormHtmlRenderer(
     }
 
 
-    private data class ExtraJoinHtmlField(val label: String, val controlName: String, val inputType: String)
-
-
-    private fun extraTimestampedJoinHtmlFields(field: ManyToManyTimestampedFieldDef): List<ExtraJoinHtmlField> {
+    private fun extraTimestampedJoinInputs(field: ManyToManyTimestampedFieldDef): List<ManyToManyTimestampedFieldRenderer.ExtraInput> {
 
         val knownFieldNames = setOf("id", field.joinEntityIdFieldName, "effectiveFrom", "effectiveTo")
         val controlPrefix = field.effectiveFromControlName.removeSuffix("EffectiveFromControl")
@@ -195,7 +97,12 @@ abstract class AbstractCrudReactiveFormHtmlRenderer(
                     is LongFieldType, is LongTypeFieldType, is DoubleFieldType -> "number"
                     else -> "text"
                 }
-                ExtraJoinHtmlField(label, controlName, inputType)
+                ManyToManyTimestampedFieldRenderer.ExtraInput(
+                    f.classFieldName.value,
+                    label,
+                    inputType,
+                    """[formControl]="$controlName""""
+                )
             }
 
     }

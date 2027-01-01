@@ -5,7 +5,7 @@ the **Styling contract**, and the application styles those classes in its own gl
 needed to change the styling. See [ADR 0021](adr/0021-generated-ui-carries-classes-and-the-application-owns-styling.md)
 for the reasoning.
 
-Detail views, forms, dialogs and short ids follow the contract so far. The other generated components are being moved to it.
+Detail views, forms with their many-to-many controls, dialogs and short ids follow the contract so far. The other generated components are being moved to it.
 
 
 ## Class names
@@ -30,6 +30,17 @@ renames its class, and CSS that uses the old name stops applying without an erro
 | `maia-select` | The host of a generated select |
 | `maia-typeahead` | The host of a generated typeahead |
 | `maia-form-field-error` | An error message of one field |
+| `maia-join-entries` | The linked records of a many-to-many field with an effective range |
+| `maia-join-entry` | One linked record |
+| `maia-join-name` | The name of a linked record |
+| `maia-join-remove-button` | The button that removes a linked record |
+| `maia-join-effective-from-date`, `maia-join-effective-from-time` | The inputs for the start of a linked record's effective range |
+| `maia-join-effective-to-date`, `maia-join-effective-to-time` | The inputs for the end of it |
+| `maia-join-add-button` | The button that opens the form for linking a record |
+| `maia-join-mini-form` | The form for linking a record |
+| `maia-join-actions` | The container of the buttons of that form |
+| `maia-join-confirm-button` | The button that links the record |
+| `maia-join-cancel-button` | The button that closes that form |
 | `maia-form-error` | An error message of the whole form or dialog |
 | `maia-form-actions` | The container of the buttons of a form or dialog |
 | `maia-submit-button` | The main button: it submits a form, or confirms a dialog |
@@ -64,6 +75,10 @@ of an edit form are detail rows in that container:
   grid-column: 1 / -1;
 }
 ```
+
+All the controls of a many-to-many field are in one `maia-form-field`, named after the field that refers to the other
+Entity. The inputs inside it have wrappers too: `maia-form-field--entity`, `maia-form-field--effective-from`,
+`maia-form-field--effective-to`, and one for each further field of the join.
 
 By default a form is at most `36rem` wide. An application that wants a wide one sets `max-width` on `maia-form`.
 

@@ -41,7 +41,7 @@ class RightManyCreatePage(
 
     fun `select a Left entity in the mini form`(searchTerm: String) {
 
-        val input = page.locator(".join-mini-form input[placeholder='Search Left Entities...']")
+        val input = page.locator(".maia-join-mini-form input[placeholder='Search Left Entities...']")
         input.waitFor()
         input.fill(searchTerm)
         val option = page.locator("mat-option").filter(Locator.FilterOptions().setHasText(searchTerm))
@@ -53,7 +53,7 @@ class RightManyCreatePage(
 
     fun `click to confirm adding the Left entity`() {
 
-        val addButton = page.locator(".join-mini-form button[type='button']").filter(Locator.FilterOptions().setHasText("Add"))
+        val addButton = page.locator(".maia-join-mini-form button[type='button']").filter(Locator.FilterOptions().setHasText("Add"))
         addButton.click()
 
         // Confirming collapses the mini form, which moves everything below it (e.g. the Submit button).

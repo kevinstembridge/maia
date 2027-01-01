@@ -27,7 +27,7 @@ data class ManyToManyChipFieldDef(
 
     val displayName: String = otherSide.displayName
 
-    private val uniqueFieldName: String = "$fieldName$nameSuffix"
+    val uniqueFieldName: String = "$fieldName$nameSuffix"
 
 
     private val uniqueFieldNameUpper = firstToUpper(uniqueFieldName)

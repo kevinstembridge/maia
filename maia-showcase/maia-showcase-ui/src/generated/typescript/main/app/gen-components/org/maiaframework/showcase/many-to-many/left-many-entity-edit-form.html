@@ -45,162 +45,196 @@
                 (removed)="removeRightSimpleEntity($event)"
             ></app-right-many-typeahead-v1>
         </div>
-        <div class="join-entries">
-            @for (join of rightSystemEffectiveJoinsForm; track join) {
-                <div class="join-entry">
-                    <span>{{ join().value().entityName }}</span>
-                    <button mat-icon-button type="button" class="join-remove-button" (click)="removeRightSystemEffectiveJoin($index)">
-                        <mat-icon>delete</mat-icon>
-                    </button>
+        <div class="maia-form-field maia-form-field--right-system-effective">
+            <div class="maia-join-entries">
+                @for (join of rightSystemEffectiveJoinsForm; track join) {
+                    <div class="maia-join-entry">
+                        <span class="maia-join-name">{{ join().value().entityName }}</span>
+                        <button class="maia-join-remove-button" mat-icon-button type="button" (click)="removeRightSystemEffectiveJoin($index)">
+                            <mat-icon>delete</mat-icon>
+                        </button>
+                    </div>
+                }
+            </div>
+            <button class="maia-join-add-button" mat-stroked-button type="button" (click)="showRightSystemEffectiveJoinForm.set(true)">
+                <mat-icon>add</mat-icon> Add Right System Effective Entities
+            </button>
+            @if (showRightSystemEffectiveJoinForm()) {
+                <div class="maia-join-mini-form">
+                    <div class="maia-form-field maia-form-field--entity">
+                        <app-right-many-typeahead-v1
+                            [formField]="addRightSystemEffectiveJoinForm.entity"
+                            label="Right System Effective Entities"
+                            placeholder="Search Right System Effective Entities..."
+                        ></app-right-many-typeahead-v1>
+                    </div>
+                    <div class="maia-join-actions">
+                        <button class="maia-join-confirm-button" mat-flat-button type="button" (click)="confirmAddRightSystemEffectiveJoin()">Add</button>
+                        <button class="maia-join-cancel-button" mat-button type="button" (click)="cancelAddRightSystemEffectiveJoin()">Cancel</button>
+                    </div>
                 </div>
             }
         </div>
-        <button mat-stroked-button type="button" (click)="showRightSystemEffectiveJoinForm.set(true)">
-            <mat-icon>add</mat-icon> Add Right System Effective Entities
-        </button>
-        @if (showRightSystemEffectiveJoinForm()) {
-            <div class="join-mini-form">
-                <app-right-many-typeahead-v1
-                    [formField]="addRightSystemEffectiveJoinForm.entity"
-                    label="Right System Effective Entities"
-                    placeholder="Search Right System Effective Entities..."
-                ></app-right-many-typeahead-v1>
-                <button mat-flat-button type="button" (click)="confirmAddRightSystemEffectiveJoin()">Add</button>
-                <button mat-flat-button type="button" (click)="cancelAddRightSystemEffectiveJoin()">Cancel</button>
+        <div class="maia-form-field maia-form-field--right-system-single-effective">
+            <div class="maia-join-entries">
+                @for (join of rightSystemSingleEffectiveJoinsForm; track join) {
+                    <div class="maia-join-entry">
+                        <span class="maia-join-name">{{ join().value().entityName }}</span>
+                        <button class="maia-join-remove-button" mat-icon-button type="button" (click)="removeRightSystemSingleEffectiveJoin($index)">
+                            <mat-icon>delete</mat-icon>
+                        </button>
+                    </div>
+                }
             </div>
-        }
-        <div class="join-entries">
-            @for (join of rightSystemSingleEffectiveJoinsForm; track join) {
-                <div class="join-entry">
-                    <span>{{ join().value().entityName }}</span>
-                    <button mat-icon-button type="button" class="join-remove-button" (click)="removeRightSystemSingleEffectiveJoin($index)">
-                        <mat-icon>delete</mat-icon>
-                    </button>
+            <button class="maia-join-add-button" mat-stroked-button type="button" (click)="showRightSystemSingleEffectiveJoinForm.set(true)">
+                <mat-icon>add</mat-icon> Add Right System Single Effective Entities
+            </button>
+            @if (showRightSystemSingleEffectiveJoinForm()) {
+                <div class="maia-join-mini-form">
+                    <div class="maia-form-field maia-form-field--entity">
+                        <app-right-many-typeahead-v1
+                            [formField]="addRightSystemSingleEffectiveJoinForm.entity"
+                            label="Right System Single Effective Entities"
+                            placeholder="Search Right System Single Effective Entities..."
+                        ></app-right-many-typeahead-v1>
+                    </div>
+                    <div class="maia-join-actions">
+                        <button class="maia-join-confirm-button" mat-flat-button type="button" (click)="confirmAddRightSystemSingleEffectiveJoin()">Add</button>
+                        <button class="maia-join-cancel-button" mat-button type="button" (click)="cancelAddRightSystemSingleEffectiveJoin()">Cancel</button>
+                    </div>
                 </div>
             }
         </div>
-        <button mat-stroked-button type="button" (click)="showRightSystemSingleEffectiveJoinForm.set(true)">
-            <mat-icon>add</mat-icon> Add Right System Single Effective Entities
-        </button>
-        @if (showRightSystemSingleEffectiveJoinForm()) {
-            <div class="join-mini-form">
-                <app-right-many-typeahead-v1
-                    [formField]="addRightSystemSingleEffectiveJoinForm.entity"
-                    label="Right System Single Effective Entities"
-                    placeholder="Search Right System Single Effective Entities..."
-                ></app-right-many-typeahead-v1>
-                <button mat-flat-button type="button" (click)="confirmAddRightSystemSingleEffectiveJoin()">Add</button>
-                <button mat-flat-button type="button" (click)="cancelAddRightSystemSingleEffectiveJoin()">Cancel</button>
+        <div class="maia-form-field maia-form-field--right-user-effective">
+            <div class="maia-join-entries">
+                @for (join of rightUserEffectiveJoinsForm; track join) {
+                    <div class="maia-join-entry">
+                        <span class="maia-join-name">{{ join().value().entityName }}</span>
+                        <button class="maia-join-remove-button" mat-icon-button type="button" (click)="removeRightUserEffectiveJoin($index)">
+                            <mat-icon>delete</mat-icon>
+                        </button>
+                        <div class="maia-form-field maia-form-field--effective-from">
+                            <mat-form-field>
+                                <mat-label>Effective From Date</mat-label>
+                                <input matInput class="maia-join-effective-from-date" [matDatepicker]="effectiveFromDatePicker"
+                                    [formField]="join.effectiveFrom" />
+                                <mat-datepicker-toggle matIconSuffix [for]="effectiveFromDatePicker"></mat-datepicker-toggle>
+                                <mat-datepicker #effectiveFromDatePicker></mat-datepicker>
+                            </mat-form-field>
+                            <mat-form-field>
+                                <mat-label>Effective From Time</mat-label>
+                                <input matInput class="maia-join-effective-from-time" [matTimepicker]="effectiveFromTimePicker"
+                                    [formField]="join.effectiveFrom" />
+                                <mat-timepicker #effectiveFromTimePicker></mat-timepicker>
+                                <mat-timepicker-toggle matSuffix [for]="effectiveFromTimePicker"></mat-timepicker-toggle>
+                            </mat-form-field>
+                        </div>
+                        <div class="maia-form-field maia-form-field--effective-to">
+                            <mat-form-field>
+                                <mat-label>Effective To Date</mat-label>
+                                <input matInput class="maia-join-effective-to-date" [matDatepicker]="effectiveToDatePicker"
+                                    [formField]="join.effectiveTo" />
+                                <mat-datepicker-toggle matIconSuffix [for]="effectiveToDatePicker"></mat-datepicker-toggle>
+                                <mat-datepicker #effectiveToDatePicker></mat-datepicker>
+                            </mat-form-field>
+                            <mat-form-field>
+                                <mat-label>Effective To Time</mat-label>
+                                <input matInput class="maia-join-effective-to-time" [matTimepicker]="effectiveToTimePicker"
+                                    [formField]="join.effectiveTo" />
+                                <mat-timepicker #effectiveToTimePicker></mat-timepicker>
+                                <mat-timepicker-toggle matSuffix [for]="effectiveToTimePicker"></mat-timepicker-toggle>
+                            </mat-form-field>
+                        </div>
+                    </div>
+                }
             </div>
-        }
-        <div class="join-entries">
-            @for (join of rightUserEffectiveJoinsForm; track join) {
-                <div class="join-entry">
-                    <span>{{ join().value().entityName }}</span>
-                    <mat-form-field>
-                        <mat-label>Effective From Date</mat-label>
-                        <input matInput class="join-effective-from-date" [matDatepicker]="effectiveFromDatePicker"
-                            [formField]="join.effectiveFrom" />
-                        <mat-datepicker-toggle matIconSuffix [for]="effectiveFromDatePicker"></mat-datepicker-toggle>
-                        <mat-datepicker #effectiveFromDatePicker></mat-datepicker>
-                    </mat-form-field>
-                    <mat-form-field>
-                        <mat-label>Effective From Time</mat-label>
-                        <input matInput class="join-effective-from-time" [matTimepicker]="effectiveFromTimePicker"
-                            [formField]="join.effectiveFrom" />
-                        <mat-timepicker #effectiveFromTimePicker></mat-timepicker>
-                        <mat-timepicker-toggle matSuffix [for]="effectiveFromTimePicker"></mat-timepicker-toggle>
-                    </mat-form-field>
-                    <mat-form-field>
-                        <mat-label>Effective To Date</mat-label>
-                        <input matInput class="join-effective-to-date" [matDatepicker]="effectiveToDatePicker"
-                            [formField]="join.effectiveTo" />
-                        <mat-datepicker-toggle matIconSuffix [for]="effectiveToDatePicker"></mat-datepicker-toggle>
-                        <mat-datepicker #effectiveToDatePicker></mat-datepicker>
-                    </mat-form-field>
-                    <mat-form-field>
-                        <mat-label>Effective To Time</mat-label>
-                        <input matInput class="join-effective-to-time" [matTimepicker]="effectiveToTimePicker"
-                            [formField]="join.effectiveTo" />
-                        <mat-timepicker #effectiveToTimePicker></mat-timepicker>
-                        <mat-timepicker-toggle matSuffix [for]="effectiveToTimePicker"></mat-timepicker-toggle>
-                    </mat-form-field>
-                    <button mat-icon-button type="button" class="join-remove-button" (click)="removeRightUserEffectiveJoin($index)">
-                        <mat-icon>delete</mat-icon>
-                    </button>
+            <button class="maia-join-add-button" mat-stroked-button type="button" (click)="showRightUserEffectiveJoinForm.set(true)">
+                <mat-icon>add</mat-icon> Add Right User Effective Entities
+            </button>
+            @if (showRightUserEffectiveJoinForm()) {
+                <div class="maia-join-mini-form">
+                    <div class="maia-form-field maia-form-field--entity">
+                        <app-right-many-typeahead-v1
+                            [formField]="addRightUserEffectiveJoinForm.entity"
+                            label="Right User Effective Entities"
+                            placeholder="Search Right User Effective Entities..."
+                        ></app-right-many-typeahead-v1>
+                    </div>
+                    <div class="maia-form-field maia-form-field--effective-from">
+                        <mat-form-field>
+                            <mat-label>Effective From Date</mat-label>
+                            <input matInput [matDatepicker]="newEffectiveFromDatePicker"
+                                [formField]="addRightUserEffectiveJoinForm.effectiveFrom" />
+                            <mat-datepicker-toggle matIconSuffix [for]="newEffectiveFromDatePicker"></mat-datepicker-toggle>
+                            <mat-datepicker #newEffectiveFromDatePicker></mat-datepicker>
+                        </mat-form-field>
+                        <mat-form-field>
+                            <mat-label>Effective From Time</mat-label>
+                            <input matInput [matTimepicker]="newEffectiveFromTimePicker"
+                                [formField]="addRightUserEffectiveJoinForm.effectiveFrom" />
+                            <mat-timepicker #newEffectiveFromTimePicker></mat-timepicker>
+                            <mat-timepicker-toggle matSuffix [for]="newEffectiveFromTimePicker"></mat-timepicker-toggle>
+                        </mat-form-field>
+                    </div>
+                    <div class="maia-form-field maia-form-field--effective-to">
+                        <mat-form-field>
+                            <mat-label>Effective To Date</mat-label>
+                            <input matInput [matDatepicker]="newEffectiveToDatePicker"
+                                [formField]="addRightUserEffectiveJoinForm.effectiveTo" />
+                            <mat-datepicker-toggle matIconSuffix [for]="newEffectiveToDatePicker"></mat-datepicker-toggle>
+                            <mat-datepicker #newEffectiveToDatePicker></mat-datepicker>
+                        </mat-form-field>
+                        <mat-form-field>
+                            <mat-label>Effective To Time</mat-label>
+                            <input matInput [matTimepicker]="newEffectiveToTimePicker"
+                                [formField]="addRightUserEffectiveJoinForm.effectiveTo" />
+                            <mat-timepicker #newEffectiveToTimePicker></mat-timepicker>
+                            <mat-timepicker-toggle matSuffix [for]="newEffectiveToTimePicker"></mat-timepicker-toggle>
+                        </mat-form-field>
+                    </div>
+                    <div class="maia-join-actions">
+                        <button class="maia-join-confirm-button" mat-flat-button type="button" (click)="confirmAddRightUserEffectiveJoin()">Add</button>
+                        <button class="maia-join-cancel-button" mat-button type="button" (click)="cancelAddRightUserEffectiveJoin()">Cancel</button>
+                    </div>
                 </div>
             }
         </div>
-        <button mat-stroked-button type="button" (click)="showRightUserEffectiveJoinForm.set(true)">
-            <mat-icon>add</mat-icon> Add Right User Effective Entities
-        </button>
-        @if (showRightUserEffectiveJoinForm()) {
-            <div class="join-mini-form">
-                <app-right-many-typeahead-v1
-                    [formField]="addRightUserEffectiveJoinForm.entity"
-                    label="Right User Effective Entities"
-                    placeholder="Search Right User Effective Entities..."
-                ></app-right-many-typeahead-v1>
-                <mat-form-field>
-                    <mat-label>Effective From Date</mat-label>
-                    <input matInput [matDatepicker]="effectiveFromPickerrightUserEffective"
-                        [formField]="addRightUserEffectiveJoinForm.effectiveFrom" />
-                    <mat-datepicker-toggle matIconSuffix [for]="effectiveFromPickerrightUserEffective"></mat-datepicker-toggle>
-                    <mat-datepicker #effectiveFromPickerrightUserEffective></mat-datepicker>
-                </mat-form-field>
-                <mat-form-field>
-                    <mat-label>Effective From Time</mat-label>
-                    <input matInput [matTimepicker]="effectiveFromTimepickerrightUserEffective"
-                        [formField]="addRightUserEffectiveJoinForm.effectiveFrom" />
-                    <mat-timepicker #effectiveFromTimepickerrightUserEffective></mat-timepicker>
-                    <mat-timepicker-toggle matSuffix [for]="effectiveFromTimepickerrightUserEffective"></mat-timepicker-toggle>
-                </mat-form-field>
-                <mat-form-field>
-                    <mat-label>Effective To Date</mat-label>
-                    <input matInput [matDatepicker]="effectiveToPickerrightUserEffective"
-                        [formField]="addRightUserEffectiveJoinForm.effectiveTo" />
-                    <mat-datepicker-toggle matIconSuffix [for]="effectiveToPickerrightUserEffective"></mat-datepicker-toggle>
-                    <mat-datepicker #effectiveToPickerrightUserEffective></mat-datepicker>
-                </mat-form-field>
-                <mat-form-field>
-                    <mat-label>Effective To Time</mat-label>
-                    <input matInput [matTimepicker]="effectiveToTimepickerrightUserEffective"
-                        [formField]="addRightUserEffectiveJoinForm.effectiveTo" />
-                    <mat-timepicker #effectiveToTimepickerrightUserEffective></mat-timepicker>
-                    <mat-timepicker-toggle matSuffix [for]="effectiveToTimepickerrightUserEffective"></mat-timepicker-toggle>
-                </mat-form-field>
-                <button mat-flat-button type="button" (click)="confirmAddRightUserEffectiveJoin()">Add</button>
-                <button mat-flat-button type="button" (click)="cancelAddRightUserEffectiveJoin()">Cancel</button>
+        <div class="maia-form-field maia-form-field--right">
+            <div class="maia-join-entries">
+                @for (join of rightJoinsForm; track join) {
+                    <div class="maia-join-entry">
+                        <span class="maia-join-name">{{ join().value().entityName }}</span>
+                        <button class="maia-join-remove-button" mat-icon-button type="button" (click)="removeRightJoin($index)">
+                            <mat-icon>delete</mat-icon>
+                        </button>
+                    </div>
+                }
             </div>
-        }
-        <div class="join-entries">
-            @for (join of rightJoinsForm; track join) {
-                <div class="join-entry">
-                    <span>{{ join().value().entityName }}</span>
-                    <button mat-icon-button type="button" class="join-remove-button" (click)="removeRightJoin($index)">
-                        <mat-icon>delete</mat-icon>
-                    </button>
+            <button class="maia-join-add-button" mat-stroked-button type="button" (click)="showRightJoinForm.set(true)">
+                <mat-icon>add</mat-icon> Add Right Entities
+            </button>
+            @if (showRightJoinForm()) {
+                <div class="maia-join-mini-form">
+                    <div class="maia-form-field maia-form-field--entity">
+                        <app-right-many-typeahead-v1
+                            [formField]="addRightJoinForm.entity"
+                            label="Right Entities"
+                            placeholder="Search Right Entities..."
+                        ></app-right-many-typeahead-v1>
+                    </div>
+                    <div class="maia-form-field maia-form-field--some-int-on-complex">
+                        <mat-form-field>
+                            <mat-label>Some Int On Complex</mat-label>
+                            <input matInput type="number" [formField]="addRightJoinForm.someIntOnComplex" />
+                        </mat-form-field>
+                    </div>
+                    <div class="maia-join-actions">
+                        <button class="maia-join-confirm-button" mat-flat-button type="button" (click)="confirmAddRightJoin()">Add</button>
+                        <button class="maia-join-cancel-button" mat-button type="button" (click)="cancelAddRightJoin()">Cancel</button>
+                    </div>
                 </div>
             }
         </div>
-        <button mat-stroked-button type="button" (click)="showRightJoinForm.set(true)">
-            <mat-icon>add</mat-icon> Add Right Entities
-        </button>
-        @if (showRightJoinForm()) {
-            <div class="join-mini-form">
-                <app-right-many-typeahead-v1
-                    [formField]="addRightJoinForm.entity"
-                    label="Right Entities"
-                    placeholder="Search Right Entities..."
-                ></app-right-many-typeahead-v1>
-                <mat-form-field>
-                    <mat-label>Some Int On Complex</mat-label>
-                    <input matInput type="number" [formField]="addRightJoinForm.someIntOnComplex" />
-                </mat-form-field>
-                <button mat-flat-button type="button" (click)="confirmAddRightJoin()">Add</button>
-                <button mat-flat-button type="button" (click)="cancelAddRightJoin()">Cancel</button>
-            </div>
-        }
     </div>
     <div class="maia-form-actions">
         <button class="maia-submit-button" mat-flat-button type="submit">Submit</button>

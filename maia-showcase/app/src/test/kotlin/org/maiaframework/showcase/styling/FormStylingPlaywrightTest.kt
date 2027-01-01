@@ -107,4 +107,34 @@ class FormStylingPlaywrightTest : AbstractPlaywrightTest() {
     }
 
 
+    @Test
+    fun `the form for adding a linked record has the inputs of each effective date side by side`() {
+
+        `log in as admin user`()
+
+        `navigate to the`(leftManyCreatePage)
+
+        leftManyCreatePage.assertOnPage()
+
+        val field = leftManyCreatePage.formField("right-user-effective")
+
+        field.locator(".maia-join-add-button").click()
+
+        listOf("effective-from", "effective-to").forEach { name ->
+
+            val inputs = field.locator(".maia-join-mini-form .maia-form-field--$name mat-form-field")
+
+            assertThat(inputs).hasCount(2)
+
+            val date = inputs.nth(0).boundingBox()
+            val time = inputs.nth(1).boundingBox()
+
+            assertThat(time.y).isEqualTo(date.y)
+            assertThat(time.x).isGreaterThanOrEqualTo(date.x + date.width)
+
+        }
+
+    }
+
+
 }
