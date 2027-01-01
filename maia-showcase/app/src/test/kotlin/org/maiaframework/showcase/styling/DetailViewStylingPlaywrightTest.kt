@@ -1,7 +1,9 @@
 package org.maiaframework.showcase.styling
 
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
+import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeAll
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.maiaframework.showcase.AbstractPlaywrightTest
 
@@ -22,6 +24,14 @@ class DetailViewStylingPlaywrightTest : AbstractPlaywrightTest() {
 
         // Simple entities are not covered by resetDatabaseState(), truncate separately
         jdbcOps.update("truncate maia.simple cascade")
+
+    }
+
+
+    @BeforeEach
+    fun logOut() {
+
+        `log out`()
 
     }
 
@@ -53,6 +63,39 @@ class DetailViewStylingPlaywrightTest : AbstractPlaywrightTest() {
 
         // The Default stylesheet says uppercase. The Showcase overrides it with a selector of no specificity.
         assertThat(label).hasCSS("text-transform", "none")
+
+    }
+
+
+    @Test
+    fun `the buttons of a page are between the title and the content, for the eye and for the Tab key`() {
+
+        `log in as admin user`()
+
+        `navigate to the`(simpleBlotterPage)
+
+        simpleBlotterPage.clickAddButton()
+
+        simpleCreatePage.apply {
+            assertOnPage()
+            fillCreateForm(someString = "framed-string")
+            clickSubmitButton()
+        }
+
+        simpleViewPage.assertOnPage()
+
+        assertThat(simpleViewPage.title).hasCSS("border-bottom-width", "2px")
+
+        val title = simpleViewPage.title.boundingBox()
+        val actions = simpleViewPage.actions.boundingBox()
+        val content = simpleViewPage.content.boundingBox()
+
+        assertThat(actions.y).isGreaterThanOrEqualTo(title.y + title.height)
+        assertThat(content.y).isGreaterThanOrEqualTo(actions.y + actions.height)
+
+        // DOCUMENT_POSITION_FOLLOWING: the content comes after the actions in the markup.
+        assertThat(simpleViewPage.actions.evaluate("a => a.compareDocumentPosition(a.parentElement.querySelector('.maia-page-content'))"))
+            .isEqualTo(4)
 
     }
 

@@ -38,13 +38,15 @@ class EntityHistoryBlotterPageHtmlRenderer(
 
             append("""
                 |<maia-page-layout pageTitle="${def.pageTitle}" dataPageId="${dataPageId}">
+                |    <div class="maia-page-actions">
+                |        <button matButton aria-label="View" (click)="onViewClicked()">
+                |            <mat-icon>visibility</mat-icon>
+                |            View
+                |        </button>
+                |    </div>
                 |    @if (entityId(); as id) {
                 |        <${blotterSelector} [entityId]="id" />
                 |    }
-                |    <button matButton aria-label="View" (click)="onViewClicked()">
-                |        <mat-icon>visibility</mat-icon>
-                |        View
-                |    </button>
                 |</maia-page-layout>
                 |""".trimMargin())
 

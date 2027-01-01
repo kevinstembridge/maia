@@ -1,6 +1,5 @@
-<div>
-  <div class="page-content">
-    <h1 class="page-title" [attr.data-page-id]="dataPageId">{{pageTitle}}</h1>
-    <ng-content></ng-content>
-  </div>
+<h1 class="maia-page-title" [attr.data-page-id]="dataPageId">{{pageTitle}}</h1>
+<ng-content select=".maia-page-actions"></ng-content>
+<div class="maia-page-content">
+  <ng-content></ng-content>
 </div>

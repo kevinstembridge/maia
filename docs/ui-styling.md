@@ -5,7 +5,7 @@ the **Styling contract**, and the application styles those classes in its own gl
 needed to change the styling. See [ADR 0021](adr/0021-generated-ui-carries-classes-and-the-application-owns-styling.md)
 for the reasoning.
 
-Detail views, forms with their many-to-many controls, dialogs and short ids follow the contract so far. The other generated components are being moved to it.
+Page frames, detail views, forms with their many-to-many controls, dialogs and short ids follow the contract so far. The other generated components are being moved to it.
 
 
 ## Class names
@@ -16,6 +16,10 @@ renames its class, and CSS that uses the old name stops applying without an erro
 
 | Class | Element |
 |---|---|
+| `maia-page` | The frame of a page |
+| `maia-page-title` | The title of a page |
+| `maia-page-actions` | The container of the buttons of a page. It comes straight after the title |
+| `maia-page-content` | Everything below the title and the buttons |
 | `maia-detail-view` | The host of every generated detail view |
 | `maia-detail-view--<entity>` | The same element, for one Entity |
 | `maia-detail-row` | A field of a detail view, or a read-only field of an edit form |
@@ -60,6 +64,23 @@ Detail rows are direct children of the element with `maia-detail-view`, so the r
   grid-template-columns: 1fr 1fr;
 }
 ```
+
+The title, the actions and the content are direct children of `maia-page`. By default the buttons are on a row below the
+title. This puts them beside it:
+
+```css
+.maia-page {
+  display: grid;
+  grid-template-columns: 1fr auto;
+}
+
+.maia-page-content {
+  grid-column: 1 / -1;
+}
+```
+
+A hand-written page gets the same frame from `<maia-page-layout>`. Put its buttons in a direct child with the class
+`maia-page-actions`.
 
 The fields of a form are direct children of `maia-form-fields`, and can be laid out the same way. The read-only fields
 of an edit form are detail rows in that container:
