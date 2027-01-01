@@ -56,6 +56,9 @@ class AngularReactiveFormComponentRenderer(
 ) {
 
 
+    override val hostClasses = StylingContract.hostClassesOfForm(angularFormDef.inlineFormOrDialog)
+
+
     private val formGroupFields = this.angularFormDef.formModelFields
 
 

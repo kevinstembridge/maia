@@ -12,13 +12,11 @@ import {ProblemDetail} from '@maia/maia-ui';
 
 @Component({
     imports: [MatDialogTitle, MatDialogContent, MatFormFieldModule, MatDialogActions, MatButtonModule],
+    host: {class: 'maia-dialog'},
     selector: 'app-subtype-link-country-entity-delete-dialog',
     templateUrl: './subtype-link-country-entity-delete-dialog.html'
 })
 export class SubtypeLinkCountryEntityDeleteDialog {
-
-
-    message?: string;
 
 
     problemDetail = signal<ProblemDetail | null>(null);

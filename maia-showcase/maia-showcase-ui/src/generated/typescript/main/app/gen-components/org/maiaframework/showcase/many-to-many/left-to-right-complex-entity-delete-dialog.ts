@@ -12,13 +12,11 @@ import {ProblemDetail} from '@maia/maia-ui';
 
 @Component({
     imports: [MatDialogTitle, MatDialogContent, MatFormFieldModule, MatDialogActions, MatButtonModule],
+    host: {class: 'maia-dialog'},
     selector: 'app-left-to-right-complex-entity-delete-dialog',
     templateUrl: './left-to-right-complex-entity-delete-dialog.html'
 })
 export class LeftToRightComplexEntityDeleteDialog {
-
-
-    message?: string;
 
 
     problemDetail = signal<ProblemDetail | null>(null);

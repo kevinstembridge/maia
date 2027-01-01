@@ -12,13 +12,11 @@ import {ProblemDetail} from '@maia/maia-ui';
 
 @Component({
     imports: [MatDialogTitle, MatDialogContent, MatFormFieldModule, MatDialogActions, MatButtonModule],
+    host: {class: 'maia-dialog'},
     selector: 'app-charlie-ag-grid-entity-delete-dialog',
     templateUrl: './charlie-ag-grid-entity-delete-dialog.html'
 })
 export class CharlieAgGridEntityDeleteDialog {
-
-
-    message?: string;
 
 
     problemDetail = signal<ProblemDetail | null>(null);

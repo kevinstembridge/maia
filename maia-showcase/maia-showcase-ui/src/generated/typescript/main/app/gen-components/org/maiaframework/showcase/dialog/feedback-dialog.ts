@@ -24,6 +24,7 @@ import {firstValueFrom} from 'rxjs';
         MatFormFieldModule,
         MatInputModule,
     ],
+    host: {class: 'maia-dialog'},
     selector: 'app-feedback-dialog',
     templateUrl: './feedback-dialog.html'
 })

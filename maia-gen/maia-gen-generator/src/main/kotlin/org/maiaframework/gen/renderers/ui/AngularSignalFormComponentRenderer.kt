@@ -30,6 +30,9 @@ class AngularSignalFormComponentRenderer(
 ) {
 
 
+    override val hostClasses = StylingContract.hostClassesOfForm(angularFormDef.inlineFormOrDialog)
+
+
     private val requestDtoFieldNames = this.angularFormDef.requestDtoDef.dtoFieldDefs.map { it.classFieldDef.classFieldName }.toSet()
 
 

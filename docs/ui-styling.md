@@ -5,7 +5,7 @@ the **Styling contract**, and the application styles those classes in its own gl
 needed to change the styling. See [ADR 0021](adr/0021-generated-ui-carries-classes-and-the-application-owns-styling.md)
 for the reasoning.
 
-Detail views, forms and short ids follow the contract so far. The other generated components are being moved to it.
+Detail views, forms, dialogs and short ids follow the contract so far. The other generated components are being moved to it.
 
 
 ## Class names
@@ -30,11 +30,13 @@ renames its class, and CSS that uses the old name stops applying without an erro
 | `maia-select` | The host of a generated select |
 | `maia-typeahead` | The host of a generated typeahead |
 | `maia-form-field-error` | An error message of one field |
-| `maia-form-error` | An error message of the whole form |
-| `maia-form-actions` | The container of the buttons of a form |
-| `maia-submit-button` | The button that submits a form |
-| `maia-cancel-button` | The button that cancels a form |
-| `maia-loading` | What is shown while a detail view or a form loads |
+| `maia-form-error` | An error message of the whole form or dialog |
+| `maia-form-actions` | The container of the buttons of a form or dialog |
+| `maia-submit-button` | The main button: it submits a form, or confirms a dialog |
+| `maia-cancel-button` | The button that cancels a form or dialog |
+| `maia-dialog` | The host of every generated dialog. A dialog with a form has the form classes too |
+| `maia-dialog-message` | The question or statement of a dialog without a form |
+| `maia-loading` | What is shown while a detail view, a form or a dialog loads |
 | `maia-short-id` | A shortened id with its copy button |
 | `maia-short-id-text` | The text of a short id |
 | `maia-short-id-copy` | The copy button of a short id |
@@ -64,6 +66,18 @@ of an edit form are detail rows in that container:
 ```
 
 By default a form is at most `36rem` wide. An application that wants a wide one sets `max-width` on `maia-form`.
+
+Generated dialogs look like the forms on pages. A rule on `maia-dialog` applies to all of them:
+
+```css
+.maia-dialog {
+  --mat-dialog-actions-alignment: start;
+}
+```
+
+Material gives the host of a dialog `display: contents`, so it has no box of its own. Inherited properties and variables
+set on it work, as do rules for the elements inside it, but a background, border or padding does not. Style the panel
+around it through Material's theme. The width is set in TypeScript, where the dialog is opened.
 
 
 ## The Default stylesheet

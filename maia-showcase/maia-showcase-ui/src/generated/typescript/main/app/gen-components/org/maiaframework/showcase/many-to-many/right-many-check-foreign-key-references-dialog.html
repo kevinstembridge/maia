@@ -1,10 +1,10 @@
 <h1 mat-dialog-title>Checking Foreign Key References</h1>
 <div mat-dialog-content>
     @if (checking) {
-        <mat-spinner></mat-spinner>
+        <div class="maia-loading"><mat-spinner></mat-spinner></div>
     }
     <app-message-panel [messageDetails]="messageDetails()"></app-message-panel>
 </div>
-<div mat-dialog-actions>
-    <button mat-flat-button (click)="onCancel()">Cancel</button>
+<div class="maia-form-actions" mat-dialog-actions>
+    <button class="maia-cancel-button" mat-button type="button" (click)="onCancel()">Cancel</button>
 </div>
