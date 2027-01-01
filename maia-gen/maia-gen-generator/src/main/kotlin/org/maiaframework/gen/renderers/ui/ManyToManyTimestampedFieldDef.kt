@@ -37,7 +37,7 @@ data class ManyToManyTimestampedFieldDef(
     val fieldName: String = otherSide.fieldName
     val displayName: String = otherSide.displayName
 
-    private val uniqueFieldName: String = "$fieldName$nameSuffix"
+    val uniqueFieldName: String = "$fieldName$nameSuffix"
     private val uniqueFieldNameUpper: String = firstToUpper("$fieldName$nameSuffix")
     private val uniqueDisplayName: String = "$displayName$nameSuffix"
 

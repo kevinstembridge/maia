@@ -10,11 +10,6 @@
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-
-    // The buttons that add a record to a many-to-many field keep their own width.
-    > button {
-      align-self: flex-start;
-    }
   }
 
   // The inputs of one field, such as the date and the time of a timestamp, share a row if there is room.

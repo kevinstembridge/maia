@@ -22,7 +22,7 @@ class LeftManyEditPage(
 
     fun assertJoinEntryVisible(entityName: String) {
 
-        page.locator(".join-entry")
+        page.locator(".maia-join-entry")
             .filter(Locator.FilterOptions().setHasText(entityName))
             .waitFor()
 
@@ -31,11 +31,11 @@ class LeftManyEditPage(
 
     fun removeJoinEntry(entityName: String) {
 
-        page.locator(".join-entry")
+        page.locator(".maia-join-entry")
             .filter(Locator.FilterOptions().setHasText(entityName))
-            .locator("button.join-remove-button")
+            .locator("button.maia-join-remove-button")
             .click()
-        page.locator(".join-entry")
+        page.locator(".maia-join-entry")
             .filter(Locator.FilterOptions().setHasText(entityName))
             .waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
 
@@ -44,8 +44,8 @@ class LeftManyEditPage(
 
     fun assertRightJoinEntryVisible(entityName: String) {
 
-        page.locator(".join-entries").nth(3)
-            .locator(".join-entry")
+        page.locator(".maia-join-entries").nth(3)
+            .locator(".maia-join-entry")
             .filter(Locator.FilterOptions().setHasText(entityName))
             .waitFor()
 
@@ -54,12 +54,12 @@ class LeftManyEditPage(
 
     fun removeRightJoinEntry(entityName: String) {
 
-        val section = page.locator(".join-entries").nth(3)
-        section.locator(".join-entry")
+        val section = page.locator(".maia-join-entries").nth(3)
+        section.locator(".maia-join-entry")
             .filter(Locator.FilterOptions().setHasText(entityName))
-            .locator("button.join-remove-button")
+            .locator("button.maia-join-remove-button")
             .click()
-        section.locator(".join-entry")
+        section.locator(".maia-join-entry")
             .filter(Locator.FilterOptions().setHasText(entityName))
             .waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
 

@@ -29,6 +29,10 @@ class LeftManyCreatePage(
     }
 
 
+    /** The wrapper of a field, found by the classes of the Styling contract. */
+    fun formField(name: String): Locator = page.locator(".maia-form-field--$name")
+
+
     fun clickAddRightEntityButton() {
 
         page.getByRole(AriaRole.BUTTON, Page.GetByRoleOptions().setName("Add Right Entities"))
@@ -39,7 +43,7 @@ class LeftManyCreatePage(
 
     fun searchAndSelectRightEntityInMiniForm(searchTerm: String) {
 
-        page.locator(".join-mini-form input[placeholder='Search Right Entities...']").fill(searchTerm)
+        page.locator(".maia-join-mini-form input[placeholder='Search Right Entities...']").fill(searchTerm)
         val option = page.locator("mat-option").filter(Locator.FilterOptions().setHasText(searchTerm))
         option.waitFor()
         option.evaluate("el => el.click()")
@@ -49,7 +53,7 @@ class LeftManyCreatePage(
 
     fun clickConfirmAddInMiniForm() {
 
-        val addButton = page.locator(".join-mini-form button[type='button']").filter(Locator.FilterOptions().setHasText("Add"))
+        val addButton = page.locator(".maia-join-mini-form button[type='button']").filter(Locator.FilterOptions().setHasText("Add"))
         addButton.click()
 
         // Confirming collapses the mini form, which moves everything below it (e.g. the Submit button).
@@ -69,7 +73,7 @@ class LeftManyCreatePage(
 
     fun searchAndSelectRightJoinEntityInMiniForm(searchTerm: String) {
 
-        page.locator(".join-mini-form input[placeholder='Search Right Entities...']").fill(searchTerm)
+        page.locator(".maia-join-mini-form input[placeholder='Search Right Entities...']").fill(searchTerm)
         val option = page.locator("mat-option").filter(Locator.FilterOptions().setHasText(searchTerm))
         option.waitFor()
         option.evaluate("el => el.click()")
@@ -79,7 +83,7 @@ class LeftManyCreatePage(
 
     fun clickConfirmAddRightJoinInMiniForm() {
 
-        val addButton = page.locator(".join-mini-form button[type='button']").filter(Locator.FilterOptions().setHasText("Add"))
+        val addButton = page.locator(".maia-join-mini-form button[type='button']").filter(Locator.FilterOptions().setHasText("Add"))
         addButton.click()
 
         // Confirming collapses the mini form, which moves everything below it (e.g. the Submit button).
