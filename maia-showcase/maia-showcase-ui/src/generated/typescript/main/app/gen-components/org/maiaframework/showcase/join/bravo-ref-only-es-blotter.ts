@@ -20,6 +20,7 @@ import {ColDef, FilterModel, GridApi, GridReadyEvent, ICellRendererParams, RowMo
 @Component({
     imports: [AgGridAngular, FormsModule, MatButtonModule, MatIconModule],
     providers: [BravoRefOnlyEsBlotterService, BravoRefOnlyEsBlotterAgGridDatasource, DecimalPipe],
+    host: {class: 'maia-blotter maia-blotter--bravo-ref-only-es'},
     selector: 'app-bravo-ref-only-es-blotter',
     templateUrl: './bravo-ref-only-es-blotter.html'
 })

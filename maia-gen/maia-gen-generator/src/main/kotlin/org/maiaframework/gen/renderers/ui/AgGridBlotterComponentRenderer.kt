@@ -11,7 +11,6 @@ import org.maiaframework.gen.spec.definition.EntityCreatePageDef
 import org.maiaframework.gen.spec.definition.EntityDetailViewDef
 import org.maiaframework.gen.spec.definition.EntityEditPageDef
 import org.maiaframework.gen.spec.definition.Pipes
-import org.maiaframework.gen.spec.definition.flags.SearchModelType
 import org.maiaframework.gen.spec.definition.lang.BigDecimalFieldType
 import org.maiaframework.gen.spec.definition.lang.ListFieldType
 import org.maiaframework.gen.spec.definition.lang.EntityRefFieldType
@@ -368,16 +367,12 @@ class AgGridBlotterComponentRenderer(
                 |@Component({
                 |    imports: [AgGridAngular, FormsModule, MatButtonModule, MatIconModule],
                 |    providers: [${providers()}],
+                |    host: {class: '${StylingContract.blotterClasses(this.blotterDef.blotterComponent.baseName)}'},
                 |    selector: '${this.blotterDef.blotterComponent.componentSelector}',
                 |    templateUrl: './${this.blotterDef.blotterComponent.htmlFileName}'
+                |})
                 |""".trimMargin()
         )
-
-        if (this.blotterDef.searchModelType == SearchModelType.MAIA) {
-            appendLine("    styleUrls: ['./${this.blotterDef.blotterComponentScssFileName}'],")
-        }
-
-        appendLine("})")
 
     }
 

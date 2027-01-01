@@ -21,6 +21,7 @@ import {ColDef, FilterModel, GridApi, GridReadyEvent, ICellRendererParams, RowMo
 @Component({
     imports: [AgGridAngular, FormsModule, MatButtonModule, MatIconModule],
     providers: [LeftToRightSimpleBlotterService, LeftToRightSimpleBlotterAgGridDatasource, DecimalPipe],
+    host: {class: 'maia-blotter maia-blotter--left-to-right-simple'},
     selector: 'app-left-to-right-simple-blotter',
     templateUrl: './left-to-right-simple-blotter.html'
 })

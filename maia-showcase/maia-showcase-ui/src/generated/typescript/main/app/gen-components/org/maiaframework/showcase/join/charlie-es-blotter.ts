@@ -21,6 +21,7 @@ import {ColDef, FilterModel, GridApi, GridReadyEvent, ICellRendererParams, RowMo
 @Component({
     imports: [AgGridAngular, FormsModule, MatButtonModule, MatIconModule],
     providers: [CharlieEsBlotterService, CharlieEsBlotterAgGridDatasource, DecimalPipe],
+    host: {class: 'maia-blotter maia-blotter--charlie-es'},
     selector: 'app-charlie-es-blotter',
     templateUrl: './charlie-es-blotter.html'
 })

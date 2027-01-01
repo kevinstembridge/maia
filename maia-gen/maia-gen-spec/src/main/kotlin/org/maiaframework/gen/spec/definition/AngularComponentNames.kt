@@ -16,7 +16,6 @@ class AngularComponentNames(packageName: PackageName, val baseName: String) {
     val agGridDatasourceTypescriptImport = TypescriptImport(agGridDatasourceClassName, "@$genComponentsBaseDir/$agGridDatasourceClassName")
     val agGridDatasourceRenderedFilePath = "$genComponentsBaseDir/${agGridDatasourceClassName}.ts"
     val htmlFileName = "${componentNameKebab}.html"
-    val componentScssFileName = "${componentNameKebab}.scss"
     val componentSelector = "app-$componentNameKebab"
     val componentImportStatement = "import {$componentName} from '@$genComponentsBaseDir/${componentNameKebab}';"
     val componentTypescriptImport = TypescriptImport(componentName, "@$genComponentsBaseDir/${componentNameKebab}")
@@ -31,7 +30,6 @@ class AngularComponentNames(packageName: PackageName, val baseName: String) {
     val serviceTypescriptImport = TypescriptImport(serviceName, "@$genComponentsBaseDir/${serviceNameKebab}")
     val componentRenderedFilePath = "$genComponentsBaseDir/${componentNameKebab}.ts"
     val serviceRenderedFilePath = "$genComponentsBaseDir/${serviceNameKebab}.ts"
-    val componentScssRenderedFilePath = "$genComponentsBaseDir/$componentScssFileName"
     val htmlRenderedFilePath = "$genComponentsBaseDir/$htmlFileName"
     val htmlFormName = HtmlFormName(firstToUpper(baseName))
 

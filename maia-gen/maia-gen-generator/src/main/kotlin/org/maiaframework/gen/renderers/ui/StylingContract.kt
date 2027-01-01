@@ -43,6 +43,11 @@ object StylingContract {
         withVariant("maia-form-field", fieldName)
 
 
+    /** @param blotterName the base name of the blotter's component, which ends in "Blotter" */
+    fun blotterClasses(blotterName: String): String =
+        withVariant("maia-blotter", blotterName.removeSuffix("Blotter"))
+
+
     private fun withVariant(className: String, nameInSpec: String): String =
         "$className $className--${toKebabCase(nameInSpec)}"
 

@@ -21,6 +21,7 @@ import {ColDef, FilterModel, GridApi, GridReadyEvent, ICellRendererParams, RowMo
 @Component({
     imports: [AgGridAngular, FormsModule, MatButtonModule, MatIconModule],
     providers: [DeltaEsBlotterService, DeltaEsBlotterAgGridDatasource, DecimalPipe],
+    host: {class: 'maia-blotter maia-blotter--delta-es'},
     selector: 'app-delta-es-blotter',
     templateUrl: './delta-es-blotter.html'
 })

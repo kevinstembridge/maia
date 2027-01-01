@@ -23,6 +23,7 @@ import {DateTime} from 'luxon';
 @Component({
     imports: [AgGridAngular, FormsModule, MatButtonModule, MatIconModule],
     providers: [LeftToRightComplexBlotterService, LeftToRightComplexBlotterAgGridDatasource, DecimalPipe],
+    host: {class: 'maia-blotter maia-blotter--left-to-right-complex'},
     selector: 'app-left-to-right-complex-blotter',
     templateUrl: './left-to-right-complex-blotter.html'
 })

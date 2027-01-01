@@ -20,6 +20,7 @@ import {ColDef, FilterModel, GridApi, GridReadyEvent, ICellRendererParams, RowMo
 @Component({
     imports: [AgGridAngular, FormsModule, MatButtonModule, MatIconModule],
     providers: [DeltaHzBlotterService, DecimalPipe],
+    host: {class: 'maia-blotter maia-blotter--delta-hz'},
     selector: 'app-delta-hz-blotter',
     templateUrl: './delta-hz-blotter.html'
 })

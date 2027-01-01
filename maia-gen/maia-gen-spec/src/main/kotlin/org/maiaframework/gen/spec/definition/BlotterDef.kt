@@ -162,15 +162,6 @@ class BlotterDef(
     val blotterServiceImportStatement = blotterComponent.serviceImportStatement
 
 
-    private val ngMatTableComponentKebabCase = "${dtoBaseName.toKebabCase()}-blotter"
-
-
-    val blotterScssPath = blotterComponent.componentScssRenderedFilePath
-
-
-    val blotterComponentScssFileName = "${ngMatTableComponentKebabCase}.component.scss"
-
-
     val dtoClassFields = blotterColumnDefs
         .mapNotNull { when (it) {
             is BlotterActionColumnDef -> null

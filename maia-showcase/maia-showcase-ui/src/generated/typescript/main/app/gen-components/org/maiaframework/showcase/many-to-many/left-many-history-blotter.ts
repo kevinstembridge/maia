@@ -16,6 +16,7 @@ import {ColDef, GridApi, GridReadyEvent, RowModelType} from 'ag-grid-community';
 @Component({
     imports: [AgGridAngular, FormsModule, MatButtonModule, MatIconModule],
     providers: [LeftManyHistoryBlotterAgGridDatasource],
+    host: {class: 'maia-blotter maia-blotter--left-many-history'},
     selector: 'app-left-many-history-blotter',
     templateUrl: './left-many-history-blotter.html'
 })

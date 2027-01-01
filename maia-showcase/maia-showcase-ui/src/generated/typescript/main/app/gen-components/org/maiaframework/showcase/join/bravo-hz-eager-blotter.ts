@@ -20,6 +20,7 @@ import {ColDef, FilterModel, GridApi, GridReadyEvent, ICellRendererParams, RowMo
 @Component({
     imports: [AgGridAngular, FormsModule, MatButtonModule, MatIconModule],
     providers: [BravoHzEagerBlotterService, DecimalPipe],
+    host: {class: 'maia-blotter maia-blotter--bravo-hz-eager'},
     selector: 'app-bravo-hz-eager-blotter',
     templateUrl: './bravo-hz-eager-blotter.html'
 })

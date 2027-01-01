@@ -49,6 +49,7 @@ class TimelineBlotterComponentRenderer(
         appendLine("@Component({")
         appendLine("    imports: [AgGridAngular, FormsModule, MatButtonModule, MatIconModule],")
         appendLine("    providers: [${def.datasourceClassName}],")
+        appendLine("    host: {class: '${StylingContract.blotterClasses(def.blotterComponentNames.baseName)}'},")
         appendLine("    selector: '${def.blotterComponentNames.componentSelector}',")
         appendLine("    templateUrl: './${def.blotterComponentNames.htmlFileName}'")
         appendLine("})")

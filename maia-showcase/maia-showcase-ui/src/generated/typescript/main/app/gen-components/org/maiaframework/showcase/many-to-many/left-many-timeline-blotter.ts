@@ -16,6 +16,7 @@ import {ColDef, GridApi, GridReadyEvent, RowModelType} from 'ag-grid-community';
 @Component({
     imports: [AgGridAngular, FormsModule, MatButtonModule, MatIconModule],
     providers: [LeftManyTimelineBlotterAgGridDatasource],
+    host: {class: 'maia-blotter maia-blotter--left-many-timeline'},
     selector: 'app-left-many-timeline-blotter',
     templateUrl: './left-many-timeline-blotter.html'
 })

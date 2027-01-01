@@ -16,6 +16,7 @@ import {ColDef, GridApi, GridReadyEvent, RowModelType} from 'ag-grid-community';
 @Component({
     imports: [AgGridAngular, FormsModule, MatButtonModule, MatIconModule],
     providers: [PersonHistoryBlotterAgGridDatasource],
+    host: {class: 'maia-blotter maia-blotter--person-history'},
     selector: 'app-person-history-blotter',
     templateUrl: './person-history-blotter.html'
 })

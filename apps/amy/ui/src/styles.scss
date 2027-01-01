@@ -14,18 +14,6 @@ body {
   box-sizing: border-box;
 }
 
-.h-screen {
-  height: 100vh;
-}
-
-.flex {
-  display: flex;
-}
-
-.ms-auto {
-  margin-inline-start: auto;
-}
-
 // Chart tooltips are rendered by AG Charts outside any component view, so their styles are global
 .chart-tooltip-heading {
   display: flex;

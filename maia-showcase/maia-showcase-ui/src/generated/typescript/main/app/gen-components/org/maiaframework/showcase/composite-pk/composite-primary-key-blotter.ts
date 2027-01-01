@@ -25,6 +25,7 @@ import {DateTime} from 'luxon';
 @Component({
     imports: [AgGridAngular, FormsModule, MatButtonModule, MatIconModule],
     providers: [CompositePrimaryKeyBlotterService, CompositePrimaryKeyBlotterAgGridDatasource, DecimalPipe],
+    host: {class: 'maia-blotter maia-blotter--composite-primary-key'},
     selector: 'app-composite-primary-key-blotter',
     templateUrl: './composite-primary-key-blotter.html'
 })

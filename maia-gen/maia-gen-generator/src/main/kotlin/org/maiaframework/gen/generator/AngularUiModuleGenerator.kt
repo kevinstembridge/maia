@@ -15,7 +15,6 @@ import org.maiaframework.gen.renderers.ui.BlotterHtmlRenderer
 import org.maiaframework.gen.renderers.ui.BlotterPageComponentRenderer
 import org.maiaframework.gen.renderers.ui.BlotterPageHtmlRenderer
 import org.maiaframework.gen.renderers.ui.BlotterRoutesRenderer
-import org.maiaframework.gen.renderers.ui.BlotterScssRenderer
 import org.maiaframework.gen.renderers.ui.BlotterServiceTypescriptRenderer
 import org.maiaframework.gen.renderers.ui.CheckForeignKeyReferencesDialogComponentRenderer
 import org.maiaframework.gen.renderers.ui.CheckForeignKeyReferencesDialogHtmlRenderer
@@ -665,10 +664,7 @@ class AngularUiModuleGenerator(
 
             when (it.searchModelType) {
                 SearchModelType.AG_GRID -> AgGridBlotterHtmlRenderer(it).renderToDir(this.typescriptOutputDir)
-                SearchModelType.MAIA -> {
-                    BlotterHtmlRenderer(it).renderToDir(this.typescriptOutputDir)
-                    BlotterScssRenderer(it).renderToDir(this.typescriptOutputDir)
-                }
+                SearchModelType.MAIA -> BlotterHtmlRenderer(it).renderToDir(this.typescriptOutputDir)
             }
 
         }
