@@ -268,7 +268,7 @@ class AngularSignalFormConditionalPresenceTest {
         val html = tempDir.walkTopDown().single { it.isFile }.readText()
 
         assertThat(html)
-            .contains("dialogForm.parent().touched() && dialogForm.parent().invalid()")
+            .contains("@for (error of dialogForm.parent().errors(); track error) {")
             .contains("""<mat-error class="maia-form-field-error">{{ error.message }}</mat-error>""")
 
     }
@@ -281,7 +281,7 @@ class AngularSignalFormConditionalPresenceTest {
 
         val html = tempDir.walkTopDown().single { it.isFile }.readText()
 
-        assertThat(html).contains("dialogForm.parent().touched() && dialogForm.parent().invalid()")
+        assertThat(html).contains("@for (error of dialogForm.parent().errors(); track error) {")
 
     }
 

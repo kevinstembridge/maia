@@ -131,6 +131,10 @@ object MatFormFieldRenderer {
 
 
     /**
+     * The errors are in one block, with no other around it. Angular passes a block to the error slot of the
+     * `mat-form-field` only if the `mat-error` is its direct content, and otherwise shows it inside the border of the
+     * input. The `mat-form-field` itself shows errors only once the field has been touched and is invalid.
+     *
      * Signal forms own the `name` attribute of a control, so each control is given an `id` for tests to locate it by.
      */
     private fun renderSignalFormFieldErrors(
@@ -146,10 +150,8 @@ object MatFormFieldRenderer {
         if (withFieldErrors || classFieldDef.hasAnyValidationConstraints() || classFieldDef.isUnique) {
 
             r.blankLine()
-            r.appendLine("$indent@if (dialogForm.$classFieldName().touched() && dialogForm.$classFieldName().invalid()) {")
-            r.appendLine("$indent    @for (error of dialogForm.$classFieldName().errors(); track error) {")
-            r.appendLine("$indent        <mat-error class=\"maia-form-field-error\">{{ error.message }}</mat-error>")
-            r.appendLine("$indent    }")
+            r.appendLine("$indent@for (error of dialogForm.$classFieldName().errors(); track error) {")
+            r.appendLine("$indent    <mat-error class=\"maia-form-field-error\">{{ error.message }}</mat-error>")
             r.appendLine("$indent}")
 
         }

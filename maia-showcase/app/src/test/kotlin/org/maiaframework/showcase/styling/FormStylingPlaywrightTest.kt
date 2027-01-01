@@ -3,6 +3,7 @@ package org.maiaframework.showcase.styling
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeAll
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.maiaframework.showcase.AbstractPlaywrightTest
 
@@ -20,6 +21,14 @@ class FormStylingPlaywrightTest : AbstractPlaywrightTest() {
         initAdminUserFixture()
 
         fixtures.resetDatabaseState()
+
+    }
+
+
+    @BeforeEach
+    fun logOut() {
+
+        `log out`()
 
     }
 
@@ -53,6 +62,22 @@ class FormStylingPlaywrightTest : AbstractPlaywrightTest() {
         val other = allFieldTypesCreatePage.formField("some-string").locator("mat-form-field").boundingBox()
 
         assertThat(other.width).isEqualTo(form.width)
+
+    }
+
+
+    @Test
+    fun `the error of a field is shown below its input, once the field has been touched`() {
+
+        `log in as admin user`()
+
+        `navigate to the`(simpleCreatePage)
+
+        simpleCreatePage.apply {
+            assertOnPage()
+            assertNoErrorIsShown()
+            assertRequiredErrorIsShownBelowTheInput()
+        }
 
     }
 

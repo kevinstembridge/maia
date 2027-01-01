@@ -27,10 +27,8 @@
                     matInput
                 />
 
-                @if (dialogForm.name().touched() && dialogForm.name().invalid()) {
-                    @for (error of dialogForm.name().errors(); track error) {
-                        <mat-error class="maia-form-field-error">{{ error.message }}</mat-error>
-                    }
+                @for (error of dialogForm.name().errors(); track error) {
+                    <mat-error class="maia-form-field-error">{{ error.message }}</mat-error>
                 }
 
             </mat-form-field>

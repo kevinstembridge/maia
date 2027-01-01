@@ -93,6 +93,23 @@ class FormStylingContractTest {
     }
 
 
+    /** Angular puts a block in the error slot of a mat-form-field only if the error is the block's direct content. */
+    @Test
+    fun `the errors of a signal form field are in a single block, so that they show below the input`() {
+
+        assertThat(createForm(AngularFormSystem.SIGNAL))
+            .contains(
+                """
+                |                @for (error of dialogForm.routeName().errors(); track error) {
+                |                    <mat-error class="maia-form-field-error">{{ error.message }}</mat-error>
+                |                }
+                |""".trimMargin()
+            )
+            .doesNotContain("dialogForm.routeName().touched()")
+
+    }
+
+
     @ParameterizedTest
     @EnumSource(AngularFormSystem::class)
     fun `Submit is filled, Cancel is plain, and both are in the form actions`(system: AngularFormSystem) {

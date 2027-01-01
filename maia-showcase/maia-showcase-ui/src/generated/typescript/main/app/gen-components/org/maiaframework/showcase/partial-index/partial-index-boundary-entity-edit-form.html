@@ -14,10 +14,8 @@
                     }
                 </mat-select>
 
-                @if (dialogForm.type().touched() && dialogForm.type().invalid()) {
-                    @for (error of dialogForm.type().errors(); track error) {
-                        <mat-error class="maia-form-field-error">{{ error.message }}</mat-error>
-                    }
+                @for (error of dialogForm.type().errors(); track error) {
+                    <mat-error class="maia-form-field-error">{{ error.message }}</mat-error>
                 }
             </mat-form-field>
         </div>
@@ -31,10 +29,8 @@
                     matInput
                 />
 
-                @if (dialogForm.name().touched() && dialogForm.name().invalid()) {
-                    @for (error of dialogForm.name().errors(); track error) {
-                        <mat-error class="maia-form-field-error">{{ error.message }}</mat-error>
-                    }
+                @for (error of dialogForm.name().errors(); track error) {
+                    <mat-error class="maia-form-field-error">{{ error.message }}</mat-error>
                 }
 
             </mat-form-field>
@@ -49,10 +45,8 @@
                     matInput
                 />
 
-                @if (dialogForm.shortcode().touched() && dialogForm.shortcode().invalid()) {
-                    @for (error of dialogForm.shortcode().errors(); track error) {
-                        <mat-error class="maia-form-field-error">{{ error.message }}</mat-error>
-                    }
+                @for (error of dialogForm.shortcode().errors(); track error) {
+                    <mat-error class="maia-form-field-error">{{ error.message }}</mat-error>
                 }
 
             </mat-form-field>
