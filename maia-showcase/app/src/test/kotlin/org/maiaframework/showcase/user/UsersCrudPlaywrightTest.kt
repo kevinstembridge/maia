@@ -3,6 +3,7 @@ package org.maiaframework.showcase.user
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.maiaframework.domain.party.FirstName
 import org.maiaframework.showcase.AbstractPlaywrightTest
 import org.maiaframework.showcase.Authority
 import org.maiaframework.showcase.testing.fixtures.UserFixture
@@ -20,7 +21,13 @@ class UsersCrudPlaywrightTest : AbstractPlaywrightTest() {
 
         anotherUser = fixtures.aUser(
             loginMailVerified = true,
-            { it.copy(authorities = listOf(org.maiaframework.domain.auth.Authority(Authority.READ.name))) }
+            {
+                it.copy(
+                    authorities = listOf(org.maiaframework.domain.auth.Authority(Authority.READ.name)),
+                    // The test finds the row by name. The names of fixtures are random, and the admin user could have the same one.
+                    firstName = FirstName("Another")
+                )
+            }
         )
 
         fixtures.resetDatabaseState()
