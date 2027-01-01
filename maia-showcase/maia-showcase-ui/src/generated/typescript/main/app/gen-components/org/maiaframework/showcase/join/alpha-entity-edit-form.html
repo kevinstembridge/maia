@@ -1,43 +1,43 @@
-<form novalidate (submit)="onSubmit($event)">
-    <div>
-        @if (problemDetail()) {
-            <p class="alert alert-warning" role="alert">{{ problemDetail()!.title }}</p>
-        }
-        <mat-form-field appearance="outline">
-            <mat-label>Some Int</mat-label>
-            <input
-                [formField]="dialogForm.someInt"
-                id="someInt"
-                type="number"
-                matInput
-            />
+<form class="maia-form maia-form--alpha" novalidate (submit)="onSubmit($event)">
+    @if (problemDetail()) {
+        <p class="maia-form-error" role="alert">{{ problemDetail()!.title }}</p>
+    }
+    <div class="maia-form-fields">
+        <div class="maia-form-field maia-form-field--some-int">
+            <mat-form-field>
+                <mat-label>Some Int</mat-label>
+                <input
+                    [formField]="dialogForm.someInt"
+                    id="someInt"
+                    type="number"
+                    matInput
+                />
 
-            @if (dialogForm.someInt().touched() && dialogForm.someInt().invalid()) {
                 @for (error of dialogForm.someInt().errors(); track error) {
-                    <mat-error>{{ error.message }}</mat-error>
+                    <mat-error class="maia-form-field-error">{{ error.message }}</mat-error>
                 }
-            }
 
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-            <mat-label>Some String</mat-label>
-            <input
-                [formField]="dialogForm.someString"
-                id="someString"
-                type="text"
-                matInput
-            />
+            </mat-form-field>
+        </div>
+        <div class="maia-form-field maia-form-field--some-string">
+            <mat-form-field>
+                <mat-label>Some String</mat-label>
+                <input
+                    [formField]="dialogForm.someString"
+                    id="someString"
+                    type="text"
+                    matInput
+                />
 
-            @if (dialogForm.someString().touched() && dialogForm.someString().invalid()) {
                 @for (error of dialogForm.someString().errors(); track error) {
-                    <mat-error>{{ error.message }}</mat-error>
+                    <mat-error class="maia-form-field-error">{{ error.message }}</mat-error>
                 }
-            }
 
-        </mat-form-field>
+            </mat-form-field>
+        </div>
     </div>
-    <div class="form-actions">
-        <button mat-flat-button type="submit" color="primary">Submit</button>
-        <button mat-flat-button type="button" (click)="onCancelClicked()">Cancel</button>
+    <div class="maia-form-actions">
+        <button class="maia-submit-button" mat-flat-button type="submit">Submit</button>
+        <button class="maia-cancel-button" mat-button type="button" (click)="onCancelClicked()">Cancel</button>
     </div>
 </form>

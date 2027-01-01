@@ -1,48 +1,50 @@
-<form novalidate (submit)="onSubmit($event)">
-    <div>
-        @if (problemDetail()) {
-            <p class="alert alert-warning" role="alert">{{ problemDetail()!.title }}</p>
-        }
-        <mat-form-field appearance="outline">
-            <mat-label>Some Int</mat-label>
-            <input
-                [formField]="dialogForm.someInt"
-                id="someInt"
-                type="number"
-                matInput
-            />
+<form class="maia-form maia-form--right-many" novalidate (submit)="onSubmit($event)">
+    @if (problemDetail()) {
+        <p class="maia-form-error" role="alert">{{ problemDetail()!.title }}</p>
+    }
+    <div class="maia-form-fields">
+        <div class="maia-form-field maia-form-field--some-int">
+            <mat-form-field>
+                <mat-label>Some Int</mat-label>
+                <input
+                    [formField]="dialogForm.someInt"
+                    id="someInt"
+                    type="number"
+                    matInput
+                />
 
-            @if (dialogForm.someInt().touched() && dialogForm.someInt().invalid()) {
                 @for (error of dialogForm.someInt().errors(); track error) {
-                    <mat-error>{{ error.message }}</mat-error>
+                    <mat-error class="maia-form-field-error">{{ error.message }}</mat-error>
                 }
-            }
 
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-            <mat-label>Some String</mat-label>
-            <input
-                [formField]="dialogForm.someString"
-                id="someString"
-                type="text"
-                matInput
-            />
+            </mat-form-field>
+        </div>
+        <div class="maia-form-field maia-form-field--some-string">
+            <mat-form-field>
+                <mat-label>Some String</mat-label>
+                <input
+                    [formField]="dialogForm.someString"
+                    id="someString"
+                    type="text"
+                    matInput
+                />
 
-            @if (dialogForm.someString().touched() && dialogForm.someString().invalid()) {
                 @for (error of dialogForm.someString().errors(); track error) {
-                    <mat-error>{{ error.message }}</mat-error>
+                    <mat-error class="maia-form-field-error">{{ error.message }}</mat-error>
                 }
-            }
 
-        </mat-form-field>
-        <app-left-many-typeahead-v1
-            chips
-            label="Left Simple Entities"
-            placeholder="Search Left Simple Entities..."
-            [selected]="selectedLeftSimpleEntities()"
-            (added)="addLeftSimpleEntity($event)"
-            (removed)="removeLeftSimpleEntity($event)"
-        ></app-left-many-typeahead-v1>
+            </mat-form-field>
+        </div>
+        <div class="maia-form-field maia-form-field--left-simple">
+            <app-left-many-typeahead-v1
+                chips
+                label="Left Simple Entities"
+                placeholder="Search Left Simple Entities..."
+                [selected]="selectedLeftSimpleEntities()"
+                (added)="addLeftSimpleEntity($event)"
+                (removed)="removeLeftSimpleEntity($event)"
+            ></app-left-many-typeahead-v1>
+        </div>
         <div class="join-entries">
             @for (join of leftSystemEffectiveJoinsForm; track join) {
                 <div class="join-entry">
@@ -95,28 +97,28 @@
             @for (join of leftUserEffectiveJoinsForm; track join) {
                 <div class="join-entry">
                     <span>{{ join().value().entityName }}</span>
-                    <mat-form-field appearance="outline">
+                    <mat-form-field>
                         <mat-label>Effective From Date</mat-label>
                         <input matInput class="join-effective-from-date" [matDatepicker]="effectiveFromDatePicker"
                             [formField]="join.effectiveFrom" />
                         <mat-datepicker-toggle matIconSuffix [for]="effectiveFromDatePicker"></mat-datepicker-toggle>
                         <mat-datepicker #effectiveFromDatePicker></mat-datepicker>
                     </mat-form-field>
-                    <mat-form-field appearance="outline">
+                    <mat-form-field>
                         <mat-label>Effective From Time</mat-label>
                         <input matInput class="join-effective-from-time" [matTimepicker]="effectiveFromTimePicker"
                             [formField]="join.effectiveFrom" />
                         <mat-timepicker #effectiveFromTimePicker></mat-timepicker>
                         <mat-timepicker-toggle matSuffix [for]="effectiveFromTimePicker"></mat-timepicker-toggle>
                     </mat-form-field>
-                    <mat-form-field appearance="outline">
+                    <mat-form-field>
                         <mat-label>Effective To Date</mat-label>
                         <input matInput class="join-effective-to-date" [matDatepicker]="effectiveToDatePicker"
                             [formField]="join.effectiveTo" />
                         <mat-datepicker-toggle matIconSuffix [for]="effectiveToDatePicker"></mat-datepicker-toggle>
                         <mat-datepicker #effectiveToDatePicker></mat-datepicker>
                     </mat-form-field>
-                    <mat-form-field appearance="outline">
+                    <mat-form-field>
                         <mat-label>Effective To Time</mat-label>
                         <input matInput class="join-effective-to-time" [matTimepicker]="effectiveToTimePicker"
                             [formField]="join.effectiveTo" />
@@ -139,28 +141,28 @@
                     label="Left User Effective Entities"
                     placeholder="Search Left User Effective Entities..."
                 ></app-left-many-typeahead-v1>
-                <mat-form-field appearance="outline">
+                <mat-form-field>
                     <mat-label>Effective From Date</mat-label>
                     <input matInput [matDatepicker]="effectiveFromPickerleftUserEffective"
                         [formField]="addLeftUserEffectiveJoinForm.effectiveFrom" />
                     <mat-datepicker-toggle matIconSuffix [for]="effectiveFromPickerleftUserEffective"></mat-datepicker-toggle>
                     <mat-datepicker #effectiveFromPickerleftUserEffective></mat-datepicker>
                 </mat-form-field>
-                <mat-form-field appearance="outline">
+                <mat-form-field>
                     <mat-label>Effective From Time</mat-label>
                     <input matInput [matTimepicker]="effectiveFromTimepickerleftUserEffective"
                         [formField]="addLeftUserEffectiveJoinForm.effectiveFrom" />
                     <mat-timepicker #effectiveFromTimepickerleftUserEffective></mat-timepicker>
                     <mat-timepicker-toggle matSuffix [for]="effectiveFromTimepickerleftUserEffective"></mat-timepicker-toggle>
                 </mat-form-field>
-                <mat-form-field appearance="outline">
+                <mat-form-field>
                     <mat-label>Effective To Date</mat-label>
                     <input matInput [matDatepicker]="effectiveToPickerleftUserEffective"
                         [formField]="addLeftUserEffectiveJoinForm.effectiveTo" />
                     <mat-datepicker-toggle matIconSuffix [for]="effectiveToPickerleftUserEffective"></mat-datepicker-toggle>
                     <mat-datepicker #effectiveToPickerleftUserEffective></mat-datepicker>
                 </mat-form-field>
-                <mat-form-field appearance="outline">
+                <mat-form-field>
                     <mat-label>Effective To Time</mat-label>
                     <input matInput [matTimepicker]="effectiveToTimepickerleftUserEffective"
                         [formField]="addLeftUserEffectiveJoinForm.effectiveTo" />
@@ -191,7 +193,7 @@
                     label="Left Entities"
                     placeholder="Search Left Entities..."
                 ></app-left-many-typeahead-v1>
-                <mat-form-field appearance="outline">
+                <mat-form-field>
                     <mat-label>Some Int On Complex</mat-label>
                     <input matInput type="number" [formField]="addLeftJoinForm.someIntOnComplex" />
                 </mat-form-field>
@@ -200,8 +202,8 @@
             </div>
         }
     </div>
-    <div class="form-actions">
-        <button mat-flat-button type="submit" color="primary">Submit</button>
-        <button mat-flat-button type="button" (click)="onCancelClicked()">Cancel</button>
+    <div class="maia-form-actions">
+        <button class="maia-submit-button" mat-flat-button type="submit">Submit</button>
+        <button class="maia-cancel-button" mat-button type="button" (click)="onCancelClicked()">Cancel</button>
     </div>
 </form>

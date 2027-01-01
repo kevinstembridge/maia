@@ -1,8 +1,8 @@
-<form novalidate (submit)="onSubmit($event)">
-    <div>
-        @if (problemDetail()) {
-            <p class="alert alert-warning" role="alert">{{ problemDetail()!.title }}</p>
-        }
+<form class="maia-form maia-form--left-to-right-complex" novalidate (submit)="onSubmit($event)">
+    @if (problemDetail()) {
+        <p class="maia-form-error" role="alert">{{ problemDetail()!.title }}</p>
+    }
+    <div class="maia-form-fields">
         <div class="maia-detail-row maia-detail-row--effective-from">
             <span class="maia-detail-label">Effective From</span>
             <span class="maia-detail-value">{{ fetchedDto()?.effectiveFrom }}</span>
@@ -11,57 +11,57 @@
             <span class="maia-detail-label">Effective To</span>
             <span class="maia-detail-value">{{ fetchedDto()?.effectiveTo }}</span>
         </div>
-        <mat-form-field appearance="outline">
-            <mat-label>Some Int On Complex</mat-label>
-            <input
-                [formField]="dialogForm.someIntOnComplex"
-                id="someIntOnComplex"
-                type="number"
-                matInput
-            />
+        <div class="maia-form-field maia-form-field--some-int-on-complex">
+            <mat-form-field>
+                <mat-label>Some Int On Complex</mat-label>
+                <input
+                    [formField]="dialogForm.someIntOnComplex"
+                    id="someIntOnComplex"
+                    type="number"
+                    matInput
+                />
 
-            @if (dialogForm.someIntOnComplex().touched() && dialogForm.someIntOnComplex().invalid()) {
                 @for (error of dialogForm.someIntOnComplex().errors(); track error) {
-                    <mat-error>{{ error.message }}</mat-error>
+                    <mat-error class="maia-form-field-error">{{ error.message }}</mat-error>
                 }
-            }
 
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-            <mat-label>Left</mat-label>
-            <input
-                [formField]="dialogForm.left"
-                id="left"
-                type="text"
-                matInput
-            />
+            </mat-form-field>
+        </div>
+        <div class="maia-form-field maia-form-field--left">
+            <mat-form-field>
+                <mat-label>Left</mat-label>
+                <input
+                    [formField]="dialogForm.left"
+                    id="left"
+                    type="text"
+                    matInput
+                />
 
-            @if (dialogForm.left().touched() && dialogForm.left().invalid()) {
                 @for (error of dialogForm.left().errors(); track error) {
-                    <mat-error>{{ error.message }}</mat-error>
+                    <mat-error class="maia-form-field-error">{{ error.message }}</mat-error>
                 }
-            }
 
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-            <mat-label>Right</mat-label>
-            <input
-                [formField]="dialogForm.right"
-                id="right"
-                type="text"
-                matInput
-            />
+            </mat-form-field>
+        </div>
+        <div class="maia-form-field maia-form-field--right">
+            <mat-form-field>
+                <mat-label>Right</mat-label>
+                <input
+                    [formField]="dialogForm.right"
+                    id="right"
+                    type="text"
+                    matInput
+                />
 
-            @if (dialogForm.right().touched() && dialogForm.right().invalid()) {
                 @for (error of dialogForm.right().errors(); track error) {
-                    <mat-error>{{ error.message }}</mat-error>
+                    <mat-error class="maia-form-field-error">{{ error.message }}</mat-error>
                 }
-            }
 
-        </mat-form-field>
+            </mat-form-field>
+        </div>
     </div>
-    <div class="form-actions">
-        <button mat-flat-button type="submit" color="primary">Submit</button>
-        <button mat-flat-button type="button" (click)="onCancelClicked()">Cancel</button>
+    <div class="maia-form-actions">
+        <button class="maia-submit-button" mat-flat-button type="submit">Submit</button>
+        <button class="maia-cancel-button" mat-button type="button" (click)="onCancelClicked()">Cancel</button>
     </div>
 </form>

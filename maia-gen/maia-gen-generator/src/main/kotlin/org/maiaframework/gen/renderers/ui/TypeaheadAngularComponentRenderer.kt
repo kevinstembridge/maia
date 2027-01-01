@@ -27,7 +27,7 @@ class TypeaheadAngularComponentRenderer(private val typeaheadDef: TypeaheadDef) 
     private val presenceRuleErrors = ConditionalPresenceKind.entries.joinToString("\n") { kind ->
         """
         |            @if (ngControl?.errors?.['${kind.functionName}']; as error) {
-        |                <mat-error>{{ error.message }}</mat-error>
+        |                <mat-error class="maia-form-field-error">{{ error.message }}</mat-error>
         |            }""".trimMargin()
     }
 
@@ -95,10 +95,9 @@ class TypeaheadAngularComponentRenderer(private val typeaheadDef: TypeaheadDef) 
             |        ${typeaheadDef.angularServiceClassName},
             |    ],
             |    selector: '${typeaheadDef.angularComponentSelector}',
-            |    // Lay out as if the form field were a direct child of the host's parent.
-            |    styles: [':host { display: contents; }'],
+            |    host: {class: 'maia-typeahead'},
             |    template: `
-            |        <mat-form-field appearance="outline">
+            |        <mat-form-field>
             |            <mat-label>{{ label() }}</mat-label>
             |            @if (chips()) {
             |                <mat-chip-grid #chipGrid>
@@ -139,7 +138,7 @@ class TypeaheadAngularComponentRenderer(private val typeaheadDef: TypeaheadDef) 
             |                }
             |            </mat-autocomplete>
             |            @if (ngControl?.errors?.['required']) {
-            |                <mat-error>{{ label() }} is required.</mat-error>
+            |                <mat-error class="maia-form-field-error">{{ label() }} is required.</mat-error>
             |            }
             |$presenceRuleErrors
             |        </mat-form-field>

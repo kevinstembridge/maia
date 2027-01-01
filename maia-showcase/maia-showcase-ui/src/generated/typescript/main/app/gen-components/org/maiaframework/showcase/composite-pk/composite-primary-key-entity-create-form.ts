@@ -22,7 +22,6 @@ import {firstValueFrom} from 'rxjs';
         MatInputModule,
     ],
     selector: 'app-composite-primary-key-entity-create-form',
-    styleUrls: ['./composite-primary-key-entity-create-form.scss'],
     templateUrl: './composite-primary-key-entity-create-form.html'
 })
 export class CompositePrimaryKeyEntityCreateForm {

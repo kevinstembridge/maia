@@ -24,6 +24,19 @@ class SimpleCreatePage(
     }
 
 
+    fun assertNoErrorIsShown() {
+        assertThat(page.locator("mat-error")).hasCount(0)
+    }
+
+
+    fun assertRequiredErrorIsShownBelowTheInput() {
+        // The error is shown once the field has been touched
+        page.inputForField("someString").focus()
+        page.inputForField("someString").press("Tab")
+        assertThat(page.locator(".mat-mdc-form-field-subscript-wrapper mat-error")).containsText("is required")
+    }
+
+
     fun assertDuplicateErrorIsShown() {
         // The error is shown once the field has been touched
         page.inputForField("someString").press("Tab")

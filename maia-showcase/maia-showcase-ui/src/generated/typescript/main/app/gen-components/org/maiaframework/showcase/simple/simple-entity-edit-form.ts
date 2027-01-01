@@ -25,7 +25,6 @@ import {firstValueFrom} from 'rxjs';
         MatInputModule,
     ],
     selector: 'app-simple-entity-edit-form',
-    styleUrls: ['./simple-entity-edit-form.scss'],
     templateUrl: './simple-entity-edit-form.html'
 })
 export class SimpleEntityEditForm implements OnInit {

@@ -25,7 +25,6 @@ import {firstValueFrom} from 'rxjs';
         SubtypeLinkRegionSelectComponent,
     ],
     selector: 'app-subtype-link-city-entity-edit-form',
-    styleUrls: ['./subtype-link-city-entity-edit-form.scss'],
     templateUrl: './subtype-link-city-entity-edit-form.html'
 })
 export class SubtypeLinkCityEntityEditForm implements OnInit {

@@ -36,7 +36,6 @@ import {firstValueFrom} from 'rxjs';
         RightManyTypeaheadV1Component,
     ],
     selector: 'app-left-many-entity-edit-form',
-    styleUrls: ['./left-many-entity-edit-form.scss'],
     templateUrl: './left-many-entity-edit-form.html'
 })
 export class LeftManyEntityEditForm implements OnInit {

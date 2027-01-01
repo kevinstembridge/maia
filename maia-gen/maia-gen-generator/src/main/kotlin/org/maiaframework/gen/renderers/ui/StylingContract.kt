@@ -3,6 +3,7 @@ package org.maiaframework.gen.renderers.ui
 import org.maiaframework.gen.spec.definition.EntityBaseName
 import org.maiaframework.gen.spec.definition.lang.ClassFieldName
 import org.maiaframework.lang.text.StringFunctions.toKebabCase
+import org.maiaframework.types.StringType
 
 
 /**
@@ -18,6 +19,16 @@ object StylingContract {
 
     fun detailRowClasses(classFieldName: ClassFieldName): String =
         withVariant("maia-detail-row", classFieldName.value)
+
+
+    /** @param entityOrFormName the base name of the Entity, or of a form that is not for an Entity */
+    fun formClasses(entityOrFormName: StringType<*>): String =
+        withVariant("maia-form", entityOrFormName.value)
+
+
+    /** The wrapper of a form field, which holds everything that is laid out as one item. */
+    fun formFieldClasses(fieldName: String): String =
+        withVariant("maia-form-field", fieldName)
 
 
     private fun withVariant(className: String, nameInSpec: String): String =

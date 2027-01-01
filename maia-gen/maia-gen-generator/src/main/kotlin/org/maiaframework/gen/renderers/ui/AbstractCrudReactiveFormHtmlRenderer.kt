@@ -51,28 +51,28 @@ abstract class AbstractCrudReactiveFormHtmlRenderer(
 
             if (!field.isManagedBySystem) {
                 append("""
-                |                    <mat-form-field appearance="outline">
+                |                    <mat-form-field>
                 |                        <mat-label>Effective From Date</mat-label>
                 |                        <input matInput class="join-effective-from-date" [matDatepicker]="effectiveFromDatePicker"
                 |                            [(ngModel)]="join.effectiveFrom" [ngModelOptions]="{standalone: true}" />
                 |                        <mat-datepicker-toggle matIconSuffix [for]="effectiveFromDatePicker"></mat-datepicker-toggle>
                 |                        <mat-datepicker #effectiveFromDatePicker></mat-datepicker>
                 |                    </mat-form-field>
-                |                    <mat-form-field appearance="outline">
+                |                    <mat-form-field>
                 |                        <mat-label>Effective From Time</mat-label>
                 |                        <input matInput class="join-effective-from-time" [matTimepicker]="effectiveFromTimePicker"
                 |                            [(ngModel)]="join.effectiveFrom" [ngModelOptions]="{standalone: true}" />
                 |                        <mat-timepicker #effectiveFromTimePicker></mat-timepicker>
                 |                        <mat-timepicker-toggle matSuffix [for]="effectiveFromTimePicker"></mat-timepicker-toggle>
                 |                    </mat-form-field>
-                |                    <mat-form-field appearance="outline">
+                |                    <mat-form-field>
                 |                        <mat-label>Effective To Date</mat-label>
                 |                        <input matInput class="join-effective-to-date" [matDatepicker]="effectiveToDatePicker"
                 |                            [(ngModel)]="join.effectiveTo" [ngModelOptions]="{standalone: true}" />
                 |                        <mat-datepicker-toggle matIconSuffix [for]="effectiveToDatePicker"></mat-datepicker-toggle>
                 |                        <mat-datepicker #effectiveToDatePicker></mat-datepicker>
                 |                    </mat-form-field>
-                |                    <mat-form-field appearance="outline">
+                |                    <mat-form-field>
                 |                        <mat-label>Effective To Time</mat-label>
                 |                        <input matInput class="join-effective-to-time" [matTimepicker]="effectiveToTimePicker"
                 |                            [(ngModel)]="join.effectiveTo" [ngModelOptions]="{standalone: true}" />
@@ -103,28 +103,28 @@ abstract class AbstractCrudReactiveFormHtmlRenderer(
 
             if (!field.isManagedBySystem) {
                 append("""
-                |                <mat-form-field appearance="outline">
+                |                <mat-form-field>
                 |                    <mat-label>Effective From Date</mat-label>
                 |                    <input matInput [matDatepicker]="effectiveFromPicker${field.fieldName}"
                 |                        [formControl]="${field.effectiveFromControlName}" />
                 |                    <mat-datepicker-toggle matIconSuffix [for]="effectiveFromPicker${field.fieldName}"></mat-datepicker-toggle>
                 |                    <mat-datepicker #effectiveFromPicker${field.fieldName}></mat-datepicker>
                 |                </mat-form-field>
-                |                <mat-form-field appearance="outline">
+                |                <mat-form-field>
                 |                    <mat-label>Effective From Time</mat-label>
                 |                    <input matInput [matTimepicker]="effectiveFromTimepicker${field.fieldName}"
                 |                        [formControl]="${field.effectiveFromControlName}" />
                 |                    <mat-timepicker #effectiveFromTimepicker${field.fieldName}></mat-timepicker>
                 |                    <mat-timepicker-toggle matSuffix [for]="effectiveFromTimepicker${field.fieldName}"></mat-timepicker-toggle>
                 |                </mat-form-field>
-                |                <mat-form-field appearance="outline">
+                |                <mat-form-field>
                 |                    <mat-label>Effective To Date</mat-label>
                 |                    <input matInput [matDatepicker]="effectiveToPicker${field.fieldName}"
                 |                        [formControl]="${field.effectiveToControlName}" />
                 |                    <mat-datepicker-toggle matIconSuffix [for]="effectiveToPicker${field.fieldName}"></mat-datepicker-toggle>
                 |                    <mat-datepicker #effectiveToPicker${field.fieldName}></mat-datepicker>
                 |                </mat-form-field>
-                |                <mat-form-field appearance="outline">
+                |                <mat-form-field>
                 |                    <mat-label>Effective To Time</mat-label>
                 |                    <input matInput [matTimepicker]="effectiveToTimepicker${field.fieldName}"
                 |                        [formControl]="${field.effectiveToControlName}" />
@@ -136,7 +136,7 @@ abstract class AbstractCrudReactiveFormHtmlRenderer(
 
             extraTimestampedJoinHtmlFields(field).forEach { extra ->
                 append("""
-                    |                <mat-form-field appearance="outline">
+                    |                <mat-form-field>
                     |                    <mat-label>${extra.label}</mat-label>
                     |                    <input matInput type="${extra.inputType}" [formControl]="${extra.controlName}" />
                     |                </mat-form-field>
@@ -160,14 +160,16 @@ abstract class AbstractCrudReactiveFormHtmlRenderer(
         chipFields.forEach { chip ->
 
             append("""
-                |        <${chip.typeaheadDef.angularComponentSelector}
-                |            chips
-                |            label="${chip.labelText}"
-                |            placeholder="${chip.searchPlaceholder}"
-                |            [selected]="${chip.selectedFieldName}"
-                |            (added)="${chip.addMethodName}(${'$'}event)"
-                |            (removed)="${chip.removeMethodName}(${'$'}event)"
-                |        ></${chip.typeaheadDef.angularComponentSelector}>
+                |        <div class="${StylingContract.formFieldClasses(chip.fieldName)}">
+                |            <${chip.typeaheadDef.angularComponentSelector}
+                |                chips
+                |                label="${chip.labelText}"
+                |                placeholder="${chip.searchPlaceholder}"
+                |                [selected]="${chip.selectedFieldName}"
+                |                (added)="${chip.addMethodName}(${'$'}event)"
+                |                (removed)="${chip.removeMethodName}(${'$'}event)"
+                |            ></${chip.typeaheadDef.angularComponentSelector}>
+                |        </div>
                 |""".trimMargin())
 
         }
@@ -201,12 +203,9 @@ abstract class AbstractCrudReactiveFormHtmlRenderer(
 
     override fun renderSource(): String {
 
-        val matDialogContentText = when (inlineFormOrDialog) {
-            InlineFormOrDialog.DIALOG -> " mat-dialog-content"
-            InlineFormOrDialog.INLINE_FORM -> ""
-        }
+        val isDialog = inlineFormOrDialog == InlineFormOrDialog.DIALOG
 
-        if (inlineFormOrDialog == InlineFormOrDialog.DIALOG) {
+        if (isDialog) {
             appendLine("<h1 mat-dialog-title>${this.dialogTitle}</h1>")
         }
 
@@ -214,28 +213,34 @@ abstract class AbstractCrudReactiveFormHtmlRenderer(
             append("""
                 |
                 |@if (loading()) {
-                |    <div mat-dialog-content style="display: flex; justify-content: center; padding: 24px;">
+                |    <div class="maia-loading">
                 |        <mat-spinner diameter="40"></mat-spinner>
                 |    </div>
                 |} @else {
                 |""".trimMargin())
         }
 
+        appendLine("<form class=\"${StylingContract.formClasses(entityDef.entityBaseName)}\" [formGroup]=\"formGroup\" novalidate (ngSubmit)=\"onSubmit()\">")
+
+        if (isDialog) {
+            appendLine("  <div mat-dialog-content>")
+        }
+
         append("""
-            |<form [formGroup]="formGroup" novalidate (ngSubmit)="onSubmit()">
-            |    <div$matDialogContentText>
-            |        @if (problemDetail()) {
-            |            <p class="alert alert-warning" role="alert">{{ problemDetail()!.title }}</p>
-            |        }
+            |    @if (problemDetail()) {
+            |        <p class="maia-form-error" role="alert">{{ problemDetail()!.title }}</p>
+            |    }
             |""".trimMargin())
 
         if (this.entityDef.multiFieldUniqueIndexDefs.isNotEmpty()) {
             append("""
-                |        @if (formGroup.errors?.message && (formGroup.touched || formGroup.dirty)) {
-                |            {{ formGroup.errors.message }}
-                |        }
+                |    @if (formGroup.errors?.message && (formGroup.touched || formGroup.dirty)) {
+                |        <p class="maia-form-error" role="alert">{{ formGroup.errors.message }}</p>
+                |    }
                 |""".trimMargin())
         }
+
+        appendLine("    <div class=\"maia-form-fields\">")
 
         formFields.forEach { formFieldDef ->
             renderSingleFormField(formFieldDef)
@@ -246,16 +251,17 @@ abstract class AbstractCrudReactiveFormHtmlRenderer(
 
         appendLine("    </div>")
 
-        val matDialogActionsText = when (inlineFormOrDialog) {
-            InlineFormOrDialog.DIALOG -> " mat-dialog-actions"
-            InlineFormOrDialog.INLINE_FORM -> ""
+        if (isDialog) {
+            appendLine("  </div>")
         }
 
-        appendLine("    <div class=\"form-actions\"$matDialogActionsText>")
-        appendLine("        <button mat-flat-button type=\"submit\" color=\"primary\">Submit</button>")
+        val matDialogActionsText = if (isDialog) " mat-dialog-actions" else ""
 
-        if (inlineFormOrDialog == InlineFormOrDialog.DIALOG || withCancelButton) {
-            appendLine("        <button mat-flat-button type=\"button\" (click)=\"onCancelClicked()\">Cancel</button>")
+        appendLine("    <div class=\"maia-form-actions\"$matDialogActionsText>")
+        appendLine("        <button class=\"maia-submit-button\" mat-flat-button type=\"submit\">Submit</button>")
+
+        if (isDialog || withCancelButton) {
+            appendLine("        <button class=\"maia-cancel-button\" mat-button type=\"button\" (click)=\"onCancelClicked()\">Cancel</button>")
         }
 
         appendLine("    </div>")

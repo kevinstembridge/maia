@@ -1,50 +1,52 @@
-<form novalidate (submit)="onSubmit($event)">
-    <div>
-        @if (problemDetail()) {
-            <p class="alert alert-warning" role="alert">{{ problemDetail()!.title }}</p>
-        }
-        <mat-form-field appearance="outline">
-            <mat-label>Authorities</mat-label>
-            <mat-select [formField]="dialogForm.authorities" id="authorities" multiple>
-                @for (authorities of AuthoritySelectOptions; track authorities.name) {
-                    <div [matTooltip]="authorities.description" matTooltipShowDelay="1000">
-                        <mat-option [value]="authorities.name">{{authorities.displayName}}</mat-option>
-                    </div>
-                }
-            </mat-select>
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-            <mat-label>First Name</mat-label>
-            <input
-                [formField]="dialogForm.firstName"
-                id="firstName"
-                type="text"
-                matInput
-            />
+<form class="maia-form maia-form--user" novalidate (submit)="onSubmit($event)">
+    @if (problemDetail()) {
+        <p class="maia-form-error" role="alert">{{ problemDetail()!.title }}</p>
+    }
+    <div class="maia-form-fields">
+        <div class="maia-form-field maia-form-field--authorities">
+            <mat-form-field>
+                <mat-label>Authorities</mat-label>
+                <mat-select [formField]="dialogForm.authorities" id="authorities" multiple>
+                    @for (authorities of AuthoritySelectOptions; track authorities.name) {
+                        <div [matTooltip]="authorities.description" matTooltipShowDelay="1000">
+                            <mat-option [value]="authorities.name">{{authorities.displayName}}</mat-option>
+                        </div>
+                    }
+                </mat-select>
+            </mat-form-field>
+        </div>
+        <div class="maia-form-field maia-form-field--first-name">
+            <mat-form-field>
+                <mat-label>First Name</mat-label>
+                <input
+                    [formField]="dialogForm.firstName"
+                    id="firstName"
+                    type="text"
+                    matInput
+                />
 
-            @if (dialogForm.firstName().touched() && dialogForm.firstName().invalid()) {
                 @for (error of dialogForm.firstName().errors(); track error) {
-                    <mat-error>{{ error.message }}</mat-error>
+                    <mat-error class="maia-form-field-error">{{ error.message }}</mat-error>
                 }
-            }
 
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-            <mat-label>Last Name</mat-label>
-            <input
-                [formField]="dialogForm.lastName"
-                id="lastName"
-                type="text"
-                matInput
-            />
+            </mat-form-field>
+        </div>
+        <div class="maia-form-field maia-form-field--last-name">
+            <mat-form-field>
+                <mat-label>Last Name</mat-label>
+                <input
+                    [formField]="dialogForm.lastName"
+                    id="lastName"
+                    type="text"
+                    matInput
+                />
 
-            @if (dialogForm.lastName().touched() && dialogForm.lastName().invalid()) {
                 @for (error of dialogForm.lastName().errors(); track error) {
-                    <mat-error>{{ error.message }}</mat-error>
+                    <mat-error class="maia-form-field-error">{{ error.message }}</mat-error>
                 }
-            }
 
-        </mat-form-field>
+            </mat-form-field>
+        </div>
         <div class="maia-detail-row maia-detail-row--created-by">
             <span class="maia-detail-label">Created By</span>
             <span class="maia-detail-value"><maia-short-id [id]="fetchedDto()?.createdBy" /></span>
@@ -58,8 +60,8 @@
             <span class="maia-detail-value">{{ fetchedDto()?.lifecycleState }}</span>
         </div>
     </div>
-    <div class="form-actions">
-        <button mat-flat-button type="submit" color="primary">Submit</button>
-        <button mat-flat-button type="button" (click)="onCancelClicked()">Cancel</button>
+    <div class="maia-form-actions">
+        <button class="maia-submit-button" mat-flat-button type="submit">Submit</button>
+        <button class="maia-cancel-button" mat-button type="button" (click)="onCancelClicked()">Cancel</button>
     </div>
 </form>

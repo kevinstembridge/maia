@@ -21,13 +21,11 @@ class EntityEditPageHtmlRenderer(
         append("""
             |<maia-page-layout pageTitle="${entityEditPageDef.pageTitle}" dataPageId="${entityEditPageDef.dataPageId}">
             |    @if (entityId(); as id) {
-            |        <div class="edit-form-container">
-            |            <${entityEditPageDef.editFormAngularComponentNames.componentSelector}
-            |                [entityId]="id"
-            |                (onSave)="onSaveClicked()"
-            |                (onCancel)="onCancelClicked()"
-            |            />
-            |        </div>
+            |        <${entityEditPageDef.editFormAngularComponentNames.componentSelector}
+            |            [entityId]="id"
+            |            (onSave)="onSaveClicked()"
+            |            (onCancel)="onCancelClicked()"
+            |        />
             |    }
             |</maia-page-layout>
             |""".trimMargin())

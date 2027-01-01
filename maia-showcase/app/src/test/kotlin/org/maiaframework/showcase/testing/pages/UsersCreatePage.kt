@@ -43,7 +43,7 @@ class UsersCreatePage(
 
 
     fun assertShowsError() {
-        page.locator(".alert").waitFor()
+        page.locator(".maia-form-error").waitFor()
     }
 
 

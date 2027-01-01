@@ -1,37 +1,41 @@
-<form novalidate (submit)="onSubmit($event)">
-    <div>
-        @if (problemDetail()) {
-            <p class="alert alert-warning" role="alert">{{ problemDetail()!.title }}</p>
-        }
-        <app-subtype-link-country-select
-            [formField]="dialogForm.country"
-            label="Country"
-        ></app-subtype-link-country-select>
-        <app-subtype-link-region-select
-            [formField]="dialogForm.region"
-            [sourceId]="dialogFormModel().country"
-            label="Region"
-            clearable
-        ></app-subtype-link-region-select>
-        <mat-form-field appearance="outline">
-            <mat-label>Name</mat-label>
-            <input
-                [formField]="dialogForm.name"
-                id="name"
-                type="text"
-                matInput
-            />
+<form class="maia-form maia-form--subtype-link-city" novalidate (submit)="onSubmit($event)">
+    @if (problemDetail()) {
+        <p class="maia-form-error" role="alert">{{ problemDetail()!.title }}</p>
+    }
+    <div class="maia-form-fields">
+        <div class="maia-form-field maia-form-field--country">
+            <app-subtype-link-country-select
+                [formField]="dialogForm.country"
+                label="Country"
+            ></app-subtype-link-country-select>
+        </div>
+        <div class="maia-form-field maia-form-field--region">
+            <app-subtype-link-region-select
+                [formField]="dialogForm.region"
+                [sourceId]="dialogFormModel().country"
+                label="Region"
+                clearable
+            ></app-subtype-link-region-select>
+        </div>
+        <div class="maia-form-field maia-form-field--name">
+            <mat-form-field>
+                <mat-label>Name</mat-label>
+                <input
+                    [formField]="dialogForm.name"
+                    id="name"
+                    type="text"
+                    matInput
+                />
 
-            @if (dialogForm.name().touched() && dialogForm.name().invalid()) {
                 @for (error of dialogForm.name().errors(); track error) {
-                    <mat-error>{{ error.message }}</mat-error>
+                    <mat-error class="maia-form-field-error">{{ error.message }}</mat-error>
                 }
-            }
 
-        </mat-form-field>
+            </mat-form-field>
+        </div>
     </div>
-    <div class="form-actions">
-        <button mat-flat-button type="submit" color="primary">Submit</button>
-        <button mat-flat-button type="button" (click)="onCancelClicked()">Cancel</button>
+    <div class="maia-form-actions">
+        <button class="maia-submit-button" mat-flat-button type="submit">Submit</button>
+        <button class="maia-cancel-button" mat-button type="button" (click)="onCancelClicked()">Cancel</button>
     </div>
 </form>

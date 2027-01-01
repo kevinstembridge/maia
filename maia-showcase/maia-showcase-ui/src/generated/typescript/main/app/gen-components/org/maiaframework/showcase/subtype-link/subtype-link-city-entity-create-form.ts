@@ -27,7 +27,6 @@ import {firstValueFrom} from 'rxjs';
         SubtypeLinkRegionSelectComponent,
     ],
     selector: 'app-subtype-link-city-entity-create-form',
-    styleUrls: ['./subtype-link-city-entity-create-form.scss'],
     templateUrl: './subtype-link-city-entity-create-form.html'
 })
 export class SubtypeLinkCityEntityCreateForm {

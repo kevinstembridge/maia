@@ -23,7 +23,6 @@ import {firstValueFrom} from 'rxjs';
         MatInputModule,
     ],
     selector: 'app-login-form',
-    styleUrls: ['./login-form.scss'],
     templateUrl: './login-form.html'
 })
 export class LoginForm {

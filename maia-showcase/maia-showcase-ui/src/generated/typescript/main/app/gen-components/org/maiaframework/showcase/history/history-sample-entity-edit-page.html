@@ -1,11 +1,9 @@
 <maia-page-layout pageTitle="Edit History Sample" dataPageId="history_sample_edit">
     @if (entityId(); as id) {
-        <div class="edit-form-container">
-            <app-history-sample-entity-edit-form
-                [entityId]="id"
-                (onSave)="onSaveClicked()"
-                (onCancel)="onCancelClicked()"
-            />
-        </div>
+        <app-history-sample-entity-edit-form
+            [entityId]="id"
+            (onSave)="onSaveClicked()"
+            (onCancel)="onCancelClicked()"
+        />
     }
 </maia-page-layout>

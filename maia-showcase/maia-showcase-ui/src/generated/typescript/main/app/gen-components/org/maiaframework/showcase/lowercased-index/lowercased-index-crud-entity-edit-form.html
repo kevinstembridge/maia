@@ -1,59 +1,59 @@
-<form novalidate (submit)="onSubmit($event)">
-    <div>
-        @if (problemDetail()) {
-            <p class="alert alert-warning" role="alert">{{ problemDetail()!.title }}</p>
-        }
-        <mat-form-field appearance="outline">
-            <mat-label>Name</mat-label>
-            <input
-                [formField]="dialogForm.name"
-                id="name"
-                type="text"
-                matInput
-            />
+<form class="maia-form maia-form--lowercased-index-crud" novalidate (submit)="onSubmit($event)">
+    @if (problemDetail()) {
+        <p class="maia-form-error" role="alert">{{ problemDetail()!.title }}</p>
+    }
+    <div class="maia-form-fields">
+        <div class="maia-form-field maia-form-field--name">
+            <mat-form-field>
+                <mat-label>Name</mat-label>
+                <input
+                    [formField]="dialogForm.name"
+                    id="name"
+                    type="text"
+                    matInput
+                />
 
-            @if (dialogForm.name().touched() && dialogForm.name().invalid()) {
                 @for (error of dialogForm.name().errors(); track error) {
-                    <mat-error>{{ error.message }}</mat-error>
+                    <mat-error class="maia-form-field-error">{{ error.message }}</mat-error>
                 }
-            }
 
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-            <mat-label>Category</mat-label>
-            <input
-                [formField]="dialogForm.category"
-                id="category"
-                type="text"
-                matInput
-            />
+            </mat-form-field>
+        </div>
+        <div class="maia-form-field maia-form-field--category">
+            <mat-form-field>
+                <mat-label>Category</mat-label>
+                <input
+                    [formField]="dialogForm.category"
+                    id="category"
+                    type="text"
+                    matInput
+                />
 
-            @if (dialogForm.category().touched() && dialogForm.category().invalid()) {
                 @for (error of dialogForm.category().errors(); track error) {
-                    <mat-error>{{ error.message }}</mat-error>
+                    <mat-error class="maia-form-field-error">{{ error.message }}</mat-error>
                 }
-            }
 
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-            <mat-label>Code</mat-label>
-            <input
-                [formField]="dialogForm.code"
-                id="code"
-                type="text"
-                matInput
-            />
+            </mat-form-field>
+        </div>
+        <div class="maia-form-field maia-form-field--code">
+            <mat-form-field>
+                <mat-label>Code</mat-label>
+                <input
+                    [formField]="dialogForm.code"
+                    id="code"
+                    type="text"
+                    matInput
+                />
 
-            @if (dialogForm.code().touched() && dialogForm.code().invalid()) {
                 @for (error of dialogForm.code().errors(); track error) {
-                    <mat-error>{{ error.message }}</mat-error>
+                    <mat-error class="maia-form-field-error">{{ error.message }}</mat-error>
                 }
-            }
 
-        </mat-form-field>
+            </mat-form-field>
+        </div>
     </div>
-    <div class="form-actions">
-        <button mat-flat-button type="submit" color="primary">Submit</button>
-        <button mat-flat-button type="button" (click)="onCancelClicked()">Cancel</button>
+    <div class="maia-form-actions">
+        <button class="maia-submit-button" mat-flat-button type="submit">Submit</button>
+        <button class="maia-cancel-button" mat-button type="button" (click)="onCancelClicked()">Cancel</button>
     </div>
 </form>

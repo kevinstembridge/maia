@@ -47,7 +47,6 @@ abstract class AbstractAngularComponentRenderer(
 
         append("""
             |    selector: '${this.angularComponentNames.componentSelector}',
-            |    styleUrls: ['./${this.angularComponentNames.componentScssFileName}'],
             |    templateUrl: './${this.angularComponentNames.htmlFileName}'
             |})
             |""".trimMargin()

@@ -31,7 +31,6 @@ import {firstValueFrom} from 'rxjs';
         SelectableCountrySelectComponent,
     ],
     selector: 'app-country-trip-entity-create-form',
-    styleUrls: ['./country-trip-entity-create-form.scss'],
     templateUrl: './country-trip-entity-create-form.html'
 })
 export class CountryTripEntityCreateForm {

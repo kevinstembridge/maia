@@ -46,14 +46,16 @@ abstract class AbstractCrudFormHtmlRenderer(
         chipFields.forEach { chip ->
 
             append("""
-                |        <${chip.typeaheadDef.angularComponentSelector}
-                |            chips
-                |            label="${chip.labelText}"
-                |            placeholder="${chip.searchPlaceholder}"
-                |            [selected]="${chip.selectedFieldName}()"
-                |            (added)="${chip.addMethodName}(${'$'}event)"
-                |            (removed)="${chip.removeMethodName}(${'$'}event)"
-                |        ></${chip.typeaheadDef.angularComponentSelector}>
+                |        <div class="${StylingContract.formFieldClasses(chip.fieldName)}">
+                |            <${chip.typeaheadDef.angularComponentSelector}
+                |                chips
+                |                label="${chip.labelText}"
+                |                placeholder="${chip.searchPlaceholder}"
+                |                [selected]="${chip.selectedFieldName}()"
+                |                (added)="${chip.addMethodName}(${'$'}event)"
+                |                (removed)="${chip.removeMethodName}(${'$'}event)"
+                |            ></${chip.typeaheadDef.angularComponentSelector}>
+                |        </div>
                 |""".trimMargin())
 
         }
@@ -74,28 +76,28 @@ abstract class AbstractCrudFormHtmlRenderer(
 
             if (!field.isManagedBySystem) {
                 append("""
-                |                    <mat-form-field appearance="outline">
+                |                    <mat-form-field>
                 |                        <mat-label>Effective From Date</mat-label>
                 |                        <input matInput class="join-effective-from-date" [matDatepicker]="effectiveFromDatePicker"
                 |                            [formField]="join.effectiveFrom" />
                 |                        <mat-datepicker-toggle matIconSuffix [for]="effectiveFromDatePicker"></mat-datepicker-toggle>
                 |                        <mat-datepicker #effectiveFromDatePicker></mat-datepicker>
                 |                    </mat-form-field>
-                |                    <mat-form-field appearance="outline">
+                |                    <mat-form-field>
                 |                        <mat-label>Effective From Time</mat-label>
                 |                        <input matInput class="join-effective-from-time" [matTimepicker]="effectiveFromTimePicker"
                 |                            [formField]="join.effectiveFrom" />
                 |                        <mat-timepicker #effectiveFromTimePicker></mat-timepicker>
                 |                        <mat-timepicker-toggle matSuffix [for]="effectiveFromTimePicker"></mat-timepicker-toggle>
                 |                    </mat-form-field>
-                |                    <mat-form-field appearance="outline">
+                |                    <mat-form-field>
                 |                        <mat-label>Effective To Date</mat-label>
                 |                        <input matInput class="join-effective-to-date" [matDatepicker]="effectiveToDatePicker"
                 |                            [formField]="join.effectiveTo" />
                 |                        <mat-datepicker-toggle matIconSuffix [for]="effectiveToDatePicker"></mat-datepicker-toggle>
                 |                        <mat-datepicker #effectiveToDatePicker></mat-datepicker>
                 |                    </mat-form-field>
-                |                    <mat-form-field appearance="outline">
+                |                    <mat-form-field>
                 |                        <mat-label>Effective To Time</mat-label>
                 |                        <input matInput class="join-effective-to-time" [matTimepicker]="effectiveToTimePicker"
                 |                            [formField]="join.effectiveTo" />
@@ -126,28 +128,28 @@ abstract class AbstractCrudFormHtmlRenderer(
 
             if (!field.isManagedBySystem) {
                 append("""
-                |                <mat-form-field appearance="outline">
+                |                <mat-form-field>
                 |                    <mat-label>Effective From Date</mat-label>
                 |                    <input matInput [matDatepicker]="effectiveFromPicker${field.fieldName}"
                 |                        [formField]="${field.addFormFieldName}.effectiveFrom" />
                 |                    <mat-datepicker-toggle matIconSuffix [for]="effectiveFromPicker${field.fieldName}"></mat-datepicker-toggle>
                 |                    <mat-datepicker #effectiveFromPicker${field.fieldName}></mat-datepicker>
                 |                </mat-form-field>
-                |                <mat-form-field appearance="outline">
+                |                <mat-form-field>
                 |                    <mat-label>Effective From Time</mat-label>
                 |                    <input matInput [matTimepicker]="effectiveFromTimepicker${field.fieldName}"
                 |                        [formField]="${field.addFormFieldName}.effectiveFrom" />
                 |                    <mat-timepicker #effectiveFromTimepicker${field.fieldName}></mat-timepicker>
                 |                    <mat-timepicker-toggle matSuffix [for]="effectiveFromTimepicker${field.fieldName}"></mat-timepicker-toggle>
                 |                </mat-form-field>
-                |                <mat-form-field appearance="outline">
+                |                <mat-form-field>
                 |                    <mat-label>Effective To Date</mat-label>
                 |                    <input matInput [matDatepicker]="effectiveToPicker${field.fieldName}"
                 |                        [formField]="${field.addFormFieldName}.effectiveTo" />
                 |                    <mat-datepicker-toggle matIconSuffix [for]="effectiveToPicker${field.fieldName}"></mat-datepicker-toggle>
                 |                    <mat-datepicker #effectiveToPicker${field.fieldName}></mat-datepicker>
                 |                </mat-form-field>
-                |                <mat-form-field appearance="outline">
+                |                <mat-form-field>
                 |                    <mat-label>Effective To Time</mat-label>
                 |                    <input matInput [matTimepicker]="effectiveToTimepicker${field.fieldName}"
                 |                        [formField]="${field.addFormFieldName}.effectiveTo" />
@@ -159,7 +161,7 @@ abstract class AbstractCrudFormHtmlRenderer(
 
             field.extraJoinFields.forEach { extra ->
                 append("""
-                    |                <mat-form-field appearance="outline">
+                    |                <mat-form-field>
                     |                    <mat-label>${extra.label}</mat-label>
                     |                    <input matInput type="${extra.htmlInputType}" [formField]="${field.addFormFieldName}.${extra.name}" />
                     |                </mat-form-field>
@@ -180,12 +182,9 @@ abstract class AbstractCrudFormHtmlRenderer(
 
     override fun renderSource(): String {
 
-        val matDialogContentText = when (inlineFormOrDialog) {
-            InlineFormOrDialog.DIALOG -> " mat-dialog-content"
-            InlineFormOrDialog.INLINE_FORM -> ""
-        }
+        val isDialog = inlineFormOrDialog == InlineFormOrDialog.DIALOG
 
-        if (inlineFormOrDialog == InlineFormOrDialog.DIALOG) {
+        if (isDialog) {
             appendLine("<h1 mat-dialog-title>${this.dialogTitle}</h1>")
         }
 
@@ -193,19 +192,25 @@ abstract class AbstractCrudFormHtmlRenderer(
             append("""
                 |
                 |@if (loading()) {
-                |    <div style="display: flex; justify-content: center; padding: 24px;">
+                |    <div class="maia-loading">
                 |        <mat-spinner diameter="40"></mat-spinner>
                 |    </div>
                 |} @else {
                 |""".trimMargin())
         }
 
-        appendLine($$"""
-            |<form novalidate (submit)="onSubmit($event)">
-            |    <div$$matDialogContentText>
-            |        @if (problemDetail()) {
-            |            <p class="alert alert-warning" role="alert">{{ problemDetail()!.title }}</p>
-            |        }""".trimMargin())
+        appendLine("<form class=\"${StylingContract.formClasses(entityDef.entityBaseName)}\" novalidate (submit)=\"onSubmit(\$event)\">")
+
+        if (isDialog) {
+            appendLine("  <div mat-dialog-content>")
+        }
+
+        append("""
+            |    @if (problemDetail()) {
+            |        <p class="maia-form-error" role="alert">{{ problemDetail()!.title }}</p>
+            |    }
+            |    <div class="maia-form-fields">
+            |""".trimMargin())
 
         formFields.forEach { formFieldDef ->
             renderSingleFormField(formFieldDef)
@@ -214,19 +219,21 @@ abstract class AbstractCrudFormHtmlRenderer(
         renderManyToManyChipFields()
         renderManyToManyTimestampedFields()
 
-        val matDialogActionsText = when (inlineFormOrDialog) {
-            InlineFormOrDialog.DIALOG -> " mat-dialog-actions"
-            InlineFormOrDialog.INLINE_FORM -> ""
-        }
+        val matDialogActionsText = if (isDialog) " mat-dialog-actions" else ""
 
         appendLine("    </div>")
-        appendLine("    <div class=\"form-actions\"$matDialogActionsText>")
-        appendLine("        <button mat-flat-button type=\"submit\" color=\"primary\">Submit</button>")
 
-        if (inlineFormOrDialog == InlineFormOrDialog.DIALOG) {
-            appendLine("        <button mat-flat-button type=\"button\" (click)=\"onCancel()\">Cancel</button>")
+        if (isDialog) {
+            appendLine("  </div>")
+        }
+
+        appendLine("    <div class=\"maia-form-actions\"$matDialogActionsText>")
+        appendLine("        <button class=\"maia-submit-button\" mat-flat-button type=\"submit\">Submit</button>")
+
+        if (isDialog) {
+            appendLine("        <button class=\"maia-cancel-button\" mat-button type=\"button\" (click)=\"onCancel()\">Cancel</button>")
         } else if (withCancelButton) {
-            appendLine("        <button mat-flat-button type=\"button\" (click)=\"onCancelClicked()\">Cancel</button>")
+            appendLine("        <button class=\"maia-cancel-button\" mat-button type=\"button\" (click)=\"onCancelClicked()\">Cancel</button>")
         }
 
         appendLine("    </div>")

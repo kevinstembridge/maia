@@ -20,12 +20,10 @@ class EntityCreatePageHtmlRenderer(
 
         append("""
             |<maia-page-layout pageTitle="${entityCreatePageDef.pageTitle}" dataPageId="${entityCreatePageDef.dataPageId}">
-            |    <div class="edit-form-container">
-            |        <${entityCreatePageDef.createFormAngularComponentNames.componentSelector}
-            |            (onSave)="onSaveClicked()"
-            |            (onCancel)="onCancelClicked()"
-            |        />
-            |    </div>
+            |    <${entityCreatePageDef.createFormAngularComponentNames.componentSelector}
+            |        (onSave)="onSaveClicked()"
+            |        (onCancel)="onCancelClicked()"
+            |    />
             |</maia-page-layout>
             |""".trimMargin())
 

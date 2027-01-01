@@ -24,7 +24,6 @@ import {firstValueFrom} from 'rxjs';
         MatInputModule,
     ],
     selector: 'app-simple-entity-create-form',
-    styleUrls: ['./simple-entity-create-form.scss'],
     templateUrl: './simple-entity-create-form.html'
 })
 export class SimpleEntityCreateForm {

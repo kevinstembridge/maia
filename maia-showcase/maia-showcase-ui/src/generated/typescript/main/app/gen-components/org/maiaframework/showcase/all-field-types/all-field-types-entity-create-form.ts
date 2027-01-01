@@ -49,7 +49,6 @@ import {firstValueFrom} from 'rxjs';
         MatTooltip,
     ],
     selector: 'app-all-field-types-entity-create-form',
-    styleUrls: ['./all-field-types-entity-create-form.scss'],
     templateUrl: './all-field-types-entity-create-form.html'
 })
 export class AllFieldTypesEntityCreateForm {

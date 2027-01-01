@@ -23,7 +23,6 @@ import {firstValueFrom} from 'rxjs';
         MatInputModule,
     ],
     selector: 'app-lowercased-index-crud-entity-create-form',
-    styleUrls: ['./lowercased-index-crud-entity-create-form.scss'],
     templateUrl: './lowercased-index-crud-entity-create-form.html'
 })
 export class LowercasedIndexCrudEntityCreateForm {

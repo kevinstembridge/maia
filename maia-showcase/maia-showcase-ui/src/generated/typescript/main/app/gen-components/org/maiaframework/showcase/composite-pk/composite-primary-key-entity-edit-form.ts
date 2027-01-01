@@ -23,7 +23,6 @@ import {firstValueFrom} from 'rxjs';
         MatInputModule,
     ],
     selector: 'app-composite-primary-key-entity-edit-form',
-    styleUrls: ['./composite-primary-key-entity-edit-form.scss'],
     templateUrl: './composite-primary-key-entity-edit-form.html'
 })
 export class CompositePrimaryKeyEntityEditForm implements OnInit {

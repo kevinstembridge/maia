@@ -101,9 +101,6 @@ class AngularFormDef(
     val htmlFormName = componentNames.htmlFormName
 
 
-    val scssRenderedFilePath = componentNames.componentScssRenderedFilePath
-
-
     val formComponentClassName = componentNames.componentName
 
 

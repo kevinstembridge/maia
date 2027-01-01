@@ -32,7 +32,6 @@ import {firstValueFrom} from 'rxjs';
         SelectableCountrySelectComponent,
     ],
     selector: 'app-country-trip-entity-edit-form',
-    styleUrls: ['./country-trip-entity-edit-form.scss'],
     templateUrl: './country-trip-entity-edit-form.html'
 })
 export class CountryTripEntityEditForm implements OnInit {

@@ -23,7 +23,6 @@ import {firstValueFrom} from 'rxjs';
         MatInputModule,
     ],
     selector: 'app-history-sample-entity-edit-form',
-    styleUrls: ['./history-sample-entity-edit-form.scss'],
     templateUrl: './history-sample-entity-edit-form.html'
 })
 export class HistorySampleEntityEditForm implements OnInit {

@@ -21,6 +21,14 @@ class AllFieldTypesCreatePage(
 ) {
 
 
+    /** The form, found by the classes of the Styling contract. */
+    val form: Locator = page.locator(".maia-form--all-field-types")
+
+
+    /** The wrapper of a field, found by the classes of the Styling contract. */
+    fun formField(fieldName: String): Locator = form.locator(".maia-form-fields > .maia-form-field--$fieldName")
+
+
     fun fillCreateForm(
         someBigDecimal: String = "12345.6789",
         someBigDecimalModifiable: String = "100.50",

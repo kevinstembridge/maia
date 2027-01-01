@@ -1,44 +1,44 @@
-<form novalidate (submit)="onSubmit($event)">
-    <div>
-        @if (problemDetail()) {
-            <p class="alert alert-warning" role="alert">{{ problemDetail()!.title }}</p>
-        }
+<form class="maia-form maia-form--all-field-types" novalidate (submit)="onSubmit($event)">
+    @if (problemDetail()) {
+        <p class="maia-form-error" role="alert">{{ problemDetail()!.title }}</p>
+    }
+    <div class="maia-form-fields">
         <div class="maia-detail-row maia-detail-row--some-big-decimal">
             <span class="maia-detail-label">Some BigDecimal</span>
             <span class="maia-detail-value">{{ fetchedDto()?.someBigDecimal }}</span>
         </div>
-        <mat-form-field appearance="outline">
-            <mat-label>Some BigDecimal Modifiable</mat-label>
-            <input
-                [formField]="dialogForm.someBigDecimalModifiable"
-                id="someBigDecimalModifiable"
-                type="text"
-                matInput
-            />
+        <div class="maia-form-field maia-form-field--some-big-decimal-modifiable">
+            <mat-form-field>
+                <mat-label>Some BigDecimal Modifiable</mat-label>
+                <input
+                    [formField]="dialogForm.someBigDecimalModifiable"
+                    id="someBigDecimalModifiable"
+                    type="text"
+                    matInput
+                />
 
-            @if (dialogForm.someBigDecimalModifiable().touched() && dialogForm.someBigDecimalModifiable().invalid()) {
                 @for (error of dialogForm.someBigDecimalModifiable().errors(); track error) {
-                    <mat-error>{{ error.message }}</mat-error>
+                    <mat-error class="maia-form-field-error">{{ error.message }}</mat-error>
                 }
-            }
 
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-            <mat-label>Some BigDecimal Nullable</mat-label>
-            <input
-                [formField]="dialogForm.someBigDecimalNullable"
-                id="someBigDecimalNullable"
-                type="text"
-                matInput
-            />
+            </mat-form-field>
+        </div>
+        <div class="maia-form-field maia-form-field--some-big-decimal-nullable">
+            <mat-form-field>
+                <mat-label>Some BigDecimal Nullable</mat-label>
+                <input
+                    [formField]="dialogForm.someBigDecimalNullable"
+                    id="someBigDecimalNullable"
+                    type="text"
+                    matInput
+                />
 
-            @if (dialogForm.someBigDecimalNullable().touched() && dialogForm.someBigDecimalNullable().invalid()) {
                 @for (error of dialogForm.someBigDecimalNullable().errors(); track error) {
-                    <mat-error>{{ error.message }}</mat-error>
+                    <mat-error class="maia-form-field-error">{{ error.message }}</mat-error>
                 }
-            }
 
-        </mat-form-field>
+            </mat-form-field>
+        </div>
         <div class="maia-detail-row maia-detail-row--some-boolean">
             <span class="maia-detail-label">Some Boolean</span>
             <span class="maia-detail-value">{{ fetchedDto()?.someBoolean }}</span>
@@ -71,86 +71,90 @@
             <span class="maia-detail-label">Some Instant Nullable</span>
             <span class="maia-detail-value">{{ fetchedDto()?.someInstantNullable }}</span>
         </div>
-        <mat-form-field appearance="outline">
-            <mat-label>Some Instant Modifiable Date</mat-label>
-            <input
-                matInput
-                [matDatepicker]="someInstantModifiablePicker"
-                [formField]="dialogForm.someInstantModifiable"
-                id="someInstantModifiable"
-            />
-            <mat-datepicker-toggle matIconSuffix [for]="someInstantModifiablePicker"></mat-datepicker-toggle>
-            <mat-datepicker #someInstantModifiablePicker></mat-datepicker>
+        <div class="maia-form-field maia-form-field--some-instant-modifiable">
+            <mat-form-field>
+                <mat-label>Some Instant Modifiable Date</mat-label>
+                <input
+                    matInput
+                    [matDatepicker]="someInstantModifiablePicker"
+                    [formField]="dialogForm.someInstantModifiable"
+                    id="someInstantModifiable"
+                />
+                <mat-datepicker-toggle matIconSuffix [for]="someInstantModifiablePicker"></mat-datepicker-toggle>
+                <mat-datepicker #someInstantModifiablePicker></mat-datepicker>
 
-            @if (dialogForm.someInstantModifiable().touched() && dialogForm.someInstantModifiable().invalid()) {
                 @for (error of dialogForm.someInstantModifiable().errors(); track error) {
-                    <mat-error>{{ error.message }}</mat-error>
+                    <mat-error class="maia-form-field-error">{{ error.message }}</mat-error>
                 }
-            }
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-            <mat-label>Some Instant Modifiable Time</mat-label>
-            <input
-                matInput
-                [matTimepicker]="someInstantModifiableTimepicker"
-                [formField]="dialogForm.someInstantModifiable"
-                id="someInstantModifiableTime"
-            />
-            <mat-timepicker #someInstantModifiableTimepicker></mat-timepicker>
-            <mat-timepicker-toggle matSuffix [for]="someInstantModifiableTimepicker"></mat-timepicker-toggle>
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-            <mat-label>Some Instant Modifiable Nullable Date</mat-label>
-            <input
-                matInput
-                [matDatepicker]="someInstantModifiableNullablePicker"
-                [formField]="dialogForm.someInstantModifiableNullable"
-                id="someInstantModifiableNullable"
-            />
-            <mat-datepicker-toggle matIconSuffix [for]="someInstantModifiableNullablePicker"></mat-datepicker-toggle>
-            <mat-datepicker #someInstantModifiableNullablePicker></mat-datepicker>
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-            <mat-label>Some Instant Modifiable Nullable Time</mat-label>
-            <input
-                matInput
-                [matTimepicker]="someInstantModifiableNullableTimepicker"
-                [formField]="dialogForm.someInstantModifiableNullable"
-                id="someInstantModifiableNullableTime"
-            />
-            <mat-timepicker #someInstantModifiableNullableTimepicker></mat-timepicker>
-            <mat-timepicker-toggle matSuffix [for]="someInstantModifiableNullableTimepicker"></mat-timepicker-toggle>
-        </mat-form-field>
+            </mat-form-field>
+            <mat-form-field>
+                <mat-label>Some Instant Modifiable Time</mat-label>
+                <input
+                    matInput
+                    [matTimepicker]="someInstantModifiableTimepicker"
+                    [formField]="dialogForm.someInstantModifiable"
+                    id="someInstantModifiableTime"
+                />
+                <mat-timepicker #someInstantModifiableTimepicker></mat-timepicker>
+                <mat-timepicker-toggle matSuffix [for]="someInstantModifiableTimepicker"></mat-timepicker-toggle>
+            </mat-form-field>
+        </div>
+        <div class="maia-form-field maia-form-field--some-instant-modifiable-nullable">
+            <mat-form-field>
+                <mat-label>Some Instant Modifiable Nullable Date</mat-label>
+                <input
+                    matInput
+                    [matDatepicker]="someInstantModifiableNullablePicker"
+                    [formField]="dialogForm.someInstantModifiableNullable"
+                    id="someInstantModifiableNullable"
+                />
+                <mat-datepicker-toggle matIconSuffix [for]="someInstantModifiableNullablePicker"></mat-datepicker-toggle>
+                <mat-datepicker #someInstantModifiableNullablePicker></mat-datepicker>
+            </mat-form-field>
+            <mat-form-field>
+                <mat-label>Some Instant Modifiable Nullable Time</mat-label>
+                <input
+                    matInput
+                    [matTimepicker]="someInstantModifiableNullableTimepicker"
+                    [formField]="dialogForm.someInstantModifiableNullable"
+                    id="someInstantModifiableNullableTime"
+                />
+                <mat-timepicker #someInstantModifiableNullableTimepicker></mat-timepicker>
+                <mat-timepicker-toggle matSuffix [for]="someInstantModifiableNullableTimepicker"></mat-timepicker-toggle>
+            </mat-form-field>
+        </div>
         <div class="maia-detail-row maia-detail-row--some-int">
             <span class="maia-detail-label">Some Int</span>
             <span class="maia-detail-value">{{ fetchedDto()?.someInt }}</span>
         </div>
-        <mat-form-field appearance="outline">
-            <mat-label>Some Int Modifiable</mat-label>
-            <input
-                [formField]="dialogForm.someIntModifiable"
-                id="someIntModifiable"
-                type="number"
-                matInput
-            />
+        <div class="maia-form-field maia-form-field--some-int-modifiable">
+            <mat-form-field>
+                <mat-label>Some Int Modifiable</mat-label>
+                <input
+                    [formField]="dialogForm.someIntModifiable"
+                    id="someIntModifiable"
+                    type="number"
+                    matInput
+                />
 
-            @if (dialogForm.someIntModifiable().touched() && dialogForm.someIntModifiable().invalid()) {
                 @for (error of dialogForm.someIntModifiable().errors(); track error) {
-                    <mat-error>{{ error.message }}</mat-error>
+                    <mat-error class="maia-form-field-error">{{ error.message }}</mat-error>
                 }
-            }
 
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-            <mat-label>Some Int Nullable</mat-label>
-            <input
-                [formField]="dialogForm.someIntNullable"
-                id="someIntNullable"
-                type="number"
-                matInput
-            />
+            </mat-form-field>
+        </div>
+        <div class="maia-form-field maia-form-field--some-int-nullable">
+            <mat-form-field>
+                <mat-label>Some Int Nullable</mat-label>
+                <input
+                    [formField]="dialogForm.someIntNullable"
+                    id="someIntNullable"
+                    type="number"
+                    matInput
+                />
 
-        </mat-form-field>
+            </mat-form-field>
+        </div>
         <div class="maia-detail-row maia-detail-row--some-int-type">
             <span class="maia-detail-label">Some Int Type</span>
             <span class="maia-detail-value">{{ fetchedDto()?.someIntType }}</span>
@@ -183,39 +187,39 @@
             <span class="maia-detail-label">Some Long Type Provided Nullable</span>
             <span class="maia-detail-value">{{ fetchedDto()?.someLongTypeProvidedNullable }}</span>
         </div>
-        <mat-form-field appearance="outline">
-            <mat-label>Some LocalDate Modifiable</mat-label>
-            <input
-                matInput
-                [matDatepicker]="someLocalDateModifiablePicker"
-                [formField]="dialogForm.someLocalDateModifiable"
-                id="someLocalDateModifiable"
-            />
-            <mat-datepicker-toggle matIconSuffix [for]="someLocalDateModifiablePicker"></mat-datepicker-toggle>
-            <mat-datepicker #someLocalDateModifiablePicker></mat-datepicker>
+        <div class="maia-form-field maia-form-field--some-local-date-modifiable">
+            <mat-form-field>
+                <mat-label>Some LocalDate Modifiable</mat-label>
+                <input
+                    matInput
+                    [matDatepicker]="someLocalDateModifiablePicker"
+                    [formField]="dialogForm.someLocalDateModifiable"
+                    id="someLocalDateModifiable"
+                />
+                <mat-datepicker-toggle matIconSuffix [for]="someLocalDateModifiablePicker"></mat-datepicker-toggle>
+                <mat-datepicker #someLocalDateModifiablePicker></mat-datepicker>
 
-            @if (dialogForm.someLocalDateModifiable().touched() && dialogForm.someLocalDateModifiable().invalid()) {
                 @for (error of dialogForm.someLocalDateModifiable().errors(); track error) {
-                    <mat-error>{{ error.message }}</mat-error>
+                    <mat-error class="maia-form-field-error">{{ error.message }}</mat-error>
                 }
-            }
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-            <mat-label>Some Period Modifiable</mat-label>
-            <input
-                [formField]="dialogForm.somePeriodModifiable"
-                id="somePeriodModifiable"
-                type="text"
-                matInput
-            />
+            </mat-form-field>
+        </div>
+        <div class="maia-form-field maia-form-field--some-period-modifiable">
+            <mat-form-field>
+                <mat-label>Some Period Modifiable</mat-label>
+                <input
+                    [formField]="dialogForm.somePeriodModifiable"
+                    id="somePeriodModifiable"
+                    type="text"
+                    matInput
+                />
 
-            @if (dialogForm.somePeriodModifiable().touched() && dialogForm.somePeriodModifiable().invalid()) {
                 @for (error of dialogForm.somePeriodModifiable().errors(); track error) {
-                    <mat-error>{{ error.message }}</mat-error>
+                    <mat-error class="maia-form-field-error">{{ error.message }}</mat-error>
                 }
-            }
 
-        </mat-form-field>
+            </mat-form-field>
+        </div>
         <div class="maia-detail-row maia-detail-row--some-period-nullable">
             <span class="maia-detail-label">Some Period Nullable</span>
             <span class="maia-detail-value">{{ fetchedDto()?.somePeriodNullable }}</span>
@@ -232,22 +236,22 @@
             <span class="maia-detail-label">Some String</span>
             <span class="maia-detail-value">{{ fetchedDto()?.someString }}</span>
         </div>
-        <mat-form-field appearance="outline">
-            <mat-label>Some String Modifiable</mat-label>
-            <input
-                [formField]="dialogForm.someStringModifiable"
-                id="someStringModifiable"
-                type="text"
-                matInput
-            />
+        <div class="maia-form-field maia-form-field--some-string-modifiable">
+            <mat-form-field>
+                <mat-label>Some String Modifiable</mat-label>
+                <input
+                    [formField]="dialogForm.someStringModifiable"
+                    id="someStringModifiable"
+                    type="text"
+                    matInput
+                />
 
-            @if (dialogForm.someStringModifiable().touched() && dialogForm.someStringModifiable().invalid()) {
                 @for (error of dialogForm.someStringModifiable().errors(); track error) {
-                    <mat-error>{{ error.message }}</mat-error>
+                    <mat-error class="maia-form-field-error">{{ error.message }}</mat-error>
                 }
-            }
 
-        </mat-form-field>
+            </mat-form-field>
+        </div>
         <div class="maia-detail-row maia-detail-row--some-string-nullable">
             <span class="maia-detail-label">Some String Nullable</span>
             <span class="maia-detail-value">{{ fetchedDto()?.someStringNullable }}</span>
@@ -268,31 +272,33 @@
             <span class="maia-detail-label">Some Provided String Type Nullable</span>
             <span class="maia-detail-value">{{ fetchedDto()?.someProvidedStringTypeNullable }}</span>
         </div>
-        <mat-form-field appearance="outline">
-            <mat-label>Some List Of Strings</mat-label>
-            <mat-chip-grid #someListOfStringsGrid>
-                @for (item of dialogForm.someListOfStrings().value(); track $index) {
-                    <mat-chip-row (removed)="removeSomeListOfStrings($index)">
-                        {{ item }}
-                        <button matChipRemove type="button" [attr.aria-label]="'Remove ' + item">
-                            <mat-icon>cancel</mat-icon>
-                        </button>
-                    </mat-chip-row>
+        <div class="maia-form-field maia-form-field--some-list-of-strings">
+            <mat-form-field>
+                <mat-label>Some List Of Strings</mat-label>
+                <mat-chip-grid #someListOfStringsGrid>
+                    @for (item of dialogForm.someListOfStrings().value(); track $index) {
+                        <mat-chip-row (removed)="removeSomeListOfStrings($index)">
+                            {{ item }}
+                            <button matChipRemove type="button" [attr.aria-label]="'Remove ' + item">
+                                <mat-icon>cancel</mat-icon>
+                            </button>
+                        </mat-chip-row>
+                    }
+                    <input
+                        id="someListOfStrings"
+                        [matChipInputFor]="someListOfStringsGrid"
+                        [matChipInputAddOnBlur]="true"
+                        (matChipInputTokenEnd)="addSomeListOfStrings($event)"
+                    />
+                </mat-chip-grid>
+                <mat-hint>Press Enter to add</mat-hint>
+            </mat-form-field>
+            @if (dialogForm.someListOfStrings().touched() && dialogForm.someListOfStrings().invalid()) {
+                @for (error of dialogForm.someListOfStrings().errors(); track error) {
+                    <div class="maia-form-field-error">{{ error.message }}</div>
                 }
-                <input
-                    id="someListOfStrings"
-                    [matChipInputFor]="someListOfStringsGrid"
-                    [matChipInputAddOnBlur]="true"
-                    (matChipInputTokenEnd)="addSomeListOfStrings($event)"
-                />
-            </mat-chip-grid>
-            <mat-hint>Press Enter to add</mat-hint>
-        </mat-form-field>
-        @if (dialogForm.someListOfStrings().touched() && dialogForm.someListOfStrings().invalid()) {
-            @for (error of dialogForm.someListOfStrings().errors(); track error) {
-                <div class="mat-mdc-form-field-error">{{ error.message }}</div>
             }
-        }
+        </div>
         <div class="maia-detail-row maia-detail-row--created-by-username">
             <span class="maia-detail-label">Created By</span>
             <span class="maia-detail-value">{{ fetchedDto()?.createdByUsername }}</span>
@@ -310,8 +316,8 @@
             <span class="maia-detail-value">{{ fetchedDto()?.lastModifiedBy?.displayName }}</span>
         </div>
     </div>
-    <div class="form-actions">
-        <button mat-flat-button type="submit" color="primary">Submit</button>
-        <button mat-flat-button type="button" (click)="onCancelClicked()">Cancel</button>
+    <div class="maia-form-actions">
+        <button class="maia-submit-button" mat-flat-button type="submit">Submit</button>
+        <button class="maia-cancel-button" mat-button type="button" (click)="onCancelClicked()">Cancel</button>
     </div>
 </form>
