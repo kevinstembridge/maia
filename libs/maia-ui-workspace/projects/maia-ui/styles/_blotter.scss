@@ -1,0 +1,82 @@
+@layer maia {
+
+  .maia-blotter {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .maia-blotter-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .maia-blotter-error {
+    padding: 1rem;
+    color: var(--mat-sys-error);
+  }
+
+  // AG Grid has no height of its own. This one is for a blotter that is not the content of a page frame.
+  .maia-blotter-grid {
+    display: block;
+    height: 70dvh;
+    min-height: 20rem;
+  }
+
+  // A page with a blotter is as high as the window, less the header of the application, and the grid takes what the
+  // rest of the page leaves. In a low window the grid keeps its smallest height and the page scrolls.
+  .maia-page:has(> .maia-page-content > .maia-blotter > .maia-blotter-grid) {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    height: calc(100dvh - var(--maia-app-header-height, 4rem) - 0.75rem);
+    padding-bottom: 0.75rem;
+
+    > .maia-page-content,
+    > .maia-page-content > .maia-blotter:has(> .maia-blotter-grid) {
+      display: flex;
+      flex: 1 0 auto;
+      flex-direction: column;
+    }
+
+    > .maia-page-content > .maia-blotter > .maia-blotter-grid {
+      flex: 1 1 0;
+      height: auto;
+    }
+  }
+
+  .maia-blotter-table {
+    width: 100%;
+  }
+
+  .maia-blotter-action,
+  .maia-blotter-clickable-row {
+    cursor: pointer;
+  }
+
+  // Material sets the border of a cell itself, from this variable.
+  .maia-blotter-clickable-row:hover {
+    --mat-table-row-item-outline-color: currentColor;
+  }
+
+  .maia-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    height: 100%;
+  }
+
+  .maia-chip {
+    padding: 0.125rem 0.5rem;
+    border-radius: 1rem;
+    background: var(--mat-sys-surface-variant);
+    color: var(--mat-sys-on-surface-variant);
+    font-size: 0.75rem;
+    line-height: normal;
+    white-space: nowrap;
+  }
+
+}

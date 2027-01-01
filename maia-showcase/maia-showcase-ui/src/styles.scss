@@ -10,18 +10,6 @@
   box-sizing: border-box;
 }
 
-.h-screen {
-  height: 100vh;
-}
-
-.flex {
-  display: flex;
-}
-
-.ms-auto {
-  margin-inline-start: auto;
-}
-
 // An ordinary rule of the application overrides Maia's Default stylesheet without needing a more specific selector.
 // This one has no specificity at all, so only the cascade layer of the defaults lets it win.
 // See DetailViewStylingPlaywrightTest.

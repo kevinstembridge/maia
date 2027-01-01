@@ -21,6 +21,7 @@ import {ColDef, FilterModel, GridApi, GridReadyEvent, ICellRendererParams, RowMo
 @Component({
     imports: [AgGridAngular, FormsModule, MatButtonModule, MatIconModule],
     providers: [GroupProjectLinkBlotterService, GroupProjectLinkBlotterAgGridDatasource, DecimalPipe],
+    host: {class: 'maia-blotter maia-blotter--group-project-link'},
     selector: 'app-group-project-link-blotter',
     templateUrl: './group-project-link-blotter.html'
 })

@@ -16,6 +16,7 @@ import {ColDef, GridApi, GridReadyEvent, RowModelType} from 'ag-grid-community';
 @Component({
     imports: [AgGridAngular, FormsModule, MatButtonModule, MatIconModule],
     providers: [SelfReferenceSampleHistoryBlotterAgGridDatasource],
+    host: {class: 'maia-blotter maia-blotter--self-reference-sample-history'},
     selector: 'app-self-reference-sample-history-blotter',
     templateUrl: './self-reference-sample-history-blotter.html'
 })

@@ -25,6 +25,7 @@ import {DateTime} from 'luxon';
 @Component({
     imports: [AgGridAngular, FormsModule, MatButtonModule, MatIconModule],
     providers: [BravoWithHistoryBlotterService, BravoWithHistoryBlotterAgGridDatasource, DecimalPipe],
+    host: {class: 'maia-blotter maia-blotter--bravo-with-history'},
     selector: 'app-bravo-with-history-blotter',
     templateUrl: './bravo-with-history-blotter.html'
 })

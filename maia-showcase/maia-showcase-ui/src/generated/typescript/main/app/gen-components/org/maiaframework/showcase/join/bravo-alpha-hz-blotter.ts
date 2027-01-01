@@ -21,6 +21,7 @@ import {DateTime} from 'luxon';
 @Component({
     imports: [AgGridAngular, FormsModule, MatButtonModule, MatIconModule],
     providers: [BravoAlphaHzBlotterService, DecimalPipe],
+    host: {class: 'maia-blotter maia-blotter--bravo-alpha-hz'},
     selector: 'app-bravo-alpha-hz-blotter',
     templateUrl: './bravo-alpha-hz-blotter.html'
 })

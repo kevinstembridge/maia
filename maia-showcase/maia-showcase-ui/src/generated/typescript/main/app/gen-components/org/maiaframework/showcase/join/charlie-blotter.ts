@@ -22,6 +22,7 @@ import {DateTime} from 'luxon';
 @Component({
     imports: [AgGridAngular, FormsModule, MatButtonModule, MatIconModule],
     providers: [CharlieBlotterService, CharlieBlotterAgGridDatasource, DecimalPipe],
+    host: {class: 'maia-blotter maia-blotter--charlie'},
     selector: 'app-charlie-blotter',
     templateUrl: './charlie-blotter.html'
 })

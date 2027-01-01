@@ -25,6 +25,7 @@ import {DateTime} from 'luxon';
 @Component({
     imports: [AgGridAngular, FormsModule, MatButtonModule, MatIconModule],
     providers: [SomeVersionedBlotterService, SomeVersionedBlotterAgGridDatasource, DecimalPipe],
+    host: {class: 'maia-blotter maia-blotter--some-versioned'},
     selector: 'app-some-versioned-blotter',
     templateUrl: './some-versioned-blotter.html'
 })

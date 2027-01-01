@@ -16,6 +16,7 @@ import {ColDef, GridApi, GridReadyEvent, RowModelType} from 'ag-grid-community';
 @Component({
     imports: [AgGridAngular, FormsModule, MatButtonModule, MatIconModule],
     providers: [BravoWithHistoryHistoryBlotterAgGridDatasource],
+    host: {class: 'maia-blotter maia-blotter--bravo-with-history-history'},
     selector: 'app-bravo-with-history-history-blotter',
     templateUrl: './bravo-with-history-history-blotter.html'
 })

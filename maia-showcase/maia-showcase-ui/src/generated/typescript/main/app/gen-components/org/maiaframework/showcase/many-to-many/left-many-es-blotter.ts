@@ -21,6 +21,7 @@ import {ColDef, FilterModel, GridApi, GridReadyEvent, ICellRendererParams, RowMo
 @Component({
     imports: [AgGridAngular, FormsModule, MatButtonModule, MatIconModule],
     providers: [LeftManyEsBlotterService, LeftManyEsBlotterAgGridDatasource, DecimalPipe],
+    host: {class: 'maia-blotter maia-blotter--left-many-es'},
     selector: 'app-left-many-es-blotter',
     templateUrl: './left-many-es-blotter.html'
 })

@@ -16,6 +16,7 @@ import {ColDef, GridApi, GridReadyEvent, RowModelType} from 'ag-grid-community';
 @Component({
     imports: [AgGridAngular, FormsModule, MatButtonModule, MatIconModule],
     providers: [FeatureToggleHistoryBlotterAgGridDatasource],
+    host: {class: 'maia-blotter maia-blotter--feature-toggle-history'},
     selector: 'app-feature-toggle-history-blotter',
     templateUrl: './feature-toggle-history-blotter.html'
 })

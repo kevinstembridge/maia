@@ -23,6 +23,7 @@ import {DateTime} from 'luxon';
 @Component({
     imports: [AgGridAngular, FormsModule, MatButtonModule, MatIconModule],
     providers: [UserGroupBlotterService, UserGroupBlotterAgGridDatasource, DecimalPipe],
+    host: {class: 'maia-blotter maia-blotter--user-group'},
     selector: 'app-user-group-blotter',
     templateUrl: './user-group-blotter.html'
 })

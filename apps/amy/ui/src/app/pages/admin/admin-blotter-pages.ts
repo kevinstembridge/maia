@@ -20,7 +20,7 @@ import {PageLayout} from '@maia/maia-ui';
     imports: [PageLayout, UserGroupMembershipBlotter, MatButtonModule, RouterLink],
     template: `
         <maia-page-layout pageTitle="User Group Membership" dataPageId="user_group_membership_blotter">
-            <div class="flex"><a mat-flat-button color="primary" class="ms-auto" routerLink="/user-group-membership/create">Add</a></div>
+            <div class="maia-blotter-toolbar"><a mat-flat-button routerLink="/user-group-membership/create">Add</a></div>
             <app-user-group-membership-blotter></app-user-group-membership-blotter>
         </maia-page-layout>`,
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,7 +33,7 @@ export class AdminMembershipBlotterPage {}
     imports: [PageLayout, GroupProjectLinkBlotter, MatButtonModule, RouterLink],
     template: `
         <maia-page-layout pageTitle="Group Project Link" dataPageId="group_project_link_blotter">
-            <div class="flex"><a mat-flat-button color="primary" class="ms-auto" routerLink="/group-project-link/create">Add</a></div>
+            <div class="maia-blotter-toolbar"><a mat-flat-button routerLink="/group-project-link/create">Add</a></div>
             <app-group-project-link-blotter></app-group-project-link-blotter>
         </maia-page-layout>`,
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -51,7 +51,7 @@ export class AdminLinkBlotterPage {}
     imports: [PageLayout, UserBlotter, MatButtonModule],
     template: `
         <maia-page-layout pageTitle="Users" dataPageId="user_blotter">
-            <div class="flex gap-2">
+            <div class="maia-page-actions">
                 @if (canDeactivate()) {
                     <button mat-stroked-button type="button" color="warn" data-testid="deactivate-user" [disabled]="busy()" (click)="confirming.set('deactivate')">Deactivate</button>
                 }
@@ -69,9 +69,7 @@ export class AdminLinkBlotterPage {}
                     <button mat-flat-button type="button" data-testid="cancel-deactivate" (click)="confirming.set(null)">Cancel</button>
                 </div>
             }
-            <div (click)="refreshSelection()" (keyup)="refreshSelection()">
-                <app-user-blotter></app-user-blotter>
-            </div>
+            <app-user-blotter (click)="refreshSelection()" (keyup)="refreshSelection()"></app-user-blotter>
         </maia-page-layout>`,
     changeDetection: ChangeDetectionStrategy.OnPush,
 })

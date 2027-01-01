@@ -16,6 +16,7 @@ import {ColDef, GridApi, GridReadyEvent, RowModelType} from 'ag-grid-community';
 @Component({
     imports: [AgGridAngular, FormsModule, MatButtonModule, MatIconModule],
     providers: [LowercasedIndexEditableHistoryBlotterAgGridDatasource],
+    host: {class: 'maia-blotter maia-blotter--lowercased-index-editable-history'},
     selector: 'app-lowercased-index-editable-history-blotter',
     templateUrl: './lowercased-index-editable-history-blotter.html'
 })

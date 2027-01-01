@@ -20,6 +20,7 @@ import {ColDef, FilterModel, GridApi, GridReadyEvent, ICellRendererParams, RowMo
 @Component({
     imports: [AgGridAngular, FormsModule, MatButtonModule, MatIconModule],
     providers: [BravoHzLazyBlotterService, DecimalPipe],
+    host: {class: 'maia-blotter maia-blotter--bravo-hz-lazy'},
     selector: 'app-bravo-hz-lazy-blotter',
     templateUrl: './bravo-hz-lazy-blotter.html'
 })

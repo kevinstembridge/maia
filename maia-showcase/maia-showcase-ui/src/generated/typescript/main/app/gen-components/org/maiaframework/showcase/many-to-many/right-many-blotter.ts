@@ -25,6 +25,7 @@ import {ColDef, FilterModel, GridApi, GridReadyEvent, ICellRendererParams, RowMo
 @Component({
     imports: [AgGridAngular, FormsModule, MatButtonModule, MatIconModule],
     providers: [RightManyBlotterService, RightManyBlotterAgGridDatasource, DecimalPipe],
+    host: {class: 'maia-blotter maia-blotter--right-many'},
     selector: 'app-right-many-blotter',
     templateUrl: './right-many-blotter.html'
 })

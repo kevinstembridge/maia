@@ -16,6 +16,7 @@ import {ColDef, GridApi, GridReadyEvent, RowModelType} from 'ag-grid-community';
 @Component({
     imports: [AgGridAngular, FormsModule, MatButtonModule, MatIconModule],
     providers: [LowercasedIndexSampleHistoryBlotterAgGridDatasource],
+    host: {class: 'maia-blotter maia-blotter--lowercased-index-sample-history'},
     selector: 'app-lowercased-index-sample-history-blotter',
     templateUrl: './lowercased-index-sample-history-blotter.html'
 })

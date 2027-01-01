@@ -23,15 +23,15 @@ class BlotterHtmlRenderer(private val dtoDef: BlotterDef) : AbstractSourceFileRe
         if (this.dtoDef.entityCreatePageDef != null) {
             append("""
                 |    @if (addButtonVisible) {
-                |        <div class="col d-flex">
-                |            <button (click)=\"onAddButtonClicked()\" mat-flat-button color=\"primary\" class=\"ms-auto\">Add</button>
+                |        <div class="maia-blotter-toolbar">
+                |            <button type="button" (click)="onAddButtonClicked()" mat-flat-button>Add</button>
                 |        </div>
                 |    }
                 |""".trimMargin())
         }
 
         blankLine()
-        appendLine("  <table mat-table [dataSource]=\"rows$\" matSort>")
+        appendLine("  <table mat-table class=\"maia-blotter-table\" [dataSource]=\"rows$\" matSort>")
 
         this.dtoDef.blotterColumnDefs.forEach { fieldDef ->
 
@@ -63,7 +63,7 @@ class BlotterHtmlRenderer(private val dtoDef: BlotterDef) : AbstractSourceFileRe
 
                     appendLine("    <ng-container matColumnDef=\"${fieldDef.actionName}\">")
                     appendLine("      <th mat-header-cell *matHeaderCellDef>${fieldDef.columnHeader ?: ""}</th>")
-                    appendLine("      <td mat-cell *matCellDef=\"let row\"><mat-icon (click)=\"on${fieldDef.actionName.firstToUpper()}(row)\" class=\"pointer-primary\">${fieldDef.icon}</mat-icon></td>")
+                    appendLine("      <td mat-cell *matCellDef=\"let row\"><mat-icon (click)=\"on${fieldDef.actionName.firstToUpper()}(row)\" class=\"maia-blotter-action\">${fieldDef.icon}</mat-icon></td>")
                     appendLine("    </ng-container>")
                     blankLine()
                     appendLine("    <ng-container matColumnDef=\"${fieldDef.actionName}Filter\">")
@@ -82,7 +82,7 @@ class BlotterHtmlRenderer(private val dtoDef: BlotterDef) : AbstractSourceFileRe
         if (this.dtoDef.clickableBlotterRowDef == null) {
             appendLine("    <tr mat-row *matRowDef=\"let row; columns: displayedColumns;\"></tr>")
         } else {
-            appendLine("    <tr mat-row *matRowDef=\"let row; columns: displayedColumns;\" (click)=\"onRowClicked(row)\"></tr>")
+            appendLine("    <tr mat-row class=\"maia-blotter-clickable-row\" *matRowDef=\"let row; columns: displayedColumns;\" (click)=\"onRowClicked(row)\"></tr>")
         }
 
         blankLine()

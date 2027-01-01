@@ -5,7 +5,7 @@ the **Styling contract**, and the application styles those classes in its own gl
 needed to change the styling. See [ADR 0021](adr/0021-generated-ui-carries-classes-and-the-application-owns-styling.md)
 for the reasoning.
 
-Page frames, detail views, forms with their many-to-many controls, dialogs and short ids follow the contract so far. The other generated components are being moved to it.
+Page frames, detail views, forms with their many-to-many controls, dialogs, blotters and short ids follow the contract.
 
 
 ## Class names
@@ -52,6 +52,16 @@ renames its class, and CSS that uses the old name stops applying without an erro
 | `maia-dialog` | The host of every generated dialog. A dialog with a form has the form classes too |
 | `maia-dialog-message` | The question or statement of a dialog without a form |
 | `maia-loading` | What is shown while a detail view, a form or a dialog loads |
+| `maia-blotter` | The host of every generated blotter, including history and timeline blotters |
+| `maia-blotter--<name>` | The same element, for one blotter. The history of an Entity is `maia-blotter--<entity>-history`, its timeline `maia-blotter--<entity>-timeline` |
+| `maia-blotter-toolbar` | The container of the buttons above the rows |
+| `maia-blotter-error` | The message that the rows could not be loaded |
+| `maia-blotter-grid` | The AG Grid element |
+| `maia-blotter-table` | The table of a blotter that is a Material table |
+| `maia-blotter-clickable-row` | A row of that table that opens something when it is clicked |
+| `maia-blotter-action` | An icon in a row of that table that does something when it is clicked |
+| `maia-chips` | The container of the chips in a grid cell |
+| `maia-chip` | One chip |
 | `maia-short-id` | A shortened id with its copy button |
 | `maia-short-id-text` | The text of a short id |
 | `maia-short-id-copy` | The copy button of a short id |
@@ -114,6 +124,31 @@ Generated dialogs look like the forms on pages. A rule on `maia-dialog` applies 
 Material gives the host of a dialog `display: contents`, so it has no box of its own. Inherited properties and variables
 set on it work, as do rules for the elements inside it, but a background, border or padding does not. Style the panel
 around it through Material's theme. The width is set in TypeScript, where the dialog is opened.
+
+### Blotters
+
+By default, a blotter in a page frame fills the window below the header of the application, and only the rows scroll.
+The header is taken to be `4rem` high. An application with another one says so:
+
+```css
+:root {
+  --maia-app-header-height: 5.5rem;
+}
+```
+
+The blotter must be a direct child of `<maia-page-layout>`. Anywhere else the grid is `70dvh` high, which an application
+can change like any other default:
+
+```css
+.maia-blotter--aircraft .maia-blotter-grid {
+  height: 25rem;
+}
+```
+
+**Without the Default stylesheet, the application must give `maia-blotter-grid` a height and `display: block`.** AG Grid
+has no height of its own, so its rows do not show without one.
+
+The inside of the grid is styled with the AG Grid theme that the application supplies.
 
 
 ## The Default stylesheet
