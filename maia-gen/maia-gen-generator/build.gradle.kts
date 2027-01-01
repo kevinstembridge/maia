@@ -15,3 +15,10 @@ dependencies {
 
 }
 
+
+tasks.test {
+    // StylingContractGuardTest compares the generated UI with these.
+    inputs.file(rootDir.resolve("docs/ui-styling.md")).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir(rootDir.resolve("libs/maia-ui-workspace/projects/maia-ui/src/lib")).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir(rootDir.resolve("libs/maia-ui-workspace/projects/maia-ui/styles")).withPathSensitivity(PathSensitivity.RELATIVE)
+}
