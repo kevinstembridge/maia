@@ -1,0 +1,39 @@
+@layer maia {
+
+  .maia-job-history-header {
+    display: flex;
+    margin-bottom: 0.75rem;
+  }
+
+  .maia-job-history .maia-jobs-filters {
+    flex-wrap: wrap;
+    margin-top: 0;
+  }
+
+  .maia-job-history .maia-jobs-filter {
+    max-width: 220px;
+  }
+
+  .maia-job-history-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    min-height: 60vh;
+    text-align: center;
+  }
+
+  .maia-job-history-empty-message {
+    margin: 0;
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  .maia-job-history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+
+}

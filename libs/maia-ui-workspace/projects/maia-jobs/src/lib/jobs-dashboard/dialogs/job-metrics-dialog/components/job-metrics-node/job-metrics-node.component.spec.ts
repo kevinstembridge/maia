@@ -102,7 +102,7 @@ describe('JobMetricsNodeComponent', () => {
             childJobs: [makeReport({jobName: 'child-job'})],
         }));
 
-        const toggle = (fixture.nativeElement as HTMLElement).querySelector('button.toggle') as HTMLButtonElement;
+        const toggle = (fixture.nativeElement as HTMLElement).querySelector('button.maia-job-metrics-toggle') as HTMLButtonElement;
         toggle.click();
         await fixture.whenStable();
 

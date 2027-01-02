@@ -1,9 +1,11 @@
-:host {
+@layer maia {
+
+  .maia-job-state {
     display: flex;
     min-width: 0;
-}
+  }
 
-.card {
+  .maia-job-card {
     display: flex;
     flex: 1;
     flex-direction: column;
@@ -12,35 +14,36 @@
     border-radius: 0.5rem;
     border: 1px solid var(--mat-sys-outline-variant);
     padding: 0.875rem;
-}
+  }
 
-.header {
+  .maia-job-card-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
-}
+  }
 
-.name {
+  .maia-job-card-name {
     font-weight: 500;
     min-width: 0;
     overflow-wrap: break-word;
-}
+  }
 
-.status-dot {
+  .maia-job-status-dot {
     display: inline-block;
     flex-shrink: 0;
     width: 0.625rem;
     height: 0.625rem;
     border-radius: 9999px;
-}
+    background-color: var(--maia-status-color);
+  }
 
-.description {
+  .maia-job-description {
     font-size: 0.875rem;
     color: var(--mat-sys-on-surface-variant);
-}
+  }
 
-.running-row {
+  .maia-job-running {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -49,14 +52,14 @@
     color: var(--mat-sys-on-primary-container);
     padding: 0.375rem 0.625rem;
     font-size: 0.75rem;
-}
+  }
 
-.idle-text {
+  .maia-job-idle {
     font-size: 0.75rem;
     color: var(--mat-sys-on-surface-variant);
-}
+  }
 
-.failures-toggle {
+  .maia-job-failures-toggle {
     display: block;
     border: none;
     background: none;
@@ -66,29 +69,50 @@
     color: var(--mat-sys-error);
     text-align: left;
     cursor: pointer;
-}
+  }
 
-.failures-list {
+  .maia-job-failures {
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
     margin: 0;
     padding: 0;
     list-style: none;
-}
+  }
 
-.failure-row {
+  .maia-job-failure {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
     font-size: 0.75rem;
-}
+  }
 
-.actions {
+  .maia-job-card-actions {
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: 0.5rem;
     margin-top: auto;
+  }
+
+  .maia-job-execution-meta {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    font-size: 0.75rem;
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  .maia-job-execution-error {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 0.25rem;
+    background-color: var(--mat-sys-error-container);
+    color: var(--mat-sys-on-error-container);
+    padding: 0.375rem 0.625rem;
+    font-size: 0.75rem;
+  }
+
 }

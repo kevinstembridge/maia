@@ -5,6 +5,7 @@ import {MAT_DIALOG_DATA, MatDialogActions, MatDialogContent, MatDialogRef, MatDi
 
 @Component({
     selector: 'maia-stacktrace-dialog',
+    host: {class: 'maia-dialog maia-job-stacktrace-dialog'},
     templateUrl: './stacktrace-dialog.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatDialogTitle, MatDialogContent, MatDialogActions, MatButtonModule]

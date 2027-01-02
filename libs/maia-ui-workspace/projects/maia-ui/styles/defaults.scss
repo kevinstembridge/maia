@@ -2,7 +2,7 @@
 // See docs/ui-styling.md and docs/adr/0021.
 //
 // Every rule is in the cascade layer `maia`, so that any unlayered rule of the application wins.
-// Colours and fonts come only from Material's system variables.
+// Colours and fonts come from Material's system variables, apart from the colours of the statuses.
 @use './blotter';
 @use './detail-view';
 @use './form';
@@ -10,3 +10,4 @@
 @use './page';
 @use './dialog';
 @use './short-id';
+@use './status';

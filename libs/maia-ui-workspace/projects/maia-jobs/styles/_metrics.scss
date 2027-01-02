@@ -1,84 +1,88 @@
-:host {
-    display: block;
-}
+@layer maia {
 
-.node {
+  .maia-job-metrics-node {
+    display: block;
+  }
+
+  .maia-job-metrics-card {
     display: flex;
     flex-direction: column;
     gap: 0.375rem;
     border-radius: 0.5rem;
     border: 1px solid var(--mat-sys-outline-variant);
     padding: 0.75rem;
-}
+  }
 
-.header {
+  .maia-job-metrics-header {
     display: flex;
     align-items: center;
     gap: 0.375rem;
-}
+  }
 
-.toggle {
+  .maia-job-metrics-toggle {
     flex-shrink: 0;
-}
+  }
 
-.name {
+  .maia-job-metrics-name {
     font-weight: 500;
-}
+  }
 
-.meta {
+  .maia-job-metrics-totals {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
     gap: 0.125rem;
     margin-left: auto;
-}
+  }
 
-.elapsed {
+  .maia-job-metrics-elapsed {
     font-size: 0.75rem;
     font-weight: 500;
-}
+  }
 
-.count {
+  .maia-job-metrics-count {
     font-size: 0.75rem;
     color: var(--mat-sys-on-surface-variant);
-}
+  }
 
-.stat-row {
+  .maia-job-metrics-stats {
     display: flex;
     flex-wrap: wrap;
     gap: 1rem;
     font-size: 0.75rem;
-}
+  }
 
-.stat-label {
+  .maia-job-metrics-stat-label {
     color: var(--mat-sys-on-surface-variant);
     margin-right: 0.25rem;
-}
+  }
 
-.kv-row {
+  .maia-job-metrics-values {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
     font-size: 0.75rem;
-}
+  }
 
-.kv-heading {
+  .maia-job-metrics-values-label {
     font-weight: 500;
     color: var(--mat-sys-on-surface-variant);
-}
+  }
 
-.kv {
+  .maia-job-metrics-value {
     background-color: var(--mat-sys-surface-container-high);
     border-radius: 0.25rem;
     padding: 0.125rem 0.5rem;
-}
+  }
 
-.children {
+  .maia-job-metrics-children {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
     margin-left: 1.25rem;
     padding-left: 0.75rem;
     border-left: 2px solid var(--mat-sys-outline-variant);
+  }
+
 }

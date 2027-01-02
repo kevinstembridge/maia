@@ -1,18 +1,18 @@
-<div class="toolbar">
-    <div class="status-summary">
-        <button type="button" class="status-tile status-tile-total" [class.active]="store.statusFilter() === null"
+<div class="maia-jobs-toolbar">
+    <div class="maia-jobs-summary">
+        <button type="button" class="maia-jobs-tile" [attr.aria-pressed]="store.statusFilter() === null"
                 (click)="store.onStatusFilterChanged(null)">
-            <span class="status-tile-count">{{ store.totalCount() }} of {{ store.totalCountAll() }}</span>
-            <span class="status-tile-label">{{ store.totalCountAll() === 1 ? 'job' : 'jobs' }}</span>
+            <span class="maia-jobs-tile-count">{{ store.totalCount() }} of {{ store.totalCountAll() }}</span>
+            <span class="maia-jobs-tile-label">{{ store.totalCountAll() === 1 ? 'job' : 'jobs' }}</span>
         </button>
         @for (status of statusOrder; track status) {
             @if ((store.statusCountsAll()[status]) > 0) {
-                <button type="button" class="status-tile" [class.active]="store.statusFilter() === status"
+                <button type="button" class="maia-jobs-tile maia-status--{{status}}"
                         [attr.aria-pressed]="store.statusFilter() === status"
                         (click)="onStatusFilterToggled(status)">
-                    <span class="status-tile-dot" [style.background-color]="statusColors[status]"></span>
-                    <span class="status-tile-count">{{ store.statusCounts()[status] }} of {{ store.statusCountsAll()[status] }}</span>
-                    <span class="status-tile-label">{{ statusLabels[status] }}</span>
+                    <span class="maia-job-status-dot"></span>
+                    <span class="maia-jobs-tile-count">{{ store.statusCounts()[status] }} of {{ store.statusCountsAll()[status] }}</span>
+                    <span class="maia-jobs-tile-label">{{ statusLabels[status] }}</span>
                 </button>
             }
         }
@@ -23,8 +23,8 @@
     </a>
 </div>
 
-<div class="filter-bar">
-    <mat-form-field subscriptSizing="dynamic" class="filter-field">
+<div class="maia-jobs-filters">
+    <mat-form-field subscriptSizing="dynamic" class="maia-jobs-filter">
         <mat-label>Filter jobs</mat-label>
         <input matInput placeholder="Filter jobs..." [value]="store.nameFilter()" (input)="onFilterInput($event)">
         @if (store.nameFilter()) {
@@ -36,18 +36,18 @@
 </div>
 
 @if (store.isLoading() && store.jobStates().length === 0) {
-    <div class="loading">
+    <div class="maia-jobs-loading">
         <mat-spinner diameter="40"></mat-spinner>
     </div>
 } @else if (store.error() && store.jobStates().length === 0) {
-    <div class="error-banner" role="alert">
+    <div class="maia-jobs-error" role="alert">
         <span>{{ store.error() }}</span>
-        <button mat-flat-button color="primary" (click)="store.retryFetch()">Retry</button>
+        <button mat-flat-button (click)="store.retryFetch()">Retry</button>
     </div>
 } @else if (store.visibleJobStates().length === 0) {
-    <p class="empty-message">No jobs match your filter.</p>
+    <p class="maia-jobs-empty">No jobs match your filter.</p>
 } @else {
-    <div class="job-grid">
+    <div class="maia-jobs-grid">
         @for (jobState of store.visibleJobStates(); track jobState.jobName) {
             <maia-job-state
                 [jobState]="jobState"

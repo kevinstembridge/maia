@@ -1,6 +1,11 @@
 {
   "name": "@maia/maia-jobs",
   "version": "0.0.1",
+  "exports": {
+    "./styles/jobs": {
+      "sass": "./styles/jobs.scss"
+    }
+  },
   "peerDependencies": {
     "@angular/common": "^22.0.0",
     "@angular/core": "^22.0.0",

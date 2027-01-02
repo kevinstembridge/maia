@@ -5,7 +5,8 @@ the **Styling contract**, and the application styles those classes in its own gl
 needed to change the styling. See [ADR 0021](adr/0021-generated-ui-carries-classes-and-the-application-owns-styling.md)
 for the reasoning.
 
-Page frames, detail views, forms with their many-to-many controls, dialogs, blotters and short ids follow the contract.
+Page frames, detail views, forms with their many-to-many controls, dialogs, blotters and short ids follow the contract. So do the dashboards of Maia's libraries: see
+[Styling the dashboards](dashboard-styling.md).
 
 
 ## Class names

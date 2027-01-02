@@ -113,7 +113,9 @@ tasks.register<NpxTask>("buildAngularJob") {
     command.set("ng")
     args.set(listOf("build", "maia-jobs"))
     inputs.files("package.json", "package-lock.json", "angular.json")
+    inputs.files("projects/maia-jobs/package.json", "projects/maia-jobs/ng-package.json")
     inputs.dir("projects/maia-jobs/src")
+    inputs.dir("projects/maia-jobs/styles")
     inputs.dir(fileTree("node_modules").exclude(".cache"))
     outputs.dir("dist/maia-jobs")
 }

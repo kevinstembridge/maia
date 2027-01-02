@@ -1,0 +1,13 @@
+// The Default stylesheet of the jobs dashboard and job history. An application that shows them needs it.
+// See docs/dashboard-styling.md and docs/adr/0021.
+//
+// Every rule is in the cascade layer `maia`, so that any unlayered rule of the application wins.
+
+// The packages of Maia are always side by side, in this workspace, in its dist directory and in node_modules/@maia.
+@use '../../maia-ui/styles/status';
+
+@use './dashboard';
+@use './card';
+@use './history';
+@use './metrics';
+@use './run-dialog';

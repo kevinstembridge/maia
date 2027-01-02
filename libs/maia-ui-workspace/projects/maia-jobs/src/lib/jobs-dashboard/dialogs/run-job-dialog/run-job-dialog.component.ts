@@ -5,6 +5,7 @@ import {JobStateResponseDto} from '@app/gen-components/org/maiaframework/job/Job
 
 @Component({
     selector: 'maia-run-job-dialog',
+    host: {class: 'maia-dialog maia-run-job-dialog'},
     templateUrl: './run-job-dialog.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatDialogTitle, MatDialogContent, MatDialogActions, MatButtonModule]

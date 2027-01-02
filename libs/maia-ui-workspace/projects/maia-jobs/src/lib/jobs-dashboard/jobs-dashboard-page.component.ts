@@ -17,7 +17,6 @@ import {
     JobStatus,
     parseNameFilterFromParams,
     parseStatusFilterFromParams,
-    STATUS_COLORS,
     STATUS_DISPLAY_ORDER
 } from './state/jobs-filtering';
 
@@ -37,9 +36,9 @@ import {StacktraceDialogComponent} from './dialogs/stacktrace-dialog/stacktrace-
     imports: [JobStateComponent, MatFormFieldModule, MatInputModule, MatProgressSpinnerModule, MatButtonModule, MatIconModule, RouterLink],
     providers: [JobsApiService, JobsDashboardStore],
     selector: 'maia-jobs-dashboard-page',
+    host: {class: 'maia-jobs-dashboard'},
     templateUrl: './jobs-dashboard-page.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrl: './jobs-dashboard-page.component.scss'
+    changeDetection: ChangeDetectionStrategy.Eager
 })
 export class JobsDashboardPageComponent implements OnInit {
 
@@ -47,7 +46,6 @@ export class JobsDashboardPageComponent implements OnInit {
     readonly store = inject(JobsDashboardStore);
 
     readonly statusOrder = STATUS_DISPLAY_ORDER;
-    readonly statusColors = STATUS_COLORS;
     readonly statusLabels = STATUS_LABELS;
 
     private route = inject(ActivatedRoute);

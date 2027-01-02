@@ -4,13 +4,6 @@ import {MatButtonModule} from '@angular/material/button';
 import {JobExecutionHistoryItemResponseDto} from '@app/gen-components/org/maiaframework/job/JobExecutionHistoryItemResponseDto';
 import {deriveHistoryStatus, formatDuration, HistoryStatus} from '../../state/job-history-filtering';
 
-const STATUS_COLORS: Record<HistoryStatus, string> = {
-    running: '#2196f3',
-    success: '#4caf50',
-    failed: '#d32f2f',
-    abandoned: '#9e9e9e',
-};
-
 const STATUS_LABELS: Record<HistoryStatus, string> = {
     running: 'Running',
     success: 'Success',
@@ -20,8 +13,8 @@ const STATUS_LABELS: Record<HistoryStatus, string> = {
 
 @Component({
     selector: 'maia-job-execution-history-card',
+    host: {class: 'maia-job-execution'},
     templateUrl: './job-execution-history-card.component.html',
-    styleUrl: './job-execution-history-card.component.scss',
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatButtonModule, DatePipe]
 })
@@ -42,8 +35,6 @@ export class JobExecutionHistoryCardComponent {
 
 
     status = computed<HistoryStatus>(() => deriveHistoryStatus(this.historyItem()));
-
-    statusColor = computed<string>(() => STATUS_COLORS[this.status()]);
 
     statusLabel = computed<string>(() => STATUS_LABELS[this.status()]);
 

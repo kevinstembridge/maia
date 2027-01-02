@@ -1,27 +1,26 @@
-<div class="card">
-    <div class="header">
-        <span class="name">{{ historyItem().jobName }}</span>
+<div class="maia-job-card maia-status--{{status()}}">
+    <div class="maia-job-card-header">
+        <span class="maia-job-card-name">{{ historyItem().jobName }}</span>
         <span
-            class="status-dot"
-            [style.background-color]="statusColor()"
+            class="maia-job-status-dot"
             role="img"
             [attr.aria-label]="statusLabel()">
         </span>
     </div>
 
-    <div class="meta-row">
+    <div class="maia-job-execution-meta">
         <span>Invoked by {{ historyItem().invokedBy }}</span>
         <span>Started {{ historyItem().startTimestamp | date:'medium' }}</span>
         <span>{{ durationLabel() }}</span>
     </div>
 
     @if (status() === 'failed') {
-        <div class="failure-row">
+        <div class="maia-job-execution-error">
             <span>{{ historyItem().errorMessage }}</span>
         </div>
     }
 
-    <div class="actions">
+    <div class="maia-job-card-actions">
         @if (status() === 'failed') {
             <button mat-flat-button type="button" (click)="onDisplayStackTrace()">stacktrace</button>
         }
