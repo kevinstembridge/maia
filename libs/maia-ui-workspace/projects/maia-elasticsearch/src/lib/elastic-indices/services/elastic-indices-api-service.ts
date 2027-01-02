@@ -13,9 +13,7 @@ export class ElasticIndicesApiService {
     constructor(private http: HttpClient) {}
 
     getIndexDefinitions(): Observable<IndexStateResponseDto[]> {
-        return this.http.get<IndexStateResponseDto[]>(`${this.baseUrl}/elastic_indices_state`).pipe(
-            catchError(this.handleError<IndexStateResponseDto[]>('getIndicesState', []))
-        );
+        return this.http.get<IndexStateResponseDto[]>(`${this.baseUrl}/elastic_indices_state`);
     }
 
     createIndex(indexBaseName: string, indexVersion: number): Observable<unknown> {

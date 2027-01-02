@@ -148,7 +148,7 @@ export class PropsDashboardPage implements OnInit {
 
         this.propsService.getPropertyHistory(row.propertyName).subscribe(historyItems => {
             const data: PropertyHistoryDialogData = {propertyName: row.propertyName, historyItems};
-            this.dialog.open(PropertyHistoryDialog, {width: '600px', data});
+            this.dialog.open(PropertyHistoryDialog, {width: '900px', maxWidth: '95vw', data});
         });
 
     }

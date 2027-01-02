@@ -5,4 +5,27 @@
     vertical-align: top;
   }
 
+  // Wider than a phone, where the content of the dialog scrolls sideways.
+  .maia-prop-history-table {
+    width: 100%;
+    min-width: 44rem;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+
+    th,
+    td {
+      padding: 0.5rem 1.25rem 0.5rem 0;
+      text-align: start;
+      vertical-align: top;
+      border-bottom: 1px solid var(--mat-sys-outline-variant);
+      overflow-wrap: anywhere;
+    }
+
+    th {
+      font-weight: 500;
+      white-space: nowrap;
+      color: var(--mat-sys-on-surface-variant);
+    }
+  }
+
 }
