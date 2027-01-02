@@ -1,4 +1,5 @@
 import {patchState, signalStore, withMethods, withState} from '@ngrx/signals';
+import {HttpErrorResponse} from '@angular/common/http';
 import {inject} from '@angular/core';
 import {rxMethod} from '@ngrx/signals/rxjs-interop';
 import {pipe, tap} from 'rxjs';
@@ -13,6 +14,8 @@ type JobHistoryState = {
     totalCount: number;
     isLoading: boolean;
     error: string | null;
+    // Apart from the error above, which the reload after a failed abandonment clears.
+    abandonError: string | null;
     jobNameFilter: string | null;
     statusFilter: HistoryStatusFilter;
     fromDate: string | null;
@@ -27,6 +30,7 @@ const initialState: JobHistoryState = {
     totalCount: 0,
     isLoading: false,
     error: null,
+    abandonError: null,
     jobNameFilter: null,
     statusFilter: null,
     fromDate: null,
@@ -35,6 +39,15 @@ const initialState: JobHistoryState = {
     pageSize: 20,
     availableJobNames: [],
 };
+
+// The server answers 409 both for a job that it is still running and for one that has ended.
+function abandonErrorMessage(err: unknown, jobName: string): string {
+
+    return err instanceof HttpErrorResponse && err.status === 409
+        ? `${jobName} was not abandoned: it is still running on the server, or it has already ended.`
+        : `${jobName} could not be abandoned.`;
+
+}
 
 export const JobHistoryStore = signalStore(
 
@@ -100,15 +113,20 @@ export const JobHistoryStore = signalStore(
                 search();
             },
 
-            abandonExecution(jobExecutionId: string): void {
+            abandonExecution(jobExecutionId: string, jobName: string): void {
+                patchState(store, {abandonError: null});
                 jobsService.abandonJobExecution(jobExecutionId).subscribe({
                     next: () => search(),
                     error: (err) => {
-                        patchState(store, {error: 'Failed to abandon job execution.'});
+                        patchState(store, {abandonError: abandonErrorMessage(err, jobName)});
                         console.error(err);
                         search();
                     },
                 });
+            },
+
+            dismissAbandonError(): void {
+                patchState(store, {abandonError: null});
             },
 
             retryFetch(): void {

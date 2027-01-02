@@ -1,10 +1,11 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import {HttpErrorResponse} from '@angular/common/http';
 import {provideZonelessChangeDetection} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {provideLuxonDateAdapter} from '@angular/material-luxon-adapter';
 import {MatDialog} from '@angular/material/dialog';
 import {provideRouter} from '@angular/router';
-import {of} from 'rxjs';
+import {Observable, of, throwError} from 'rxjs';
 import {JobExecutionStatus} from '@app/gen-components/org/maiaframework/job/JobExecutionStatus';
 import {JobsApiService} from '../jobs-dashboard/services/jobs-api.service';
 import {JobHistoryPageComponent} from './job-history-page.component';
@@ -23,7 +24,7 @@ describe('abandoning a job in the job history', () => {
     const jobsService = {
         searchJobExecutionHistory: vi.fn(() => of({results: [runningItem], totalResultCount: 1, offset: 0, limit: 20})),
         getJobsState: vi.fn(() => of([])),
-        abandonJobExecution: vi.fn(() => of(undefined)),
+        abandonJobExecution: vi.fn((): Observable<void> => of(undefined)),
     };
 
     let fixture: ComponentFixture<JobHistoryPageComponent>;
@@ -72,6 +73,27 @@ describe('abandoning a job in the job history', () => {
     it('does nothing if cancelled', async () => {
         await closeWith('Cancel');
         expect(jobsService.abandonJobExecution).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        [409, 'some-job was not abandoned: it is still running on the server, or it has already ended.'],
+        [500, 'some-job could not be abandoned.'],
+    ])('says so above the reloaded list if the server answers %i, until dismissed', async (status, message) => {
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        jobsService.abandonJobExecution.mockReturnValueOnce(throwError(() => new HttpErrorResponse({status})));
+        jobsService.searchJobExecutionHistory.mockClear();
+
+        await closeWith('Abandon');
+        await fixture.whenStable();
+
+        const page: HTMLElement = fixture.nativeElement;
+        expect(jobsService.searchJobExecutionHistory).toHaveBeenCalledOnce();
+        expect(page.querySelector('[role=alert] span')?.textContent).toBe(message);
+        expect(page.querySelectorAll('maia-job-execution-history-card')).toHaveLength(1);
+
+        button(page, 'Dismiss').click();
+        await fixture.whenStable();
+        expect(page.querySelector('[role=alert]')).toBeNull();
     });
 
 });

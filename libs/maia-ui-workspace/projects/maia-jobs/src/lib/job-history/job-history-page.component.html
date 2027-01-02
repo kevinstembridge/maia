@@ -42,20 +42,31 @@
     </mat-form-field>
 </div>
 
-@if (store.isLoading() && store.items().length === 0) {
-    <div class="maia-jobs-loading">
-        <mat-spinner diameter="40"></mat-spinner>
+@if (store.abandonError()) {
+    <div class="maia-jobs-error" role="alert">
+        <span>{{ store.abandonError() }}</span>
+        <button mat-button type="button" (click)="store.dismissAbandonError()">Dismiss</button>
     </div>
-} @else if (store.error() && store.items().length === 0) {
+}
+
+@if (store.error()) {
     <div class="maia-jobs-error" role="alert">
         <span>{{ store.error() }}</span>
         <button mat-flat-button (click)="store.retryFetch()">Retry</button>
     </div>
-} @else if (store.items().length === 0) {
-    <div class="maia-job-history-empty">
-        <p class="maia-job-history-empty-message">No executions match your filters.</p>
-        <button mat-stroked-button (click)="store.clearFilters()">Clear Filters</button>
+}
+
+@if (store.isLoading() && store.items().length === 0) {
+    <div class="maia-jobs-loading">
+        <mat-spinner diameter="40"></mat-spinner>
     </div>
+} @else if (store.items().length === 0) {
+    @if (!store.error()) {
+        <div class="maia-job-history-empty">
+            <p class="maia-job-history-empty-message">No executions match your filters.</p>
+            <button mat-stroked-button (click)="store.clearFilters()">Clear Filters</button>
+        </div>
+    }
 } @else {
     <div class="maia-job-history-list">
         @for (item of store.items(); track item.jobExecutionId) {
