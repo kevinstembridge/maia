@@ -22,6 +22,8 @@ tasks.test {
     inputs.file(rootDir.resolve("docs/dashboard-styling.md")).withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.dir(rootDir.resolve("libs/maia-ui-workspace/projects/maia-jobs/src/lib")).withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.dir(rootDir.resolve("libs/maia-ui-workspace/projects/maia-jobs/styles")).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir(rootDir.resolve("libs/maia-ui-workspace/projects/maia-props/src/lib")).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir(rootDir.resolve("libs/maia-ui-workspace/projects/maia-props/styles")).withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.dir(rootDir.resolve("libs/maia-ui-workspace/projects/maia-toggles/src/lib")).withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.dir(rootDir.resolve("libs/maia-ui-workspace/projects/maia-toggles/styles")).withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.dir(rootDir.resolve("libs/maia-ui-workspace/projects/maia-ui/src/lib")).withPathSensitivity(PathSensitivity.RELATIVE)

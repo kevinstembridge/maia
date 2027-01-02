@@ -11,6 +11,7 @@ export interface PropertyHistoryDialogData {
 
 @Component({
     selector: 'maia-property-history-dialog',
+    host: {class: 'maia-dialog maia-prop-history-dialog'},
     templateUrl: './property-history-dialog.html',
     imports: [MatDialogTitle, MatDialogContent, MatDialogActions, MatButtonModule, DatePipe]
 })

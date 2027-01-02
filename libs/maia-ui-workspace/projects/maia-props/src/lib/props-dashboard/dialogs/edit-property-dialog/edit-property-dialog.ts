@@ -23,8 +23,8 @@ export interface EditPropertyDialogResult {
 
 @Component({
     selector: 'maia-edit-property-dialog',
+    host: {class: 'maia-dialog maia-prop-edit-dialog'},
     templateUrl: './edit-property-dialog.html',
-    styleUrl: './edit-property-dialog.scss',
     imports: [FormField, MatDialogTitle, MatDialogContent, MatDialogActions, MatFormFieldModule, MatInputModule, MatButtonModule, MatDatepickerModule]
 })
 export class EditPropertyDialog {

@@ -1,0 +1,79 @@
+@layer maia {
+
+  .maia-props-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .maia-props-tile {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 8rem;
+    border: 1px solid var(--mat-sys-outline-variant);
+    border-radius: 0.5rem;
+    background: none;
+    padding: 0.5rem 0.75rem;
+    font: inherit;
+    cursor: pointer;
+
+    &[aria-pressed="true"] {
+      border-color: var(--mat-sys-primary);
+      background-color: var(--mat-sys-primary-container);
+      color: var(--mat-sys-on-primary-container);
+    }
+
+    &[aria-pressed="true"] .maia-props-tile-label {
+      color: inherit;
+    }
+  }
+
+  // Not a button: it filters nothing.
+  .maia-props-total {
+    cursor: default;
+  }
+
+  // The tile with the total has no status.
+  .maia-prop-status-dot {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 9999px;
+    background-color: var(--maia-status-color, var(--mat-sys-outline));
+  }
+
+  .maia-props-tile-count {
+    font-size: 1.125rem;
+    font-weight: 500;
+  }
+
+  .maia-props-tile-label {
+    font-size: 0.8125rem;
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  .maia-props-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .maia-props-filter {
+    width: 400px;
+  }
+
+  .maia-props-add-button {
+    margin-left: auto;
+  }
+
+  .maia-props-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+}

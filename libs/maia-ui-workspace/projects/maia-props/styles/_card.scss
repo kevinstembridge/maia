@@ -1,96 +1,85 @@
-:host {
-    display: block;
-}
+@layer maia {
 
-.card {
+  .maia-prop {
+    display: block;
+  }
+
+  .maia-prop-card {
     position: relative;
     overflow: hidden;
     border: 1px solid var(--mat-sys-outline-variant);
     border-radius: 0.5rem;
     background: var(--mat-sys-surface-container);
-}
+  }
 
-.accent {
+  .maia-prop-accent {
     position: absolute;
     inset-block: 0;
     inset-inline-start: 0;
     width: 4px;
-}
+    background: var(--maia-status-color);
+  }
 
-.accent-overdue {
-    background: var(--mat-sys-error);
-}
-
-.accent-redundant {
-    background: var(--mat-sys-tertiary);
-}
-
-.accent-overridden {
-    background: var(--mat-sys-primary);
-}
-
-.accent-default {
-    background: var(--mat-sys-outline-variant);
-}
-
-.card-inner {
+  .maia-prop-card-content {
     padding: 0.875rem 1rem 0.875rem 1.25rem;
-}
+  }
 
-.tier-top {
+  .maia-prop-card-header {
     display: flex;
     align-items: center;
     gap: 0.75rem;
     margin-bottom: 0.625rem;
-}
+  }
 
-.identity {
+  .maia-prop-identity {
     display: flex;
     flex-direction: column;
     gap: 0.125rem;
     min-width: 0;
     flex: 1;
-}
+  }
 
-.prop-name {
+  .maia-prop-name {
     font-weight: 500;
     overflow-wrap: anywhere;
-}
+  }
 
-.prop-value-row {
+  .maia-prop-value-row {
     display: flex;
     align-items: center;
     gap: 0.25rem;
-}
+  }
 
-.prop-value {
+  .maia-prop-value {
     font-size: 0.8125rem;
     color: var(--mat-sys-on-surface-variant);
     overflow-wrap: anywhere;
-}
+  }
 
-.sensitive-icon {
-    font-size: 1rem;
-    width: 1rem;
-    height: 1rem;
+  // Material's own rules for an icon are unlayered and beat this layer. Its colour is a variable, but its size, 24px,
+  // is not, so the whole icon is scaled.
+  .maia-prop-sensitive-icon {
+    --mat-icon-color: var(--mat-sys-outline);
+
+    zoom: calc(2 / 3);
     flex-shrink: 0;
-    color: var(--mat-sys-outline);
-}
+  }
 
-.environment-value {
+  .maia-prop-environment-value {
     font-size: 0.75rem;
     font-style: italic;
     color: var(--mat-sys-outline);
     overflow-wrap: anywhere;
-}
+  }
 
-.badges {
+  .maia-prop-badges {
     display: flex;
     gap: 0.375rem;
     flex-shrink: 0;
-}
+  }
 
-.badge {
+  // A light tint of the colour of the status, so that the text is readable whichever colour the application chooses.
+  .maia-prop-badge {
     display: inline-flex;
     align-items: center;
     font-size: 0.6875rem;
@@ -98,56 +87,38 @@
     padding: 0.125rem 0.5rem;
     border-radius: 9999px;
     white-space: nowrap;
-}
+    background: color-mix(in srgb, var(--maia-status-color) 25%, var(--mat-sys-surface));
+    color: var(--mat-sys-on-surface);
+  }
 
-.badge-overridden {
-    background: var(--mat-sys-primary-container);
-    color: var(--mat-sys-on-primary-container);
-}
-
-.badge-default {
-    background: var(--mat-sys-surface-variant);
-    color: var(--mat-sys-on-surface-variant);
-}
-
-.badge-redundant {
-    background: var(--mat-sys-tertiary-container);
-    color: var(--mat-sys-on-tertiary-container);
-}
-
-.badge-overdue {
-    background: var(--mat-sys-error-container);
-    color: var(--mat-sys-on-error-container);
-}
-
-.actions {
+  .maia-prop-card-actions {
     display: flex;
     flex-shrink: 0;
-}
+  }
 
-.tier-bottom {
+  .maia-prop-details {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 0.5rem 1.25rem;
     padding-top: 0.625rem;
     border-top: 1px solid var(--mat-sys-outline-variant);
-}
 
-.meta-label {
+    @media (max-width: 760px) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .maia-prop-detail-label {
     font-size: 0.6875rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
     color: var(--mat-sys-outline);
-}
+  }
 
-.meta-value {
+  .maia-prop-detail-value {
     font-size: 0.8125rem;
     color: var(--mat-sys-on-surface);
     overflow-wrap: anywhere;
-}
+  }
 
-@media (max-width: 760px) {
-    .tier-bottom {
-        grid-template-columns: repeat(2, 1fr);
-    }
 }

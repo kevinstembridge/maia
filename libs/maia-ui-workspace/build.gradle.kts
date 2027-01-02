@@ -103,7 +103,9 @@ tasks.register<NpxTask>("buildAngularProps") {
     command.set("ng")
     args.set(listOf("build", "maia-props"))
     inputs.files("package.json", "package-lock.json", "angular.json")
+    inputs.files("projects/maia-props/package.json", "projects/maia-props/ng-package.json")
     inputs.dir("projects/maia-props/src")
+    inputs.dir("projects/maia-props/styles")
     inputs.dir(fileTree("node_modules").exclude(".cache"))
     outputs.dir("dist/maia-props")
 }

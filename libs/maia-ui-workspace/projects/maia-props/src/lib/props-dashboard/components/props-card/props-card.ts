@@ -8,9 +8,9 @@ import {isOverdue} from '../../state/props-dashboard-filtering';
 
 @Component({
     selector: 'maia-props-card',
+    host: {class: 'maia-prop'},
     imports: [DatePipe, MatButtonModule, MatIconModule],
-    templateUrl: './props-card.html',
-    styleUrl: './props-card.scss'
+    templateUrl: './props-card.html'
 })
 export class PropsCard {
 
@@ -23,7 +23,7 @@ export class PropsCard {
 
     overdue = computed<boolean>(() => isOverdue(this.property().reviewDate));
 
-    accentStatus = computed<'overdue' | 'redundant' | 'overridden' | 'default'>(() => {
+    cardStatus = computed<'overdue' | 'redundant' | 'overridden' | 'default'>(() => {
         if (this.overdue()) {
             return 'overdue';
         }

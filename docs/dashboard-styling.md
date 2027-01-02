@@ -14,6 +14,7 @@ merely plain.** Include the one of each library that the application uses, in th
 ```scss
 @use '@maia/maia-ui/styles/defaults';
 @use '@maia/maia-jobs/styles/jobs';
+@use '@maia/maia-props/styles/props';
 @use '@maia/maia-toggles/styles/toggles';
 ```
 
@@ -40,12 +41,18 @@ Each status has one colour, in a variable that all the dashboards share. An appl
 | `--maia-status-enabled` | `#4caf50` | Switched on |
 | `--maia-status-disabled` | `#9e9e9e` | Switched off |
 | `--maia-status-overdue` | `#d32f2f` | Past its review date |
+| `--maia-status-overridden` | `#1976d2` | A property with a value that replaces the one of the environment |
+| `--maia-status-redundant` | `#fbc02d` | A property whose override has the same value as the environment |
+| `--maia-status-default` | `#9e9e9e` | A property without an override |
 
 The jobs dashboard used to have two blues for running, and both grey and green for idle. Running is now the darker blue,
 which stands out better on a light background. Idle is grey, because green means success in the job history.
 
 The toggles dashboard used to have green tiles but blue cards and badges for enabled, and different greys and reds for
 the other two. Enabled is now green everywhere, and all three have the shades of the jobs dashboard.
+
+The props dashboard used to have the colours of the Material theme on its cards, and fixed ones on its tiles. The cards now
+have those of the tiles.
 
 An element with a status has the class `maia-status--<status>`, e.g. `maia-status--failed`. Inside it, the variable
 `--maia-status-color` is the colour of that status. This gives the card of a failed job a coloured edge:
@@ -118,6 +125,52 @@ An element with a status has the class `maia-status--<status>`, e.g. `maia-statu
 
 The dialogs also have `maia-dialog`, and the one that asks whether to run a job has `maia-submit-button` and
 `maia-cancel-button`, like generated dialogs.
+
+
+## Props
+
+`@maia/maia-props`: the props dashboard and its dialogs.
+
+| Class | Element |
+|---|---|
+| `maia-props-dashboard` | The host of the props dashboard |
+| `maia-props-summary` | The container of the tiles |
+| `maia-props-tile` | A tile with a number of properties. Those with a status filter by it, and the chosen ones have `aria-pressed="true"` |
+| `maia-props-total` | The tile with the number of all properties, which has no status |
+| `maia-props-tile-count` | The number in a tile |
+| `maia-props-tile-label` | The name of the status in a tile |
+| `maia-prop-status-dot` | The dot in the colour of the status, on a tile |
+| `maia-props-toolbar` | The row with the filter field and the button that adds an override |
+| `maia-props-filter` | The filter field |
+| `maia-props-add-button` | The button that adds an override |
+| `maia-props-loading` | The spinner while the properties load |
+| `maia-props-error` | The message that they could not be loaded, with its button |
+| `maia-props-list` | The container of the properties |
+| `maia-prop` | The host of one property |
+| `maia-prop-card` | Its card. It has the class of the first status that applies: `overdue`, `redundant`, `overridden` or `default` |
+| `maia-prop-accent` | The stripe in the colour of the status |
+| `maia-prop-card-content` | The rest of the card |
+| `maia-prop-card-header` | The top of the card |
+| `maia-prop-identity` | The container of the name and values |
+| `maia-prop-name` | The name of the property |
+| `maia-prop-value-row` | The container of the value and the lock |
+| `maia-prop-sensitive-icon` | The lock in front of a value that is hidden |
+| `maia-prop-value` | The value |
+| `maia-prop-environment-value` | The value of the environment, if there is an override |
+| `maia-prop-badges` | The container of the badges |
+| `maia-prop-badge` | A badge that names a status. It has the class of that status |
+| `maia-prop-card-actions` | The container of the buttons of the card |
+| `maia-prop-details` | The container of the facts about the property |
+| `maia-prop-detail` | One fact, such as the source |
+| `maia-prop-detail-label` | Its label |
+| `maia-prop-detail-value` | Its value |
+| `maia-prop-edit-dialog` | The host of the dialog that adds or changes an override |
+| `maia-prop-remove-dialog` | The host of the dialog that removes an override |
+| `maia-prop-history-dialog` | The host of the dialog with the history of a property |
+| `maia-prop-history-table` | The table in it |
+
+The dialogs also have `maia-dialog`, and those that change something have `maia-submit-button` and `maia-cancel-button`,
+like generated dialogs. The button that removes an override has `maia-danger-button` as well.
 
 
 ## Toggles
