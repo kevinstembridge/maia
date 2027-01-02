@@ -427,7 +427,7 @@ class ProjectSettingsBlackBoxTest : AbstractBlackBoxTest() {
         val group = UserGroupEntity.newInstance(
             authorities = listOf(Authority(authority)),
             description = name,
-            name = "$name $suffix ${UUID.randomUUID().toString().take(4)}"
+            name = "$name $suffix ${UUID.randomUUID()}"
         )
         this.userGroupRepo.insert(group)
         this.linkRepo.insert(GroupProjectLinkEntity.newInstance(amyProject = UUID.fromString(projectId), userGroup = group.id))

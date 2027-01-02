@@ -11,6 +11,14 @@ import org.maiaframework.webtesting.UrlHelper
 import java.time.LocalDate
 
 
+/** Waits for a select's closing panel to be removed, or the next click lands on a moving overlay. */
+private fun Page.assertSelectPanelClosed() {
+
+    assertThat(locator(".mat-mdc-select-panel")).hasCount(0)
+
+}
+
+
 class ProjectCreatePage(
     private val page: Page,
     urlHelper: UrlHelper
@@ -56,6 +64,7 @@ class ProjectCreatePage(
         this.page.locator("mat-select#backlogColumns").click()
         names.forEach { this.page.getByRole(AriaRole.OPTION, Page.GetByRoleOptions().setName(it).setExact(true)).click() }
         this.page.keyboard().press("Escape")
+        this.page.assertSelectPanelClosed()
 
     }
 
@@ -76,6 +85,7 @@ class ProjectCreatePage(
         val options = this.page.getByRole(AriaRole.OPTION)
         assertThat(options).hasText(names)
         this.page.keyboard().press("Escape")
+        this.page.assertSelectPanelClosed()
 
     }
 
@@ -194,6 +204,7 @@ class ProjectCreatePage(
 
         this.page.locator("mat-select#$field").click()
         this.page.getByRole(AriaRole.OPTION, Page.GetByRoleOptions().setName(optionText).setExact(true)).click()
+        this.page.assertSelectPanelClosed()
 
     }
 
@@ -2016,15 +2027,7 @@ class ProjectSettingsPage(
             assertThat(option).hasAttribute("aria-selected", if (wasTicked) "false" else "true")
         }
         this.page.keyboard().press("Escape")
-        assertSelectPanelClosed()
-
-    }
-
-
-    /** Waits for a select's closing panel to be removed, or the next click lands on a moving overlay. */
-    private fun assertSelectPanelClosed() {
-
-        assertThat(this.page.locator(".mat-mdc-select-panel")).hasCount(0)
+        this.page.assertSelectPanelClosed()
 
     }
 
@@ -2033,7 +2036,7 @@ class ProjectSettingsPage(
 
         this.page.locator("mat-select#triageColumn").click()
         this.page.getByRole(AriaRole.OPTION, Page.GetByRoleOptions().setName(name).setExact(true)).click()
-        assertSelectPanelClosed()
+        this.page.assertSelectPanelClosed()
 
     }
 
@@ -2050,7 +2053,7 @@ class ProjectSettingsPage(
 
         this.page.locator("mat-select#doneColumn").click()
         this.page.getByRole(AriaRole.OPTION, Page.GetByRoleOptions().setName(name).setExact(true)).click()
-        assertSelectPanelClosed()
+        this.page.assertSelectPanelClosed()
 
     }
 
@@ -2070,7 +2073,7 @@ class ProjectSettingsPage(
         // Scoped to the open select panel: the page's other selects (access levels) have options too
         assertThat(this.page.locator(".mat-mdc-select-panel [role='option']")).hasText(names)
         this.page.keyboard().press("Escape")
-        assertSelectPanelClosed()
+        this.page.assertSelectPanelClosed()
 
     }
 
