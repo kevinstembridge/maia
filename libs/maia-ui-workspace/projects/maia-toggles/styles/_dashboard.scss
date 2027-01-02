@@ -66,7 +66,11 @@
     width: 400px;
   }
 
+  // Stays in view, because the card that was changed may be far down the list.
   .maia-toggles-action-error {
+    position: sticky;
+    top: 0.5rem;
+    z-index: 2; // Above the labels of Material buttons, which use 1.
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -78,6 +82,8 @@
 
     > span {
       flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
   }
 
