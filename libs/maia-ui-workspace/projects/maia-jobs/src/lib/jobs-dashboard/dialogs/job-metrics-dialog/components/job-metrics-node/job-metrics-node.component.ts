@@ -6,8 +6,8 @@ import {JobMetricsReport} from '../../../../models/JobMetricsReport';
 
 @Component({
     selector: 'maia-job-metrics-node',
+    host: {class: 'maia-job-metrics-node'},
     templateUrl: './job-metrics-node.component.html',
-    styleUrl: './job-metrics-node.component.scss',
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [KeyValuePipe, MatButtonModule, MatIconModule, JobMetricsNodeComponent]
 })

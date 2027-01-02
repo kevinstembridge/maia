@@ -16,6 +16,7 @@ export interface JobMetricsDialogData {
 
 @Component({
     selector: 'maia-job-metrics-dialog',
+    host: {class: 'maia-dialog maia-job-metrics-dialog'},
     templateUrl: './job-metrics-dialog.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatDialogTitle, MatDialogContent, MatDialogActions, MatButtonModule, ClipboardModule, MatIconModule, JsonPipe, JobMetricsNodeComponent]

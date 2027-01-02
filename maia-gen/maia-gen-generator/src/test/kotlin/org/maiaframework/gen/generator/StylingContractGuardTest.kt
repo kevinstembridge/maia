@@ -65,12 +65,7 @@ class StylingContractGuardTest {
             .map(::withoutVariantName)
             .toSet()
 
-        val documented = Regex("`(maia-[^`]+)`")
-            .findAll(DOCS_PAGE.readLines().filter { it.startsWith("| `maia-") }.joinToString("\n") { it.split("|")[1] })
-            .map { withoutVariantName(it.groupValues[1]) }
-            .toSet()
-
-        assertThat(documented).isEqualTo(emitted)
+        assertThat(documentedClassesIn(DOCS_PAGE)).isEqualTo(emitted)
 
     }
 
@@ -78,13 +73,50 @@ class StylingContractGuardTest {
     @Test
     fun `the Default stylesheet has no rule for a class that nothing has`() {
 
-        val styled = DEFAULT_STYLESHEET.listFiles()!!
-            .flatMap { file -> Regex("""\.(maia-[a-z0-9-]+)""").findAll(file.readText()).map { it.groupValues[1] } }
-            .toSet()
+        // The classes of the statuses are on the dashboards of the other libraries.
+        val styled = classesStyledIn(DEFAULT_STYLESHEET).filterNot { it.startsWith("maia-status--") }
 
         val emitted = (generatedFiles() + sourceFilesIn(MAIA_UI_COMPONENTS)).flatMap { classesIn(it.readText()) }.toSet()
 
         assertThat(emitted).containsAll(styled)
+
+    }
+
+
+    @ParameterizedTest
+    @ValueSource(strings = ["maia-jobs"])
+    fun `the components of a dashboard library carry nothing but classes of the Styling contract`(library: String) {
+
+        assertThat(violationsByFileName(dashboardSourceFiles(library))).isEmpty()
+
+        // A colour in TypeScript would reach the page some other way than through a class.
+        assertThat(dashboardSourceFiles(library).filter { HEX_COLOUR.containsMatchIn(it.readText()) }).isEmpty()
+
+    }
+
+
+    @Test
+    fun `the docs page of the dashboards lists exactly the classes that they have`() {
+
+        val emitted = DASHBOARD_LIBRARIES
+            .flatMap(::dashboardSourceFiles)
+            .flatMap { classesIn(it.readText()) }
+            .filterNot { it.startsWith("maia-status--") }
+            .toSet()
+
+        assertThat(documentedClassesIn(DASHBOARDS_DOCS_PAGE))
+            .isEqualTo(emitted - documentedClassesIn(DOCS_PAGE))
+
+    }
+
+
+    @ParameterizedTest
+    @ValueSource(strings = ["maia-jobs"])
+    fun `the Default stylesheet of a dashboard library has no rule for a class that nothing has`(library: String) {
+
+        val emitted = dashboardSourceFiles(library).flatMap { classesIn(it.readText()) }.toSet()
+
+        assertThat(emitted).containsAll(classesStyledIn(LIBRARIES.resolve("$library/styles")))
 
     }
 
@@ -134,6 +166,20 @@ class StylingContractGuardTest {
         dir.walkTopDown().filter { it.isFile }.toList()
 
     }
+
+
+    private fun dashboardSourceFiles(library: String): List<File> = sourceFilesIn(LIBRARIES.resolve("$library/src/lib"))
+
+
+    private fun documentedClassesIn(docsPage: File): Set<String> = Regex("`(maia-[^`]+)`")
+        .findAll(docsPage.readLines().filter { it.startsWith("| `maia-") }.joinToString("\n") { it.split("|")[1] })
+        .map { withoutVariantName(it.groupValues[1]) }
+        .toSet()
+
+
+    private fun classesStyledIn(stylesheetDir: File): Set<String> = stylesheetDir.listFiles()!!
+        .flatMap { file -> Regex("""\.(maia-[a-z0-9-]+)""").findAll(file.readText()).map { it.groupValues[1] } }
+        .toSet()
 
 
     private fun sourceFilesIn(dir: File): List<File> = dir.walkTopDown()
@@ -208,7 +254,20 @@ class StylingContractGuardTest {
         private val DOCS_PAGE = REPO.resolve("docs/ui-styling.md")
 
 
-        private val MAIA_UI = REPO.resolve("libs/maia-ui-workspace/projects/maia-ui")
+        private val DASHBOARDS_DOCS_PAGE = REPO.resolve("docs/dashboard-styling.md")
+
+
+        /** The dashboard libraries that follow the Styling contract. */
+        private val DASHBOARD_LIBRARIES = listOf("maia-jobs")
+
+
+        private val HEX_COLOUR = Regex("""['"]#[0-9a-fA-F]{3,8}['"]""")
+
+
+        private val LIBRARIES = REPO.resolve("libs/maia-ui-workspace/projects")
+
+
+        private val MAIA_UI = LIBRARIES.resolve("maia-ui")
 
 
         private val MAIA_UI_COMPONENTS = MAIA_UI.resolve("src/lib")

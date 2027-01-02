@@ -1,17 +1,19 @@
-.toolbar {
+@layer maia {
+
+  .maia-jobs-toolbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-}
+  }
 
-.status-summary {
+  .maia-jobs-summary {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 0.5rem;
-}
+  }
 
-.status-tile {
+  .maia-jobs-tile {
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -23,56 +25,48 @@
     font: inherit;
     cursor: pointer;
 
-    &.active {
-        border-color: var(--mat-sys-primary);
-        background-color: var(--mat-sys-primary-container);
-        color: var(--mat-sys-on-primary-container);
+    &[aria-pressed="true"] {
+      border-color: var(--mat-sys-primary);
+      background-color: var(--mat-sys-primary-container);
+      color: var(--mat-sys-on-primary-container);
     }
 
-    &.active .status-tile-label {
-        color: inherit;
+    &[aria-pressed="true"] .maia-jobs-tile-label {
+      color: inherit;
     }
-}
+  }
 
-.status-tile-dot {
-    display: inline-block;
-    flex-shrink: 0;
-    width: 0.625rem;
-    height: 0.625rem;
-    border-radius: 9999px;
-}
-
-.status-tile-count {
+  .maia-jobs-tile-count {
     font-size: 1.125rem;
     font-weight: 500;
-}
+  }
 
-.status-tile-label {
+  .maia-jobs-tile-label {
     font-size: 0.8125rem;
     color: var(--mat-sys-on-surface-variant);
-}
+  }
 
-.filter-bar {
+  .maia-jobs-filters {
     display: flex;
     align-items: center;
     gap: 1rem;
     margin-top: 0.5rem;
     padding-bottom: 0.625rem;
     border-bottom: 1px solid var(--mat-sys-outline-variant);
-}
+  }
 
-.filter-field {
+  .maia-jobs-filter {
     flex: 1;
     max-width: 240px;
-}
+  }
 
-.loading {
+  .maia-jobs-loading {
     display: flex;
     justify-content: center;
     padding: 2.5rem 0;
-}
+  }
 
-.error-banner {
+  .maia-jobs-error {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -82,16 +76,18 @@
     background-color: var(--mat-sys-error-container);
     color: var(--mat-sys-on-error-container);
     padding: 0.875rem;
-}
+  }
 
-.empty-message {
+  .maia-jobs-empty {
     margin-top: 1.25rem;
     color: var(--mat-sys-on-surface-variant);
-}
+  }
 
-.job-grid {
+  .maia-jobs-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 0.75rem;
     margin-top: 1.25rem;
+  }
+
 }

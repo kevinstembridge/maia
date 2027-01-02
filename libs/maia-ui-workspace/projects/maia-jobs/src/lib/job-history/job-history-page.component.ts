@@ -30,9 +30,9 @@ import {
     ],
     providers: [JobsApiService, JobHistoryStore],
     selector: 'maia-job-history-page',
+    host: {class: 'maia-job-history'},
     templateUrl: './job-history-page.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrl: './job-history-page.component.scss'
+    changeDetection: ChangeDetectionStrategy.Eager
 })
 export class JobHistoryPageComponent implements OnInit {
 

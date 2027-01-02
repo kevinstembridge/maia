@@ -5,11 +5,6 @@ export type JobStatus = 'running' | 'failed' | 'idle';
 
 export const STATUS_DISPLAY_ORDER: JobStatus[] = ['running', 'failed', 'idle'];
 
-export const STATUS_COLORS: Record<JobStatus, string> = {
-    running: '#1976d2',
-    failed: '#d32f2f',
-    idle: '#9e9e9e',
-};
 
 
 export function filterAndSortByName(jobs: JobStateResponseDto[], nameFilter: string): JobStateResponseDto[] {

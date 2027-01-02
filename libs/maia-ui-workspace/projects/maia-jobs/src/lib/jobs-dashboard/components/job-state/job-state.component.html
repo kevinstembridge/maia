@@ -1,38 +1,37 @@
-<div class="card">
-    <div class="header">
-        <span class="name">{{ jobState().jobName }}</span>
+<div class="maia-job-card maia-status--{{status()}}">
+    <div class="maia-job-card-header">
+        <span class="maia-job-card-name">{{ jobState().jobName }}</span>
         <span
-            class="status-dot"
-            [style.background-color]="statusColor()"
+            class="maia-job-status-dot"
             role="img"
             [attr.aria-label]="statusLabel()">
         </span>
     </div>
 
     @if (jobState().description) {
-        <p class="description">{{ jobState().description }}</p>
+        <p class="maia-job-description">{{ jobState().description }}</p>
     }
 
     @if (runningRows().length > 0) {
         @for (row of runningRows(); track row.execution.id) {
-            <div class="running-row">
+            <div class="maia-job-running">
                 <span>Running for {{ row.elapsedLabel }}</span>
                 <button mat-flat-button (click)="onDisplayJobMetrics(row.execution)">Metrics</button>
             </div>
         }
     } @else {
-        <p class="idle-text">Not currently running</p>
+        <p class="maia-job-idle">Not currently running</p>
     }
 
     @if (jobState().recentlyFailedExecutions.length > 0) {
-        <button type="button" class="failures-toggle" (click)="onToggleFailures()" [attr.aria-expanded]="failuresExpanded()">
+        <button type="button" class="maia-job-failures-toggle" (click)="onToggleFailures()" [attr.aria-expanded]="failuresExpanded()">
             <span aria-hidden="true">{{ failuresExpanded() ? '▾' : '▸' }}</span>
             {{ jobState().recentlyFailedExecutions.length === 1 ? '1 recent failure' : jobState().recentlyFailedExecutions.length + ' recent failures' }}
         </button>
         @if (failuresExpanded()) {
-            <ul class="failures-list">
+            <ul class="maia-job-failures">
                 @for (execution of jobState().recentlyFailedExecutions; track execution.jobExecutionId) {
-                    <li class="failure-row">
+                    <li class="maia-job-failure">
                         <span>{{ execution.errorMessage }}</span>
                         <button mat-flat-button type="button" (click)="onDisplayStackTrace(execution.jobExecutionId)">
                             stacktrace
@@ -43,12 +42,12 @@
         }
     }
 
-    <div class="actions">
+    <div class="maia-job-card-actions">
         <a mat-stroked-button routerLink="/jobs-history" [queryParams]="{jobName: jobState().jobName}">
             <mat-icon>history</mat-icon>
             History
         </a>
-        <button mat-flat-button (click)="onRun()" color="primary">
+        <button mat-flat-button (click)="onRun()">
             <mat-icon>play_arrow</mat-icon>
             Run...
         </button>
