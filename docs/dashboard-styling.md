@@ -145,6 +145,8 @@ The dialogs also have `maia-dialog`, `maia-submit-button` and `maia-cancel-butto
 | `maia-job-history-empty-message` | The message in it |
 | `maia-run-job-dialog` | The host of the dialog that asks whether to run a job |
 | `maia-run-job-name` | The name of the job in that dialog |
+| `maia-abandon-job-dialog` | The host of the dialog that asks whether to abandon an execution |
+| `maia-abandon-job-name` | The name of the job in that dialog |
 | `maia-job-stacktrace-dialog` | The host of the dialog with the stacktrace of a failure |
 | `maia-job-stacktrace` | The stacktrace |
 | `maia-job-metrics-dialog` | The host of the dialog with the metrics of an execution |
@@ -164,8 +166,9 @@ The dialogs also have `maia-dialog`, `maia-submit-button` and `maia-cancel-butto
 | `maia-job-metrics-value` | One value |
 | `maia-job-metrics-children` | The container of the child jobs |
 
-The dialogs also have `maia-dialog`, and the one that asks whether to run a job has `maia-submit-button` and
-`maia-cancel-button`, like generated dialogs.
+The dialogs also have `maia-dialog`, and those that ask whether to run a job or abandon an execution have
+`maia-submit-button` and `maia-cancel-button`, like generated dialogs. The button that abandons an execution has
+`maia-danger-button` as well.
 
 
 ## Props
