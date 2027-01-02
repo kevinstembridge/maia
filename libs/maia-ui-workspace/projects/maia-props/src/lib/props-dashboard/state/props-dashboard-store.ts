@@ -12,6 +12,7 @@ type PropsDashboardState = {
     properties: PropertyResponseDto[];
     isLoading: boolean;
     error: string | null;
+    actionError: string | null;
     nameFilter: string;
     overriddenOnly: boolean;
     redundantOnly: boolean;
@@ -22,6 +23,7 @@ const initialState: PropsDashboardState = {
     properties: [],
     isLoading: false,
     error: null,
+    actionError: null,
     nameFilter: '',
     overriddenOnly: false,
     redundantOnly: false,
@@ -85,6 +87,14 @@ export const PropsDashboardStore = signalStore(
 
         onOverdueOnlyToggled(value: boolean): void {
             patchState(store, {overdueOnly: value});
+        },
+
+        onActionFailed(message: string): void {
+            patchState(store, {actionError: message});
+        },
+
+        dismissActionError(): void {
+            patchState(store, {actionError: null});
         },
 
         applyPropertyUpdate(updated: PropertyResponseDto): void {

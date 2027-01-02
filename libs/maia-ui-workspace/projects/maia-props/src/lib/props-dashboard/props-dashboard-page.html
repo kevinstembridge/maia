@@ -49,6 +49,13 @@
     </button>
 </div>
 
+@if (store.actionError(); as actionError) {
+    <div class="maia-props-action-error" role="alert" data-testid="props-action-error">
+        <span>{{actionError}}</span>
+        <button mat-button type="button" (click)="store.dismissActionError()">Dismiss</button>
+    </div>
+}
+
 @if (store.isLoading()) {
     <mat-progress-spinner class="maia-props-loading" mode="indeterminate" diameter="32" />
 } @else if (store.error()) {

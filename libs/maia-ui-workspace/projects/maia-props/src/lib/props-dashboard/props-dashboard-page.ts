@@ -115,8 +115,10 @@ export class PropsDashboardPage implements OnInit {
 
         dialogRef.afterClosed().subscribe((result: EditPropertyDialogResult | undefined) => {
             if (result) {
-                this.propsService.setProperty(result.propertyName, result.propertyValue, result.comment, result.reviewDate).subscribe(updated => {
-                    this.store.applyPropertyUpdate(updated);
+                this.store.dismissActionError();
+                this.propsService.setProperty(result.propertyName, result.propertyValue, result.comment, result.reviewDate).subscribe({
+                    next: updated => this.store.applyPropertyUpdate(updated),
+                    error: err => this.onActionFailed(`The override of ${result.propertyName} could not be saved.`, err),
                 });
             }
         });
@@ -135,11 +137,21 @@ export class PropsDashboardPage implements OnInit {
                 // override doesn't necessarily remove the row — if the property also has a real
                 // Environment value (the common case), the row must revert to showing that value,
                 // not disappear. Only a refetch can know which outcome applies.
-                this.propsService.removeProperty(row.propertyName, result.comment).subscribe(() => {
-                    this.store.retryFetch();
+                this.store.dismissActionError();
+                this.propsService.removeProperty(row.propertyName, result.comment).subscribe({
+                    next: () => this.store.retryFetch(),
+                    error: err => this.onActionFailed(`The override of ${row.propertyName} could not be removed.`, err),
                 });
             }
         });
+
+    }
+
+
+    private onActionFailed(message: string, err: unknown) {
+
+        console.error(err);
+        this.store.onActionFailed(message);
 
     }
 
