@@ -16,8 +16,8 @@ export interface ToggleStateDialogResult {
 
 @Component({
     selector: 'maia-toggle-state-dialog',
+    host: {class: 'maia-dialog maia-toggle-state-dialog'},
     templateUrl: './toggle-state-dialog.html',
-    styleUrl: './toggle-state-dialog.scss',
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormField, MatDialogTitle, MatDialogContent, MatDialogActions, MatFormFieldModule, MatInputModule, MatButtonModule]
 })

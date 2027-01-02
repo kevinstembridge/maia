@@ -13,14 +13,6 @@ export interface TogglesFilters {
 }
 
 
-export const TOGGLES_TILE_COLORS = {
-    total: '#9e9e9e',
-    enabled: '#388e3c',
-    disabled: '#757575',
-    overdue: '#d32f2f',
-} as const;
-
-
 function todayIsoString(): string {
     return DateTime.local().toISODate()!;
 }

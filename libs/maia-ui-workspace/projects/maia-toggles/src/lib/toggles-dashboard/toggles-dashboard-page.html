@@ -1,43 +1,40 @@
-<div class="toggles-filter-tiles">
-    <div class="toggles-filter-tile toggles-filter-tile-total">
-        <span class="toggles-filter-tile-dot" [style.background-color]="tileColors.total"></span>
-        <span class="toggles-filter-tile-count" aria-live="polite">{{store.visibleToggles().length}} of {{store.toggles().length}}</span>
-        <span class="toggles-filter-tile-label">Total</span>
+<div class="maia-toggles-summary">
+    <div class="maia-toggles-tile maia-toggles-total">
+        <span class="maia-toggle-status-dot"></span>
+        <span class="maia-toggles-tile-count" aria-live="polite">{{store.visibleToggles().length}} of {{store.toggles().length}}</span>
+        <span class="maia-toggles-tile-label">Total</span>
     </div>
     <button
         type="button"
-        class="toggles-filter-tile"
-        [class.active]="store.stateFilter() === 'enabled'"
+        class="maia-toggles-tile maia-status--enabled"
         [attr.aria-pressed]="store.stateFilter() === 'enabled'"
         (click)="onStateFilterToggled('enabled')">
-        <span class="toggles-filter-tile-dot" [style.background-color]="tileColors.enabled"></span>
-        <span class="toggles-filter-tile-count">{{store.enabledCount()}}</span>
-        <span class="toggles-filter-tile-label">Enabled</span>
+        <span class="maia-toggle-status-dot"></span>
+        <span class="maia-toggles-tile-count">{{store.enabledCount()}}</span>
+        <span class="maia-toggles-tile-label">Enabled</span>
     </button>
     <button
         type="button"
-        class="toggles-filter-tile"
-        [class.active]="store.stateFilter() === 'disabled'"
+        class="maia-toggles-tile maia-status--disabled"
         [attr.aria-pressed]="store.stateFilter() === 'disabled'"
         (click)="onStateFilterToggled('disabled')">
-        <span class="toggles-filter-tile-dot" [style.background-color]="tileColors.disabled"></span>
-        <span class="toggles-filter-tile-count">{{store.disabledCount()}}</span>
-        <span class="toggles-filter-tile-label">Disabled</span>
+        <span class="maia-toggle-status-dot"></span>
+        <span class="maia-toggles-tile-count">{{store.disabledCount()}}</span>
+        <span class="maia-toggles-tile-label">Disabled</span>
     </button>
     <button
         type="button"
-        class="toggles-filter-tile"
-        [class.active]="store.overdueOnly()"
+        class="maia-toggles-tile maia-status--overdue"
         [attr.aria-pressed]="store.overdueOnly()"
         (click)="onOverdueOnlyToggled()">
-        <span class="toggles-filter-tile-dot" [style.background-color]="tileColors.overdue"></span>
-        <span class="toggles-filter-tile-count">{{store.overdueCount()}}</span>
-        <span class="toggles-filter-tile-label">Overdue</span>
+        <span class="maia-toggle-status-dot"></span>
+        <span class="maia-toggles-tile-count">{{store.overdueCount()}}</span>
+        <span class="maia-toggles-tile-label">Overdue</span>
     </button>
 </div>
 
-<div class="toggles-dashboard-toolbar">
-    <mat-form-field class="name-filter">
+<div class="maia-toggles-filters">
+    <mat-form-field class="maia-toggles-filter">
         <mat-label>Filter by name</mat-label>
         <input matInput [value]="store.nameFilter()" (input)="onNameFilterInput($event)">
         @if (store.nameFilter()) {
@@ -49,24 +46,24 @@
 </div>
 
 @if (store.actionError(); as actionError) {
-    <div class="dashboard-error" role="alert" data-testid="toggles-action-error">
+    <div class="maia-toggles-action-error" role="alert" data-testid="toggles-action-error">
         <span>{{actionError}}</span>
         <button mat-button (click)="store.dismissActionError()">Dismiss</button>
     </div>
 }
 
 @if (store.isLoading()) {
-    <mat-progress-spinner mode="indeterminate" diameter="32" />
+    <mat-progress-spinner class="maia-toggles-loading" mode="indeterminate" diameter="32" />
 } @else if (store.error()) {
-    <p>{{store.error()}} <button mat-button (click)="store.retryFetch()">Retry</button></p>
+    <p class="maia-toggles-error">{{store.error()}} <button mat-button (click)="store.retryFetch()">Retry</button></p>
 } @else if (store.toggles().length === 0) {
-    <div class="toggles-empty-state" data-testid="toggles-empty-state">
+    <div class="maia-toggles-empty" data-testid="toggles-empty-state">
         <mat-icon>toggle_off</mat-icon>
-        <p class="toggles-empty-title">No feature toggles yet</p>
+        <p class="maia-toggles-empty-title">No feature toggles yet</p>
         <p>Toggles appear here once the application registers its first feature. Until then there is nothing to switch on or off.</p>
     </div>
 } @else {
-    <div class="toggles-card-list" data-testid="toggles-dashboard-card-list">
+    <div class="maia-toggles-list" data-testid="toggles-dashboard-card-list">
         @for (toggle of store.visibleToggles(); track toggle.id) {
             <maia-toggle-card
                 [toggle]="toggle"

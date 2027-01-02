@@ -7,6 +7,9 @@
     --maia-status-failed: #d32f2f;
     --maia-status-idle: #9e9e9e;
     --maia-status-abandoned: #9e9e9e;
+    --maia-status-enabled: #4caf50;
+    --maia-status-disabled: #9e9e9e;
+    --maia-status-overdue: #d32f2f;
   }
 
   // The element that has a status, and everything in it, finds the colour here.
@@ -28,6 +31,18 @@
 
   .maia-status--abandoned {
     --maia-status-color: var(--maia-status-abandoned);
+  }
+
+  .maia-status--enabled {
+    --maia-status-color: var(--maia-status-enabled);
+  }
+
+  .maia-status--disabled {
+    --maia-status-color: var(--maia-status-disabled);
+  }
+
+  .maia-status--overdue {
+    --maia-status-color: var(--maia-status-overdue);
   }
 
 }

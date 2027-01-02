@@ -14,6 +14,7 @@ merely plain.** Include the one of each library that the application uses, in th
 ```scss
 @use '@maia/maia-ui/styles/defaults';
 @use '@maia/maia-jobs/styles/jobs';
+@use '@maia/maia-toggles/styles/toggles';
 ```
 
 Any ordinary, unlayered rule of the application overrides them, without `!important`.
@@ -36,9 +37,15 @@ Each status has one colour, in a variable that all the dashboards share. An appl
 | `--maia-status-failed` | `#d32f2f` | Failed |
 | `--maia-status-idle` | `#9e9e9e` | Neither running nor recently failed |
 | `--maia-status-abandoned` | `#9e9e9e` | Marked as abandoned by a User |
+| `--maia-status-enabled` | `#4caf50` | Switched on |
+| `--maia-status-disabled` | `#9e9e9e` | Switched off |
+| `--maia-status-overdue` | `#d32f2f` | Past its review date |
 
 The jobs dashboard used to have two blues for running, and both grey and green for idle. Running is now the darker blue,
 which stands out better on a light background. Idle is grey, because green means success in the job history.
+
+The toggles dashboard used to have green tiles but blue cards and badges for enabled, and different greys and reds for
+the other two. Enabled is now green everywhere, and all three have the shades of the jobs dashboard.
 
 An element with a status has the class `maia-status--<status>`, e.g. `maia-status--failed`. Inside it, the variable
 `--maia-status-color` is the colour of that status. This gives the card of a failed job a coloured edge:
@@ -111,3 +118,56 @@ An element with a status has the class `maia-status--<status>`, e.g. `maia-statu
 
 The dialogs also have `maia-dialog`, and the one that asks whether to run a job has `maia-submit-button` and
 `maia-cancel-button`, like generated dialogs.
+
+
+## Toggles
+
+`@maia/maia-toggles`: the toggles dashboard, its dialogs and the toggle history.
+
+| Class | Element |
+|---|---|
+| `maia-toggles-dashboard` | The host of the toggles dashboard |
+| `maia-toggles-summary` | The container of the tiles |
+| `maia-toggles-tile` | A tile with a number of toggles. Those with a status filter by it, and the chosen ones have `aria-pressed="true"` |
+| `maia-toggles-total` | The tile with the number of all toggles, which has no status |
+| `maia-toggles-tile-count` | The number in a tile |
+| `maia-toggles-tile-label` | The name of the status in a tile |
+| `maia-toggle-status-dot` | The dot in the colour of the status, on a tile |
+| `maia-toggles-filters` | The container of the filter field |
+| `maia-toggles-filter` | The filter field |
+| `maia-toggles-action-error` | The message that a change failed, with its button |
+| `maia-toggles-loading` | The spinner while the toggles load |
+| `maia-toggles-error` | The message that they could not be loaded, with its button |
+| `maia-toggles-empty` | What is shown when the application has no toggles |
+| `maia-toggles-empty-title` | The first line of it |
+| `maia-toggles-list` | The container of the toggles |
+| `maia-toggle` | The host of one toggle |
+| `maia-toggle-card` | Its card. It has the status class: `overdue` if it is overdue, or else `enabled` or `disabled` |
+| `maia-toggle-accent` | The stripe in the colour of the status |
+| `maia-toggle-card-content` | The rest of the card |
+| `maia-toggle-card-header` | The top of the card |
+| `maia-toggle-identity` | The container of the name, description and strategies |
+| `maia-toggle-name` | The name of the toggle |
+| `maia-toggle-description` | Its description |
+| `maia-toggle-strategies` | The container of its activation strategies |
+| `maia-toggle-strategy` | One of them |
+| `maia-toggle-badges` | The container of the badges |
+| `maia-toggle-badge` | A badge that names a status. It has the class of that status |
+| `maia-toggle-card-actions` | The container of the buttons of the card |
+| `maia-toggle-details` | The container of the facts about the toggle |
+| `maia-toggle-detail` | One fact, such as the contact |
+| `maia-toggle-detail-label` | Its label |
+| `maia-toggle-detail-value` | Its value |
+| `maia-toggle-state-dialog` | The host of the dialog that enables or disables a toggle |
+| `maia-danger-button` | The button of that dialog, when it disables the toggle. The Default stylesheet has no rule for it |
+| `maia-toggle-strategies-dialog` | The host of the dialog with the activation strategies |
+| `maia-toggle-strategies-intro` | The explanation at the top of it |
+| `maia-toggle-strategy-row` | The box around one strategy |
+| `maia-toggle-strategy-row-header` | The row with the choice of strategy and the button that removes it |
+| `maia-toggle-strategy-select` | The choice of strategy |
+| `maia-toggle-strategy-parameters` | The container of its parameters |
+| `maia-toggle-history` | The host of the toggle history |
+| `maia-toggle-history-title` | Its title |
+| `maia-toggle-history-grid` | Its AG Grid. It has no height without the stylesheet |
+
+The dialogs also have `maia-dialog`, `maia-submit-button` and `maia-cancel-button`, like generated dialogs.

@@ -9,7 +9,7 @@ import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 import {TogglesApiService} from './services/toggles-api.service';
 import {TOGGLES_HISTORY_ROUTE} from './services/toggles-history-route.token';
 import {TogglesDashboardStore} from './state/toggles-dashboard-store';
-import {buildTogglesQueryParams, parseTogglesFiltersFromParams, ToggleStateFilter, TOGGLES_TILE_COLORS} from './state/toggles-dashboard-filtering';
+import {buildTogglesQueryParams, parseTogglesFiltersFromParams, ToggleStateFilter} from './state/toggles-dashboard-filtering';
 import {FeatureToggleResponseDto} from '@app/gen-components/org/maiaframework/toggles/FeatureToggleResponseDto';
 import {ToggleStateDialog, ToggleStateDialogData, ToggleStateDialogResult} from './dialogs/toggle-state-dialog/toggle-state-dialog';
 import {EditStrategiesDialog, EditStrategiesDialogData, EditStrategiesDialogResult} from './dialogs/edit-strategies-dialog/edit-strategies-dialog';
@@ -18,8 +18,8 @@ import {ToggleCard} from './components/toggle-card/toggle-card';
 
 @Component({
     selector: 'maia-toggles-dashboard-page',
+    host: {class: 'maia-toggles-dashboard'},
     templateUrl: './toggles-dashboard-page.html',
-    styleUrl: './toggles-dashboard-page.scss',
     imports: [MatFormFieldModule, MatInputModule, MatButtonModule, MatIconModule, MatProgressSpinnerModule, ToggleCard],
     changeDetection: ChangeDetectionStrategy.Eager,
     providers: [TogglesApiService, TogglesDashboardStore]
@@ -28,8 +28,6 @@ export class TogglesDashboardPage implements OnInit {
 
 
     readonly store = inject(TogglesDashboardStore);
-
-    readonly tileColors = TOGGLES_TILE_COLORS;
 
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);

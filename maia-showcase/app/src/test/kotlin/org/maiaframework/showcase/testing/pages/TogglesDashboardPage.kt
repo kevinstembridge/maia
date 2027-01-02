@@ -43,42 +43,42 @@ class TogglesDashboardPage(
 
     fun assertCardIsEnabled(featureName: String) {
 
-        assertThat(card(featureName).locator(".badge-enabled")).isVisible()
+        assertThat(card(featureName).locator(".maia-toggle-badge.maia-status--enabled")).isVisible()
 
     }
 
 
     fun assertCardIsDisabled(featureName: String) {
 
-        assertThat(card(featureName).locator(".badge-disabled")).isVisible()
+        assertThat(card(featureName).locator(".maia-toggle-badge.maia-status--disabled")).isVisible()
 
     }
 
 
     fun assertCardIsOverdue(featureName: String) {
 
-        assertThat(card(featureName).locator(".badge-overdue")).isVisible()
+        assertThat(card(featureName).locator(".maia-toggle-badge.maia-status--overdue")).isVisible()
 
     }
 
 
     fun assertCardHasStrategy(featureName: String, summary: String) {
 
-        assertThat(card(featureName).locator(".strategy-chip")).hasText(summary)
+        assertThat(card(featureName).locator(".maia-toggle-strategy")).hasText(summary)
 
     }
 
 
     fun assertCardHasNoStrategies(featureName: String) {
 
-        assertThat(card(featureName).locator(".strategy-chip")).hasCount(0)
+        assertThat(card(featureName).locator(".maia-toggle-strategy")).hasCount(0)
 
     }
 
 
     fun clickFilterTile(label: String) {
 
-        this.page.locator("button.toggles-filter-tile", Page.LocatorOptions().setHasText(label)).click()
+        this.page.locator("button.maia-toggles-tile", Page.LocatorOptions().setHasText(label)).click()
 
     }
 
