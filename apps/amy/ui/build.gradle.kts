@@ -44,11 +44,16 @@ tasks.register<JavaExec>("maiaGeneration") {
 
 
 tasks.register<NpxTask>("buildAngularApp") {
-    dependsOn(tasks.npmInstall, "maiaGeneration")
+    // The maia-libs link leads to the source of Maia's libraries, some of which is generated.
+    dependsOn(tasks.npmInstall, "maiaGeneration", ":libs:maia-ui-workspace:maiaGeneration")
     command.set("ng")
     args.set(listOf("build", "--configuration", "production"))
     inputs.files("package.json", "package-lock.json", "angular.json", "tsconfig.json", "tsconfig.app.json")
     inputs.dir("src")
+    listOf("maia-props", "maia-toggles", "maia-ui").forEach { library ->
+        inputs.dir(rootDir.resolve("libs/maia-ui-workspace/projects/$library/src"))
+        inputs.dir(rootDir.resolve("libs/maia-ui-workspace/projects/$library/styles"))
+    }
     inputs.dir(fileTree("node_modules").exclude(".cache"))
     outputs.dir("../app/src/main/resources/static")
 }
