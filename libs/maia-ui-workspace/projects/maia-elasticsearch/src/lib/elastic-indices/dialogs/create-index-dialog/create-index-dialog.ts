@@ -5,6 +5,7 @@ import {MatButtonModule} from '@angular/material/button';
 
 @Component({
     selector: 'maia-create-index-dialog',
+    host: {class: 'maia-dialog maia-elastic-index-create-dialog'},
     templateUrl: './create-index-dialog.html',
     imports: [MatDialogTitle, MatDialogContent, MatDialogActions, MatButtonModule]
 })

@@ -1,34 +1,33 @@
-<div class="card">
-    <div class="header">
-        <span class="name">{{ index().indexName }}</span>
-        @if (statusColor(); as color) {
+<div class="maia-elastic-index-card maia-status--{{status()}}">
+    <div class="maia-elastic-index-header">
+        <span class="maia-elastic-index-name">{{ index().indexName }}</span>
+        @if (hasHealthStatus()) {
             <span
-                class="status-dot"
-                [style.background-color]="color"
+                class="maia-elastic-index-status-dot"
                 [title]="index().health?.status"
                 role="img"
                 [attr.aria-label]="index().health?.status">
             </span>
         }
     </div>
-    <div class="doc-count">
-        <span class="doc-count-label">Docs</span>
-        <span class="doc-count-value">{{ documentCountDisplay() }}</span>
+    <div class="maia-elastic-index-docs">
+        <span class="maia-elastic-index-docs-label">Docs</span>
+        <span class="maia-elastic-index-docs-count">{{ documentCountDisplay() }}</span>
     </div>
     @if (index().managedIndexInfo?.description) {
-        <p class="description">{{ index().managedIndexInfo?.description }}</p>
+        <p class="maia-elastic-index-description">{{ index().managedIndexInfo?.description }}</p>
     }
     @if (index().exists && index().managedIndexInfo?.isActiveVersion) {
-        <span class="badge">Active version</span>
+        <span class="maia-elastic-index-active-badge">Active version</span>
     }
     @if (!index().exists) {
-        <div class="actions">
-            <button mat-flat-button (click)="onCreateIndex()" color="primary">Create...</button>
+        <div class="maia-elastic-index-actions">
+            <button mat-flat-button (click)="onCreateIndex()">Create...</button>
         </div>
     }
     @if (index().exists && index().managedIndexInfo && !index().managedIndexInfo?.isActiveVersion) {
-        <div class="actions">
-            <button mat-flat-button (click)="onSetIndexVersionActive()" color="primary">Set as Active Version...</button>
+        <div class="maia-elastic-index-actions">
+            <button mat-flat-button (click)="onSetIndexVersionActive()">Set as Active Version...</button>
         </div>
     }
 </div>

@@ -1,10 +1,12 @@
-.status-tiles {
+@layer maia {
+
+  .maia-elastic-indices-summary {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-}
+  }
 
-.status-tile {
+  .maia-elastic-indices-tile {
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -16,60 +18,52 @@
     font: inherit;
     cursor: pointer;
 
-    &.active {
-        border-color: var(--mat-sys-primary);
-        background-color: var(--mat-sys-primary-container);
-        color: var(--mat-sys-on-primary-container);
+    &[aria-pressed="true"] {
+      border-color: var(--mat-sys-primary);
+      background-color: var(--mat-sys-primary-container);
+      color: var(--mat-sys-on-primary-container);
     }
 
-    &.active .status-tile-label {
-        color: inherit;
+    &[aria-pressed="true"] .maia-elastic-indices-tile-label {
+      color: inherit;
     }
-}
+  }
 
-.status-tile-total {
+  .maia-elastic-indices-total {
     cursor: default;
-}
+  }
 
-.status-tile-dot {
-    display: inline-block;
-    flex-shrink: 0;
-    width: 0.625rem;
-    height: 0.625rem;
-    border-radius: 9999px;
-}
-
-.status-tile-count {
+  .maia-elastic-indices-tile-count {
     font-size: 1.125rem;
     font-weight: 500;
-}
+  }
 
-.status-tile-label {
+  .maia-elastic-indices-tile-label {
     font-size: 0.8125rem;
     color: var(--mat-sys-on-surface-variant);
-}
+  }
 
-.filter-bar {
+  .maia-elastic-indices-filters {
     display: flex;
     align-items: center;
     gap: 1rem;
     margin-top: 0.5rem;
     padding-bottom: 0.625rem;
     border-bottom: 1px solid var(--mat-sys-outline-variant);
-}
+  }
 
-.filter-field {
+  .maia-elastic-indices-filter {
     flex: 1;
     max-width: 240px;
-}
+  }
 
-.loading {
+  .maia-elastic-indices-loading {
     display: flex;
     justify-content: center;
     padding: 2.5rem 0;
-}
+  }
 
-.error-banner {
+  .maia-elastic-indices-error {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -79,16 +73,18 @@
     background-color: var(--mat-sys-error-container);
     color: var(--mat-sys-on-error-container);
     padding: 0.875rem;
-}
+  }
 
-.empty-message {
+  .maia-elastic-indices-empty {
     margin-top: 1.25rem;
     color: var(--mat-sys-on-surface-variant);
-}
+  }
 
-.index-grid {
+  .maia-elastic-indices-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 0.75rem;
     margin-top: 1.25rem;
+  }
+
 }

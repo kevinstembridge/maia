@@ -1,6 +1,6 @@
 import {Component, computed, input, output} from '@angular/core';
 import {MatButtonModule} from '@angular/material/button';
-import {deriveDisplayStatus, STATUS_COLORS} from '../../state/elastic-indices-filtering';
+import {deriveDisplayStatus, DisplayStatus} from '../../state/elastic-indices-filtering';
 import {
   IndexStateResponseDto
 } from '@app/gen-components/org/maiaframework/elasticsearch/index/model/IndexStateResponseDto';
@@ -8,8 +8,8 @@ import {
 @Component({
     imports: [MatButtonModule],
     selector: 'maia-elastic-index',
-    templateUrl: './elastic-index.html',
-    styleUrl: './elastic-index.scss'
+    host: {class: 'maia-elastic-index'},
+    templateUrl: './elastic-index.html'
 })
 export class ElasticIndex {
 
@@ -18,10 +18,9 @@ export class ElasticIndex {
     createIndex = output<IndexStateResponseDto>();
     setIndexVersionActive = output<IndexStateResponseDto>();
 
-    statusColor = computed<string | undefined>(() => {
-        const status = deriveDisplayStatus(this.index());
-        return status && status !== 'not-created' ? STATUS_COLORS[status] : undefined;
-    });
+    status = computed<DisplayStatus | 'unknown'>(() => deriveDisplayStatus(this.index()) ?? 'unknown');
+
+    hasHealthStatus = computed<boolean>(() => this.status() !== 'not-created' && this.status() !== 'unknown');
 
     documentCountDisplay = computed<string>(() => {
         const count = this.index().documentCount;

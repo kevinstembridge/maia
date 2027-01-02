@@ -1,8 +1,10 @@
-:host {
-    display: flex;
-}
+@layer maia {
 
-.card {
+  .maia-elastic-index {
+    display: flex;
+  }
+
+  .maia-elastic-index-card {
     display: flex;
     flex: 1;
     flex-direction: column;
@@ -10,35 +12,36 @@
     border-radius: 0.5rem;
     border: 1px solid var(--mat-sys-outline-variant);
     padding: 0.875rem;
-}
+  }
 
-.header {
+  .maia-elastic-index-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
-}
+  }
 
-.name {
+  .maia-elastic-index-name {
     min-width: 0;
     overflow-wrap: anywhere;
     font-weight: 500;
-}
+  }
 
-.status-dot {
+  .maia-elastic-index-status-dot {
     display: inline-block;
     flex-shrink: 0;
     width: 0.625rem;
     height: 0.625rem;
     border-radius: 9999px;
-}
+    background-color: var(--maia-status-color);
+  }
 
-.description {
+  .maia-elastic-index-description {
     font-size: 0.875rem;
     color: var(--mat-sys-on-surface-variant);
-}
+  }
 
-.badge {
+  .maia-elastic-index-active-badge {
     align-self: flex-start;
     margin-top: auto;
     border-radius: 9999px;
@@ -46,25 +49,27 @@
     color: var(--mat-sys-on-secondary-container);
     padding: 0.125rem 0.5rem;
     font-size: 0.75rem;
-}
+  }
 
-.actions {
+  .maia-elastic-index-actions {
     display: flex;
     justify-content: flex-end;
     margin-top: auto;
-}
+  }
 
-.doc-count {
+  .maia-elastic-index-docs {
     display: flex;
     align-items: baseline;
     gap: 0.5rem;
     font-size: 0.875rem;
-}
+  }
 
-.doc-count-label {
+  .maia-elastic-index-docs-label {
     color: var(--mat-sys-on-surface-variant);
-}
+  }
 
-.doc-count-value {
+  .maia-elastic-index-docs-count {
     font-variant-numeric: tabular-nums;
+  }
+
 }

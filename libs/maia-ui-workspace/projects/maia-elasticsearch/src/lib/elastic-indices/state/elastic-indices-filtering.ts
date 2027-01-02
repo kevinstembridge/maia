@@ -5,13 +5,6 @@ export type DisplayStatus = 'green' | 'yellow' | 'red' | 'not-created';
 
 export const STATUS_TILE_ORDER: DisplayStatus[] = ['green', 'yellow', 'red', 'not-created'];
 
-export const STATUS_COLORS: Record<DisplayStatus, string> = {
-    green: '#4caf50',
-    yellow: '#fbc02d',
-    red: '#d32f2f',
-    'not-created': '#9e9e9e',
-};
-
 export interface ElasticIndicesFilters {
     nameFilter: string;
     statusFilter: DisplayStatus | null;

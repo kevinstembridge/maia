@@ -17,7 +17,6 @@ import {
     buildElasticIndicesQueryParams,
     DisplayStatus,
     parseElasticIndicesFiltersFromParams,
-    STATUS_COLORS,
     STATUS_TILE_ORDER
 } from './state/elastic-indices-filtering';
 
@@ -33,8 +32,8 @@ const STATUS_LABELS: Record<DisplayStatus, string> = {
     imports: [ElasticIndex, MatSlideToggle, MatFormFieldModule, MatInputModule, MatProgressSpinnerModule, MatButtonModule, MatIconModule],
     providers: [ElasticIndicesApiService, ElasticIndicesPageStore],
     selector: 'maia-elastic-indices-page',
-    templateUrl: './elastic-indices-page.html',
-    styleUrl: './elastic-indices-page.scss'
+    host: {class: 'maia-elastic-indices'},
+    templateUrl: './elastic-indices-page.html'
 })
 export class ElasticIndicesPage implements OnInit {
 
@@ -42,7 +41,6 @@ export class ElasticIndicesPage implements OnInit {
     readonly store = inject(ElasticIndicesPageStore);
 
     readonly statusTileOrder = STATUS_TILE_ORDER;
-    readonly statusColors = STATUS_COLORS;
     readonly statusLabels = STATUS_LABELS;
 
     private route = inject(ActivatedRoute);
