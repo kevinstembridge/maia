@@ -79,6 +79,18 @@
     padding: 0.875rem;
   }
 
+  // Stays in view, because the execution may be far down the list.
+  .maia-jobs-action-error {
+    position: sticky;
+    top: 0.5rem;
+    z-index: 2; // Above the labels of Material buttons, which use 1.
+
+    > span {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
   .maia-jobs-empty {
     margin-top: 1.25rem;
     color: var(--mat-sys-on-surface-variant);

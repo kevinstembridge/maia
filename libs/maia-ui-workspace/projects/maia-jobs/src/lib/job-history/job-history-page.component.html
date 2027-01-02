@@ -43,7 +43,7 @@
 </div>
 
 @if (store.abandonError()) {
-    <div class="maia-jobs-error" role="alert">
+    <div class="maia-jobs-error maia-jobs-action-error" role="alert">
         <span>{{ store.abandonError() }}</span>
         <button mat-button type="button" (click)="store.dismissAbandonError()">Dismiss</button>
     </div>
