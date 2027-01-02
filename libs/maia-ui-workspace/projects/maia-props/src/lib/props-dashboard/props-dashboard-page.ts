@@ -8,7 +8,7 @@ import {MatIconModule} from '@angular/material/icon';
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 import {PropsApiService} from './services/props-api.service';
 import {PropsDashboardStore} from './state/props-dashboard-store';
-import {buildPropsQueryParams, parsePropsFiltersFromParams, PROPS_TILE_COLORS} from './state/props-dashboard-filtering';
+import {buildPropsQueryParams, parsePropsFiltersFromParams} from './state/props-dashboard-filtering';
 import {PropertyResponseDto} from '@app/gen-components/org/maiaframework/props/PropertyResponseDto';
 import {EditPropertyDialog, EditPropertyDialogData, EditPropertyDialogResult} from './dialogs/edit-property-dialog/edit-property-dialog';
 import {RemoveOverrideDialog, RemoveOverrideDialogData, RemoveOverrideDialogResult} from './dialogs/remove-override-dialog/remove-override-dialog';
@@ -18,8 +18,8 @@ import {PropsCard} from './components/props-card/props-card';
 
 @Component({
     selector: 'maia-props-dashboard-page',
+    host: {class: 'maia-props-dashboard'},
     templateUrl: './props-dashboard-page.html',
-    styleUrl: './props-dashboard-page.scss',
     imports: [MatFormFieldModule, MatInputModule, MatButtonModule, MatIconModule, MatProgressSpinnerModule, PropsCard],
     changeDetection: ChangeDetectionStrategy.Eager,
     providers: [PropsApiService, PropsDashboardStore]
@@ -28,8 +28,6 @@ export class PropsDashboardPage implements OnInit {
 
 
     readonly store = inject(PropsDashboardStore);
-
-    readonly tileColors = PROPS_TILE_COLORS;
 
     private route = inject(ActivatedRoute);
     private router = inject(Router);

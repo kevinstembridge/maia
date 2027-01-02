@@ -1,12 +1,18 @@
 {
   "name": "@maia/maia-props",
   "version": "0.0.1",
+  "exports": {
+    "./styles/props": {
+      "sass": "./styles/props.scss"
+    }
+  },
   "peerDependencies": {
     "@angular/common": "^22.0.0",
     "@angular/core": "^22.0.0",
     "@angular/material": "^22.0.0",
-    "@ngrx/signals": "^22.0.0",
+    "@maia/maia-ui": "^0.0.1",
     "@ngrx/operators": "^22.0.0",
+    "@ngrx/signals": "^22.0.0",
     "luxon": "^3.x"
   },
   "dependencies": {

@@ -15,6 +15,7 @@ export interface RemoveOverrideDialogResult {
 
 @Component({
     selector: 'maia-remove-override-dialog',
+    host: {class: 'maia-dialog maia-prop-remove-dialog'},
     templateUrl: './remove-override-dialog.html',
     imports: [FormField, MatDialogTitle, MatDialogContent, MatDialogActions, MatFormFieldModule, MatInputModule, MatButtonModule]
 })

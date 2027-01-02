@@ -1,33 +1,33 @@
-<div class="card" [attr.data-testid]="'property-card-' + property().propertyName">
-    <div class="accent" [class]="'accent-' + accentStatus()"></div>
-    <div class="card-inner">
-        <div class="tier-top">
-            <div class="identity">
-                <span class="prop-name">{{property().propertyName}}</span>
-                <span class="prop-value-row">
+<div class="maia-prop-card maia-status--{{cardStatus()}}" [attr.data-testid]="'property-card-' + property().propertyName">
+    <div class="maia-prop-accent"></div>
+    <div class="maia-prop-card-content">
+        <div class="maia-prop-card-header">
+            <div class="maia-prop-identity">
+                <span class="maia-prop-name">{{property().propertyName}}</span>
+                <span class="maia-prop-value-row">
                     @if (property().isSensitive) {
-                        <mat-icon class="sensitive-icon" aria-hidden="false" [attr.aria-label]="'Masked value for ' + property().propertyName">lock</mat-icon>
+                        <mat-icon class="maia-prop-sensitive-icon" aria-hidden="false" [attr.aria-label]="'Masked value for ' + property().propertyName">lock</mat-icon>
                     }
-                    <span class="prop-value">{{property().effectiveValue}}</span>
+                    <span class="maia-prop-value">{{property().effectiveValue}}</span>
                 </span>
                 @if (property().isOverridden) {
-                    <span class="environment-value">Environment value: {{property().environmentValue ?? '—'}}</span>
+                    <span class="maia-prop-environment-value">Environment value: {{property().environmentValue ?? '—'}}</span>
                 }
             </div>
-            <div class="badges">
+            <div class="maia-prop-badges">
                 @if (property().isOverridden) {
-                    <span class="badge badge-overridden">Overridden</span>
+                    <span class="maia-prop-badge maia-status--overridden">Overridden</span>
                 } @else {
-                    <span class="badge badge-default">Default</span>
+                    <span class="maia-prop-badge maia-status--default">Default</span>
                 }
                 @if (property().isRedundant) {
-                    <span class="badge badge-redundant">Redundant</span>
+                    <span class="maia-prop-badge maia-status--redundant">Redundant</span>
                 }
                 @if (overdue()) {
-                    <span class="badge badge-overdue">Overdue</span>
+                    <span class="maia-prop-badge maia-status--overdue">Overdue</span>
                 }
             </div>
-            <div class="actions">
+            <div class="maia-prop-card-actions">
                 <button mat-icon-button [attr.aria-label]="'Edit ' + property().propertyName" (click)="onEdit()">
                     <mat-icon>edit</mat-icon>
                 </button>
@@ -39,22 +39,22 @@
                 </button>
             </div>
         </div>
-        <div class="tier-bottom">
-            <div class="meta-item">
-                <div class="meta-label">Source</div>
-                <div class="meta-value">{{property().sourceName}}</div>
+        <div class="maia-prop-details">
+            <div class="maia-prop-detail">
+                <div class="maia-prop-detail-label">Source</div>
+                <div class="maia-prop-detail-value">{{property().sourceName}}</div>
             </div>
-            <div class="meta-item">
-                <div class="meta-label">Modified by</div>
-                <div class="meta-value">{{property().lastModifiedByUsername ?? '—'}}</div>
+            <div class="maia-prop-detail">
+                <div class="maia-prop-detail-label">Modified by</div>
+                <div class="maia-prop-detail-value">{{property().lastModifiedByUsername ?? '—'}}</div>
             </div>
-            <div class="meta-item">
-                <div class="meta-label">Modified</div>
-                <div class="meta-value">{{property().lastModifiedTimestamp ? (property().lastModifiedTimestamp | date: 'EEE dd MMM yyyy, HH:mm:ss') : '—'}}</div>
+            <div class="maia-prop-detail">
+                <div class="maia-prop-detail-label">Modified</div>
+                <div class="maia-prop-detail-value">{{property().lastModifiedTimestamp ? (property().lastModifiedTimestamp | date: 'EEE dd MMM yyyy, HH:mm:ss') : '—'}}</div>
             </div>
-            <div class="meta-item">
-                <div class="meta-label">Review date</div>
-                <div class="meta-value">{{property().reviewDate ? (property().reviewDate | date: 'EEE dd MMM yyyy') : '—'}}</div>
+            <div class="maia-prop-detail">
+                <div class="maia-prop-detail-label">Review date</div>
+                <div class="maia-prop-detail-value">{{property().reviewDate ? (property().reviewDate | date: 'EEE dd MMM yyyy') : '—'}}</div>
             </div>
         </div>
     </div>

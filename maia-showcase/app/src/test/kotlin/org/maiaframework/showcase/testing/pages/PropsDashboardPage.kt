@@ -36,8 +36,8 @@ class PropsDashboardPage(
 
     fun assertCardIsOverridden(propertyName: String, value: String) {
 
-        assertThat(card(propertyName).locator(".badge-overridden")).isVisible()
-        assertThat(card(propertyName).locator(".prop-value")).hasText(value)
+        assertThat(card(propertyName).locator(".maia-prop-badge.maia-status--overridden")).isVisible()
+        assertThat(card(propertyName).locator(".maia-prop-value")).hasText(value)
 
     }
 

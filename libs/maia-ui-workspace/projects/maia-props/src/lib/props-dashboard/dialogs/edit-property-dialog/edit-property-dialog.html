@@ -24,7 +24,7 @@
         </mat-form-field>
     </mat-dialog-content>
     <mat-dialog-actions>
-        <button mat-button type="button" (click)="onCancel()">Cancel</button>
-        <button mat-flat-button type="submit" [disabled]="form().invalid()">Submit</button>
+        <button class="maia-cancel-button" mat-button type="button" (click)="onCancel()">Cancel</button>
+        <button class="maia-submit-button" mat-flat-button type="submit" [disabled]="form().invalid()">Submit</button>
     </mat-dialog-actions>
 </form>

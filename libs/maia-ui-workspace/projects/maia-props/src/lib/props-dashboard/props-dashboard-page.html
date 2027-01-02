@@ -1,43 +1,40 @@
-<div class="props-filter-tiles">
-    <div class="props-filter-tile props-filter-tile-total">
-        <span class="props-filter-tile-dot" [style.background-color]="tileColors.total"></span>
-        <span class="props-filter-tile-count" aria-live="polite">{{store.visibleProperties().length}} of {{store.properties().length}}</span>
-        <span class="props-filter-tile-label">Total</span>
+<div class="maia-props-summary">
+    <div class="maia-props-tile maia-props-total">
+        <span class="maia-prop-status-dot"></span>
+        <span class="maia-props-tile-count" aria-live="polite">{{store.visibleProperties().length}} of {{store.properties().length}}</span>
+        <span class="maia-props-tile-label">Total</span>
     </div>
     <button
         type="button"
-        class="props-filter-tile"
-        [class.active]="store.overriddenOnly()"
+        class="maia-props-tile maia-status--overridden"
         [attr.aria-pressed]="store.overriddenOnly()"
         (click)="onOverriddenOnlyToggled()">
-        <span class="props-filter-tile-dot" [style.background-color]="tileColors.overridden"></span>
-        <span class="props-filter-tile-count">{{store.overriddenCount()}}</span>
-        <span class="props-filter-tile-label">Overridden</span>
+        <span class="maia-prop-status-dot"></span>
+        <span class="maia-props-tile-count">{{store.overriddenCount()}}</span>
+        <span class="maia-props-tile-label">Overridden</span>
     </button>
     <button
         type="button"
-        class="props-filter-tile"
-        [class.active]="store.redundantOnly()"
+        class="maia-props-tile maia-status--redundant"
         [attr.aria-pressed]="store.redundantOnly()"
         (click)="onRedundantOnlyToggled()">
-        <span class="props-filter-tile-dot" [style.background-color]="tileColors.redundant"></span>
-        <span class="props-filter-tile-count">{{store.redundantCount()}}</span>
-        <span class="props-filter-tile-label">Redundant</span>
+        <span class="maia-prop-status-dot"></span>
+        <span class="maia-props-tile-count">{{store.redundantCount()}}</span>
+        <span class="maia-props-tile-label">Redundant</span>
     </button>
     <button
         type="button"
-        class="props-filter-tile"
-        [class.active]="store.overdueOnly()"
+        class="maia-props-tile maia-status--overdue"
         [attr.aria-pressed]="store.overdueOnly()"
         (click)="onOverdueOnlyToggled()">
-        <span class="props-filter-tile-dot" [style.background-color]="tileColors.overdue"></span>
-        <span class="props-filter-tile-count">{{store.overdueCount()}}</span>
-        <span class="props-filter-tile-label">Overdue</span>
+        <span class="maia-prop-status-dot"></span>
+        <span class="maia-props-tile-count">{{store.overdueCount()}}</span>
+        <span class="maia-props-tile-label">Overdue</span>
     </button>
 </div>
 
-<div class="props-dashboard-toolbar">
-    <mat-form-field class="name-filter">
+<div class="maia-props-toolbar">
+    <mat-form-field class="maia-props-filter">
         <mat-label>Filter by name</mat-label>
         <input matInput [value]="store.nameFilter()" (input)="onNameFilterInput($event)">
         @if (store.nameFilter()) {
@@ -46,18 +43,18 @@
             </button>
         }
     </mat-form-field>
-    <button mat-flat-button class="add-override-button" aria-label="Add override" (click)="onAddOverride()">
+    <button mat-flat-button class="maia-props-add-button" aria-label="Add override" (click)="onAddOverride()">
         <mat-icon>add</mat-icon>
         Add override
     </button>
 </div>
 
 @if (store.isLoading()) {
-    <mat-progress-spinner mode="indeterminate" diameter="32" />
+    <mat-progress-spinner class="maia-props-loading" mode="indeterminate" diameter="32" />
 } @else if (store.error()) {
-    <p>{{store.error()}} <button mat-button (click)="store.retryFetch()">Retry</button></p>
+    <p class="maia-props-error">{{store.error()}} <button mat-button (click)="store.retryFetch()">Retry</button></p>
 } @else {
-    <div class="props-card-list" data-testid="props-dashboard-card-list">
+    <div class="maia-props-list" data-testid="props-dashboard-card-list">
         @for (property of store.visibleProperties(); track property.propertyName) {
             <maia-props-card
                 [property]="property"
