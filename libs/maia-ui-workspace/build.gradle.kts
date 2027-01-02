@@ -125,7 +125,9 @@ tasks.register<NpxTask>("buildAngularToggles") {
     command.set("ng")
     args.set(listOf("build", "maia-toggles"))
     inputs.files("package.json", "package-lock.json", "angular.json")
+    inputs.files("projects/maia-toggles/package.json", "projects/maia-toggles/ng-package.json")
     inputs.dir("projects/maia-toggles/src")
+    inputs.dir("projects/maia-toggles/styles")
     inputs.dir(fileTree("node_modules").exclude(".cache"))
     outputs.dir("dist/maia-toggles")
 }

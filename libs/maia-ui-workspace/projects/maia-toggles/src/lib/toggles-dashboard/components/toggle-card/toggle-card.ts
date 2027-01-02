@@ -9,10 +9,10 @@ import {describeStrategy} from '../../state/toggles-strategy-editing';
 
 @Component({
     selector: 'maia-toggle-card',
+    host: {class: 'maia-toggle'},
     imports: [DatePipe, MatButtonModule, MatIconModule],
     templateUrl: './toggle-card.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrl: './toggle-card.scss'
+    changeDetection: ChangeDetectionStrategy.Eager
 })
 export class ToggleCard {
 
@@ -25,7 +25,7 @@ export class ToggleCard {
 
     overdue = computed<boolean>(() => isOverdue(this.toggle().reviewDate));
 
-    accentStatus = computed<'overdue' | 'enabled' | 'disabled'>(() => {
+    cardStatus = computed<'overdue' | 'enabled' | 'disabled'>(() => {
         if (this.overdue()) {
             return 'overdue';
         }

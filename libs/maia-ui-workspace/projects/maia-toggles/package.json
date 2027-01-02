@@ -1,12 +1,18 @@
 {
   "name": "@maia/maia-toggles",
   "version": "0.0.1",
+  "exports": {
+    "./styles/toggles": {
+      "sass": "./styles/toggles.scss"
+    }
+  },
   "peerDependencies": {
     "@angular/common": "^22.0.0",
     "@angular/core": "^22.0.0",
     "@angular/material": "^22.0.0",
-    "@ngrx/signals": "^22.0.0",
+    "@maia/maia-ui": "^0.0.1",
     "@ngrx/operators": "^22.0.0",
+    "@ngrx/signals": "^22.0.0",
     "ag-grid-angular": "^36.2.0",
     "ag-grid-community": "^36.2.0",
     "luxon": "^3.x"

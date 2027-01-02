@@ -42,14 +42,14 @@ class TogglesDashboardPage(
 
     fun assertCardIsDisabled(featureName: String) {
 
-        assertThat(card(featureName).locator(".badge-disabled")).isVisible()
+        assertThat(card(featureName).locator(".maia-toggle-badge.maia-status--disabled")).isVisible()
 
     }
 
 
     fun assertCardIsEnabled(featureName: String) {
 
-        assertThat(card(featureName).locator(".badge-enabled")).isVisible()
+        assertThat(card(featureName).locator(".maia-toggle-badge.maia-status--enabled")).isVisible()
 
     }
 

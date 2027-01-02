@@ -1,0 +1,111 @@
+@layer maia {
+
+  .maia-toggles-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .maia-toggles-tile {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 8rem;
+    border: 1px solid var(--mat-sys-outline-variant);
+    border-radius: 0.5rem;
+    background: none;
+    padding: 0.5rem 0.75rem;
+    font: inherit;
+    cursor: pointer;
+
+    &[aria-pressed="true"] {
+      border-color: var(--mat-sys-primary);
+      background-color: var(--mat-sys-primary-container);
+      color: var(--mat-sys-on-primary-container);
+    }
+
+    &[aria-pressed="true"] .maia-toggles-tile-label {
+      color: inherit;
+    }
+  }
+
+  // Not a button: it filters nothing.
+  .maia-toggles-total {
+    cursor: default;
+  }
+
+  // The tile with the total has no status.
+  .maia-toggle-status-dot {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 9999px;
+    background-color: var(--maia-status-color, var(--mat-sys-outline));
+  }
+
+  .maia-toggles-tile-count {
+    font-size: 1.125rem;
+    font-weight: 500;
+  }
+
+  .maia-toggles-tile-label {
+    font-size: 0.8125rem;
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  .maia-toggles-filters {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .maia-toggles-filter {
+    width: 400px;
+  }
+
+  .maia-toggles-action-error {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    background: var(--mat-sys-error-container);
+    color: var(--mat-sys-on-error-container);
+
+    > span {
+      flex: 1;
+    }
+  }
+
+  .maia-toggles-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .maia-toggles-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 3rem 1rem;
+    text-align: center;
+    opacity: 0.8;
+
+    // Material's rules for the size of an icon are unlayered and beat this layer, so the whole icon is enlarged.
+    > mat-icon {
+      zoom: 2;
+    }
+  }
+
+  .maia-toggles-empty-title {
+    font-size: 1.1rem;
+    font-weight: 500;
+    margin: 0.5rem 0 0;
+  }
+
+}

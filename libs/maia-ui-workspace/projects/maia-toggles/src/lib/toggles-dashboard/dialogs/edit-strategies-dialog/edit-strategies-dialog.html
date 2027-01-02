@@ -1,15 +1,15 @@
 <h2 mat-dialog-title>Activation Strategies</h2>
 <form novalidate (submit)="onSubmit($event)">
     <mat-dialog-content>
-        <p class="intro">
+        <p class="maia-toggle-strategies-intro">
             <strong>{{data.featureName}}</strong> is active only when the toggle is enabled <em>and</em> every strategy below is active.
             With no strategies it is active for everyone.
         </p>
         <div>
             @for (row of form.rows; track $index; let i = $index) {
-                <div class="strategy-row" [attr.data-testid]="'strategy-row-' + i">
-                    <div class="strategy-row-header">
-                        <mat-form-field class="strategy-select">
+                <div class="maia-toggle-strategy-row" [attr.data-testid]="'strategy-row-' + i">
+                    <div class="maia-toggle-strategy-row-header">
+                        <mat-form-field class="maia-toggle-strategy-select">
                             <mat-label>Strategy</mat-label>
                             <mat-select [formField]="row.id" (selectionChange)="onStrategyChanged(i, $event.value)">
                                 @for (option of optionsFor(row().value()); track option.id) {
@@ -24,7 +24,7 @@
                             <mat-icon>delete</mat-icon>
                         </button>
                     </div>
-                    <div class="strategy-parameters">
+                    <div class="maia-toggle-strategy-parameters">
                         @for (definition of parameterDefinitions(row().value()); track definition.name) {
                             <mat-form-field>
                                 <mat-label>{{definition.name}}{{definition.required ? '' : ' (optional)'}}</mat-label>
@@ -46,7 +46,7 @@
         </div>
     </mat-dialog-content>
     <mat-dialog-actions>
-        <button mat-button type="button" (click)="onCancel()">Cancel</button>
-        <button mat-flat-button type="submit" [disabled]="form().invalid()">Save</button>
+        <button class="maia-cancel-button" mat-button type="button" (click)="onCancel()">Cancel</button>
+        <button class="maia-submit-button" mat-flat-button type="submit" [disabled]="form().invalid()">Save</button>
     </mat-dialog-actions>
 </form>

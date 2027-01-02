@@ -12,23 +12,22 @@ import {FeatureToggleHistoryBlotterRowDto} from '@app/gen-components/org/maiafra
  */
 @Component({
     selector: 'maia-toggle-history-page',
+    host: {class: 'maia-toggle-history'},
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [AgGridAngular],
     providers: [ToggleHistoryDatasource],
     template: `
-        <h1>Feature Toggle History</h1>
-        <div style="height: calc(100vh - 160px);">
-            <ag-grid-angular
-                style="width: 100%; height: 100%;"
-                [columnDefs]="columnDefs"
-                [defaultColDef]="defaultColDef"
-                [rowModelType]="rowModelType"
-                [cacheBlockSize]="100"
-                [maxConcurrentDatasourceRequests]="1"
-                [theme]="theme"
-                (gridReady)="onGridReady($event)"
-            />
-        </div>
+        <h1 class="maia-toggle-history-title">Feature Toggle History</h1>
+        <ag-grid-angular
+            class="maia-toggle-history-grid"
+            [columnDefs]="columnDefs"
+            [defaultColDef]="defaultColDef"
+            [rowModelType]="rowModelType"
+            [cacheBlockSize]="100"
+            [maxConcurrentDatasourceRequests]="1"
+            [theme]="theme"
+            (gridReady)="onGridReady($event)"
+        />
     `
 })
 export class ToggleHistoryPage implements OnInit {

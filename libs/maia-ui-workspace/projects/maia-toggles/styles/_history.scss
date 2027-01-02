@@ -1,0 +1,9 @@
+@layer maia {
+
+  // AG Grid has no height of its own. This leaves room for the title and the header of the application.
+  .maia-toggle-history-grid {
+    display: block;
+    height: calc(100vh - 160px);
+  }
+
+}

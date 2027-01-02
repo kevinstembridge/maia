@@ -31,8 +31,8 @@ interface StrategyRowModel {
 
 @Component({
     selector: 'maia-edit-strategies-dialog',
+    host: {class: 'maia-dialog maia-toggle-strategies-dialog'},
     templateUrl: './edit-strategies-dialog.html',
-    styleUrl: './edit-strategies-dialog.scss',
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormField, MatDialogTitle, MatDialogContent, MatDialogActions, MatFormFieldModule, MatInputModule, MatSelectModule, MatButtonModule, MatIconModule]
 })

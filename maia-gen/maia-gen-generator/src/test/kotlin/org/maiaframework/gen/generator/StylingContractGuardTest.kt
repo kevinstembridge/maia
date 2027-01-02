@@ -84,7 +84,7 @@ class StylingContractGuardTest {
 
 
     @ParameterizedTest
-    @ValueSource(strings = ["maia-jobs"])
+    @ValueSource(strings = ["maia-jobs", "maia-toggles"])
     fun `the components of a dashboard library carry nothing but classes of the Styling contract`(library: String) {
 
         assertThat(violationsByFileName(dashboardSourceFiles(library))).isEmpty()
@@ -111,7 +111,7 @@ class StylingContractGuardTest {
 
 
     @ParameterizedTest
-    @ValueSource(strings = ["maia-jobs"])
+    @ValueSource(strings = ["maia-jobs", "maia-toggles"])
     fun `the Default stylesheet of a dashboard library has no rule for a class that nothing has`(library: String) {
 
         val emitted = dashboardSourceFiles(library).flatMap { classesIn(it.readText()) }.toSet()
@@ -258,7 +258,7 @@ class StylingContractGuardTest {
 
 
         /** The dashboard libraries that follow the Styling contract. */
-        private val DASHBOARD_LIBRARIES = listOf("maia-jobs")
+        private val DASHBOARD_LIBRARIES = listOf("maia-jobs", "maia-toggles")
 
 
         private val HEX_COLOUR = Regex("""['"]#[0-9a-fA-F]{3,8}['"]""")
