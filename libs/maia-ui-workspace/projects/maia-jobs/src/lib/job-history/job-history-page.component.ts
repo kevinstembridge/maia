@@ -127,7 +127,7 @@ export class JobHistoryPageComponent implements OnInit {
 
         this.dialog.open(AbandonJobDialogComponent, {data}).afterClosed().subscribe(confirmed => {
             if (confirmed) {
-                this.store.abandonExecution(item.jobExecutionId);
+                this.store.abandonExecution(item.jobExecutionId, item.jobName);
             }
         });
 

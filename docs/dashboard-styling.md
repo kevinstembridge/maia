@@ -120,7 +120,7 @@ The dialogs also have `maia-dialog`, `maia-submit-button` and `maia-cancel-butto
 | `maia-jobs-filters` | The container of the filter fields of the dashboard or the history |
 | `maia-jobs-filter` | One filter field |
 | `maia-jobs-loading` | What is shown while the jobs or the history load |
-| `maia-jobs-error` | The message that they could not be loaded, with its button |
+| `maia-jobs-error` | The message that they could not be loaded, or that an execution was not abandoned, with its button |
 | `maia-jobs-empty` | The message that no job matches the filter |
 | `maia-jobs-grid` | The container of the jobs |
 | `maia-job-state` | The host of one job on the dashboard |
