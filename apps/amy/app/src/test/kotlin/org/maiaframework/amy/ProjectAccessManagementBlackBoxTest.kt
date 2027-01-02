@@ -352,7 +352,7 @@ class ProjectAccessManagementBlackBoxTest : AbstractBlackBoxTest() {
 
     private fun user(name: String): Person {
 
-        val email = "${name.replace(' ', '.')}-$suffix-${UUID.randomUUID().toString().take(4)}@amy.test".lowercase()
+        val email = "${name.replace(' ', '.')}-$suffix-${UUID.randomUUID()}@amy.test".lowercase()
         val user = UserEntity.newInstance(
             authorities = listOf(),
             emailAddress = EmailAddress(email),
@@ -371,7 +371,7 @@ class ProjectAccessManagementBlackBoxTest : AbstractBlackBoxTest() {
         val group = UserGroupEntity.newInstance(
             authorities = listOf(Authority(authority)),
             description = name,
-            name = "$name $suffix ${UUID.randomUUID().toString().take(4)}"
+            name = "$name $suffix ${UUID.randomUUID()}"
         )
         this.userGroupRepo.insert(group)
         this.linkRepo.insert(GroupProjectLinkEntity.newInstance(amyProject = UUID.fromString(projectId), userGroup = group.id))
