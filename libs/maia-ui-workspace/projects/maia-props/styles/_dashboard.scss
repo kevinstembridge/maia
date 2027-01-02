@@ -72,6 +72,27 @@
     margin-left: auto;
   }
 
+  // Stays in view, because the card that was changed may be far down the list.
+  .maia-props-action-error {
+    position: sticky;
+    top: 0.5rem;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-block: 1rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    background: var(--mat-sys-error-container);
+    color: var(--mat-sys-on-error-container);
+
+    > span {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
   .maia-props-list {
     display: flex;
     flex-direction: column;

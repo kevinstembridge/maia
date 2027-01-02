@@ -70,7 +70,7 @@ class PropsDashboardPage(
 
     fun fillOverrideForm(propertyName: String?, value: String, comment: String, reviewDate: String) {
 
-        val dialog = dialog()
+        val dialog = focusedDialog()
         propertyName?.let { dialog.getByLabel("Property name").fill(it) }
         dialog.getByLabel("Value").fill(value)
         dialog.getByLabel("Comment (optional)").fill(comment)
@@ -111,9 +111,21 @@ class PropsDashboardPage(
 
     fun confirmRemove(comment: String) {
 
-        dialog().getByLabel("Comment (optional)").fill(comment)
+        focusedDialog().getByLabel("Comment (optional)").fill(comment)
         dialog().getByRole(AriaRole.BUTTON, Locator.GetByRoleOptions().setName("Remove").setExact(true)).click()
         assertThat(dialog()).not().isVisible()
+
+    }
+
+
+    /**
+     * A dialog moves the focus to its first field a moment after it opens. Text typed into another field before that can
+     * end up in the first one.
+     */
+    private fun focusedDialog(): Locator {
+
+        assertThat(dialog().locator(":focus")).hasCount(1)
+        return dialog()
 
     }
 

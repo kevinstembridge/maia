@@ -187,6 +187,7 @@ The dialogs also have `maia-dialog`, and those that ask whether to run a job or 
 | `maia-props-toolbar` | The row with the filter field and the button that adds an override |
 | `maia-props-filter` | The filter field |
 | `maia-props-add-button` | The button that adds an override |
+| `maia-props-action-error` | The message that an override could not be saved or removed, with its button |
 | `maia-props-loading` | The spinner while the properties load |
 | `maia-props-error` | The message that they could not be loaded, with its button |
 | `maia-props-list` | The container of the properties |
