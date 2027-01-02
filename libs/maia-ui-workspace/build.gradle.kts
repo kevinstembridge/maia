@@ -93,7 +93,9 @@ tasks.register<NpxTask>("buildAngularElasticsearch") {
     command.set("ng")
     args.set(listOf("build", "maia-elasticsearch"))
     inputs.files("package.json", "package-lock.json", "angular.json")
+    inputs.files("projects/maia-elasticsearch/package.json", "projects/maia-elasticsearch/ng-package.json")
     inputs.dir("projects/maia-elasticsearch/src")
+    inputs.dir("projects/maia-elasticsearch/styles")
     inputs.dir(fileTree("node_modules").exclude(".cache"))
     outputs.dir("dist/maia-elasticsearch")
 }

@@ -20,6 +20,8 @@ tasks.test {
     // StylingContractGuardTest compares the generated UI with these.
     inputs.file(rootDir.resolve("docs/ui-styling.md")).withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.file(rootDir.resolve("docs/dashboard-styling.md")).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir(rootDir.resolve("libs/maia-ui-workspace/projects/maia-elasticsearch/src/lib")).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir(rootDir.resolve("libs/maia-ui-workspace/projects/maia-elasticsearch/styles")).withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.dir(rootDir.resolve("libs/maia-ui-workspace/projects/maia-jobs/src/lib")).withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.dir(rootDir.resolve("libs/maia-ui-workspace/projects/maia-jobs/styles")).withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.dir(rootDir.resolve("libs/maia-ui-workspace/projects/maia-props/src/lib")).withPathSensitivity(PathSensitivity.RELATIVE)

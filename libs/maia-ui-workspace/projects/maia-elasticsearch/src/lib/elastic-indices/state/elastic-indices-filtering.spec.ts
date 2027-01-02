@@ -16,8 +16,10 @@ function indexDto(overrides: Partial<IndexStateResponseDto> & {indexName: string
     return {
         exists: true,
         managedIndexInfo: {
-            indexName: {baseName: overrides.indexName, version: 1},
             description: '',
+            indexBaseName: overrides.indexName,
+            indexResolvedName: overrides.indexName,
+            indexVersion: 1,
             isActiveVersion: false,
         },
         health: {status: 'green'},

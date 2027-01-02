@@ -13,6 +13,7 @@ merely plain.** Include the one of each library that the application uses, in th
 
 ```scss
 @use '@maia/maia-ui/styles/defaults';
+@use '@maia/maia-elasticsearch/styles/elasticsearch';
 @use '@maia/maia-jobs/styles/jobs';
 @use '@maia/maia-props/styles/props';
 @use '@maia/maia-toggles/styles/toggles';
@@ -44,6 +45,10 @@ Each status has one colour, in a variable that all the dashboards share. An appl
 | `--maia-status-overridden` | `#1976d2` | A property with a value that replaces the one of the environment |
 | `--maia-status-redundant` | `#fbc02d` | A property whose override has the same value as the environment |
 | `--maia-status-default` | `#9e9e9e` | A property without an override |
+| `--maia-status-green` | `#4caf50` | An index whose health is green in Elasticsearch |
+| `--maia-status-yellow` | `#fbc02d` | An index whose health is yellow |
+| `--maia-status-red` | `#d32f2f` | An index whose health is red |
+| `--maia-status-not-created` | `#9e9e9e` | An index that the application defines, but that does not exist yet |
 
 The jobs dashboard used to have two blues for running, and both grey and green for idle. Running is now the darker blue,
 which stands out better on a light background. Idle is grey, because green means success in the job history.
@@ -62,6 +67,42 @@ An element with a status has the class `maia-status--<status>`, e.g. `maia-statu
   border-left: 4px solid var(--maia-status-color);
 }
 ```
+
+
+## Elasticsearch
+
+`@maia/maia-elasticsearch`: the elasticsearch dashboard and its dialogs.
+
+| Class | Element |
+|---|---|
+| `maia-elastic-indices` | The host of the elasticsearch dashboard |
+| `maia-elastic-indices-summary` | The container of the tiles |
+| `maia-elastic-indices-tile` | A tile with a number of indices. Those with a status filter by it, and the chosen one has `aria-pressed="true"` |
+| `maia-elastic-indices-total` | The tile with the number of all indices, which has no status |
+| `maia-elastic-indices-tile-count` | The number in a tile |
+| `maia-elastic-indices-tile-label` | The name of the status in a tile |
+| `maia-elastic-indices-filters` | The row with the filter field and the switch that hides system indices |
+| `maia-elastic-indices-filter` | The filter field |
+| `maia-elastic-indices-loading` | What is shown while the indices load |
+| `maia-elastic-indices-error` | The message that they could not be loaded, with its button |
+| `maia-elastic-indices-empty` | The message that no index matches the filter |
+| `maia-elastic-indices-grid` | The container of the indices |
+| `maia-elastic-index` | The host of one index |
+| `maia-elastic-index-card` | Its card. It has the status class, which is `unknown` if Elasticsearch gives no health |
+| `maia-elastic-index-header` | The top of the card |
+| `maia-elastic-index-name` | The name of the index |
+| `maia-elastic-index-status-dot` | The dot in the colour of the status, on a card or a tile |
+| `maia-elastic-index-docs` | The line with the number of documents |
+| `maia-elastic-index-docs-label` | Its label |
+| `maia-elastic-index-docs-count` | The number |
+| `maia-elastic-index-description` | The description of the index |
+| `maia-elastic-index-active-badge` | The badge of the version that is in use |
+| `maia-elastic-index-actions` | The container of the button of a card |
+| `maia-elastic-index-create-dialog` | The host of the dialog that asks whether to create an index |
+| `maia-elastic-index-activate-dialog` | The host of the dialog that asks whether to use a version of an index |
+| `maia-elastic-index-dialog-name` | The name of the index in either of those |
+
+The dialogs also have `maia-dialog`, `maia-submit-button` and `maia-cancel-button`, like generated dialogs.
 
 
 ## Jobs

@@ -1,24 +1,23 @@
-<div class="status-tiles">
-    <div class="status-tile status-tile-total">
-        <span class="status-tile-count">{{ store.filteredIndexCount() }} of {{ store.totalIndexCount() }}</span>
-        <span class="status-tile-label">Total</span>
+<div class="maia-elastic-indices-summary">
+    <div class="maia-elastic-indices-tile maia-elastic-indices-total">
+        <span class="maia-elastic-indices-tile-count">{{ store.filteredIndexCount() }} of {{ store.totalIndexCount() }}</span>
+        <span class="maia-elastic-indices-tile-label">Total</span>
     </div>
     @for (status of statusTileOrder; track status) {
         <button
             type="button"
-            class="status-tile"
-            [class.active]="store.statusFilter() === status"
+            class="maia-elastic-indices-tile maia-status--{{status}}"
             [attr.aria-pressed]="store.statusFilter() === status"
             (click)="store.onStatusFilterToggled(status)">
-            <span class="status-tile-dot" [style.background-color]="statusColors[status]"></span>
-            <span class="status-tile-count">{{ store.statusCounts()[status] }}</span>
-            <span class="status-tile-label">{{ statusLabels[status] }}</span>
+            <span class="maia-elastic-index-status-dot"></span>
+            <span class="maia-elastic-indices-tile-count">{{ store.statusCounts()[status] }}</span>
+            <span class="maia-elastic-indices-tile-label">{{ statusLabels[status] }}</span>
         </button>
     }
 </div>
 
-<div class="filter-bar">
-    <mat-form-field subscriptSizing="dynamic" class="filter-field">
+<div class="maia-elastic-indices-filters">
+    <mat-form-field subscriptSizing="dynamic" class="maia-elastic-indices-filter">
         <mat-label>Filter indices</mat-label>
         <input matInput placeholder="Filter indices..." [value]="store.nameFilter()" (input)="onFilterInput($event)">
         @if (store.nameFilter()) {
@@ -35,18 +34,18 @@
 </div>
 
 @if (store.isLoading()) {
-    <div class="loading">
+    <div class="maia-elastic-indices-loading">
         <mat-spinner diameter="40"></mat-spinner>
     </div>
 } @else if (store.error(); as error) {
-    <div class="error-banner" role="alert">
+    <div class="maia-elastic-indices-error" role="alert">
         <span>{{ error }}</span>
-        <button mat-flat-button color="primary" (click)="store.retryFetch()">Retry</button>
+        <button mat-flat-button (click)="store.retryFetch()">Retry</button>
     </div>
 } @else if (store.visibleIndexStateDtos().length === 0) {
-    <p class="empty-message">No indices match your filter.</p>
+    <p class="maia-elastic-indices-empty">No indices match your filter.</p>
 } @else {
-    <div class="index-grid">
+    <div class="maia-elastic-indices-grid">
         @for (index of store.visibleIndexStateDtos(); track index.indexName) {
             <maia-elastic-index
                 [index]="index"
