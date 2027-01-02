@@ -2033,6 +2033,7 @@ class ProjectSettingsPage(
 
         this.page.locator("mat-select#triageColumn").click()
         this.page.getByRole(AriaRole.OPTION, Page.GetByRoleOptions().setName(name).setExact(true)).click()
+        assertSelectPanelClosed()
 
     }
 
@@ -2049,6 +2050,7 @@ class ProjectSettingsPage(
 
         this.page.locator("mat-select#doneColumn").click()
         this.page.getByRole(AriaRole.OPTION, Page.GetByRoleOptions().setName(name).setExact(true)).click()
+        assertSelectPanelClosed()
 
     }
 
