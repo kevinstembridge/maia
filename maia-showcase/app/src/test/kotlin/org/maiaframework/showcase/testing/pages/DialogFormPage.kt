@@ -25,6 +25,8 @@ class DialogFormPage(
     fun openFeedbackDialog() {
         page.locator("#openFeedbackDialog").click()
         assertThat(dialog()).isVisible()
+        // What is typed before the dialog has focused its first field can be lost.
+        assertThat(page.inputForField("comment")).isFocused()
     }
 
 
