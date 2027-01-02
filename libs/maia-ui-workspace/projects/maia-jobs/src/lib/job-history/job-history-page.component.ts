@@ -14,6 +14,8 @@ import {JobExecutionHistoryCardComponent} from './components/job-execution-histo
 import {JobsApiService} from '../jobs-dashboard/services/jobs-api.service';
 import {StacktraceDialogComponent} from '../jobs-dashboard/dialogs/stacktrace-dialog/stacktrace-dialog.component';
 import {JobMetricsDialogComponent} from '../jobs-dashboard/dialogs/job-metrics-dialog/job-metrics-dialog.component';
+import {AbandonJobDialogComponent, AbandonJobDialogData} from '../jobs-dashboard/dialogs/abandon-job-dialog/abandon-job-dialog.component';
+import {JobExecutionHistoryItemResponseDto} from '@app/gen-components/org/maiaframework/job/JobExecutionHistoryItemResponseDto';
 import {JobHistoryStore} from './state/job-history-store';
 import {
     buildHistoryFilterQueryParams,
@@ -114,6 +116,19 @@ export class JobHistoryPageComponent implements OnInit {
 
         this.jobsService.getStacktrace(jobExecutionId).subscribe(res => {
             this.dialog.open(StacktraceDialogComponent, {data: res.stacktrace, width: '90vw', maxWidth: '90vw'});
+        });
+
+    }
+
+
+    onAbandonExecution(item: JobExecutionHistoryItemResponseDto) {
+
+        const data: AbandonJobDialogData = {jobName: item.jobName, startTimestamp: item.startTimestamp};
+
+        this.dialog.open(AbandonJobDialogComponent, {data}).afterClosed().subscribe(confirmed => {
+            if (confirmed) {
+                this.store.abandonExecution(item.jobExecutionId);
+            }
         });
 
     }

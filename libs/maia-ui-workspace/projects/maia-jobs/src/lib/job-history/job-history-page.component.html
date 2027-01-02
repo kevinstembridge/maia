@@ -64,7 +64,7 @@
                 [canAbandon]="canAbandon()"
                 (displayStackTrace)="onDisplayStackTrace($event)"
                 (displayJobMetrics)="onDisplayJobMetrics($event)"
-                (abandonExecution)="store.abandonExecution($event)">
+                (abandonExecution)="onAbandonExecution(item)">
             </maia-job-execution-history-card>
         }
     </div>
